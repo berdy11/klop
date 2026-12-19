@@ -1,0 +1,33 @@
+# Bahan pihak lain: tidak boleh dipublikasikan
+referensi/*.pdf
+riset/screenshot_kompetitor/
+desain/referensi_visual/
+
+# Rahasia dan kunci: jangan pernah di-commit
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+google-services.json
+service-account*.json
+secrets/
+
+# Build dan OS
+build/
+.gradle/
+.idea/
+.dart_tool/
+local.properties
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Dokumen bisnis: hanya lokal (keputusan pemilik 19 Des 2026, lihat AGENTS.md aturan 10)
+00_konsep.md
+02_rancangan_produk.md
+03_harga.md
+ilmu/03_harga_riset.md
+riset/
