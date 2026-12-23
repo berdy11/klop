@@ -46,7 +46,7 @@ Cara memperbarui:
 ## Menunggu keputusan pemilik
 
 - Dari simulasi cabang dan tim: (1) bolehkah pemilik membetulkan satu angka hitungan karyawan; (2) bahan yang dicatat kepala cabang langsung mengubah stok atau menunggu cabang asal; (3) bolehkah karyawan melihat angka minggu lalu saat isiannya janggal; (4) hitungan yang terkirim setelah link habis diterima atau ditolak.
-- Kepala Beranda: setujui daftar sapaannya (butir 76). Pilih latarnya: Madu (bawaan), Fajar, atau Senja (butir 85). Isi lonceng baru satu contoh.
+- Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
 - **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: selesaikan uji email masuk (`server/email/README.md` §3; SMTP dan email pendaftaran sudah jalan, 23 Des 2026) (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
@@ -89,7 +89,7 @@ Cara memperbarui:
 - Audit jempol (20 temuan): semuanya ditangani di prototipe, kecuali yang hanya bisa dikerjakan di Android (gestur kembali, `imePadding`) dan "Kirim ke WA" yang tetap di bawah Beranda. Aturan: butir 86.
 - Simulasi pemilik banyak cabang (28 temuan): sudah dibetulkan angka yang ikut ke bahan berikutnya, hitungan bocor antar cabang, simpan ganda, ajakan bayar di kepala cabang, persen di pilihan cabang, nama cabang di Belanja dan lonceng, ganti cabang tetap di layar yang sama.
 - **Belum dibetulkan dari simulasi itu:** menutup cabang merusak riwayat pindah bahan (cabang harus dirujuk dengan ID dan ditandai ditutup), catatan bahan datang dari kepala cabang tidak tersimpan, satu angka janggal tidak bisa dibetulkan saat menyetujui, status link hitung yang dibuka lagi, dan temuan kecil lain.
-- Baru: periode laporan di Beranda (butir 81), penanda gulir dan pemilih jam sendiri (82), garis riwayat di empat daftar (83), jarak tombol (84), latar kepala tiga pilihan (85).
+- Baru: periode laporan di Beranda (butir 81), penanda gulir dan pemilih jam sendiri (82), garis riwayat di empat daftar (83), jarak tombol (84), latar kepala Madu, dipilih pemilik (85).
 - Skill baru: `skills/agen/audit-jempol-dan-simulasi/SKILL.md`.
 - Belum dicoba di HP sungguhan. Simulasi kedai kopi/warung dan toko roti/resto belum dijalankan ulang.
 
