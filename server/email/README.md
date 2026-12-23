@@ -14,15 +14,19 @@ Warna: `--bg #F3F1ED`, `--t1 #1C1916`, `--t2 #5A534B`, `--accT #FCE3D2`, `--tacc
 
 Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per hari [E2]; ada panduan resmi untuk Supabase [E3]. Cadangan bila batas harian kurang: ZeptoMail, kredit pertama 10.000 email gratis selama 6 bulan [E4].
 
-1. Beli `kloply.app` (belum terdaftar saat dicek 23 Des 2026).
-2. Di Resend, tambahkan domain `mail.kloply.app`, lalu salin catatan DNS-nya (SPF dan DKIM) ke pengelola domain. Subdomain memisahkan reputasi email otomatis dari email biasa.
-3. Tambahkan DMARC di DNS: nama `_dmarc.kloply.app`, isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
+Pilihan lain: **email bawaan Hostinger**, karena pemilik sudah punya hosting di sana. Host `smtp.hostinger.com`, port `465`, SSL [E6]; username dan password mengikuti kotak surat yang dibuat di hPanel [perlu dicek]. Batas kirim harian untuk paket pemilik belum ditemukan di halaman resmi Hostinger; cek di hPanel.
+
+Domain: pemilik punya dua pilihan gratis tahun pertama, `kloply.tech` dan `kloply.cloud`. Saran [D] (perlu disetujui pemilik): **`kloply.cloud`**, karena perpanjangannya lebih murah: $25.99 per tahun [E7], dibanding $63.99 untuk `.tech` [E8]. Alamat di bawah memakai saran ini.
+
+1. Ambil domain gratis di Hostinger.
+2. Di Resend, tambahkan domain `mail.kloply.cloud`, lalu salin catatan DNS-nya (SPF dan DKIM) ke pengelola domain. Subdomain memisahkan reputasi email otomatis dari email biasa.
+3. Tambahkan DMARC di DNS: nama `_dmarc.kloply.cloud`, isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
 4. Di Resend, buat API key yang hanya boleh mengirim dan hanya untuk domain itu.
 5. Di Supabase, **Authentication → Emails → SMTP Settings**:
 
 | Kolom | Isi |
 |---|---|
-| Sender email | `akun@mail.kloply.app` |
+| Sender email | `akun@mail.kloply.cloud` |
 | Sender name | `Kloply` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
@@ -62,3 +66,6 @@ Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per har
 - E3: https://resend.com/docs/send-with-supabase-smtp
 - E4: https://www.zoho.com/zeptomail/pricing.html
 - E5: https://supabase.com/docs/guides/auth/auth-smtp
+- E6: https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/
+- E7: https://www.hostinger.com/tld/cloud-domain (harga situs internasional; harga rupiah di keranjang bisa berbeda)
+- E8: https://www.hostinger.com/tld/tech-domain

@@ -201,6 +201,8 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 **Logo** (keputusan pemilik, 23 Des 2026)
 37. **Logo Kloply: dua bentuk yang saling mengunci**, jingga dan hitam hangat. Berkas acuan ada di `desain/logo/`:
     - `kloply-logo.svg` untuk latar terang, `kloply-logo-gelap.svg` untuk latar gelap (bagian hitam menjadi krem), `kloply-ikon-aplikasi.svg` untuk ikon aplikasi.
+    - **Logo lengkap** (bentuk + tulisan "kloply") adalah logo final dari pemilik, 23 Des 2026: `kloply-logo-lengkap.svg` dan `kloply-logo-lengkap-gelap.svg`. Dipakai di email, layar masuk, dan layar pembuka. Tulisannya garis vektor hasil jiplakan gambar pemilik; jangan diketik ulang dengan font lain. "klop" jingga `#E8650F`, "ly" cokelat `#30231A` (krem `#F8F5EC` di latar gelap).
+    - Ikon aplikasi tetap memakai bentuknya saja, karena tulisan tidak terbaca di ukuran kecil [D].
     - Warna: jingga `#E8650F`, hitam `#1C1916`, krem `#F8F5EC`.
     - Jangan diputar, dicerminkan, diberi gradasi, bayangan, atau garis tepi, dan jangan mengubah lebar celahnya.
     - Ruang kosong di sekelilingnya minimal seperempat lebar logo [D].

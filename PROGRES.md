@@ -45,11 +45,10 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: beli domain dan pasang SMTP (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
+- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: ambil domain gratis di Hostinger (saran [D]: `kloply.cloud`) dan pasang SMTP (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
-- Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
-- Kloply: `kloply.com` dimiliki pihak lain (terdaftar 28 Nov 2026); amankan `kloply.app` dan cek merek di DJKI dan WIPO sebelum rilis. Bahasa awal dan mata uang belum diputuskan.
+- Kloply: `kloply.com` dimiliki pihak lain (terdaftar 28 Nov 2026); cek merek di DJKI dan WIPO sebelum rilis. Bahasa awal dan mata uang belum diputuskan.
 - Akun pengembang Google Play: pribadi atau organisasi.
 - Corong: definisi aktivasi, tempat data, izin bawaan mati.
 - Logo: cek kemiripan dengan merek lain sebelum dipakai di Play Store.
@@ -80,6 +79,12 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: logo final dan ilustrasi layar kosong
+
+- Logo lengkap final dari pemilik dijiplak menjadi vektor (`desain/logo/kloply-logo-lengkap*.svg`), lalu dipasang di 8 email, layar pembuka, dan layar masuk prototipe. Belum dipasang di aplikasi Android.
+- Sembilan ilustrasi dari pemilik disimpan di `desain/gambar/kosong/` dan dipasang di prototipe.
+- Dua domain gratis dibandingkan di `server/email/README.md`. Menunggu pilihan pemilik.
 
 ### 23 Des 2026: templat email dan rencana SMTP
 
