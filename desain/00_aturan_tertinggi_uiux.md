@@ -344,7 +344,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Tombol rentang membuka pilihan siap pakai (7, 14, 28 hari terakhir, bulan ini, bulan lalu) dan "Pilih tanggal sendiri" berupa kalender. Dasar: [NN/g Date input](https://www.nngroup.com/articles/date-input/): kalender cocok untuk memilih rentang dekat hari ini, dan tanggal yang tidak masuk akal tidak ditawarkan. Di Compose: [`DateRangePicker`](https://developer.android.com/develop/ui/compose/components/datepickers).
     - Tanggal di luar data tidak bisa dipilih. Rentang data disebut di judul lembar.
     - Kurang dari 14 hari di Rapor Menu: terjual dan untung tetap tampil, pengelompokan tidak, dan alasannya ditulis. Batas 14 hari adalah aturan Kloply [D] (`01_mekanisme.md`).
-    - Laporan bahan hilang hanya bisa memakai rentang **dari hitungan ke hitungan**, karena selisih butuh stok awal dan stok akhir. Tanggal bebas tidak ditawarkan di sana. Pilihan ini belum dirancang.
+    - Laporan bahan hilang hanya bisa memakai rentang **dari hitungan ke hitungan**, karena selisih butuh stok awal dan stok akhir. Rancangannya di butir 81.
 71. **Ikon menu bar: garis tipis dengan satu bagian jingga** (pilihan pemilik, 24 Des 2026).
     - Kotak 24, tebal garis 1,5, bagian jingga 2. Tinggi dan lebar gambar seimbang antar ikon, sekitar 16.
     - Beranda rumah, Hitung toples berisi, Catat kertas dan pena, Menu cangkir, Lainnya penggeser. Logo tidak dipakai sebagai ikon menu (sudah dicoba dan ditolak pemilik).
@@ -378,6 +378,25 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Satu sumber jarak tepi (`--sisi`): 24 dp, 16 dp di bawah 350, dan di atas 648 isi mengalir dalam kolom 600 dp di tengah. Lembar bawah paling lebar 640 dp.
     - Ukuran benda di dalam isi memakai persen dengan batas, bukan angka mati (kartu geser 74%, batang grafik 60%).
     - Saat huruf diperbesar, baris dan tombol boleh turun baris; angka rupiah tidak boleh keluar layar.
+81. **Periode laporan bahan hilang** (permintaan pemilik, 24 Des 2026) dibuka dari tulisan kecil di kanan judul "Laporan", tepat di atas grafik ("12–18 Des" dengan panah bawah). Susunan butir 70 tidak dipakai di sini: di dasbor, grafik harus paling menonjol. Ketukannya membuka lembar pilihan.
+    - Periode selalu dari hitung stok ke hitung stok berikutnya, karena selisih butuh stok awal dan stok akhir (`01_mekanisme.md` §2).
+    - Di kalender, mengetuk satu tanggal memilih seluruh minggunya; mengetuk minggu lain memperpanjang. Tanggal tanpa laporan tidak bisa dipilih.
+    - Kepala Beranda selalu menampilkan minggu terbaru. Bila periode lama dipilih, totalnya muncul di bagian laporan dan rentangnya ditandai di grafik.
+82. **Tidak ada elemen bawaan peramban atau sistem lama** (permintaan pemilik, 24 Des 2026).
+    - Penanda gulir berupa garis tipis 3 dp yang muncul saat digulir lalu memudar. Tidak ada jalur, panah, atau batang tebal. Isi lembar yang masih berlanjut memudar di tepi bawah.
+    - Jam dipilih dengan roda gulir, tanggal dengan kalender sendiri. Tidak ada gagang ubah ukuran di isian teks, dan tidak ada cincin fokus yang muncul sendiri saat lembar dibuka.
+83. **Semua riwayat bergaris tegak** (perluasan butir 78): riwayat hitungan, catatan harian, pindah bahan, dan riwayat perubahan. Terbaru di atas dengan titik jingga. Daftar biasa (bahan, menu, cabang) tidak.
+84. **Jarak tombol seragam** (permintaan pemilik, 24 Des 2026): dua tombol bertumpuk berjarak 8 dp, tombol terbawah 40 dp dari tepi layar, 28 dp di dalam lembar. Salah tekan dicegah dengan "Urungkan", bukan dengan merenggangkan tombol.
+85. **Latar kepala Beranda: beberapa cahaya bertumpuk** (permintaan pemilik, 24 Des 2026), sekeluarga dengan latar pembuka: krem, kuning madu, aprikot, dan jingga. Setiap cahaya luruh mengikuti kurva lonceng supaya tidak ada tepi. Tiga pilihan ada di prototipe: Madu (bawaan), Fajar, Senja [D] (perlu disetujui pemilik).
+86. **Nyaman untuk jempol dan tahan salah tekan** (audit 24 Des 2026).
+    - Tiga pilihan sebaris: menolak di kiri, mengubah di tengah, mengiyakan di kanan, jarak 8 dp.
+    - Aksi yang dipakai bergantian diletakkan berdekatan. Di layar isi jumlah, tombol + dan Lanjut berjarak sekitar sepertiga tinggi layar.
+    - Lembar yang tertutup sebelum disimpan bisa dibuka lagi dengan isinya ("Buka lagi"). Seluruh kepala lembar bisa ditarik.
+    - Ketukan kedua pada tombol simpan diabaikan. Pesan bawah tidak pernah menutup tombol utama atau tersembunyi di belakang lembar.
+    - Angka penting yang di bawah lipatan ditulis di tombolnya ("Simpan, Rp18.500").
+    - Tidak ada baris berpanah atau tombol yang tidak bereaksi.
+    - Isian hanya boleh mengubah datanya sendiri, walau pengguna sudah pindah ke isian berikutnya.
+    - Di Android: gestur kembali menutup lembar dulu, dan isi mengikuti tinggi papan ketik (`imePadding`).
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
@@ -404,6 +423,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Hapus bisa diurungkan; bunyi dan getar bisa dimatikan dan tidak menjadi satu-satunya tanda (butir 69).
 - [ ] Kartu periksa perilaku pengguna (`04_perilaku_pengguna.md` §3) sudah dijawab tertulis.
 - [ ] Tidak ada rumus atau penjelasan panjang yang terpajang, dan catatan informasi tidak dibungkus kartu (butir 77–79).
+- [ ] Tidak ada elemen bawaan lama; semua riwayat bergaris tegak; jarak tombol seragam; tidak ada tombol mati (butir 82–86).
 - [ ] Jam memakai zona waktu HP, tanpa izin lokasi (butir 63).
 - [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
 - [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.
