@@ -27,8 +27,13 @@ description: Aturan paket dan harga Klop (Gratis 15 bahan, Pro Rp39.000, Usaha R
 - **Fungsi inti tidak pernah dikunci.** Yang dibatasi hanya volume dan fitur yang butuh server (link hitung karyawan).
 - **Paywall lembut [D] (perlu disetujui pemilik):** muncul saat pengguna menyentuh batas (bahan ke-16, link karyawan, Rapor Menu), bukan saat membuka aplikasi. Selalu bisa ditutup, tanpa hitung mundur, tanpa menghapus data.
 - **Satu halaman jujur "Gratis vs Pro".** Tanpa sales.
-- **Nilai yang ditampilkan adalah angka nyata pengguna:** "Bahan hilang yang kamu temukan bulan ini vs biaya langganan". Tidak menjanjikan penghematan tertentu.
-- **Pembayaran hanya lewat Google Play Billing.** Sebut cara bayar tanpa kartu (e-wallet, QRIS, pulsa, voucher) sesuai `03_harga.md` §5.
+- **Jangan menyandingkan angka bahan hilang dengan harga Pro.** Temuan itu berasal dari fungsi gratis dan bisa terbaca sebagai janji hemat.
+- **Bentuk paywall (dipilih pemilik, 23 Des 2026):** arah C, "14 hari, jelas".
+  - Linimasa bertanggal: hari ini Rp0, diingatkan, lalu kembali ke Gratis tanpa tagihan. Harga hanya keterangan, tidak ada paket yang dipilihkan.
+  - Setelah masa coba: pilihan bulanan (terpilih) dan tahunan; nominal tertulis di tombol; "diperpanjang otomatis" dan cara berhenti di dekat tombol; ada "Pulihkan pembelian".
+  - Halaman "Pilih paket" berisi Gratis, Pro, dan Usaha. Uji coba hanya untuk Pro.
+  - Uji coba diatur aplikasi, bukan uji coba bawaan Google Play.
+- **Pembayaran hanya lewat Google Play Billing.** Untuk langganan, sebut hanya: kartu, e-wallet, pulsa operator tertentu, atau saldo Google Play. **QRIS, tunai, dan rekening virtual tidak bisa untuk langganan** (https://support.google.com/googleplay/answer/2651410?hl=id&co=GENIE.CountryCode%3DID, dibuka 23 Des 2026).
 - **Perubahan harga atau batas paket** butuh data di `ilmu/03_harga_riset.md` dan persetujuan pemilik.
 
 ## Checklist selesai

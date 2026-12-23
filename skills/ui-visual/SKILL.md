@@ -8,7 +8,8 @@ description: Aturan visual Klop: token warna (terang/gelap), kaca glassmorphism 
 ## Baca dulu
 
 1. `G:/Klop/AGENTS.md`
-2. `G:/Klop/desain/00_desain_sistem.md` (ringkasan dan keputusan; menang bila bertentangan dengan dokumen detail)
+2. **`G:/Klop/desain/00_aturan_tertinggi_uiux.md`: wajib paling awal.** Berisi aturan tertinggi (Apple HIG), aturan tertinggi kedua (Laws of UX, NN/g, principles.design), aturan pemilik, dan daftar periksa sebelum menyerahkan. Sebelum membuat komponen, cek "Catatan HIG per topik" di `00_desain_sistem.md`; bila topiknya belum ada, buka situs HIG, catat, lalu terapkan.
+3. `G:/Klop/desain/00_desain_sistem.md` (ringkasan dan keputusan; menang bila bertentangan dengan dokumen detail)
 3. `G:/Klop/desain/01_visual_warna.md` (token §2, kaca §3, tipografi §4, ruang §5, komponen §6, anti AI-slop §7)
 4. `G:/Klop/desain/00_brief_desain.md` (batasan wajib)
 5. `G:/Klop/desain/02_motion_interaksi.md` §5 (tingkat perangkat dan aturan blur)
@@ -25,7 +26,7 @@ description: Aturan visual Klop: token warna (terang/gelap), kaca glassmorphism 
 - **Kaca:** 3 tingkat (L1 kartu, L2 kontrol mengambang, L3 sheet/dialog). Tidak ada kaca di atas kaca. Daftar panjang, form hitung stok, tabel, input, layar impor/error memakai permukaan solid.
 - **Blur sungguhan hanya di tingkat Penuh** (API ≥31, RAM ≥6 GB, bukan low-RAM, tidak hemat baterai), maksimal 2 lapis (pil nav + sheet). Selain itu kaca palsu. Blob tidak pernah di-blur realtime.
 - **Kontras WCAG AA:** 4,5:1 teks normal, 3:1 teks besar, ikon, dan batas input. Hitung dengan rumus di `01_visual_warna.md` §2.6 pada komposit terburuk (blob + isi kaca), bukan di latar polos.
-- **Tipografi:** Plus Jakarta Sans; angka `tnum` (cadangan Inter untuk `num.*` bila tnum gagal diverifikasi). Tidak ada teks < 12 sp. Teks ≤14 sp di atas kaca minimal Medium 500. Uji font scale 200%.
+- **Tipografi:** Inter (sans serif modern, keputusan pemilik 20 Des 2026); angka `tnum`. Tidak ada teks < 12 sp. Teks ≤14 sp di atas kaca minimal Medium 500. Uji font scale 200%.
 - **Format angka:** `Rp1.240.000`, desimal koma hanya untuk satuan (`1,5 kg`). Selisih ditulis dengan kata ("kurang 9 potong").
 - **Ruang dan sentuh:** grid 4 dp, radius kartu 24, sentuh minimal 48 dp, tombol −/+ hitung 56 dp.
 - **Ikon:** Phosphor, Regular untuk UI, Fill hanya tab aktif. Tanpa emoji, 3D, atau ikon warna-warni.
@@ -43,7 +44,7 @@ description: Aturan visual Klop: token warna (terang/gelap), kaca glassmorphism 
 
 ## Larangan
 
-- Gradien ungu-biru, kartu premium holografis, tombol sparkle/AI, glow/neon, emoji, ilustrasi 3D, maskot.
+- Gradien ungu-biru, kartu premium holografis, tombol sparkle/AI, glow/neon, emoji, ilustrasi 3D (kecuali satu gambar di `01_visual_warna.md` §6.10), maskot.
 - Merah dominan: angka hero merah, banner merah, tombol merah solid.
 - Teks langsung di atas blob, atau teks abu terang di atas kaca.
 - Grid kartu seragam tanpa hierarki; kaca di semua permukaan.

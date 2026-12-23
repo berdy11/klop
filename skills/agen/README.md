@@ -1,0 +1,27 @@
+# Skill agen (umum, bisa dipakai di proyek lain)
+
+Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa data atau keputusan bisnis proyek tertentu.
+
+**Cara pakai:** baca `agen-riset-dasar`, isi bagian `<...>`, lalu berikan skill yang sesuai kepada agen beserta file hasilnya.
+
+**Memakai di proyek lain:** salin seluruh folder `agen/` ke folder skill proyek itu.
+
+| Skill | Dipakai untuk |
+|---|---|
+| `agen-riset-dasar` | Aturan bersama: cara menulis tugas, batas aman, label bukti, pemeriksaan ulang |
+| `riset-format-data` | Format file dan nama kolom aplikasi lain |
+| `riset-operasional-usaha` | Kebenaran angka contoh dan kebiasaan kerja usaha |
+| `riset-pengguna-perangkat` | Asumsi pengguna, perangkat, jaringan, cara bayar |
+| `riset-langganan` | Tolok ukur langganan dan aturan paywall |
+| `riset-referensi-desain` | Contoh layar nyata dan pilihan arah desain |
+| `riset-kebijakan-google-play` | Kebijakan dan pedoman Google Play menjadi aturan boleh/tidak boleh |
+| `riset-nama-merek` | Kelayakan nama aplikasi di pasar global |
+| `riset-pasar-global` | Negara, bahasa, dan rencana Google Play |
+| `riset-sumber-bahasa` | Skill dan panduan bahasa di GitHub |
+| `riset-bahasa-asli` | Istilah dan sapaan asli per negara |
+| `riset-corong-konversi` | Corong, event, analitik, privasi |
+| `analisa-performa-apps` | Membaca data corong yang ditempel, lalu menentukan perbaikan |
+| `riset-aset-visual` | Audit gambar, arah gaya, inventaris aset |
+| `prompt-gambar-aset` | Prompt gambar transparan untuk semua aset |
+
+**Urutan untuk aplikasi baru:** pengguna dan perangkat → operasional usaha → format data → referensi desain → aset visual → prompt gambar → langganan → corong → pasar global → bahasa.

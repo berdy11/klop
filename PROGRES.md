@@ -1,0 +1,180 @@
+# PROGRES.md: status kerja proyek Klop
+
+**Setiap agen yang membuka G:\Klop wajib membaca file ini setelah `AGENTS.md`, dan memperbaruinya sebelum selesai bekerja** (lihat `AGENTS.md`, bagian awal). Tujuannya agar agen berikutnya langsung tahu posisi pekerjaan tanpa membaca riwayat percakapan.
+
+Cara memperbarui:
+- Tambah entri baru di "Log" (paling atas = terbaru). Isinya: tanggal, apa yang dikerjakan, file yang diubah, dan status commit.
+- Perbarui "Posisi sekarang" dan "Langkah berikutnya".
+- Jangan menulis isi dokumen bisnis di sini (repo publik, `AGENTS.md` §1.10). Cukup sebut nama filenya.
+
+---
+
+## Posisi sekarang (per 23 Des 2026)
+
+- **Nama dan target:** Klop, untuk Indonesia (dikunci pemilik 23 Des 2026). Nama repo, folder, logo, dan prototipe tidak berubah. Aplikasi untuk pasar global adalah proyek terpisah nanti, dengan nama lain.
+- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend belum dimulai.
+- **Prototipe layar:** `prototipe/index.html`, satu file HTML/CSS/JS mandiri, bingkai ponsel 390×844. Lebar bisa diganti 320–430 lewat panel peninjau.
+  - Buka langsung di browser. Font Inter dimuat dari Google Fonts, jadi perlu internet; tanpa internet font jatuh ke system-ui.
+  - Layar: perkenalan, masuk, Setup 1–6, Aha, Beranda, kosong, rincian bahan, Hitung, Hitung aktif, kirim hitung, karyawan, setuju, Catat, cocokkan, Menu, rincian menu, Rapor Menu, Paket, Pengaturan, dan sheet (rumus, simulasi, belanja, paywall).
+  - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
+- **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
+
+## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
+
+1. **Baca `desain/00_aturan_tertinggi_uiux.md` paling awal** untuk pekerjaan UI/UX.
+2. **Aturan UI tertinggi:** Apple HIG. Aturan UX tertinggi kedua: Laws of UX, NN/g, principles.design.
+3. **Alur HIG:** cek tabel "Catatan HIG per topik" di `desain/00_desain_sistem.md`. Bila topiknya belum ada, buka situs HIG, catat barisnya di tabel, lalu terapkan.
+4. **Aturan tampilan dari pemilik** (`00_aturan_tertinggi_uiux.md` §3):
+   - kartu berefek kaca dan semua sudut halus;
+   - tidak ada garis tepi berwarna;
+   - jarak rapat;
+   - teks rata kiri dan mengisi ruang;
+   - judul dan subjudul jelas bedanya;
+   - grafik dasbor berupa tren dengan batang ramping;
+   - header penting menempel saat digulir;
+   - chips digulir mendatar;
+   - bingkai alur bertahap tetap, tombol utama menempel di bawah;
+   - ilustrasi profesional;
+   - font Inter.
+5. **Bahasa:** santai, ramah, dan menyapa langsung (`bahasa/00_panduan_gaya.md`).
+6. **Cek visual sebelum menyerahkan:**
+   - tangkapan layar di lebar 320/360/390/412/430, mode terang dan gelap;
+   - audit kontras AA dan audit luberan.
+
+## Menunggu keputusan pemilik
+
+- Akun pengembang Google Play: pribadi atau organisasi.
+- Corong: definisi aktivasi, tempat data, izin bawaan mati.
+- Logo: cek kemiripan dengan merek lain sebelum dipakai di Play Store.
+- Koreksi isi layar berdasarkan riset 23 Des 2026 (kartu pilih kolom, instruksi ekspor, cara bayar, jalur tanpa kasir, angka contoh): lihat usulan [D] di tiga file `riset/fakta_*.md`.
+- Kata status baru: Aman / Selisih sedang / Selisih besar (menggantikan Perhatikan / Cek); bila disetujui, perbarui `00_konsep.md` §6.
+- Navbar ikon saja berbeda dengan saran HIG Tab bars (label tiap tab). Mengikuti pemilik; dievaluasi saat uji lapangan.
+- Nama tab kelima "Lainnya" ([D]).
+- Pilihan font **Inter** sebagai sans serif modern ([D]).
+- HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
+
+## Langkah berikutnya (usulan)
+
+- Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
+- Paywall memakai harga rupiah.
+- Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
+- Uji ukuran huruf sistem 130% di prototipe (belum dikerjakan).
+- Terapkan aturan baru (header tetap, chips gulir, teks rata) ke layar yang belum dicek satu per satu: rincian menu, Paket, sheet.
+- Lanjutkan layar aplikasi satu per satu mengikuti prototipe.
+
+---
+
+## Log (terbaru di atas)
+
+**23 Des 2026 (lanjutan): audit dan perbaikan desain dengan unslop** (belum di-commit)
+- **Arahan pemilik:** nama tetap Klop, Indonesia saja. Pasar global menyusul sebagai aplikasi lain setelah Klop tampil di Play Store. Kode aplikasi ditunda sampai desain selesai dicek.
+- **Acuan:** github.com/heydamir/unslop (Damir Sokolovsky, @heydamir, CC BY 4.0).
+- **Hasil:** tanda "AI" ringan. Semua usulan disetujui pemilik dan sudah dikerjakan (aturan 35, 39–45): cahaya jingga dihapus dari layar kerja (mengubah butir 35), judul "Halo, Kedai Teduh" jadi periode laporan, tiga bahan yang tampil dua kali di Beranda, garis tegak grafik yang memotong nama menu, cincin progres ganda di Hitung, warna grafik rincian bahan, dan tombol setinggi kurang dari 44 px di 9 layar.
+- **Cek:** tidak ada luberan di 320, 360, 390, dan 430; kontras 4,5:1 lolos, terang dan gelap.
+- **Kode:** Kotlin + Jetpack Compose, dirakit di GitHub Actions; lihat folder `aplikasi/`.
+
+**23 Des 2026 (lanjutan): riset nama dan bahasa Asia, Turki, Arab** (belum di-commit)
+- **Gambar perkenalan:** versi baru dengan garis jingga lebih panjang, `desain/gambar/hero-dua-wadah-v2.webp`.
+- **Nama:** riset nama untuk aplikasi global disimpan di `riset/nama_global.md` (lokal).
+- **Bahasa:** `riset/bahasa_asia_turki_arab.md` selesai, belum dicek penutur asli. Menurut riset pasar, Vietnam, Thailand, Turki, dan Arab belum menjadi tahap awal, jadi bahannya disimpan dulu. Inter tidak mendukung huruf Thai dan Arab.
+- **Skill bahasa GitHub:** `riset/skill_bahasa_github.md` selesai. Tidak ada glosarium dapur/stok yang siap pakai; struktur `bahasa/<kode>/` masih [D] (perlu disetujui pemilik).
+- **Inggris, Spanyol, Portugis:** `riset/bahasa_en_es_pt.md` selesai, belum dicek penutur asli.
+
+**23 Des 2026 (lanjutan): gambar perkenalan, tanpa emoji, riset pasar** (belum di-commit)
+- **Gambar:** dua gambar pemilik disimpan di `desain/gambar/` (1024 px, transparan) dan terpasang di prototipe. Pemilik memilih **dua wadah**; baki disimpan sebagai cadangan. Untuk feature graphic perlu versi 2048 px.
+- **Tanpa emoji:** aturan 38. Panah ketikan dan huruf G diganti ikon.
+- **Pasar global:** `riset/pasar_global_google_play.md`; usulan urutan di sana belum disetujui.
+
+**23 Des 2026 (lanjutan): perkenalan satu layar, aturan Google Play, riset nama** (belum di-commit)
+- **Perkenalan:** empat kartu dan ilustrasinya dihapus. Tempat gambar diisi potongan kartu asli sampai gambar 3D lolos pemeriksaan (`HERO` di prototipe).
+- **Aturan Google Play:** `kebijakan/google_play.md` berlaku; laporan di `riset/kebijakan_google_play.md`. Prototipe masih kurang: kelola langganan, hapus akun, isi kebijakan privasi, dan harga dari Google Play.
+- **Nama:** `riset/nama_global.md` menyarankan ganti nama sebelum rilis. Cek merek resmi belum dilakukan.
+
+**23 Des 2026 (lanjutan): corong konversi dan aset visual selesai diriset** (belum di-commit)
+- **Corong:** `riset/corong_dan_pelacakan.md`. Skill `analisa-performa-apps` diuji buta dengan tiga paket tiruan: A dan B lulus, C gagal, skill diperbaiki, lalu C lulus. A dan B belum diulang dengan skill versi akhir.
+- **Aset visual:** `riset/aset_visual.md`; dua prompt uji di `riset/prompt_gambar.md`.
+- **Agen lain:** nama global dan kebijakan Google Play berjalan; pasar global dan skill GitHub dilanjutkan; dua agen bahasa menunggu.
+
+**23 Des 2026 (lanjutan): kebijakan Google Play dan nama global** (riset berjalan, belum di-commit)
+- **Kebijakan Google Play:** laporan di `riset/kebijakan_google_play.md`, aturan pengembangan di `kebijakan/google_play.md` (draf sampai diperiksa).
+- **Nama global:** `riset/nama_global.md`. Logo, ikon, dan listing jangan difinalkan sebelum nama diputuskan.
+
+**23 Des 2026 (lanjutan): skill agen dan riset aset visual** (belum di-commit)
+- **Skill agen:** 15 skill umum di `skills/agen/`, termasuk `analisa-performa-apps` untuk membaca data corong yang disalin dari database aplikasi. Format datanya disempurnakan setelah riset corong selesai. Aturan baru di `AGENTS.md` §0 butir 7.
+- **Riset berjalan:** aset visual (`riset/aset_visual.md`). Setelah selesai, agen kedua menulis prompt gambar transparan.
+
+**23 Des 2026 (lanjutan): paywall arah C** (belum di-commit)
+- **Prototipe:** layar "Coba Pro 14 hari", versi setelah masa coba selesai, dan halaman "Pilih paket". Panel peninjau punya pilihan paket "Masa coba selesai".
+- **Koreksi fakta:** QRIS dihapus dari prototipe, `03_harga.md` §5, dan skill `harga-paywall`.
+- **Cek:** tidak ada luberan di 320–430; kontras 4,5:1 lolos, terang dan gelap.
+- **Dasar:** `riset/referensi_paywall.md` §5 dan `riset/revenuecat_langganan.md` §6–7.
+
+**23 Des 2026 (lanjutan): aturan "riset dulu" dan target global** (belum di-commit)
+- **Aturan tertinggi baru:** `AGENTS.md` §0, riset dulu baru membuat.
+- **Target pasar diperluas ke global** (`AGENTS.md` §2). Dokumen konsep lokal belum disesuaikan; menunggu hasil riset pasar dan bahasa.
+- **Layar perkenalan dan Setup** perlu ditinjau ulang dari hasil riset.
+- **Riset berjalan (5 agen):** pasar global dan Google Play, bahasa per negara (2 agen), skill bahasa di GitHub, serta pelacakan dan corong konversi. Hasil di `riset/` (lokal).
+- **Referensi paywall selesai:** `riset/referensi_paywall.md`; pemilik memilih arah C.
+- **RevenueCat selesai:** `riset/revenuecat_langganan.md`.
+
+**23 Des 2026: latar gradasi dan riset fakta lapangan** (belum di-commit)
+- **Logo:** logo pilihan pemilik digambar ulang sebagai SVG di `desain/logo/` dan dipasang di layar pembuka prototipe (aturan butir 37).
+- **Riset paywall (sedang berjalan):** `riset/revenuecat_langganan.md` dan `riset/referensi_paywall.md` (lokal).
+- **Latar:** krem hampir putih dengan cahaya jingga kecil di tepi, diukur dari gambar acuan pemilik (aturan butir 35). Kontras teks 4,5:1 lolos di lebar 320–430, terang dan gelap.
+- **Perkenalan:** titik progres tidak lagi tertutup tombol (butir 36).
+- **Perbaikan dokumen:** baris tabel keputusan yang tersisip di atas judul `desain/00_desain_sistem.md` dikembalikan ke tabelnya.
+- **Riset selesai:** isi layar prototipe diperiksa terhadap fakta. Hasil di `riset/fakta_ekspor_kasir.md`, `riset/fakta_operasional_kafe.md`, dan `riset/fakta_pengguna_perangkat.md` (lokal saja). Layar **belum** diubah dari temuan ini; menunggu persetujuan pemilik.
+
+**20 Des 2026 (lanjutan): daftar Hitung diringkas** (belum di-commit)
+- **Daftar bahan wajib:** dikelompokkan per lokasi dan bisa dilipat. Kolom cari muncul bila lebih dari 20 bahan; pencarian belum diuji di browser.
+- **Tinggi layar Hitung:** 1.756 → 1.064 px.
+
+**20 Des 2026 (lanjutan): kolom isian, carousel, daftar panjang** (belum di-commit)
+- **Kolom isian:** garis pasif abu muda; aktif tetap jingga.
+- **Tombol menempel:** semua halaman Setup 1–6 mengambang di bawah (Setup 3 diperbaiki). Layar Hasil 7 hari: tombol di akhir isi.
+- **Bahan bocor terbesar:** jadi carousel mendatar.
+- **Beranda:** hanya 5 baris bahan + "Lihat semua 15 bahan" (tinggi 2.303 → 1.583 px).
+- **Aturan:** butir 11 (diperbarui), 32–34.
+
+**20 Des 2026 (lanjutan): header, pilihan lainnya, tombol tonal, status** (belum di-commit)
+- **Header:** tidak lagi menempel saat digulir. Sub halaman menyatukan tombol kembali dengan judul.
+- **Setup 1:** ada pilihan "Jenis lain" dengan kolom isian.
+- **Kartu pilih kolom:** dimodernkan (tabel ringkas, kolom terpilih disorot, segmen).
+- **Tombol sekunder:** sempat diubah tonal jingga tanpa diminta, lalu dikembalikan ke putih dengan garis tepi abu muda.
+- **Pil status:** tanpa ikon. Kata status diusulkan Aman / Selisih sedang / Selisih besar.
+- **Chips:** bisa digeser dengan seret dan roda mouse.
+- **Aturan:** butir 19, 20, 27–31.
+
+**20 Des 2026 (lanjutan): semua ikon Phosphor light** (belum di-commit)
+- **Ikon:** 39 ikon layar lama diganti ke Phosphor Icons bobot light (MIT), diambil dari github.com/phosphor-icons/core; id simbol (`i-*`) tetap sama.
+
+**20 Des 2026 (lanjutan): putus baris dan ikon** (belum di-commit)
+- **Putus baris:** angka dan satuan kini disatukan dengan spasi tak terputus di seluruh prototipe, dan pembagian baris diseimbangkan (`text-wrap: pretty`). "Susu kental manis putih 490 g" kini terbagi rapi di 320.
+- **Ikon navbar:** diganti ke Phosphor bobot light dengan metafora modern (kisi empat kotak, daftar centang, pensil, cangkir, penggeser).
+- **Pustaka ikon:** Lucide, Tabler, dan Iconoir juga dicek lisensinya.
+- **Aturan:** `desain/00_aturan_tertinggi_uiux.md` §3 butir 25–26.
+
+**20 Des 2026 (lanjutan): sudut, tombol, huruf, navbar, ikon** (belum di-commit)
+- **Sudut:** satu skala sudut konsentris. Chip, tombol kecil, dan tombol segmen kini bersudut 12, wadah segmen 16; jarak chip 8.
+- **Tombol:** tombol aksi dalam kartu ("Lihat kenapa", "Mulai Uji takar") pindah ke kanan.
+- **Huruf:** bobot maksimal 600, label 500, isi 400. Font tetap Inter.
+- **Navbar:** 5 tab ikon saja; tab kelima "Lainnya" membuka layar akun, langganan, dan pengaturan. Ikon navbar memakai Phosphor (MIT).
+- **Grafik tren:** label tanggal diringkas di lebar 370 ke bawah.
+- **Aturan:** `desain/00_aturan_tertinggi_uiux.md` §3 butir 21–25, tabel keputusan dan Catatan HIG (Tab bars) di `desain/00_desain_sistem.md`, `desain/01_visual_warna.md` §6.1.
+- **Pengecekan:** kontras AA lolos terang/gelap; tidak ada luberan di 320/360/390/430.
+
+**20 Des 2026: prototipe dan aturan UI/UX** (sesi agen prototipe; belum di-commit)
+- **Prototipe:** dibuat di `prototipe/index.html`, lalu diperbaiki berdasarkan tinjauan pemilik:
+  - tombol perkenalan di tengah, ilustrasi profesional;
+  - sudut halus, bahasa ramah;
+  - jarak rapat, navbar rapi, garis tepi kartu dihapus;
+  - aman di lebar 320–430;
+  - kartu kaca, grafik tren Beranda, teks rata;
+  - bilah progres Setup dan tombol utama tetap;
+  - font Inter, header menempel, chips gulir.
+- **Dokumen:**
+  - baru: `desain/00_aturan_tertinggi_uiux.md`;
+  - diperbarui: `desain/00_desain_sistem.md` (tabel keputusan dan Catatan HIG per topik), `desain/01_visual_warna.md`, `desain/02_motion_interaksi.md` §3.17, `bahasa/00_panduan_gaya.md`, `bahasa/SKILL.md`, `AGENTS.md`, skill `ui-visual` dan `ux-interaksi`.
+- **Pengecekan:** kontras AA lolos (terang/gelap × Penuh/Hemat), tidak ada luberan di 320/390/430.
+
+**19 Des 2026**: commit `75c8d7f` (panduan bahasa) dan `fb7e822` (aturan agen, skill, desain sistem, mekanisme awal).

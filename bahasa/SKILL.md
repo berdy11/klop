@@ -34,7 +34,8 @@ File:
 
 **Kata**
 - [ ] Setiap istilah ada di 01_glosarium dan dipakai persis sama. Istilah baru → tambahkan ke glosarium dulu.
-- [ ] Sapaan **kamu/-mu**, tidak dicampur "Anda". Label dan tombol tanpa kata ganti bila bisa.
+- [ ] Sapaan **kamu/-mu**, tidak dicampur "Anda". Judul dan teks penjelas menyapa langsung dengan nada santai dan ramah (00 §1 butir 7, keputusan pemilik 20 Des 2026). Tombol, label tab, dan label isian tetap tanpa kata ganti.
+- [ ] Santai, bukan gaul: tanpa "nggak", "gimana", singkatan chat, atau seruan. Layar uang, hapus, dan cadangan tetap datar.
 - [ ] Tombol = kata kerja hasil, 1–3 kata. Bukan OK, Ya/Tidak, Submit, Klik di sini.
 - [ ] Sentence case. Label tanpa titik; kalimat utuh pakai titik.
 - [ ] Ejaan: silakan, analisis, praktik, risiko, antre, kedaluwarsa, omzet.

@@ -8,7 +8,8 @@ description: Aturan alur dan interaksi Klop: token durasi, easing dan spring, ka
 ## Baca dulu
 
 1. `G:/Klop/AGENTS.md`
-2. `G:/Klop/desain/02_motion_interaksi.md` (prinsip §1, token §2, katalog §3, larangan §4, performa §5)
+2. **`G:/Klop/desain/00_aturan_tertinggi_uiux.md`: wajib paling awal.** Berisi aturan tertinggi (Apple HIG), aturan tertinggi kedua (Laws of UX, NN/g, principles.design), aturan pemilik (termasuk bingkai alur bertahap yang tetap), dan daftar periksa sebelum menyerahkan. Sebelum membuat komponen, cek "Catatan HIG per topik" di `00_desain_sistem.md`; bila topiknya belum ada, buka situs HIG, catat, lalu terapkan.
+3. `G:/Klop/desain/02_motion_interaksi.md` (prinsip §1, token §2, katalog §3, larangan §4, performa §5)
 3. `G:/Klop/desain/00_desain_sistem.md`
 4. `G:/Klop/01_mekanisme.md` §1–3 (angka utama dan status), §7 (hitung stok, hitung buta, link), §11 (onboarding dan Aha)
 5. `G:/Klop/02_rancangan_produk.md` §1 (navigasi), §4 (celah 1, 2, 11, 12, 19, 21)

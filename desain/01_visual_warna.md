@@ -1,6 +1,6 @@
 # Klop: sistem visual, warna, dan glass
 
-Status: **v0.1 (19 Des 2026)**. Dokumen ini dibuat agen desain visual. Isinya mengikuti `00_brief_desain.md`, `00_konsep.md`, dan navigasi di `02_rancangan_produk.md` §1. Semua rasio kontras di sini **dihitung**, bukan ditebak. Metodenya ada di §2.6.
+Status: **v0.2 (20 Des 2026)**. v0.2 menambah aturan sudut halus (§5), layar perkenalan (§6.9), dan ilustrasi (§6.10) atas keputusan pemilik. Dokumen ini dibuat agen desain visual. Isinya mengikuti `00_brief_desain.md`, `00_konsep.md`, dan navigasi di `02_rancangan_produk.md` §1. Semua rasio kontras di sini **dihitung**, bukan ditebak. Metodenya ada di §2.6.
 
 Ringkasan keputusan:
 - **Arah warna final: "Jingga Senja di atas Batu Hangat".** Latar netral hangat (bukan abu kebiruan), kaca frosted putih, **satu aksen jingga** yang hanya dipakai untuk *aksi dan posisi* (tab aktif, tombol utama, pilihan). Aksen tidak pernah dipakai untuk *makna data*.
@@ -66,6 +66,7 @@ Nama token netral platform (`kategori.peran.varian`). Nilai alpha ditulis sebaga
 | Token | Nilai | Catatan |
 |---|---|---|
 | `bg.base` | `#F3F1ED` | Batu hangat. Lebih hangat dari referensi (#EEF0F3) agar cocok dengan F&B dan tidak dingin |
+| **Latar (berlaku sejak 23 Des 2026)** | `#F8F5EC` | Krem dengan cahaya jingga kecil di tepi; lihat `00_aturan_tertinggi_uiux.md` butir 35. Baris blob di bawah ini tidak dipakai lagi |
 | `bg.blob.warm` | `#F4C7A1` @ 55% | Blob aprikot pucat, satu di kanan atas |
 | `bg.blob.cool` | `#C8D1CC` @ 55% | Blob sage keabuan, satu di kiri bawah. Menggantikan lavender referensi agar tidak condong ke ungu |
 | Aturan blob | Maksimal 2 blob per layar, diameter 60–90% lebar layar, blur bawaan gambar (bukan realtime) | Blob dirender sebagai **gambar statis atau radial gradient**, bukan objek yang di-blur tiap frame. Teks **tidak boleh** jatuh langsung di atas blob tanpa kaca (`text.tertiary` di atas blob = 4,15:1, gagal) |
@@ -216,6 +217,8 @@ Aturannya:
 
 ### 3.2 Di mana kaca TIDAK dipakai
 
+> **Pembaruan pemilik, 20 Des 2026:** kartu dan wadah di lapisan konten (kartu Beranda, kartu bahan, daftar dalam kartu) **memakai kaca**, bukan datar. Kaca ini berupa putih tembus pandang (terang ±56%, daftar ±70%), garis sorot 1 dp, bayangan lembut, dan blob lembut di latar. Di tingkat Penuh ditambah blur sungguhan 20 dp; di Hemat lebih pekat (±84–90%) tanpa blur. Nav dan sheet tetap kaca paling kuat (HIG Materials: kaca terkuat untuk lapisan kontrol). Tabel di bawah tetap berlaku untuk **input, layar Hitung aktif, dan pesan error**, yang tetap solid. Untuk daftar panjang, isinya diletakkan di dalam wadah kaca yang lebih pekat, bukan langsung di latar. Kontras AA sudah dicek terang/gelap × Penuh/Hemat dengan latar blob terburuk. Rujukan: `00_aturan_tertinggi_uiux.md` §3.
+
 | Area | Permukaan | Alasan |
 |---|---|---|
 | Daftar panjang (daftar bahan, riwayat, transaksi impor) | Solid `surface` + pemisah tipis | Keterbacaan: NN/g menyebut teks di atas latar transparan berubah-ubah tergantung apa di belakangnya. Performa: blur di setiap baris `LazyColumn`/`ListView` saat menggulir mahal. Dokumentasi Flutter menyebut BackdropFilter "relatively expensive, especially if the filter is non-local, such as a blur" |
@@ -255,6 +258,8 @@ Catatan implementasi:
 ## 4. Tipografi
 
 ### 4.1 Pilihan font
+
+> **Pembaruan pemilik, 20 Des 2026:** font diganti ke **sans serif modern**. Font utama sekarang **Inter** (baris kedua tabel). Inter sudah punya `tnum` terverifikasi dan sumbu `opsz`, jadi tidak perlu font cadangan untuk angka. Pilihan Inter sendiri: [D] (perlu disetujui pemilik). Plus Jakarta Sans tidak dipakai lagi. Gerbang verifikasi di bawah tetap berlaku, tetapi untuk file Inter yang dibundel.
 
 | Font | Lisensi | Angka tabular | Catatan | Keputusan |
 |---|---|---|---|---|
@@ -303,9 +308,11 @@ Aturan:
 | Spacing | `4, 8, 12, 16, 20, 24, 32, 40, 48` |
 | Margin layar | 16 dp (layar ≥ 400 dp: 20 dp) |
 | Jarak antar kartu | 12 dp |
+| **Kerapatan** (keputusan pemilik, 20 Des 2026: "jangan terlalu renggang") [K] | Jarak antar blok di dalam layar **8–16 dp**; 24 dp hanya untuk memisahkan kelompok besar. Judul bagian: 20 dp di atas, 8 dp di bawah. Kepala layar: 8 dp ke konten pertama. Padding atas layar 36 dp (termasuk status bar), padding bawah layar bernav 104 dp. Jarak di dalam kartu: 4–12 dp. Ruang kosong besar hanya boleh di layar dengan satu tugas (pembuka, perkenalan, hitung) |
 | Padding kartu | 16 dp (kartu hero 20 dp) |
 | Radius | `xs 8` (input kecil, badge) · `sm 12` (baris daftar dalam kartu) · `md 16` (tombol, input) · `lg 24` (kartu, sesuai referensi) · `xl 28` (sheet atas) · `full` (pil: chip, nav, status) |
 | Radius bersarang | radius dalam = radius luar − padding (kartu 24 dengan padding 12 → elemen dalam 12) |
+| **Semua sudut halus** (keputusan pemilik, 20 Des 2026) [K] | Tidak ada sudut tajam yang terlihat, sekecil apa pun. Bilah progres: tinggi 6 dp, radius penuh di **jalur dan isinya** (ujung isi ikut membulat, tidak terpotong lurus). Batang grafik: radius 4 dp. Garis tepi status kartu: radius penuh. Pemisah bilah (mis. "sudah jelas / belum jelas"): tiap potongan radius penuh. Garis dan ikon: ujung (`cap`) dan sambungan (`join`) membulat. Satu-satunya pengecualian: garis pemisah 1 dp dan garis bantu grafik |
 | Ukuran sentuh | **Minimal 48×48 dp** (Android accessibility guideline). Tombol −/+ di layar Hitung **56 dp**, karena tangan basah dan sibuk |
 | Jarak antar target | ≥ 8 dp |
 | Ikon | **Phosphor Icons** (MIT, ±1.248 ikon, 6 bobot, ada library Flutter resmi; Compose via port komunitas atau ekspor SVG → ImageVector). Bobot **Regular** untuk UI, **Fill** hanya untuk tab aktif. Ukuran 24 dp (nav, tombol), 20 dp (dalam baris), 16 dp (dalam pil) |
@@ -319,15 +326,21 @@ Gaya ikon: garis membulat, sudut bulat, **tanpa** ikon 3D, emoji, atau ikon berw
 
 ### 6.1 Bottom nav pil mengambang (4 tab)
 
+> **Pembaruan pemilik, 20 Des 2026:**
+> - Navbar berisi **5 tab ikon saja**, tinggi 56 dp, memakai ikon Phosphor.
+> - Tab kelima "Lainnya" berisi akun, langganan, dan pengaturan.
+> - Ukuran dan isi di bawah ini diganti oleh `00_aturan_tertinggi_uiux.md` §3 butir 21–25 (skala sudut, tombol kanan, bobot huruf, navbar, ikon).
+
 - **Tata letak:**
   - Pil `glass.2`, tinggi 64 dp, radius penuh.
   - Jarak 16 dp dari tepi kiri, kanan, dan bawah, di atas area gesture sistem (`WindowInsets.navigationBars`).
   - Lebar = layar − 32 dp.
 - **Isi:** 4 item sama lebar, yaitu Beranda, Hitung, Catat, Menu. **Tanpa tombol tengah "sparkle/AI"** seperti referensi, karena Klop tidak punya fitur AI di nav dan tombol sparkle adalah klise (§7).
-- **Item aktif:**
-  - Lingkaran `accent.fill` 48 dp, menonjol 4 dp ke atas dari pil.
-  - Ikon Fill putih 24 dp.
-  - Label di bawah lingkaran: `caption`, `text.primary`.
+- **Item aktif** (diubah atas keputusan pemilik, 20 Des 2026: lingkaran yang menonjol keluar pil dinilai tidak rapi) [K]:
+  - Pil indikator **56×32 dp di dalam nav**, radius penuh, warna `accent.tint` (`#FCE3D2` / gelap `#4A2A16`). Indikator tidak boleh menyembul keluar dari pil nav, tidak memakai bayangan atau glow.
+  - Ikon Fill 24 dp warna `text.accent`, tepat di tengah pil indikator (atas 12 dp). Posisi ikon **tidak melompat** saat tab aktif berganti; hanya pil indikator yang bergeser.
+  - Label di bawahnya: `caption` 12 sp, `text.primary` SemiBold, satu baris (tidak boleh turun baris).
+  - Posisi indikator dihitung dari lebar tab yang sebenarnya, sehingga tetap tepat di tengah tab pada semua lebar layar.
 - **Item tidak aktif:** ikon Regular `text.secondary` + label `caption` `text.secondary`. Label **selalu tampil** (bukan ikon saja), demi pengguna awam.
 - **Badge:** titik oker 8 dp untuk "Perlu dicocokkan" di tab Catat. Tidak memakai angka "+99" (pelajaran dari Majoo di `02_rancangan_produk.md`).
 - **Saat menggulir ke bawah:** pil tetap tampil, tidak disembunyikan, karena pengguna awam bisa kehilangan navigasi. Konten diberi padding bawah 96 dp agar tidak tertutup.
@@ -370,7 +383,7 @@ Gaya ikon: garis membulat, sudut bulat, **tanpa** ikon 3D, emoji, atau ikon berw
 ### 6.5 Kartu status bahan (3 bahan bocor terbesar di Beranda)
 
 - Permukaan `glass.1` (hanya 3 kartu, bukan daftar panjang), radius 24, padding 16.
-- **Tepi kiri:** garis 3 dp warna status, ditambah ikon bentuk di pil. Ini memberi dua penanda selain warna.
+- **Tanpa garis tepi berwarna** (keputusan pemilik, 20 Des 2026; menggantikan "garis 3 dp di tepi kiri" di v0.1). Garis vertikal berwarna di sisi kartu termasuk pola AI slop (§7 butir 16). Status cukup ditunjukkan pil berisi ikon bentuk + kata di kanan atas kartu, sehingga tetap ada penanda selain warna.
 - **Isi:**
   - Nama bahan `title.card`.
   - Rp hilang `num.large`.
@@ -414,6 +427,41 @@ Ini komponen terpenting untuk barista di gudang. Permukaannya **solid**, kontras
 - **Hitung buta:** angka stok sistem **tidak ditampilkan** di komponen ini (sesuai mekanisme hitung buta).
 - **Navigasi:** "Lanjut ›" besar di bawah layar ke bahan berikutnya, plus indikator "4 dari 12" dengan cincin progres `accent.graphic`.
 
+### 6.8b Semua lebar ponsel: tidak ada yang meluber
+
+Keputusan pemilik, 20 Des 2026 [K]. Setiap layar dan sheet wajib dicek visual pada lebar **320, 360, 390, 412, dan 430 dp**, dalam mode terang dan gelap, sebelum dianggap selesai.
+
+- **Tidak ada yang keluar layar atau keluar wadah.** Satu-satunya pengecualian adalah baris chip yang memang digulir ke samping.
+- **Teks panjang turun baris di antara kata,** tidak terpotong di tengah kata. Contoh salah: "Cappuccin-o", "Sebenarny-a". Bila tidak muat, ubah tata letaknya, bukan memotong katanya.
+- **Angka Rp, satuan, label tombol, pil status, chip, label tab, dan segmen** tidak boleh turun baris.
+- **Baris daftar:** nama boleh dua baris. Bila nama dan angka di kanan berebut tempat, angka pindah ke baris kedua (contoh: daftar Menu, "Rp20.000 · modal Rp9.405 (47%)").
+- **Dua tombol berdampingan** hanya bila keduanya muat di 320 dp; bila tidak, ditumpuk.
+- **Ukuran huruf:** skala tetap mengikuti §4.2. Tidak ada teks di bawah 12 sp. Pengecualian satu-satunya: teks segmen boleh turun ke 13 sp di layar ≤340 dp.
+- **Grafik dan kuadran** menghitung posisi dari lebar wadah yang sebenarnya, bukan angka lebar tetap.
+- Di aplikasi: uji juga dengan ukuran huruf sistem 130% (Android "Ukuran font"). Ini belum diuji di prototipe.
+
+### 6.9 Layar perkenalan (onboarding)
+
+Keputusan pemilik, 23 Des 2026 [K]: **satu layar**, menggantikan empat kartu (keputusan 20 Des 2026). Dasar: `riset/aset_visual.md` §2; uji NN/g pada 70 orang menunjukkan kartu tutorial tidak menaikkan keberhasilan (https://www.nngroup.com/articles/mobile-tutorials/, dibuka 23 Des 2026).
+
+- Susunan: gambar → judul → satu kalimat (rata tengah, lebar maks. 320 dp) → tombol "Mulai" lebar penuh yang mengambang di bawah.
+- Tanpa titik langkah, "n dari N", "Lewati", dan panah kembali.
+- Pesan lain muncul di tempatnya: kasir di Setup, tanpa internet saat sinyal hilang, "per bahan, bukan per orang" di layar hasil dan link karyawan.
+
+### 6.10 Gambar dan ilustrasi
+
+Keputusan pemilik, 23 Des 2026 [K], menggantikan aturan vektor datar 20 Des 2026.
+
+- **Gambar terpilih (pemilik, 23 Des 2026):** dua wadah kopi, `desain/gambar/hero-dua-wadah-v2.webp` (garis jingga diperpanjang; versi pertama: `hero-dua-wadah-asli.webp`). Isi wadah kanan sedikit di bawah garis jingga. `hero-baki-asli.webp` hanya cadangan.
+- **Satu gambar 3D halus** hanya untuk layar perkenalan dan feature graphic Google Play: benda dapur keramik matte, paling banyak tiga benda, cahaya lembut dari kiri atas, sudut sekitar 20°, satu titik jingga, latar transparan.
+- **Penjelasan fitur memakai potongan UI asli** yang digambar kode, supaya ikut bahasa, mata uang, dan mode gelap. Datanya cocok dengan layar lain.
+- **Tanpa ilustrasi** di paywall, error, izin, sukses, jenis usaha, dan bahan. Cukup ikon, kalimat, dan tombol.
+- **Dilarang di dalam gambar:** teks, angka, mata uang, merek, orang, tangan, dan logo buatan generator.
+- **Gambar hiasan** tidak dibacakan pembaca layar.
+- **Format:** WebP dengan alpha, 280 dp (840 px), induk minimal 2048 px.
+- **Gambar baru dipasang hanya bila lolos** `riset/aset_visual.md` §8, paling banyak tiga putaran. Sebelum itu, atau bila gagal, layar perkenalan memakai potongan UI asli.
+- **Gerak:** muncul sekali, fade + naik 8 dp, 250 ms. Tanpa loop.
+
 ---
 
 ## 7. Daftar anti AI-slop untuk Klop
@@ -421,7 +469,7 @@ Ini komponen terpenting untuk barista di gudang. Permukaannya **solid**, kontras
 1. **Tidak ada gradien ungu-biru**, termasuk sebagai blob, tombol, atau kartu premium. Kartu "Pro" memakai kaca biasa + aksen jingga tipis, **bukan** gradien holografis pastel seperti kartu "Upgrade to Premium" di referensi.
 2. **Tidak ada tombol sparkle ✦ / "AI"** di nav atau di mana pun. Klop tidak menjual AI; fiturnya rumus yang bisa diketuk.
 3. **Tidak ada emoji di UI**: tidak di status, judul, maupun notifikasi. Ikon garis saja.
-4. **Tidak ada ilustrasi 3D tempelan**, maskot mengambang, atau foto stok barista tersenyum. Empty state memakai ikon garis + kalimat jelas + tombol.
+4. **Tidak ada ilustrasi 3D tempelan** (mengilap, mengambang, warna-warni, atau ditempel di samping UI; pengecualian satu gambar di §6.10), maskot mengambang, atau foto stok barista tersenyum. Empty state memakai ikon garis + kalimat jelas + tombol.
 5. **Tidak ada glow/neon** di sekitar angka, tombol, atau grafik. Bayangan maksimal 10% opacity.
 6. **Tidak ada kartu seragam tanpa hierarki.** Beranda punya satu kartu hero, lalu kartu sekunder yang lebih kecil. Tidak boleh grid 2×2 kartu yang sama besarnya.
 7. **Tidak ada kaca di semua permukaan.** Daftar, form, dan tabel solid (§3.2).
@@ -433,7 +481,9 @@ Ini komponen terpenting untuk barista di gudang. Permukaannya **solid**, kontras
 13. **Tidak ada copywriting AI generik** ("Unlock insights", "Supercharge your café"). Kalimatnya kalimat dapur: "Gula aren kurang 1,2 kg minggu ini."
 14. **Tidak ada huruf Inter/Roboto default tanpa diatur** dan tidak ada letter-spacing lebar di judul ala template.
 15. **Tidak ada border gradien pelangi**, garis tepi berwarna-warni, atau ikon duotone warna-warni.
-16. **Tidak ada dark mode biru-navy** ala template fintech. Gelapnya coklat-hitam hangat.
+16. **Tidak ada garis vertikal berwarna di sisi kartu** (kiri maupun kanan), termasuk sebagai penanda status. Keputusan pemilik, 20 Des 2026. Status memakai pil ikon + kata.
+17. **Tidak ada indikator atau tombol yang menyembul keluar dari wadahnya** (mis. lingkaran tab aktif yang naik melewati pil nav). Keputusan pemilik, 20 Des 2026.
+18. **Tidak ada dark mode biru-navy** ala template fintech. Gelapnya coklat-hitam hangat.
 
 ---
 

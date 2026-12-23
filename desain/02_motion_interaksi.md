@@ -354,6 +354,14 @@ Karena aplikasi offline-first, "refresh" berarti menarik hasil link hitung karya
 
 ### 3.17 Onboarding dan momen Aha
 
+> **Bingkai alur tetap (keputusan pemilik, 20 Des 2026).** Berlaku di Setup 1–6 dan Hitung (perkenalan menjadi satu layar sejak 23 Des 2026):
+> - Bilah progres atau titik langkah, label "n dari N", dan tombol kembali di atas **tidak ikut berpindah halaman**.
+> - Lebar progres bergeser halus ke nilai baru (450 ms, easing standar). Bilah tidak dimuat ulang.
+> - **Hanya isi yang berganti.** Isi lama memudar keluar 120 ms sambil bergeser 16 dp; isi baru masuk 220 ms (easing decelerate).
+> - Tombol utama menempel di bawah layar (sticky) dengan pita gradien tipis di atasnya.
+> - Bila reduced motion aktif, semua perubahan langsung, tanpa geser.
+> Dasar: HIG Layout (konsistensi), Laws of UX Goal-Gradient Effect, dan NN/g heuristik 1 (status sistem terlihat).
+
 - **Langkah onboarding** (6 langkah, `01_mekanisme.md` bagian 11):
   - **Shared axis X** antar-langkah [S]: maju dari kanan, mundur dari kiri, `dur.m`.
   - Indikator titik langkah: titik aktif memanjang menjadi pil (`spring.fast.spatial`).

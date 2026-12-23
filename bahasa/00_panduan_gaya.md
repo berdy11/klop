@@ -1,6 +1,6 @@
 # Klop: panduan gaya bahasa (ID + EN)
 
-Status: **v0.1, 19 Des 2026**. Berlaku untuk semua teks yang dilihat pengguna: layar aplikasi, notifikasi, kartu WA, email, bantuan, dan listing Play Store.
+Status: **v0.2, 20 Des 2026** (v0.1: 19 Des 2026; v0.2 mengubah nada menjadi santai dan menyapa langsung, atas keputusan pemilik, §1 butir 7 dan §2). Berlaku untuk semua teks yang dilihat pengguna: layar aplikasi, notifikasi, kartu WA, email, bantuan, dan listing Play Store.
 
 Label di dokumen ini:
 - **[S]** = aturan bersumber (rujukan di §11).
@@ -25,11 +25,18 @@ Aturan nada:
 4. **Satu permintaan maaf cukup**, hanya untuk kegagalan sistem. Jangan meminta maaf atas angka. [S: BS-ux]
 5. **Tanpa "Selamat!"** di notifikasi rutin. Tanpa confetti verbal ("Hore!", "Mantap!"). [S: BS-web]
 6. **Uang dan data = nada paling datar.** Di layar bayar, hapus, dan pulihkan cadangan: kalimat pendek, tanpa canda. [S: BS-web]
-7. **Bahasa sehari-hari yang baku ringan.** "nggak", "gimana", "banget" tidak dipakai di UI. "Nombok", "klop", "laris" boleh karena bermakna jelas dan bernada positif/netral. ("klop" berlabel *cak* = cakapan di KBBI, artinya "pas, cocok"; dipakai karena memang nama merek.) [S: KBBI; K]
+7. **Santai dan ramah, seolah langsung menyapa pengguna** (keputusan pemilik, 20 Des 2026; menggantikan "baku ringan" di v0.1). Tulis seperti teman yang bicara langsung ke pemilik kafe, bukan seperti surat kantor. [K, pemilik]
+   - **Boleh:** kata sambung lisan yang jelas maknanya: *biar, cuma, bareng, gampang, saja, kok, ya, yuk*. Contoh: "Tulis saja seperti di nota belanja. Harga per gram biar Klop yang hitung."
+   - **Judul dan teks penjelas boleh menyapa langsung:** "Halo, Kedai Teduh", "Selamat datang di Klop", "Kamu catat penjualan di mana?", "Yuk, hitung 15 bahan".
+   - **Tetap tidak dipakai:** singkatan chat dan bahasa gaul yang mengaburkan arti ("nggak", "gimana", "gak", "bgt", "wkwk"), serta seruan ("Hore!", "Mantap!"). Santai tidak sama dengan asal. [K]
+   - **Nada datar tetap berlaku** di layar uang, hapus, dan cadangan (butir 6). Di sana ramahnya cukup lewat sapaan "kamu", tanpa "yuk" atau "kok".
+   - "Nombok", "klop", "laris" boleh karena bermakna jelas dan bernada positif/netral. ("klop" berlabel *cak* = cakapan di KBBI, artinya "pas, cocok"; dipakai karena memang nama merek.) [S: KBBI; K]
 
 ## 2. Sapaan: **kamu** (keputusan)
 
-**Keputusan [K]: aplikasi dan listing berbahasa Indonesia memakai "kamu" (dan "-mu"), tetapi sapaan dihemat: label, tombol, dan judul layar ditulis tanpa kata ganti.**
+**Keputusan [K]: aplikasi dan listing berbahasa Indonesia memakai "kamu" (dan "-mu").**
+
+**Pembaruan pemilik, 20 Des 2026:** sapaan tidak lagi dihemat di judul layar dan teks penjelas. Layar menyapa pengguna secara langsung ("Halo, Kedai Teduh", "Kamu catat penjualan di mana?"). Yang tetap tanpa kata ganti: **tombol, label tab, label kolom isian, dan pil status**, karena harus pendek (≤3 kata, §6). Butir "hemat sapaan" di bawah dibaca sesuai pembaruan ini.
 
 Alasan:
 1. **Persona.** 00_konsep menetapkan nada "teman yang paham dapur" dan sudah memakai "-mu" ("Tetap pakai kasirmu"). "Anda" membuat jarak yang tidak dicari produk ini.
@@ -38,7 +45,7 @@ Alasan:
 4. **Dua sumber mengizinkan keduanya.** [BS-web] menyatakan *kamu* dan *Anda* sama-sama sah, asal tidak dicampur. Microsoft (gaya Indonesia) memakai "Anda" untuk produk umum; itu pilihan merek mereka, bukan aturan bahasa. [S: BS-web, MS-id]
 
 Risiko dan penangkalnya:
-- Pemilik di atas 40 bisa merasa terlalu akrab → **hemat sapaan**. Sebagian besar teks cukup tanpa kata ganti: "Hitung stok selesai", "Simpan resep".
+- Pemilik di atas 40 bisa merasa terlalu akrab → yang dijaga adalah **kejelasan dan kesopanan**, bukan jarak: tidak ada bahasa gaul, tidak ada canda di layar uang. Tombol dan label tetap tanpa kata ganti: "Simpan resep", "Mulai hitung". (Butir ini diubah sesuai pembaruan pemilik 20 Des 2026.)
 - Konteks uang/data tidak berubah ke "Anda". Nada yang menjadi datar, bukan sapaannya. **Mencampur kamu/Anda dilarang.** [S: BS-web]
 - Bila uji pengguna (≥8 pemilik) menunjukkan penolakan pada "kamu", ganti total ke "Anda" lewat pencarian kunci string. Lihat §10 "Belum pasti".
 

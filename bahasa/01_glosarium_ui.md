@@ -117,7 +117,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 90 | Success | (sebut hasilnya: "412 penjualan masuk") | Sukses!, Berhasil! | BS: hasil + detail kunci |
 | 91 | Failed | **Gagal** + sebab | Error, Gagal total | MS ("Gagal…", "Tidak dapat…") |
 | 92 | Error (sebagai kata benda di UI) | (hindari; jelaskan masalahnya) | Error, Galat, Terjadi kesalahan (sendirian) | BS |
-| 93 | Warning | (pakai status Klop: Perhatikan) | Peringatan!, Awas | K |
+| 93 | Warning | (pakai status Klop: Selisih sedang) | Peringatan!, Awas | K |
 | 94 | Pending | **Menunggu** | Pending | K ("Menunggu disetujui") |
 | 95 | In progress | **Sedang berjalan** | On progress, Proses | K |
 | 96 | Draft | **Draf** | Draft | [umum] |
@@ -195,7 +195,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 158 | Calibration period | **Masa kalibrasi** | Learning period | — | KON |
 | 159 | Default threshold | **Batas awal, bukan standar** | Starting limit, not a standard | — | KON 01 §3 |
 | 160 | Rp threshold | **Batas Rp** | Amount limit | — | KON |
-| 161 | Status: ok / watch / check | **Aman / Perhatikan / Cek** | OK / Watch / Check | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
+| 161 | Status: ok / watch / check | **Aman / Selisih sedang / Selisih besar** ([D] usulan 20 Des 2026, perlu disetujui pemilik; sebelumnya Aman / Perhatikan / Cek) | OK / Watch / Check | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
 | 162 | Confidence: certain / likely / verify | **Pasti / Mungkin / Cek dulu** | Sure / Likely / Verify first | — | KON |
 | 163 | Possible cause | **Kemungkinan sebabnya** | Possible cause | penyebab (tanpa "kemungkinan") | KON |
 | 164 | Coverage | **Bahan yang dihitung = X% biaya bahan** | Counted = X% of ingredient cost | coverage | KON 01 §2 |

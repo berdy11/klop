@@ -2,9 +2,38 @@
 
 Klop adalah aplikasi Android untuk kafe dan resto kecil Indonesia. Klop menghitung selisih stok bahan dalam rupiah (seharusnya terpakai vs sebenarnya terpakai) dan menunjukkan kemungkinan sebabnya tanpa menuduh. Ringkasan proyek ada di `README.md`.
 
-**Setiap agen wajib membaca file ini sampai habis sebelum mengerjakan apa pun.** Setelah itu, cari jenis pekerjaanmu di Peta Skill (§3), buka `SKILL.md` yang ditunjuk, lalu baca semua dokumen di kolom "Wajib dibaca" sebelum menulis atau mengubah file.
+**Setiap agen wajib membaca file ini sampai habis sebelum mengerjakan apa pun.**
+
+**Progres proyek:** setelah membaca file ini, baca **`PROGRES.md`**. Isinya: posisi pekerjaan, status commit, keputusan yang menunggu pemilik, dan log. **Sebelum selesai bekerja, perbarui `PROGRES.md`**: tambah entri log, lalu perbarui posisi dan langkah berikutnya. Dengan begitu agen mana pun yang tersambung ke G:\Klop langsung paham progresnya. Keputusan pemilik, 20 Des 2026.
+
+Setelah itu, cari jenis pekerjaanmu di Peta Skill (§3), buka `SKILL.md` yang ditunjuk, lalu baca semua dokumen di kolom "Wajib dibaca" sebelum menulis atau mengubah file.
+
+**Pekerjaan UI/UX** (layar, komponen, alur, prototipe, teks UI, aset toko): baca **`desain/00_aturan_tertinggi_uiux.md` paling awal**, sebelum skill apa pun. Isinya:
+- aturan tertinggi untuk UI, yaitu Apple Human Interface Guidelines; aturan per topiknya disimpan di `desain/00_desain_sistem.md` bagian "Catatan HIG per topik": cek di sana dulu; bila topiknya belum ada, buka situs HIG, catat di tabel itu, lalu terapkan;
+- aturan tertinggi kedua untuk UX, yaitu Laws of UX, Nielsen Norman Group, dan principles.design;
+- semua aturan tampilan yang ditetapkan pemilik.
+
+Keputusan pemilik, 20 Des 2026.
 
 Format mengikuti konvensi AGENTS.md (https://agents.md/) dan Agent Skills (https://agentskills.io/specification). `CLAUDE.md` hanya mengimpor file ini.
+
+## 0. Aturan tertinggi: riset dulu, baru membuat
+
+Keputusan pemilik, 23 Des 2026. Berlaku untuk semua pekerjaan: konsep, fitur, UI, UX, bahasa, frontend, harga, dan aset toko.
+
+1. **Jangan membuat atau memutuskan apa pun yang tidak didasarkan pada hasil riset.** Ini mencegah hal yang tidak relevan, seperti layar perkenalan dan Setup awal yang isinya dikarang (kolom "Qty2", QRIS untuk langganan, "ketuk Bagikan" di semua kasir).
+2. **Urutannya:**
+   - cari dulu di `ilmu/`, `riset/`, `desain/`, dan `bahasa/`;
+   - bila belum ada, lakukan riset menurut `skills/riset-sumber/SKILL.md` dan simpan hasilnya;
+   - tulis keputusan dengan rujukan ke hasil riset itu;
+   - baru membuat.
+3. **Isi contoh juga termasuk:** nama kolom, harga, takaran, jam, jumlah, durasi, dan alur harus mencerminkan keadaan nyata dan cocok antar layar.
+4. **Bila buktinya tidak ditemukan,** tulis "belum ada bukti", tandai sebagai dugaan, dan minta keputusan pemilik sebelum membuatnya. Jangan menutup kekosongan dengan karangan.
+5. **Instruksi langsung pemilik tetap dijalankan.** Bila riset bertentangan dengan instruksi itu, sampaikan faktanya.
+6. **Setiap serah terima menyebut dasar risetnya** (file dan bagian), serta apa yang masih dugaan.
+7. **Tugas agen disimpan sebagai skill.** Setiap tugas agen yang bisa dipakai ulang ditulis atau diperbarui di `skills/agen/<nama>/SKILL.md`, dengan isi umum supaya bisa dipakai di proyek aplikasi lain. Jangan memasukkan data atau keputusan bisnis Klop ke sana. Keputusan pemilik, 23 Des 2026.
+
+**Kebijakan Google Play:** aturan bertanda WAJIB di `kebijakan/google_play.md` berlaku untuk semua layar, kode, dan listing. Bila bertentangan dengan aturan desain, laporkan ke pemilik. Keputusan pemilik, 23 Des 2026.
 
 ## 1. Aturan mutlak
 
@@ -85,6 +114,7 @@ Perbedaan yang sudah diketahui dan keputusannya:
 | Batas paket gratis (10 bahan di `00_konsep.md` §7 draf dan `02_rancangan_produk.md` §5; 15 bahan di `03_harga.md`) | **15 bahan**, riwayat 3 bulan | `03_harga.md` v1.0 lebih baru dan final |
 | Masa kalibrasi ("2 minggu" di `ilmu/01` §9; "4 periode pertama" di `01_mekanisme.md` §3) | **4 periode pertama** [D] | `01_mekanisme.md` v0.2 |
 | Kapan blur sungguhan dipakai (`01_visual_warna.md` §3.3 vs `02_motion_interaksi.md` §5.2) | Ikuti tabel tingkat perangkat di `02_motion_interaksi.md` §5.2 | `desain/00_desain_sistem.md` |
+| Nama dan target pasar | **Klop, untuk kafe dan resto kecil di Indonesia.** Keputusan pemilik, 23 Des 2026; menggantikan "target global" di hari yang sama. Bahasa aplikasi: Indonesia. Pasar global dikerjakan nanti sebagai aplikasi terpisah dengan nama lain, setelah Klop tampil di Play Store | Instruksi pemilik |
 | Kosakata domain (`00_konsep.md` §6) vs kata umum UI (`bahasa/01_glosarium_ui.md`) | Istilah domain (Selisih, Bocor, Hitung stok, Rapor Menu, dll.) mengikuti `00_konsep.md` §6. Kata umum UI (Masuk, Simpan, Batal, dll.) mengikuti `bahasa/`. Bila keduanya menyebut kata yang sama secara berbeda: [D] (perlu disetujui pemilik) | Aturan ini |
 
 ## 3. Peta Skill
@@ -102,6 +132,9 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | Paket, harga, paywall, uji coba, halaman Gratis vs Pro | `skills/harga-paywall/SKILL.md` + `bahasa/SKILL.md` | `03_harga.md`, `ilmu/03_harga_riset.md` |
 | Penyimpanan data, cadangan, relay, langganan di server | `skills/backend-data/SKILL.md` | `01_mekanisme.md` §12, `catatan_backend_awal.md` |
 | Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-klop`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
+| Merancang, menulis kode, atau merilis aplikasi Android (layar beli, izin, privasi, akun, listing) | Skill bidangnya + `skills/agen/riset-kebijakan-google-play/SKILL.md` saat meninjau ulang | `kebijakan/google_play.md` |
+| Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
+| Meluncurkan agen riset, ilustrasi, atau prompt gambar | `skills/agen/README.md`, lalu skill yang ditunjuk | `skills/agen/agen-riset-dasar/SKILL.md` |
 
 Bila pekerjaanmu tidak ada di tabel, baca `README.md` dan dokumen bidang yang paling dekat, lalu usulkan skill baru di `skills/README.md` sebagai [D] (perlu disetujui pemilik).
 
@@ -111,7 +144,7 @@ Bila pekerjaanmu tidak ada di tabel, baca `README.md` dan dokumen bidang yang pa
 2. UI/UX (sedang berjalan: `desain/`, `bahasa/`).
 3. Backend dan paywall (belum final, dibahas nanti).
 
-Jangan melompat ke kode aplikasi sebelum pemilik meminta. Platform (Flutter atau Jetpack Compose) belum diputuskan.
+Pemilik meminta kode aplikasi dimulai pada 23 Des 2026. Platform: **Kotlin + Jetpack Compose** di folder `aplikasi/`, dirakit dan diuji oleh GitHub Actions (`.github/workflows/`). Server dan paywall tetap menunggu perintah pemilik.
 
 ## 5. Selesai berarti
 
@@ -120,3 +153,4 @@ Jangan melompat ke kode aplikasi sebelum pemilik meminta. Platform (Flutter atau
 - Perbedaan dengan dokumen lain sudah dicatat dan diputuskan (§1.8).
 - Hal yang butuh keputusan pemilik disebut di laporan akhir, bukan disembunyikan.
 - Tidak ada file rahasia, tidak ada file dari sumber ilegal.
+- `PROGRES.md` sudah diperbarui: entri log, posisi sekarang, dan langkah berikutnya.

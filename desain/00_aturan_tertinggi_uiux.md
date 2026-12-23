@@ -1,0 +1,245 @@
+# Klop: aturan tertinggi UI dan UX
+
+Status: **v1.0, 20 Des 2026.** Ditetapkan pemilik proyek di chat. Dokumen ini **wajib dibaca pertama kali** oleh setiap agen sebelum mengerjakan apa pun yang menyentuh tampilan atau interaksi: layar, komponen, alur, prototipe, teks UI, aset toko. Setelah itu baru baca skill dan dokumen desain lain (lihat `AGENTS.md` §3).
+
+Label: **[S]** bersumber (URL dibuka 20 Des 2026), **[K]** keputusan pemilik/Klop.
+
+---
+
+> **Sebelum aturan apa pun di dokumen ini: riset dulu, baru membuat** (`AGENTS.md` §0, keputusan pemilik 23 Des 2026). Layar, alur, teks, dan isi contoh harus punya dasar riset yang bisa ditunjuk.
+
+## 0. Urutan rujukan
+
+| Tingkat | Rujukan | Dipakai untuk |
+|---|---|---|
+| **Tertinggi** | Apple Human Interface Guidelines, https://developer.apple.com/design/human-interface-guidelines/ | Semua keputusan **UI**: tata letak, hierarki, tipografi, material/kaca, warna, aksesibilitas, adaptasi ukuran layar |
+| **Tertinggi kedua** | Laws of UX https://lawsofux.com/ · Nielsen Norman Group https://www.nngroup.com/ (terutama 10 Usability Heuristics) · Design Principles https://principles.design/ | Semua keputusan **UX**: alur, beban pikir, umpan balik, kesalahan, pilihan, urutan langkah |
+| Berikutnya | `desain/00_desain_sistem.md`, `01_visual_warna.md`, `02_motion_interaksi.md`, `bahasa/` | Token, komponen, gerak, dan kata khusus Klop |
+
+Catatan penerapan [K, perlu disetujui pemilik]: Klop adalah aplikasi **Android**. Prinsip HIG (hierarki, kejelasan, material, aksesibilitas, adaptasi) dipakai sebagai standar mutu. Hal yang khas platform, seperti gestur kembali, bilah sistem, dan pemilih berkas, tetap mengikuti perilaku Android agar terasa wajar bagi pengguna (Hukum Jakob). Bila HIG dan dokumen Klop bertentangan, ikuti HIG dan catat perbedaannya di `00_desain_sistem.md`.
+
+---
+
+## 1. Aturan UI dari HIG: alur "cek simpanan → buka HIG → catat → terapkan" [K]
+
+Aturan HIG **tidak ditulis di sini**. Aturan itu disimpan per topik di **`desain/00_desain_sistem.md`, bagian "Catatan HIG per topik"**. Keputusan pemilik, 20 Des 2026: agen yang akan membuat apa pun (kartu, grafik, tombol, sheet, nav, daftar) wajib mengikuti alur ini:
+
+1. Cek tabel "Catatan HIG per topik" di `00_desain_sistem.md`.
+2. **Topik sudah ada:** pakai aturan dari tabel. Situs HIG tidak perlu dibuka.
+3. **Topik belum ada:** buka https://developer.apple.com/design/human-interface-guidelines/ pada halaman topik itu, baca aturannya, lalu **tambahkan barisnya ke tabel** (topik, URL, tanggal, aturan inti, penerapan di Klop).
+4. Terapkan aturannya.
+
+Begitu seterusnya. Setiap topik cukup dibuka sekali; agen berikutnya tinggal membaca simpanan. Topik yang sudah tersimpan per 20 Des 2026: Layout, Typography, Materials, Accessibility, Charts, Scroll views.
+
+## 2. Aturan UX dari rujukan tertinggi kedua [S]
+
+**Laws of UX** (https://lawsofux.com/) dan penerapannya di Klop:
+- **Hukum Jakob:** pengguna memakai aplikasi lain hampir sepanjang waktu, jadi pola yang sudah dikenal (nav bawah, tombol kembali, sheet) dipakai apa adanya.
+- **Hukum Hick dan Choice Overload:** waktu memutuskan naik seiring jumlah pilihan. Satu tombol utama per layar; pilihan lanjutan disembunyikan.
+- **Fitts's Law:** target sentuh besar dan dekat jempol. Minimal 48 dp; tombol utama di bawah.
+- **Cognitive Load dan Miller's Law:** pecah informasi menjadi potongan kecil (chunking). Kartu Beranda berisi satu angka utama dan dua ubin pendukung, bukan tabel.
+- **Goal-Gradient Effect:** semangat naik saat tujuan dekat, jadi progres langkah (Setup, Hitung 9/15) selalu terlihat.
+- **Doherty Threshold:** respons di bawah 400 ms. Tampilkan kerangka (skeleton) atau langkah nyata saat memuat.
+- **Law of Proximity dan Common Region:** jarak dan wadah menunjukkan kelompok. Jarak dalam kelompok lebih rapat daripada antar-kelompok.
+- **Aesthetic-Usability Effect:** tampilan yang rapi dan enak dilihat dianggap lebih mudah dipakai. Visual mentah menurunkan kepercayaan.
+- **Paradox of the Active User:** pengguna tidak membaca panduan. Isian bawaan dan contoh langsung di layar.
+
+**Nielsen Norman Group, 10 Usability Heuristics** (https://www.nngroup.com/articles/ten-usability-heuristics/):
+1. Status sistem selalu terlihat, dengan umpan balik cepat (impor bertahap, terkirim/tersimpan offline).
+2. Bahasa pengguna, bukan istilah internal (lihat `bahasa/`).
+3. Kendali dan kebebasan: selalu ada jalan keluar (Kembali, Urungkan, Lewati).
+4. Konsisten dan mengikuti standar.
+5. Cegah kesalahan (peringatan angka hitung >3×, peringatan harga).
+6. Kenali, bukan mengingat: tampilkan pilihan, jangan minta pengguna mengingat.
+7. Fleksibel dan efisien: tekan lama untuk cepat, belanja rutin.
+8. Estetis dan minimalis: tiap elemen tambahan bersaing dengan yang penting.
+9. Bantu mengenali, memahami, dan memulihkan kesalahan, dengan bahasa jelas dan jalan perbaikan.
+10. Bantuan dan dokumentasi hanya bila perlu, ringkas, dan di tempatnya.
+
+**Design Principles** (https://principles.design/): prinsip desain adalah pernyataan jelas yang membantu tim mengambil keputusan dan kompromi secara konsisten. Klop memakai prinsipnya sendiri: tenang, jujur, tidak menuduh, rupiah dulu, hemat ketikan (`AGENTS.md` §1, `bahasa/00_panduan_gaya.md` §1). Setiap prinsip baru harus benar-benar membantu memutuskan kompromi; bila tidak, prinsip itu dibuang.
+
+---
+
+## 3. Aturan pemilik dari tinjauan prototipe (20 Des 2026) [K]
+
+Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
+
+**Teks dan perataan**
+1. **Teks isi rata kiri dan mengisi ruang** (flex: 1 / `Modifier.weight(1f)` / `Expanded`). Tidak boleh ada teks yang menggantung di dekat kanan sementara area kiri kosong.
+2. Yang boleh di kanan hanya nilai pendek: angka Rp, pil status, satuan, chevron. Keterangan panjang selalu di kiri, di bawah judulnya.
+3. Judul dan subjudul jelas bedanya lewat ukuran, bobot, dan warna (HIG Typography, lihat "Catatan HIG per topik").
+4. Teks tidak boleh bertumpuk, terpotong, atau meluber di lebar 320–430 dp (`01_visual_warna.md` §6.8b).
+
+**Permukaan**
+5. **Kartu dan wadah memakai efek kaca (glassmorphism), bukan datar:** putih tembus pandang, garis sorot tipis di tepi, bayangan lembut, dan latar blob lembut di belakangnya agar kacanya terlihat. Rinciannya di `01_visual_warna.md` §3.
+6. Semua sudut halus. Tidak ada garis vertikal berwarna di sisi kartu. Tidak ada elemen yang menyembul keluar wadahnya.
+
+**Grafik**
+7. Dasbor memakai grafik yang enak dilihat dan langsung terbaca: cincin progres, bilah mini dengan ujung membulat, dan ubin angka. Tidak boleh bilah hitam tebal atau tabel mentah. Warna data memakai token grafik (`c1`, `c2`), bukan warna status.
+
+**Jarak dan navigasi**
+8. Jarak rapat dan berirama (`01_visual_warna.md` §5 "Kerapatan"). Nav bawah rapi: indikator pil di dalam nav.
+
+**Alur bertahap** (perkenalan, Setup, Hitung)
+9. **Bingkai alur tetap di tempat:** bilah progres, label langkah, tombol kembali di atas, dan tombol utama di bawah tidak ikut berpindah halaman.
+10. **Hanya isinya yang berganti,** dengan transisi halus: isi lama memudar keluar 120 ms, isi baru masuk 220 ms dengan geser 16 dp. Bilah progres **bergeser halus** ke nilai baru (450 ms, easing standar), tidak dimuat ulang.
+11. **Tombol utama menempel di bawah layar** (sticky). Isi yang panjang digulir di belakangnya, dengan pita gradien tipis agar tetap terbaca. **Diperbarui 20 Des 2026 (pemilik):** di **semua halaman Setup 1–6, perkenalan, dan formulir langkah**, tombol utama **selalu mengambang di bawah**, juga bila isinya panjang. Tombol pendampingnya (misal "Pilih file lain") ikut mengambang di atasnya. **Pengecualian:** layar hasil atau penjelasan setelah alur (contoh: "Hasil 7 hari penjualanmu") meletakkan tombol di akhir isi, dan tombol ikut tergulir.
+
+**Visual dan bahasa**
+12. Perkenalan hanya satu layar. Gambar mengikuti `01_visual_warna.md` §6.10: satu gambar 3D matte, selain itu potongan UI asli. **Diperbarui 23 Des 2026 (pemilik).**
+13. Bahasa santai, ramah, dan langsung menyapa (`bahasa/00_panduan_gaya.md` §1).
+
+**Komposisi, grafik, header, chips** (tinjauan kedua pemilik, 20 Des 2026)
+15. **Teks menyebar rata dan memakai seluruh lebar wadah.** Nama di kiri dengan flex 1; nilai pendek (jumlah terjual, Rp) di kanan pada baris yang sama. Tombol aksi dalam baris (Cocok, Ubah, Abaikan) **membagi lebar rata** (grid 3 kolom), tidak menumpuk di satu sisi.
+16. **Whitespace seimbang:** tidak ada area kosong besar di satu sisi kartu sementara sisi lain penuh. Satu angka utama per kartu, lalu grafik selebar kartu, lalu ubin pendukung.
+17. **Grafik dasbor yang menarik:** tren beberapa minggu dengan batang ramping membulat; minggu ini disorot warna aksen, minggu lain abu lembut; label tanggal di bawahnya. Grafik tumbuh sekali saat dibuka (350 ms, jeda 50 ms), tanpa loop.
+18. **Teks di dalam atau di samping grafik kecil tidak boleh lebih besar dari teks pendukung.** Cincin kecil (36 dp) tanpa angka di dalam; angkanya ditulis di sampingnya dengan ukuran label (14–15 sp).
+19. **Header ikut tergulir, tanpa latar, garis, atau blur** (pembaruan pemilik, 20 Des 2026). Ini menggantikan aturan header tempel sebelumnya, yang menurut pemilik terlihat buruk.
+    - **Sub halaman** (rincian bahan, Gratis atau Pro, kirim hitungan, dan sejenisnya): tombol kembali/tutup **sebaris dengan judul**. Tidak boleh ada baris header yang hanya berisi tombol kembali lalu ruang kosong.
+    - Pil status atau aksi tambahan diletakkan di bawah judul, bukan di header kosong.
+20. **Chips satu baris digulir mendatar bila tidak muat.** Chip tidak boleh diperkecil, dipadatkan, dipotong kata, atau turun baris. Tepi kanan memudar 32 dp sebagai petunjuk ada lanjutan; ada ruang 16 dp setelah chip terakhir agar bisa digulir sampai habis; snap ke awal chip. Chips pilihan yang memang sedikit (misal 4 alasan buang) boleh membungkus ke baris berikutnya. **Wajib benar-benar bisa digeser:** sentuh (Android), seret mouse, dan roda mouse (pratinjau desktop). Uji dengan menggeser, bukan hanya melihat.
+
+**Sudut, tombol, huruf, navbar, ikon** (tinjauan ketiga pemilik, 20 Des 2026)
+21. **Satu skala sudut, konsentris.** Elemen di dalam wadah memakai sudut wadah dikurangi jarak dalamnya (HIG: sudut konsentris). Skala Klop:
+    - kontrol setinggi 48 dp ke atas (tombol utama, input): **16**;
+    - kontrol 32–44 dp (tombol kecil, chip, tombol segmen): **12**;
+    - wadah di dalam kartu (ubin, grafik): **16**;
+    - kartu: **24**;
+    - sheet: **28**;
+    - segmen: wadah 16, jarak dalam 4, tombol 12.
+
+    Bentuk pil penuh hanya untuk pil status (label, bukan kontrol) dan navbar. Jarak antar-chip 8 dp ke samping maupun ke bawah, tanpa margin tambahan.
+22. **Tombol aksi di dalam kartu rata kanan** (contoh: "Lihat kenapa", "Mulai Uji takar"). Posisi ini dekat ibu jari kanan dan sesuai Fitts's Law. Bila ada dua tombol, yang utama paling kanan. Pengecualian: tombol aksi baris yang membagi lebar rata (butir 15), dan tombol utama layar yang selebar layar.
+23. **Huruf tidak terlalu tebal.** Bobot huruf tebal terasa "nyolot" ke pengguna. Skala bobot Inter:
+    - angka besar dan judul: maksimal **600**;
+    - label tegas, tombol, dan tab aktif: **500**;
+    - isi: **400**;
+    - 700 ke atas tidak dipakai.
+
+    Tetap hindari bobot tipis di bawah 400 (HIG Typography).
+24. **Navbar lima tab, ikon saja tanpa nama:** Beranda, Hitung, Catat, Menu, dan **Lainnya** (akun, langganan, pengaturan). Ketentuannya:
+    - setiap tab wajib punya `aria-label` dan nama yang dibacakan pembaca layar;
+    - ikon tab aktif versi terisi di atas pil `accent.tint`;
+    - ikon tab tidak aktif versi garis.
+
+    **Perbedaan dengan HIG:** halaman Tab bars menyarankan label pada setiap tab. Pemilik memutuskan ikon saja, jadi keputusan pemilik yang diikuti. Risikonya dicatat: ikon tanpa nama lebih sulit dikenali pengguna baru. Bila uji lapangan menunjukkan pengguna bingung, label dikembalikan.
+25. **Ikon modern, ringan, dan minimalis: Phosphor Icons bobot *light*** (MIT, github.com/phosphor-icons/core). Pakai garis tipis untuk keadaan biasa dan *fill* untuk keadaan aktif, dengan ukuran 24 dp.
+    - Hindari metafora lama yang terasa klasik. Contoh: Beranda memakai kisi empat kotak (`squares-four`), bukan rumah; Lainnya memakai penggeser (`sliders-horizontal`), bukan roda gigi.
+    - Navbar saat ini: `squares-four`, `list-checks`, `pencil-simple-line`, `coffee`, `sliders-horizontal`.
+    - Pustaka lain yang sudah dicek lisensinya (20 Des 2026): Lucide (ISC), Tabler Icons (MIT), Iconoir (MIT). Boleh dipakai bila Phosphor tidak punya ikonnya, asalkan gaya garisnya disamakan. Dalam satu layar tidak boleh mencampur dua pustaka.
+    - **Semua ikon prototipe sudah Phosphor light** (39 ikon layar dan 5 ikon navbar, 20 Des 2026), diambil dari repositori resminya. Ikon baru juga wajib dari Phosphor light.
+26. **Teks tidak boleh putus jelek di layar mana pun** (contoh salah: "Susu kental manis putih 490" lalu "g" sendirian di baris berikutnya).
+    - **Angka dan satuannya selalu satu kesatuan:** 490 g, 1,5 L, 18 g, Rp76.000, Sab 19 Des. Di HTML pakai spasi tak terputus (`&nbsp;`, U+00A0); di Android pakai `\u00A0` di string resource.
+    - **Tidak boleh ada satu kata atau satuan sendirian di baris terakhir.** Pembagian baris diseimbangkan: CSS `text-wrap: pretty`; Compose `LineBreak.Paragraph`; Flutter `TextWidthBasis`/pengukuran ulang.
+    - Nama di baris daftar maksimal 2 baris, lalu elipsis. Nilai di kanan (tanggal, Rp) tidak boleh mendesak nama sampai terpotong per huruf.
+    - Uji dengan nama terpanjang yang realistis (misal "Susu kental manis putih 490 g") di lebar 320, 360, 390, 412, dan 430.
+
+**Pilihan, tombol, status, tabel** (tinjauan keempat pemilik, 20 Des 2026)
+27. **Setiap daftar pilihan yang mungkin tidak lengkap wajib punya pilihan "lainnya" yang bisa diisi sendiri.**
+    - Contoh: jenis usaha ("Jenis lain": tidak ada di daftar? tulis sendiri), kasir, satuan, alasan terbuang, kategori menu, dan wadah atau lokasi simpan.
+    - Pilihan ini selalu paling akhir dan memakai ikon tambah. Bila dipilih, kolom isian muncul tepat di bawah daftar dan langsung siap diketik.
+    - Isian sendiri disimpan dan muncul sebagai pilihan biasa di lain waktu.
+28. **Tombol sekunder tetap putih (`surface`) dengan teks `text.primary`, tetapi garis tepinya lembut**: 1 dp abu muda (`#D9D3CB` terang, `#4A433C` gelap), bukan abu gelap atau hitam yang mencolok. Keputusan pemilik, 20 Des 2026.
+    - **Warna tombol tidak boleh diubah tanpa diminta.** Bila pemilik hanya mengeluhkan garis tepi, yang diubah hanya garis tepinya.
+    - Tombol tersier (aksi baris seperti Ubah dan Abaikan) berlatar `sunk` tanpa garis.
+    - Garis tepi tegas (3:1, WCAG 1.4.11) tetap wajib untuk kolom isian.
+29. **Pil status hanya berisi kata, tanpa ikon di sampingnya.** Ikon segitiga, wajik, atau titik di samping kata status adalah hiasan AI slop. Informasi tidak bergantung pada warna saja karena kata statusnya selalu tertulis (HIG Accessibility).
+30. **Kata status: Aman · Selisih sedang · Selisih besar** ([D], perlu disetujui pemilik).
+    - Alasannya: "Perhatikan" dan "Cek" adalah kata perintah, tidak sejajar dengan "Aman" yang menggambarkan keadaan, dan terasa menyuruh atau menegur pemilik kafe.
+    - Versi baru memakai istilah domain "selisih", netral, tidak menuduh siapa pun (`AGENTS.md` §1.3), dan menggambarkan keadaan bahannya.
+    - Bila disetujui, glosarium dan `00_konsep.md` §6 perlu diperbarui pemilik.
+31. **Tabel pratinjau data bergaya modern:**
+    - tampilkan hanya kolom yang perlu untuk keputusan (contoh: Item, Qty, Qty2; Tanggal dibuang);
+    - tanpa garis grid tebal; pemisah baris 1 dp `line`;
+    - kolom yang sedang dipilih disorot `accent.tint`;
+    - pilihan kolom memakai kontrol segmen, bukan chip;
+    - wadahnya kartu kaca putih, bukan kotak kuning peringatan.
+
+**Kolom isian, kartu penting, daftar panjang** (tinjauan kelima pemilik, 20 Des 2026)
+32. **Garis kolom isian lembut saat pasif, jingga saat aktif.**
+    - Pasif: 1 dp `#CFC8BF` (terang) / `#554D45` (gelap), tidak abu gelap atau hitam.
+    - Aktif atau fokus: garis 2 dp `accent` jingga, seperti sekarang.
+    - **Perbedaan dengan WCAG 1.4.11** (batas komponen 3:1): garis pasif ini sekitar 1,6:1. Pemilik memilih tampilan lembut. Penggantinya: label selalu terlihat di atas kolom, contoh isian di dalam kolom, tinggi 52 dp, dan latar kolom putih yang berbeda dari kartu. Pakai kembali garis tegas bila mode kontras tinggi sistem aktif.
+33. **Kartu penting yang tinggi ditampilkan sebagai carousel mendatar, bukan ditumpuk ke bawah** (contoh: Bahan bocor terbesar).
+    - **Kapan:** ada 2 kartu atau lebih yang masing-masing tingginya lebih dari sekitar 150 dp dan setara pentingnya.
+    - **Bentuknya:**
+      - geser mendatar dengan snap ke awal kartu;
+      - kartu berikutnya **mengintip 28–40 dp** sebagai petunjuk bisa digeser;
+      - tinggi kartu disamakan;
+      - tombol aksi di dasar kartu, rata kanan.
+    - **Batas:** maksimal 5 kartu. Bisa digeser dengan sentuh, seret mouse, dan roda mouse.
+    - **Daftar lengkap** tetap tersedia dalam bentuk baris ringkas (di bawahnya atau di layar sendiri).
+    - **Jangan dipakai untuk:** daftar yang harus dibandingkan berurutan, atau isian formulir.
+34. **Daftar panjang (data pengguna bisa ratusan baris) tidak boleh membuat layar ringkasan tergulir tanpa ujung.**
+    - **Layar ringkasan** (Beranda dan sejenisnya): maksimal **5 baris**, lalu tombol "Lihat semua n bahan". Target tinggi layar ringkasan **maksimal sekitar 2 kali tinggi layar**. Saat ini Beranda 1.583 px, sekitar 1,9 layar (perkiraan) di 390×844.
+    - **Layar daftar penuh:**
+      - baris ringkas maksimal 72 dp, bukan kartu tinggi;
+      - dikelompokkan (lokasi atau kategori), dengan judul kelompok;
+      - ada **kolom cari bila lebih dari 20 item**, dan filter chips yang bisa digeser;
+      - dimuat bertahap (lazy list/paging), bukan semua sekaligus.
+    - **Dilarang** menumpuk kartu tinggi per item untuk data yang bisa bertambah.
+    - **Uji dengan data besar:** minimal 100 bahan dan 60 menu. Catat tinggi gulir layar ringkasan sebelum menyerahkan.
+    - **Contoh penerapan (layar Hitung):**
+      - daftar bahan wajib dikelompokkan per lokasi;
+      - setiap kelompok berupa baris lipat (nama lokasi, jumlah bahan, tanggal hitung terakhir), terlipat secara bawaan;
+      - kolom cari muncul otomatis bila bahan lebih dari 20; hasil cari membuka kelompok yang cocok;
+      - tinggi layar turun dari 1.756 ke 1.064 px (sekitar 1,3 layar).
+
+**Latar gradasi** (tinjauan pemilik, 23 Des 2026)
+35. **Latar layar: krem bersih, jingga hanya cahaya kecil di tepi.** Menggantikan dua blob aprikot dan sage.
+    - **Diperbarui 23 Des 2026 (pemilik):** cahaya hanya di pembuka, perkenalan, masuk, dan langganan. Semua layar kerja (Setup, Beranda, Hitung, Catat, Menu, rincian, Lainnya) memakai krem polos, supaya angka menjadi pusat perhatian.
+    - **Dasar:** satu warna krem hampir putih, `#F8F5EC` (terang) / `#14110E` (gelap). Dasar tidak boleh ikut peach.
+    - **Cahaya utama:** tepi kanan di sekitar 63–71% tinggi layar, tepi kiri di sekitar 42–50%. Tiap cahaya terdiri dari kuning madu di atas dan jingga koral di bawah. Pusatnya di luar tepi layar, lebarnya sekitar sepertiga layar, lalu memudar.
+    - **Cahaya pendamping:** kanan atas dan kiri bawah, sangat pucat.
+    - **Rasio:** tengah layar tetap krem. Bila jingga terasa mendominasi, kecilkan cahayanya.
+    - Posisi dan warna diukur dari piksel gambar acuan pemilik; angka persisnya keputusan desain [D].
+    - **Diam:** tidak bergerak dan tidak ikut tergulir. Dibuat dengan `RadialGradient` biasa, tanpa blur realtime.
+    - Bilah atas Setup dan alas tombol mengambang memakai potongan latar yang sama, supaya tidak ada batas yang terlihat.
+    - Semua teks di atas latar harus lolos 4,5:1 di titik terburuk yang bisa dilewati saat digulir.
+36. **Titik progres dan tombol mengambang tidak boleh bertumpuk.** Jarak minimal 16 dp; cek di lebar 320, 360, 390, dan 430.
+
+**Logo** (keputusan pemilik, 23 Des 2026)
+37. **Logo Klop: dua bentuk yang saling mengunci**, jingga dan hitam hangat. Berkas acuan ada di `desain/logo/`:
+    - `klop-logo.svg` untuk latar terang, `klop-logo-gelap.svg` untuk latar gelap (bagian hitam menjadi krem), `klop-ikon-aplikasi.svg` untuk ikon aplikasi.
+    - Warna: jingga `#E8650F`, hitam `#1C1916`, krem `#F8F5EC`.
+    - Jangan diputar, dicerminkan, diberi gradasi, bayangan, atau garis tepi, dan jangan mengubah lebar celahnya.
+    - Ruang kosong di sekelilingnya minimal seperempat lebar logo [D].
+38. **Tidak ada emoji di UI; semuanya ikon modern** (pemilik, 23 Des 2026).
+    - Berlaku di layar, tombol, notifikasi, sheet, link karyawan, dan listing.
+    - Panah, centang, silang, dan bintang juga tidak diketik sebagai huruf; pakai ikon Phosphor dari set yang sama.
+    - Tanda hitung (+, −, ×) di dalam rumus tetap boleh karena itu angka, bukan ikon.
+    - Tombol masuk Google memakai logo G resmi berwarna (`kebijakan/google_play.md` UIX-12).
+
+**Audit unslop** (disetujui pemilik, 23 Des 2026)
+
+Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop. Bila bertentangan dengan aturan pemilik di atas (misalnya kartu kaca), aturan pemilik yang berlaku.
+
+39. **Arah desain.** Karakter: teliti, tenang, hangat. Dunia: rak bahan dan wadah kopi di dapur kafe. Satu pusat perhatian per layar.
+40. **Judul layar menyebut isi atau periode, bukan sapaan** (contoh: "Laporan 12–18 Des", nama usaha kecil di atasnya).
+41. **Data yang sama tidak tampil dua kali di satu layar.** Bahan di kartu geser tidak diulang di daftar bawahnya; progres cukup satu penanda.
+42. **Satu warna aksen per grafik.** Jingga untuk angka yang diperiksa ("sebenarnya", "belum jelas"); pembandingnya abu.
+43. **Garis takar** adalah ciri khas: garis jingga pendek yang menandai batas "seharusnya", sama seperti pada gambar dua wadah. Hanya dipakai untuk arti itu.
+44. **Nama di grafik tidak dipotong garis bantu.** Pilih sisi yang bebas; bila tidak ada, garis berhenti di belakang nama.
+45. **Area sentuh tombol minimal 44 px di prototipe,** walau bentuknya lebih kecil. Di Android ikuti 48 dp. Tautan di tengah kalimat dikecualikan.
+
+**Cek sebelum menyerahkan**
+14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
+
+---
+
+## 4. Daftar periksa singkat
+
+- [ ] Sudah membaca dokumen ini, lalu skill dan dokumen desain terkait.
+- [ ] Topik HIG untuk komponen yang dibuat sudah ada di "Catatan HIG per topik" (`00_desain_sistem.md`); bila belum, sudah dibuka di situs HIG dan dicatat.
+- [ ] Hierarki: satu hal terpenting per layar, di atas-kiri; judul vs subjudul jelas.
+- [ ] Teks isi rata kiri dan mengisi lebar; hanya nilai pendek di kanan.
+- [ ] Kartu/wadah kaca; nav dan sheet kaca paling kuat; Hemat lebih pekat.
+- [ ] Sudut halus; tidak ada garis tepi berwarna; tidak ada yang menyembul.
+- [ ] Jarak rapat (8–16 dp antar blok).
+- [ ] Alur bertahap: bingkai tetap, isi berganti halus, tombol utama menempel di bawah.
+- [ ] Tidak ada yang meluber atau terpotong di 320–430 dp, terang dan gelap.
+- [ ] Kontras AA lolos; status tidak hanya warna.
+- [ ] Header penting tetap menempel saat digulir, tanpa celah di atasnya.
+- [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
+- [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.
+- [ ] Tangkapan layar sudah dilihat sendiri sebelum lapor selesai.
