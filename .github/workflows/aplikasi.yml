@@ -15,8 +15,19 @@ concurrency:
 
 jobs:
   rakit:
+    name: ${{ matrix.nama }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nama: mesin
+            tugas: ":mesin:test"
+          - nama: layar
+            tugas: ":app:testDebugUnitTest"
+          - nama: apk
+            tugas: ":app:lintDebug :app:assembleDebug"
     defaults:
       run:
         working-directory: aplikasi
@@ -29,23 +40,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 9.9.4
-      - name: Tes mesin hitung
-        run: gradle :mesin:test --console=plain
-      - name: Tes layar, lint, dan rakit APK
-        run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue --console=plain
-      - name: Simpan APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: klop-uji-apk
-          path: aplikasi/app/build/outputs/apk/debug/*.apk
-          retention-days: 14
-      - name: Simpan tangkapan layar dan laporan
+      - run: gradle ${{ matrix.tugas }} --continue --console=plain
+      - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: tangkapan-layar
+          name: hasil-${{ matrix.nama }}
+          if-no-files-found: ignore
           path: |
+            aplikasi/app/build/outputs/apk/debug/*.apk
             aplikasi/app/build/tangkapan/*.png
             aplikasi/app/build/reports/lint-results-debug.txt
-            aplikasi/app/build/reports/tests/**
-          retention-days: 7
+            aplikasi/*/build/reports/tests/**
+          retention-days: 14
