@@ -6,7 +6,10 @@ plugins {
 android {
     // [D] ID paket tidak bisa diganti setelah unggahan pertama ke Play Console: kunci bersama pemilik dulu.
     namespace = "id.klop.app"
-    compileSdk = 37
+    // Compose 1.13 butuh minimal 37.1.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "id.klop.app"
