@@ -1,0 +1,295 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasang email Kloply</title><style>
+body{margin:0;background:#F3F1ED;color:#1C1916;font:16px/24px Inter,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:32px 20px 64px}h1{font-size:24px;line-height:32px;font-weight:600;margin:0 0 8px}h2{font-size:17px;font-weight:600;margin:0}p{margin:2px 0 14px;color:#5A534B}section{background:#fff;border-radius:20px;padding:20px;margin-top:12px}div{display:flex;gap:8px}button{flex:1;min-height:48px;border:1px solid #D9D3CB;border-radius:14px;background:#fff;font:inherit;font-weight:500;color:inherit;cursor:pointer}button.ok{background:#FCE3D2;border-color:#FCE3D2;color:#9A3D06}button:focus-visible{outline:2px solid #9A3D06;outline-offset:2px}textarea{position:absolute;left:-9999px}a{color:#9A3D06}
+</style></head><body><main><h1>Pasang email Kloply</h1><p>Buka <a href="https://supabase.com/dashboard/project/ytzikkbojejdflclkdvk/auth/templates" target="_blank" rel="noopener">halaman templat di Supabase</a>. Untuk tiap email: tempel subjek, ganti seluruh isi, lalu simpan.</p>
+<section><h2>Confirm sign up</h2><p>Satu langkah lagi, akun Kloply-mu jadi</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Satu langkah lagi, akun Kloply-mu jadi</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Satu langkah lagi, akun Kloply-mu jadi&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Ketik kodenya di aplikasi sebelum 10 menit.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/pembuka.png&quot; width=&quot;180&quot; height=&quot;154&quot; alt=&quot;&quot; style=&quot;display:block;border:0;margin:0 auto 20px&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Satu langkah lagi&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Ketik kode ini di aplikasi, lalu kita mulai hitung stokmu.&lt;/p&gt;
+&lt;p style=&quot;margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0&quot;&gt;&lt;span style=&quot;display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06&quot;&gt;Berlaku 10 menit&lt;/span&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang mendaftar? Biarkan saja, akunnya tidak akan aktif.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Magic link or OTP</h2><p>Kode masuk Kloply</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Kode masuk Kloply</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Kode masuk Kloply&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Ketik kodenya di aplikasi sebelum 10 menit.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Ini kode masukmu&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Ketik di aplikasi untuk lanjut ke catatan usahamu.&lt;/p&gt;
+&lt;p style=&quot;margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0&quot;&gt;&lt;span style=&quot;display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06&quot;&gt;Berlaku 10 menit&lt;/span&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Kode ini cuma untukmu. Kami tidak pernah menanyakannya, lewat WA sekalipun.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Change email address</h2><p>Kode ganti email Kloply</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Kode ganti email Kloply</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Kode ganti email Kloply&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Ketik kodenya di aplikasi kalau memang mau pindah email.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Pindah ke email baru&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Akunmu akan pindah dari &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;{{ .Email }}&lt;/strong&gt; ke &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;{{ .NewEmail }}&lt;/strong&gt;. Kalau sudah benar, ketik kode ini di aplikasi.&lt;/p&gt;
+&lt;p style=&quot;margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0&quot;&gt;&lt;span style=&quot;display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06&quot;&gt;Berlaku 10 menit&lt;/span&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang minta? Jangan ketik kodenya, dan jangan berikan ke siapa pun.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Reset password</h2><p>Kloply tidak pakai kata sandi</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Kloply tidak pakai kata sandi</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Kloply tidak pakai kata sandi&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Mau masuk? Cukup minta kode baru di aplikasi.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Tidak perlu kata sandi&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Ada yang minta ganti kata sandi akunmu, padahal Kloply memang tidak memakainya. Mau masuk? Cukup minta kode baru di aplikasi.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang minta? Biarkan saja, tidak ada yang berubah di akunmu.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Reauthentication</h2><p>Ini benar kamu?</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Ini benar kamu?</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Ini benar kamu?&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Ada perubahan penting di akun Kloply-mu.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Ini benar kamu?&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Ada perubahan penting di akunmu. Kalau memang kamu yang mengubah, ketik kode ini di aplikasi.&lt;/p&gt;
+&lt;p style=&quot;margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0&quot;&gt;&lt;span style=&quot;display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06&quot;&gt;Berlaku 10 menit&lt;/span&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu? Jangan ketik kodenya, dan jangan berikan ke siapa pun.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Email address changed</h2><p>Email akun Kloply-mu sudah pindah</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Email akun Kloply-mu sudah pindah</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Email akun Kloply-mu sudah pindah&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Mulai sekarang, masuk dengan email yang baru.&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Emailmu sudah pindah&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Akunmu sekarang memakai &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;{{ .Email }}&lt;/strong&gt;, bukan lagi &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;{{ .OldEmail }}&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang mengganti? Segera kabari kami lewat aplikasi: buka Lainnya, lalu Kirim masalah ke WA.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Sign-in method linked</h2><p>Cara masuk ke Kloply bertambah</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Cara masuk ke Kloply bertambah</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Cara masuk ke Kloply bertambah&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Cek sebentar, ini benar kamu?&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Cara masukmu bertambah&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Sekarang akunmu juga bisa dibuka lewat &lt;strong style=&quot;font-weight:600;color:#1C1916;text-transform:capitalize&quot;&gt;{{ .Provider }}&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang menambahkan? Segera kabari kami lewat aplikasi: buka Lainnya, lalu Kirim masalah ke WA.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+<section><h2>Sign-in method removed</h2><p>Cara masuk ke Kloply berkurang</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div><textarea class="s" readonly tabindex="-1">Cara masuk ke Kloply berkurang</textarea><textarea class="i" readonly tabindex="-1">
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;light only&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,date=no,address=no,email=no&quot;&gt;
+&lt;title&gt;Cara masuk ke Kloply berkurang&lt;/title&gt;
+&lt;style&gt;
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#F3F1ED&quot;&gt;
+&lt;div lang=&quot;id&quot; dir=&quot;ltr&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED&quot;&gt;Cek sebentar, ini benar kamu?&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; bgcolor=&quot;#F3F1ED&quot; style=&quot;background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot; style=&quot;max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916&quot;&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:0 0 24px&quot;&gt;&lt;img src=&quot;https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png&quot; width=&quot;152&quot; height=&quot;48&quot; alt=&quot;Kloply&quot; style=&quot;display:block;border:0;font-size:24px;line-height:48px;font-weight:600;color:#1C1916&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;kartu&quot; align=&quot;center&quot; bgcolor=&quot;#FDFCFB&quot; style=&quot;padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)&quot;&gt;
+&lt;h1 style=&quot;margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916&quot;&gt;Cara masukmu berkurang&lt;/h1&gt;
+&lt;p style=&quot;margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word&quot;&gt;Akunmu tidak bisa lagi dibuka lewat &lt;strong style=&quot;font-weight:600;color:#1C1916;text-transform:capitalize&quot;&gt;{{ .Provider }}&lt;/strong&gt;. Cara masuk yang lain tetap bisa.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:24px 16px 0&quot;&gt;
+&lt;p style=&quot;margin:0;font-size:14px;line-height:21px;color:#5A534B&quot;&gt;Bukan kamu yang menghapus? Segera kabari kami lewat aplikasi: buka Lainnya, lalu Kirim masalah ke WA.&lt;/p&gt;
+&lt;p style=&quot;margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B&quot;&gt;Omzet sudah dihitung kasir. Yang bocor, dihitung &lt;strong style=&quot;font-weight:600;color:#1C1916&quot;&gt;Kloply&lt;/strong&gt;.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></section>
+</main><script>
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=b.closest('section').querySelector('.'+b.dataset.t),n=b.dataset.n||(b.dataset.n=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();ok=document.execCommand('copy')}b.textContent=ok?'Tersalin':'Gagal, coba lagi';b.classList.toggle('ok',ok);setTimeout(()=>{b.textContent=n},1600)})
+</script></body></html>

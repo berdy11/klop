@@ -43,3 +43,29 @@ for my $n (sort keys %email) {
   $daftar .= "| `$n.html` | $subjek |\n";
 }
 open my $o, '>:raw', "$d/templat/SUBJEK.md" or die $!; print $o $daftar;
+close $o;
+
+# Halaman bantu untuk memasang templat di Supabase: tombol salin subjek dan isi, sesuai urutan di dasbor.
+my $dasbor = 'https://supabase.com/dashboard/project/ytzikkbojejdflclkdvk/auth/templates';
+my @urut = (['confirm-sign-up','Confirm sign up'],['magic-link-or-otp','Magic link or OTP'],['change-email-address','Change email address'],
+  ['reset-password','Reset password'],['reauthentication','Reauthentication'],['email-address-changed','Email address changed'],
+  ['sign-in-method-linked','Sign-in method linked'],['sign-in-method-removed','Sign-in method removed']);
+die 'urutan tidak lengkap' if @urut != keys %email;
+my $aman = sub { my $t = shift; $t =~ s/&/&amp;/g; $t =~ s/</&lt;/g; $t =~ s/>/&gt;/g; $t =~ s/"/&quot;/g; $t };
+my $kartu = '';
+for (@urut) {
+  my ($n, $nama) = @$_;
+  open my $t, '<:raw', "$d/templat/$n.html" or die $!; my $isi = do { local $/; <$t> }; close $t;
+  $kartu .= qq{<section><h2>$nama</h2><p>} . $aman->($email{$n}[0]) . qq{</p><div><button data-t="s">Salin subjek</button><button data-t="i">Salin isi</button></div>}
+    . qq{<textarea class="s" readonly tabindex="-1">} . $aman->($email{$n}[0]) . qq{</textarea><textarea class="i" readonly tabindex="-1">\n} . $aman->($isi) . qq{</textarea></section>\n};
+}
+open my $p, '>:raw', "$d/salin.html" or die $!;
+print $p <<"H";
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasang email Kloply</title><style>
+body{margin:0;background:#F3F1ED;color:#1C1916;font:16px/24px Inter,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:32px 20px 64px}h1{font-size:24px;line-height:32px;font-weight:600;margin:0 0 8px}h2{font-size:17px;font-weight:600;margin:0}p{margin:2px 0 14px;color:#5A534B}section{background:#fff;border-radius:20px;padding:20px;margin-top:12px}div{display:flex;gap:8px}button{flex:1;min-height:48px;border:1px solid #D9D3CB;border-radius:14px;background:#fff;font:inherit;font-weight:500;color:inherit;cursor:pointer}button.ok{background:#FCE3D2;border-color:#FCE3D2;color:#9A3D06}button:focus-visible{outline:2px solid #9A3D06;outline-offset:2px}textarea{position:absolute;left:-9999px}a{color:#9A3D06}
+</style></head><body><main><h1>Pasang email Kloply</h1><p>Buka <a href="$dasbor" target="_blank" rel="noopener">halaman templat di Supabase</a>. Untuk tiap email: tempel subjek, ganti seluruh isi, lalu simpan.</p>
+$kartu</main><script>
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const t=b.closest('section').querySelector('.'+b.dataset.t),n=b.dataset.n||(b.dataset.n=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();ok=document.execCommand('copy')}b.textContent=ok?'Tersalin':'Gagal, coba lagi';b.classList.toggle('ok',ok);setTimeout(()=>{b.textContent=n},1600)})
+</script></body></html>
+H
+close $p;

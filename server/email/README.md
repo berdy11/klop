@@ -29,7 +29,7 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 
    `rmta.net` adalah sistem pengiriman baru Resend (Resend Forge [E11], pola nama CNAME di [E12]). Panduan Hostinger di [E10] masih menulis versi lama (MX dan TXT); jangan dipakai bersama CNAME ini. "Enable receiving" tidak dinyalakan.
 
-   Bila nama yang tampil di Resend berbeda, ikuti Resend. Setelah itu klik **Verify DNS Records**; bisa sampai 72 jam [E10].
+   Bila nama yang tampil di Resend berbeda, ikuti Resend. Setelah itu klik **Verify DNS Records**; bisa sampai 72 jam [E10]. **Selesai: terverifikasi 23 Des 2026.**
 3. DMARC: Hostinger sudah memasang `_dmarc` berisi `v=DMARC1; p=reject` (dicek 23 Des 2026). Biarkan, jangan tambah yang kedua. Artinya email yang tidak lolos pemeriksaan ditolak, jadi domain harus terverifikasi dulu sebelum uji kirim. `kloply.cloud` sendiri juga diatur Hostinger tidak menerima atau mengirim email; ubah hanya bila nanti butuh kotak surat di sana.
 4. Di Resend, buat API key yang hanya boleh mengirim dan hanya untuk domain itu.
 5. Di Supabase, **Authentication → Emails → SMTP Settings**:
@@ -48,7 +48,7 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 
 ## 2. Templat
 
-- **Authentication → Emails:** salin subjek dari `templat/SUBJEK.md` dan isi dari file dengan nama yang sama.
+- Buka `salin.html` di browser: ada tombol salin subjek dan isi untuk tiap email, urut seperti di dasbor. Tempel di **Authentication → Emails**. Halaman ini dibuat ulang oleh `buat.pl`.
 - **Masa berlaku kode: 600 detik** (Sign In / Providers → Email → Email OTP expiration). Emailnya menulis "10 menit" [D], jadi keduanya harus sama. Panjang kode: 6 angka.
 - Nyalakan pemberitahuan keamanan: email diganti, cara masuk ditambah, dan cara masuk dihapus.
 - Undangan kepala cabang dikirim lewat WA, jadi templat "Invite user" tidak dipakai.
