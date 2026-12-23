@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,14 +61,22 @@ fun AplikasiKlop() {
 fun KerangkaTab(tab: Tab, onPilih: (Tab) -> Unit) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
     val ruang = PaddingValues(
-        top = aman.calculateTopPadding() + 12.dp,
-        bottom = aman.calculateBottomPadding() + 96.dp,
+        top = aman.calculateTopPadding() + 24.dp,
+        bottom = aman.calculateBottomPadding() + 120.dp,
     )
     Box(Modifier.fillMaxSize().background(Klop.warna.latar)) {
         when (tab) {
             Tab.BERANDA -> LayarBeranda(Contoh.laporan, ruang)
-            else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = 16.dp))
+            else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = 24.dp))
         }
+        // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(aman.calculateBottomPadding() + 112.dp)
+                .background(Brush.verticalGradient(0f to Klop.warna.latar.copy(alpha = 0f), 0.6f to Klop.warna.latar)),
+        )
         BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -86,10 +96,10 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
     Row(
         modifier
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
             .widthIn(max = 480.dp)
             .fillMaxWidth()
-            .shadow(if (w.gelap) 0.dp else 6.dp, CircleShape, ambientColor = w.teks2, spotColor = w.teks2)
+            .shadow(if (w.gelap) 0.dp else 2.dp, CircleShape, ambientColor = w.teks2, spotColor = w.teks2)
             .background(w.kartu, CircleShape)
             .padding(6.dp)
             .selectableGroup(),
@@ -110,7 +120,7 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
                     painterResource(if (aktif) t.ikonIsi else t.ikon),
                     contentDescription = stringResource(t.nama),
                     modifier = Modifier.size(24.dp),
-                    tint = if (aktif) w.teksAksen else w.teks2,
+                    tint = if (aktif) w.teksAksen else w.teks3,
                 )
             }
         }

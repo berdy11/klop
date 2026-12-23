@@ -46,7 +46,7 @@ import id.klop.app.tema.Klop
 fun LayarPerkenalan(onMulai: () -> Unit) {
     val w = Klop.warna
     Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -57,15 +57,15 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                     // Tepi transparan gambar 1024 px dipotong, supaya jaraknya diatur oleh layar.
                     remember(gambar) { BitmapPainter(gambar, IntOffset(138, 205), IntSize(748, 639)) },
                     contentDescription = null,
-                    modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth(),
+                    modifier = Modifier.widthIn(max = 240.dp).fillMaxWidth(),
                     contentScale = ContentScale.FillWidth,
                 )
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(40.dp))
                 Text(
                     stringResource(R.string.kenal_judul),
-                    style = HurufKlop.layar, color = w.teks, textAlign = TextAlign.Center,
+                    style = HurufKlop.pembuka, color = w.teks, textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.kenal_isi),
                     modifier = Modifier.widthIn(max = 320.dp),

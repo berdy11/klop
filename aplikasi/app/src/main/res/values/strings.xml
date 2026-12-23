@@ -18,13 +18,13 @@
     <string name="beranda_turun">Turun %1$s dari minggu lalu</string>
     <string name="beranda_naik">Naik %1$s dari minggu lalu</string>
     <string name="beranda_tetap">Sama dengan minggu lalu</string>
-    <string name="beranda_ini">Ini</string>
+    <string name="beranda_ini">Minggu ini</string>
     <string name="beranda_jelas">Sudah jelas sebabnya</string>
     <string name="beranda_belum">Belum jelas</string>
     <string name="beranda_cakupan">Bahan yang dihitung = %1$s biaya bahan</string>
     <string name="beranda_terbesar">Bahan bocor terbesar</string>
-    <string name="beranda_lainnya">Bahan lainnya · %1$d</string>
-    <string name="beranda_rincian">lebih %1$s · seharusnya %2$s, sebenarnya %3$s</string>
+    <string name="beranda_lainnya">Bahan lainnya</string>
+    <string name="beranda_lebih">lebih %1$s dari seharusnya</string>
     <string name="beranda_pas">pas</string>
     <string name="beranda_petunjuk">Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</string>
     <string name="beranda_grafik">Bahan hilang per minggu, dari yang terlama: %1$s</string>
