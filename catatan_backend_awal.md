@@ -1,5 +1,7 @@
 # Catatan awal backend
 
+> **Diperbarui 23 Des 2026:** pengguna yang masuk dengan akun menyimpan datanya di Supabase (`server/usaha/README.md`). Bagian "tidak disimpan permanen" dan "cadangan di Google Drive" di bawah sudah tidak berlaku.
+
 Status: belum final. Backend dibahas setelah UI/UX selesai. Dibuat 19 Des 2026.
 
 ## Seberapa banyak data di server?

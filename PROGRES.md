@@ -1,4 +1,4 @@
-# PROGRES.md: status kerja proyek Klop
+# PROGRES.md: status kerja proyek Kloply
 
 **Setiap agen yang membuka G:\Klop wajib membaca file ini setelah `AGENTS.md`, dan memperbaruinya sebelum selesai bekerja** (lihat `AGENTS.md`, bagian awal). Tujuannya agar agen berikutnya langsung tahu posisi pekerjaan tanpa membaca riwayat percakapan.
 
@@ -11,8 +11,8 @@ Cara memperbarui:
 
 ## Posisi sekarang (per 23 Des 2026)
 
-- **Nama dan target:** rencana berubah, 23 Des 2026: pemilik ingin **satu aplikasi universal** dengan nama yang tidak terdengar lokal. Ini menggantikan "Klop khusus Indonesia, global terpisah". Nama baru **belum dipilih**; sampai dipilih, nama Klop, ID paket, logo, dan repo jangan diubah. Prompt riset nama: `riset/prompt_nama_universal.md` (lokal).
-- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); proyek dan skemanya belum dibuat.
+- **Nama:** **Kloply** (pemilik, 23 Des 2026), satu aplikasi universal. ID paket `app.kloply`. Folder dan repo masih memakai nama lama.
+- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); skema bersama sudah ditulis dan diuji (`server/usaha/`), belum dipasang.
 - **Prototipe layar:** `prototipe/index.html`, satu file HTML/CSS/JS mandiri, bingkai ponsel 390×844. Lebar bisa diganti 320–430 lewat panel peninjau.
   - Buka langsung di browser. Font Inter dimuat dari Google Fonts, jadi perlu internet; tanpa internet font jatuh ke system-ui.
   - Layar: perkenalan, masuk, Setup 1–6, Aha, Beranda, kosong, rincian bahan, Hitung, Hitung aktif, kirim hitung, karyawan, setuju, Catat, cocokkan, Menu, rincian menu, Rapor Menu, Paket, Pengaturan, dan sheet (rumus, simulasi, belanja, paywall).
@@ -45,10 +45,11 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- Cabang (`desain/04_banyak_cabang.md`): kepala cabang cukup link hitung atau masuk dari HP sendiri; dapur pusat sekarang atau nanti; kata "cabang" menggantikan "outlet".
+- **Database `server/usaha/`:** rancangan lolos uji; menunggu persetujuan untuk dipasang dan sambungan Supabase ke akun yang benar (konektor masih menampilkan nol proyek).
+- Dapur pusat: disarankan setelah versi pertama.
 - Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
-- Nama universal: pilih dari hasil riset, lalu putuskan bahasa awal, mata uang, dan ID paket.
+- Kloply: `kloply.com` dimiliki pihak lain (terdaftar 28 Nov 2026); amankan `kloply.app` dan cek merek di DJKI dan WIPO sebelum rilis. Bahasa awal dan mata uang belum diputuskan.
 - Akun pengembang Google Play: pribadi atau organisasi.
 - Corong: definisi aktivasi, tempat data, izin bawaan mati.
 - Logo: cek kemiripan dengan merek lain sebelum dipakai di Play Store.
@@ -60,7 +61,7 @@ Cara memperbarui:
 - HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
 
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
-- ID paket `id.klop.app` ([D]), perlu ditinjau karena nama akan berganti: tidak bisa diganti setelah unggahan pertama ke Play Console.
+- ID paket `app.kloply`: tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
 
 ## Langkah berikutnya (usulan)
@@ -79,6 +80,13 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: nama Kloply dan kepala cabang
+
+- Nama diganti di aplikasi (ID paket `app.kloply`), prototipe, dokumen, dan nama berkas logo.
+- Kepala cabang memakai HP dan akun sendiri. Prototipe: undangan, menerima undangan, tampilan kepala cabang, mengeluarkan, menutup cabang, hapus akun (panel "Masuk sebagai (uji)").
+- Database bersama di `server/usaha/`, diuji `.github/workflows/usaha.yml`. Belum dipasang di Supabase.
+- Cadangan Google Drive diganti cadangan di server bagi yang punya akun.
 
 ### 23 Des 2026: ilustrasi layar kosong dan konsep banyak cabang
 

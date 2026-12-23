@@ -59,7 +59,7 @@ Aturan ini berlaku untuk semua jenis pekerjaan. Skill boleh menambah aturan, tet
    - Pengguna: pemilik kafe 25–40 tahun yang bukan akuntan, HP Android kelas menengah ke bawah, sinyal tidak stabil, urusan lewat WhatsApp.
 5. **Tanpa ketergantungan eksternal yang tidak perlu.**
    - Offline-first. Netral merek kasir. Tidak wajib akun, KTP, atau laptop.
-   - Server hanya untuk yang benar-benar tidak bisa dikerjakan di HP (relay link hitung, verifikasi langganan).
+   - Server hanya untuk yang benar-benar tidak bisa dikerjakan di HP: relay link hitung, verifikasi langganan, serta data bersama dan cadangan milik pengguna yang masuk dengan akun (keputusan pemilik, 23 Des 2026; `server/usaha/README.md`).
    - Pustaka baru harus punya alasan tertulis dan lisensi yang cocok.
 6. **Hanya sumber legal.**
    - Unduh hanya dari penerbit resmi, repositori kampus, atau situs pemerintah.

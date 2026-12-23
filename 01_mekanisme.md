@@ -204,7 +204,7 @@ Rinciannya di `ilmu/02_menu_engineering.md`.
 - Notifikasi maksimal 3 kali per minggu, tanpa promo.
 - Kartu JPG untuk WA dalam versi Pemilik dan versi Tim.
 - Aplikasi tetap berfungsi tanpa internet. Data disimpan sebagai rangkaian kejadian yang hanya bertambah, tidak pernah ditimpa.
-- Cadangan otomatis ke Google Drive milik pengguna.
+- Cadangan otomatis ke server untuk pengguna yang masuk dengan akun. Menggantikan Google Drive, 23 Des 2026, karena data bersama kepala cabang sudah menjadi cadangannya.
 - Satu relay kecil untuk link hitung karyawan. Rinciannya dibahas di tahap backend.
 
 ## 13. Yang masih terbuka

@@ -68,7 +68,7 @@ JUJUR SOAL ANGKA
 • Laporan menyebut berapa persen biaya bahan yang ikut dihitung
 
 TETAP JALAN TANPA INTERNET
-Data tersimpan di HP dan bisa dicadangkan ke Google Drive milikmu. Tidak perlu KTP atau rekening untuk mulai.
+Data tersimpan di HP. Masuk dengan akun kalau mau cadangan atau dipakai bersama kepala cabang. Tidak perlu KTP atau rekening untuk mulai.
 
 PAKET
 • Gratis: 1 outlet, 15 bahan pantauan, semua fungsi cek selisih
@@ -121,7 +121,7 @@ HONEST NUMBERS
 • Each report says what share of ingredient cost was counted
 
 WORKS WITHOUT INTERNET
-Data stays on your phone and can be backed up to your own Google Drive. No ID or bank details needed to start.
+Data stays on your phone. Sign in if you want a backup or to share it with branch managers. No ID or bank details needed to start.
 
 PLANS
 • Free: 1 outlet, 15 tracked ingredients, every gap-checking feature

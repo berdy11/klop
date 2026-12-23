@@ -1,6 +1,6 @@
 ---
 name: backend-data
-description: Aturan data dan backend Kloply (rancangan belum final): offline-first, data sebagai event append-only, cadangan ke Google Drive milik pengguna, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
+description: Aturan data dan backend Kloply (rancangan belum final): offline-first, data sebagai event append-only, data bersama pemilik dan kepala cabang, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
 ---
 
 # Skill: backend dan data
@@ -20,11 +20,12 @@ description: Aturan data dan backend Kloply (rancangan belum final): offline-fir
 - **Offline-first.** Semua fungsi inti berjalan tanpa internet. Data utama (resep, penjualan, hitung stok, riwayat) ada di HP pengguna.
 - **Event append-only.** Data disimpan sebagai rangkaian kejadian yang hanya bertambah, tidak pernah ditimpa. Revisi adalah kejadian baru dengan siapa, kapan, dan dari mana.
 - **Tidak ada perubahan diam-diam** pada angka. Hasil hitung terkunci setelah dikirim.
-- **Cadangan otomatis ke Google Drive milik pengguna**, plus pengingat.
-- **Server hanya untuk dua hal:**
+- **Cadangan = data bersama di server**, hanya bagi yang masuk dengan akun. Tanpa akun, data tetap di HP dan aplikasi mengingatkan risikonya.
+- **Server hanya untuk tiga hal:**
   1. relay link hitung karyawan (berlaku 12 jam, dihapus setelah diterima pemilik);
   2. verifikasi langganan Google Play.
-- **Data usaha pengguna tidak disimpan permanen di server.**
+  3. data usaha yang dipakai bersama pemilik dan kepala cabang (`server/usaha/`).
+- **Data usaha hanya disimpan di server bila pengguna masuk dengan akun,** dibatasi per cabang oleh database, dan terhapus saat akun dihapus. Keputusan pemilik, 23 Des 2026; menggantikan "tidak disimpan permanen di server".
 - **Server memakai Supabase** (keputusan pemilik, 23 Des 2026). Batas paket gratis wajib dicek ulang di https://supabase.com/pricing sebelum dipakai. Risiko jeda otomatis setelah 1 minggu tidak aktif: pindah ke Pro sebelum ada pelanggan berbayar.
 - **UU PDP:** data minimal, hanya nama panggilan, bisa dihapus. Mode per shift tanpa nama sebagai bawaan.
 - **Tanpa akun wajib** untuk pemilik maupun karyawan (link hitung tanpa akun).
@@ -41,7 +42,7 @@ description: Aturan data dan backend Kloply (rancangan belum final): offline-fir
 ## Larangan
 
 - Menyimpan rahasia atau kredensial di repo, di dokumen, atau di kode.
-- Menyimpan data penjualan, resep, atau laba pengguna di server secara permanen.
+- Mengirim data usaha ke server sebelum pengguna masuk dengan akun, atau menyimpannya setelah akun dihapus.
 - Menimpa atau menghapus kejadian lama untuk "membetulkan" angka.
 - Fitur yang wajib online untuk fungsi inti.
 - Menambah layanan pihak ketiga (analitik, iklan, pelacak) tanpa alasan tertulis dan persetujuan pemilik.

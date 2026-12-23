@@ -52,7 +52,8 @@ Angka contoh, bukan data nyata.
 | Satu file kasir berisi semua cabang | Dibaca dari kolom cabang, lalu pengguna mencocokkan namanya sekali. **Belum ada di prototipe** |
 | Resep satu cabang berbeda | Menu itu dilepas dari resep bersama. **Belum ada di prototipe** |
 | Harga beli berbeda | Modal per porsi dihitung per cabang |
-| Cabang tutup | Diarsipkan; laporannya tetap bisa dibuka. **Tombolnya belum ada di prototipe** |
+| Cabang tutup | Tidak bisa dicatat lagi; laporannya tetap tersimpan |
+| Bahan datang tapi cabang asal lupa mencatat | Kepala cabang mencatat yang diterima, cabang asal diminta mengiyakan |
 | Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas. **Belum ada di prototipe** |
 | Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
 
@@ -60,13 +61,20 @@ Angka contoh, bukan data nyata.
 
 | Tahap | Isi |
 |---|---|
-| Pertama | Cabang terpisah, resep bersama, pindah bahan, perbandingan, link per cabang. Semua di HP pemilik, tanpa server tambahan |
+| Pertama | Cabang terpisah, resep bersama, pindah bahan, perbandingan, link per cabang. Kepala cabang memakai HP dan akun sendiri lewat Supabase |
 | Nanti | Gudang: tempat tanpa penjualan, hanya menerima dan mengirim |
 | Nanti, perlu riset | Dapur pusat yang membuat saus atau adonan, karena bahan mentah berubah menjadi bahan jadi |
-| Nanti, perlu keputusan | Kepala cabang memakai HP sendiri. Ini butuh penyimpanan bersama di server, bertentangan dengan aturan "data usaha tidak disimpan permanen di server" |
 
-## Keputusan pemilik
+## Kepala cabang
 
-1. Kepala cabang cukup memakai link hitung, atau perlu masuk dari HP sendiri?
-2. Dapur pusat masuk versi pertama atau nanti?
-3. Kata di layar: "cabang" menggantikan "outlet".
+Keputusan pemilik, 23 Des 2026: **memakai HP dan akun sendiri**. Karyawan lain tetap memakai link hitung tanpa akun.
+
+- Diundang pemilik lewat WA; satu orang untuk satu cabang, dan tidak membayar.
+- Melihat dan mencatat cabangnya saja. Tidak melihat cabang lain, harga jual, Rapor Menu, dan langganan. Tab Menu tidak ditampilkan [D].
+- Bisa menyetujui hitungan karyawan di cabangnya [D].
+- Pemilik bisa mengeluarkannya kapan saja; catatannya tetap ada.
+- Aturan akses di database: `server/usaha/README.md`.
+
+## Masih menunggu pemilik
+
+1. Dapur pusat: disarankan setelah versi pertama.

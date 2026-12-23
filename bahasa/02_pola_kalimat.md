@@ -32,7 +32,7 @@ Dilarang: "Error 422", "Format salah!", "Kamu mengunggah file yang salah", "Terj
 | Hitungan disetujui | Hitungan {nama_panggilan} disetujui | {nickname}'s count approved |
 | Resep tersimpan | Resep {menu} tersimpan | {menu} recipe saved |
 | Belanja dicatat | Belanja {bahan} dicatat: Rp{total} | {ingredient} purchase logged: {total} |
-| Cadangan | Cadangan tersimpan di Google Drive, {jam} | Backed up to Google Drive, {time} |
+| Cadangan | Semua catatan sudah terkirim, {jam} | All entries synced, {time} |
 | Kartu WA | Kartu siap dibagikan | Card ready to share |
 
 Tanpa "Berhasil!", "Sukses!", atau tanda seru.

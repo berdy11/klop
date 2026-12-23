@@ -1,4 +1,4 @@
-# Indeks referensi Klop
+# Indeks referensi Kloply
 
 Semua file diunduh pada 19 Des 2026 langsung dari penerbit resmi, repositori kampus, atau situs pemerintah. Tidak ada yang berasal dari shadow library (libgen, z-library, anna's archive, pdfdrive, scribd, dan sejenisnya).
 
