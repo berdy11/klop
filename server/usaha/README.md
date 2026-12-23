@@ -1,6 +1,6 @@
 # Data usaha bersama
 
-> Status: SQL lolos uji di Postgres sementara (`tes.sql`, dijalankan GitHub Actions). **Belum dipasang di Supabase**: disetujui pemilik 23 Des 2026, menunggu sambungan ke akun yang memiliki proyeknya.
+> Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru `002_...sql`; jangan mengubah `001_usaha.sql`.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -42,10 +42,17 @@ Nama usaha, cabang, dan panggilan; email atau nomor HP di Supabase Auth; bahan, 
 
 Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang. Ini wajib ditulis di kebijakan privasi dan formulir Data safety.
 
-## Sebelum dipasang
+## Hasil periksa di Supabase, 23 Des 2026
+
+- Tanpa akun: tidak bisa membaca, menulis, atau menjalankan fungsi apa pun. Dengan akun: tidak bisa menulis langsung ke tabel.
+- Peringatan "SECURITY DEFINER" pada 10 fungsi memang disengaja: fungsi itu satu-satunya jalan menulis dan masing-masing memeriksa hak pemanggil.
+- `inti.undangan` tanpa aturan baca juga disengaja: tidak boleh dibaca siapa pun.
+- Saran untuk migrasi berikutnya: indeks pada `kejadian.oleh`, supaya hapus akun tetap cepat.
+
+## Sebelum dipakai pengguna
 
 - [x] Pemilik menyetujui rancangan ini (23 Des 2026).
-- [ ] Sambungan Supabase memakai akun yang memiliki proyeknya.
+- [x] Terpasang di proyek Kloply.
 - [ ] Cara masuk dipilih: Google dan email. Kode lewat SMS berbayar per pesan dan perlu penyedia sendiri [perlu dicek].
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6).

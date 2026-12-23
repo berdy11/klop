@@ -12,7 +12,7 @@ Cara memperbarui:
 ## Posisi sekarang (per 23 Des 2026)
 
 - **Nama:** **Kloply** (pemilik, 23 Des 2026), satu aplikasi universal. ID paket `app.kloply`. Folder dan repo masih memakai nama lama.
-- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); skema bersama sudah ditulis dan diuji (`server/usaha/`), belum dipasang.
+- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); skema bersama sudah ditulis dan diuji (`server/usaha/`) dan sudah terpasang.
 - **Prototipe layar:** `prototipe/index.html`, satu file HTML/CSS/JS mandiri, bingkai ponsel 390×844. Lebar bisa diganti 320–430 lewat panel peninjau.
   - Buka langsung di browser. Font Inter dimuat dari Google Fonts, jadi perlu internet; tanpa internet font jatuh ke system-ui.
   - Layar: perkenalan, masuk, Setup 1–6, Aha, Beranda, kosong, rincian bahan, Hitung, Hitung aktif, kirim hitung, karyawan, setuju, Catat, cocokkan, Menu, rincian menu, Rapor Menu, Paket, Pengaturan, dan sheet (rumus, simulasi, belanja, paywall).
@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Database `server/usaha/`:** pemilik menyetujui pemasangan, 23 Des 2026. **Belum terpasang:** akun di konektor Supabase tidak punya akses ke proyek Kloply (organisasi "Klop" di akun itu kosong). Lanjutkan setelah pemilik menyambungkan akun yang benar atau memilih membuat proyek baru.
+- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Berikutnya: pilih cara masuk, pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
 - Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
@@ -81,11 +81,16 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+### 23 Des 2026: database terpasang di Supabase
+
+- Pemilik memilih membuat proyek baru; proyek lama tidak bisa dijangkau konektor dan tidak dipakai.
+- `001_usaha` terpasang; hak akses dan pemeriksa keamanan Supabase sudah dicek (`server/usaha/README.md`). Belum ada data, cara masuk belum diatur, relay belum dipasang.
+
 ### 23 Des 2026: nama Kloply dan kepala cabang
 
 - Nama diganti di aplikasi (ID paket `app.kloply`), prototipe, dokumen, dan nama berkas logo.
 - Kepala cabang memakai HP dan akun sendiri. Prototipe: undangan, menerima undangan, tampilan kepala cabang, mengeluarkan, menutup cabang, hapus akun (panel "Masuk sebagai (uji)").
-- Database bersama di `server/usaha/`, diuji `.github/workflows/usaha.yml`. Belum dipasang di Supabase.
+- Database bersama di `server/usaha/`, diuji `.github/workflows/usaha.yml`. Dipasang kemudian, lihat entri di atas.
 - Cadangan Google Drive diganti cadangan di server bagi yang punya akun.
 
 ### 23 Des 2026: ilustrasi layar kosong dan konsep banyak cabang
