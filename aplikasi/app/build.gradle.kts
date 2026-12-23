@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    // [D] ID paket tidak bisa diganti setelah unggahan pertama ke Play Console: kunci bersama pemilik dulu.
-    namespace = "id.klop.app"
+    // ID paket tidak bisa diganti setelah unggahan pertama ke Play Console. Nama dikunci pemilik 23 Des 2026.
+    namespace = "app.kloply"
     // Compose 1.13 butuh minimal 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "id.klop.app"
+        applicationId = "app.kloply"
         minSdk = 26 // [D] Android 8: java.time dan font variabel tersedia tanpa pustaka tambahan.
         targetSdk = 36 // kebijakan/google_play.md TEK-1
         versionCode = 1

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Tema.Klop" parent="android:Theme.Material.NoActionBar">
+    <style name="Tema.Kloply" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/latar</item>
     </style>
 </resources>

@@ -1,4 +1,4 @@
-package id.klop.mesin
+package app.kloply.mesin
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

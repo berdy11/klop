@@ -1,11 +1,11 @@
 ---
-name: bahasa-klop
-description: Wajib dibaca sebelum menulis atau mengubah teks apa pun yang dilihat pengguna Klop (label, tombol, error, empty state, dialog, snackbar, notifikasi, kartu WA, bantuan, paywall, listing dan screenshot Play Store) dalam bahasa Indonesia atau Inggris, dan sebelum menambah string resource atau bahasa baru.
+name: bahasa-kloply
+description: Wajib dibaca sebelum menulis atau mengubah teks apa pun yang dilihat pengguna Kloply (label, tombol, error, empty state, dialog, snackbar, notifikasi, kartu WA, bantuan, paywall, listing dan screenshot Play Store) dalam bahasa Indonesia atau Inggris, dan sebelum menambah string resource atau bahasa baru.
 ---
 
-# bahasa-klop
+# bahasa-kloply
 
-Aturan bahasa untuk aplikasi Klop. Struktur skill ini (router singkat + file rujukan) meniru pola `alvinindra/bahasa-skills` (MIT); isinya ditulis untuk Klop.
+Aturan bahasa untuk aplikasi Kloply. Struktur skill ini (router singkat + file rujukan) meniru pola `alvinindra/bahasa-skills` (MIT); isinya ditulis untuk Kloply.
 
 ## Kapan dibaca
 
@@ -19,7 +19,7 @@ Aturan bahasa untuk aplikasi Klop. Struktur skill ini (router singkat + file ruj
 
 File:
 - `00_panduan_gaya.md`: suara, sapaan, kapital, tanda baca, angka/uang/tanggal, istilah asing, kata terlarang, sumber.
-- `01_glosarium_ui.md`: EN → ID untuk tombol umum dan istilah domain Klop.
+- `01_glosarium_ui.md`: EN → ID untuk tombol umum dan istilah domain Kloply.
 - `02_pola_kalimat.md`: template mikro-copy ID + EN.
 - `03_lokalisasi_teknis.md`: resource, kunci, placeholder, plural, formatter, pseudolocale, CI.
 - `04_listing_play_store.md`: judul, deskripsi, headline screenshot, aturan Google Play.

@@ -1,4 +1,4 @@
-# Klop: glosarium UI (EN → ID)
+# Kloply: glosarium UI (EN → ID)
 
 Status: **v0.1, 19 Des 2026**. Aturan: **satu konsep = satu kata di semua layar.** Kata baru masuk ke sini dulu, baru ke resource.
 
@@ -6,17 +6,17 @@ Kode sumber (rincian di 00_panduan_gaya §11):
 - **BS** = bahasa-skills (bahasa-website / padanan-istilah)
 - **MS** = Microsoft Indonesian Style Guide
 - **KON** = 00_konsep.md / 01_mekanisme.md
-- **K** = keputusan Klop
+- **K** = keputusan Kloply
 - **[umum]** = lazim di Android/aplikasi Indonesia, tidak diverifikasi ke glosarium resmi
 
-Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungkin benar di produk lain.
+Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mungkin benar di produk lain.
 
 ## A. Akun, akses, sistem
 
 | # | EN | ID dipakai | Hindari | Catatan / sumber |
 |---|---|---|---|---|
 | 1 | Log in / Sign in | **Masuk** | Login, Log in, Sign in | BS |
-| 2 | Sign up / Register | **Daftar** | Sign up, Registrasi | BS. Klop di awal tanpa akun; dipakai saat langganan/cadangan |
+| 2 | Sign up / Register | **Daftar** | Sign up, Registrasi | BS. Kloply di awal tanpa akun; dipakai saat langganan/cadangan |
 | 3 | Log out / Sign out | **Keluar** | Logout, Log out | BS |
 | 4 | Sign in with Google | **Masuk dengan Google** | Login via Google | BS |
 | 5 | Account | **Akun** | Account | BS (LAZIM) |
@@ -35,7 +35,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 18 | Glass effect | **Efek kaca** | Glassmorphism, Efek blur | K, 00_desain_sistem |
 | 19 | Help | **Bantuan** | Help, Pusat bantuan (boleh untuk halaman penuh) | [umum] |
 | 20 | Send feedback / Report a problem | **Kirim masalah ke WA** | Feedback, Lapor bug | KON (02 celah #19) |
-| 21 | About | **Tentang Klop** | About | [umum] |
+| 21 | About | **Tentang Kloply** | About | [umum] |
 | 22 | Privacy policy | **Kebijakan privasi** | Privacy policy | [umum] |
 | 23 | Terms of service | **Ketentuan layanan** | Syarat & ketentuan berlaku, ToS | K |
 | 24 | Version | **Versi** | — | [umum] |
@@ -49,7 +49,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 32 | Storage | **Penyimpanan** | Storage, Memori | MS |
 | 33 | Device | **HP** (teks santai), **Perangkat** (pengaturan teknis) | Gawai, Device | K. BS: "perangkat"; "gawai" ditolak |
 | 34 | Email | **Email** | Surel, E-mail | K. "Surel" (BS: TUMBUH) jarang dipakai pengguna |
-| 35 | Link | **Link** | Tautan | K. Pengguna terbiasa "link" dari WA; BS mencatat "tautan" LAZIM, Klop menyimpang dengan sengaja |
+| 35 | Link | **Link** | Tautan | K. Pengguna terbiasa "link" dari WA; BS mencatat "tautan" LAZIM, Kloply menyimpang dengan sengaja |
 | 36 | Share | **Bagikan** | Share | [umum] |
 | 37 | Copy / Copied | **Salin / Disalin** | Copy, Tersalin | [umum] |
 | 38 | Camera | **Kamera** | — | — |
@@ -117,7 +117,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 90 | Success | (sebut hasilnya: "412 penjualan masuk") | Sukses!, Berhasil! | BS: hasil + detail kunci |
 | 91 | Failed | **Gagal** + sebab | Error, Gagal total | MS ("Gagal…", "Tidak dapat…") |
 | 92 | Error (sebagai kata benda di UI) | (hindari; jelaskan masalahnya) | Error, Galat, Terjadi kesalahan (sendirian) | BS |
-| 93 | Warning | (pakai status Klop: Selisih sedang) | Peringatan!, Awas | K |
+| 93 | Warning | (pakai status Kloply: Selisih sedang) | Peringatan!, Awas | K |
 | 94 | Pending | **Menunggu** | Pending | K ("Menunggu disetujui") |
 | 95 | In progress | **Sedang berjalan** | On progress, Proses | K |
 | 96 | Draft | **Draf** | Draft | [umum] |
@@ -141,7 +141,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 109 | Cancel subscription | **Berhenti langganan** | Unsubscribe, Batalkan langganan (boleh) | K |
 | 110 | per month / per year | **/bulan**, **/tahun** (Rp39.000/bulan) | /bln, per bln | K |
 
-## E. Istilah domain Klop (wajib sama dengan 00_konsep §6 dan 01_mekanisme)
+## E. Istilah domain Kloply (wajib sama dengan 00_konsep §6 dan 01_mekanisme)
 
 | # | EN (istilah teknis) | ID dipakai | EN UI (locale en) | Hindari di UI | Catatan |
 |---|---|---|---|---|---|

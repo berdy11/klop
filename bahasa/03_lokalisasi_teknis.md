@@ -1,8 +1,8 @@
-# Klop: lokalisasi teknis
+# Kloply: lokalisasi teknis
 
 Status: **v0.1, 19 Des 2026**. Platform belum diputuskan (Flutter atau Jetpack Compose, lihat desain/00_brief_desain). Aturan di sini berlaku untuk keduanya; contoh diberikan untuk `strings.xml` (Android) dan ARB (Flutter).
 
-Label: **[S]** bersumber (kode sumber di 00_panduan_gaya §11), **[K]** keputusan Klop.
+Label: **[S]** bersumber (kode sumber di 00_panduan_gaya §11), **[K]** keputusan Kloply.
 
 ---
 
@@ -157,4 +157,4 @@ Terjemahan mesin (Gemini di Android Studio, layanan terjemahan Play Console) bol
 | Placeholder cocok | Jumlah dan tipe `%n$` / `{x}` sama di semua bahasa |
 | Panjang | Kunci berkomentar "Maks N karakter" dicek otomatis |
 
-Ide pemeriksa ini mengikuti `periksa.py` di bahasa-skills (menandai temuan KERAS vs TINJAU); Klop menulis skripnya sendiri, tidak menyalin. [S: BS]
+Ide pemeriksa ini mengikuti `periksa.py` di bahasa-skills (menandai temuan KERAS vs TINJAU); Kloply menulis skripnya sendiri, tidak menyalin. [S: BS]

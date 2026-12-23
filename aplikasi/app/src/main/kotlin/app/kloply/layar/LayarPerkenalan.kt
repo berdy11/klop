@@ -1,4 +1,4 @@
-package id.klop.app.layar
+package app.kloply.layar
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -38,13 +38,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import id.klop.app.R
-import id.klop.app.tema.HurufKlop
-import id.klop.app.tema.Klop
+import app.kloply.R
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.Kloply
 
 @Composable
 fun LayarPerkenalan(onMulai: () -> Unit) {
-    val w = Klop.warna
+    val w = Kloply.warna
     Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
             Column(
@@ -63,13 +63,13 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                 Spacer(Modifier.height(40.dp))
                 Text(
                     stringResource(R.string.kenal_judul),
-                    style = HurufKlop.pembuka, color = w.teks, textAlign = TextAlign.Center,
+                    style = HurufKloply.pembuka, color = w.teks, textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.kenal_isi),
                     modifier = Modifier.widthIn(max = 320.dp),
-                    style = HurufKlop.isi.copy(lineBreak = LineBreak.Heading), color = w.teks2, textAlign = TextAlign.Center,
+                    style = HurufKloply.isi.copy(lineBreak = LineBreak.Heading), color = w.teks2, textAlign = TextAlign.Center,
                 )
             }
             Button(
@@ -77,7 +77,7 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = w.aksen, contentColor = w.diAtasAksen),
-            ) { Text(stringResource(R.string.kenal_mulai), style = HurufKlop.angka) }
+            ) { Text(stringResource(R.string.kenal_mulai), style = HurufKloply.angka) }
         }
     }
 }

@@ -42,8 +42,8 @@ Semua langkah dilakukan **per kelompok menu** ("menu class"/"category"), bukan s
 Catatan:
 - **Ambang 70% bukan 70% dari total**, melainkan 70% dari bagian rata yang didapat tiap item kalau semua item sama laku. Arti praktisnya: item disebut populer kalau lakunya minimal 70% dari "jatah rata".
 - **Asal angka 70%** tidak dijelaskan dalam sumber terbuka yang dibaca. Tidak ada sumber yang ditemukan memberi pembuktian empiris untuk angka ini (lihat bagian 7).
-- **Tanda batas (≥ atau >)** tidak seragam. BC memakai "equal to or higher" untuk CM, LQA memakai "greater than". **[turunan]** Klop sebaiknya memakai ≥ untuk keduanya dan menyebutnya di layar bantuan.
-- **Rata-rata tertimbang vs rata-rata biasa.** LQA dan BC memakai rata-rata tertimbang. HOR (hlm. 38) menulis "Average (sales price − variable cost)" tanpa menyebut bobot, jadi ada praktik yang memakai rata-rata sederhana. **[turunan]** Klop memakai versi tertimbang karena itulah yang tertulis eksplisit dari K&S lewat LQA.
+- **Tanda batas (≥ atau >)** tidak seragam. BC memakai "equal to or higher" untuk CM, LQA memakai "greater than". **[turunan]** Kloply sebaiknya memakai ≥ untuk keduanya dan menyebutnya di layar bantuan.
+- **Rata-rata tertimbang vs rata-rata biasa.** LQA dan BC memakai rata-rata tertimbang. HOR (hlm. 38) menulis "Average (sales price − variable cost)" tanpa menyebut bobot, jadi ada praktik yang memakai rata-rata sederhana. **[turunan]** Kloply memakai versi tertimbang karena itulah yang tertulis eksplisit dari K&S lewat LQA.
 - **Peringatan hitung.** KOT (1987, tabel 2–3) membandingkan **jumlah porsi** (mis. 16) dengan ambang **persen** (17,5%). Ini salah satuan. Dengan data KOT sendiri (total 69 porsi), udang = 16/69 = 23,2%, yang berada **di atas** ambang 17,5%, jadi seharusnya Plowhorse, bukan Dog. Implementasi harus membandingkan persen dengan persen, atau jumlah porsi dengan 0,7 × (total ÷ n).
 
 ### Matriks dan arti asli
@@ -139,7 +139,7 @@ Kelompok "Minuman", 14 hari, n = 5. Biaya per porsi sudah termasuk cup dan sedot
 - Ambang popularitas = (100% ÷ 5) × 70% = **14%**, setara 0,14 × 700 = **98 porsi**.
 - ACM tertimbang = 5.940.000 ÷ 700 = **Rp8.485,71**. (Rata-rata biasa Rp9.800; dalam contoh ini klasifikasinya sama, tetapi angkanya berbeda.)
 
-| Item | Pop. | CM vs ACM (profit factor) | Kategori K&S | Label Klop saat ini |
+| Item | Pop. | CM vs ACM (profit factor) | Kategori K&S | Label Kloply saat ini |
 |---|---|---|---|---|
 | Es Kopi Susu Aren | 42,86% ≥ 14% | 10.500 (123,7%) | Star | Andalan |
 | Es Teh Manis | 37,14% ≥ 14% | 4.500 (53,0%) | Plowhorse | Laris tapi tipis |
@@ -159,28 +159,28 @@ Pelajaran dari contoh ini:
 - **Syarat cakupan data** (mis. "resep mencakup 70% omzet"). Tidak ada. Metode mengasumsikan **semua** item di kelompok punya CM dan jumlah terjual.
 - **Nomor halaman K&S untuk tiap langkah** (selain rujukan KOT "hlm. 142–158" untuk metodenya secara umum).
 - **Rumus prediksi dampak kenaikan atau penurunan harga** terhadap penjualan. Sumber hanya bilang "uji" atau "hati-hati".
-- **Penanganan paket/combo, add-on (extra shot, topping), menu titipan, menu musiman, diskon, dan komisi ojol.** Tidak dibahas. Semua aturan Klop soal ini berstatus [turunan].
+- **Penanganan paket/combo, add-on (extra shot, topping), menu titipan, menu musiman, diskon, dan komisi ojol.** Tidak dibahas. Semua aturan Kloply soal ini berstatus [turunan].
 - **Teks asli Pavesic 1983/1985 dan Miller.** Berbayar atau buku; hanya dari sumber sekunder.
 - Tidak ditemukan versi open access dari kritik modern (2015+) yang bisa diunduh legal. Tinjauan Raab & Mayer (2007, ABC + menu engineering) berbayar.
 
-## 8. Audit Rapor Menu Klop
+## 8. Audit Rapor Menu Kloply
 
 Yang diaudit: `00_konsep.md` bagian 6 (label) dan `01_mekanisme.md` bagian 9.
 
 ### 8a. Syarat data minimal "14 hari" dan "resep mencakup 70% omzet"
 
-- **14 hari: tidak ada dasar dari sumber.** Ini keputusan produk. **[turunan]** Angka ini masih bisa dipertahankan karena mencakup dua siklus mingguan (hari kerja dan akhir pekan), tetapi harus disebut sebagai aturan Klop, bukan metode. Syarat tambahan yang lebih bermakna: **harga dan isi menu tidak berubah selama periode**, dan setiap kelompok punya total porsi yang cukup. Batas angka porsinya perlu diputuskan sebagai aturan produk; sumber tidak memberi angka.
+- **14 hari: tidak ada dasar dari sumber.** Ini keputusan produk. **[turunan]** Angka ini masih bisa dipertahankan karena mencakup dua siklus mingguan (hari kerja dan akhir pekan), tetapi harus disebut sebagai aturan Kloply, bukan metode. Syarat tambahan yang lebih bermakna: **harga dan isi menu tidak berubah selama periode**, dan setiap kelompok punya total porsi yang cukup. Batas angka porsinya perlu diputuskan sebagai aturan produk; sumber tidak memberi angka.
 - **70% omzet: tidak ada dasar, dan secara metode kurang tepat.** K&S menghitung n, ambang, dan ACM dari **seluruh item di kelompok**. Item tanpa resep yang dibuang akan mengubah n dan ACM, sehingga semua label ikut bergeser. Angka "70%" juga mudah tertukar dengan ambang 70% milik K&S.
-- **Usulan:** ganti dengan aturan **per kelompok**: kelompok dianalisis hanya jika **semua item aktifnya punya modal per porsi**. Kelompok yang belum lengkap ditampilkan sebagai "Lengkapi modal 3 menu lagi untuk melihat Rapor kelompok Minuman". Jika tetap ingin syarat cakupan omzet keseluruhan, beri nama lain ("kelengkapan resep") dan anggap sebagai aturan Klop.
+- **Usulan:** ganti dengan aturan **per kelompok**: kelompok dianalisis hanya jika **semua item aktifnya punya modal per porsi**. Kelompok yang belum lengkap ditampilkan sebagai "Lengkapi modal 3 menu lagi untuk melihat Rapor kelompok Minuman". Jika tetap ingin syarat cakupan omzet keseluruhan, beri nama lain ("kelengkapan resep") dan anggap sebagai aturan Kloply.
 
 ### 8b. Label Indonesia
 
-| K&S | Label Klop | Setia? | Catatan dan usulan |
+| K&S | Label Kloply | Setia? | Catatan dan usulan |
 |---|---|---|---|
 | Star | **Andalan** | Ya | Cocok. |
 | Plowhorse | **Laris tapi tipis** | Cukup | "Tipis" harus berarti **di bawah rata-rata kelompok**, bukan rugi. Es teh dengan margin 75% tetap bisa "tipis" dalam rupiah. Tambahkan sublabel angka: "untung/porsi Rp4.500, rata-rata kelompok Rp8.486". |
 | Puzzle | **Untung tapi sepi** | Kurang | "Sepi" berlebihan: Americano 70 gelas/14 hari tidak sepi, hanya di bawah 70% jatah rata. "Untung" juga menyiratkan item lain tidak untung. Usulan: **"Untung besar, kurang laku"**. |
-| Dog | **Pertimbangkan dicoret** | Sebagian | Label ini berupa perintah, bukan deskripsi. Sumber memberi dua opsi (gilir dengan item serupa atau hapus; BC: kecuali memakai sisa bahan dan tenaga ringan). Usulan: label deskriptif **"Kurang laku, untung kecil"**, dengan "pertimbangkan dicoret atau diganti" sebagai salah satu saran. Ini juga lebih sesuai nada Klop yang tidak menghakimi. |
+| Dog | **Pertimbangkan dicoret** | Sebagian | Label ini berupa perintah, bukan deskripsi. Sumber memberi dua opsi (gilir dengan item serupa atau hapus; BC: kecuali memakai sisa bahan dan tenaga ringan). Usulan: label deskriptif **"Kurang laku, untung kecil"**, dengan "pertimbangkan dicoret atau diganti" sebagai salah satu saran. Ini juga lebih sesuai nada Kloply yang tidak menghakimi. |
 
 Tambahan wajib di semua label: frasa "dibanding menu lain di kelompok ini, periode ini". Ini sesuai sifat relatif metode (BC hlm. 88).
 
@@ -204,5 +204,5 @@ Tambahan wajib di semua label: frasa "dibanding menu lain di kelompok ini, perio
 4. Tampilkan profit factor dan jarak ke ambang (dalam porsi); beri tanda "di perbatasan".
 5. Pengelompokan default dengan kelompok yang bisa diedit; menu titipan dan musiman dikeluarkan atau diberi kelompok sendiri.
 6. Ganti label Puzzle dan Dog seperti di 8b. Saran tindakan berupa simulasi + ajakan uji 2 minggu.
-7. Pakai **modal resep (standar)** untuk Rapor Menu, sesuai sumber. Selisih aktual (fitur inti Klop) ditampilkan terpisah, supaya Rapor tidak ikut berubah karena kebocoran.
+7. Pakai **modal resep (standar)** untuk Rapor Menu, sesuai sumber. Selisih aktual (fitur inti Kloply) ditampilkan terpisah, supaya Rapor tidak ikut berubah karena kebocoran.
 8. Tambah catatan di layar: "Rapor ini membandingkan menu satu sama lain. Selalu ada yang di bawah rata-rata."

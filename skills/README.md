@@ -1,4 +1,4 @@
-# Skill Klop
+# Skill Kloply
 
 Satu skill per jenis pekerjaan, format Agent Skills (https://agentskills.io/specification): folder `<nama>/SKILL.md` dengan frontmatter `name` + `description`, lalu bagian Baca dulu, Aturan inti, Checklist selesai, dan Larangan.
 
@@ -14,7 +14,7 @@ Titik masuk tetap `../AGENTS.md`. Baca itu dulu, lalu skill yang sesuai.
 | `aset-play-store/` | Screenshot, feature graphic, ikon, listing Play Store |
 | `harga-paywall/` | Paket, harga, paywall lembut, Google Play Billing |
 | `backend-data/` | Offline-first, event append-only, cadangan Drive, relay (belum final) |
-| `../bahasa/SKILL.md` (`bahasa-klop`) | Semua teks pengguna: gaya, glosarium UI, pola kalimat, lokalisasi, listing |
+| `../bahasa/SKILL.md` (`bahasa-kloply`) | Semua teks pengguna: gaya, glosarium UI, pola kalimat, lokalisasi, listing |
 | `agen/` (16 skill, lihat `agen/README.md`) | Tugas agen riset dan aset yang bisa dipakai ulang, juga di proyek lain |
 
 Skill baru: tambahkan foldernya, baris di tabel ini, dan baris di Peta Skill `AGENTS.md` §3. Nama folder huruf kecil dengan tanda hubung, sama dengan `name` di frontmatter.

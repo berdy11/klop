@@ -1,4 +1,4 @@
-# Klop: sistem visual, warna, dan glass
+# Kloply: sistem visual, warna, dan glass
 
 Status: **v0.2 (20 Des 2026)**. v0.2 menambah aturan sudut halus (§5), layar perkenalan (§6.9), dan ilustrasi (§6.10) atas keputusan pemilik. Dokumen ini dibuat agen desain visual. Isinya mengikuti `00_brief_desain.md`, `00_konsep.md`, dan navigasi di `02_rancangan_produk.md` §1. Semua rasio kontras di sini **dihitung**, bukan ditebak. Metodenya ada di §2.6.
 
@@ -35,13 +35,13 @@ Cocok, dengan tiga syarat.
 
 Alasan alternatif ini dipertimbangkan: biru dan hijau kebiruan sering diasosiasikan dengan kepercayaan dan kualitas. Salah satu sumber yang dikutip Elliot (2015) menyebut biru pada logo atau situs dikaitkan dengan persepsi kualitas dan dapat dipercaya. Alasan ditolak:
 - **Bentrok dengan "aman" hijau.** Status aman yang paling intuitif adalah hijau. Aksen teal akan menempel ke makna "aman", sehingga tombol terlihat seperti status.
-- **Generik.** Biru/teal adalah warna default aplikasi finansial dan kasir. Klop justru perlu berbeda di Play Store.
+- **Generik.** Biru/teal adalah warna default aplikasi finansial dan kasir. Kloply justru perlu berbeda di Play Store.
 - **Bertentangan dengan selera pemilik proyek**, tanpa bukti ilmiah kuat yang cukup untuk mengalahkannya (lihat §1.3).
 - Gradien ungu-biru (seperti contoh Dribbble "Finora" yang dibuka, §8) **ditolak lebih awal** karena persis pola "AI slop" di brief.
 
 ### 1.3 Psikologi warna: apa yang terbukti, apa yang folklore
 
-| Klaim | Status bukti | Sumber | Dipakai di Klop? |
+| Klaim | Status bukti | Sumber | Dipakai di Kloply? |
 |---|---|---|---|
 | Literatur psikologi warna masih "nascent" (tahap awal), banyak studi sampel kecil, dan efeknya mungkin dilebih-lebihkan | **Kuat (tinjauan ahli)** | Elliot & Maier 2014, *Annual Review of Psychology*; Elliot 2015, *Frontiers in Psychology* | Ya, sebagai rem: klaim warna di dokumen ini dibuat sederhana |
 | Merah dalam konteks prestasi dikaitkan dengan motivasi menghindar dan kehati-hatian; ada studi yang tidak menemukan efek | **Sedang, campuran** | Elliot 2015 (merangkum Elliot dkk. 2007 dan studi yang gagal replikasi) | Ya: merah tidak dipakai sebagai warna dominan layar angka |
@@ -168,7 +168,7 @@ Token ini bisa dipetakan ke `ColorScheme` M3:
 - `surface` / `surfaceContainerLow…High` = fallback L1–L3.
 - `error` = cek.
 
-Di mode gelap, M3 merepresentasikan elevasi lewat "tonal color overlays" (developer.android.com, Material Design 3 in Compose). Klop meniru prinsip itu dengan tint hangat, bukan overlay primary, agar kaca gelap tidak menjadi jingga.
+Di mode gelap, M3 merepresentasikan elevasi lewat "tonal color overlays" (developer.android.com, Material Design 3 in Compose). Kloply meniru prinsip itu dengan tint hangat, bukan overlay primary, agar kaca gelap tidak menjadi jingga.
 
 ### 2.5 Peta pemakaian per layar (agar jingga tetap hemat)
 
@@ -235,7 +235,7 @@ Kapan blur realtime **dimatikan** dan diganti kaca palsu:
 1. API < 31. `RenderEffect` baru ada sejak API 31, dan `Modifier.blur` Compose diabaikan di bawah Android 12.
 2. Mode hemat baterai aktif (`PowerManager.isPowerSaveMode`). Dokumentasi AOSP menyebut sistem bisa mematikan blur jendela saat battery saving.
 3. RAM ≤ 3 GB (`ActivityManager.isLowRamDevice` atau total RAM) atau benchmark startup menunjukkan frame > 16 ms.
-4. Pengguna memilih "Kurangi efek transparan" di Pengaturan Klop. Android tidak punya setelan sistem setara "Reduce Transparency" di iOS, jadi Klop menyediakannya sendiri. NN/g menganjurkan alternatif warna solid bagi pengguna yang mengurangi transparansi.
+4. Pengguna memilih "Kurangi efek transparan" di Pengaturan Kloply. Android tidak punya setelan sistem setara "Reduce Transparency" di iOS, jadi Kloply menyediakannya sendiri. NN/g menganjurkan alternatif warna solid bagi pengguna yang mengurangi transparansi.
 5. "Hapus animasi" sistem aktif (`ANIMATOR_DURATION_SCALE = 0`). Ini sinyal pengguna ingin antarmuka sederhana.
 
 Resep kaca palsu (tampilan hampir sama, biaya ≈ nol):
@@ -341,7 +341,7 @@ Gaya ikon: garis membulat, sudut bulat, **tanpa** ikon 3D, emoji, atau ikon berw
   - Pil `glass.2`, tinggi 64 dp, radius penuh.
   - Jarak 16 dp dari tepi kiri, kanan, dan bawah, di atas area gesture sistem (`WindowInsets.navigationBars`).
   - Lebar = layar − 32 dp.
-- **Isi:** 4 item sama lebar, yaitu Beranda, Hitung, Catat, Menu. **Tanpa tombol tengah "sparkle/AI"** seperti referensi, karena Klop tidak punya fitur AI di nav dan tombol sparkle adalah klise (§7).
+- **Isi:** 4 item sama lebar, yaitu Beranda, Hitung, Catat, Menu. **Tanpa tombol tengah "sparkle/AI"** seperti referensi, karena Kloply tidak punya fitur AI di nav dan tombol sparkle adalah klise (§7).
 - **Item aktif** (diubah atas keputusan pemilik, 20 Des 2026: lingkaran yang menonjol keluar pil dinilai tidak rapi) [K]:
   - Pil indikator **56×32 dp di dalam nav**, radius penuh, warna `accent.tint` (`#FCE3D2` / gelap `#4A2A16`). Indikator tidak boleh menyembul keluar dari pil nav, tidak memakai bayangan atau glow.
   - Ikon Fill 24 dp warna `text.accent`, tepat di tengah pil indikator (atas 12 dp). Posisi ikon **tidak melompat** saat tab aktif berganti; hanya pil indikator yang bergeser.
@@ -471,10 +471,10 @@ Keputusan pemilik, 23 Des 2026 [K], menggantikan aturan vektor datar 20 Des 2026
 
 ---
 
-## 7. Daftar anti AI-slop untuk Klop
+## 7. Daftar anti AI-slop untuk Kloply
 
 1. **Tidak ada gradien ungu-biru**, termasuk sebagai blob, tombol, atau kartu premium. Kartu "Pro" memakai kaca biasa + aksen jingga tipis, **bukan** gradien holografis pastel seperti kartu "Upgrade to Premium" di referensi.
-2. **Tidak ada tombol sparkle ✦ / "AI"** di nav atau di mana pun. Klop tidak menjual AI; fiturnya rumus yang bisa diketuk.
+2. **Tidak ada tombol sparkle ✦ / "AI"** di nav atau di mana pun. Kloply tidak menjual AI; fiturnya rumus yang bisa diketuk.
 3. **Tidak ada emoji di UI**: tidak di status, judul, maupun notifikasi. Ikon garis saja.
 4. **Tidak ada ilustrasi 3D tempelan** (mengilap, mengambang, warna-warni, atau ditempel di samping UI; pengecualian satu gambar di §6.10), maskot mengambang, atau foto stok barista tersenyum. Empty state memakai ikon garis + kalimat jelas + tombol.
 5. **Tidak ada glow/neon** di sekitar angka, tombol, atau grafik. Bayangan maksimal 10% opacity.

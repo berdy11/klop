@@ -1,4 +1,4 @@
-package id.klop.app
+package app.kloply
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -37,11 +37,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import id.klop.app.layar.LayarBeranda
-import id.klop.app.layar.LayarPerkenalan
-import id.klop.app.tema.HurufKlop
-import id.klop.app.tema.Klop
-import id.klop.app.tema.latarCahaya
+import app.kloply.layar.LayarBeranda
+import app.kloply.layar.LayarPerkenalan
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.Kloply
+import app.kloply.tema.latarCahaya
 
 enum class Tab(@param:StringRes val nama: Int, @param:DrawableRes val ikon: Int, @param:DrawableRes val ikonIsi: Int) {
     BERANDA(R.string.tab_beranda, R.drawable.ic_beranda, R.drawable.ic_beranda_isi),
@@ -52,7 +52,7 @@ enum class Tab(@param:StringRes val nama: Int, @param:DrawableRes val ikon: Int,
 }
 
 @Composable
-fun AplikasiKlop() {
+fun AplikasiKloply() {
     var sudahKenal by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
     if (sudahKenal) KerangkaTab(tab, { tab = it }) else LayarPerkenalan(onMulai = { sudahKenal = true })
@@ -76,7 +76,7 @@ fun KerangkaTab(tab: Tab, onPilih: (Tab) -> Unit) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(aman.calculateBottomPadding() + 112.dp)
-                .background(Brush.verticalGradient(0f to Klop.warna.latar.copy(alpha = 0f), 0.6f to Klop.warna.latar)),
+                .background(Brush.verticalGradient(0f to Kloply.warna.latar.copy(alpha = 0f), 0.6f to Kloply.warna.latar)),
         )
         BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter))
     }
@@ -85,15 +85,15 @@ fun KerangkaTab(tab: Tab, onPilih: (Tab) -> Unit) {
 @Composable
 private fun LayarSegera(tab: Tab, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(tab.nama), style = HurufKlop.layar, color = Klop.warna.teks)
-        Text(stringResource(R.string.segera_isi), style = HurufKlop.isi, color = Klop.warna.teks2)
+        Text(stringResource(tab.nama), style = HurufKloply.layar, color = Kloply.warna.teks)
+        Text(stringResource(R.string.segera_isi), style = HurufKloply.isi, color = Kloply.warna.teks2)
     }
 }
 
 /** Ikon saja tanpa nama (aturan pemilik butir 24); namanya tetap dibacakan pembaca layar. */
 @Composable
 private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
-    val w = Klop.warna
+    val w = Kloply.warna
     Row(
         modifier
             .navigationBarsPadding()

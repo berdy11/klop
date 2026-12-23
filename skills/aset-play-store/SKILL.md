@@ -1,6 +1,6 @@
 ---
 name: aset-play-store
-description: Aturan membuat aset toko Google Play untuk Klop: screenshot ponsel (ukuran resmi, 5–8 gambar, urutan cerita), feature graphic 1024×500, ikon 512×512, alt text, headline dari panduan listing, gaya visual Klop, larangan klaim menurut kebijakan Play, dan uji keterbacaan thumbnail. Pakai saat mendesain, menulis, atau memeriksa aset dan listing Play Store.
+description: Aturan membuat aset toko Google Play untuk Kloply: screenshot ponsel (ukuran resmi, 5–8 gambar, urutan cerita), feature graphic 1024×500, ikon 512×512, alt text, headline dari panduan listing, gaya visual Kloply, larangan klaim menurut kebijakan Play, dan uji keterbacaan thumbnail. Pakai saat mendesain, menulis, atau memeriksa aset dan listing Play Store.
 ---
 
 # Skill: aset Play Store
@@ -26,7 +26,7 @@ Dari halaman Play Console Help di atas (dibuka 19 Des 2026):
 | Syarat layak dipromosikan | Minimal 4 screenshot, resolusi minimal 1080 px: potret 9:16 minimal 1080 × 1920 |
 | Alt text | ≤ 140 karakter, tidak diawali "photo of" / "image of" (padanan Indonesia: "foto…", "gambar…") |
 
-Keputusan Klop: screenshot potret **1080 × 1920 px**, PNG [D].
+Keputusan Kloply: screenshot potret **1080 × 1920 px**, PNG [D].
 
 ## Aturan inti
 
@@ -38,12 +38,12 @@ Keputusan Klop: screenshot potret **1080 × 1920 px**, PNG [D].
   5. Netral kasir (impor laporan kasir atau rekap manual) → layar impor.
   6–8 (opsional) [D] (perlu disetujui pemilik): hitung stok <7 menit, kartu WA mingguan, offline + cadangan Drive.
 - **Headline diambil dari `bahasa/04_listing_play_store.md`**, bukan ditulis ulang di sini. Bila berbeda dengan `00_konsep.md` §3, ikuti `bahasa/` dan catat perbedaannya.
-- **Dua screenshot pertama** harus menjelaskan Klop tanpa membaca deskripsi: angka Rp hilang + per bahan.
+- **Dua screenshot pertama** harus menjelaskan Kloply tanpa membaca deskripsi: angka Rp hilang + per bahan.
 - **Teks headline ≤ 20% luas gambar**, besar dan tidak padat [S].
 - **Gaya visual mengikuti `desain/`:** latar batu hangat, satu aksen jingga, kaca hanya pada kartu yang memang kaca, status warna + bentuk + kata, angka Rp bertinta netral.
 - **Data contoh rekaan yang wajar** dan konsisten antar-screenshot (nama kedai fiktif, harga masuk akal), bukan data pengguna asli.
 - **Uji thumbnail [D]:** perkecil setiap screenshot ke lebar 200 px dan ke grayscale. Headline dan angka utama harus tetap terbaca dan status tetap bisa dibedakan.
-- **Feature graphic:** satu pesan (tagline atau janji), logo Klop, tanpa layar penuh yang padat teks.
+- **Feature graphic:** satu pesan (tagline atau janji), logo Kloply, tanpa layar penuh yang padat teks.
 
 ## Checklist selesai
 
@@ -64,7 +64,7 @@ Dari kebijakan Play [S]:
 - Badge Google Play atau toko lain, **gambar perangkat (bingkai HP)**, dan merek dagang pihak ketiga tanpa izin.
 - Teks yang cepat basi (tanggal, "akhir tahun").
 
-Dari aturan Klop:
+Dari aturan Kloply:
 - Logo atau tampilan aplikasi kasir lain (Moka, Majoo, dll.).
 - Janji penghematan tertentu ("hemat Rp2 juta").
 - Kata "pencurian", gambar yang menyudutkan karyawan, merah dominan.

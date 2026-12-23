@@ -1,0 +1,25 @@
+name: Data usaha
+
+on:
+  push:
+    branches: [main]
+    paths: ["server/usaha/**", ".github/workflows/usaha.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust # basis data sementara, hilang setelah tes
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: psql -h localhost -U postgres -f server/usaha/tes.sql

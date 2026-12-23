@@ -1,4 +1,4 @@
-package id.klop.app
+package app.kloply
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -8,9 +8,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
-import id.klop.app.layar.LayarPerkenalan
-import id.klop.app.tema.TemaKlop
-import id.klop.mesin.Status
+import app.kloply.layar.LayarPerkenalan
+import app.kloply.tema.TemaKloply
+import app.kloply.mesin.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -24,12 +24,12 @@ class LayarTest {
     @get:Rule val aturan = createComposeRule()
 
     private fun potret(nama: String, gelap: Boolean = false, isi: @androidx.compose.runtime.Composable () -> Unit) {
-        aturan.setContent { TemaKlop(gelap, isi) }
+        aturan.setContent { TemaKloply(gelap, isi) }
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
     @Test fun mulaiMembukaBeranda() {
-        aturan.setContent { TemaKlop(false) { AplikasiKlop() } }
+        aturan.setContent { TemaKloply(false) { AplikasiKloply() } }
         aturan.onNodeWithText("Mulai").performClick()
         aturan.onNodeWithText("Laporan 12–18 Des").assertIsDisplayed()
         aturan.onNodeWithContentDescription("Hitung").performClick()

@@ -1,4 +1,4 @@
-# Brief desain sistem Klop
+# Brief desain sistem Kloply
 
 Brief ini untuk agen desain dan dibuat 19 Des 2026.
 
@@ -6,7 +6,7 @@ Brief ini untuk agen desain dan dibuat 19 Des 2026.
 
 Baca `G:/Klop/00_konsep.md`, `01_mekanisme.md`, dan `02_rancangan_produk.md` (bagian navigasi).
 
-Klop adalah aplikasi Android untuk pemilik kafe dan resto kecil di Indonesia. Angka utamanya adalah **"Bahan hilang minggu ini: Rp…"**.
+Kloply adalah aplikasi Android untuk pemilik kafe dan resto kecil di Indonesia. Angka utamanya adalah **"Bahan hilang minggu ini: Rp…"**.
 
 Pengguna:
 - Pemilik usaha, usia 25–40, bukan akuntan.

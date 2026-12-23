@@ -1,6 +1,6 @@
 ---
 name: harga-paywall
-description: Aturan paket dan harga Klop (Gratis 15 bahan, Pro Rp39.000, Usaha Rp89.000), uji coba 14 hari, paywall lembut, halaman Gratis vs Pro, Google Play Billing, dan logika uang ditemukan vs biaya. Pakai saat mengubah harga, merancang layar paywall/langganan, menulis teks penawaran, atau menentukan fitur mana yang dibatasi.
+description: Aturan paket dan harga Kloply (Gratis 15 bahan, Pro Rp39.000, Usaha Rp89.000), uji coba 14 hari, paywall lembut, halaman Gratis vs Pro, Google Play Billing, dan logika uang ditemukan vs biaya. Pakai saat mengubah harga, merancang layar paywall/langganan, menulis teks penawaran, atau menentukan fitur mana yang dibatasi.
 ---
 
 # Skill: harga dan paywall

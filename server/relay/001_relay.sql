@@ -1,4 +1,4 @@
--- Relay link hitung Klop. Rancangan: server/relay/README.md
+-- Relay link hitung Kloply. Rancangan: server/relay/README.md
 -- Server hanya menyimpan isi terenkripsi dan hash token. Tabel tidak bisa disentuh langsung dari luar.
 
 create schema if not exists relay;

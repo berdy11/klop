@@ -1,4 +1,4 @@
-# Klop: pola kalimat (mikro-copy ID + EN)
+# Kloply: pola kalimat (mikro-copy ID + EN)
 
 Status: **v0.1, 19 Des 2026**. Template siap pakai. `{nama}` = placeholder; di resource ditulis sebagai argumen bernomor (lihat 03_lokalisasi_teknis §3). Angka dalam contoh adalah contoh, bukan data.
 
@@ -12,10 +12,10 @@ Struktur: **Judul (apa terjadi)** · isi (cara membereskan) · [tombol utama] [t
 
 | Kasus | ID | EN |
 |---|---|---|
-| Format tidak dikenali | **Klop belum bisa membaca file ini.** Ekspor ulang laporan penjualan dari kasirmu dalam format CSV atau XLSX, lalu bagikan lagi ke Klop. · [Lihat cara ekspor] [Kirim masalah ke WA] | **Klop can't read this file yet.** Export the sales report from your POS again as CSV or XLSX, then share it to Klop. · [See how to export] [Report on WhatsApp] |
-| Kolom ragu | **Kolom mana yang berisi jumlah terjual?** Pilih sekali saja. Klop akan mengingatnya untuk {nama_kasir}. · [Simpan pilihan] | **Which column has the quantity sold?** Pick it once. Klop will remember it for {pos_name}. · [Save choice] |
+| Format tidak dikenali | **Kloply belum bisa membaca file ini.** Ekspor ulang laporan penjualan dari kasirmu dalam format CSV atau XLSX, lalu bagikan lagi ke Kloply. · [Lihat cara ekspor] [Kirim masalah ke WA] | **Kloply can't read this file yet.** Export the sales report from your POS again as CSV or XLSX, then share it to Kloply. · [See how to export] [Report on WhatsApp] |
+| Kolom ragu | **Kolom mana yang berisi jumlah terjual?** Pilih sekali saja. Kloply akan mengingatnya untuk {nama_kasir}. · [Simpan pilihan] | **Which column has the quantity sold?** Pick it once. Kloply will remember it for {pos_name}. · [Save choice] |
 | Tanggal di luar periode | **{jumlah} baris di luar periode ini.** Penjualan setelah jam hitung ({jam}) masuk ke periode berikutnya. · [Mengerti] | **{count} rows fall outside this period.** Sales after count time ({time}) go to the next period. · [Got it] |
-| Duplikat | **Penjualan {tanggal} sudah pernah masuk.** Klop tidak menghitungnya dua kali. · [Lihat yang sudah masuk] | **Sales for {date} are already in.** Klop won't count them twice. · [See existing sales] |
+| Duplikat | **Penjualan {tanggal} sudah pernah masuk.** Kloply tidak menghitungnya dua kali. · [Lihat yang sudah masuk] | **Sales for {date} are already in.** Kloply won't count them twice. · [See existing sales] |
 | Total menyimpang | **Total file ini Rp{a}, tetapi ringkasan kasir Rp{b}.** Cek apakah ada filter outlet atau tanggal saat ekspor. · [Impor saja] [Batalkan impor] | **This file totals {a}, but the POS summary says {b}.** Check for an outlet or date filter when exporting. · [Import anyway] [Cancel import] |
 | Sebagian baris dilewati | **{x} dari {y} baris masuk.** {z} baris dilewati karena nama menunya belum dikenal. · [Cocokkan {z} menu] | **{x} of {y} rows imported.** {z} rows were skipped because their menu names aren't matched yet. · [Match {z} items] |
 | File terlalu besar | **File lebih dari {mb} MB.** Ekspor per minggu, bukan per bulan, lalu bagikan satu per satu. | **File is over {mb} MB.** Export one week at a time instead of a month. |
@@ -45,7 +45,7 @@ Hanya untuk penghapusan yang **tidak bisa diurungkan**. Selain itu, pakai snackb
 |---|---|---|
 | Hapus resep | **Hapus resep {menu}?** Laporan lama tetap memakai takaran yang berlaku saat itu. · [Batal] [Hapus resep] | **Delete the {menu} recipe?** Past reports keep the portions used at the time. · [Cancel] [Delete recipe] |
 | Hapus bahan | **Hapus {bahan} dari daftar?** Riwayat selisihnya tetap tersimpan, tetapi bahan ini tidak dihitung lagi mulai sekarang. · [Batal] [Hapus bahan] | **Remove {ingredient}?** Its gap history stays, but it won't be counted from now on. · [Cancel] [Remove ingredient] |
-| Hapus semua data (UU PDP) | **Hapus semua data Klop di HP ini?** Resep, hitungan, dan riwayat terhapus dan tidak bisa dipulihkan, kecuali dari cadangan Google Drive. · [Batal] [Hapus semua data] | **Delete all Klop data on this phone?** Recipes, counts, and history will be erased and can't be recovered, except from your Google Drive backup. · [Cancel] [Delete all data] |
+| Hapus semua data (UU PDP) | **Hapus semua data Kloply di HP ini?** Resep, hitungan, dan riwayat terhapus dan tidak bisa dipulihkan, kecuali dari cadangan Google Drive. · [Batal] [Hapus semua data] | **Delete all Kloply data on this phone?** Recipes, counts, and history will be erased and can't be recovered, except from your Google Drive backup. · [Cancel] [Delete all data] |
 | Hapus nama panggilan karyawan | **Hapus nama {nama_panggilan}?** Hitungan lama tetap ada, tercatat sebagai "Penghitung". · [Batal] [Hapus nama] | **Remove {nickname}?** Past counts stay, labelled "Counter". · [Cancel] [Remove name] |
 
 Catatan: akibat yang ditulis harus sesuai perilaku aplikasi yang sudah dibangun. Jika perilakunya berubah, kalimatnya wajib diubah. Jangan menebak.
@@ -69,14 +69,14 @@ Tiga jenis: **(a) belum ada data**, **(b) pencarian/filter kosong**, **(c) gagal
 **Beranda**
 | | ID | EN |
 |---|---|---|
-| a | **Belum ada laporan minggu ini.** Masukkan penjualan 7 hari terakhir dari kasirmu. Klop langsung menghitung bahan yang seharusnya terpakai. · [Masukkan penjualan] | **No report this week yet.** Bring in the last 7 days of sales from your POS. Klop will work out what you should have used. · [Add sales] |
+| a | **Belum ada laporan minggu ini.** Masukkan penjualan 7 hari terakhir dari kasirmu. Kloply langsung menghitung bahan yang seharusnya terpakai. · [Masukkan penjualan] | **No report this week yet.** Bring in the last 7 days of sales from your POS. Kloply will work out what you should have used. · [Add sales] |
 | a2 (sudah ada penjualan, belum hitung stok) | **Bahan seharusnya terpakai sudah terhitung.** Untuk melihat yang hilang, hitung 5 bahan malam ini di jam tutup. · [Mulai hitung] | **Expected usage is ready.** To see what's missing, count 5 ingredients tonight at closing. · [Start count] |
-| c | **Laporan belum bisa ditampilkan.** Datanya tetap aman di HP. Tutup lalu buka lagi Klop. · [Muat ulang] | **The report can't be shown right now.** Your data is still on this phone. Close and reopen Klop. · [Reload] |
+| c | **Laporan belum bisa ditampilkan.** Datanya tetap aman di HP. Tutup lalu buka lagi Kloply. · [Muat ulang] | **The report can't be shown right now.** Your data is still on this phone. Close and reopen Kloply. · [Reload] |
 
 **Hitung**
 | | ID | EN |
 |---|---|---|
-| a | **Belum ada hitung stok.** Klop sudah memilih {n} bahan termahal untuk dihitung. Sekitar 7 menit. · [Mulai hitung] [Bagikan link hitung] | **No counts yet.** Klop picked your {n} costliest ingredients. About 7 minutes. · [Start count] [Share count link] |
+| a | **Belum ada hitung stok.** Kloply sudah memilih {n} bahan termahal untuk dihitung. Sekitar 7 menit. · [Mulai hitung] [Bagikan link hitung] | **No counts yet.** Kloply picked your {n} costliest ingredients. About 7 minutes. · [Start count] [Share count link] |
 | b | **Tidak ada bahan yang cocok dengan "{kata}".** · [Hapus pencarian] | **No ingredients match "{query}".** · [Clear search] |
 
 **Catat**
@@ -90,7 +90,7 @@ Tiga jenis: **(a) belum ada data**, **(b) pencarian/filter kosong**, **(c) gagal
 **Menu**
 | | ID | EN |
 |---|---|---|
-| a | **Belum ada resep.** Mulai dari menu paling laris. Klop menyiapkan takaran contoh; kamu tinggal menyesuaikan. · [Tambah resep] | **No recipes yet.** Start with your best seller. Klop fills in sample portions; you just adjust. · [Add recipe] |
+| a | **Belum ada resep.** Mulai dari menu paling laris. Kloply menyiapkan takaran contoh; kamu tinggal menyesuaikan. · [Tambah resep] | **No recipes yet.** Start with your best seller. Kloply fills in sample portions; you just adjust. · [Add recipe] |
 | Rapor Menu belum bisa | **Rapor Menu muncul setelah {hari} hari lagi.** Butuh penjualan 14 hari dan modal per porsi untuk semua menu di kelompok ini. Masih kurang: {daftar}. | **Menu report card unlocks in {days} days.** It needs 14 days of sales and a cost per serving for every item in this group. Still missing: {list}. |
 
 ## 6. Notifikasi (maksimal 3/minggu)
@@ -130,7 +130,7 @@ Kalimat tetap di layar detail selisih: "Selisih adalah petunjuk untuk diperiksa,
 
 | Tempat | ID | EN |
 |---|---|---|
-| Pita di Beranda | **Masa kalibrasi: periode {k} dari 4.** Klop sedang mempelajari angka normal usahamu, jadi belum ada status Cek. | **Learning period: {k} of 4.** Klop is learning what's normal for your place, so there's no Check status yet. |
+| Pita di Beranda | **Masa kalibrasi: periode {k} dari 4.** Kloply sedang mempelajari angka normal usahamu, jadi belum ada status Cek. | **Learning period: {k} of 4.** Kloply is learning what's normal for your place, so there's no Check status yet. |
 | Tooltip batas awal | Batas awal 10% dipakai sampai kalibrasi selesai. Ini batas awal, bukan standar industri. | A starting limit of 10% applies until learning ends. It's a starting point, not an industry standard. |
 | Selesai | **Kalibrasi selesai.** Mulai minggu ini, status dihitung dari normal usahamu sendiri. · [Lihat angka normal] | **Learning complete.** From this week, status is based on your own normal. · [See your normal] |
 | Resep mungkin meleset | Selisih {bahan} stabil 3 periode. Ini biasanya tanda takaran resep, bukan bahan hilang. · [Uji takar] | {ingredient} gap has held steady for 3 periods. That usually points to the recipe portion, not missing stock. · [Portion check] |
@@ -143,9 +143,9 @@ Prinsip [K, 03_harga]: fungsi inti tidak dikunci; paywall muncul saat batas volu
 |---|---|---|
 | Bahan ke-16 | **Paket Gratis memantau 15 bahan.** Itu biasanya sudah mencakup bahan termahal. Pro memantau semua bahan dan menyimpan riwayat tanpa batas. · [Coba Pro gratis 14 hari] [Nanti saja] | **Free tracks 15 ingredients.** That usually covers your costliest ones. Pro tracks every ingredient with unlimited history. · [Try Pro free for 14 days] [Not now] |
 | Link hitung karyawan | **Link hitung ada di Pro.** Karyawan bisa menghitung dari HP mereka tanpa akun. Selama Gratis, kamu tetap bisa menghitung sendiri. · [Coba Pro gratis 14 hari] [Hitung sendiri] | **Count links are part of Pro.** Staff can count from their own phones, no account needed. On Free, you can still count yourself. · [Try Pro free for 14 days] [Count myself] |
-| Akhir uji coba (3 hari sebelum) | **Uji coba Pro berakhir {tanggal}.** Setelah itu Klop kembali ke Gratis. Data tidak hilang; bahan di atas 15 berhenti dipantau. · [Langganan Pro Rp39.000/bulan] [Tetap Gratis] | **Pro trial ends {date}.** After that, Klop goes back to Free. No data is lost; ingredients beyond 15 stop being tracked. · [Subscribe to Pro, IDR 39,000/month] [Stay on Free] |
+| Akhir uji coba (3 hari sebelum) | **Uji coba Pro berakhir {tanggal}.** Setelah itu Kloply kembali ke Gratis. Data tidak hilang; bahan di atas 15 berhenti dipantau. · [Langganan Pro Rp39.000/bulan] [Tetap Gratis] | **Pro trial ends {date}.** After that, Kloply goes back to Free. No data is lost; ingredients beyond 15 stop being tracked. · [Subscribe to Pro, IDR 39,000/month] [Stay on Free] |
 | Halaman Gratis vs Pro | Judul: **Gratis atau Pro** · Sub: "Cek selisih tetap gratis selamanya. Pro untuk yang ingin memantau lebih banyak bahan dan melibatkan tim." | Title: **Free or Pro** · Sub: "Checking gaps stays free forever. Pro is for tracking more ingredients and involving your team." |
 
 Larangan paywall: "Jangan sampai rugi jutaan!", angka hemat yang dihitung dari data pengguna lain, "Hanya hari ini", tombol tutup tersembunyi.
 
-Boleh (bila datanya milik pengguna sendiri dan nyata): "Bulan lalu Klop menemukan Rp{x} bahan hilang di dapurmu. Pro Rp39.000/bulan." Angka harus dari data periode yang sudah lewat, bukan proyeksi.
+Boleh (bila datanya milik pengguna sendiri dan nyata): "Bulan lalu Kloply menemukan Rp{x} bahan hilang di dapurmu. Pro Rp39.000/bulan." Angka harus dari data periode yang sudah lewat, bukan proyeksi.

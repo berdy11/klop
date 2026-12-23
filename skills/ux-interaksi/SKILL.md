@@ -1,6 +1,6 @@
 ---
 name: ux-interaksi
-description: Aturan alur dan interaksi Klop: token durasi, easing dan spring, katalog 17 interaksi (pindah tab, tekan, count-up, container transform, skeleton shimmer, proses analisis impor, input hitung stok, sheet, snackbar Undo, empty state, error, onboarding dan momen Aha), haptic, reduced motion, dan anggaran performa HP murah. Pakai saat merancang alur layar, animasi, umpan balik, atau onboarding.
+description: Aturan alur dan interaksi Kloply: token durasi, easing dan spring, katalog 17 interaksi (pindah tab, tekan, count-up, container transform, skeleton shimmer, proses analisis impor, input hitung stok, sheet, snackbar Undo, empty state, error, onboarding dan momen Aha), haptic, reduced motion, dan anggaran performa HP murah. Pakai saat merancang alur layar, animasi, umpan balik, atau onboarding.
 ---
 
 # Skill: UX dan interaksi

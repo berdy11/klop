@@ -1,11 +1,11 @@
-# Klop
+# Kloply
 
-Aplikasi Android untuk kafe dan resto kecil Indonesia. Klop menghitung selisih stok bahan:
+Aplikasi Android untuk kafe dan resto kecil Indonesia. Kloply menghitung selisih stok bahan:
 
 - **Seharusnya terpakai** = porsi terjual menurut laporan kasir × resep
 - **Sebenarnya terpakai** = stok awal + belanja − stok akhir
 
-Selisih ditampilkan dalam rupiah per bahan, beserta kemungkinan sebabnya. Klop netral terhadap merek aplikasi kasir.
+Selisih ditampilkan dalam rupiah per bahan, beserta kemungkinan sebabnya. Kloply netral terhadap merek aplikasi kasir.
 
 ## Isi folder
 
@@ -20,7 +20,7 @@ Selisih ditampilkan dalam rupiah per bahan, beserta kemungkinan sebabnya. Klop n
 | `riset/` | Ulasan pesaing, screenshot UI pesaing, brief untuk agen |
 | `AGENTS.md` | Aturan wajib untuk semua agen, urutan prioritas dokumen, peta skill (`CLAUDE.md` mengimpornya) |
 | `skills/` | Satu `SKILL.md` per jenis pekerjaan, plus `README.md` daftar skill |
-| `bahasa/` | Panduan bahasa UI dan listing Play Store, skill `bahasa-klop` |
+| `bahasa/` | Panduan bahasa UI dan listing Play Store, skill `bahasa-kloply` |
 | `desain/` | Desain sistem: brief, visual dan warna, motion dan interaksi |
 
 ## Urutan kerja

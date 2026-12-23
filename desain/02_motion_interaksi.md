@@ -1,4 +1,4 @@
-# Klop: motion dan interaksi
+# Kloply: motion dan interaksi
 
 Status: **v0.1 (19 Des 2026)**. Dokumen ini untuk agen desain, UI, dan engineering. Platform (Flutter atau Compose) belum diputuskan, jadi semua token ditulis netral, lalu diberi catatan implementasi untuk keduanya.
 
@@ -6,17 +6,17 @@ Bacaan dasar: `00_brief_desain.md`, `../01_mekanisme.md` (bagian 1–3, 7, 10, 1
 
 Arti label:
 - **[S]** = diambil dari sumber resmi atau teknis (daftar di bagian 6).
-- **[D]** = keputusan desain Klop. Angkanya milik kita, bukan standar.
+- **[D]** = keputusan desain Kloply. Angkanya milik kita, bukan standar.
 
 ---
 
-## 1. Prinsip motion Klop
+## 1. Prinsip motion Kloply
 
-Pengguna Klop membuka aplikasi untuk melihat **uang yang hilang**. Gerak di layar ikut membentuk rasa: panik atau tenang, dituduh atau dibantu. Lima prinsip ini berlaku di semua layar.
+Pengguna Kloply membuka aplikasi untuk melihat **uang yang hilang**. Gerak di layar ikut membentuk rasa: panik atau tenang, dituduh atau dibantu. Lima prinsip ini berlaku di semua layar.
 
 1. **Gerak menjelaskan, bukan menghias.** Setiap animasi harus menjawab satu pertanyaan: *apa yang berubah, dari mana, ke mana?* Kalau tidak menjawab apa pun, hapus. Apple HIG: *"Don't add motion for the sake of adding motion."* [S]
 
-2. **Tenang di depan angka uang.** Angka kerugian tidak dirayakan, tidak digetarkan, tidak berkedip merah, dan tidak memantul (tanpa *overshoot*). Gerak yang memantul cocok untuk tombol, bukan untuk "Rp hilang". Karena itu Klop memakai skema **Standard** Material 3, bukan Expressive. M3 sendiri menyebut Standard untuk produk utilitarian dan Expressive sebagai skema yang *"overshoots the final values to add bounce"*. [S] Pilihan skemanya [D].
+2. **Tenang di depan angka uang.** Angka kerugian tidak dirayakan, tidak digetarkan, tidak berkedip merah, dan tidak memantul (tanpa *overshoot*). Gerak yang memantul cocok untuk tombol, bukan untuk "Rp hilang". Karena itu Kloply memakai skema **Standard** Material 3, bukan Expressive. M3 sendiri menyebut Standard untuk produk utilitarian dan Expressive sebagai skema yang *"overshoots the final values to add bounce"*. [S] Pilihan skemanya [D].
 
 3. **Jujur soal proses.** Loading menampilkan langkah yang benar-benar sedang dikerjakan, dengan angka nyata ("Mencocokkan menu 34/52"). Tidak ada progres palsu, tidak ada jeda buatan supaya terlihat "sedang berpikir", dan tidak ada spinner untuk kerja yang selesai di bawah 1 detik. NN/g: di bawah 1 detik, indikator justru terasa seperti kedipan. [S]
 
@@ -30,7 +30,7 @@ Pengguna Klop membuka aplikasi untuk melihat **uang yang hilang**. Gerak di laya
 
 ### 2.1 Durasi (untuk tween/kurva)
 
-| Token Klop | ms | Padanan M3 [S] | Dipakai untuk |
+| Token Kloply | ms | Padanan M3 [S] | Dipakai untuk |
 |---|---|---|---|
 | `dur.instant` | 0 | — | Versi reduced motion, perubahan nilai saat mengetik |
 | `dur.xs` | 100 | short2 | Feedback tekan, ganti digit, warna ikon |
@@ -48,7 +48,7 @@ Pengguna Klop membuka aplikasi untuk melihat **uang yang hilang**. Gerak di laya
 
 Nilai dari dokumentasi Material Components Android. [S]
 
-| Token Klop | cubic-bezier | Nama M3 | Kapan |
+| Token Kloply | cubic-bezier | Nama M3 | Kapan |
 |---|---|---|---|
 | `ease.standard` | (0.2, 0, 0, 1) | Standard | Elemen yang mulai dan berakhir di layar (pindah, ubah ukuran) |
 | `ease.enter` | (0, 0, 0, 1) | Standard decelerate | Elemen kecil masuk layar, count-up angka |
@@ -59,9 +59,9 @@ Nilai dari dokumentasi Material Components Android. [S]
 
 ### 2.3 Spring
 
-Klop memakai skema **Standard** M3. Nilai dari MDC-Android (`motionSpring*`). [S]
+Kloply memakai skema **Standard** M3. Nilai dari MDC-Android (`motionSpring*`). [S]
 
-| Token Klop | damping ratio | stiffness | Kurva pengganti untuk web/tween (M3, Standard) [S] | Dipakai untuk |
+| Token Kloply | damping ratio | stiffness | Kurva pengganti untuk web/tween (M3, Standard) [S] | Dipakai untuk |
 |---|---|---|---|---|
 | `spring.fast.spatial` | 0.9 | 1400 | (0.27, 1.06, 0.18, 1.00), 350 ms | Indikator tab, tombol, chip, pantulan balik setelah tekan |
 | `spring.default.spatial` | 0.9 | 700 | (0.27, 1.06, 0.18, 1.00), 500 ms | Sheet bawah, kartu bergeser, titik Rapor pindah posisi |
@@ -79,7 +79,7 @@ Aturan pakai:
 ### 2.4 Catatan implementasi
 
 **Jetpack Compose**
-- `spring(dampingRatio = 0.9f, stiffness = 1400f)` dan seterusnya. Konstanta bawaan `Spring.StiffnessMedium` bernilai 1500 dan `StiffnessMediumLow` bernilai 400 [S]. Nilainya dekat, tapi pakai token Klop supaya Flutter dan Compose sama.
+- `spring(dampingRatio = 0.9f, stiffness = 1400f)` dan seterusnya. Konstanta bawaan `Spring.StiffnessMedium` bernilai 1500 dan `StiffnessMediumLow` bernilai 400 [S]. Nilainya dekat, tapi pakai token Kloply supaya Flutter dan Compose sama.
 - `CubicBezierEasing(0.2f, 0f, 0f, 1f)` untuk `tween`.
 - Material3 Compose punya `MotionScheme` (standard/expressive) [S]. Set ke standard di `MaterialTheme`, lalu cek versi library saat implementasi.
 - Animasikan lewat `Modifier.graphicsLayer { scaleX; alpha; translationY }`, bukan dengan mengubah ukuran layout.
@@ -94,7 +94,7 @@ Aturan pakai:
 
 ---
 
-## 3. Katalog interaksi Klop
+## 3. Katalog interaksi Kloply
 
 Format setiap entri: **Pemicu → Animasi (properti · durasi · easing/spring) → Haptic → Reduced motion.**
 
@@ -174,7 +174,7 @@ Dasar dari NN/g [S]:
 - Lebih dari 10 detik butuh indikator persen.
 - Shimmer *"can potentially be distracting, annoying, or even create accessibility problems."*
 
-Aturan Klop [D]:
+Aturan Kloply [D]:
 - **Kapan dipakai:** hanya dua tempat.
   - Beranda saat laporan dihitung ulang setelah data besar masuk.
   - Rapor Menu saat dihitung pertama kali.
@@ -430,7 +430,7 @@ Anti AI-slop dan anti mabuk gerak. Berlaku tanpa pengecualian kecuali disebut.
 - Di Flutter, build dan render masing-masing idealnya ≤ 8 ms.
 - Animasikan hanya properti gambar: `translation`, `scale`, `rotation`, `alpha`. Mengubah padding, margin, atau ukuran layout per frame memicu layout ulang dan mudah membuang frame.
 
-### 5.2 Tingkat perangkat Klop [D]
+### 5.2 Tingkat perangkat Kloply [D]
 
 Ditentukan sekali saat aplikasi pertama dibuka, lalu bisa diubah pengguna.
 
@@ -478,7 +478,7 @@ Ditentukan sekali saat aplikasi pertama dibuka, lalu bisa diubah pengguna.
 - **Compose** menghormati skala ini sejak 1.2.0 [S, sumber komunitas]. Animasi kustom (mis. count-up dengan `Animatable`) tetap diuji dengan setelan aktif.
 - **Flutter:** `MediaQueryData.disableAnimations` sesuai dengan setelan "Remove animations" di Android [S]. Semua animasi kustom dan `flutter_animate` wajib membaca nilai ini.
 - **Setelan di dalam aplikasi [D]:** Pengaturan → Tampilan → **"Kurangi animasi"** (ikut sistem / aktif / nonaktif) dan **"Efek kaca"** (otomatis / hemat). Banyak pengguna tidak tahu letak setelan sistem, yang posisinya pun berbeda per merek HP.
-- **Prinsip WCAG 2.3.3 (AAA):** gerak yang dipicu interaksi bisa dimatikan, kecuali esensial. Gerak gulir yang dikendalikan pengguna dikecualikan [S]. Klop menargetkan ini walau levelnya AAA.
+- **Prinsip WCAG 2.3.3 (AAA):** gerak yang dipicu interaksi bisa dimatikan, kecuali esensial. Gerak gulir yang dikendalikan pengguna dikecualikan [S]. Kloply menargetkan ini walau levelnya AAA.
 
 ---
 
@@ -537,6 +537,6 @@ Semua diakses **19 Desember 2026**. "Dibuka" = halaman benar-benar dimuat dan di
 - **Mobbin** butuh login, jadi tidak dibuka.
 - **Halaman Rive dan LottieFiles** hanya terlihat di hasil pencarian, tidak dibuka.
 - **Halaman spesifikasi M3 Navigation bar dan Easing tokens** tidak bisa dibaca oleh alat fetch (dirender JavaScript). Nilai easing dan durasi diambil dari Motion.md MDC (sumber 3), yang merupakan implementasi resmi M3.
-- **Nilai spring skema Expressive** tidak dikutip karena tidak ditemukan di sumber resmi yang dibuka. Klop memakai skema Standard.
+- **Nilai spring skema Expressive** tidak dikutip karena tidak ditemukan di sumber resmi yang dibuka. Kloply memakai skema Standard.
 - **`ValueAnimator.areAnimatorsEnabled()`** hanya terlihat di commit AOSP, bukan di halaman referensi yang dibuka. Cek ulang saat implementasi.
-- **Durasi Snackbar 6/4 detik** adalah keputusan Klop [D], bukan nilai M3.
+- **Durasi Snackbar 6/4 detik** adalah keputusan Kloply [D], bukan nilai M3.

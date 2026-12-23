@@ -4,7 +4,7 @@ Status: belum final. Backend dibahas setelah UI/UX selesai. Dibuat 19 Des 2026.
 
 ## Seberapa banyak data di server?
 
-**Sedikit.** Klop dirancang offline-first (lihat `01_mekanisme.md` §12):
+**Sedikit.** Kloply dirancang offline-first (lihat `01_mekanisme.md` §12):
 - Data utama ada di HP pengguna: resep, penjualan, hitung stok, dan riwayat.
 - Cadangannya disimpan di Google Drive milik pengguna sendiri.
 - Server hanya dibutuhkan untuk dua hal:
@@ -27,7 +27,7 @@ Perkiraan kasar, perlu dihitung ulang saat skema dibuat:
 | Jeda otomatis | Proyek dijeda setelah 1 minggu tidak aktif |
 | Pro | US$25 per bulan per organisasi |
 
-**Kesimpulan:** paket gratis cukup untuk tahap uji dan awal peluncuran, karena server Klop hanya relay kecil.
+**Kesimpulan:** paket gratis cukup untuk tahap uji dan awal peluncuran, karena server Kloply hanya relay kecil.
 
 Risikonya ada pada jeda otomatis. Kalau sepi seminggu, misalnya saat uji coba, link hitung bisa gagal sampai proyek dibangunkan. Karena itu, sebelum dipakai pelanggan berbayar, pindah ke Pro.
 

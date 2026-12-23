@@ -1,6 +1,6 @@
 ---
 name: mekanisme-rumus
-description: Aturan untuk mengubah atau menerapkan rumus Klop: seharusnya vs sebenarnya terpakai, yield dan satuan, harga rata-rata tertimbang, toleransi dan warna status, masa kalibrasi, kemungkinan penyebab, hitung stok, dan Rapor Menu (menu engineering). Pakai saat menyentuh angka, ambang, rumus, atau logika hitung, termasuk saat menulis kode hitungnya.
+description: Aturan untuk mengubah atau menerapkan rumus Kloply: seharusnya vs sebenarnya terpakai, yield dan satuan, harga rata-rata tertimbang, toleransi dan warna status, masa kalibrasi, kemungkinan penyebab, hitung stok, dan Rapor Menu (menu engineering). Pakai saat menyentuh angka, ambang, rumus, atau logika hitung, termasuk saat menulis kode hitungnya.
 ---
 
 # Skill: mekanisme dan rumus

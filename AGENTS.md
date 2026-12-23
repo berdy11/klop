@@ -1,6 +1,6 @@
-# AGENTS.md: aturan wajib untuk semua agen di proyek Klop
+# AGENTS.md: aturan wajib untuk semua agen di proyek Kloply
 
-Klop adalah aplikasi Android untuk kafe dan resto kecil Indonesia. Klop menghitung selisih stok bahan dalam rupiah (seharusnya terpakai vs sebenarnya terpakai) dan menunjukkan kemungkinan sebabnya tanpa menuduh. Ringkasan proyek ada di `README.md`.
+Kloply adalah aplikasi Android untuk kafe dan resto kecil. Kloply menghitung selisih stok bahan dalam rupiah (seharusnya terpakai vs sebenarnya terpakai) dan menunjukkan kemungkinan sebabnya tanpa menuduh. Ringkasan proyek ada di `README.md`.
 
 **Setiap agen wajib membaca file ini sampai habis sebelum mengerjakan apa pun.**
 
@@ -31,7 +31,7 @@ Keputusan pemilik, 23 Des 2026. Berlaku untuk semua pekerjaan: konsep, fitur, UI
 4. **Bila buktinya tidak ditemukan,** tulis "belum ada bukti", tandai sebagai dugaan, dan minta keputusan pemilik sebelum membuatnya. Jangan menutup kekosongan dengan karangan.
 5. **Instruksi langsung pemilik tetap dijalankan.** Bila riset bertentangan dengan instruksi itu, sampaikan faktanya.
 6. **Setiap serah terima menyebut dasar risetnya** (file dan bagian), serta apa yang masih dugaan.
-7. **Tugas agen disimpan sebagai skill.** Setiap tugas agen yang bisa dipakai ulang ditulis atau diperbarui di `skills/agen/<nama>/SKILL.md`, dengan isi umum supaya bisa dipakai di proyek aplikasi lain. Jangan memasukkan data atau keputusan bisnis Klop ke sana. Keputusan pemilik, 23 Des 2026.
+7. **Tugas agen disimpan sebagai skill.** Setiap tugas agen yang bisa dipakai ulang ditulis atau diperbarui di `skills/agen/<nama>/SKILL.md`, dengan isi umum supaya bisa dipakai di proyek aplikasi lain. Jangan memasukkan data atau keputusan bisnis Kloply ke sana. Keputusan pemilik, 23 Des 2026.
 
 **Kebijakan Google Play:** aturan bertanda WAJIB di `kebijakan/google_play.md` berlaku untuk semua layar, kode, dan listing. Bila bertentangan dengan aturan desain, laporkan ke pemilik. Keputusan pemilik, 23 Des 2026.
 
@@ -40,7 +40,7 @@ Keputusan pemilik, 23 Des 2026. Berlaku untuk semua pekerjaan: konsep, fitur, UI
 Aturan ini berlaku untuk semua jenis pekerjaan. Skill boleh menambah aturan, tetapi tidak boleh melonggarkannya.
 
 1. **Setiap rumus dan angka harus bersumber, atau dikalibrasi pengguna.**
-   - Beri label **[S]** (sesuai sumber, sebut rujukan dan halamannya) atau **[D]** (keputusan desain Klop, bukan standar).
+   - Beri label **[S]** (sesuai sumber, sebut rujukan dan halamannya) atau **[D]** (keputusan desain Kloply, bukan standar).
    - Angka tanpa sumber tidak boleh dikarang. Jadikan isian yang ditimbang/diisi pengguna, atau tulis "belum ada sumber".
    - Angka [D] tidak boleh disebut "standar industri", baik di dokumen maupun di layar.
    - Hitungan sendiri diberi tanda "(perkiraan)".
@@ -114,7 +114,7 @@ Perbedaan yang sudah diketahui dan keputusannya:
 | Batas paket gratis (10 bahan di `00_konsep.md` §7 draf dan `02_rancangan_produk.md` §5; 15 bahan di `03_harga.md`) | **15 bahan**, riwayat 3 bulan | `03_harga.md` v1.0 lebih baru dan final |
 | Masa kalibrasi ("2 minggu" di `ilmu/01` §9; "4 periode pertama" di `01_mekanisme.md` §3) | **4 periode pertama** [D] | `01_mekanisme.md` v0.2 |
 | Kapan blur sungguhan dipakai (`01_visual_warna.md` §3.3 vs `02_motion_interaksi.md` §5.2) | Ikuti tabel tingkat perangkat di `02_motion_interaksi.md` §5.2 | `desain/00_desain_sistem.md` |
-| Nama dan target pasar | **Satu aplikasi universal dengan nama baru yang tidak terdengar lokal.** Keputusan pemilik, 23 Des 2026; menggantikan "Klop khusus Indonesia, global terpisah". Nama barunya belum dipilih. Sampai dipilih, tetap pakai nama Klop dan bahasa Indonesia; jangan mengganti nama, logo, ID paket, atau repo | Instruksi pemilik |
+| Nama dan target pasar | **Kloply**, satu aplikasi universal. Keputusan pemilik, 23 Des 2026; menggantikan nama "Klop" dan rencana aplikasi global terpisah. ID paket `app.kloply`. Folder `G:\Klop`, repo `berdy11/klop`, dan catatan lama tetap memakai nama lama | Instruksi pemilik |
 | Kosakata domain (`00_konsep.md` §6) vs kata umum UI (`bahasa/01_glosarium_ui.md`) | Istilah domain (Selisih, Bocor, Hitung stok, Rapor Menu, dll.) mengikuti `00_konsep.md` §6. Kata umum UI (Masuk, Simpan, Batal, dll.) mengikuti `bahasa/`. Bila keduanya menyebut kata yang sama secara berbeda: [D] (perlu disetujui pemilik) | Aturan ini |
 
 ## 3. Peta Skill
@@ -131,7 +131,7 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | Screenshot Play Store, feature graphic, ikon toko, listing | `skills/aset-play-store/SKILL.md` + `bahasa/SKILL.md` | `bahasa/04_listing_play_store.md`, `00_konsep.md` §3, `desain/01_visual_warna.md` |
 | Paket, harga, paywall, uji coba, halaman Gratis vs Pro | `skills/harga-paywall/SKILL.md` + `bahasa/SKILL.md` | `03_harga.md`, `ilmu/03_harga_riset.md` |
 | Penyimpanan data, cadangan, relay, langganan di server | `skills/backend-data/SKILL.md` | `01_mekanisme.md` §12, `catatan_backend_awal.md` |
-| Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-klop`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
+| Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-kloply`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
 | Merancang, menulis kode, atau merilis aplikasi Android (layar beli, izin, privasi, akun, listing) | Skill bidangnya + `skills/agen/riset-kebijakan-google-play/SKILL.md` saat meninjau ulang | `kebijakan/google_play.md` |
 | Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
 | Meluncurkan agen riset, ilustrasi, atau prompt gambar | `skills/agen/README.md`, lalu skill yang ditunjuk | `skills/agen/agen-riset-dasar/SKILL.md` |

@@ -1,10 +1,10 @@
-# Klop: mekanisme
+# Kloply: mekanisme
 
 Status: **v0.2 (19 Des 2026), sudah divalidasi dengan sumber.**
 
 Arti label di dokumen ini:
 - **[S]** = sesuai sumber, rujukannya di `ilmu/`.
-- **[D]** = keputusan desain Klop. Tidak ada standar di sumber, jadi aturan ini milik Klop dan tidak boleh disebut "standar industri" kepada pengguna.
+- **[D]** = keputusan desain Kloply. Tidak ada standar di sumber, jadi aturan ini milik Kloply dan tidak boleh disebut "standar industri" kepada pengguna.
 
 Singkatan sumber, sama seperti di `ilmu/01_food_cost_control.md` dan `ilmu/02_menu_engineering.md`:
 - [EG] Egan (Penn State, CC BY)
@@ -28,7 +28,7 @@ Daftar file ada di `referensi/INDEX.md`.
 | 8 | — | Ditambah transfer antar-outlet, retur ke pemasok, dan aturan cut-off | [S] [EG] hlm. 255–256; [BK] hlm. 39 |
 | 9 | Selisih negatif hanya dianggap salah catat | Ditambah: porsi lebih kecil dari resep dan stok akhir terhitung lebih. Uji takar berkala tetap dijalankan walau status hijau | [S] [EG] hlm. 47 |
 | 10 | Rapor Menu: "rata-rata atau 70%" | Ambang 70% dan rata-rata CM tertimbang adalah satu paket, dihitung **per kelompok menu** | [S] Kasavana & Smith via literatur |
-| 11 | Syarat Rapor 14 hari + 70% omzet | Syarat 70% dihapus. Diganti: semua item aktif dalam kelompok punya modal per porsi. Syarat 14 hari menjadi aturan Klop | [D] |
+| 11 | Syarat Rapor 14 hari + 70% omzet | Syarat 70% dihapus. Diganti: semua item aktif dalam kelompok punya modal per porsi. Syarat 14 hari menjadi aturan Kloply | [D] |
 | 12 | Saran "naik Rp2.000" | Ditampilkan sebagai **simulasi**, bukan perintah | [S] tidak ada model respons harga |
 
 ## 1. Prinsip pemandu
@@ -166,10 +166,10 @@ Rinciannya di `ilmu/02_menu_engineering.md`.
 - **Syarat tampil [D]:**
   - Data penjualan ≥14 hari, dengan harga dan isi menu tidak berubah selama periode itu.
   - Semua item aktif di kelompok sudah punya modal per porsi.
-  - Kedua syarat ini adalah aturan Klop, bukan standar.
+  - Kedua syarat ini adalah aturan Kloply, bukan standar.
 - **Label (setia pada arti aslinya):**
 
-  | Kategori asli | Label Klop |
+  | Kategori asli | Label Kloply |
   |---|---|
   | Star | **Andalan** |
   | Plowhorse | **Laris, untung tipis** (selalu dengan angka pembanding rata-rata kelompok) |

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Klop"
+rootProject.name = "Kloply"
 include(":mesin", ":app")

@@ -1,4 +1,4 @@
-package id.klop.app.tema
+package app.kloply.tema
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 
 /** Token warna dari desain/01_visual_warna.md dan prototipe. */
 @Immutable
-data class WarnaKlop(
+data class WarnaKloply(
     val gelap: Boolean,
     val latar: Color,
     val kartu: Color,
@@ -40,7 +40,7 @@ data class WarnaKlop(
     val besarLatar: Color,
 )
 
-private val Terang = WarnaKlop(
+private val Terang = WarnaKloply(
     gelap = false,
     latar = Color(0xFFF8F5EC), kartu = Color(0xFFFFFFFF), kaca = Color(0x80FFFFFF), cekung = Color(0xFFEFECE7), garis = Color(0xFFE4E0DA),
     teks = Color(0xFF332E29), teks2 = Color(0xFF514A42), teks3 = Color(0xFF5F574E),
@@ -50,7 +50,7 @@ private val Terang = WarnaKlop(
     besarTeks = Color(0xFFA3253C), besarLatar = Color(0xFFFADDE2),
 )
 
-private val Gelap = WarnaKlop(
+private val Gelap = WarnaKloply(
     gelap = true,
     latar = Color(0xFF14110E), kartu = Color(0xFF201D1A), kaca = Color(0x733E3731), cekung = Color(0xFF2C2723), garis = Color(0xFF3A342E),
     teks = Color(0xFFEDE8E1), teks2 = Color(0xFFBDB5AB), teks3 = Color(0xFFA89F94),
@@ -66,7 +66,7 @@ private val LokalWarna = staticCompositionLocalOf { Terang }
 private val Huruf: FontFamily = FontFamily.Default
 
 /** Skala huruf tenang (aturan pemilik butir 46): hanya angka utama yang besar, bobot paling tebal 500. */
-object HurufKlop {
+object HurufKloply {
     private fun gaya(ukuran: Int, tinggi: Int, bobot: FontWeight = FontWeight.Normal, rapat: Float = 0f) = TextStyle(
         fontFamily = Huruf,
         fontSize = ukuran.sp,
@@ -88,13 +88,13 @@ object HurufKlop {
     val keterangan = gaya(12, 18)
 }
 
-object Klop {
-    val warna: WarnaKlop
+object Kloply {
+    val warna: WarnaKloply
         @Composable get() = LokalWarna.current
 }
 
 @Composable
-fun TemaKlop(gelap: Boolean = isSystemInDarkTheme(), isi: @Composable () -> Unit) {
+fun TemaKloply(gelap: Boolean = isSystemInDarkTheme(), isi: @Composable () -> Unit) {
     val w = if (gelap) Gelap else Terang
     val skema = (if (gelap) darkColorScheme() else lightColorScheme()).copy(
         primary = w.aksen, onPrimary = w.diAtasAksen,

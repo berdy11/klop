@@ -1,4 +1,4 @@
-# Klop: desain sistem (ringkasan dan keputusan)
+# Kloply: desain sistem (ringkasan dan keputusan)
 
 Status: **v0.2, 20 Des 2026** (menambah keputusan pemilik soal sudut, ilustrasi, perkenalan, dan nada bahasa). Detail ada di dua dokumen sumber:
 - `01_visual_warna.md`: warna, kaca, tipografi, komponen, larangan.
@@ -42,13 +42,13 @@ Bagian ini adalah **simpanan aturan Apple HIG** (https://developer.apple.com/des
 **Alur kerja wajib (berulang setiap membuat sesuatu):**
 1. Tentukan topik HIG dari yang akan dibuat (contoh: kartu → Layout + Materials; grafik → Charts; daftar gulir → Scroll views; nav bawah → Tab bars; tombol → Buttons; sheet → Sheets).
 2. **Cari dulu di tabel ini.** Bila topiknya ada, pakai aturan di sini dan **jangan membuka situs HIG lagi**.
-3. Bila topiknya **belum ada**, buka halaman HIG topik itu (`…/human-interface-guidelines/<topik>`), baca aturannya, lalu **tambahkan satu baris ke tabel ini**: topik, URL, tanggal dibaca, aturan inti (diringkas dengan kata sendiri, bukan disalin panjang), dan penerapannya di Klop.
+3. Bila topiknya **belum ada**, buka halaman HIG topik itu (`…/human-interface-guidelines/<topik>`), baca aturannya, lalu **tambahkan satu baris ke tabel ini**: topik, URL, tanggal dibaca, aturan inti (diringkas dengan kata sendiri, bukan disalin panjang), dan penerapannya di Kloply.
 4. Baru terapkan ke desain atau kode.
 5. Bila halaman HIG tidak bisa dibuka, tulis "belum bisa dibuka (tanggal)" di tabel. Jangan mengarang aturannya (`AGENTS.md` §1.9).
 6. Bila HIG tidak punya halaman khusus untuk sebuah komponen (misal "kartu"), catat itu dan tulis halaman HIG umum yang dipakai sebagai gantinya.
 7. Catatan yang lebih dari 12 bulan atau yang halaman HIG-nya berubah boleh dibuka ulang, lalu tanggalnya diperbarui.
 
-| Topik | URL dan tanggal dibaca | Aturan inti dari HIG | Penerapan di Klop |
+| Topik | URL dan tanggal dibaca | Aturan inti dari HIG | Penerapan di Kloply |
 |---|---|---|---|
 | Layout | …/layout, 20 Des 2026 | Urutkan menurut pentingnya: yang terpenting di atas dan di kiri. Sejajarkan elemen agar mudah dipindai; indentasi berarti bawahan. Kelompokkan dengan ruang kosong, wadah, atau pemisah. Tampilkan bertahap. Bedakan kontrol dari konten dengan efek tepi gulir, bukan latar solid. Tata letak beradaptasi dengan lebar layar dan ukuran huruf; uji di tata letak terkecil dan terbesar | Satu angka utama di kiri atas kartu. Teks isi rata kiri dengan flex 1. Cek lebar 320–430 dp. Header menempel dengan efek tepi gulir (`00_aturan_tertinggi_uiux.md` §3) |
 | Typography | …/typography, 20 Des 2026 | iOS: ukuran bawaan 17 pt, minimum 11 pt. Hindari bobot tipis (Ultralight, Thin, Light). Hierarki lewat bobot, ukuran, dan warna, dan tetap terjaga saat huruf diperbesar. Batasi jumlah jenis huruf | Inter saja. Minimum 12 sp. Bobot 400–700. Judul `text.primary` besar dan tebal; subjudul `text.secondary` lebih kecil |
@@ -116,4 +116,4 @@ Alasannya: target pengguna kebanyakan memakai HP kelas menengah ke bawah, dan ka
 
 - Angka tabular Inter pada file font yang benar-benar dibundel.
 - Halaman Apple HIG (Layout, Typography, Materials, Accessibility) sudah bisa dibaca dan dipakai sebagai rujukan tertinggi UI (20 Des 2026). m3.material.io, Behance, dan Mobbin belum bisa dibaca agen; sebagai gantinya dipakai dokumen MDC di GitHub dan Android Developers.
-- Ambang tingkat perangkat (RAM 6 GB, 5% frame lambat) adalah keputusan Klop, bukan standar. Perlu diuji di HP murah sungguhan.
+- Ambang tingkat perangkat (RAM 6 GB, 5% frame lambat) adalah keputusan Kloply, bukan standar. Perlu diuji di HP murah sungguhan.

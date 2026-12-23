@@ -1,10 +1,10 @@
-# Klop: panduan gaya bahasa (ID + EN)
+# Kloply: panduan gaya bahasa (ID + EN)
 
 Status: **v0.2, 20 Des 2026** (v0.1: 19 Des 2026; v0.2 mengubah nada menjadi santai dan menyapa langsung, atas keputusan pemilik, §1 butir 7 dan §2). Berlaku untuk semua teks yang dilihat pengguna: layar aplikasi, notifikasi, kartu WA, email, bantuan, dan listing Play Store.
 
 Label di dokumen ini:
 - **[S]** = aturan bersumber (rujukan di §11).
-- **[K]** = keputusan Klop. Boleh diubah, tetapi harus diubah di sini dulu, lalu di semua layar.
+- **[K]** = keputusan Kloply. Boleh diubah, tetapi harus diubah di sini dulu, lalu di semua layar.
 
 ---
 
@@ -26,8 +26,8 @@ Aturan nada:
 5. **Tanpa "Selamat!"** di notifikasi rutin. Tanpa confetti verbal ("Hore!", "Mantap!"). [S: BS-web]
 6. **Uang dan data = nada paling datar.** Di layar bayar, hapus, dan pulihkan cadangan: kalimat pendek, tanpa canda. [S: BS-web]
 7. **Santai dan ramah, seolah langsung menyapa pengguna** (keputusan pemilik, 20 Des 2026; menggantikan "baku ringan" di v0.1). Tulis seperti teman yang bicara langsung ke pemilik kafe, bukan seperti surat kantor. [K, pemilik]
-   - **Boleh:** kata sambung lisan yang jelas maknanya: *biar, cuma, bareng, gampang, saja, kok, ya, yuk*. Contoh: "Tulis saja seperti di nota belanja. Harga per gram biar Klop yang hitung."
-   - **Judul dan teks penjelas boleh menyapa langsung:** "Halo, Kedai Teduh", "Selamat datang di Klop", "Kamu catat penjualan di mana?", "Yuk, hitung 15 bahan".
+   - **Boleh:** kata sambung lisan yang jelas maknanya: *biar, cuma, bareng, gampang, saja, kok, ya, yuk*. Contoh: "Tulis saja seperti di nota belanja. Harga per gram biar Kloply yang hitung."
+   - **Judul dan teks penjelas boleh menyapa langsung:** "Halo, Kedai Teduh", "Selamat datang di Kloply", "Kamu catat penjualan di mana?", "Yuk, hitung 15 bahan".
    - **Tetap tidak dipakai:** singkatan chat dan bahasa gaul yang mengaburkan arti ("nggak", "gimana", "gak", "bgt", "wkwk"), serta seruan ("Hore!", "Mantap!"). Santai tidak sama dengan asal. [K]
    - **Nada datar tetap berlaku** di layar uang, hapus, dan cadangan (butir 6). Di sana ramahnya cukup lewat sapaan "kamu", tanpa "yuk" atau "kok".
    - "Nombok", "klop", "laris" boleh karena bermakna jelas dan bernada positif/netral. ("klop" berlabel *cak* = cakapan di KBBI, artinya "pas, cocok"; dipakai karena memang nama merek.) [S: KBBI; K]
@@ -51,7 +51,7 @@ Risiko dan penangkalnya:
 
 Bentuk:
 - "kamu" ditulis kecil; "-mu" dirangkai: *resepmu, kasirmu*. "Anda" (bila kelak dipakai) selalu berhuruf kapital. [S: EYD V via BS-eyd]
-- Hindari "kita" untuk tindakan pengguna ("Ayo kita hitung"): Klop bukan ikut menghitung. "Kami" hanya untuk tim Klop (bantuan, kebijakan privasi).
+- Hindari "kita" untuk tindakan pengguna ("Ayo kita hitung"): Kloply bukan ikut menghitung. "Kami" hanya untuk tim Kloply (bantuan, kebijakan privasi).
 - Versi **Tim** (laporan dan link hitung karyawan) tetap "kamu", tanpa nama orang.
 
 **Bahasa Inggris:** "you", kontraksi ringan boleh ("you're", "don't"). Hindari "my" pada label ("My recipes" → "Recipes"). [K]
@@ -59,8 +59,8 @@ Bentuk:
 ## 3. Huruf kapital
 
 - **Sentence case** untuk semua teks UI: tombol, judul layar, tab, label, judul dialog. "Mulai hitung", bukan "Mulai Hitung". Sentence case adalah gaya rumah, bukan aturan EYD; yang wajib adalah konsisten. [S: BS-eyd; K]
-- Kapital tetap untuk nama diri dan nama fitur bermerek: **Klop, Rapor Menu, Uji takar, Pro, Usaha, Gratis** (nama paket), nama hari dan bulan (*Senin, Desember*). [S: EYD V; K]
-- Nama fitur Klop hanya kata pertama yang kapital, kecuali "Rapor Menu" (nama tetap). [K]
+- Kapital tetap untuk nama diri dan nama fitur bermerek: **Kloply, Rapor Menu, Uji takar, Pro, Usaha, Gratis** (nama paket), nama hari dan bulan (*Senin, Desember*). [S: EYD V; K]
+- Nama fitur Kloply hanya kata pertama yang kapital, kecuali "Rapor Menu" (nama tetap). [K]
 - Tanpa HURUF KAPITAL SEMUA, termasuk di listing toko. [S: Play metadata, BS-web]
 - EN: sentence case juga ("Start count", "Menu report card").
 
@@ -118,7 +118,7 @@ Catatan EN: listing dan app berbahasa Inggris tetap menampilkan **rupiah** selam
 
 ## 6. Panjang teks
 
-- Teks Indonesia umumnya lebih panjang dari Inggris. Klop **tidak punya angka resmi** untuk Indonesia; patokan kerja [K]: sediakan ruang **+30%** dari teks Inggris untuk label pendek, dan uji dengan pseudolocale (03 §6).
+- Teks Indonesia umumnya lebih panjang dari Inggris. Kloply **tidak punya angka resmi** untuk Indonesia; patokan kerja [K]: sediakan ruang **+30%** dari teks Inggris untuk label pendek, dan uji dengan pseudolocale (03 §6).
 - Tombol: 1–3 kata. [S: BS-web] Judul layar ≤24 karakter. Label tab bawah ≤8 karakter (Beranda, Hitung, Catat, Menu). [K]
 - Notifikasi: judul ≤40 karakter, isi ≤90 karakter, karena dipotong di layar kunci. [K]
 - Teks harus tetap bermakna bila terpotong: taruh informasi utama di depan. [S: BS-web]
@@ -127,7 +127,7 @@ Catatan EN: listing dan app berbahasa Inggris tetap menampilkan **rupiah** selam
 ## 7. Istilah asing
 
 Urutan keputusan [S: BS-padanan, disesuaikan K]:
-1. **Glosarium Klop (01_glosarium_ui.md) menang.** Satu konsep = satu kata, di semua layar.
+1. **Glosarium Kloply (01_glosarium_ui.md) menang.** Satu konsep = satu kata, di semua layar.
 2. **Padanan Indonesia yang lazim dipakai**: unduh, unggah, kata sandi, pengaturan, cadangan, impor, ekspor.
 3. **Istilah asing yang sudah umum di dunia kafe/HP tetap**, tegak (tanpa miring) di UI: *outlet, barista, kasir, WA, QRIS, link, void, varian, promo, tester, Pro*. Alasan: padanan resminya justru membingungkan pemilik kafe ("tautan", "luring").
 4. **Padanan kaku dilarang** walau benar menurut kamus: *luring* (pakai "tanpa internet"), *tautan* (pakai "link"), *surel* (pakai "email"), *gawai* (pakai "HP"), *peladen* (pakai "server", dan sebaiknya tidak disebut sama sekali).
@@ -147,7 +147,7 @@ Template lengkap ada di 02_pola_kalimat.md.
 - Pola: **apa yang terjadi (bahasa awam) + cara membereskan + tombol aksi**.
 - Tidak menyalahkan pengguna ("Kamu salah memasukkan…" dilarang). Tidak menampilkan kode mentah; kode boleh di baris kecil "Kode: IMP-07" untuk dikirim ke WA dukungan.
 - Jangan menyebut gagal sebelum sistem memastikan gagal. "Belum terkirim" ≠ "Gagal".
-- "Terjadi kesalahan" sendirian dilarang. Bila sebab tak diketahui: "Klop belum bisa membaca file ini. Coba ekspor ulang dari kasir, lalu bagikan lagi ke Klop."
+- "Terjadi kesalahan" sendirian dilarang. Bila sebab tak diketahui: "Kloply belum bisa membaca file ini. Coba ekspor ulang dari kasir, lalu bagikan lagi ke Kloply."
 
 **Empty state** [S: BS-web]
 - Bedakan tiga kasus: belum ada data / pencarian kosong / data gagal dimuat.
@@ -176,7 +176,7 @@ Template lengkap ada di 02_pola_kalimat.md.
 | pelaku, tersangka, oknum, kasir nakal, karyawan curang | Menunjuk orang | (jangan menunjuk orang) |
 | kecurangan, fraud, manipulasi, sabotase | Menuduh niat | selisih belum jelas |
 | bukti (sebagai klaim atas orang) | Selisih bukan bukti | petunjuk, catatan, jejak |
-| hukuman, sanksi, potong gaji, ganti rugi (sebagai saran) | Klop tidak menyarankan hukuman | — (hanya boleh di kalimat tetap "bukan bukti untuk memotong gaji") |
+| hukuman, sanksi, potong gaji, ganti rugi (sebagai saran) | Kloply tidak menyarankan hukuman | — (hanya boleh di kalimat tetap "bukan bukti untuk memotong gaji") |
 | kerugian besar!, bahaya, darurat, kritis | Membuat panik | bahan hilang, perlu dicek |
 | boros (tentang orang) | Menilai orang | pemakaian lebih dari resep |
 | pasti, 100% akurat, dijamin | Tidak jujur | — atau label keyakinan |
@@ -193,7 +193,7 @@ Kalimat tetap (tidak boleh diubah tanpa mengubah dokumen ini) [K, 01_mekanisme �
 ## 10. Belum pasti
 
 1. **"kamu" vs "Anda"** perlu diuji pada ≥8 pemilik kafe, termasuk yang berusia 35–40+. Keputusan sekarang: "kamu".
-2. **Format jam 21.30 vs 21:30.** EYD V menerima keduanya; Klop memilih titik. Bila keluaran `DateFormat` locale `id` di HP target memberi titik dua, pakai keluaran locale itu (jangan menimpa manual) dan perbarui dokumen ini.
+2. **Format jam 21.30 vs 21:30.** EYD V menerima keduanya; Kloply memilih titik. Bila keluaran `DateFormat` locale `id` di HP target memberi titik dua, pakai keluaran locale itu (jangan menimpa manual) dan perbarui dokumen ini.
 3. **Rp ringkas "rb/jt"**: perlu dicek terbaca di layar kecil.
 4. **Ekspansi teks +30%** adalah patokan kerja, bukan data.
 5. Istilah EN untuk "Selisih" ("gap" vs "variance") belum diuji pada pengguna berbahasa Inggris.

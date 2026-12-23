@@ -1,4 +1,4 @@
-# Audit "bagaimana jika": prototipe Klop
+# Audit "bagaimana jika": prototipe Kloply
 
 Tanggal: 23 Des 2026. Metode: `skills/agen/audit-bagaimana-jika/SKILL.md`. Objek: salinan `prototipe/index.html`, 25 layar.
 
@@ -44,7 +44,7 @@ Takaran contoh hanya ada untuk kopi susu (`riset/`). Jenis usaha lain mulai koso
 
 ## Pemakaian pertama: jalur input data
 
-### Yang dibutuhkan supaya Klop bisa menghitung
+### Yang dibutuhkan supaya Kloply bisa menghitung
 
 Menurut rumus di `01_mekanisme.md` §2, selisih **satu bahan** butuh lima hal:
 
@@ -76,7 +76,7 @@ Harga per kemasan baru dibutuhkan untuk mengubah selisih menjadi rupiah. Jadi pe
 
 ### Jalur 1: tidak punya data sama sekali
 
-| Yang dimiliki | Yang diminta Klop sekarang | Isian minimal supaya bisa mulai | Yang rusak | Perbaikan terkecil [D] |
+| Yang dimiliki | Yang diminta Kloply sekarang | Isian minimal supaya bisa mulai | Yang rusak | Perbaikan terkecil [D] |
 |---|---|---|---|---|
 | Tanpa kasir, masih ingat kira-kira yang terjual | Berkas penjualan | Nama menu paling laris; jumlah terjual dicatat mulai malam ini | Pilihan "Tanpa kasir" membuka layar berkas (terbukti) | "Tanpa kasir" membuka daftar menu dengan tombol − dan +, sesuai `01_mekanisme.md` §5 |
 | Tanpa catatan penjualan apa pun | Berkas penjualan | Hitung 1–5 bahan malam ini, catat belanja, hitung lagi | Tidak ada jalan melewati Setup 3 | Tombol "Nanti saja, mulai dari hitung stok". Hasil pertamanya "terpakai", belum "selisih" |
@@ -136,19 +136,19 @@ Cara memetakan: kenali koma, titik koma, tab, dan garis tegak. Tentukan arti tit
 
 **Per cara datang**
 
-| Yang dimiliki | Yang diminta Klop sekarang | Isian minimal | Yang rusak atau belum ada | Perbaikan terkecil [D] |
+| Yang dimiliki | Yang diminta Kloply sekarang | Isian minimal | Yang rusak atau belum ada | Perbaikan terkecil [D] |
 |---|---|---|---|---|
 | CSV atau XLSX per transaksi | "Baca file ini" | 1 berkas, lalu cocokkan menu | Baris kembar langsung disebut "12 baris ganda" dan dibuang; ini bisa membuang penjualan sah | Buang hanya bila berkas atau tanggalnya sudah pernah masuk |
 | Ringkasan per menu | Sama | 1 berkas + periode | Langkah "Memotong di jam hitung" selalu tampil, padahal tidak ada jam | Ganti: "Laporan ini tidak mencatat jam. Pastikan tanggalnya sama dengan periode hitungmu." |
 | XLS lama atau ZIP | Setup 2 hanya menyebut CSV atau XLSX | 1 berkas | Belum disebut | Terima juga, atau tolak dengan petunjuk mengekspor ulang |
 | PDF | Tidak disebut | Ketik 5 menu terlaris dari PDF | Tidak ada pesan apa pun. Pembacaan PDF belum ada di mekanisme | "PDF belum bisa dibaca. Pilih ekspor Excel atau CSV, atau ketik 5 menu terlaris." |
 | Tangkapan layar | Pilihan "Foto layar" | Foto + periode | Membuka layar berkas CSV (terbukti) | Buka galeri, lalu tampilkan hasil baca untuk dikonfirmasi per baris |
-| Berkas di WhatsApp atau email | "Ketuk Bagikan lalu pilih Klop" | Buka berkas, bagikan ke Klop | Petunjuk hanya menyebut aplikasi kasir. Jenis berkas yang benar-benar dikirim: belum ada bukti, perlu diuji di HP | Tambah "Berkas ada di WhatsApp? Buka, ketuk Bagikan, pilih Klop." |
+| Berkas di WhatsApp atau email | "Ketuk Bagikan lalu pilih Kloply" | Buka berkas, bagikan ke Kloply | Petunjuk hanya menyebut aplikasi kasir. Jenis berkas yang benar-benar dikirim: belum ada bukti, perlu diuji di HP | Tambah "Berkas ada di WhatsApp? Buka, ketuk Bagikan, pilih Kloply." |
 | Dua kasir sekaligus | Satu pilihan, satu berkas | 1 berkas per kasir, periode sama | Tidak ada "tambah sumber lain". Belum jelas apakah penjualan pada tanggal yang sama dijumlahkan atau dianggap ganda | Setelah berhasil: "Tambah laporan dari kasir lain". Beda sumber dijumlahkan; sumber dan tanggal sama tidak dihitung dua kali |
 
 ### Jalur 3: punya data sendiri
 
-| Yang dimiliki | Yang diminta Klop sekarang | Isian minimal | Yang rusak | Perbaikan terkecil [D] |
+| Yang dimiliki | Yang diminta Kloply sekarang | Isian minimal | Yang rusak | Perbaikan terkecil [D] |
 |---|---|---|---|---|
 | Excel atau Google Sheets buatan sendiri | "Kasir lain atau format umum" | Kolom nama menu dan jumlah | Tabel melebar (tanggal ke samping) belum dirancang | Tampilkan 3 baris pertama, minta tunjuk kolom nama dan jumlah. Sediakan contoh tabel 2 kolom |
 | Buku tulis | Tidak ada pilihannya | Total per menu untuk satu periode | Harus memilih "Tanpa kasir", lalu buntu | Satu kotak jumlah per menu, dengan pilihan "per hari" atau "total seminggu" |
@@ -168,7 +168,7 @@ Baris terakhir menunjukkan kenapa hasil baca harus dikonfirmasi: satu porsi mung
 
 ### Jalur 4: campuran dan terputus
 
-| Keadaan | Yang diminta Klop sekarang | Isian minimal | Yang rusak | Perbaikan terkecil [D] |
+| Keadaan | Yang diminta Kloply sekarang | Isian minimal | Yang rusak | Perbaikan terkecil [D] |
 |---|---|---|---|---|
 | Penjualan ada, resep tidak | Satu resep contoh | Takaran satu bahan pada menu terlaris | Aha tetap menampilkan modal lima menu (terbukti) | Menu tanpa resep ditulis "belum ada resep". Sementara itu tampilkan belanja dibanding omzet (`01_mekanisme.md` §11) |
 | Resep ada, harga bahan tidak | Harga 4 bahan | Tidak ada; boleh menyusul | Harga kosong tetap dianggap terisi | Selisih dalam liter, kilogram, atau butir dulu |

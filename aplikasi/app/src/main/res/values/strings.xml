@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Klop</string>
+    <string name="app_name">Kloply</string>
 
     <string name="tab_beranda">Beranda</string>
     <string name="tab_hitung">Hitung</string>
@@ -9,7 +9,7 @@
     <string name="tab_lainnya">Lainnya</string>
 
     <string name="kenal_judul">Selisih stok, dalam rupiah</string>
-    <string name="kenal_isi">Klop membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
+    <string name="kenal_isi">Kloply membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
     <string name="kenal_mulai">Mulai</string>
 
     <string name="beranda_laporan">Laporan %1$s</string>

@@ -1,4 +1,4 @@
-# Ilmu dasar: food cost control (untuk memvalidasi mekanisme Klop)
+# Ilmu dasar: food cost control (untuk memvalidasi mekanisme Kloply)
 
 Status: catatan riset 19 Des 2026. Semua angka dan rumus di bawah diambil dari sumber yang disebut. Jika tidak ada sumbernya, ditulis terang-terangan. PDF ada di `referensi/` (lihat `referensi/INDEX.md`). Menu engineering dibahas tersendiri di `02_menu_engineering.md`.
 
@@ -24,7 +24,7 @@ Nomor halaman = nomor halaman cetak di buku. Pada [FBG], nomor halaman memakai f
 - **Standard portion**: "Only by controlling portions is it possible to control food costs" ([BK] hlm. 54). Alat: timbangan, sendok takar, scoop ukuran baku, foto plating ([BK] hlm. 55).
 - **Standard portion cost** = biaya bahan resep ÷ jumlah porsi ([BK] hlm. 56–59).
 
-Implikasi untuk Klop: angka "seharusnya terpakai" hanya sah jika takaran resep memang dipatuhi. Karena itu fitur **Uji takar** bukan pelengkap. Fitur ini memeriksa asumsi dasar semua perhitungan.
+Implikasi untuk Kloply: angka "seharusnya terpakai" hanya sah jika takaran resep memang dipatuhi. Karena itu fitur **Uji takar** bukan pelengkap. Fitur ini memeriksa asumsi dasar semua perhitungan.
 
 ## 2. Yield: as-purchased (AP) dan edible portion (EP)
 
@@ -89,7 +89,7 @@ Catatan: angka USDA berlaku untuk varietas, ukuran, dan cara potong di AS. Itu s
 
 **Bahan setengah jadi** ([EG] hlm. 190–191; [BK] hlm. 41): saus dan kaldu buatan sendiri harus dihitung biayanya dan dimasukkan ke lembar inventory bersama bahan beli, agar nilai semua persediaan yang belum terjual tercermin.
 
-**Inventory turnover** = cost of food ÷ rata-rata nilai persediaan ([BK] hlm. 41; [EG] hlm. 193). Untuk Klop ini belum diperlukan.
+**Inventory turnover** = cost of food ÷ rata-rata nilai persediaan ([BK] hlm. 41; [EG] hlm. 193). Untuk Kloply ini belum diperlukan.
 
 ## 4. Penilaian persediaan (valuation)
 
@@ -163,7 +163,7 @@ Ketiga sumber **tidak** menjadikan **spoilage/waste** sebagai pengurang biaya. S
 - **Bar** ([EG] hlm. 47):
   - Bartender bisa sengaja *under pour* untuk menimbun stok, lalu menjual minuman tanpa di-ring dan mengantongi uangnya.
   - Bisa juga *over pour* demi tip.
-  - **Penting untuk Klop:** pola under-pour + penjualan tak tercatat bisa membuat selisih stok mendekati nol. Pemakaian berlebih (penjualan tak tercatat) tertutup oleh pemakaian kurang (takaran pelit). Hitung stok saja tidak bisa mendeteksinya. Yang bisa mendeteksi adalah pemeriksaan takaran langsung.
+  - **Penting untuk Kloply:** pola under-pour + penjualan tak tercatat bisa membuat selisih stok mendekati nol. Pemakaian berlebih (penjualan tak tercatat) tertutup oleh pemakaian kurang (takaran pelit). Hitung stok saja tidak bisa mendeteksinya. Yang bisa mendeteksi adalah pemeriksaan takaran langsung.
 
 ## 8. Patokan persentase biaya (hanya sebagai konteks)
 
@@ -191,7 +191,7 @@ Penulisnya sendiri memberi disclaimer bahwa ini rata-rata umum. Daftar rujukanny
 
 ---
 
-## 10. Audit mekanisme Klop (`01_mekanisme.md` v0.1)
+## 10. Audit mekanisme Kloply (`01_mekanisme.md` v0.1)
 
 Status: **SESUAI SUMBER** · **PERLU DIUBAH** · **TIDAK ADA SUMBER**.
 
@@ -204,7 +204,7 @@ Status: **SESUAI SUMBER** · **PERLU DIUBAH** · **TIDAK ADA SUMBER**.
 | Tercatat terbuang (basi, tumpah, makan karyawan, tester/promo) dikurangkan dari selisih | **PERLU DIUBAH** | Sumber mengurangkan **makan karyawan dan promosi** dari cost of food sold dan mencatatnya sebagai beban lain ([BK] hlm. 73–74; [EG] hlm. 257). **Spoilage tidak dikurangkan**, tetap merupakan biaya/kerugian ([EG] hlm. 253; [ST] hlm. 70). **Usulan:** pecah tampilan menjadi tiga. (1) *Dipakai untuk usaha* (makan karyawan, tester/promo): sah, tidak disebut bocor, dinilai dengan **biaya bahan, bukan harga menu** ([BK] hlm. 73–74). (2) *Terbuang tercatat* (basi, tumpah, gagal): tetap dihitung sebagai **uang hilang** dalam angka Rp mingguan, tetapi berlabel "sudah jelas sebabnya". (3) *Tak tercatat*: bagian yang perlu diperiksa. Kalimat "yang tercatat di sini tidak dihitung sebagai bocor" diganti dengan "tidak dihitung sebagai selisih tak terjelaskan". Tambahkan penanda jika catatan terbuang melonjak (analog inventory padding, [EG] hlm. 257). |
 | Selisih = Sebenarnya − Seharusnya − Tercatat | **SESUAI** (setelah perubahan di atas) | Struktur cocok dengan diagram variance [EG] Fig. 12.2. |
 | Bocor = bagian selisih yang melebihi susut wajar | **TIDAK ADA SUMBER** untuk batasnya | Sumber memperlakukan seluruh variance sebagai bahan investigasi. Batasnya ditetapkan manajer dan "no established guideline exists" ([EG] hlm. 264). **Usulan aman:** tampilkan seluruh selisih tak tercatat dalam Rp, lalu beri status berdasarkan **toleransi hasil kalibrasi usaha sendiri** (lihat 10.2). |
-| Rp = selisih × harga satuan, metode? | **PERLU DIUBAH (tetapkan satu metode)** | Sumber mengenal actual, latest price, FIFO, LIFO, dan weighted average. Yang paling umum dan praktis adalah latest price ([BK] hlm. 39; [ST] hlm. 69). Syarat mutlaknya konsisten ([EG] hlm. 190). **Usulan:** **rata-rata tertimbang periodik** = (nilai stok awal + nilai belanja periode) ÷ (qty stok awal + qty belanja). Alasannya: semua inputnya sudah ada di Klop, tidak perlu lacak per kedatangan seperti FIFO, dan lebih tahan terhadap lonjakan harga sesaat (cabai, telur) dibanding harga terakhir ([ST] hlm. 68). **Buang LIFO** karena jarang dipakai di F&B ([ST] hlm. 67). Catatan di luar sumber unduhan, belum diverifikasi dari teks: IAS 2/PSAK 14 tidak mengizinkan LIFO. Klop bukan alat akuntansi pajak, jadi beri catatan "untuk laporan pajak, ikuti akuntanmu" ([ST] hlm. 65). |
+| Rp = selisih × harga satuan, metode? | **PERLU DIUBAH (tetapkan satu metode)** | Sumber mengenal actual, latest price, FIFO, LIFO, dan weighted average. Yang paling umum dan praktis adalah latest price ([BK] hlm. 39; [ST] hlm. 69). Syarat mutlaknya konsisten ([EG] hlm. 190). **Usulan:** **rata-rata tertimbang periodik** = (nilai stok awal + nilai belanja periode) ÷ (qty stok awal + qty belanja). Alasannya: semua inputnya sudah ada di Kloply, tidak perlu lacak per kedatangan seperti FIFO, dan lebih tahan terhadap lonjakan harga sesaat (cabai, telur) dibanding harga terakhir ([ST] hlm. 68). **Buang LIFO** karena jarang dipakai di F&B ([ST] hlm. 67). Catatan di luar sumber unduhan, belum diverifikasi dari teks: IAS 2/PSAK 14 tidak mengizinkan LIFO. Kloply bukan alat akuntansi pajak, jadi beri catatan "untuk laporan pajak, ikuti akuntanmu" ([ST] hlm. 65). |
 | % = selisih ÷ seharusnya | **SESUAI SUMBER** | Setara dengan operational efficiency ratio − 100% ([EG] hlm. 264). |
 | Selisih berbasis jumlah fisik, bukan Rp | **SESUAI** (keunggulan) | Karena selisih dihitung dalam qty lalu dikali satu harga, *price variance* tidak tercampur dengan *usage variance* (sumber variance dipisah di [EG] hlm. 264). Kenaikan harga ditangani terpisah oleh fitur "Peringatan harga". |
 
@@ -252,7 +252,7 @@ Status: **SESUAI SUMBER** · **PERLU DIUBAH** · **TIDAK ADA SUMBER**.
 | Butir | Status | Usulan |
 |---|---|---|
 | Daftar otomatis 10–15 bahan biaya terbesar (ABC/Pareto) | **SESUAI SUMBER** | Item A (paling mahal, contoh ±20% teratas) diprioritaskan dan dihitung mingguan atau harian ([EG] hlm. 186–187). Peringkat sebaiknya memakai **nilai pemakaian** (qty × harga per periode), bukan harga satuan saja. Ini interpretasi, karena [EG] hanya menulis "most expensive". |
-| Cakupan laporan | **PERLU DIUBAH (tambah label)** | Sumber menyatakan hitung fisik **semua** barang minimal bulanan untuk food cost yang akurat ([BK] hlm. 38; [EG] hlm. 187). Karena Klop hanya menghitung sebagian bahan, laporan harus menyebut cakupannya, mis. "Bahan yang dihitung = 78% biaya bahanmu". Jangan sebut angka "Bocor" sebagai total kebocoran usaha. Opsional: "Hitung lengkap bulanan" untuk pengguna yang mau. |
+| Cakupan laporan | **PERLU DIUBAH (tambah label)** | Sumber menyatakan hitung fisik **semua** barang minimal bulanan untuk food cost yang akurat ([BK] hlm. 38; [EG] hlm. 187). Karena Kloply hanya menghitung sebagian bahan, laporan harus menyebut cakupannya, mis. "Bahan yang dihitung = 78% biaya bahanmu". Jangan sebut angka "Bocor" sebagai total kebocoran usaha. Opsional: "Hitung lengkap bulanan" untuk pengguna yang mau. |
 | Frekuensi mingguan; harian untuk bahan merah | **SESUAI SUMBER** | Item A mingguan atau harian ([EG] hlm. 187). Pemantauan "daily or weekly" ([EG] hlm. 260). |
 | Urutan menurut lokasi | **SESUAI SUMBER** | Form boleh mengikuti urutan rak ([BK] hlm. 38; [EG] hlm. 187). |
 | Hitung buta | **TIDAK ADA SUMBER** (istilah tidak ditemukan) | Didukung tidak langsung oleh peringatan inventory padding ([EG] hlm. 257). Pertahankan sebagai keputusan desain. |
@@ -263,15 +263,15 @@ Status: **SESUAI SUMBER** · **PERLU DIUBAH** · **TIDAK ADA SUMBER**.
 
 ### 10.7 Kemungkinan penyebab (§7)
 
-| Pola Klop | Status | Usulan |
+| Pola Kloply | Status | Usulan |
 |---|---|---|
 | Selisih stabil → takaran tidak sesuai → Uji takar | **SESUAI** | Portion control dan yield yang tidak akurat termasuk penyebab ([EG] hlm. 263, 265). |
 | Lonjakan satu periode → acara, menu baru, bahan rusak | **SESUAI** | Storage losses (kulkas rusak) dan pergeseran menu mix ([EG] hlm. 265). |
 | Void tinggi | Tidak ada sumber khusus | Pertahankan. |
 | Bahan mudah rusak tanpa catatan buang | **SESUAI** | Spoilage tercakup dalam inventory issues ([EG] hlm. 266, Fig. 12.2). |
 | Selisih negatif → belanja dobel / stok awal salah | **PERLU DITAMBAH** | Tambahkan dua sebab dari sumber. (a) **Porsi lebih kecil dari resep atau bahan diganti yang lebih murah** ([EG] hlm. 264), yang berisiko bagi pelanggan. (b) **Stok akhir terhitung lebih** (salah hitung atau mengisi angka, [EG] hlm. 257). |
-| "Bahan keluar tanpa tercatat penjualannya" | **SESUAI**, sesuai nada | Revenue theft dan penjualan tak di-ring diakui sumber ([EG] hlm. 47, 265). Kata yang dipakai Klop tetap netral. |
-| **Batas kemampuan deteksi** (baru) | **PERLU DITAMBAH** | Takaran pelit yang menutupi penjualan tak tercatat bisa menghasilkan selisih mendekati nol ([EG] hlm. 47). Klop sebaiknya menyarankan Uji takar berkala (mis. bulanan) **meskipun status hijau**, dengan kalimat yang tidak menuduh. |
+| "Bahan keluar tanpa tercatat penjualannya" | **SESUAI**, sesuai nada | Revenue theft dan penjualan tak di-ring diakui sumber ([EG] hlm. 47, 265). Kata yang dipakai Kloply tetap netral. |
+| **Batas kemampuan deteksi** (baru) | **PERLU DITAMBAH** | Takaran pelit yang menutupi penjualan tak tercatat bisa menghasilkan selisih mendekati nol ([EG] hlm. 47). Kloply sebaiknya menyarankan Uji takar berkala (mis. bulanan) **meskipun status hijau**, dengan kalimat yang tidak menuduh. |
 
 ### 10.8 Lain-lain
 

@@ -1,4 +1,4 @@
-package id.klop.app.tema
+package app.kloply.tema
 
 import android.graphics.BlurMaskFilter
 import android.os.Build
@@ -42,7 +42,7 @@ private val cahayaGelap = listOf(
 /** Kaca hanya terlihat bila ada warna di baliknya (aturan pemilik butir 48), jadi latar punya cahaya lembut di tepi. */
 @Composable
 fun Modifier.latarCahaya(): Modifier {
-    val w = Klop.warna
+    val w = Kloply.warna
     val sumber = if (w.gelap) cahayaGelap else cahayaTerang
     return background(w.latar).drawBehind {
         sumber.forEach { c ->
@@ -67,7 +67,7 @@ fun Modifier.latarCahaya(): Modifier {
  */
 @Composable
 fun Modifier.kaca(bentuk: Shape): Modifier {
-    val w = Klop.warna
+    val w = Kloply.warna
     val sorot = Brush.linearGradient(
         if (w.gelap) {
             listOf(Color(0x42FFFFFF), Color(0x12FFFFFF), Color(0x08FFFFFF), Color(0x24FFFFFF))

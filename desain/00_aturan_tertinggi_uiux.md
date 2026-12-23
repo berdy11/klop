@@ -1,8 +1,8 @@
-# Klop: aturan tertinggi UI dan UX
+# Kloply: aturan tertinggi UI dan UX
 
 Status: **v1.0, 20 Des 2026.** Ditetapkan pemilik proyek di chat. Dokumen ini **wajib dibaca pertama kali** oleh setiap agen sebelum mengerjakan apa pun yang menyentuh tampilan atau interaksi: layar, komponen, alur, prototipe, teks UI, aset toko. Setelah itu baru baca skill dan dokumen desain lain (lihat `AGENTS.md` §3).
 
-Label: **[S]** bersumber (URL dibuka 20 Des 2026), **[K]** keputusan pemilik/Klop.
+Label: **[S]** bersumber (URL dibuka 20 Des 2026), **[K]** keputusan pemilik/Kloply.
 
 ---
 
@@ -14,9 +14,9 @@ Label: **[S]** bersumber (URL dibuka 20 Des 2026), **[K]** keputusan pemilik/Klo
 |---|---|---|
 | **Tertinggi** | Apple Human Interface Guidelines, https://developer.apple.com/design/human-interface-guidelines/ | Semua keputusan **UI**: tata letak, hierarki, tipografi, material/kaca, warna, aksesibilitas, adaptasi ukuran layar |
 | **Tertinggi kedua** | Laws of UX https://lawsofux.com/ · Nielsen Norman Group https://www.nngroup.com/ (terutama 10 Usability Heuristics) · Design Principles https://principles.design/ | Semua keputusan **UX**: alur, beban pikir, umpan balik, kesalahan, pilihan, urutan langkah |
-| Berikutnya | `desain/00_desain_sistem.md`, `01_visual_warna.md`, `02_motion_interaksi.md`, `bahasa/` | Token, komponen, gerak, dan kata khusus Klop |
+| Berikutnya | `desain/00_desain_sistem.md`, `01_visual_warna.md`, `02_motion_interaksi.md`, `bahasa/` | Token, komponen, gerak, dan kata khusus Kloply |
 
-Catatan penerapan [K, perlu disetujui pemilik]: Klop adalah aplikasi **Android**. Prinsip HIG (hierarki, kejelasan, material, aksesibilitas, adaptasi) dipakai sebagai standar mutu. Hal yang khas platform, seperti gestur kembali, bilah sistem, dan pemilih berkas, tetap mengikuti perilaku Android agar terasa wajar bagi pengguna (Hukum Jakob). Bila HIG dan dokumen Klop bertentangan, ikuti HIG dan catat perbedaannya di `00_desain_sistem.md`.
+Catatan penerapan [K, perlu disetujui pemilik]: Kloply adalah aplikasi **Android**. Prinsip HIG (hierarki, kejelasan, material, aksesibilitas, adaptasi) dipakai sebagai standar mutu. Hal yang khas platform, seperti gestur kembali, bilah sistem, dan pemilih berkas, tetap mengikuti perilaku Android agar terasa wajar bagi pengguna (Hukum Jakob). Bila HIG dan dokumen Kloply bertentangan, ikuti HIG dan catat perbedaannya di `00_desain_sistem.md`.
 
 ---
 
@@ -26,14 +26,14 @@ Aturan HIG **tidak ditulis di sini**. Aturan itu disimpan per topik di **`desain
 
 1. Cek tabel "Catatan HIG per topik" di `00_desain_sistem.md`.
 2. **Topik sudah ada:** pakai aturan dari tabel. Situs HIG tidak perlu dibuka.
-3. **Topik belum ada:** buka https://developer.apple.com/design/human-interface-guidelines/ pada halaman topik itu, baca aturannya, lalu **tambahkan barisnya ke tabel** (topik, URL, tanggal, aturan inti, penerapan di Klop).
+3. **Topik belum ada:** buka https://developer.apple.com/design/human-interface-guidelines/ pada halaman topik itu, baca aturannya, lalu **tambahkan barisnya ke tabel** (topik, URL, tanggal, aturan inti, penerapan di Kloply).
 4. Terapkan aturannya.
 
 Begitu seterusnya. Setiap topik cukup dibuka sekali; agen berikutnya tinggal membaca simpanan. Topik yang sudah tersimpan per 20 Des 2026: Layout, Typography, Materials, Accessibility, Charts, Scroll views.
 
 ## 2. Aturan UX dari rujukan tertinggi kedua [S]
 
-**Laws of UX** (https://lawsofux.com/) dan penerapannya di Klop:
+**Laws of UX** (https://lawsofux.com/) dan penerapannya di Kloply:
 - **Hukum Jakob:** pengguna memakai aplikasi lain hampir sepanjang waktu, jadi pola yang sudah dikenal (nav bawah, tombol kembali, sheet) dipakai apa adanya.
 - **Hukum Hick dan Choice Overload:** waktu memutuskan naik seiring jumlah pilihan. Satu tombol utama per layar; pilihan lanjutan disembunyikan.
 - **Fitts's Law:** target sentuh besar dan dekat jempol. Minimal 48 dp; tombol utama di bawah.
@@ -56,7 +56,7 @@ Begitu seterusnya. Setiap topik cukup dibuka sekali; agen berikutnya tinggal mem
 9. Bantu mengenali, memahami, dan memulihkan kesalahan, dengan bahasa jelas dan jalan perbaikan.
 10. Bantuan dan dokumentasi hanya bila perlu, ringkas, dan di tempatnya.
 
-**Design Principles** (https://principles.design/): prinsip desain adalah pernyataan jelas yang membantu tim mengambil keputusan dan kompromi secara konsisten. Klop memakai prinsipnya sendiri: tenang, jujur, tidak menuduh, rupiah dulu, hemat ketikan (`AGENTS.md` §1, `bahasa/00_panduan_gaya.md` §1). Setiap prinsip baru harus benar-benar membantu memutuskan kompromi; bila tidak, prinsip itu dibuang.
+**Design Principles** (https://principles.design/): prinsip desain adalah pernyataan jelas yang membantu tim mengambil keputusan dan kompromi secara konsisten. Kloply memakai prinsipnya sendiri: tenang, jujur, tidak menuduh, rupiah dulu, hemat ketikan (`AGENTS.md` §1, `bahasa/00_panduan_gaya.md` §1). Setiap prinsip baru harus benar-benar membantu memutuskan kompromi; bila tidak, prinsip itu dibuang.
 
 ---
 
@@ -100,7 +100,7 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 20. **Chips satu baris digulir mendatar bila tidak muat.** Chip tidak boleh diperkecil, dipadatkan, dipotong kata, atau turun baris. Tepi kanan memudar 32 dp sebagai petunjuk ada lanjutan; ada ruang 16 dp setelah chip terakhir agar bisa digulir sampai habis; snap ke awal chip. Chips pilihan yang memang sedikit (misal 4 alasan buang) boleh membungkus ke baris berikutnya. **Wajib benar-benar bisa digeser:** sentuh (Android), seret mouse, dan roda mouse (pratinjau desktop). Uji dengan menggeser, bukan hanya melihat.
 
 **Sudut, tombol, huruf, navbar, ikon** (tinjauan ketiga pemilik, 20 Des 2026)
-21. **Satu skala sudut, konsentris.** Elemen di dalam wadah memakai sudut wadah dikurangi jarak dalamnya (HIG: sudut konsentris). Skala Klop:
+21. **Satu skala sudut, konsentris.** Elemen di dalam wadah memakai sudut wadah dikurangi jarak dalamnya (HIG: sudut konsentris). Skala Kloply:
     - kontrol setinggi 48 dp ke atas (tombol utama, input): **16**;
     - kontrol 32–44 dp (tombol kecil, chip, tombol segmen): **12**;
     - wadah di dalam kartu (ubin, grafik): **16**;
@@ -199,8 +199,8 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 36. **Titik progres dan tombol mengambang tidak boleh bertumpuk.** Jarak minimal 16 dp; cek di lebar 320, 360, 390, dan 430.
 
 **Logo** (keputusan pemilik, 23 Des 2026)
-37. **Logo Klop: dua bentuk yang saling mengunci**, jingga dan hitam hangat. Berkas acuan ada di `desain/logo/`:
-    - `klop-logo.svg` untuk latar terang, `klop-logo-gelap.svg` untuk latar gelap (bagian hitam menjadi krem), `klop-ikon-aplikasi.svg` untuk ikon aplikasi.
+37. **Logo Kloply: dua bentuk yang saling mengunci**, jingga dan hitam hangat. Berkas acuan ada di `desain/logo/`:
+    - `kloply-logo.svg` untuk latar terang, `kloply-logo-gelap.svg` untuk latar gelap (bagian hitam menjadi krem), `kloply-ikon-aplikasi.svg` untuk ikon aplikasi.
     - Warna: jingga `#E8650F`, hitam `#1C1916`, krem `#F8F5EC`.
     - Jangan diputar, dicerminkan, diberi gradasi, bayangan, atau garis tepi, dan jangan mengubah lebar celahnya.
     - Ruang kosong di sekelilingnya minimal seperempat lebar logo [D].
@@ -238,14 +238,14 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Isi: putih ±46–54% (terang), cokelat gelap ±42–48% (gelap). Garis sorot 1 dp, bayangan lembut hanya di luar kartu, blur 28 px di prototipe.
     - Di aplikasi Android kartunya tanpa blur langsung, karena cahaya latarnya sudah lembut; hasilnya sama dan ringan di HP lama.
     - Tetap padat: isian, Hitung aktif, pesan error, dan mode Hemat. Tidak ada kaca di atas kaca.
-    - Dasar: [NN/g, Glassmorphism](https://www.nngroup.com/articles/glassmorphism/) (contoh isi 30% + blur 25 px, garis tipis, kontras wajib lolos) dan [Figma, Glassmorphism](https://www.figma.com/resource-library/glassmorphism/) (perlu warna di baliknya, jangan ditumpuk). Isi Klop lebih pekat dari contoh itu supaya teks kecil terbaca [D].
+    - Dasar: [NN/g, Glassmorphism](https://www.nngroup.com/articles/glassmorphism/) (contoh isi 30% + blur 25 px, garis tipis, kontras wajib lolos) dan [Figma, Glassmorphism](https://www.figma.com/resource-library/glassmorphism/) (perlu warna di baliknya, jangan ditumpuk). Isi Kloply lebih pekat dari contoh itu supaya teks kecil terbaca [D].
 50. **Kontrol yang aktif berwarna jingga** (permintaan pemilik 23 Des 2026; rancangan prototipe, bentuk persisnya [D] (perlu disetujui pemilik)).
     - **Dua keadaan** (nyala/mati) memakai sakelar di baris daftar, langsung berlaku tanpa tombol simpan. Nyala: jingga, bulatan putih pindah ke kanan tanpa ikon di dalamnya, kata "Aktif" jingga di bawah nama. Mati: abu bergaris, kata "Nonaktif". Tandanya tidak pernah hanya warna.
     - **Tiga pilihan atau lebih** tetap kontrol segmen. Yang terpilih: jingga muda dengan teks jingga tua dan bayangan tipis.
     - **Tombol utama** punya gradasi jingga halus dan bayangan; **tombol sekunder tetap putih** (butir 28), hanya ditambah bayangan tipis.
     - Dasar: [HIG Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles), [HIG Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls), [NN/g Toggle switch](https://www.nngroup.com/articles/toggle-switch-guidelines/).
 51. **Tabel perbandingan paket menonjolkan paket yang ditawarkan.** Kolomnya jingga muda dari atas ke bawah, namanya label jingga, "Ya" ditulis sebagai teks jingga (bukan centang), dan nilai tetap ditulis (Semua, Penuh). Kolom pembanding netral dan tetap terbaca, jangan disamarkan. Tanpa garis antar baris.
-    - Dasar: [NN/g Comparison tables](https://www.nngroup.com/articles/comparison-tables/): centang untuk ya/tidak, teks untuk nilai lain (Klop memakai teks untuk keduanya, permintaan pemilik), warna kolom tipis boleh selama kontrasnya cukup. Menonjolkan satu kolom adalah permintaan pemilik, bukan anjuran sumber itu.
+    - Dasar: [NN/g Comparison tables](https://www.nngroup.com/articles/comparison-tables/): centang untuk ya/tidak, teks untuk nilai lain (Kloply memakai teks untuk keduanya, permintaan pemilik), warna kolom tipis boleh selama kontrasnya cukup. Menonjolkan satu kolom adalah permintaan pemilik, bukan anjuran sumber itu.
 52. **Ikon hanya bila berguna** (permintaan pemilik 23 Des 2026). Ikon dipertahankan bila ia sendiri tombolnya (kembali, tutup, hapus, tambah, navbar) atau membedakan pilihan. Ikon yang hanya mengulang teks di sebelahnya dihapus, termasuk centang di sakelar, segmen, dan tabel.
 53. **Tombol Google di bawah isian email/nomor HP**, dipisah kata "atau", dengan logo dan teks rata tengah (permintaan pemilik 23 Des 2026). Warna logo dan tombol tetap mengikuti UIX-12 di `kebijakan/google_play.md`.
 54. **Peta Rapor Menu: balon kaca dalam satu area** (pilihan pemilik 23 Des 2026). Tanpa empat potongan area.

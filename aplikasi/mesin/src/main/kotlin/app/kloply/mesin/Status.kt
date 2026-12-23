@@ -1,9 +1,9 @@
-package id.klop.mesin
+package app.kloply.mesin
 
 enum class Status { AMAN, SEDANG, BESAR }
 
 /**
- * Aturan warna status (01_mekanisme.md §3). Semua angka di sini keputusan Klop [D], bukan standar industri.
+ * Aturan warna status (01_mekanisme.md §3). Semua angka di sini keputusan Kloply [D], bukan standar industri.
  *
  * [kaliJauh] mengisi arti "jauh di atas normal" yang belum punya angka di dokumen:
  * perlu disetujui pemilik.

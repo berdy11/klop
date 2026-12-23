@@ -1,12 +1,12 @@
-package id.klop.app
+package app.kloply
 
 import androidx.annotation.DrawableRes
-import id.klop.mesin.Belanja
-import id.klop.mesin.HasilSelisih
-import id.klop.mesin.PeriodeBahan
-import id.klop.mesin.Status
-import id.klop.mesin.hitungSelisih
-import id.klop.mesin.nilaiStatus
+import app.kloply.mesin.Belanja
+import app.kloply.mesin.HasilSelisih
+import app.kloply.mesin.PeriodeBahan
+import app.kloply.mesin.Status
+import app.kloply.mesin.hitungSelisih
+import app.kloply.mesin.nilaiStatus
 
 data class BarisBahan(
     val nama: String,

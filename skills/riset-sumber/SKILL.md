@@ -1,6 +1,6 @@
 ---
 name: riset-sumber
-description: Cara meriset untuk Klop: memilih sumber legal, mengunduh PDF dengan benar, menyitasi dengan halaman, memeriksa ulang kutipan, mencatat yang tidak ditemukan, dan tidak mengarang. Pakai untuk riset ilmu F&B, pesaing dan ulasan Play Store, harga, pedoman desain (Material, WCAG, Android), atau kebijakan Google Play.
+description: Cara meriset untuk Kloply: memilih sumber legal, mengunduh PDF dengan benar, menyitasi dengan halaman, memeriksa ulang kutipan, mencatat yang tidak ditemukan, dan tidak mengarang. Pakai untuk riset ilmu F&B, pesaing dan ulasan Play Store, harga, pedoman desain (Material, WCAG, Android), atau kebijakan Google Play.
 ---
 
 # Skill: riset dan sumber
@@ -22,7 +22,7 @@ description: Cara meriset untuk Klop: memilih sumber legal, mengunduh PDF dengan
 - **Sitasi dengan halaman.** Pakai nomor halaman cetak. Kutipan langsung ditulis dalam bahasa aslinya dengan tanda kutip.
 - **Spot-check kutipan:** sebelum selesai, buka ulang PDF/halaman dan cocokkan minimal 3 kutipan atau semua angka penting. Tulis bahwa pengecekan dilakukan.
 - **URL hanya disebut bila benar-benar dibuka.** Tulis tanggal akses. Bila halaman gagal dimuat, tulis "tidak bisa dibuka" dan pakai sumber lain.
-- **Pisahkan tiga hal:** isi sumber, turunan logika ([turunan] atau (perkiraan)), dan keputusan Klop ([D]).
+- **Pisahkan tiga hal:** isi sumber, turunan logika ([turunan] atau (perkiraan)), dan keputusan Kloply ([D]).
 - **Bagian "Yang tidak ditemukan" wajib ada.** Ketiadaan bukti adalah temuan.
 - **Sumber lemah disebut lemah:** blog vendor, ringkasan survei tertutup, keluaran AI, folklore desain (misalnya klaim psikologi warna).
 - **Ulasan Play Store:** sebut locale, urutan, jumlah terbaca, dan sebaran bintang. Kampanye ulasan yang mencurigakan diabaikan dengan alasan. Kutipan pengguna disalin persis.

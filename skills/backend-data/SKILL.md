@@ -1,6 +1,6 @@
 ---
 name: backend-data
-description: Aturan data dan backend Klop (rancangan belum final): offline-first, data sebagai event append-only, cadangan ke Google Drive milik pengguna, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
+description: Aturan data dan backend Kloply (rancangan belum final): offline-first, data sebagai event append-only, cadangan ke Google Drive milik pengguna, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
 ---
 
 # Skill: backend dan data

@@ -1,6 +1,6 @@
 ---
 name: konsep-produk
-description: Aturan untuk mengubah konsep Klop: masalah, solusi, nama, positioning terhadap pesaing, target pengguna, peta fitur MVP/nanti/tidak dibuat, prinsip desain produk, dan akuisisi. Pakai saat menambah, membuang, atau memindahkan fitur, mengubah janji produk, atau menanggapi temuan pesaing.
+description: Aturan untuk mengubah konsep Kloply: masalah, solusi, nama, positioning terhadap pesaing, target pengguna, peta fitur MVP/nanti/tidak dibuat, prinsip desain produk, dan akuisisi. Pakai saat menambah, membuang, atau memindahkan fitur, mengubah janji produk, atau menanggapi temuan pesaing.
 ---
 
 # Skill: konsep produk

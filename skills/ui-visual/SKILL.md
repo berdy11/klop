@@ -1,6 +1,6 @@
 ---
 name: ui-visual
-description: Aturan visual Klop: token warna (terang/gelap), kaca glassmorphism dan fallback kaca palsu, tingkat perangkat, tipografi dan format Rp, ikon, ruang, komponen (bottom nav pil, kartu Bahan hilang, chip, tombol, sheet, input hitung), kontras WCAG, dan daftar anti AI-slop. Pakai saat mendesain layar, membuat mockup, menulis token tema, atau membangun komponen UI.
+description: Aturan visual Kloply: token warna (terang/gelap), kaca glassmorphism dan fallback kaca palsu, tingkat perangkat, tipografi dan format Rp, ikon, ruang, komponen (bottom nav pil, kartu Bahan hilang, chip, tombol, sheet, input hitung), kontras WCAG, dan daftar anti AI-slop. Pakai saat mendesain layar, membuat mockup, menulis token tema, atau membangun komponen UI.
 ---
 
 # Skill: UI visual

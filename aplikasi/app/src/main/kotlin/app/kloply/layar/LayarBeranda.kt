@@ -1,4 +1,4 @@
-package id.klop.app.layar
+package app.kloply.layar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,17 +42,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.klop.app.BarisBahan
-import id.klop.app.Laporan
-import id.klop.app.R
-import id.klop.app.tema.HurufKlop
-import id.klop.app.tema.Klop
-import id.klop.app.tema.kaca
-import id.klop.mesin.Status
-import id.klop.mesin.jumlah
-import id.klop.mesin.persen
-import id.klop.mesin.ribuan
-import id.klop.mesin.rupiah
+import app.kloply.BarisBahan
+import app.kloply.Laporan
+import app.kloply.R
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.Kloply
+import app.kloply.tema.kaca
+import app.kloply.mesin.Status
+import app.kloply.mesin.jumlah
+import app.kloply.mesin.persen
+import app.kloply.mesin.ribuan
+import app.kloply.mesin.rupiah
 import kotlin.math.abs
 
 /** Jarak tepi layar per bagian, bukan pada daftar, supaya kartu geser bisa sampai ke tepi layar. */
@@ -63,15 +63,15 @@ private val antarKelompok = 40.dp
 
 @Composable
 fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
-    val w = Klop.warna
+    val w = Kloply.warna
     LazyColumn(contentPadding = ruang) {
         item {
             Column(tepi) {
                 Text(
                     stringResource(R.string.beranda_laporan, laporan.rentang),
-                    Modifier.semantics { heading() }, style = HurufKlop.layar, color = w.teks,
+                    Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks,
                 )
-                Text(stringResource(R.string.beranda_contoh, laporan.usaha), style = HurufKlop.keterangan, color = w.teks3)
+                Text(stringResource(R.string.beranda_contoh, laporan.usaha), style = HurufKloply.keterangan, color = w.teks3)
             }
         }
         item { Ringkasan(laporan, tepi.padding(top = 32.dp)) }
@@ -91,11 +91,11 @@ fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
             Column(tepi.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.beranda_petunjuk),
-                    style = HurufKlop.keterangan, color = w.teks3,
+                    style = HurufKloply.keterangan, color = w.teks3,
                 )
                 Text(
                     stringResource(R.string.beranda_cakupan, persen(laporan.cakupan)),
-                    style = HurufKlop.keterangan, color = w.teks3,
+                    style = HurufKloply.keterangan, color = w.teks3,
                 )
             }
         }
@@ -105,16 +105,16 @@ fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
 /** Langsung di atas latar, tanpa kartu: satu angka utama, tren, lalu dua angka pendukung. */
 @Composable
 private fun Ringkasan(l: Laporan, modifier: Modifier) {
-    val w = Klop.warna
+    val w = Kloply.warna
     Column(modifier) {
-        Text(stringResource(R.string.beranda_hilang), style = HurufKlop.kecil, color = w.teks2)
+        Text(stringResource(R.string.beranda_hilang), style = HurufKloply.kecil, color = w.teks2)
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontSize = 18.sp, color = w.teks3)) { append("Rp\u2009") }
                 append(ribuan(l.hilangRp))
             },
             Modifier.padding(top = 4.dp).clearAndSetSemantics { contentDescription = rupiah(l.hilangRp) },
-            style = HurufKlop.angkaUtama, color = w.teks,
+            style = HurufKloply.angkaUtama, color = w.teks,
         )
         l.mingguLalu.lastOrNull()?.let { (_, lalu) ->
             val beda = l.hilangRp - lalu
@@ -125,7 +125,7 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
             }
             Text(
                 teks, Modifier.padding(top = 4.dp),
-                style = HurufKlop.kecil, color = if (beda < 0) w.amanTeks else w.teks2,
+                style = HurufKloply.kecil, color = if (beda < 0) w.amanTeks else w.teks2,
             )
         }
         Tren(l, Modifier.padding(top = 32.dp))
@@ -139,7 +139,7 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
 /** Tren mingguan: satu garis halus, bayangan lembut, dan titik di minggu ini (aturan butir 42 dan 47). */
 @Composable
 private fun Tren(l: Laporan, modifier: Modifier) {
-    val w = Klop.warna
+    val w = Kloply.warna
     val ini = stringResource(R.string.beranda_ini)
     val data = l.mingguLalu + (ini to l.hilangRp)
     val uraian = stringResource(R.string.beranda_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
@@ -165,8 +165,8 @@ private fun Tren(l: Laporan, modifier: Modifier) {
             },
         )
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(data.first().first, style = HurufKlop.keterangan, color = w.teks3)
-            if (data.size > 1) Text(ini, style = HurufKlop.keterangan, color = w.teksAksen)
+            Text(data.first().first, style = HurufKloply.keterangan, color = w.teks3)
+            if (data.size > 1) Text(ini, style = HurufKloply.keterangan, color = w.teksAksen)
         }
     }
 }
@@ -200,10 +200,10 @@ private fun garisHalus(t: List<Offset>) = Path().apply {
 
 @Composable
 private fun AngkaPendukung(label: String, rp: Long, modifier: Modifier) {
-    val w = Klop.warna
+    val w = Kloply.warna
     Column(modifier) {
-        Text(label, style = HurufKlop.keterangan, color = w.teks3)
-        Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKlop.angka, color = w.teks2)
+        Text(label, style = HurufKloply.keterangan, color = w.teks3)
+        Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angka, color = w.teks2)
     }
 }
 
@@ -223,12 +223,12 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
 /** Empat unsur saja (aturan butir 48): nama, satu angka, bilah takar, lalu satu baris kaki. Sebabnya ada di rincian. */
 @Composable
 private fun KartuBahan(b: BarisBahan) {
-    val w = Klop.warna
+    val w = Kloply.warna
     Column(Modifier.fillMaxWidth().kaca(RoundedCornerShape(24.dp)).padding(20.dp)) {
-        Text(b.nama, style = HurufKlop.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(b.nama, style = HurufKloply.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             b.hasil.hilangRp?.let(::rupiah).orEmpty(),
-            Modifier.padding(top = 2.dp), style = HurufKlop.angkaBesar, color = w.teks,
+            Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks,
         )
         BilahTakar(b.periode.seharusnya, b.hasil.hilang, Modifier.padding(top = 24.dp))
         FlowRow(
@@ -239,7 +239,7 @@ private fun KartuBahan(b: BarisBahan) {
         ) {
             Text(
                 stringResource(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
-                style = HurufKlop.keterangan, color = w.teks2,
+                style = HurufKloply.keterangan, color = w.teks2,
             )
             Pil(b.status)
         }
@@ -249,7 +249,7 @@ private fun KartuBahan(b: BarisBahan) {
 /** Abu: yang seharusnya terpakai. Jingga: lebihnya. Isinya sudah tertulis di bawah, jadi tidak dibacakan. */
 @Composable
 private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
-    val w = Klop.warna
+    val w = Kloply.warna
     val bagian = if (seharusnya + lebih > 0) (lebih / (seharusnya + lebih)).toFloat() else 0f
     Row(modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         Box(Modifier.weight(1f - bagian.coerceIn(0.03f, 0.97f)).fillMaxHeight().background(w.teks3.copy(alpha = 0.24f), CircleShape))
@@ -261,18 +261,18 @@ private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
 /** Status hanya ditulis bila tidak aman, supaya yang perlu dilihat langsung menonjol. */
 @Composable
 private fun BarisLain(b: BarisBahan) {
-    val w = Klop.warna
+    val w = Kloply.warna
     val rp = b.hasil.hilangRp ?: 0
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(b.nama, Modifier.weight(1f), style = HurufKlop.isi, color = w.teks2)
+        Text(b.nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks2)
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
-                style = if (rp > 0) HurufKlop.angka else HurufKlop.kecil, color = if (rp > 0) w.teks else w.teks3,
+                style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil, color = if (rp > 0) w.teks else w.teks3,
             )
             if (b.status != Status.AMAN) Pil(b.status)
         }
@@ -282,7 +282,7 @@ private fun BarisLain(b: BarisBahan) {
 /** Pil status hanya berisi kata, tanpa ikon (aturan pemilik butir 29). */
 @Composable
 private fun Pil(status: Status) {
-    val w = Klop.warna
+    val w = Kloply.warna
     val (teks, warna, latar) = when (status) {
         Status.AMAN -> Triple(R.string.status_aman, w.amanTeks, w.amanLatar)
         Status.SEDANG -> Triple(R.string.status_sedang, w.sedangTeks, w.sedangLatar)
@@ -291,7 +291,7 @@ private fun Pil(status: Status) {
     Text(
         stringResource(teks),
         Modifier.background(latar, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
-        style = HurufKlop.keterangan, color = warna, maxLines = 1,
+        style = HurufKloply.keterangan, color = warna, maxLines = 1,
     )
 }
 
@@ -300,6 +300,6 @@ private fun JudulBagian(teks: String) {
     Text(
         teks,
         tepi.padding(top = antarKelompok, bottom = 16.dp).semantics { heading() },
-        style = HurufKlop.kartu, color = Klop.warna.teks,
+        style = HurufKloply.kartu, color = Kloply.warna.teks,
     )
 }
