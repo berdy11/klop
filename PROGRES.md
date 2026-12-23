@@ -84,6 +84,14 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+### 24 Des 2026: simulasi toko roti, resto, dan pemilik yang ragu (35 temuan, belum diperbaiki)
+
+Ketiga simulasi pengguna sudah selesai. Laporan lengkap (lokal): `riset/simulasi_a.md`, `simulasi_b.md`, `simulasi_c.md`, `audit_jempol.md`, `audit_lebar.md`.
+
+Yang tinggi: harga jual tidak punya isian (Rapor Menu membutuhkannya); tebakan menu yang belum dicek tetap dihitung; salah pilih kolom tidak bisa dibetulkan; ketuk dua kali melewati satu layar persiapan; angka rupiah di rekap dibaca sebagai porsi; isi kemasan "25" (maksudnya kg) menghasilkan modal yang salah tanpa peringatan.
+
+Yang sedang: pembacaan rekap tempel, daftar panjang tanpa cari, Rapor Menu hanya untuk satu kelompok, menu tidak bisa diganti nama atau dihapus, roti sisa dicatat satu per satu tanpa harga, ekspor data, tombol akun yang tampil sebelum masuk, dan tanda masa coba selesai.
+
 ### 24 Des 2026: simulasi kedai kopi dan warung (29 temuan, belum diperbaiki)
 
 Diuji di prototipe versi hari ini. Yang tinggi:
