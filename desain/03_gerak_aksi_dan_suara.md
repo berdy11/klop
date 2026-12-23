@@ -117,7 +117,7 @@ Dibuat dengan kode, tanpa aset orang lain. Bentuk gelombang: naik (`a`), tahan (
 
 | Bunyi | Jenis | Frekuensi | a / h / d | Volume (`v`) | Puncak terukur | Terdengar kira-kira |
 |---|---|---|---|---|---|---|
-| `hapus` | Derau putih, bandpass Q 0,9 | 3200→1400 Hz | 15 / 70 / 220 | 0,22 | −15,6 dBFS | 160 ms |
+| `hapus` | Derau putih, bandpass Q 0,9 | 3200→1400 Hz | 15 / 70 / 220 | 0,22 | −15,6 dBFS | 160 ms (diganti, lihat §6) |
 | `urungkan` | Derau putih, bandpass Q 0,9 | 1200→2600 Hz | 60 / 20 / 180 | 0,18 | −19,3 dBFS | 143 ms |
 | `kirim` | Derau putih, bandpass Q 0,9 | 900→2800 Hz | 90 / 40 / 280 | 0,20 | −18,2 dBFS | 223 ms |
 | `tambah` | Sinus | 620→930 Hz | 6 / 30 / 130 | 0,10 | −20,0 dBFS | 97 ms |
@@ -135,6 +135,7 @@ Nilai dan bentuk gelombangnya sama dengan yang diukur.
 
 ```js
 const BUNYI = {
+  // 'hapus' final memakai lowpass + highpass, lihat §6
   hapus:   [{j:'noise', f0:3200, f1:1400, t:0,   a:.015, h:.07, d:.22, v:.22}],
   urungkan:[{j:'noise', f0:1200, f1:2600, t:0,   a:.06,  h:.02, d:.18, v:.18}],
   kirim:   [{j:'noise', f0:900,  f1:2800, t:0,   a:.09,  h:.04, d:.28, v:.20}],
@@ -256,7 +257,7 @@ Di Lainnya → Pengaturan → Tampilan. Tiga sakelar terpisah:
 - **Hapus:** isi baris bergeser dan mengecil ke tombol sampahnya 200 ms, daftar merapat 180 ms mulai 170 ms (total 350 ms, lebih panjang dari usulan 220 ms), karena pemilik meminta efek yang terasa seperti checkout [D] (perlu disetujui pemilik).
 - **Tambah belanja dan bahan terbuang:** terbang ke tab Catat 460 ms, lebih panjang dari usulan 320 ms, karena lintasannya melengkung dari lembar bawah [D] (perlu disetujui pemilik).
 - **Urungkan, setujui, kirim, simpan resep, dan salah isi** memakai resep §3 dan §3.1.
-- **Suara diperhalus.** Pemilik menilai `hapus` di §3.1 terlalu kasar (85% energinya di atas 2 kHz). Penggantinya memakai derau lewat lowpass, atau nada, dengan energi di atas 2 kHz paling banyak 5%. Tiga pilihan di panel peninjau: (1) kertas halus 1500→500 Hz 190 ms; (2) tetes lembut, sinus 520→250 Hz 160 ms; (3) usapan pelan 800→320 Hz 280 ms. Bawaan sementara nomor 1. `urungkan` dan `kirim` ikut diperhalus.
+- **Suara diperhalus.** Pemilik menilai `hapus` di §3.1 terlalu kasar (85% energinya di atas 2 kHz). Penggantinya memakai derau lewat lowpass, atau nada, dengan energi di atas 2 kHz paling banyak 5%. **Dipilih pemilik setelah mendengarkan (24 Des 2026): usapan pelan**, derau putih lewat lowpass 800→320 Hz (Q 0,3) dan highpass 180 Hz, naik 80 ms, tahan 30 ms, selesai 280 ms, volume 0,26. Yang tidak dipilih: kertas halus dan tetes lembut. `urungkan` dan `kirim` ikut diperhalus.
 - Belum dipasang: geser untuk hapus, penyingkatan setelah tiga aksi beruntun, dan mode senyap (hanya bisa di aplikasi Android).
 
 ## 7. Uji sebelum dipakai

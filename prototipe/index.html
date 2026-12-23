@@ -1132,8 +1132,6 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    <label>Simulasi tanpa internet <input type="checkbox" class="sw" id="tOff"></label>
    <label>Jumlah data (uji) <select id="tD" aria-label="Jumlah data"><option value="0">Biasa</option><option value="100">Banyak (100 baris)</option></select></label>
    <label>Ikon menu bar (pilih) <select id="tI" aria-label="Ikon menu bar"><option value="D">D. Garis dan aksen (toples)</option><option value="E">D. Garis dan aksen (kotak)</option><option value="A">A. Garis membulat</option><option value="B">B. Dua nada</option><option value="C">C. Padat</option><option value="">Ikon lama</option></select></label>
-   <label>Suara hapus (pilih) <select id="tBh" aria-label="Suara hapus"><option value="A">1. Kertas halus</option><option value="B">2. Tetes lembut</option><option value="C">3. Usapan pelan</option></select></label>
-   <div class="acts"><button type="button" id="tBhb">Dengarkan suara hapus</button></div>
    <label>Simulasi sinyal lambat <input type="checkbox" class="sw" id="tLbt"></label>
    <label>Zona waktu HP (uji) <select id="tZ" aria-label="Zona waktu HP"><option value="">Ikut HP ini</option><option value="Asia/Jakarta">Jakarta (WIB)</option><option value="Asia/Makassar">Makassar (WITA)</option><option value="Asia/Jayapura">Jayapura (WIT)</option><option value="Asia/Kuala_Lumpur">Kuala Lumpur</option><option value="Asia/Tokyo">Tokyo</option></select></label>
    <span class="vhs" id="ktLive" role="status"></span>
@@ -1783,11 +1781,9 @@ function tutup(e,f){if(!e||!e.offsetHeight){if(e)e.style.display='none';f&&f();r
  anim(e,[{height:e.offsetHeight+'px',opacity:1,overflow:'hidden',minHeight:0},{height:0,opacity:0,paddingTop:0,paddingBottom:0,overflow:'hidden',minHeight:0}],{duration:250,easing:'cubic-bezier(.2,0,0,1)'}).finished.then(fin)}
 /* ===== Efek aksi: gerak, bunyi, getar. Resep dan dasarnya di desain/03_gerak_aksi_dan_suara.md. Bunyi dibuat dengan kode, tanpa berkas orang lain. ===== */
 const EF={suara:true,getar:true,akhir:'',kali:0,jam:0,ctx:null};
-const BUNYI={hapus:null,urungkan:[['noise',500,1100,0,.06,.02,.2,.17]],kirim:[['noise',450,1300,0,.1,.04,.3,.18]],
+const BUNYI={hapus:[['noise',800,320,0,.08,.03,.28,.26]],urungkan:[['noise',500,1100,0,.06,.02,.2,.17]],kirim:[['noise',450,1300,0,.1,.04,.3,.18]],
  tambah:[['sine',620,930,0,.006,.03,.13,.10]],simpan:[['sine',880,880,0,.008,.03,.18,.10]],
  setujui:[['sine',660,660,0,.008,.04,.13,.11],['sine',990,990,.10,.008,.05,.22,.11]],salah:[['triangle',740,740,0,.01,.04,.12,.09],['triangle',622,622,.11,.01,.05,.16,.09]]};
-/* tiga calon suara hapus, dipilih pemilik lewat panel peninjau */
-const HAPUS={A:[["noise",1500,500,0,.035,.03,.19,.17]],B:[["sine",520,250,0,.008,.015,.16,.13]],C:[["noise",800,320,0,.08,.03,.28,.26]]};BUNYI.hapus=HAPUS.A;
 function bunyi(nama){if(!EF.suara)return;const kini=Date.now();if(nama===EF.akhir&&kini-EF.jam<10000){if(EF.kali>=2)return;EF.kali++}else EF.kali=1;EF.akhir=nama;EF.jam=kini;
  try{const c=EF.ctx=EF.ctx||new AudioContext();if(c.state==='suspended')c.resume();const t0=c.currentTime+.005;
   BUNYI[nama].forEach(([j,f0,f1,t,a,h,d,v])=>{const T=t0+t,E=T+d+.01,g=c.createGain(),p=g.gain;p.setValueAtTime(0,T);p.linearRampToValueAtTime(v,T+a);p.setValueAtTime(v,T+a+h);p.exponentialRampToValueAtTime(v/100,T+d);p.linearRampToValueAtTime(0,E);g.connect(c.destination);let n;
@@ -2901,7 +2897,6 @@ function setGlass(v){ph.classList.toggle('blur',v==='blur');ph.classList.toggle(
 $('#tDark').onchange=e=>setDark(e.target.checked);$('#tRm').onchange=e=>setRm(e.target.checked);$('#tGlass').onchange=e=>setGlass(e.target.value);
 $('#tW').onchange=e=>{document.documentElement.style.setProperty('--pw',e.target.value+'px');if(TABS.includes(lastTab)&&$('#bnav').classList.contains('on'))setTab(lastTab,true)};
 $('#themeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;const halus=f=>v!=='sys'&&!rm()&&document.startViewTransition?document.startViewTransition(f):f();const ganti=x=>halus(()=>setDark(x));ganti(v==='dark'||(v==='sys'&&matchMedia('(prefers-color-scheme: dark)').matches));if(v==='sys')$$('#themeSeg button').forEach(x=>x.classList.toggle('sel',x===b))};
-$('#tBh').onchange=e=>{BUNYI.hapus=HAPUS[e.target.value];EF.akhir='';bunyi('hapus')};$('#tBhb').onclick=()=>{EF.akhir='';bunyi('hapus')};
 const IKL=$$('#bnav .tab .ti').map(s=>s.innerHTML);const ikonNav=k=>{$('#bnav').dataset.ik=k;$$('#bnav .tab').forEach((t,i)=>{const s=t.querySelector('.ti');s.innerHTML=k?`<use class="o" href="#n${k}-${t.dataset.tab}"/><use class="f" href="#n${k}-${t.dataset.tab}-f"/>`:IKL[i]});};$('#tI').onchange=e=>{ikonNav(e.target.value);if(!TABS.includes(cur))go('beranda')};ikonNav('D');
 $('#rmSw').onclick=()=>{const v=$('#rmSw').getAttribute('aria-checked')!=='true';if(v){swSet('#rmSw',true,'gerakan antar layar dikurangi');setTimeout(()=>setRm(true),380)}else{setRm(false);swSet('#rmSw',false,'gerakan tampil penuh')}};
 swSet('#suaraSw',true,'bunyi singkat saat hapus, tambah, dan setujui');swSet('#getarSw',true,'saat disetujui atau ada yang kurang');
