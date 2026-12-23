@@ -21,14 +21,16 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 1. Domain di Hostinger: selesai.
 2. Di Resend, tambahkan domain `mail.kloply.cloud`, wilayah **Tokyo** (satu-satunya wilayah Asia [E9]; mengganti wilayah berarti menghapus dan menambah ulang domain). Subdomain memisahkan reputasi email otomatis dari email biasa. Lalu isi catatan DNS di Hostinger: **Domains → Domain portfolio → kloply.cloud → DNS / Nameservers** [E10]. Nama ditulis tanpa `kloply.cloud`:
 
-   | Jenis | Nama | Isi | Lainnya |
+   | Jenis | Nama | Isi | TTL |
    |---|---|---|---|
-   | MX | `send.mail` | dari Resend | Prioritas 10, TTL 3600 |
-   | TXT (SPF) | `send.mail` | dari Resend | TTL 3600 |
-   | TXT (DKIM) | `resend._domainkey.mail` | dari Resend | TTL 3600 |
+   | TXT (DKIM) | `resend._domainkey.mail` | kunci `p=...` dari Resend | bawaan |
+   | CNAME | `send.mail` | `send.forge.rmta.net` | 3600 |
+   | CNAME | `rsend.mail` | `rsend-apne1.forge.rmta.net` | 3600 |
+
+   `rmta.net` adalah sistem pengiriman baru Resend (Resend Forge [E11], pola nama CNAME di [E12]). Panduan Hostinger di [E10] masih menulis versi lama (MX dan TXT); jangan dipakai bersama CNAME ini. "Enable receiving" tidak dinyalakan.
 
    Bila nama yang tampil di Resend berbeda, ikuti Resend. Setelah itu klik **Verify DNS Records**; bisa sampai 72 jam [E10].
-3. Tambahkan DMARC di DNS: jenis TXT, nama `_dmarc` (di Hostinger tanpa `kloply.cloud`), isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
+3. DMARC: Hostinger sudah memasang `_dmarc` berisi `v=DMARC1; p=reject` (dicek 23 Des 2026). Biarkan, jangan tambah yang kedua. Artinya email yang tidak lolos pemeriksaan ditolak, jadi domain harus terverifikasi dulu sebelum uji kirim. `kloply.cloud` sendiri juga diatur Hostinger tidak menerima atau mengirim email; ubah hanya bila nanti butuh kotak surat di sana.
 4. Di Resend, buat API key yang hanya boleh mengirim dan hanya untuk domain itu.
 5. Di Supabase, **Authentication → Emails → SMTP Settings**:
 
@@ -79,3 +81,5 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 - E8: https://www.hostinger.com/tld/tech-domain
 - E9: https://resend.com/docs/dashboard/domains/regions.md
 - E10: https://resend.com/docs/knowledge-base/hostinger
+- E11: https://resend.com/docs/forge.md
+- E12: https://resend.com/docs/dashboard/domains/custom-return-path.md
