@@ -260,7 +260,11 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - setiap cara input punya layarnya sendiri; hasil baca otomatis selalu dicek pengguna;
     - gagal membaca file selalu memberi jalan lain: file lain, ketik, atau nanti;
     - angka tersimpan saat diketik; keluar tidak menghapus pekerjaan;
-    - pengguna baru tidak melihat angka contoh sebagai hasil usahanya.
+    - pengguna baru tidak melihat angka contoh sebagai hasil usahanya;
+    - hasil minus ditulis "Kurang … dari seharusnya", tanpa tanda minus dan tanpa kata bocor;
+    - angka janggal ditanyakan dengan tebakan perbaikannya, dan pengguna tetap boleh menyimpan;
+    - tidak ada kelompok, warna status, atau tren bila datanya belum cukup;
+    - menu yang rugi disebut rugi, dan simulasinya tidak menampilkan batas aman.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.

@@ -924,7 +924,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 .hrg{padding:0 10px}
 #cocokList .mid{flex:1 1 100%}
 .ph.baru .tab .badge{display:none}
-#hHabis{display:flex;margin:0 auto;min-height:44px}
+.hDua{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:4px}.hDua .btn{min-height:44px;padding:8px 0}
+#p15L .swrow{padding-inline:0}.fchips .chip{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1006,7 +1007,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
      <option value="blur">Penuh (blur di nav dan sheet)</option>
      <option value="hemat">Hemat (kaca palsu)</option>
     </select></label>
-   <label>Jumlah menu (uji) <select id="tN" aria-label="Jumlah menu"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>7</option><option>20</option><option>60</option><option>200</option></select></label>
+   <label>Keadaan laporan (uji) <select id="tB" aria-label="Keadaan laporan"><option value="biasa">Biasa</option><option value="kurang">Ada yang kurang</option><option value="pas">Semua pas</option><option value="satu">Laporan pertama</option><option value="dua">Laporan kedua</option></select></label>
+   <label>Jumlah menu (uji) <select id="tN" aria-label="Jumlah menu"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>7</option><option>20</option><option>60</option><option>200</option><option value="rugi">7, satu dijual rugi</option><option value="sama">7, semua sama</option><option value="nol">7, belum terjual</option></select></label>
    <label>Lebar ponsel
     <select id="tW" aria-label="Lebar ponsel">
      <option value="320">320 (HP kecil)</option><option value="360">360 (paling umum)</option><option value="390" selected>390</option><option value="412">412</option><option value="430">430</option>
@@ -1229,13 +1231,13 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
     <p class="small">Bahan hilang minggu ini</p>
     <p class="n-hero num mt4" aria-live="off"><span class="rp">Rp</span><span id="heroNum">412.000</span></p>
     <p class="small mt4" id="heroCmp" style="color:var(--amanT)"><span>Turun Rp76.000 dari minggu lalu</span></p>
-    <div class="mt24" role="img" aria-label="Bahan hilang 6 minggu terakhir: 520 ribu, 610 ribu, 455 ribu, 540 ribu, 488 ribu, minggu ini 412 ribu">
+    <div class="mt24" id="trendW" role="img" aria-label="Grafik bahan hilang 6 minggu terakhir">
      <div id="trend"></div>
      <div class="tr-lbl" aria-hidden="true"><span>9 Nov</span><span class="on">Minggu ini</span></div>
     </div>
     <div class="duo mt24">
-     <div><p class="cap">Belum jelas</p><p class="n-in num">Rp316.000</p></div>
-     <div><p class="cap">Sudah jelas sebabnya</p><p class="n-in num">Rp96.000</p></div>
+     <div><p class="cap">Belum jelas</p><p class="n-in num" id="lapBelum">Rp316.000</p></div>
+     <div><p class="cap">Sudah jelas sebabnya</p><p class="n-in num" id="lapJelas">Rp96.000</p></div>
     </div>
    </div>
 
@@ -1244,10 +1246,13 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
      <svg class="ic s16 chev"><use href="#i-chev"/></svg></div>
    </div>
 
-   <p class="sec-t">Bahan bocor terbesar</p>
+   <div class="card mt32" id="pasKartu" style="display:none"><p class="t-card">Semua bahan pas minggu ini</p><p class="small mt8">Yang terpakai sama dengan yang seharusnya. Tetap coba Uji takar sesekali, karena dua kesalahan bisa saling menutupi.</p></div>
+   <p class="sec-t" id="topT">Bahan bocor terbesar</p>
    <div class="hcar" id="topList" role="region" aria-label="Bahan bocor terbesar, geser untuk melihat lainnya" tabindex="0"></div>
 
-   <p class="sec-t">Bahan lainnya</p>
+   <div id="minusW" style="display:none"><p class="sec-t">Perlu dicek</p><div class="solid" id="minusList"></div></div>
+
+   <p class="sec-t" id="allT">Bahan lainnya</p>
    <div class="solid" id="allList"></div>
 
    <button class="btn pri full mt24" id="waBtn">Kirim ke WA</button>
@@ -1326,6 +1331,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
     <button class="btn sec full mt8" id="htUlang">Mulai dari awal</button>
     <button class="btn sec full mt8" id="linkBtn">Bagikan link hitung</button>
    </div>
+   <div class="card mt12 lama" id="linkBaris" style="display:none"><div class="rowf g12"><div style="flex:1"><p class="lbl">Link hitung aktif</p><p class="cap num">Sampai Sab 26 Des, 09.30</p></div><button class="btn ter sm" id="linkBatal">Batalkan</button></div></div>
+   <div class="card mt12 lama" id="p15W" style="display:none"><p class="lbl">Masa coba selesai</p><p class="small mt4" id="p15K"></p><button class="btn sec full mt12" id="p15Btn">Pilih bahan yang dipantau</button></div>
    <div class="card tap mt12 lama" data-go="setuju" tabindex="0" role="button">
     <div class="rowf g12"><div style="flex:1"><p class="lbl">Hitungan Dimas</p><p class="cap">Menunggu disetujui · 15 bahan</p></div><svg class="ic s16 chev"><use href="#i-chev"/></svg></div>
    </div>
@@ -1368,12 +1375,26 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
   <section class="scr solidbg" id="s-karyawan" data-title="Link hitung (karyawan)">
    <div class="stack g16" style="min-height:100%">
     <div class="rowf g8 cap" style="min-height:48px;background:var(--sunk);border-radius:12px;padding:8px 12px"><span>Dibuka dari link WA · tanpa akun · berlaku sampai 09.30 WIB</span></div>
-    <div class="stack g8 mt8"><p class="cap">Kedai Teduh mengajakmu menghitung stok</p><h1 class="t-screen">Yuk, hitung 15 bahan</h1><p class="small">Cuma sekitar 7 menit. Hitung yang ada di rak dan kulkas, termasuk kemasan yang sudah dibuka. Tidak ada sinyal? Tetap bisa, nanti terkirim sendiri.</p></div>
+    <div class="stack g8 mt8"><p class="cap">Kedai Teduh mengajakmu menghitung stok</p><h1 class="t-screen">Yuk, hitung 15 bahan</h1><p class="small">Cuma sekitar 7 menit. Hitung yang ada di rak dan kulkas, termasuk kemasan yang sudah dibuka. Setelah halaman ini terbuka, kamu bisa menghitung tanpa sinyal.</p></div>
     <div class="field"><label for="nmPan">Nama panggilanmu</label><input class="inp" id="nmPan" value="Rina"></div>
     <p class="cap">Hanya nama panggilan yang disimpan, dan bisa dihapus pemilik kapan saja.</p>
     <div class="card"><p class="small" style="color:var(--t1)">Hasil dilihat per bahan, bukan per orang. Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</p></div>
     <div class="stick" style="margin-top:auto"><button class="btn pri full" data-go="hitungaktif">Mulai hitung</button></div>
    </div>
+  </section>
+
+  <section class="scr" id="s-linkmati" data-title="Link tidak berlaku">
+   <div class="stack g8" style="min-height:100%;justify-content:center;text-align:center;padding-bottom:64px"><h1 class="t-screen">Link ini sudah tidak berlaku</h1><p class="small">Link hitung hanya berlaku 12 jam, atau sudah dibatalkan pemiliknya. Minta link yang baru lewat WhatsApp, ya.</p></div>
+  </section>
+
+  <section class="scr solidbg" id="s-setuju2" data-title="Pilih hitungan">
+   <div class="stack g16" style="min-height:100%"><div class="hdr sub"><button class="icbtn" data-back aria-label="Kembali"><svg class="ic"><use href="#i-back"/></svg></button><div class="grow"><h1 class="t-screen">Ada dua hitungan</h1></div></div>
+   <p class="small">Dimas dan Rina mengisi link yang sama. Pilih yang dipakai untuk laporan.</p>
+   <div class="rowf g12" id="duaPilih"></div>
+   <p class="sec-t" style="margin-bottom:0">Yang berbeda</p>
+   <div class="solid" id="duaList"></div>
+   <p class="cap">13 bahan lainnya sama.</p>
+   <div class="stick" style="margin-top:auto"><button class="btn pri full" id="duaGo"></button></div></div>
   </section>
 
   <!-- ===== SETUJUI HITUNGAN ===== -->
@@ -1428,9 +1449,9 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
     </div>
     <div class="rowf between mt12"><span class="lbl tacc">Buka Rapor Menu</span><svg class="ic s16" style="color:var(--tacc)"><use href="#i-chev"/></svg></div>
    </div>
-   <p class="sec-t lama">Kopi · harga jual dan modal per porsi</p><p class="sec-t bru">Menu dan modal per porsi</p>
+   <p class="sec-t lama" id="menuT">Kopi · harga jual dan modal per porsi</p><p class="sec-t bru">Menu dan modal per porsi</p>
    <div class="solid lama" id="menuList"></div><div class="solid bru" id="menuBaru"></div>
-   <button class="btn txt mt8" data-go="setup5"><svg class="ic s20"><use href="#i-plus"/></svg>Tambah resep</button>
+   <button class="btn txt mt8" id="resepBaru"><svg class="ic s20"><use href="#i-plus"/></svg>Tambah menu</button>
   </section>
 
   <!-- ===== RAPOR MENU ===== -->
@@ -1533,7 +1554,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ph=$('#ph');
-const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const rp=n=>(Math.round(n)<0?'−':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('id-ID');
 const ico=(id,c='ic s20')=>`<svg class="${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const ST={aman:['','Aman'],per:['','Selisih sedang'],cek:['','Selisih besar']};
@@ -1703,25 +1724,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shOpen)closeSheet()
 /* ---------- render daftar ---------- */
 /* anatomi kartu bahan: nama, satu angka utama, bilah takar, lalu satu baris kaki (jumlah kiri, status kanan) */
 function takarBar(b){const p=(b.hrs/b.sbn*100).toFixed(1);return `<div class="tkr" role="img" aria-label="Bilah abu: seharusnya. Bagian jingga: lebihnya."><i style="width:${p}%"></i><i class="x"></i></div>`}
-function topCards(){return BAHAN.slice(0,3).map(b=>`
+/* Keadaan laporan: satu sumber angka untuk Beranda, rincian rumus, dan kartu WA.
+   Hasil minus tidak pernah disebut bocor dan tidak mengurangi angka bahan hilang (01_mekanisme.md §2, §8). */
+const LAPS={
+ biasa:{ke:412000,dari:488000,jelas:96000,tr:[520,610,455,540,488,412]},
+ kurang:{ke:342400,dari:488000,jelas:96000,tr:[520,610,455,540,488,342],minus:[{nm:'Gula aren cair',q:'6,5 L'}]},
+ pas:{ke:0,dari:488000,jelas:0,tr:[520,610,455,540,488,0]},
+ satu:{ke:412000,jelas:96000,tr:[412]},
+ dua:{ke:412000,dari:488000,jelas:96000,tr:[488,412]}};
+let LAP=LAPS.biasa;
+const lapAtas=()=>LAP===LAPS.pas?[]:BAHAN.slice(0,3).filter(b=>!(LAP.minus||[]).some(m=>m.nm===b.nm));
+function topCards(){return lapAtas().map(b=>`
  <div class="card tap kb" data-detail="${b.id}" tabindex="0" role="button">
   <p class="kb-n">${b.nm}</p>
   <p class="kb-a num">${rp(b.rp)}</p>
   ${takarBar(b)}
-  <div class="kb-f"><span class="num">Lebih ${b.lbh.replace(' ','&nbsp;')}</span>${pill(b.st,1)}</div>
+  <div class="kb-f"><span class="num">Lebih ${b.lbh.replace(' ','&nbsp;')}</span>${LAP.tr.length>4?pill(b.st,1):''}</div>
  </div>`).join('')}
+function lapRender(){const L=LAP,a=lapAtas(),n=L.tr.length,s=L.dari-L.ke;
+ $('#heroNum').textContent=L.ke.toLocaleString('id-ID');
+ $('#heroCmp').innerHTML=n<2?'<span>Laporan pertamamu. Minggu depan ada pembandingnya.</span>':`<span>${s>=0?'Turun':'Naik'} ${rp(Math.abs(s))} dari minggu lalu</span>`;$('#heroCmp').style.color=n<2||s<0?'var(--t2)':'var(--amanT)';
+ $('#trendW').style.display=n<3?'none':'';$('#lapBelum').textContent=rp(L.ke-L.jelas);$('#lapJelas').textContent=rp(L.jelas);
+ $('#topT').style.display=$('#topList').style.display=a.length?'':'none';$('#topList').innerHTML=topCards();
+ $('#pasKartu').style.display=a.length?'none':'';
+ $('#minusW').style.display=L.minus?'':'none';$('#minusList').innerHTML=(L.minus||[]).map((m,i)=>`<button class="row${i?'':' nodiv'}" data-minus="${i}"><span class="mid"><span class="nm">${m.nm}</span><span class="cap num">Kurang ${m.q.replace(' ','&nbsp;')} dari seharusnya</span></span>${ico('i-chev','ic s16 chev')}</button>`).join('');
+ allRender();drawTrend()}
+$('#minusList').onclick=e=>{const b=e.target.closest('[data-minus]');if(!b)return;const m=LAP.minus[b.dataset.minus];
+ sheet({t:m.nm,s:`Yang terpakai ${m.q} lebih sedikit dari seharusnya.`,b:`<p class="lbl" style="padding-top:16px">Biasanya karena catatan</p><div class="stack" style="margin:0 -20px">${[['Belanja tercatat dua kali','Bandingkan dengan nota minggu ini.'],['Stok salah hitung','Stok awal terlalu kecil, atau stok akhir terhitung lebih.'],['Porsi lebih kecil dari resep','Coba Uji takar beberapa porsi.']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[0]}</span><span class="cap">${r[1]}</span></span></div>`).join('')}</div><p class="small">Angka ini tidak mengurangi bahan hilang dari bahan lain.</p><div style="height:12px"></div>`,f:'<button class="btn pri full" id="mnH">Hitung ulang bahan ini</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Tutup</button>',
+ on:()=>{$('#mnH').onclick=()=>{closeSheet();const i=HSEQ.findIndex(x=>x.nm===m.nm);if(i<0)return;hi=i;hEdit=true;karyawan=false;go('hitungaktif')}}})};
 function allRows(){const extra=[['Krimer cair','i-drop'],['Susu oat','i-drop'],['Sirup pandan','i-bottle'],['Gelas plastik 16 oz','i-box'],['Kentang beku','i-box'],['Nugget ayam','i-box']];
- const rows=BAHAN.slice(3).map(b=>[b.nm,b.ic,b.rp?rp(b.rp):'klop',b.st,b.id]).concat(extra.map(e=>[e[0],e[1],'klop','aman','']));
+ const pas=LAP===LAPS.pas,rows=(pas?BAHAN:BAHAN.slice(3)).map(b=>[b.nm,b.ic,b.rp&&!pas?rp(b.rp):'klop',pas?'aman':b.st,b.id]).concat(extra.map(e=>[e[0],e[1],'klop','aman','']));
  return rows.map((r,i)=>`<button class="row" ${r[4]?`data-detail="${r[4]}"`:''}><span class="mid"><span class="nm">${r[0]}</span></span><span class="rt"><span class="n-in num">${r[2]==='klop'?'<span class="small t3">pas</span>':r[2]}</span>${r[3]==='aman'?'':pill(r[3],1)}</span></button>`).join('')}
-$('#topList').innerHTML=topCards();
-$('#allList').innerHTML=allRows();
-/* daftar panjang: Beranda hanya menampilkan 5 baris, sisanya lewat "Lihat semua" */
-(()=>{const L=$('#allList');const rows=[...L.children];if(rows.length<=5)return;rows.slice(5).forEach(r=>r.style.display='none');L.insertAdjacentHTML('afterend',`<button class="btn txt full" id="allMore">Lihat semua ${rows.length} bahan lainnya</button>`);$('#allMore').onclick=()=>{const h0=L.offsetHeight;rows.forEach(r=>r.style.display='');$('#allMore').remove();
- if(!rm()){anim(L,[{height:h0+'px',overflow:'hidden'},{height:L.offsetHeight+'px',overflow:'hidden'}],{duration:450,easing:'cubic-bezier(.2,0,0,1)'});rows.slice(5).forEach((r,i)=>anim(r,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:250,delay:60+i*30,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}))}}})();
+function allRender(){const L=$('#allList');$('#allMore')?.remove();L.innerHTML=allRows();const rows=[...L.children];$('#allT').textContent=lapAtas().length?'Bahan lainnya':'Semua bahan';
+ /* daftar panjang: Beranda hanya menampilkan 5 baris, sisanya lewat "Lihat semua" */
+ if(rows.length<=5)return;rows.slice(5).forEach(r=>r.style.display='none');L.insertAdjacentHTML('afterend',`<button class="btn txt full" id="allMore">Lihat semua ${rows.length} bahan</button>`);$('#allMore').onclick=()=>{const h0=L.offsetHeight;rows.forEach(r=>r.style.display='');$('#allMore').remove();
+ if(!rm()){anim(L,[{height:h0+'px',overflow:'hidden'},{height:L.offsetHeight+'px',overflow:'hidden'}],{duration:450,easing:'cubic-bezier(.2,0,0,1)'});rows.slice(5).forEach((r,i)=>anim(r,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:250,delay:60+i*30,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}))}}}
 /* Daftar bahan wajib: dikelompokkan per lokasi dan bisa dilipat; kolom cari muncul bila lebih dari 20 bahan */
 function wajibRender(q=''){const total=WAJIB.reduce((a,g)=>a+g[1].length,0);const qq=q.trim().toLowerCase();
- $('#wajibList').innerHTML=(total>20?`<div style="padding:12px 16px 4px"><input class="inp" id="wajibQ" placeholder="Cari bahan" value="${q}"></div>`:'')+WAJIB.map(([loc,items],k)=>{const hit=items.filter(n=>!qq||n.toLowerCase().includes(qq));if(qq&&!hit.length)return'';const open=!!qq;
-  return `<div class="grp${open?' open':''}"><button class="row grp-h${k?'':' nodiv'}" aria-expanded="${open}"><span class="mid"><span class="lbl">${loc}</span><span class="cap num">${items.length} bahan · dihitung Jum 18 Des</span></span><svg class="ic s16 chev grp-c" aria-hidden="true"><use href="#i-chev"/></svg></button><div class="grp-b"><div class="grp-i">${hit.map(n=>`<div class="row nodiv" style="min-height:48px;cursor:default"><span class="mid"><span class="nm" style="font-size:15px">${n}</span></span></div>`).join('')}</div></div></div>`}).join('');}
+ $('#wajibList').innerHTML=(total>20?`<div style="padding:12px 16px 4px"><input class="inp" id="wajibQ" placeholder="Cari bahan" value="${esc(q)}"></div>`:'')+WAJIB.map(([loc,items],k)=>{const hit=items.filter(n=>!qq||n.toLowerCase().includes(qq));if(qq&&!hit.length)return'';const open=!!qq;
+  return `<div class="grp${open?' open':''}"><button class="row grp-h${k?'':' nodiv'}" aria-expanded="${open}"><span class="mid"><span class="lbl">${loc}</span><span class="cap num">${items.length} bahan · dihitung Jum 18 Des</span></span><svg class="ic s16 chev grp-c" aria-hidden="true"><use href="#i-chev"/></svg></button><div class="grp-b"><div class="grp-i">${hit.map(n=>`<div class="row nodiv" style="min-height:48px;cursor:default"><span class="mid"><span class="nm" style="font-size:15px">${n}</span></span></div>`).join('')}</div></div></div>`}).join('')+(qq&&!WAJIB.some(g=>g[1].some(n=>n.toLowerCase().includes(qq)))?`<p class="small" style="padding:16px">Tidak ada bahan bernama "${esc(q.trim())}".</p>`:'');}
 wajibRender();
 $('#wajibList').addEventListener('click',e=>{const h=e.target.closest('.grp-h');if(!h)return;const g=h.parentElement;const o=!g.classList.contains('open');g.classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
 $('#wajibList').addEventListener('input',e=>{if(e.target.id!=='wajibQ')return;const v=e.target.value;wajibRender(v);const i=$('#wajibQ');i.focus();i.setSelectionRange(v.length,v.length)});
@@ -1761,19 +1802,18 @@ function drawChart(play){
 
 /* ---------- count-up Bahan hilang ---------- */
 let reported=false;
-const TR=[520,610,455,540,488,412];
 /* tren mingguan: satu garis halus (kubik monoton, tidak melewati titik data), bayangan lembut, titik di minggu ini */
 function garis(v,W,H,p){const mx=Math.max(...v),mn=Math.min(...v)*.8,n=v.length,x=v.map((_,i)=>p+i*(W-2*p)/(n-1)),y=v.map(k=>p+(mx-k)/((mx-mn)||1)*(H-2*p));
  const d=[];for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
  const m=y.map((_,i)=>i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
  let s=`M${x[0]},${y[0]}`;for(let i=0;i<n-1;i++){const h=(x[i+1]-x[i])/3;s+=`C${x[i]+h},${y[i]+m[i]*h} ${x[i+1]-h},${y[i+1]-m[i+1]*h} ${x[i+1]},${y[i+1]}`}
  return{s,x:x[n-1],y:y[n-1],x0:x[0]}}
-function drawTrend(){const b=$('#trend');if(!b)return;const W=Math.max(200,b.clientWidth||342),H=104,g=garis(TR,W,H,6);
+function drawTrend(){const b=$('#trend');if(!b)return;const W=Math.max(200,b.clientWidth||342),H=104;const g=LAP.tr.length>2?garis(LAP.tr,W,H,6):null;if(!g){b.innerHTML='';return};
  b.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-hidden="true" style="display:block;overflow:visible"><defs><linearGradient id="trG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".20"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path class="tr-a" d="${g.s}L${g.x},${H}L${g.x0},${H}Z" fill="url(#trG)"/><path class="tr-g" d="${g.s}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${g.x}" cy="${g.y}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/></svg>`}
-drawTrend();
+lapRender();
 $$('.scr').forEach(s=>{const h=s.querySelector('.hdr');if(h)s.addEventListener('scroll',()=>h.classList.toggle('stuck',s.scrollTop>4),{passive:true})});
 function playReport(){
- const el=$('#heroNum'),from=488000,to=412000;
+ const el=$('#heroNum'),from=LAP.dari||LAP.ke,to=LAP.ke;
  const cmp=$('#heroCmp');
  if(rm()){el.textContent=to.toLocaleString('id-ID');anim(el,[{opacity:.3},{opacity:1}],{duration:150});return}
  cmp.style.opacity=0;
@@ -1786,19 +1826,19 @@ function playReport(){
 }
 $('#heroCard').addEventListener('click',()=>sheet({t:'Rincian rumus',s:'Bahan hilang = terbuang tercatat + selisih yang belum jelas sebabnya.',
  b:`<table class="prev" style="font-size:14px;line-height:20px;margin:12px 0">
- <tr><td>Terbuang tercatat (basi, tumpah, gagal)</td><td class="num" style="text-align:right">Rp96.000</td></tr>
- <tr><td>Selisih belum jelas (sebenarnya − seharusnya − dikeluarkan − terbuang)</td><td class="num" style="text-align:right">Rp316.000</td></tr>
- <tr><th>Bahan hilang</th><th class="num" style="text-align:right;color:var(--t1)">Rp412.000</th></tr>
+ <tr><td>Terbuang tercatat (basi, tumpah, gagal)</td><td class="num" style="text-align:right">${rp(LAP.jelas)}</td></tr>
+ <tr><td>Selisih belum jelas (sebenarnya − seharusnya − dikeluarkan − terbuang)</td><td class="num" style="text-align:right">${rp(LAP.ke-LAP.jelas)}</td></tr>
+ <tr><th>Bahan hilang</th><th class="num" style="text-align:right;color:var(--t1)">${rp(LAP.ke)}</th></tr>
  <tr><td>Dikeluarkan dari biaya (makan karyawan, promo, tester)</td><td class="num" style="text-align:right">Rp54.000</td></tr>
  <tr><td>Modal bahan seharusnya terpakai</td><td class="num" style="text-align:right">Rp10.050.000</td></tr>
  </table>
  <p class="small">Rupiah dihitung dengan harga rata-rata tertimbang (stok awal + belanja minggu ini). Bahan yang dihitung = 82% biaya bahan; hitung semua bahan minimal sebulan sekali.</p>
- <p class="small mt12 mb">Status: selisih sedang, karena di atas kebiasaan usahamu tapi belum memenuhi dua syarat selisih besar. Aturan warna ini keputusan Klop, bukan standar industri.</p><div style="height:12px"></div>`,
+ <p class="small mt12 mb">${LAP.tr.length>4?'Warna status mengikuti kebiasaan usahamu sendiri. Aturan ini keputusan Klop, bukan standar industri.':'Klop masih mengenal kebiasaan usahamu, jadi status baru muncul setelah 4 laporan.'}</p><div style="height:12px"></div>`,
  f:`<button class="btn sec full" onclick="document.getElementById('shX').click()">Tutup</button>`}));
 $('#waBtn').onclick=()=>sheet({t:'Kartu WA minggu ini',clear:true,
  b:`<div class="seg" style="margin-bottom:12px"><button class="sel">Versi Pemilik</button><button>Versi Tim</button></div>
- <div class="card" style="box-shadow:none;border:1px solid var(--line)"><p class="cap">Kedai Teduh · 12–18 Des 2026</p><p class="lbl mt8">Bahan hilang minggu ini</p><p class="n-lg num">Rp412.000</p><p class="small">turun Rp76.000 dari minggu lalu</p>
- <div class="stack g4 mt12 small" style="color:var(--t1)"><span>1. Susu UHT full cream · Rp194.250</span><span>2. Gula aren cair · Rp69.600</span><span>3. Espresso blend · Rp63.000</span></div>
+ <div class="card" style="box-shadow:none;border:1px solid var(--line)"><p class="cap">Kedai Teduh · 12–18 Des 2026</p><p class="lbl mt8">Bahan hilang minggu ini</p><p class="n-lg num">${rp(LAP.ke)}</p>${LAP.dari?`<p class="small">${LAP.dari>=LAP.ke?'turun':'naik'} ${rp(Math.abs(LAP.dari-LAP.ke))} dari minggu lalu</p>`:''}
+ <div class="stack g4 mt12 small" style="color:var(--t1)">${lapAtas().map((b,i)=>`<span>${i+1}. ${b.nm} · ${rp(b.rp)}</span>`).join('')||'<span>Semua bahan pas.</span>'}</div>
  <p class="cap mt12">Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji. · dicek dengan Klop</p></div><div style="height:8px"></div>`,
  f:`<button class="btn pri full" id="waSend">Kirim ke WA</button>`,
  on:()=>{$('#waSend').onclick=()=>{closeSheet();snack('Kartu siap dibagikan')}}});
@@ -1822,7 +1862,7 @@ function hMulai(){hi=0;hv=[];hEdit=false;hKirim=false;HSEQ=U.baru?hBahan():HLAMA
 function hSegar(){if(!U.baru)return;const m={};HSEQ.forEach((x,i)=>{if(hv[i]!==undefined)m[x.nm]=hv[i]});HSEQ=hBahan();hv=HSEQ.map(x=>m[x.nm]);hi=Math.min(hi,Math.max(0,HSEQ.length-1))}
 function hTab(){hSegar();const n=HSEQ.length,k=hIsi(),b=U.baru;$('#htCap').textContent=n?`Stok opname, ${n} bahan`:'Stok opname';
  $('#htK').textContent=b&&!U.awal?'Hitungan pertama':'Hitung berikutnya';$('#htT').textContent=(b&&!U.awal?'Malam ini · ':'Jumat, 25 Des · ')+U.jam;
- $('#htS').innerHTML=!n?'Tulis dulu bahan yang paling mahal atau paling cepat habis. Tiga sampai lima bahan sudah cukup untuk mulai.':k?`${k} dari ${n} bahan sudah dihitung dan tersimpan.`:b?`${n} bahan · sekitar ${menit(n)} menit`:`15 bahan · sekitar 7 menit · kulkas bar<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> rak kering<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> freezer`;
+ $('#htS').innerHTML=!n?'Tulis dulu bahan yang paling mahal atau paling cepat habis. Tiga sampai lima bahan sudah cukup untuk mulai.':k?`${k} dari ${n} bahan sudah dihitung dan tersimpan.`:b?`${n} bahan · sekitar ${menit(n)} menit`:`${n} bahan · sekitar ${menit(n)} menit · kulkas bar<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> rak kering<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> freezer`;
  $('#htGo').textContent=!n?'Tambah bahan':k?'Lanjutkan hitungan':'Mulai hitung';$('#htUlang').style.display=k?'':'none';$('#linkBtn').style.display=n&&!k?'':'none';
  $('#bahanBaru').innerHTML=U.resep.map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${esc(r.nm)}</span><span class="cap">dihitung per ${r.k}</span></span><button class="icbtn kc" data-hb="${i}" aria-label="Hapus ${esc(r.nm)}">${ico('i-trash')}</button></div>`).join('');$('#bahanBaru').style.display=n?'':'none'}
 $('#htGo').onclick=()=>{if(!HSEQ.length){tambahBahan(hTab);return}karyawan=false;go('hitungaktif')};
@@ -1842,7 +1882,7 @@ function hRender(dir){
   </div>
   <div class="fchips" role="group" aria-label="Tambah pecahan kemasan">${[['¼',.25],['½',.5],['¾',.75],['Utuh',1]].map(f=>`<button class="chip" data-f="${f[1]}">${f[0]}</button>`).join('')}</div>
   <p class="cap mt8" id="hEq"></p>
-  <button class="btn txt" id="hHabis">Stoknya habis</button>
+  <div class="hDua"><button class="btn txt" id="hHabis">Stoknya habis</button><button class="btn txt" id="hLain">Ada di tempat lain</button></div>
   <div id="hWarn"></div>
  </div>`;
  if(dir&&!rm()) anim($('#hCard'),[{opacity:0,transform:`translateX(${30*dir}px)`},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(.2,0,0,1)'});
@@ -1877,6 +1917,7 @@ function wireStepper(){
  });
  $$('.fchips .chip').forEach(c=>c.onclick=()=>{$$('.fchips .chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');setV((hv[hi]??0)+parseFloat(c.dataset.f),1)});
  $('#hHabis').onclick=()=>setV(0,0,true);
+ $('#hLain').onclick=()=>{const it=HSEQ[hi],a=hv[hi]??0;sheet({t:'Ada di tempat lain',s:`${it.nm} di sini: ${fmt(a)} ${it.unit}`,b:`<div class="field" style="padding-top:12px"><label for="hlN">Tempatnya</label><input class="inp" id="hlN" value="Gudang"></div><p class="lbl mt16">Jumlah di sana</p><div class="mt8">${qtyStepper('hlq',1,it.unit)}</div><div style="height:16px"></div>`,f:'<button class="btn pri full" id="hlS">Tambahkan</button>',on:()=>{wireQty();$('#hlS').onclick=()=>{const q=qv('hlq'),t=$('#hlN').value.trim()||'tempat lain';closeSheet();setV(a+q,1);$('#hEq').textContent=`${fmt(a)} di sini + ${fmt(q)} di ${kecil(t)} = ${fmt(a+q)} ${it.unit}`}}})};
  const inp=$('#hInp');inp.addEventListener('change',()=>{const t=inp.value.trim();if(!t)return;const v=angka(t);if(v===null||v<0){snack(v<0?'Jumlah tidak bisa kurang dari 0.':'Isi dengan angka, contoh: 1,5');inp.value=hv[hi]===undefined?'':fmt(hv[hi]);return}setV(v,0,true)});
 }
 $('#hNext').onclick=()=>{if(hEdit){hEdit=false;back();return}if(hi<HSEQ.length-1){hi++;hRender(1)}else{go('hitungkirim')}};
@@ -1910,7 +1951,24 @@ $('#linkBtn').onclick=()=>{
   <p class="cap mt8">Berlaku sampai Sab 26 Des, 09.30 WIB · bisa diisi tanpa internet</p>
   <button class="btn txt mt8" data-go="karyawan" onclick="document.getElementById('shX').click()" style="padding-left:0">Lihat tampilan di HP karyawan</button><div style="height:8px"></div>`,
   f:`<button class="btn pri full" id="lkWa">Kirim ke WA</button><button class="btn sec full" id="lkCp">Salin</button>`,
-  on:()=>{$('#lkWa').onclick=()=>{closeSheet();snack('Link siap dibagikan')};$('#lkCp').onclick=()=>{closeSheet();snack('Link disalin')}}});};
+  on:()=>{$('#lkWa').onclick=()=>{closeSheet();linkAktif(1);snack('Link siap dibagikan')};$('#lkCp').onclick=()=>{closeSheet();linkAktif(1);snack('Link disalin')}}});};
+/* link hitung yang sedang aktif bisa dibatalkan */
+function linkAktif(v){U.link=v;$('#linkBaris').style.display=v?'':'none';$('#linkBtn').textContent=v?'Bagikan lagi link hitung':'Bagikan link hitung'}
+$('#linkBatal').onclick=()=>sheet({t:'Batalkan link hitung?',s:'Orang yang memegang link ini tidak bisa mengirim hitungan lagi. Hitungan yang sudah masuk tetap ada.',f:'<button class="btn des full" id="lbY">Batalkan link</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Kembali</button>',on:()=>{$('#lbY').onclick=()=>{closeSheet();linkAktif(0);snack('Link sudah tidak berlaku')}}});
+/* dua orang mengisi link yang sama: keduanya ditampilkan, pemilik memilih */
+const DUA=[['Susu UHT full cream',7.5,7.5,'kotak'],['Gula aren cair',7,9,'botol'],['Espresso blend',3.75,3.5,'pak'],['Es krim vanila',1.5,1.5,'bak']];let duaP=-1;
+function duaRender(){const O=[['Dimas','Sab 19 Des, 21.42'],['Rina','Sab 19 Des, 21.55']];$('#duaPilih').innerHTML=O.map((o,i)=>`<button class="card tap rowf g12 jn${duaP===i?' on':''}" aria-pressed="${duaP===i}" data-dp="${i}" style="flex:1;border:0;font:inherit;color:inherit;text-align:left;padding:14px 16px;${duaP===i?'outline:2px solid var(--accG)':''}"><span class="stack"><span class="lbl">${o[0]}</span><span class="cap num">${o[1]}</span></span></button>`).join('');
+ $('#duaList').innerHTML=DUA.filter(r=>r[1]!==r[2]).map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[0]}</span><span class="cap">dalam ${r[3]}</span></span>${[1,2].map(k=>`<span class="stack" style="align-items:flex-end;min-width:48px"><span class="cap">${O[k-1][0]}</span><span class="n-in num">${fmt(r[k])}</span></span>`).join('')}</div>`).join('');
+ const b=$('#duaGo');b.textContent=duaP<0?'Pilih salah satu':'Pakai hitungan '+O[duaP][0];b.disabled=duaP<0;b.style.opacity=duaP<0?.5:1}
+$('#duaPilih').onclick=e=>{const b=e.target.closest('[data-dp]');if(b){duaP=+b.dataset.dp;duaRender()}};
+$('#duaGo').onclick=()=>{if(duaP<0)return;const n=['Dimas','Rina'][duaP];go('hitung');snack(`Hitungan ${n} dipakai. Yang satu lagi tetap ada di riwayat.`)};
+/* setelah masa coba: pengguna memilih 15 bahan; bawaannya yang paling besar biayanya */
+const P15=WAJIB.flatMap(g=>g[1]).concat(['Teh celup','Keju parut','Telur']);let p15=P15.slice(0,15);
+function p15Baris(){const e=ph.classList.contains('baru')||plan()!=='ended';$('#p15W').style.display=e?'none':'';$('#p15K').textContent=`${p15.length} dari ${P15.length} bahan dipantau. Sisanya tetap tersimpan.`}
+$('#p15Btn').onclick=()=>{let S=new Set(p15);const isi=()=>{$('#p15N').textContent=`${S.size} dari 15 dipilih`;$$('#p15L [data-p]').forEach(b=>{const on=S.has(P15[b.dataset.p]);b.setAttribute('aria-checked',on);b.querySelector('.st').textContent=on?'Dipantau':'Disimpan saja'})};
+ sheet({t:'Bahan yang tetap dipantau',s:'Paket gratis memantau 15 bahan. Yang tidak dipilih tetap tersimpan dan bisa ditukar.',b:`<p class="lbl num" id="p15N" style="padding-top:12px" aria-live="polite"></p><div id="p15L" class="stack">${P15.map((n,i)=>`<button class="swrow" role="switch" data-p="${i}"><span class="mid"><span class="lbl">${n}</span><span class="cap"><span class="st"></span></span></span><span class="tgl" aria-hidden="true"><i></i></span></button>`).join('')}</div>`,f:'<button class="btn pri full" id="p15S">Simpan pilihan</button>',
+ on:()=>{isi();$('#p15L').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const n=P15[b.dataset.p];if(S.has(n))S.delete(n);else if(S.size>=15){snack('Sudah 15. Matikan satu bahan dulu untuk menukarnya.');return}else S.add(n);isi()};$('#p15S').onclick=()=>{if(!S.size){snack('Pilih minimal satu bahan.');return}p15=P15.filter(n=>S.has(n));closeSheet();p15Baris();snack(p15.length+' bahan dipantau')}}})};
+
 /* ---------- Paywall (arah C) dan halaman paket (arah D). Harga: 03_harga.md §2 ---------- */
 const HARGA={p:{m:39000,y:349000},u:{m:89000,y:799000}};
 const CARA='Bayar lewat Google Play: kartu, e-wallet, pulsa operator tertentu, atau saldo Google Play.';
@@ -1983,7 +2041,7 @@ let LOG=[
 let catK='hari';
 function renderLog(){const L=LOG.filter(x=>catK==='hari'||x.cat===catK);
  if(!L.length){if(U.baru||catK==='belanja'){$('#catList').innerHTML='<div class="stack g4" style="padding:24px 16px;text-align:center"><p class="lbl">Belum ada catatan</p><p class="small">Belanja dan bahan terbuang yang kamu catat muncul di sini.</p></div>';return}$('#catList').innerHTML=`<div class="stack g8" style="align-items:center;text-align:center;padding:28px 20px">${ico('i-trash','ic')}<p class="lbl">Belum ada yang terbuang minggu ini.</p><p class="small">Basi, tumpah, atau gagal? Catat dengan satu ketuk.</p></div>`;return}
- $('#catList').innerHTML=L.map((x,i)=>`<div class="row${i?'':' nodiv'}" data-i="${LOG.indexOf(x)}" style="cursor:default;overflow:hidden"><span class="mid"><span class="nm">${x.nm}</span><span class="cap num">${x.k} · ${x.q.replace(' ','&nbsp;')}</span></span><span class="n-in num">${rp(x.rp)}</span><button class="icbtn" style="width:44px;height:44px;margin-right:-8px" aria-label="Hapus catatan ${x.nm}" data-del="${LOG.indexOf(x)}">${ico('i-trash')}</button></div>`).join('');}
+ $('#catList').innerHTML=L.map((x,i)=>`<div class="row${i?'':' nodiv'}" data-i="${LOG.indexOf(x)}" style="cursor:default;overflow:hidden"><span class="mid"><span class="nm">${x.nm}</span><span class="cap num">${x.k} · ${x.q.replace(' ','&nbsp;')}</span></span>${x.rp===null?'<span class="cap">Harga belum ada</span>':`<span class="n-in num">${rp(x.rp)}</span>`}<button class="icbtn" style="width:44px;height:44px;margin-right:-8px" aria-label="Hapus catatan ${x.nm}" data-del="${LOG.indexOf(x)}">${ico('i-trash')}</button></div>`).join('');}
 renderLog();
 $('#catSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#catSeg button').forEach(x=>x.classList.toggle('sel',x===b));catK=b.dataset.k;renderLog();if(!rm())anim($('#catList'),[{opacity:0},{opacity:1}],{duration:150})};
 $('#catList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;const i=+d.dataset.del;const row=d.closest('.row');const item=LOG[i];
@@ -1991,53 +2049,76 @@ $('#catList').addEventListener('click',e=>{const d=e.target.closest('[data-del]'
  if(rm())fin();else anim(row,[{height:h+'px',minHeight:h+'px',opacity:1},{height:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0}],{duration:300,easing:'cubic-bezier(.27,1.06,.18,1)'}).finished.then(fin);
  snack(item.cat==='belanja'?'Belanja dihapus':'Catatan terbuang dihapus',()=>{LOG.splice(i,0,item);renderLog();const r=$(`#catList [data-i="${i}"]`);if(r&&!rm())anim(r,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(.2,0,0,1)'})});});
 const QB=[['Susu UHT full cream','kotak',18500],['Gula aren cair','botol',58000],['Espresso blend','pak',210000],['Es krim vanila','bak',95000]];
-function qtyStepper(id,v,unit){return `<div class="stepper" style="gap:12px"><button class="rb" data-st="-1" data-for="${id}" aria-label="Kurangi">${ico('i-minus','ic')}</button><div class="numbox" style="height:56px"><span class="n-lg num" id="${id}">${v}</span><span class="unit" id="${id}u">${unit}</span></div><button class="rb" data-st="1" data-for="${id}" aria-label="Tambah">${ico('i-plus','ic')}</button></div>`}
-function wireQty(cb){$$('#shB [data-st]').forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.for);const v=Math.max(1,+el.textContent+ +b.dataset.st);el.textContent=v;cb&&cb()})}
+/* jumlah kemasan: boleh pecahan, tidak pernah 0 */
+function qtyStepper(id,v,unit){return `<div class="stepper" style="gap:12px"><button class="rb" data-st="-1" data-for="${id}" aria-label="Kurangi">${ico('i-minus','ic')}</button><div class="numbox" style="height:56px"><span class="n-lg num" id="${id}" data-v="${v}">${fmt(v)}</span><span class="unit" id="${id}u">${unit}</span></div><button class="rb" data-st="1" data-for="${id}" aria-label="Tambah">${ico('i-plus','ic')}</button></div><div class="fchips" role="group" aria-label="Pecahan kemasan">${[['¼',.25],['½',.5],['¾',.75],['Utuh',0]].map(f=>`<button class="chip" data-fr="${f[1]}" data-for="${id}">${f[0]}</button>`).join('')}</div>`}
+const qv=id=>+$('#'+id).dataset.v;
+function setQ(id,v){const e=$('#'+id);e.dataset.v=v;e.textContent=fmt(v)}
+function wireQty(cb){let baru=true;$$('#shB [data-st]').forEach(b=>b.onclick=()=>{const id=b.dataset.for,v=qv(id)+ +b.dataset.st;baru=false;if(v>0){setQ(id,v);cb&&cb()}});
+ $$('#shB [data-fr]').forEach(b=>b.onclick=()=>{const id=b.dataset.for,f=+b.dataset.fr,v=qv(id),u=Math.floor(v);setQ(id,baru&&v===1&&f?f:f?u+f:Math.max(1,u));baru=false;cb&&cb()})}
+/* bahan di luar pilihan cepat */
+const LAINF=`<div id="blF" class="stack g12 mt12" style="display:none"><div class="field"><label for="blN">Nama bahan</label><input class="inp" id="blN" placeholder="Contoh: teh celup"></div><div class="chips" id="blU">${['pak','kg','liter','botol','butir'].map((x,i)=>`<button class="chip${i?'':' sel'}">${x}</button>`).join('')}</div></div>`;
+function lainWire(ub){$('#blU').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#blU .chip').forEach(x=>x.classList.toggle('sel',x===b));ub()}}
+const blUnit=()=>$('#blU .sel').textContent;
 $('#wasteA').onclick=$('#wasteB').onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;const w=c.dataset.w,k=c.dataset.k;let sel=0;
+ const N=['Susu UHT full cream','Kopi susu gula aren','Es krim vanila','Roti tawar'],units=['kotak','gelas','bak','bungkus'],prices=[18500,9405,95000,16000];
  sheet({t:(k==='a'?'Catat terbuang: ':'Catat: ')+w.toLowerCase(),s:k==='a'?'Tetap dihitung hilang, tapi sudah jelas sebabnya.':'Dikeluarkan dari biaya, dinilai dengan harga bahan.',
-  b:`<p class="lbl" style="padding-top:16px">Bahan atau menu</p><div class="chips mt4" id="wPick">${['Susu UHT full cream','Kopi susu gula aren','Es krim vanila','Roti tawar'].map((n,i)=>`<button class="chip${i?'':' sel'}" data-i="${i}">${n}</button>`).join('')}</div>
+  b:`<p class="lbl" style="padding-top:16px">Bahan atau menu</p><div class="chips mt4" id="wPick">${N.concat('Lainnya').map((n,i)=>`<button class="chip${i?'':' sel'}" data-i="${i}">${n}</button>`).join('')}</div>${LAINF}
   <p class="lbl mt16">Jumlah</p><div class="mt8">${qtyStepper('wq',1,'kotak')}</div><div style="height:16px"></div>`,
   f:`<button class="btn pri full" id="wSave">Simpan</button>`,
-  on:()=>{const units=['kotak','gelas','bak','bungkus'],prices=[18500,9405,95000,16000];
-   $('#wPick').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#wPick .chip').forEach(x=>x.classList.toggle('sel',x===b));sel=+b.dataset.i;$('#wqu').textContent=units[sel]};
+  on:()=>{const ub=()=>$('#wqu').textContent=sel<4?units[sel]:blUnit();lainWire(ub);
+   $('#wPick').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#wPick .chip').forEach(x=>x.classList.toggle('sel',x===b));sel=+b.dataset.i;sel===4?buka($('#blF')):tutup($('#blF'));ub()};
    wireQty();
-   $('#wSave').onclick=()=>{const q=+$('#wq').textContent,nm=$$('#wPick .chip')[sel].textContent.trim();
-    LOG.unshift({t:'21.50',k:(k==='a'?'Terbuang · ':'')+w.toLowerCase(),nm,q:q+' '+units[sel],rp:prices[sel]*q,ic:k==='a'?'i-trash':'i-people',cat:'terbuang'});renderLog();closeSheet();
-    snack(`Terbuang dicatat: ${nm} ${q} ${units[sel]}`);}}});};
-$('#belanjaBtn').onclick=()=>{let sel=1;
+   $('#wSave').onclick=()=>{const q=qv('wq'),nm=sel<4?N[sel]:$('#blN').value.trim(),u=sel<4?units[sel]:blUnit();if(!nm){$('#blN').focus();snack('Isi nama bahannya dulu.');return}
+    const x={t:'21.50',k:(k==='a'?'Terbuang · ':'')+(k==='a'?w.toLowerCase():w),nm,q:fmt(q)+' '+u,rp:sel<4?prices[sel]*q:null,ic:k==='a'?'i-trash':'i-people',cat:'terbuang'};LOG.unshift(x);renderLog();closeSheet();
+    snack(`${k==='a'?'Terbuang':w} dicatat: ${nm} ${fmt(q)} ${u}`,()=>{LOG.splice(LOG.indexOf(x),1);renderLog()})}}});};
+$('#belanjaBtn').onclick=()=>{let sel=1,ketik=false;
  sheet({t:'Belanja cepat',s:'Pilih bahan, jumlah kemasan, lalu cek totalnya.',
-  b:`<p class="lbl" style="padding-top:16px">Bahan</p><div class="chips mt4" id="bPick">${QB.map((q,i)=>`<button class="chip${i===1?' sel':''}" data-i="${i}">${q[0]}</button>`).join('')}</div>
+  b:`<p class="lbl" style="padding-top:16px">Bahan</p><div class="chips mt4" id="bPick">${QB.map(q=>q[0]).concat('Lainnya').map((n,i)=>`<button class="chip${i===1?' sel':''}" data-i="${i}">${n}</button>`).join('')}</div>${LAINF}
   <p class="lbl mt16">Jumlah kemasan</p><div class="mt8">${qtyStepper('bq',6,'botol')}</div>
-  <div class="field mt16"><label for="bTot">Total di nota</label><input class="inp num" id="bTot" inputmode="numeric" value="Rp390.000"></div>
+  <div class="field mt16"><label for="bTot">Total di nota</label><input class="inp num" id="bTot" inputmode="numeric" placeholder="Contoh: Rp390.000" value="${rp(QB[1][2]*6)}"></div>
   <div id="bWarn"></div>
   <label class="rowf g8 mt12 small" style="cursor:pointer"><input type="checkbox" class="sw"> Simpan sebagai belanja rutin</label><div style="height:16px"></div>`,
   f:`<button class="btn pri full" id="bSave">Simpan</button>`,
-  on:()=>{const upd=()=>{const q=+$('#bq').textContent;const last=QB[sel][2];$('#bqu').textContent=QB[sel][1];
-    const tot=parseInt($('#bTot').value.replace(/\D/g,''))||0;const per=tot/q;
-    $('#bWarn').innerHTML=per>last*1.1?`<p class="warnline">${ico('s-per','ic s16')}<span>Harga ${QB[sel][0].toLowerCase()} naik ${Math.round((per/last-1)*100)}% dari belanja terakhir (${rp(last)} per ${QB[sel][1]}).</span></p>`:`<p class="cap mt8 num">${rp(per)} per ${QB[sel][1]}</p>`};
-   $('#bPick').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#bPick .chip').forEach(x=>x.classList.toggle('sel',x===b));sel=+b.dataset.i;$('#bTot').value=rp(QB[sel][2]*(+$('#bq').textContent));upd()};
-   wireQty(()=>{$('#bTot').value=rp(QB[sel][2]*1.12*(+$('#bq').textContent));upd()});$('#bTot').oninput=upd;upd();
-   $('#bSave').onclick=()=>{const tot=parseInt($('#bTot').value.replace(/\D/g,''))||0;LOG.unshift({t:'21.52',k:'Belanja',nm:QB[sel][0],q:$('#bq').textContent+' '+QB[sel][1],rp:tot,ic:'i-receipt',cat:'belanja'});renderLog();closeSheet();snack(`Belanja ${QB[sel][0]} dicatat: ${rp(tot)}`)}}});};
+  on:()=>{const B=()=>sel<4?QB[sel]:[$('#blN').value.trim(),blUnit(),0],tot=()=>{const v=angka($('#bTot').value);return v>0?v:0};
+   const upd=()=>{const [nm,u,last]=B(),q=qv('bq'),t=tot(),per=t/q,wj=last*q,W=$('#bWarn');$('#bqu').textContent=u;
+    /* janggal = 3 kali lipat atau sepertiga harga lama [D]; tawarkan angka yang paling mungkin, pengguna tetap boleh menyimpan */
+    const usul=last&&t&&(per>=last*3||per<=last/3)?[t/1000,t/100,t/10,t*10,t*100,t*1000].find(x=>x/wj>.6&&x/wj<1.6):0;
+    W.innerHTML=!t?'':last&&(per>=last*3||per<=last/3)?`<p class="warnline"><span>Jauh dari belanja terakhir, ${rp(last)} per ${u}.</span></p>${usul?`<button class="btn sec sm mt8" id="bUsul">Maksudnya ${rp(usul)}?</button>`:''}`
+     :last&&per>last*1.1?`<p class="warnline"><span>Harga ${kecil(nm)} naik ${Math.round((per/last-1)*100)}% dari belanja terakhir (${rp(last)} per ${u}).</span></p>`:`<p class="cap mt8 num">${rp(per)} per ${u}</p>`;
+    if(usul){$('#bUsul').scrollIntoView({block:'nearest'});$('#bUsul').onclick=()=>{$('#bTot').value=rp(usul);upd()}}};
+   const isi=()=>{if(!ketik)$('#bTot').value=sel<4?rp(QB[sel][2]*qv('bq')):'';upd()};lainWire(upd);
+   $('#bPick').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#bPick .chip').forEach(x=>x.classList.toggle('sel',x===b));sel=+b.dataset.i;ketik=false;sel===4?buka($('#blF')):tutup($('#blF'));isi()};
+   wireQty(isi);$('#bTot').oninput=()=>{ketik=!!$('#bTot').value.trim();upd()};upd();
+   $('#bSave').onclick=()=>{const [nm,u]=B(),t=tot();if(!nm){$('#blN').focus();snack('Isi nama bahannya dulu.');return}if(!t){$('#bTot').focus();snack('Isi total di nota dulu.');return}
+    LOG.unshift({t:'21.52',k:'Belanja',nm,q:fmt(qv('bq'))+' '+u,rp:t,ic:'i-receipt',cat:'belanja'});renderLog();closeSheet();snack(`Belanja ${kecil(nm)} dicatat: ${rp(t)}`)}}});};
 $('#cocokQ').innerHTML=[['ES KOPSU AREN (XL)','Kopi susu gula aren · varian besar'],['KOPI PANDAN ICE','Es kopi pandan'],['CROISSANT TITIPAN','Barang titipan?']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default;flex-wrap:wrap"><span class="mid"><span class="lbl">${r[0]}</span><span class="cap">Tebakan Klop: ${r[1]}</span></span><span class="acts rowf"><button class="btn sec sm" data-ok>Cocok</button><button class="btn ter sm">Ubah</button><button class="btn ter sm" data-ign>Abaikan</button></span></div>`).join('');
 $('#cocokQ').onclick=e=>{const b=e.target.closest('[data-ok],[data-ign]');if(!b)return;const r=b.closest('.row');const nm=r.querySelector('.lbl').textContent;tutup(r);
  snack(b.hasAttribute('data-ign')?nm+' diabaikan':nm+' dicocokkan',()=>buka(r))};
 
 /* ---------- Menu & Rapor ---------- */
 $('#grpChips').innerHTML=['Kopi','Non-kopi','Makanan','Camilan'].map((g,i)=>`<button class="chip${i?'':' sel'}">${g}</button>`).join('');
-$('#grpChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#grpChips .chip').forEach(x=>x.classList.toggle('sel',x===b));if(!rm())anim($('#menuList'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(0,0,0,1)'})};
-$('#menuList').innerHTML=MENU.map((m,i)=>`<button class="row${i?'':' nodiv'}" data-resep="${i}"><span class="mid"><span class="nm">${m.nm}</span><span class="cap num">modal ${rp(m.mod)} (${Math.round(m.mod/m.hj*100)}%)</span></span><span class="n-in num">${rp(m.hj)}</span></button>`).join('');
-$('#menuList').onclick=e=>{const r=e.target.closest('[data-resep]');if(!r)return;const m=MENU[+r.dataset.resep];
+/* daftar menu per kelompok; yang datanya belum lengkap ditulis apa adanya, tanpa persen */
+const GRUP={Kopi:MENU,'Non-kopi':[{nm:'Cokelat susu',mod:0},{nm:'Matcha latte',mod:0}],Makanan:[{nm:'Roti bakar cokelat',hj:0,mod:0}],Camilan:[]};let grup='Kopi';
+function menuRender(){const L=GRUP[grup];$('#menuT').textContent=grup+' · harga jual dan modal per porsi';
+ $('#menuList').innerHTML=L.length?L.map((m,i)=>`<button class="row${i?'':' nodiv'}" data-resep="${i}"><span class="mid"><span class="nm">${m.nm}</span><span class="cap num">${m.mod?'modal '+rp(m.mod)+(m.hj?` (${Math.round(m.mod/m.hj*100)}%)`:''):'belum ada resep'}</span></span>${m.hj?`<span class="n-in num">${rp(m.hj)}</span>`:'<span class="cap">Harga belum diisi</span>'}</button>`).join(''):`<div class="stack g4" style="padding:24px 16px;text-align:center"><p class="lbl">Belum ada menu ${grup.toLowerCase()}</p><p class="small">Tambah menu dan resepnya di sini.</p></div>`}
+$('#grpChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;grup=b.textContent;$$('#grpChips .chip').forEach(x=>x.classList.toggle('sel',x===b));menuRender();if(!rm())anim($('#menuList'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(0,0,0,1)'})};
+/* resep dari tab Menu: memakai layar resep yang sama, di luar persiapan awal */
+function resepUntuk(nm){U.simpan={r:U.resep,s:U.sentuh,a:U.adonan,h:U.hasil};U.luar=1;U.resNama=nm;U.sentuh=0;bahanAwal();go('setup5')}
+$('#resepBaru').onclick=()=>{if(U.baru&&!U.jual.length&&!U.resep.length||!U.baru)tanyaNama('Tambah menu','Nama menu',v=>{if(U.baru){U.jual.push({nm:v,q:null});U.resMenu=v;bahanAwal();go('setup5');return}GRUP[grup].push({nm:v,hj:0,mod:0});menuRender();resepUntuk(v)});else go('setup5')};
+$('#menuList').onclick=e=>{const r=e.target.closest('[data-resep]');if(!r)return;const m=GRUP[grup][+r.dataset.resep];if(!m.mod){resepUntuk(m.nm);return}
  const R=m.nm==='Kopi susu gula aren'?[['Espresso blend','18 g',3780],['Susu UHT full cream','150 ml',2775],['Gula aren cair','25 ml',1450],['Gelas, tutup, sedotan','1 set',1400]]:[['Espresso blend','18 g',3780],['Bahan lain','—',m.mod-3780-1400],['Gelas, tutup, sedotan','1 set',1400]];
  sheet({t:m.nm,s:`Harga jual ${rp(m.hj)} · modal per porsi ${rp(m.mod)} (HPP)`,
   b:`<table class="prev" style="font-size:14px;line-height:20px;margin:12px 0"><tr><th>Bahan</th><th>Takaran</th><th style="text-align:right">Modal</th></tr>${R.map(x=>`<tr><td>${x[0]}</td><td class="num">${x[1]}</td><td class="num" style="text-align:right">${rp(x[2])}</td></tr>`).join('')}<tr><th colspan="2">Modal per porsi</th><th class="num" style="text-align:right;color:var(--t1)">${rp(m.mod)}</th></tr></table><p class="small">Porsi modal dari harga jual: ${Math.round(m.mod/m.hj*100)}%. Takaran contoh ditandai perkiraan sampai kamu ubah atau Uji takar.</p><div style="height:12px"></div>`,
-  f:`<button class="btn sec full">Ubah resep</button>`});};
+  f:`<button class="btn sec full" id="ubR">Ubah resep</button>`,on:()=>{$('#ubR').onclick=()=>{closeSheet();resepUntuk(m.nm)}}});};
+menuRender();
 
 const QL={A:'Andalan',L:'Laris, untung tipis',U:'Untung besar, kurang laku',K:'Kurang laku, untung kecil'};
 function rapor(p){const n=DATA.length||1,tot=DATA.reduce((s,m)=>s+m.sold[p],0)||1;const thr=.7/n;
  const acu=DATA.reduce((s,m)=>s+(m.hj-m.mod)*m.sold[p],0)/tot;
- return {thr,acu,items:DATA.map(m=>{const mix=m.sold[p]/tot,cm=m.hj-m.mod;const hi=mix>=thr,hc=cm>=acu;
+ const laku=DATA.filter(m=>m.sold[p]>0),sm=laku.every(m=>m.sold[p]===laku[0].sold[p]&&m.hj-m.mod===laku[0].hj-laku[0].mod);const diam=!laku.length?'nol':laku.length<3?'sedikit':sm?'sama':'';
+ return {thr,acu,diam,items:DATA.map(m=>{const mix=m.sold[p]/tot,cm=m.hj-m.mod;const hi=mix>=thr,hc=cm>=acu;
   const cat=hi&&hc?'A':hi?'L':hc?'U':'K';const bd=Math.abs(mix/thr-1)<.25||Math.abs(cm/acu-1)<.05;/* dekat batas: di bawah batas = nyaris naik kelompok, di atas batas = rawan turun */
-  const dm=Math.abs(mix/thr-1)<.25,dc=Math.abs(cm/acu-1)<.05,naik=dm&&!hi?(hc?'Andalan':'Laris'):dc&&!hc?(hi?'Andalan':'Untung besar'):'';const ket=naik?'nyaris '+naik:'rawan turun';return {...m,mix,cm,cat,bd,ket,pf:cm/acu,sold:m.sold[p]}})}}
+  const dm=Math.abs(mix/thr-1)<.25,dc=Math.abs(cm/acu-1)<.05,naik=dm&&!hi?(hc?'Andalan':'Laris'):dc&&!hc?(hi?'Andalan':'Untung besar'):'';const ket=naik?'nyaris '+naik:'rawan turun';const rugi=cm<=0;return {...m,mix,cm,cat,bd:bd||rugi,ket:rugi?(cm<0?'masih rugi':'belum untung'):ket,pf:acu?cm/acu:0,sold:m.sold[p]}})}}
 let per=1,raporSeen=false,selDot=null;
 /* Peta Rapor Menu: empat ubin sama besar. Batas ubin = ambang laku dan rata-rata untung; jarak di dalam ubin diregangkan
    supaya nama terbaca (urutan tetap benar, jarak bukan skala tepat). */
@@ -2106,8 +2187,12 @@ function balSentuh(L){let b=null,g=0,px=0,py=0,pt=0,sk=1;
  const lepas=()=>{if(b){b.tarik=false;b=null}};addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas);
  L.addEventListener('click',e=>{const el=e.target.closest('.bal');e.stopPropagation();if(!el||g>=6)return;const x=BAL.b.find(y=>y.e===el);if(!x)return;if(x.i<0)$('#raporGroups').scrollIntoView({behavior:rm()?'auto':'smooth',block:'start'});else simSheet(x.i)})}
 $('#balJeda').onclick=()=>{BAL.diam=!BAL.diam;$('#balJeda').textContent=BAL.diam?'Gerakkan':'Jeda'};
-$('#tN').onchange=e=>{DATA=menuTiruan(+e.target.value);const q=$('#quad');delete q.dataset.built;q.innerHTML='';BAL.b=[];buka6.clear();if(cur!=='rapor')go('rapor');requestAnimationFrame(()=>drawQuad(true))};
-function drawQuad(play){const R=rapor(per);const q=$('#quad');const {W,w,h}=qgeo();const BB='EFG'.includes(QV);q.dataset.v=QV;q.classList.toggle('bub',BB);
+$('#tN').onchange=e=>{const v=e.target.value;DATA=v==='rugi'?MENU.map((m,i)=>i===2?{...m,hj:m.mod-6000}:m):v==='sama'?MENU.map(m=>({...m,hj:20000,mod:9000,sold:[100,100]})):v==='nol'?MENU.map(m=>({...m,sold:[0,0]})):menuTiruan(+v);const q=$('#quad');delete q.dataset.built;q.innerHTML='';BAL.b=[];buka6.clear();if(cur!=='rapor')go('rapor');requestAnimationFrame(()=>drawQuad(true))};
+function drawQuad(play){const R=rapor(per);const q=$('#quad');
+ if(R.diam){q.style.display='none';$('.qket').style.display='none';$('#raporJml').textContent=DATA.length+' menu';const T={nol:['Belum ada yang terjual','Masukkan penjualan periode ini dulu.'],sedikit:['Belum cukup untuk dibandingkan','Kelompok menu muncul setelah ada 3 menu yang terjual.'],sama:['Belum ada beda yang jelas','Semua menu sama larisnya dan sama untungnya.']}[R.diam];
+  $('#raporGroups').innerHTML=`<div class="card mt24"><p class="t-card">${T[0]}</p><p class="small mt8">${T[1]}</p>${R.diam==='nol'?'<button class="btn pri full mt16" id="rpJual">Masukkan penjualan</button>':''}</div>`+(R.items.length?'<p class="sec-t">Semua menu</p><div class="solid">'+R.items.map((x,i)=>`<button class="row${i?'':' nodiv'}" data-sim="${i}"><span class="mid"><span class="nm">${x.nm}</span><span class="cap num">${x.sold} terjual · untung ${rp(x.cm)} per porsi</span></span>${ico('i-chev','ic s16 chev')}</button>`).join('')+'</div>':'');
+  const b=$('#rpJual');if(b)b.onclick=()=>$('#jualBtn').click();return}
+ q.style.display='';$('.qket').style.display='';const {W,w,h}=qgeo();const BB='EFG'.includes(QV);q.dataset.v=QV;q.classList.toggle('bub',BB);
  if(!q.dataset.built){
   q.innerHTML=['U','A','K','L'].map(c=>{const [a,b]=QL[c].split(', ');return `<div class="qt qt-${c}"><b>${a}</b>${b?`<span>${b}</span>`:'<span>untung besar, laku</span>'}<div class="qn"></div></div>`}).join('')+
   DATA.map((m,i)=>`<div class="mdot" data-i="${i}"><button aria-label="${m.nm}"><i></i></button><span class="ml">${m.nm}</span><span class="mv"></span></div>`).join('')+'<div class="qleg">'+['A','L','U','K'].map(c=>`<span><i style="background:var(--b${c})"></i>${QL[c].split(', ')[0]}</span>`).join('')+'</div>';
@@ -2148,19 +2233,19 @@ function geserHalus(r,upd,langkah){let v=+r.value,t=v,f=0;const lebar=r.max-r.mi
  r.addEventListener('input',()=>{t=+r.value;if(rm()){v=t;tulis();return}r.value=v;if(!f)f=requestAnimationFrame(putar)});
  r.addEventListener('keydown',e=>{const a={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!a)return;e.preventDefault();t=Math.max(+r.min,Math.min(+r.max,Math.round(t/langkah)*langkah+a*langkah));if(rm()){v=t;tulis()}else if(!f)f=requestAnimationFrame(putar)});tulis()}
 function simSheet(i){const R=rapor(per);const it=R.items[i];selDot=i;drawQuad(false);
- const need=Math.max(0,R.acu-it.cm);
- sheet({t:it.nm,s:`${QL[it.cat]} · ${it.sold} terjual dalam 14 hari`,
+ const need=Math.max(0,R.acu-it.cm),mx=Math.max(5000,Math.ceil(need*1.2/1000)*1000);
+ sheet({t:it.nm,s:`${R.diam?'':(it.cm<0?(it.mix>=R.thr?'Laris, tapi masih rugi':'Kurang laku dan masih rugi'):QL[it.cat])+' · '}${it.sold} terjual dalam 14 hari`,
   b:`<div class="stack g8" style="padding-top:16px">
-   <div class="rowf between small"><span>Untung per porsi sekarang</span><b class="num" style="color:var(--t1)">${rp(it.cm)}</b></div>
-   <div class="rowf between small"><span>Rata-rata kelompok Kopi</span><b class="num" style="color:var(--t1)">${rp(R.acu)}</b></div>
+   <div class="rowf between small"><span>${it.cm<0?"Rugi":"Untung"} per porsi sekarang</span><b class="num" style="color:var(--t1)">${rp(Math.abs(it.cm))}</b></div>
+   ${R.diam?'':`<div class="rowf between small"><span>Rata-rata kelompok Kopi</span><b class="num" style="color:var(--t1)">${rp(R.acu)}</b></div>`}
    ${need?`<div class="rowf between small"><span>Kenaikan agar setara rata-rata</span><b class="num" style="color:var(--t1)">${rp(need)}</b></div>`:''}
    <div class="gsr-h mt12"><p class="lbl">Simulasi naik harga</p><b class="num" id="simV"></b></div>
-   <input type="range" id="simR" min="0" max="5000" step="1" value="${need?Math.ceil(need/500)*500:1000}" aria-label="Kenaikan harga"><div class="gsr-u num"><span>Rp0</span><span>Rp5.000</span></div>
+   <input type="range" id="simR" min="0" max="${mx}" step="1" value="${need?Math.ceil(need/500)*500:1000}" aria-label="Kenaikan harga"><div class="gsr-u num"><span>Rp0</span><span>${rp(mx)}</span></div>
    <div class="card" style="box-shadow:none;border:1px solid var(--line)" id="simOut"></div>
    <p class="cap">Simulasi, bukan saran. Belum ada model yang bisa menebak berapa pembeli yang bertahan setelah harga naik. Coba selama 2 minggu, lalu lihat Rapor berikutnya.</p></div><div style="height:12px"></div>`,
   f:`<button class="btn sec full" onclick="document.getElementById('shX').click()">Tutup</button>`,
   on:()=>{const r=$('#simR');const upd=()=>{const k=Math.round(r.value/100)*100;r.setAttribute('aria-valuetext',rp(k));$('#simV').textContent='+'+rp(k);const nc=it.cm+k,safe=Math.ceil(it.sold*it.cm/nc);
-   $('#simOut').innerHTML=`<div class="rowf between"><span class="small">Harga jual baru</span><b class="num">${rp(it.hj+k)}</b></div><div class="rowf between mt4"><span class="small">Untung per porsi</span><b class="num">${rp(nc)}</b></div><div class="rowf between mt4"><span class="small">Minimal terjual supaya untung tetap</span><b class="num">${safe} porsi</b></div><p class="cap mt8 num">Selama penjualan tetap di atas ${safe} porsi (sekarang ${it.sold}), total untung dari menu ini tidak turun. Rumus: ${it.sold} × ${rp(it.cm)} ÷ ${rp(nc)}.</p>`};geserHalus(r,upd,500)}});
+   $('#simOut').innerHTML=`<div class="rowf between"><span class="small">Harga jual baru</span><b class="num">${rp(it.hj+k)}</b></div><div class="rowf between mt4"><span class="small">${nc<0?'Rugi':'Untung'} per porsi</span><b class="num">${rp(Math.abs(nc))}</b></div>`+(nc<=0?`<p class="small mt8">${nc<0?`Setiap porsi masih rugi ${rp(-nc)}. Makin laris, makin besar ruginya.`:'Pas balik modal, belum ada untungnya.'}</p>`:it.cm<=0?`<p class="small mt8">Dengan harga ini, setiap porsi mulai untung ${rp(nc)}.</p>`:`<div class="rowf between mt4"><span class="small">Minimal terjual supaya untung tetap</span><b class="num">${safe} porsi</b></div><p class="cap mt8 num">Selama penjualan tetap di atas ${safe} porsi (sekarang ${it.sold}), total untung dari menu ini tidak turun. Rumus: ${it.sold} × ${rp(it.cm)} ÷ ${rp(nc)}.</p>`)};geserHalus(r,upd,500)}});
  const obs=new MutationObserver(()=>{if(!shOpen){selDot=null;drawQuad(false);obs.disconnect()}});obs.observe($('#scrim'),{attributes:true});}
 
 /* ---------- Onboarding ---------- */
@@ -2201,7 +2286,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const besar=(n,u)=>u==='g'&&n>=1000?fmt(n/1000)+' kg':u==='ml'&&n>=1000?fmt(n/1000)+' L':fmt(n)+' '+u;
 const menit=n=>Math.max(1,Math.ceil(n*7/15));
 const kecil=s=>s?s[0].toLowerCase()+s.slice(1):'';
-const utama=()=>U.resMenu&&U.jual.some(x=>x.nm===U.resMenu)?U.resMenu:U.jual.length?U.jual.reduce((a,b)=>(b.q||0)>(a.q||0)?b:a).nm:(JENIS[U.jenis].m[0]||[])[0]||'';
+const utama=()=>U.resNama?U.resNama:U.resMenu&&U.jual.some(x=>x.nm===U.resMenu)?U.resMenu:U.jual.length?U.jual.reduce((a,b)=>(b.q||0)>(a.q||0)?b:a).nm:(JENIS[U.jenis].m[0]||[])[0]||'';
 /* bahan contoh hanya untuk menu yang cocok; menu lain mulai dari kosong */
 function bahanAwal(){if(U.sentuh)return;const J=JENIS[U.jenis],nm=utama();U.resep=J.ck&&J.ck.test(nm)?J.b.map(x=>({nm:x[0],u:x[1],n:x[2],l:x[3],h:x[4],isi:x[5],k:x[6],kira:!NOL(x[2])})):[];U.adonan=J.ad||0;U.hasil=null}
 function setJenis(j){U.jenis=j;U.jual=[];U.resMenu='';bahanAwal();
@@ -2268,7 +2353,7 @@ $('#cocokGo').onclick=()=>{const t={};U.cok.filter(x=>x.s!=='x').forEach(x=>t[x.
 /* resep cepat: mengikuti menu terlaris; takaran tanpa sumber dibiarkan kosong */
 function resepRender(){const nm=utama();$('#resT').textContent=nm?'Resep '+kecil(nm):'Resep menu terlaris';const kira=U.resep.some(x=>x.kira);
  $('#resS').innerHTML=kira?'Ini takaran contoh, masih <b class="semi">perkiraan</b>. Sesuaikan dengan kebiasaanmu, ya.':'Isi bahan yang paling mahal dulu. Yang belum tahu takarannya boleh kosong.';
- $('#resGanti').style.display=U.jual.length>1?'':'none';$('#resCaraW').style.display=U.jenis>=3||U.adonan?'':'none';$('#hasilW').style.display=U.adonan?'':'none';$('#hasilN').value=NOL(U.hasil)?'':fmt(U.hasil);$$('#resCara button').forEach(x=>{const on=+x.dataset.a===U.adonan;x.classList.toggle('sel',on);x.setAttribute('aria-checked',on)});
+ $('#resGanti').style.display=!U.luar&&U.jual.length>1?'':'none';$('#resCaraW').style.display=U.jenis>=3||U.adonan?'':'none';$('#hasilW').style.display=U.adonan?'':'none';$('#hasilN').value=NOL(U.hasil)?'':fmt(U.hasil);$$('#resCara button').forEach(x=>{const on=+x.dataset.a===U.adonan;x.classList.toggle('sel',on);x.setAttribute('aria-checked',on)});
  $('#resepList').innerHTML=U.resep.length?U.resep.map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="lbl">${esc(r.nm)}</span><span class="cap" id="rk${i}"></span></span><span class="rowf g4"><button class="icbtn kc" data-rs="${i}" data-d="-1" aria-label="Kurangi ${esc(r.nm)}">${ico('i-minus')}</button><input class="inp num qin" id="rs${i}" inputmode="decimal" placeholder="–" aria-label="Takaran ${esc(r.nm)} dalam ${r.u}"><button class="icbtn kc" data-rs="${i}" data-d="1" aria-label="Tambah ${esc(r.nm)}">${ico('i-plus')}</button></span></div>`).join(''):`<div class="stack g4" style="padding:20px 16px;text-align:center"><p class="lbl">Belum ada bahan</p><p class="small">Tambah satu bahan utamanya dulu.</p></div>`;resepAngka()}
 const perPorsi=r=>NOL(r.n)?null:U.adonan?(U.hasil>0?r.n/U.hasil:null):r.n;
 function resepAngka(){U.resep.forEach((r,i)=>{$('#rs'+i).value=NOL(r.n)?'':fmt(r.n);const p=perPorsi(r);$('#rk'+i).textContent=NOL(r.n)?r.u+' · belum diisi':U.adonan&&!NOL(p)?`${r.u} · ${fmt(p)} ${r.u} per buah`:r.u+(r.kira?' · perkiraan':'')});
@@ -2282,7 +2367,7 @@ function tambahBahan(ok){let u='g';tanyaNama('Tambah bahan','Nama bahan',v=>{U.s
 $('#resGanti').onclick=()=>sheet({t:'Resep menu apa dulu?',s:'Pilih yang takarannya paling kamu hafal.',b:`<div class="stack" style="padding:8px 0 16px">${U.jual.map((m,i)=>`<button class="row${i?'':' nodiv'}" data-gm="${i}"><span class="mid"><span class="nm">${esc(m.nm)}</span></span>${m.nm===utama()?'<span class="cap tacc">Dipilih</span>':''}</button>`).join('')}</div>`,on:()=>{$('#shB').onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;$('#shB').onclick=null;U.resMenu=U.jual[b.dataset.gm].nm;bahanAwal();closeSheet();resepRender()}}});
 $('#resTambah').onclick=()=>tambahBahan(resepRender);
 $('#resTimbang').onclick=()=>sheet({t:'Hitung takaran sendok',s:'Taruh wadah di timbangan, nolkan, lalu masukkan beberapa sendok sekaligus supaya hasilnya lebih rata.',b:`<div class="rowf g12" style="padding-top:12px"><div class="field" style="flex:1"><label for="tmS">Berapa sendok</label><input class="inp num" id="tmS" inputmode="numeric"></div><div class="field" style="flex:1"><label for="tmG">Berat semua (g)</label><input class="inp num" id="tmG" inputmode="decimal"></div></div><p class="body mt16" id="tmH">Satu sendok = –</p><div style="height:16px"></div>`,f:`<button class="btn pri full" onclick="document.getElementById('shX').click()">Selesai</button>`,on:()=>{const f=()=>{const s=angka($('#tmS').value),g=angka($('#tmG').value);$('#tmH').textContent='Satu sendok = '+(s>0&&g>0?fmt(g/s)+' g':'–')};$('#tmS').oninput=$('#tmG').oninput=f}});
-$('#resGo').onclick=()=>{if(U.adonan&&!(U.hasil>0)&&U.resep.some(x=>!NOL(x.n))){$('#hasilN').focus();snack('Satu adonan jadi berapa? Isi dulu, ya.');return}go(U.resep.some(x=>!NOL(x.n))?'setup6':'aha')};
+$('#resGo').onclick=()=>{if(U.adonan&&!(U.hasil>0)&&U.resep.some(x=>!NOL(x.n))){$('#hasilN').focus();snack('Satu adonan jadi berapa? Isi dulu, ya.');return}if(U.luar){const nm=U.resNama,ada=U.resep.some(x=>!NOL(x.n));go('menu');snack(ada?`Resep ${kecil(nm)} tersimpan`:'Resep belum diisi');return}go(U.resep.some(x=>!NOL(x.n))?'setup6':'aha')};
 
 /* harga: harga nota dibagi isi kemasan */
 const satuan=r=>r.h>0&&r.isi>0?r.h/r.isi:null;
@@ -2362,7 +2447,8 @@ function awalMasuk(id,o){
  if(id==='kosong'){setBaru(1);kosongRender()}
  if(id==='hitung')hTab();
  if(id==='menu'&&U.baru)menuBaru();
- if(TABS.includes(id))U.luar=0}
+ if(id==='hitung')p15Baris();if(id==='setuju2'){duaP=-1;duaRender()}
+ if(TABS.includes(id)){U.luar=0;U.resNama='';if(U.simpan){const s=U.simpan;U.resep=s.r;U.sentuh=s.s;U.adonan=s.a;U.hasil=s.h;U.simpan=0}}}
 
 /* Baris chips: bisa digeser dengan sentuh, seret mouse, dan roda mouse */
 document.addEventListener('wheel',e=>{const s=e.target.closest('.chips.scroll,.hcar');if(!s||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(s.scrollWidth>s.clientWidth){s.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
@@ -2387,7 +2473,7 @@ function onEnter(id,o){clearTimeout(splashT);
 
 /* ---------- panel peninjau ---------- */
 const LIST=[['splash','Pembuka'],['onb','Perkenalan'],['masuk','Masuk'],['setup1','Setup: jenis usaha'],['setup2','Setup: cara catat penjualan'],['setup3','Setup: file kasir atau Excel'],['ketik','Setup: ketik per menu'],['tempel','Setup: tempel catatan'],['foto','Setup: foto layar kasir'],['cekbaca','Setup: cek hasil baca'],['setup4','Setup: cocokkan menu'],['setup5','Setup: resep cepat'],['setup6','Setup: harga kemasan'],['aha','Aha: seharusnya terpakai'],
- ['beranda','Beranda'],['kosong','Beranda pengguna baru'],['detail','Detail bahan'],['hitung','Hitung'],['hitungaktif','Hitung: isi jumlah'],['hitungkirim','Hitung: kirim'],['karyawan','Link hitung karyawan'],['setuju','Setujui hitungan'],['catat','Catat'],['cocokq','Perlu dicocokkan'],['menu','Menu'],['rapor','Rapor Menu'],['paywall','Paywall: coba 14 hari'],['paywall2','Paywall: masa coba selesai'],['paket','Pilih paket'],['pengaturan','Pengaturan']];
+ ['beranda','Beranda'],['kosong','Beranda pengguna baru'],['detail','Detail bahan'],['hitung','Hitung'],['hitungaktif','Hitung: isi jumlah'],['hitungkirim','Hitung: kirim'],['karyawan','Link hitung karyawan'],['linkmati','Link hitung: tidak berlaku'],['setuju','Setujui hitungan'],['setuju2','Setujui: dua hitungan'],['catat','Catat'],['cocokq','Perlu dicocokkan'],['menu','Menu'],['rapor','Rapor Menu'],['paywall','Paywall: coba 14 hari'],['paywall2','Paywall: masa coba selesai'],['paket','Pilih paket'],['pengaturan','Pengaturan']];
 $('#navList').innerHTML=LIST.map(l=>`<button type="button" role="listitem" data-id="${l[0]}">${l[1]}</button>`).join('');
 $('#navList').onclick=e=>{const b=e.target.closest('button');if(!b)return;closeSheet();const id=b.dataset.id;
  if(id==='paywall'||id==='paywall2'){$('#tPlan').value=id==='paywall'?'free':'ended';syncPlan();go('hitung',{anim:'none'});paywall('link');return}
@@ -2399,7 +2485,7 @@ $('#navList').onclick=e=>{const b=e.target.closest('button');if(!b)return;closeS
  go(id,{anim:'none'});
 };
 function syncPlan(){$('#planLine').textContent={free:'Gratis · 15 bahan pantauan',ended:'Gratis · masa coba Pro selesai',trial:'Uji coba Pro · berakhir '+trialEnd}[plan()];if(cur==='pro')proRender();if(cur==='paket')pkRender()}
-$('#tPlan').onchange=syncPlan;
+$('#tPlan').onchange=()=>{syncPlan();p15Baris()};$('#tB').onchange=e=>{LAP=LAPS[e.target.value];U.baru=1;setBaru(0);go('beranda',{anim:'none'});lapRender();playReport()};
 function setDark(v){ph.classList.toggle('dark',v);$('#tDark').checked=v;$$('#themeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.v===(v?'dark':'light')))}
 function swSet(s,on,ket){const e=$(s);e.setAttribute('aria-checked',on);e.querySelector('.st').textContent=on?'Aktif':'Nonaktif';e.querySelector('.ket').textContent=' · '+ket}
 function setRm(v){ph.classList.toggle('rm',v);$('#tRm').checked=v;swSet('#rmSw',v,v?'gerakan antar layar dikurangi':'mengikuti pengaturan HP')}
@@ -2414,7 +2500,7 @@ $('#aSkel').onclick=()=>{if(cur!=='beranda')go('beranda',{anim:'none'});scr('ber
 const mq=matchMedia('(prefers-reduced-motion: reduce)');setRm(mq.matches);swSet('#glassSw',ph.classList.contains('blur'),ph.classList.contains('blur')?'kartu tembus pandang':'lebih ringan untuk HP dan baterai');if(mq.matches)swSet('#rmSw',true,'mengikuti pengaturan HP');
 mq.addEventListener?.('change',e=>setRm(e.matches));
 addEventListener('resize',()=>{indX=null;const t=$('.tab.act');if(t)setTab(t.dataset.tab,true)});
-window._klop={go,U,setJenis,setCara,cur:()=>cur};
+window._klop={go,simSheet:i=>simSheet(i),U,setJenis,setCara,cur:()=>cur};
 setJenis(0);setCara(0);namai();hMulai();
 go('splash',{anim:'none'});
 }

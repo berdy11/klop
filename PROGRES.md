@@ -63,7 +63,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan temuan audit yang belum: angka keliru dulu (7, 8, 9, 11, 12, 13, 15, 16), lalu sisanya. Status di `desain/03_audit_bagaimana_jika.md`.
+- Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
@@ -77,6 +77,15 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: sisa temuan audit di prototipe
+
+- Beranda punya lima keadaan laporan: biasa, ada yang kurang, semua pas, laporan pertama, laporan kedua. Bisa dicoba lewat panel "Keadaan laporan (uji)".
+- Rapor Menu dan simulasi: menu rugi, belum terjual, kurang dari 3 menu, dan semua sama.
+- Belanja dan catatan: total kosong ditolak, angka janggal ditanyakan, pecahan kemasan, bahan lainnya.
+- Hitung: stok di tempat lain, link aktif bisa dibatalkan, link tidak berlaku, dua hitungan untuk satu link, dan pilihan 15 bahan setelah masa coba.
+- Diuji di browser pada lebar 320, 360, dan 430 tanpa luapan atau galat. Belum dicoba di HP.
+- File: `prototipe/index.html`, `desain/03_audit_bagaimana_jika.md`, `desain/00_aturan_tertinggi_uiux.md`.
 
 ### 23 Des 2026: jalur input pengguna baru di prototipe
 

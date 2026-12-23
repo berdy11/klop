@@ -8,17 +8,20 @@ Pemilik menjawab "Ya, perbaiki" pada usulan di bawah. Yang sudah masuk prototipe
 
 | Temuan | Status |
 |---|---|
-| 1, 2, 3, 4, 5, 6, 10, 14, 17, 18, 22, 24, 25, 26, 32, 33 | Sudah diperbaiki dan dijalankan ulang di browser |
-| 29, 31 | Sebagian: sudah benar untuk pengguna baru; data contoh pengguna lama belum disamakan |
-| 7, 8, 9, 11, 12, 13, 15, 16, 19, 20, 21, 23, 27, 28, 30, 34, 35 | Belum |
+| 1–34 | Sudah diperbaiki dan dijalankan ulang di browser |
+| 35 (huruf 200%) | Belum: dikerjakan di aplikasi Android, karena prototipe tidak mengikuti ukuran huruf HP |
 
 Keputusan pemilik atas lima pertanyaan (menyetujui saran):
 
-1. Setelah masa coba, pengguna sendiri yang memilih 15 bahan. Layarnya belum dibuat.
+1. Setelah masa coba, pengguna sendiri yang memilih 15 bahan.
 2. Link hitung tidak wajib akun.
-3. Dua orang mengisi link yang sama: tampilkan keduanya, pemilik yang memilih. Layarnya belum dibuat.
+3. Dua orang mengisi link yang sama: tampilkan keduanya, pemilik yang memilih.
 4. Tempel catatan WhatsApp masuk versi pertama, dengan konfirmasi per baris.
 5. Resep bakeri bisa diisi per adonan: "satu adonan jadi berapa".
+
+Ambang baru yang masih [D] (perlu disetujui pemilik): nota dianggap janggal bila harganya 3 kali lipat atau sepertiga belanja terakhir; kelompok Rapor muncul setelah 3 menu terjual; grafik tren setelah 3 laporan; warna status setelah 4 laporan (mengikuti masa kalibrasi `01_mekanisme.md` §3).
+
+Menu contoh di kelompok selain Kopi sengaja tanpa harga dan resep, untuk menunjukkan keadaan belum lengkap.
 
 Takaran contoh hanya ada untuk kopi susu (`riset/`). Jenis usaha lain mulai kosong karena belum ada sumbernya. Pembacaan file, foto, dan catatan di prototipe adalah simulasi.
 
