@@ -65,7 +65,6 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Pemilik memilih dan mengirim gambar pembuka baru.
 - Pindahkan butir 60–71 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
 - Rancang pilihan rentang untuk laporan bahan hilang, dari hitungan ke hitungan.
 - Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
@@ -95,11 +94,11 @@ Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android.
 - Rapor Menu: rentang waktu siap pakai dan kalender. Kurang dari 14 hari tidak dikelompokkan.
 - Efek hapus, tambah, setujui, kirim, dan salah isi, dengan bunyi buatan sendiri. Sakelar Suara dan Getaran di Lainnya. Riset: `desain/03_gerak_aksi_dan_suara.md`, skill `skills/agen/riset-gerak-dan-suara/`.
 - Ikon menu bar: pemilik memilih set D (garis dengan aksen). Ikon Hitung diganti toples berisi; versi kotak bisa dicoba di panel. Titik penanda dihapus; logo sebagai ikon tengah dicoba lalu ditolak (butir 71).
-- Tiga prompt gambar pengganti dua wadah ada di dokumen lokal `riset/prompt_gambar.md`.
+- Gambar perkenalan diganti grafik dua garis di papan (`desain/gambar/hero-dua-garis.webp`), tinggi 28% layar, paling besar 212. Dicek di 320×568 dan 390×780, terang dan gelap.
 - Suara hapus final: usapan pelan (pilihan pemilik).
 - Bahan hilang turun = hijau, naik = merah (keputusan pemilik).
 - Belum dicek: bunyi dan getar di HP sungguhan.
-- Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, ikon Hitung (toples atau kotak), dan gambar pembuka.
+- Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, dan ikon Hitung (toples atau kotak).
 
 ### 24 Des 2026: isian kode enam kotak
 
