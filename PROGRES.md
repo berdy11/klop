@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Database `server/usaha/`:** rancangan lolos uji; menunggu persetujuan untuk dipasang dan sambungan Supabase ke akun yang benar (konektor masih menampilkan nol proyek).
+- **Database `server/usaha/`:** pemilik menyetujui pemasangan, 23 Des 2026. **Belum terpasang:** akun di konektor Supabase tidak punya akses ke proyek Kloply (organisasi "Klop" di akun itu kosong). Lanjutkan setelah pemilik menyambungkan akun yang benar atau memilih membuat proyek baru.
 - Dapur pusat: disarankan setelah versi pertama.
 - Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.

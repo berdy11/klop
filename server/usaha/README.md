@@ -1,6 +1,6 @@
 # Data usaha bersama
 
-> Status: SQL lolos uji di Postgres sementara (`tes.sql`, dijalankan GitHub Actions). **Belum dipasang di Supabase**; menunggu persetujuan pemilik.
+> Status: SQL lolos uji di Postgres sementara (`tes.sql`, dijalankan GitHub Actions). **Belum dipasang di Supabase**: disetujui pemilik 23 Des 2026, menunggu sambungan ke akun yang memiliki proyeknya.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -44,7 +44,7 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 
 ## Sebelum dipasang
 
-- [ ] Pemilik menyetujui rancangan ini.
+- [x] Pemilik menyetujui rancangan ini (23 Des 2026).
 - [ ] Sambungan Supabase memakai akun yang memiliki proyeknya.
 - [ ] Cara masuk dipilih: Google dan email. Kode lewat SMS berbayar per pesan dan perlu penyedia sendiri [perlu dicek].
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
