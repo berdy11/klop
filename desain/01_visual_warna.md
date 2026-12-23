@@ -217,6 +217,8 @@ Aturannya:
 
 ### 3.2 Di mana kaca TIDAK dipakai
 
+> **Pembaruan 23 Des 2026:** kepekatan kaca dan cahaya latar mengikuti `00_aturan_tertinggi_uiux.md` butir 49. Susunan kartu bahan di §6.5 mengikuti butir 48.
+
 > **Pembaruan pemilik, 20 Des 2026:** kartu dan wadah di lapisan konten (kartu Beranda, kartu bahan, daftar dalam kartu) **memakai kaca**, bukan datar. Kaca ini berupa putih tembus pandang (terang ±56%, daftar ±70%), garis sorot 1 dp, bayangan lembut, dan blob lembut di latar. Di tingkat Penuh ditambah blur sungguhan 20 dp; di Hemat lebih pekat (±84–90%) tanpa blur. Nav dan sheet tetap kaca paling kuat (HIG Materials: kaca terkuat untuk lapisan kontrol). Tabel di bawah tetap berlaku untuk **input, layar Hitung aktif, dan pesan error**, yang tetap solid. Untuk daftar panjang, isinya diletakkan di dalam wadah kaca yang lebih pekat, bukan langsung di latar. Kontras AA sudah dicek terang/gelap × Penuh/Hemat dengan latar blob terburuk. Rujukan: `00_aturan_tertinggi_uiux.md` §3.
 
 | Area | Permukaan | Alasan |
@@ -272,6 +274,8 @@ Catatan implementasi:
 
 ### 4.2 Skala tipe (sp, ikut font scaling sistem)
 
+> **Diganti 23 Des 2026:** ukuran, bobot, dan jarak yang berlaku ada di `00_aturan_tertinggi_uiux.md` butir 46. Isi di bawah tinggal sebagai latar belakang.
+
 | Gaya | Ukuran / tinggi baris | Berat | Pakai |
 |---|---|---|---|
 | `num.hero` | 44/48 | Bold 700, `tnum` | Angka "Bahan hilang minggu ini" |
@@ -301,6 +305,8 @@ Aturan:
 ---
 
 ## 5. Bentuk dan ruang
+
+> **Diganti 23 Des 2026:** ukuran, bobot, dan jarak yang berlaku ada di `00_aturan_tertinggi_uiux.md` butir 46. Isi di bawah tinggal sebagai latar belakang.
 
 | Hal | Nilai |
 |---|---|

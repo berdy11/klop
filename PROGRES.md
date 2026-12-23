@@ -75,6 +75,13 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+**23 Des 2026 (lanjutan): desain lega, kartu baru, dan efek kaca kembali**
+- **Keluhan pemilik:** layar sesak, huruf besar dan hitam, grafik batang berjarak lebar, isi kartu bertumpuk, efek kaca hilang.
+- **Hasil:** aturan 46–49 di `desain/00_aturan_tertinggi_uiux.md`, diterapkan ke semua layar prototipe dan ke Beranda aplikasi (`tema/Kaca.kt`, `layar/LayarBeranda.kt`).
+- **Dasar riset:** NN/g (Cards, Glassmorphism), Figma, dan Uxcel; tautannya di butir 48–49.
+- **Cek:** prototipe tidak meluber di 320, 360, 390, dan 430. Tangkapan layar aplikasi dibuat GitHub Actions; belum dicoba di HP sungguhan.
+- **Supabase:** proyek pemilik sudah ada, tetapi konektor masih memakai akun lain, jadi belum ada yang dipasang.
+
 **23 Des 2026 (lanjutan): rancangan relay link hitung**
 - `server/relay/`: rancangan, SQL, dan tes di GitHub Actions. Isi dienkripsi di HP; server tidak bisa membacanya.
 - Belum dipasang di Supabase: menunggu persetujuan pemilik dan akses konektor ke proyeknya.

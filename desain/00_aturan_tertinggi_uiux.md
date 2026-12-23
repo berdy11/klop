@@ -78,7 +78,7 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 7. Dasbor memakai grafik yang enak dilihat dan langsung terbaca: cincin progres, bilah mini dengan ujung membulat, dan ubin angka. Tidak boleh bilah hitam tebal atau tabel mentah. Warna data memakai token grafik (`c1`, `c2`), bukan warna status.
 
 **Jarak dan navigasi**
-8. Jarak rapat dan berirama (`01_visual_warna.md` §5 "Kerapatan"). Nav bawah rapi: indikator pil di dalam nav.
+8. Jarak lega dan berirama: ikuti butir 46 (menggantikan "jarak rapat", keputusan pemilik 23 Des 2026). Nav bawah rapi: indikator pil di dalam nav.
 
 **Alur bertahap** (perkenalan, Setup, Hitung)
 9. **Bingkai alur tetap di tempat:** bilah progres, label langkah, tombol kembali di atas, dan tombol utama di bawah tidak ikut berpindah halaman.
@@ -92,7 +92,7 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 **Komposisi, grafik, header, chips** (tinjauan kedua pemilik, 20 Des 2026)
 15. **Teks menyebar rata dan memakai seluruh lebar wadah.** Nama di kiri dengan flex 1; nilai pendek (jumlah terjual, Rp) di kanan pada baris yang sama. Tombol aksi dalam baris (Cocok, Ubah, Abaikan) **membagi lebar rata** (grid 3 kolom), tidak menumpuk di satu sisi.
 16. **Whitespace seimbang:** tidak ada area kosong besar di satu sisi kartu sementara sisi lain penuh. Satu angka utama per kartu, lalu grafik selebar kartu, lalu ubin pendukung.
-17. **Grafik dasbor yang menarik:** tren beberapa minggu dengan batang ramping membulat; minggu ini disorot warna aksen, minggu lain abu lembut; label tanggal di bawahnya. Grafik tumbuh sekali saat dibuka (350 ms, jeda 50 ms), tanpa loop.
+17. **Grafik dasbor yang menarik:** bentuknya mengikuti butir 47 (garis, bukan batang). Grafik muncul sekali saat dibuka, tanpa loop.
 18. **Teks di dalam atau di samping grafik kecil tidak boleh lebih besar dari teks pendukung.** Cincin kecil (36 dp) tanpa angka di dalam; angkanya ditulis di sampingnya dengan ukuran label (14–15 sp).
 19. **Header ikut tergulir, tanpa latar, garis, atau blur** (pembaruan pemilik, 20 Des 2026). Ini menggantikan aturan header tempel sebelumnya, yang menurut pemilik terlihat buruk.
     - **Sub halaman** (rincian bahan, Gratis atau Pro, kirim hitungan, dan sejenisnya): tombol kembali/tutup **sebaris dengan judul**. Tidak boleh ada baris header yang hanya berisi tombol kembali lalu ruang kosong.
@@ -222,6 +222,24 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 44. **Nama di grafik tidak dipotong garis bantu.** Pilih sisi yang bebas; bila tidak ada, garis berhenti di belakang nama.
 45. **Area sentuh tombol minimal 44 px di prototipe,** walau bentuknya lebih kecil. Di Android ikuti 48 dp. Tautan di tengah kalimat dikecualikan.
 
+**Tenang, lega, dan berkaca** (keluhan dan keputusan pemilik, 23 Des 2026; ukuran persisnya [D])
+46. **Huruf kecil, bobot ringan, ruang lega.** Hanya satu angka utama yang besar.
+    - Ukuran (sp, tinggi baris): isi 15/22, kecil 14/20, keterangan 12/18, judul layar 20/28, angka utama 36/44. Bobot paling tebal 500.
+    - Warna: hitam pekat hanya untuk angka dan judul; pendukung memakai `teks2` dan `teks3`.
+    - Jarak: tepi 24 dp, antar kelompok 40 dp, dalam kartu 20 dp, dalam satu gagasan 4–8 dp.
+    - Tidak ada kotak di dalam kotak, garis pemisah antar baris, atau ikon berkotak yang sama di setiap baris. Status hanya ditulis bila bukan "Aman".
+47. **Tren mingguan memakai satu garis halus** dengan bayangan lembut dan titik di minggu ini, bukan batang berjarak lebar. Label hanya di ujung: tanggal awal dan "Minggu ini". Garis tidak boleh melewati nilai data yang sebenarnya. Batang tetap boleh untuk membandingkan jumlah, misalnya seharusnya vs sebenarnya. Dasar: HIG Charts (garis untuk tren).
+48. **Susunan kartu: satu gagasan, paling banyak empat unsur.** Kartu adalah ringkasan pendek yang membuka rincian, bukan tempat semua keterangan.
+    - Kartu bahan: nama satu baris, satu angka rupiah, bilah takar (abu = seharusnya, jingga = lebihnya), lalu satu baris kaki berisi jumlah di kiri dan status di kanan. Kemungkinan sebab dan tombol pindah ke rincian; seluruh kartu bisa diketuk.
+    - Judul tidak berbagi baris dengan pil bila membuat judul turun baris. Baris daftar: nama dan satu keterangan di kiri, satu nilai di kanan.
+    - Pilihan sejenis disusun sebagai ubin sejajar (tiga kolom), bukan chip yang turun ke beberapa baris.
+    - Dasar: [NN/g, Cards](https://www.nngroup.com/articles/cards-component/) (beberapa informasi pendek tentang satu konsep, menuju rincian) dan [Uxcel, Cards](https://uxcel.com/lessons/cards-best-practices-038) (tanpa garis pemisah, ruang kosong sebagai pemisah, teks pendek). Angka "empat" adalah [D]; kedua sumber tidak memberi batas jumlah.
+49. **Kaca harus terlihat.** Kartu dan daftar tembus pandang, dan latar di semua layar punya cahaya lembut di tepi. Tanpa warna di baliknya, kaca tampak seperti kartu putih biasa. Ini mengubah hasil audit yang menghapus cahaya dari layar kerja; di layar kerja cahayanya 60% (gelap 75%).
+    - Isi: putih ±46–54% (terang), cokelat gelap ±42–48% (gelap). Garis sorot 1 dp, bayangan lembut hanya di luar kartu, blur 28 px di prototipe.
+    - Di aplikasi Android kartunya tanpa blur langsung, karena cahaya latarnya sudah lembut; hasilnya sama dan ringan di HP lama.
+    - Tetap padat: isian, Hitung aktif, pesan error, dan mode Hemat. Tidak ada kaca di atas kaca.
+    - Dasar: [NN/g, Glassmorphism](https://www.nngroup.com/articles/glassmorphism/) (contoh isi 30% + blur 25 px, garis tipis, kontras wajib lolos) dan [Figma, Glassmorphism](https://www.figma.com/resource-library/glassmorphism/) (perlu warna di baliknya, jangan ditumpuk). Isi Klop lebih pekat dari contoh itu supaya teks kecil terbaca [D].
+
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
 
@@ -235,7 +253,8 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Teks isi rata kiri dan mengisi lebar; hanya nilai pendek di kanan.
 - [ ] Kartu/wadah kaca; nav dan sheet kaca paling kuat; Hemat lebih pekat.
 - [ ] Sudut halus; tidak ada garis tepi berwarna; tidak ada yang menyembul.
-- [ ] Jarak rapat (8–16 dp antar blok).
+- [ ] Jarak lega (butir 46): 40 dp antar kelompok, 20–24 dp di dalam kartu, 4–8 dp dalam satu gagasan.
+- [ ] Isi kartu paling banyak empat unsur dan kacanya terlihat (butir 48).
 - [ ] Alur bertahap: bingkai tetap, isi berganti halus, tombol utama menempel di bawah.
 - [ ] Tidak ada yang meluber atau terpotong di 320–430 dp, terang dan gelap.
 - [ ] Kontras AA lolos; status tidak hanya warna.

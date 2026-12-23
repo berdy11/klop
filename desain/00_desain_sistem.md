@@ -86,7 +86,7 @@ Alasannya: target pengguna kebanyakan memakai HP kelas menengah ke bawah, dan ka
 | Putus baris | Angka dan satuan bisa terpisah; kata yatim di baris akhir | Angka+satuan disatukan spasi tak terputus; pembagian baris diseimbangkan; nama maks 2 baris | butir 26 |
 | Sudut | Chip pil penuh, tombol 16, segmen 14/10 | Skala konsentris: kontrol besar 16, kontrol kecil/chip/segmen 12, wadah dalam kartu 16, kartu 24, sheet 28; jarak chip 8 | `00_aturan_tertinggi_uiux.md` §3 butir 21 |
 | Tombol di dalam kartu | Rata kiri | Rata kanan, dekat ibu jari | butir 22 |
-| Bobot huruf | 600–700 untuk judul dan angka | Maksimal 600; label 500; isi 400 | butir 23 |
+| Bobot huruf | Maksimal 600 | Maksimal 500; isi 400 | butir 46 |
 | Navbar | 4 tab dengan nama | 5 tab, ikon saja (tab kelima: Lainnya). Berbeda dengan saran HIG Tab bars; diputuskan pemilik | butir 24 |
 | Ikon | Digambar sendiri | Phosphor Icons (MIT); navbar sudah, layar lain bertahap | butir 25 |
 | Font | Plus Jakarta Sans | Inter (sans serif modern) | `01_visual_warna.md` §4.1 |
@@ -101,7 +101,10 @@ Alasannya: target pengguna kebanyakan memakai HP kelas menengah ke bawah, dan ka
 | Tombol utama di layar perkenalan | "Kembali" dan "Lanjut" bersebelahan. Di langkah 1 "Kembali" disembunyikan tetapi ruangnya tetap ada, jadi "Lanjut" tidak di tengah | Tombol utama lebar penuh dan selalu di tengah. "Kembali" pindah ke ikon kiri atas | `01_visual_warna.md` §6.9 |
 | Sudut | Radius diatur per komponen, tetapi isi bilah progres dan beberapa batang masih bersudut lurus | Semua sudut halus, tanpa kecuali yang terlihat | `01_visual_warna.md` §5 |
 | Ilustrasi | Belum diatur. Empty state memakai ikon garis (§7 butir 4); perkenalan memakai kartu tiruan | Ilustrasi vektor datar profesional, aturan gaya di §6.10. Empty state tetap ikon garis + kalimat + tombol | `01_visual_warna.md` §6.10 |
-| Kerapatan jarak | Jarak 16–32 dp antar blok, terasa renggang | Jarak antar blok 8–16 dp, 24 dp hanya pemisah kelompok besar | `01_visual_warna.md` §5 |
+| Kerapatan jarak | Jarak antar blok 8–16 dp | Lega: 40 dp antar kelompok, 20 dp dalam kartu. Pemilik menilai versi rapat terasa sesak | butir 46 |
+| Grafik tren | Batang per minggu | Satu garis halus dengan titik di minggu ini | butir 47 |
+| Isi kartu bahan | Nama, status, rupiah, rincian, sebab, dan tombol dalam satu kartu | Empat unsur; sisanya di rincian | butir 48 |
+| Cahaya latar di layar kerja | Krem polos (hasil audit) | Cahaya lembut di semua layar, supaya kaca terlihat | butir 49 |
 | Navbar | Lingkaran aktif menonjol keluar pil | Pil indikator 56×32 di dalam nav, ikon tidak melompat | `01_visual_warna.md` §6.1 |
 | Garis tepi kartu status | Garis 3 dp warna status di tepi kiri | Dihapus (AI slop). Status cukup pil ikon + kata | `01_visual_warna.md` §6.5, §7 butir 16–17 |
 | Lebar ponsel | Prototipe hanya dicek di 390 dp | Wajib cek 320–430 dp, tidak ada yang meluber atau kata terpotong | `01_visual_warna.md` §6.8b |

@@ -39,4 +39,5 @@ insert into relay.kiriman (token_hash, pemilik_hash, tugas, hasil, dibuat) value
 select pg_temp.cek(not exists (select from public.relay_buka('jam13')), 'link mati setelah 12 jam');
 select pg_temp.cek(not public.relay_kirim('jam25', 'h'), 'kiriman setelah 24 jam ditolak');
 select pg_temp.cek(public.relay_kirim('jam13', 'h'), 'kiriman tanpa sinyal masih diterima');
-select pg_temp.cek(relay.bersihkan() = 2 and (select count(*) from relay.kiriman) = 2, 'pembersih hanya menghapus yang lewat batas');
+select pg_temp.cek(relay.bersihkan() = 2, 'pembersih menghapus dua yang lewat batas');
+select pg_temp.cek((select count(*) from relay.kiriman) = 2, 'dua yang belum lewat batas tetap ada');
