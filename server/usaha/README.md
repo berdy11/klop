@@ -38,7 +38,7 @@ Pembatasan ada di database (RLS dan fungsi), bukan hanya di tampilan.
 
 ## Data yang disimpan
 
-Nama usaha, cabang, dan panggilan; email atau nomor HP di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok. Tidak ada data pembeli.
+Nama usaha, cabang, dan panggilan; email di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok. Tidak ada data pembeli.
 
 Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang. Ini wajib ditulis di kebijakan privasi dan formulir Data safety.
 
@@ -53,8 +53,27 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 
 - [x] Pemilik menyetujui rancangan ini (23 Des 2026).
 - [x] Terpasang di proyek Kloply.
-- [ ] Cara masuk dipilih: Google dan email. Kode lewat SMS berbayar per pesan dan perlu penyedia sendiri [perlu dicek].
+- [x] Cara masuk dipilih pemilik, 23 Des 2026: Google dan email. Pengaturannya di bawah.
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6).
 - [ ] `batas_cabang` diisi oleh verifikasi langganan.
 - [ ] Pembatas jumlah permintaan per akun.
+
+## Pengaturan masuk
+
+Sumber: dokumentasi Supabase [Login with Google](https://supabase.com/docs/guides/auth/social-login/auth-google), [Passwordless email](https://supabase.com/docs/guides/auth/auth-email-passwordless), dan [Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp), dibuka 23 Des 2026.
+
+**Email (kode 6 angka, tanpa kata sandi)**
+
+- [ ] Templat "Magic link or OTP" **dan** "Confirm sign up" memakai `{{ .Token }}` tanpa tautan. Bila salah satu terlewat, pengguna baru menerima tautan, bukan kode.
+- [ ] SMTP sendiri sebelum dipakai pengguna. Pengirim bawaan hanya mengirim ke anggota tim proyek, 2 email per jam. Setelah SMTP dipasang, batas awalnya 30 per jam dan bisa dinaikkan.
+- [ ] Domain untuk alamat pengirim, misalnya `kloply.app`.
+- Akun dibuat otomatis saat kode pertama cocok, jadi daftar dan masuk memakai langkah yang sama.
+
+**Google**
+
+- [ ] Google Cloud: dua OAuth client ID, Web dan Android. Yang Android memakai sidik jari SHA-1 kunci penanda tangan; versi uji dan versi rilis masing-masing didaftarkan.
+- [ ] Data Access: tambahkan `openid` (email dan profil sudah bawaan). Lengkapi Branding; peninjauan merek bisa beberapa hari kerja.
+- [ ] Supabase: isi semua client ID di penyedia Google, yang Web paling depan.
+- Aplikasi memakai client ID **Web** dan mengirim nonce. "Skip Nonce Check" tetap mati.
+- Client secret diisi pemilik langsung di dasbor Supabase bila diminta; jangan masuk ke repo atau chat.

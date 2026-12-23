@@ -1068,8 +1068,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
      <p class="small">Masuk biar datamu punya cadangan, gampang pindah HP, dan kepala cabang bisa ikut mencatat. Tanpa akun pun, semua fitur inti tetap jalan.</p>
     </div>
     <div class="field">
-     <label for="mEmail">Email atau nomor HP</label>
-     <input class="inp" id="mEmail" inputmode="email" autocomplete="username" placeholder="contoh: 0812 3456 7890">
+     <label for="mEmail">Email</label>
+     <input class="inp" id="mEmail" type="email" inputmode="email" autocomplete="email" placeholder="contoh: nama@gmail.com">
     </div>
     <button class="btn pri full" id="mKode">Kirim kode masuk</button>
     <div class="rowf g12" aria-hidden="true"><i style="flex:1;height:1px;background:var(--line)"></i><span class="cap">atau</span><i style="flex:1;height:1px;background:var(--line)"></i></div>
@@ -1721,7 +1721,7 @@ ph.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]'); if(g){e.preventDefault();
   const id=g.dataset.go; if(id==='rapor'||id==='raporgate'){openRapor();return}
   go(id);}
- const a=e.target.closest('a[href="#"]'); if(a){e.preventDefault(); snack('Isinya menyusul.',null)}
+ const a=e.target.closest('a[href="#"]'); if(a&&!e.defaultPrevented){e.preventDefault(); snack('Isinya menyusul.',null)}
 });
 ph.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 
@@ -2367,10 +2367,10 @@ function simSheet(i){const R=rapor(per);const it=R.items[i];selDot=i;drawQuad(fa
 function onbRender(){const h=HERO_IMG;
  $('#onbVis').innerHTML=`<svg class="heroImg" viewBox="${h.b}" aria-hidden="true"><image href="${h.u}" width="1024" height="1024"/></svg>`;
  if(!rm())[$('#onbVis'),$('#onbMid .onbTxt')].forEach((g,k)=>anim(g,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250,delay:k*40,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}));}
-$('#mKode').onclick=()=>{const v=$('#mEmail').value.trim();if(!v){$('#mEmail').focus();snack('Isi email atau nomor HP dulu.');return}const hp=v.replace(/[\s-]/g,'');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)&&!/^(\+62|62|0)8\d{8,11}$/.test(hp)){$('#mEmail').focus();snack('Cek lagi, email atau nomor HP-nya belum lengkap.');return}
+$('#mKode').onclick=()=>{const v=$('#mEmail').value.trim();if(!v){$('#mEmail').focus();snack('Isi emailnya dulu.');return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('#mEmail').focus();snack('Cek lagi, emailnya belum lengkap.');return}
  sheet({t:'Masukkan kode',s:'6 angka yang dikirim ke '+v,b:'<div class="field" style="padding:12px 0 16px"><label for="kdI">Kode masuk</label><input class="inp num" id="kdI" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>',f:'<button class="btn pri full" id="kdOk">Masuk</button><button class="btn sec full" id="kdL">Kirim ulang</button>',on:()=>{setTimeout(()=>$('#kdI').focus(),380);$('#kdL').onclick=()=>snack('Kode dikirim ulang');$('#kdOk').onclick=()=>{if(!/^\d{6}$/.test($('#kdI').value)){$('#kdI').focus();snack('Kodenya 6 angka.');return}closeSheet();$('#acctLine').textContent='Sudah masuk · cadangan aktif';go('setup1')}}})};
 $('#gBtn').onclick=()=>{$('#acctLine').textContent='Masuk sebagai akun Google · cadangan aktif';snack('Masuk dengan Google (contoh)');go('setup1')};
-$('#mDaftar').onclick=e=>{e.preventDefault();snack('Daftar memakai email atau nomor HP yang sama.')};
+$('#mDaftar').onclick=e=>{e.preventDefault();snack('Isi emailmu di atas. Akunnya dibuat saat kodenya cocok.')};
 $('#keluarBtn').onclick=()=>sheet({t:'Keluar dari akun?',s:'Data di HP ini tetap ada. Cadangan berhenti sampai kamu masuk lagi.',f:`<button class="btn des full" id="kOut">Keluar</button><button class="btn sec full" onclick="document.getElementById('shX').click()">Batal</button>`,on:()=>{$('#kOut').onclick=()=>{closeSheet();$('#acctLine').textContent='Belum masuk · data hanya di HP ini';snack('Kamu sudah keluar')}}});
 
 /* ---------- Setup ---------- */

@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Berikutnya: pilih cara masuk, pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
+- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: atur keduanya di dasbor (daftar di README-nya), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
 - Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
@@ -80,6 +80,11 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: cara masuk Google dan email
+
+- Prototipe: kolom masuk hanya menerima email; tautan "Daftar" kini menjelaskan bahwa akun dibuat saat kode cocok.
+- Daftar pengaturan masuk ditulis di `server/usaha/README.md`. Belum ada yang diatur di Supabase atau Google Cloud.
 
 ### 23 Des 2026: database terpasang di Supabase
 
