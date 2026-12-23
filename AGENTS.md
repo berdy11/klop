@@ -72,7 +72,7 @@ Aturan ini berlaku untuk semua jenis pekerjaan. Skill boleh menambah aturan, tet
    - Keputusan baru yang belum disetujui pemilik ditulis sebagai **[D] (perlu disetujui pemilik)**.
 9. **Jangan mengarang aturan atau temuan.** Kutipan harus bisa dicek ke sumbernya. URL yang disebut harus benar-benar dibuka. Kalau sumber tidak bisa dibuka, tulis begitu.
 10. **Batas repo publik.** Keputusan pemilik, 19 Des 2026. Berlaku tanpa perlu konfirmasi ulang.
-    - Repo `github.com/berdywanda-debug/klop` bersifat **publik**. Yang boleh masuk hanya:
+    - Repo `github.com/berdy11/klop` bersifat **publik**. Yang boleh masuk hanya:
       - kode;
       - aturan agen: `AGENTS.md`, `CLAUDE.md`, `skills/`, `bahasa/`, `desain/`;
       - mekanisme dan ilmu dasar: `01_mekanisme.md`, `ilmu/01_*`, `ilmu/02_*`, `referensi/INDEX*.md`;

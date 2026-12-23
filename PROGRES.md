@@ -75,6 +75,9 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+**23 Des 2026 (lanjutan): repo pindah akun**
+- Repo sekarang di `github.com/berdy11/klop`; akun lama tidak dipakai lagi untuk Klop.
+
 **23 Des 2026 (lanjutan): kode aplikasi pertama** (commit `d28a53b`)
 - **Isi:** `aplikasi/` (modul `:mesin` Kotlin murni dan `:app` Compose) dan `.github/workflows/aplikasi.yml`.
 - **Mesin hitung:** selisih, rata-rata tertimbang, dan status menurut `01_mekanisme.md` §2-3, dengan tes dari contoh susu di prototipe.
