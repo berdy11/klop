@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Klop</string>
+
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_hitung">Hitung</string>
+    <string name="tab_catat">Catat</string>
+    <string name="tab_menu">Menu</string>
+    <string name="tab_lainnya">Lainnya</string>
+
+    <string name="kenal_judul">Selisih stok, dalam rupiah</string>
+    <string name="kenal_isi">Klop membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
+    <string name="kenal_mulai">Mulai</string>
+
+    <string name="beranda_laporan">Laporan %1$s</string>
+    <string name="beranda_contoh">%1$s · data contoh</string>
+    <string name="beranda_hilang">Bahan hilang minggu ini</string>
+    <string name="beranda_turun">Turun %1$s dari minggu lalu</string>
+    <string name="beranda_naik">Naik %1$s dari minggu lalu</string>
+    <string name="beranda_tetap">Sama dengan minggu lalu</string>
+    <string name="beranda_ini">Ini</string>
+    <string name="beranda_jelas">Sudah jelas sebabnya</string>
+    <string name="beranda_belum">Belum jelas</string>
+    <string name="beranda_cakupan">Bahan yang dihitung = %1$s biaya bahan</string>
+    <string name="beranda_terbesar">Bahan bocor terbesar</string>
+    <string name="beranda_lainnya">Bahan lainnya · %1$d</string>
+    <string name="beranda_rincian">lebih %1$s · seharusnya %2$s, sebenarnya %3$s</string>
+    <string name="beranda_pas">pas</string>
+    <string name="beranda_petunjuk">Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</string>
+    <string name="beranda_grafik">Bahan hilang per minggu, dari yang terlama: %1$s</string>
+
+    <string name="status_aman">Aman</string>
+    <string name="status_sedang">Selisih sedang</string>
+    <string name="status_besar">Selisih besar</string>
+
+    <string name="segera_isi">Layar ini sedang dibuat.</string>
+</resources>

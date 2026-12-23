@@ -1,0 +1,51 @@
+name: Aplikasi Klop
+
+on:
+  push:
+    branches: [main]
+    paths: ["aplikasi/**", ".github/workflows/aplikasi.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aplikasi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rakit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: aplikasi
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+      - name: Tes mesin hitung
+        run: gradle :mesin:test --console=plain
+      - name: Tes layar, lint, dan rakit APK
+        run: gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --continue --console=plain
+      - name: Simpan APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: klop-uji-apk
+          path: aplikasi/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+      - name: Simpan tangkapan layar dan laporan
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tangkapan-layar
+          path: |
+            aplikasi/app/build/tangkapan/*.png
+            aplikasi/app/build/reports/lint-results-debug.txt
+            aplikasi/app/build/reports/tests/**
+          retention-days: 7
