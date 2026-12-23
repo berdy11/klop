@@ -8,7 +8,7 @@ begin if benar is not true then raise exception 'GAGAL: %', nama; end if; raise 
 \set p 'pemilik-0123456789-0123456789-0123456789'
 
 set role anon;
-select pg_temp.cek(public.relay_buat(:'k', :'p', 'sandi-tugas') between now() + interval '11 hours 59 minutes' and now() + interval '12 hours', 'link berlaku 12 jam');
+select pg_temp.cek(public.relay_buat(:'k', :'p', 'sandi-tugas') = now() + interval '12 hours', 'link berlaku 12 jam');
 select pg_temp.cek((select tugas from public.relay_buka(:'k')) = 'sandi-tugas', 'karyawan membuka tugas');
 select pg_temp.cek(not exists (select from public.relay_buka(:'p')), 'token pemilik tidak membuka tugas');
 select pg_temp.cek(not exists (select from public.relay_ambil(:'p')), 'belum ada hasil');
