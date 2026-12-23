@@ -114,7 +114,7 @@ Perbedaan yang sudah diketahui dan keputusannya:
 | Batas paket gratis (10 bahan di `00_konsep.md` §7 draf dan `02_rancangan_produk.md` §5; 15 bahan di `03_harga.md`) | **15 bahan**, riwayat 3 bulan | `03_harga.md` v1.0 lebih baru dan final |
 | Masa kalibrasi ("2 minggu" di `ilmu/01` §9; "4 periode pertama" di `01_mekanisme.md` §3) | **4 periode pertama** [D] | `01_mekanisme.md` v0.2 |
 | Kapan blur sungguhan dipakai (`01_visual_warna.md` §3.3 vs `02_motion_interaksi.md` §5.2) | Ikuti tabel tingkat perangkat di `02_motion_interaksi.md` §5.2 | `desain/00_desain_sistem.md` |
-| Nama dan target pasar | **Klop, untuk kafe dan resto kecil di Indonesia.** Keputusan pemilik, 23 Des 2026; menggantikan "target global" di hari yang sama. Bahasa aplikasi: Indonesia. Pasar global dikerjakan nanti sebagai aplikasi terpisah dengan nama lain, setelah Klop tampil di Play Store | Instruksi pemilik |
+| Nama dan target pasar | **Satu aplikasi universal dengan nama baru yang tidak terdengar lokal.** Keputusan pemilik, 23 Des 2026; menggantikan "Klop khusus Indonesia, global terpisah". Nama barunya belum dipilih. Sampai dipilih, tetap pakai nama Klop dan bahasa Indonesia; jangan mengganti nama, logo, ID paket, atau repo | Instruksi pemilik |
 | Kosakata domain (`00_konsep.md` §6) vs kata umum UI (`bahasa/01_glosarium_ui.md`) | Istilah domain (Selisih, Bocor, Hitung stok, Rapor Menu, dll.) mengikuti `00_konsep.md` §6. Kata umum UI (Masuk, Simpan, Batal, dll.) mengikuti `bahasa/`. Bila keduanya menyebut kata yang sama secara berbeda: [D] (perlu disetujui pemilik) | Aturan ini |
 
 ## 3. Peta Skill

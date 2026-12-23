@@ -2,6 +2,26 @@
 
 Tanggal: 23 Des 2026. Metode: `skills/agen/audit-bagaimana-jika/SKILL.md`. Objek: salinan `prototipe/index.html`, 25 layar.
 
+## Status perbaikan (23 Des 2026)
+
+Pemilik menjawab "Ya, perbaiki" pada usulan di bawah. Yang sudah masuk prototipe:
+
+| Temuan | Status |
+|---|---|
+| 1, 2, 3, 4, 5, 6, 10, 14, 17, 18, 22, 24, 25, 26, 32, 33 | Sudah diperbaiki dan dijalankan ulang di browser |
+| 29, 31 | Sebagian: sudah benar untuk pengguna baru; data contoh pengguna lama belum disamakan |
+| 7, 8, 9, 11, 12, 13, 15, 16, 19, 20, 21, 23, 27, 28, 30, 34, 35 | Belum |
+
+Keputusan pemilik atas lima pertanyaan (menyetujui saran):
+
+1. Setelah masa coba, pengguna sendiri yang memilih 15 bahan. Layarnya belum dibuat.
+2. Link hitung tidak wajib akun.
+3. Dua orang mengisi link yang sama: tampilkan keduanya, pemilik yang memilih. Layarnya belum dibuat.
+4. Tempel catatan WhatsApp masuk versi pertama, dengan konfirmasi per baris.
+5. Resep bakeri bisa diisi per adonan: "satu adonan jadi berapa".
+
+Takaran contoh hanya ada untuk kopi susu (`riset/`). Jenis usaha lain mulai kosong karena belum ada sumbernya. Pembacaan file, foto, dan catatan di prototipe adalah simulasi.
+
 ## Ringkasan
 
 - Pemakaian pertama hanya mulus untuk satu orang: pemilik kedai kopi yang sudah memegang berkas kasir yang rapi. Jalur lain buntu di Setup 3.

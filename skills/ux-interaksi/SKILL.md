@@ -46,6 +46,7 @@ description: Aturan alur dan interaksi Klop: token durasi, easing dan spring, ka
 - [ ] Perilaku di tingkat perangkat Penuh / Hemat / Minimal ditulis.
 - [ ] Alur diuji untuk satu tangan, tangan basah, lampu redup, dan sinyal hilang.
 - [ ] Semua teks lolos `bahasa/SKILL.md`.
+- [ ] Keadaan kosong, sebagian terisi, gagal baca, dan keluar di tengah sudah dirancang (`desain/00_aturan_tertinggi_uiux.md` butir 56).
 
 ## Larangan
 

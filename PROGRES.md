@@ -11,7 +11,7 @@ Cara memperbarui:
 
 ## Posisi sekarang (per 23 Des 2026)
 
-- **Nama dan target:** Klop, untuk Indonesia (dikunci pemilik 23 Des 2026). Nama repo, folder, logo, dan prototipe tidak berubah. Aplikasi untuk pasar global adalah proyek terpisah nanti, dengan nama lain.
+- **Nama dan target:** rencana berubah, 23 Des 2026: pemilik ingin **satu aplikasi universal** dengan nama yang tidak terdengar lokal. Ini menggantikan "Klop khusus Indonesia, global terpisah". Nama baru **belum dipilih**; sampai dipilih, nama Klop, ID paket, logo, dan repo jangan diubah. Prompt riset nama: `riset/prompt_nama_universal.md` (lokal).
 - **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); proyek dan skemanya belum dibuat.
 - **Prototipe layar:** `prototipe/index.html`, satu file HTML/CSS/JS mandiri, bingkai ponsel 390×844. Lebar bisa diganti 320–430 lewat panel peninjau.
   - Buka langsung di browser. Font Inter dimuat dari Google Fonts, jadi perlu internet; tanpa internet font jatuh ke system-ui.
@@ -45,7 +45,8 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- Audit bagaimana-jika (`desain/03_audit_bagaimana_jika.md`): siapa memilih 15 bahan setelah masa coba, apakah link hitung wajib akun, hitungan mana yang dipakai bila dua orang mengisi link yang sama, tempel catatan WhatsApp di versi pertama atau tidak, dan bentuk resep per adonan untuk bakeri.
+- Riset satuan dan variabel antarnegara sedang dikerjakan agen (diluncurkan 23 Des 2026); hasilnya nanti di `riset/satuan_dan_variabel_negara.md` (lokal).
+- Nama universal: pilih dari hasil riset, lalu putuskan bahasa awal, mata uang, dan ID paket.
 - Akun pengembang Google Play: pribadi atau organisasi.
 - Corong: definisi aktivasi, tempat data, izin bawaan mati.
 - Logo: cek kemiripan dengan merek lain sebelum dipakai di Play Store.
@@ -57,12 +58,12 @@ Cara memperbarui:
 - HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
 
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
-- ID paket `id.klop.app` ([D]): tidak bisa diganti setelah unggahan pertama ke Play Console.
+- ID paket `id.klop.app` ([D]), perlu ditinjau karena nama akan berganti: tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
 
 ## Langkah berikutnya (usulan)
 
-- Perbaiki temuan audit di prototipe, mulai dari jalur input pengguna baru (temuan 1–6), lalu angka yang keliru (7–18).
+- Lanjutkan temuan audit yang belum: angka keliru dulu (7, 8, 9, 11, 12, 13, 15, 16), lalu sisanya. Status di `desain/03_audit_bagaimana_jika.md`.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
@@ -76,6 +77,15 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: jalur input pengguna baru di prototipe
+
+- Setup 2 punya enam cara catat; tiap cara punya layarnya sendiri: file, ketik per menu, tempel catatan, foto, atau langsung hitung stok. Tombol "Nanti" ada di setiap langkah.
+- Resep mengikuti menu yang dipilih; menu tanpa resep ditulis "Belum ada resep". Bakeri bisa per adonan.
+- Hitung: yang belum dihitung bukan 0, isian tersimpan, dan daftar di layar kirim bisa diketuk.
+- Beranda pengguna baru menampilkan apa yang kurang, bukan angka contoh.
+- Diuji di browser: enam cara input, lima jenis usaha, lebar 320–430. Belum diuji dengan file sungguhan atau di HP.
+- File: `prototipe/index.html`, `desain/03_audit_bagaimana_jika.md`, `desain/00_aturan_tertinggi_uiux.md`, `skills/ux-interaksi/SKILL.md`, `AGENTS.md`.
 
 **23 Des 2026 (lanjutan): balon kaca, slider, istilah, dan audit bagaimana-jika**
 - **Isi:** Rapor Menu menjadi balon kaca satu area yang bergerak dan memantul; slider baru yang mengalir; istilah kaku diganti ("di perbatasan", "hitung buta", dan lainnya).

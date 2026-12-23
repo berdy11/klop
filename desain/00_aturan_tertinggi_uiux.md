@@ -254,6 +254,13 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Paling banyak 10 gelembung [D]; sisanya menjadi "+N lagi" yang membuka daftar. 0 menu: keadaan kosong; 1–2 menu: diberi catatan bahwa perbandingan belum terbaca.
     - Warna pekat hanya bila "Efek kaca" dimatikan.
 55. **Setiap perubahan keadaan punya gerakan** (permintaan pemilik 23 Des 2026). Rinciannya di `02_motion_interaksi.md` §3.18. Warna gradasi tidak bisa bertransisi langsung; pudarkan lapisannya.
+56. **Kosong bukan nol, dan tidak ada jalan buntu** (dari audit bagaimana-jika, disetujui pemilik 23 Des 2026; rincian di `03_audit_bagaimana_jika.md`):
+    - yang belum diisi ditulis "belum dihitung", "belum ada resep", atau "belum diisi", dan tidak ikut dihitung;
+    - setiap langkah persiapan bisa ditunda dengan "Nanti" dan dilanjutkan dari tempat yang sama;
+    - setiap cara input punya layarnya sendiri; hasil baca otomatis selalu dicek pengguna;
+    - gagal membaca file selalu memberi jalan lain: file lain, ketik, atau nanti;
+    - angka tersimpan saat diketik; keluar tidak menghapus pekerjaan;
+    - pengguna baru tidak melihat angka contoh sebagai hasil usahanya.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
