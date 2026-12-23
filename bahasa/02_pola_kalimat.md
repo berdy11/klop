@@ -45,7 +45,7 @@ Hanya untuk penghapusan yang **tidak bisa diurungkan**. Selain itu, pakai snackb
 |---|---|---|
 | Hapus resep | **Hapus resep {menu}?** Laporan lama tetap memakai takaran yang berlaku saat itu. · [Batal] [Hapus resep] | **Delete the {menu} recipe?** Past reports keep the portions used at the time. · [Cancel] [Delete recipe] |
 | Hapus bahan | **Hapus {bahan} dari daftar?** Riwayat selisihnya tetap tersimpan, tetapi bahan ini tidak dihitung lagi mulai sekarang. · [Batal] [Hapus bahan] | **Remove {ingredient}?** Its gap history stays, but it won't be counted from now on. · [Cancel] [Remove ingredient] |
-| Hapus semua data (UU PDP) | **Hapus semua data Kloply di HP ini?** Resep, hitungan, dan riwayat terhapus dan tidak bisa dipulihkan, kecuali dari cadangan Google Drive. · [Batal] [Hapus semua data] | **Delete all Kloply data on this phone?** Recipes, counts, and history will be erased and can't be recovered, except from your Google Drive backup. · [Cancel] [Delete all data] |
+| Hapus semua data (UU PDP) | **Hapus semua data Kloply di HP ini?** Resep, hitungan, dan riwayat terhapus dan tidak bisa dipulihkan, kecuali yang sudah terkirim ke akunmu. · [Batal] [Hapus semua data] | **Delete all Kloply data on this phone?** Recipes, counts, and history will be erased and can't be recovered, except for entries already synced to your account. · [Cancel] [Delete all data] |
 | Hapus nama panggilan karyawan | **Hapus nama {nama_panggilan}?** Hitungan lama tetap ada, tercatat sebagai "Penghitung". · [Batal] [Hapus nama] | **Remove {nickname}?** Past counts stay, labelled "Counter". · [Cancel] [Remove name] |
 
 Catatan: akibat yang ditulis harus sesuai perilaku aplikasi yang sudah dibangun. Jika perilakunya berubah, kalimatnya wajib diubah. Jangan menebak.

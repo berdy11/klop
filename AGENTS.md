@@ -134,6 +134,7 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-kloply`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
 | Merancang, menulis kode, atau merilis aplikasi Android (layar beli, izin, privasi, akun, listing) | Skill bidangnya + `skills/agen/riset-kebijakan-google-play/SKILL.md` saat meninjau ulang | `kebijakan/google_play.md` |
 | Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
+| Email otomatis (kode masuk, pemberitahuan akun), SMTP, domain pengirim | `skills/agen/templat-email/SKILL.md` + `bahasa/SKILL.md` | `server/email/README.md` |
 | Meluncurkan agen riset, ilustrasi, atau prompt gambar | `skills/agen/README.md`, lalu skill yang ditunjuk | `skills/agen/agen-riset-dasar/SKILL.md` |
 
 Bila pekerjaanmu tidak ada di tabel, baca `README.md` dan dokumen bidang yang paling dekat, lalu usulkan skill baru di `skills/README.md` sebagai [D] (perlu disetujui pemilik).

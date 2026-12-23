@@ -22,6 +22,7 @@ Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa d
 | `riset-bahasa-asli` | Istilah dan sapaan asli per negara |
 | `riset-corong-konversi` | Corong, event, analitik, privasi |
 | `analisa-performa-apps` | Membaca data corong yang ditempel, lalu menentukan perbaikan |
+| `templat-email` | Email otomatis yang seragam, terbaca di semua aplikasi email, dan tidak masuk spam |
 | `audit-bagaimana-jika` | Menyimulasikan semua kondisi pengguna, data, dan isian, lalu mencatat layar yang rusak atau buntu |
 | `riset-aset-visual` | Audit gambar, arah gaya, inventaris aset |
 | `prompt-gambar-aset` | Prompt gambar transparan untuk semua aset |

@@ -1,0 +1,57 @@
+# Email Kloply
+
+> Status: templat siap, **belum dipasang**. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
+
+Semua email dirakit dari satu rangka. Ubah tampilan di `rangka.html` atau kalimat di `buat.pl`, lalu jalankan `perl server/email/buat.pl`. Jangan mengubah `templat/*.html` langsung. Aturan membuatnya: `skills/agen/templat-email/SKILL.md`; kalimatnya mengikuti `bahasa/SKILL.md`.
+
+## 1. SMTP
+
+Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per hari [E2]; ada panduan resmi untuk Supabase [E3]. Cadangan bila batas harian kurang: ZeptoMail, kredit pertama 10.000 email gratis selama 6 bulan [E4].
+
+1. Beli `kloply.app` (belum terdaftar saat dicek 23 Des 2026).
+2. Di Resend, tambahkan domain `mail.kloply.app`, lalu salin catatan DNS-nya (SPF dan DKIM) ke pengelola domain. Subdomain memisahkan reputasi email otomatis dari email biasa.
+3. Tambahkan DMARC di DNS: nama `_dmarc.kloply.app`, isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
+4. Di Resend, buat API key yang hanya boleh mengirim dan hanya untuk domain itu.
+5. Di Supabase, **Authentication → Emails → SMTP Settings**:
+
+| Kolom | Isi |
+|---|---|
+| Sender email | `akun@mail.kloply.app` |
+| Sender name | `Kloply` |
+| Host | `smtp.resend.com` |
+| Port | `465` |
+| Username | `resend` |
+| Password | API key dari langkah 4. **Hanya ditempel di Supabase**, tidak di repo atau chat |
+
+6. Matikan pelacakan klik dan buka email di Resend. Pelacakan mengubah link di email [E1].
+7. Setelah aktif, batas Supabase 30 email per jam [E5]. Naikkan di **Authentication → Rate Limits** sebelum rilis.
+
+## 2. Templat
+
+- **Authentication → Emails:** salin subjek dari `templat/SUBJEK.md` dan isi dari file dengan nama yang sama.
+- **Masa berlaku kode: 600 detik** (Sign In / Providers → Email → Email OTP expiration). Emailnya menulis "10 menit" [D], jadi keduanya harus sama. Panjang kode: 6 angka.
+- Nyalakan pemberitahuan keamanan: email diganti, cara masuk ditambah, dan cara masuk dihapus.
+- Undangan kepala cabang dikirim lewat WA, jadi templat "Invite user" tidak dipakai.
+- "Reset password" tetap diisi karena permintaannya bisa dikirim siapa saja, walau Kloply tidak memakai kata sandi.
+
+## 3. Uji sebelum dipakai
+
+- [ ] Kirim ke Gmail di Android (terang dan gelap), Gmail web, dan Outlook.
+- [ ] Masuk ke kotak masuk, bukan spam. Di Gmail, "Tampilkan yang asli" menunjukkan SPF, DKIM, dan DMARC lolos.
+- [ ] Pengguna baru dan pengguna lama sama-sama menerima kode, bukan link.
+- [ ] Ganti email: alamat lama dan baru tampil di tempat yang benar.
+- [ ] Kode lewat 10 menit ditolak.
+
+## Batas saat ini
+
+- Baru bahasa Indonesia. Bahasa lain menunggu keputusan bahasa awal.
+- Nama "Kloply" ditulis sebagai teks, bukan gambar, supaya tetap tampil saat gambar diblokir. Logo PNG bisa ditambahkan setelah ada domain untuk menyimpannya.
+- Tampilan baru diperiksa di Edge, belum di aplikasi email sungguhan.
+
+## Sumber (dibuka 23 Des 2026)
+
+- E1: https://supabase.com/docs/guides/auth/auth-email-templates
+- E2: https://resend.com/pricing
+- E3: https://resend.com/docs/send-with-supabase-smtp
+- E4: https://www.zoho.com/zeptomail/pricing.html
+- E5: https://supabase.com/docs/guides/auth/auth-smtp

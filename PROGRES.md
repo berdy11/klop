@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: atur keduanya di dasbor (daftar di README-nya), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
+- **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: beli domain dan pasang SMTP (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
 - Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
@@ -80,6 +80,12 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: templat email dan rencana SMTP
+
+- Skill baru `skills/agen/templat-email/`, disusun dari skill email Resend (MIT) dan pedoman Gmail.
+- Delapan email dari satu rangka di `server/email/`. Diperiksa di Edge; belum dikirim sungguhan.
+- Langkah SMTP (Resend) ditulis. Menunggu pemilik membeli domain dan membuat akun Resend.
 
 ### 23 Des 2026: cara masuk Google dan email
 

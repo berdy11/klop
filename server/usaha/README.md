@@ -65,9 +65,7 @@ Sumber: dokumentasi Supabase [Login with Google](https://supabase.com/docs/guide
 
 **Email (kode 6 angka, tanpa kata sandi)**
 
-- [ ] Templat "Magic link or OTP" **dan** "Confirm sign up" memakai `{{ .Token }}` tanpa tautan. Bila salah satu terlewat, pengguna baru menerima tautan, bukan kode.
-- [ ] SMTP sendiri sebelum dipakai pengguna. Pengirim bawaan hanya mengirim ke anggota tim proyek, 2 email per jam. Setelah SMTP dipasang, batas awalnya 30 per jam dan bisa dinaikkan.
-- [ ] Domain untuk alamat pengirim, misalnya `kloply.app`.
+- [ ] SMTP, domain pengirim, lalu templat: ikuti `server/email/README.md`. SMTP harus lebih dulu, karena templat proyek ini terkunci sebelum SMTP terpasang.
 - Akun dibuat otomatis saat kode pertama cocok, jadi daftar dan masuk memakai langkah yang sama.
 
 **Google**
