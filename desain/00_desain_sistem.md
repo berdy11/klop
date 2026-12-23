@@ -16,6 +16,7 @@ Status: **v0.2, 20 Des 2026** (menambah keputusan pemilik soal sudut, ilustrasi,
   - perhatikan: oker, ▲
   - cek: merah mawar, ◆
 - **Angka "Bahan hilang"** ditulis dengan tinta netral, bukan merah. Tujuannya agar pengguna tenang, bukan panik.
+- **Baris pembanding** ("Turun Rp… dari minggu lalu"): turun memakai merah mawar, termasuk angkanya (permintaan pemilik, 24 Des 2026). Catatan: di sini yang turun adalah bahan hilang, jadi hasilnya baik; penegasan pemilik masih ditunggu.
 - **Font:** **Inter** (SIL OFL 1.1), sans serif modern; `tnum` terverifikasi. Keputusan pemilik, 20 Des 2026: ganti dari Plus Jakarta Sans ke sans serif modern. Pemilihan Inter: [D] (perlu disetujui pemilik), karena sudah tercatat di `01_visual_warna.md` §4.1 dengan angka tabular terverifikasi.
 - **Ikon:** Phosphor.
 - **Ukuran sentuh:** minimal 48 dp. Tombol −/+ di layar hitung stok 56 dp.
@@ -58,6 +59,9 @@ Bagian ini adalah **simpanan aturan Apple HIG** (https://developer.apple.com/des
 | Toggles | …/toggles, 23 Des 2026 | Untuk dua keadaan yang berlawanan. Beda nyala dan mati harus jelas dan tidak hanya lewat warna. Gaya sakelar dipakai di baris daftar | Sakelar jingga tanpa ikon, dengan kata "Aktif" (butir 50) |
 | Segmented controls | …/segmented-controls, 23 Des 2026 | Pilihan yang berkaitan erat; paling banyak sekitar 5 di ponsel; lebar segmen sama; jangan campur teks dan gambar | Maksimal 3 segmen, teks saja (butir 50) |
 | Scroll views | …/scroll-views, 20 Des 2026 | Tunjukkan bahwa konten bisa digulir, misalnya dengan menampilkan konten terpotong sebagian di tepi. Jangan menaruh gulir di dalam gulir dengan arah yang sama; gulir mendatar di dalam gulir tegak boleh. Efek tepi gulir memisahkan bilah atas dari konten yang tergulir di belakangnya | Chips mendatar dengan tepi memudar dan chip terakhir terlihat sebagian. Tidak ada gulir tegak di dalam gulir tegak. Header menempel dengan blur dan garis tipis |
+| Buttons | …/buttons, 24 Des 2026 | Area sentuh minimal 44×44 pt. Wajib ada keadaan tekan. Tombol boleh menampilkan indikator aktivitas bila hasilnya tidak langsung, dengan label pengganti ("Checkout" menjadi "Checking out…") | Butir 61: spinner di kiri dan label proses; area sentuh 48 dp |
+| Progress indicators | …/progress-indicators, 24 Des 2026 | Pakai yang terukur bila bisa. Indikator harus terus bergerak. Hindari kata samar seperti "loading". Letaknya konsisten. Bila macet, jelaskan masalah dan tindakannya | Impor memakai langkah nyata; tombol memakai spinner; pesan setelah 10 detik; tanpa kata "Memuat" di tombol |
+| Toolbars | …/toolbars, 24 Des 2026 | Memuat judul dan tombol kembali atau tutup standar di tepi depan. Judul ringkas (saran di bawah 15 karakter). Kurangi latar bilah; pakai efek tepi gulir bila perlu membedakan dari isi | Butir 64: bilah sub halaman menempel, latar hanya saat isi lewat, tepi bawah memudar. Judul seperti "Hitungan siap dikirim" lebih panjang dari saran itu |
 | Tab bars | …/tab-bars, 20 Des 2026 | Tab bar untuk navigasi, bukan aksi. Tetap terlihat saat pindah bagian; hanya boleh tertutup modal. Jumlah tab secukupnya; hindari tab "More" yang meluap. Jangan menyembunyikan atau menonaktifkan tombol tab. Sertakan label satu kata di setiap tab. Lebih baik ikon terisi. Badge untuk info penting | 5 tab, nav tetap tampil di layar utama. **Label ditiadakan atas keputusan pemilik** (berbeda dengan HIG; lihat tabel keputusan). Ikon aktif terisi. Badge titik pada Catat |
 
 ## Keputusan atas perbedaan antar-dokumen

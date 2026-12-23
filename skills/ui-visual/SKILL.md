@@ -42,10 +42,16 @@ description: Aturan visual Kloply: token warna (terang/gelap), kaca glassmorphis
 - [ ] Tata letak tahan teks Indonesia panjang dan font scale 200%.
 - [ ] Semua teks lolos `bahasa/SKILL.md`.
 
-## Slider dan balon kaca
+## Tombol dan bilah atas
+
+- **Menunggu:** warna tombol tetap, spinner 18 dp garis 2 dp di kiri label, lebar tidak berubah (butir 61 di `desain/00_aturan_tertinggi_uiux.md`).
+- **Belum siap:** latar `sunk`, teks `t2`, tanpa bayangan, kontras minimal 4,5:1. Jangan memakai opacity. Kalimat yang kurang 14 sp di atas tombol (butir 62).
+- **Bilah atas sub halaman:** menempel, ikon dan judul sejajar tengah (selisih maksimal 1 px), latar pekat hanya saat isi lewat di belakangnya (butir 64).
+
+## Slider dan gelembung
 
 - **Slider:** jalur 8 dp tanpa garis tepi, bagian terisi jingga, tombol geser putih 28 dp berbayang lembut. Nilai tampil di kanan judul, batas bawah dan atas di bawah jalur. Jangan memakai tampilan bawaan sistem, karena jalurnya menghitam.
-- **Balon kaca:** warna tembus pandang dengan pantulan di kiri atas. Warna pekat hanya bila "Efek kaca" dimatikan. Teks tetap minimal 4,5:1.
+- **Gelembung:** kaca tembus pandang, cahaya dari kiri atas, tepi halus sewarna gelembungnya, tanpa bayangan jatuh. Warna rata hanya bila "Efek kaca" dimatikan (butir 68). Teks minimal 4,5:1 di titik terburuk.
 
 ## Larangan
 

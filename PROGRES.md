@@ -9,7 +9,7 @@ Cara memperbarui:
 
 ---
 
-## Posisi sekarang (per 23 Des 2026)
+## Posisi sekarang (per 24 Des 2026)
 
 - **Nama:** **Kloply** (pemilik, 23 Des 2026), satu aplikasi universal. ID paket `app.kloply`. Folder dan repo masih memakai nama lama.
 - **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); skema bersama sudah ditulis dan diuji (`server/usaha/`) dan sudah terpasang.
@@ -65,6 +65,9 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
+- Pemilik memilih suara hapus dan gambar pembuka baru.
+- Pindahkan butir 60–71 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
+- Rancang pilihan rentang untuk laporan bahan hilang, dari hitungan ke hitungan.
 - Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
@@ -79,6 +82,22 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: waktu, proses tombol, bilah atas, layar sempit, gelembung, rentang waktu, efek aksi
+
+Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android. Aturannya butir 61–71 di `desain/00_aturan_tertinggi_uiux.md`.
+
+- Jam mengikuti zona waktu HP (WIB, WITA, WIT, atau GMT±n) tanpa izin lokasi.
+- Tombol yang menunggu hasil menampilkan proses; tombol yang belum siap menyebut yang kurang. Pilihan di persiapan tidak lagi terisi sejak awal.
+- Bilah atas sub halaman menempel dan judulnya sejajar dengan ikon kembali. Semua daftar diuji dengan 100 baris.
+- Layar 320 dan 360 diperbaiki: harga, satuan, dan tombol tidak pecah baris; nama di atas isian.
+- Gelembung bergerak sejak awal dengan tombol "Hentikan gerakan"; tetap kaca, tepi halus, tanpa bayangan.
+- Rapor Menu: rentang waktu siap pakai dan kalender. Kurang dari 14 hari tidak dikelompokkan.
+- Efek hapus, tambah, setujui, kirim, dan salah isi, dengan bunyi buatan sendiri. Sakelar Suara dan Getaran di Lainnya. Riset: `desain/03_gerak_aksi_dan_suara.md`, skill `skills/agen/riset-gerak-dan-suara/`.
+- Ikon menu bar: pemilik memilih set D (garis dengan aksen). Ikon Hitung diganti toples berisi; versi kotak bisa dicoba di panel. Titik penanda dihapus; logo sebagai ikon tengah dicoba lalu ditolak (butir 71).
+- Tiga prompt gambar pengganti dua wadah ada di dokumen lokal `riset/prompt_gambar.md`.
+- Belum dicek: bunyi dan getar di HP sungguhan.
+- Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, suara hapus (3 pilihan), ikon Hitung (toples atau kotak), gambar pembuka, dan warna "Turun" pada bahan hilang.
 
 ### 24 Des 2026: isian kode enam kotak
 

@@ -94,7 +94,7 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 16. **Whitespace seimbang:** tidak ada area kosong besar di satu sisi kartu sementara sisi lain penuh. Satu angka utama per kartu, lalu grafik selebar kartu, lalu ubin pendukung.
 17. **Grafik dasbor yang menarik:** bentuknya mengikuti butir 47 (garis, bukan batang). Grafik muncul sekali saat dibuka, tanpa loop.
 18. **Teks di dalam atau di samping grafik kecil tidak boleh lebih besar dari teks pendukung.** Cincin kecil (36 dp) tanpa angka di dalam; angkanya ditulis di sampingnya dengan ukuran label (14–15 sp).
-19. **Header ikut tergulir, tanpa latar, garis, atau blur** (pembaruan pemilik, 20 Des 2026). Ini menggantikan aturan header tempel sebelumnya, yang menurut pemilik terlihat buruk.
+19. **Header ikut tergulir, tanpa latar, garis, atau blur** (pembaruan pemilik, 20 Des 2026). **Sejak 24 Des 2026 hanya untuk tab utama; sub halaman mengikuti butir 64.** Ini menggantikan aturan header tempel sebelumnya, yang menurut pemilik terlihat buruk.
     - **Sub halaman** (rincian bahan, Gratis atau Pro, kirim hitungan, dan sejenisnya): tombol kembali/tutup **sebaris dengan judul**. Tidak boleh ada baris header yang hanya berisi tombol kembali lalu ruang kosong.
     - Pil status atau aksi tambahan diletakkan di bawah judul, bukan di header kosong.
 20. **Chips satu baris digulir mendatar bila tidak muat.** Chip tidak boleh diperkecil, dipadatkan, dipotong kata, atau turun baris. Tepi kanan memudar 32 dp sebagai petunjuk ada lanjutan; ada ruang 16 dp setelah chip terakhir agar bisa digulir sampai habis; snap ke awal chip. Chips pilihan yang memang sedikit (misal 4 alasan buang) boleh membungkus ke baris berikutnya. **Wajib benar-benar bisa digeser:** sentuh (Android), seret mouse, dan roda mouse (pratinjau desktop). Uji dengan menggeser, bukan hanya melihat.
@@ -280,6 +280,73 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - **Di baliknya hanya ada satu isian asli.** Tempel sekali mengisi semua kotak, dan isi otomatis tetap jalan. WCAG 2.2 butir 3.3.8 mencontohkan enam kolom terpisah yang hanya terisi satu saat ditempel sebagai desain yang gagal (https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html, dibuka 24 Des 2026).
     - Ada tombol "Tempel kode". Papan klip hanya dibaca saat tombol itu ditekan [D]. Spasi, tanda hubung, dan kalimat di sekitar kode diabaikan.
     - Di Android, jenis isi otomatis yang ada hanya untuk kode SMS (`ContentType.SmsOtpCode`); untuk kode email belum ditemukan, jadi tombol tempel wajib ada.
+61. **Tombol yang menunggu hasil selalu menunjukkan prosesnya** (permintaan pemilik, 24 Des 2026).
+    - Berlaku untuk semua tombol yang memanggil server, membuka layanan lain, atau bekerja lebih dari 1 detik: kirim kode, periksa kode, masuk Google, buat dan batalkan link, undangan, cabang, hapus akun, langganan, baca foto, siapkan gambar.
+    - Saat ditekan: spinner 18 dp di kiri, label berganti menjadi proses nyata ("Mengirim kode…", bukan "Memuat…"). Warna, lebar, dan tinggi tombol tetap. Tekanan kedua diabaikan.
+    - Lebih dari 10 detik: beri tahu sinyalnya lambat dan tidak perlu ditekan lagi. Gagal: tombol kembali seperti semula, isian tidak hilang, dan ada kalimat apa yang harus dilakukan.
+    - Pekerjaan yang jumlahnya diketahui (misal impor 52 menu) memakai langkah dan angka nyata, bukan spinner.
+    - **Simpan ke HP tidak memakai spinner** karena langsung jadi. Tanpa jeda buatan. Lama tunggu di prototipe hanya contoh.
+    - Layar ditutup saat menunggu: hasilnya tidak boleh memindahkan pengguna ke layar lain.
+    - Kirim ulang kode baru bisa ditekan setelah 60 detik, dan sisa detiknya terlihat.
+    - Pembaca layar: `aria-busy` dan pengumuman status. Gerak dikurangi: spinner berdenyut pelan, bukan berhenti.
+    - Dasar: HIG Buttons dan Progress indicators; NN/g (response times, progress indicators); Primer (loading, button).
+62. **Tombol belum bisa dipakai sampai isiannya lengkap, dan alasannya terlihat** (permintaan pemilik, 24 Des 2026).
+    - **Tidak ada pilihan yang sudah ditandai** di Setup dan di formulir: jenis usaha, cara catat, file, lama penjualan, takaran, bahan, satuan, cabang. Nama usaha dan jam hitung kosong dengan contoh di placeholder. Alasannya: pilihan bawaan yang tidak diperiksa langsung menjadi angka laporan yang salah.
+    - Tombol abu dengan teks yang tetap terbaca (kontras minimal 4,5:1), bukan dipudarkan. Di atasnya ada **satu kalimat tentang satu hal yang kurang** ("Pilih jenis usahamu dulu"). Kalimat berganti mengikuti isian dan hilang saat lengkap.
+    - Bila tetap ditekan: layar bergulir ke bagian yang kurang, kalimatnya disorot, dan isiannya difokuskan. Tidak diam saja.
+    - Secara teknis tidak memakai `disabled`, tetapi `aria-disabled` dan `aria-describedby`, supaya tetap terbaca pembaca layar. Di Compose: `semantics { disabled() }` dengan klik yang tetap ditangani.
+    - **Tetap aktif:** langkah yang boleh dilewati (harga belanja, resep kosong "Lewati dulu", menu yang belum dicocokkan), tombol Kembali dan Batal.
+    - **Tetap terisi sejak awal:** saran yang berasal dari data pengguna (harga belanja terakhir setelah bahannya dipilih, pola pindah bahan), takaran contoh yang ditulis "perkiraan", sakelar, dan langganan bulanan di paywall (keputusan pemilik 23 Des 2026).
+    - Pertentangan yang dicatat: GOV.UK menyarankan menghindari tombol nonaktif, dan `AGENTS.md` §1.4 meminta selalu ada isian bawaan. Permintaan pemilik yang dipakai; kekurangan tombol nonaktif ditutup dengan kalimat dan perilaku di atas.
+63. **Waktu mengikuti zona waktu HP** (permintaan pemilik, 24 Des 2026).
+    - Format: "Sab 26 Des, 09.30 WIB". Tanpa detik. WIB, WITA, WIT untuk Indonesia; negara lain memakai singkatan dari sistem.
+    - Kejadian disimpan sebagai titik waktu UTC (`timestamptz`), lalu ditampilkan menurut HP yang membukanya. Link yang dibuat di Jakarta tampil dalam WITA di HP Makassar.
+    - **Tanpa izin lokasi.** Zona waktu dan bahasa sudah tersedia dari Android (`ZoneId.systemDefault()`, bahasa aplikasi per sistem). Google Play meminta izin lokasi hanya untuk fitur yang memang membutuhkannya.
+    - Jam hitung harian mengikuti zona waktu usaha [D] (perlu disetujui pemilik).
+64. **Bilah atas sub halaman menempel; judul sejajar tengah dengan tombol kembali** (permintaan pemilik, 24 Des 2026). Ini memperbarui butir 19 untuk sub halaman.
+    - Berlaku untuk **setiap layar yang punya tombol kembali atau tutup**, tanpa melihat panjang isinya sekarang. Tab utama tetap ikut tergulir karena navigasinya sudah ada di bawah.
+    - Saat di atas: tanpa latar. Saat isi lewat di belakangnya: latar warna layar yang pekat, memudar di tepi bawah. Tanpa garis, bayangan, atau blur.
+    - Titik tengah judul (atau judul dan keterangannya) sama dengan titik tengah ikon, selisih paling besar 1 px. Judul paling banyak 2 baris.
+    - Tombol keputusan (Kirim hitungan, Setujui, Minta hitung ulang) mengambang di bawah, karena daftarnya bisa panjang.
+    - Dasar: HIG Toolbars; NN/g Sticky Headers (kecil, pekat, gerak minimal); Android `pinnedScrollBehavior`.
+65. **Setiap layar berdaftar diuji dengan 100 baris**, bukan hanya isi contoh (permintaan pemilik, 24 Des 2026).
+    - Panel peninjau punya "Jumlah data: Banyak (100 baris)". Yang dicek: tombol kembali tetap bisa ditekan setelah digulir sampai habis, tombol utama terlihat, dan tidak ada yang meluber.
+    - Lebih dari 20 baris: ada kolom cari. Catatan yang terus bertambah tampil sebagian (5 di layar ringkasan, 20 di layar daftar), lalu "Lihat 20 lagi".
+    - Daftar yang harus diperiksa semuanya (hasil baca, resep, harga) tetap tampil penuh.
+66. **Layar sempit tidak boleh merusak teks** (permintaan pemilik, 24 Des 2026).
+    - Lebar terkecil yang wajib rapi: 320 dp. Dasar: [WCAG 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+    - Yang tidak boleh pecah baris: teks tombol, chip, label status, harga, serta angka dengan satuannya ("7 botol", "18 Des", "22.42 WITA").
+    - Bila ruang kurang, **pindahkan seluruh kelompoknya**, jangan mengecilkan kolom nama sampai turun per kata. Contoh: di layar "Berapa yang terjual?" dan "Resep", nama di atas, isian selebar baris di bawahnya.
+    - Baris terakhir tidak boleh hanya berisi satu kata sisa. Judul, nama, dan petunjuk pendek memakai `text-wrap: balance`; paragraf memakai `pretty` ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/text-wrap)). Di Compose: `LineBreak.Heading` untuk judul dan `LineBreak.Paragraph` untuk isi ([Android](https://developer.android.com/develop/ui/compose/text/style-paragraph)).
+    - Sampai 350 dp: padding layar dan kartu 16 dp, bukan 24 dan 20 [D]. Ukuran huruf tidak turun di bawah 12 sp.
+    - Tombol pilihan cepat selebar isinya dan mengisi baris, bukan kolom sama lebar yang memaksa teksnya turun.
+    - Cek dengan pengukuran, bukan hanya mata: jumlah baris, lebar baris terakhir, dan kotak teks yang saling menimpa, di 320 dan 360, termasuk sheet.
+67. **Gerakan yang jalan sendiri: bergerak sejak awal, pengguna yang memegang tombol berhenti** (permintaan pemilik, 24 Des 2026).
+    - Jangan menyuruh pengguna menggerakkan sesuatu. Kalimat seperti "Geser untuk melempar" tidak dipakai.
+    - Tombolnya selalu terlihat di dekat grafik, dengan ikon dan kata: "Hentikan gerakan", lalu "Gerakkan". Dasar: [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+    - Bila animasi dikurangi, keadaan awalnya diam, tetapi tombol "Gerakkan" tetap ada.
+68. **Gelembung Rapor Menu tetap kaca, dengan tepi halus dan tanpa bayangan** (permintaan pemilik, 24 Des 2026). Melengkapi butir 54.
+    - Mode "Efek kaca" aktif: badan tembus pandang, warnanya memadat ke arah tepi, kilau kecil di kiri atas, dan cahaya lembut yang menembus di kanan bawah.
+    - Garis tepi 1 dp memakai warna gelembungnya sendiri yang dilemahkan. Jangan garis gelap atau hitam. **Tanpa bayangan jatuh.**
+    - "Efek kaca" dimatikan: warna rata, tepi tetap halus.
+    - Teks di dalamnya minimal 4,5:1 di titik terburuk sepanjang teks, bukan hanya di tengah.
+69. **Aksi punya gerak, bunyi, dan getar yang singkat** (permintaan pemilik, 24 Des 2026). Resep, dasar, dan angkanya di `03_gerak_aksi_dan_suara.md`.
+    - Hapus: isi baris tersedot ke tombol sampahnya, daftar merapat, bunyi desis pendek, dan "Urungkan" langsung tersedia.
+    - Tambah belanja atau bahan terbuang: catatan kecil terbang ke tab Catat, tabnya berdenyut, barisnya disorot sebentar. Terbang hanya dipakai bila tujuannya terlihat di layar.
+    - Data berubah saat ditekan dan tidak menunggu gerak. Ketukan kedua pada baris yang sedang dihapus diabaikan.
+    - Bunyi yang sama paling banyak dua kali berturut-turut. Tidak ada bunyi saat menghitung stok, berpindah layar, atau melihat angka kerugian.
+    - Lainnya, Tampilan dan suara: sakelar "Suara", "Getaran", dan "Kurangi animasi" terpisah. Bawaan suara aktif [D] (perlu disetujui pemilik).
+    - Suara tidak pernah menjadi satu-satunya tanda; hasilnya selalu tertulis juga.
+70. **Rentang waktu bisa dipilih sendiri** (permintaan pemilik, 24 Des 2026).
+    - Susunannya: panah mundur, tombol rentang yang menyebut tanggal dan jumlah hari, panah maju. Panah bergeser sepanjang rentangnya sendiri, supaya yang dibandingkan sama panjang [D].
+    - Tombol rentang membuka pilihan siap pakai (7, 14, 28 hari terakhir, bulan ini, bulan lalu) dan "Pilih tanggal sendiri" berupa kalender. Dasar: [NN/g Date input](https://www.nngroup.com/articles/date-input/): kalender cocok untuk memilih rentang dekat hari ini, dan tanggal yang tidak masuk akal tidak ditawarkan. Di Compose: [`DateRangePicker`](https://developer.android.com/develop/ui/compose/components/datepickers).
+    - Tanggal di luar data tidak bisa dipilih. Rentang data disebut di judul lembar.
+    - Kurang dari 14 hari di Rapor Menu: terjual dan untung tetap tampil, pengelompokan tidak, dan alasannya ditulis. Batas 14 hari adalah aturan Kloply [D] (`01_mekanisme.md`).
+    - Laporan bahan hilang hanya bisa memakai rentang **dari hitungan ke hitungan**, karena selisih butuh stok awal dan stok akhir. Tanggal bebas tidak ditawarkan di sana. Pilihan ini belum dirancang.
+71. **Ikon menu bar: garis tipis dengan satu bagian jingga** (pilihan pemilik, 24 Des 2026).
+    - Kotak 24, tebal garis 1,5, bagian jingga 2. Tinggi dan lebar gambar seimbang antar ikon, sekitar 16.
+    - Beranda rumah, Hitung toples berisi, Catat kertas dan pena, Menu cangkir, Lainnya penggeser. Logo tidak dipakai sebagai ikon menu (sudah dicoba dan ditolak pemilik).
+    - Tanpa titik penanda di atas ikon. Yang perlu dicocokkan tampil sebagai kartu di layar Catat.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
@@ -299,7 +366,12 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Alur bertahap: bingkai tetap, isi berganti halus, tombol utama menempel di bawah.
 - [ ] Tidak ada yang meluber atau terpotong di 320–430 dp, terang dan gelap.
 - [ ] Kontras AA lolos; status tidak hanya warna.
-- [ ] Header penting tetap menempel saat digulir, tanpa celah di atasnya.
+- [ ] Bilah atas sub halaman menempel, judul sejajar tengah dengan ikon (butir 64); semua daftar dicoba dengan 100 baris (butir 65).
+- [ ] Tombol yang menunggu menunjukkan proses (butir 61); tombol yang belum siap menyebut yang kurang (butir 62).
+- [ ] Di 320 dan 360 tidak ada satuan, harga, atau tombol yang pecah baris, dan tidak ada baris sisa satu kata (butir 66).
+- [ ] Gerakan yang jalan sendiri punya tombol berhenti yang terlihat (butir 67).
+- [ ] Hapus bisa diurungkan; bunyi dan getar bisa dimatikan dan tidak menjadi satu-satunya tanda (butir 69).
+- [ ] Jam memakai zona waktu HP, tanpa izin lokasi (butir 63).
 - [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
 - [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.
 - [ ] Tangkapan layar sudah dilihat sendiri sebelum lapor selesai.

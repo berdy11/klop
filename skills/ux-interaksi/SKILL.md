@@ -25,6 +25,11 @@ description: Aturan alur dan interaksi Kloply: token durasi, easing dan spring, 
 - **Batas durasi:** aksi sering ≤250 ms (input hitung ≤150 ms); satu koreografi ≤900 ms; tidak ada animasi UI >600 ms kecuali proses nyata.
 - **Count-up "Bahan hilang"** dimulai dari angka periode lalu, sekali per laporan baru, tanpa haptic.
 - **Jujur soal proses:** langkah nyata dengan angka nyata ("Mencocokkan menu 34/52"). Tanpa spinner untuk kerja <1 detik.
+- **Tombol yang menunggu hasil** (server, layanan lain, kerja >1 detik): spinner di kiri dan label proses nyata, ukuran tetap, tekanan kedua diabaikan, pesan setelah 10 detik, pulih bila gagal. Cek **semua** tombol di layar. Rincian: `desain/00_aturan_tertinggi_uiux.md` butir 61.
+- **Tombol belum siap:** Setup dan formulir dimulai tanpa pilihan bawaan; tombol abu sampai lengkap, dengan satu kalimat tentang yang kurang; bila ditekan, tunjukkan isiannya. Langkah yang boleh dilewati tetap aktif. Butir 62.
+- **Waktu:** ikut zona waktu HP (WIB, WITA, WIT), tanpa detik, tanpa izin lokasi. Butir 63.
+- **Bilah atas:** layar dengan tombol kembali memakai bilah yang menempel; tab utama ikut tergulir. Butir 64.
+- **Daftar:** uji setiap layar dengan 100 baris. Butir 65.
 - **Shimmer hanya di 2 tempat** (Beranda saat hitung ulang, Rapor Menu pertama kali), tunda 300 ms, tampil minimal 400 ms, satu sapuan per layar, berhenti di 10 detik dan diganti teks + persen. Data lokal tampil langsung.
 - **Haptic** hanya untuk konfirmasi perubahan status dan ambang gestur. Fallback tanpa haptic, bukan `vibrate(ms)`. Tidak ada haptic pada angka kerugian. Hormati setelan sistem.
 - **Reduced motion:** baca `ANIMATOR_DURATION_SCALE` / `MediaQueryData.disableAnimations`, plus setelan "Kurangi animasi" dan "Efek kaca" di aplikasi. Setiap animasi punya versi setara tanpa gerak.
@@ -35,7 +40,10 @@ description: Aturan alur dan interaksi Kloply: token durasi, easing dan spring, 
 - **Onboarding:** 6 langkah `01_mekanisme.md` §11, tanpa akun/KTP/rekening; Aha #1 tanpa hitung stok; tanpa confetti dan lencana.
 - **Semua perubahan keadaan bergerak** (`02_motion_interaksi.md` §3.18): sakelar, segmen, navbar, buka-tutup, sheet, dan kartu gulir. Cek dengan mengukur posisi per ±50 ms, bukan hanya membaca kode.
 - **Slider mengalir, tidak melompat per langkah.** Tombol geser mengejar jari per bingkai; yang dibulatkan hanya angka yang tampil (misal ke Rp100). Papan ketik tetap berpindah per langkah. Berlaku untuk semua isian geser baru.
-- **Grafik balon** (Rapor Menu): bergerak pelan, memantul, tidak pernah bertumpuk, berhenti saat sheet terbuka atau di luar layar, punya tombol "Jeda", dan diam bila animasi dikurangi.
+- **Grafik balon** (Rapor Menu): bergerak sejak awal, memantul, tidak pernah bertumpuk, dan berhenti saat sheet terbuka atau di luar layar. Tombol "Hentikan gerakan"/"Gerakkan" selalu terlihat. Bila animasi dikurangi, awalnya diam (butir 67).
+- **Layar sempit:** ikuti butir 66. Angka dengan satuan, harga, dan tombol tidak pecah baris; yang pindah adalah seluruh kelompoknya.
+- **Efek aksi (hapus, tambah, simpan, setujui, kirim, salah isi):** pakai resep `desain/03_gerak_aksi_dan_suara.md` dan butir 69. Jangan membuat bunyi atau gerak baru di luar tabelnya. Bunyi dan getar bisa dimatikan.
+- **Rentang waktu:** ikuti butir 70: pilihan siap pakai, kalender, dan panah maju mundur.
 - **Performa:** animasikan hanya translation/scale/rotation/alpha; turun tingkat otomatis bila >5% frame lewat 16 ms.
 
 ## Checklist selesai
@@ -46,6 +54,8 @@ description: Aturan alur dan interaksi Kloply: token durasi, easing dan spring, 
 - [ ] Perilaku di tingkat perangkat Penuh / Hemat / Minimal ditulis.
 - [ ] Alur diuji untuk satu tangan, tangan basah, lampu redup, dan sinyal hilang.
 - [ ] Semua teks lolos `bahasa/SKILL.md`.
+- [ ] Setiap tombol sudah digolongkan: langsung jadi, menunggu, atau belum siap; keadaan gagal dan sinyal lambat sudah dicoba.
+- [ ] Setiap layar dicoba dengan 100 baris dan digulir sampai habis.
 - [ ] Keadaan kosong, sebagian terisi, gagal baca, dan keluar di tengah sudah dirancang (`desain/00_aturan_tertinggi_uiux.md` butir 56).
 
 ## Larangan

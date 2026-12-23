@@ -326,7 +326,7 @@ Karena aplikasi offline-first, "refresh" berarti menarik hasil link hitung karya
   - Info saja: **4 detik**.
   - Saat aksesibilitas aktif: gunakan `AccessibilityManager.getRecommendedTimeoutMillis()` (API 29+).
   - Timer dijeda selama jari menyentuh snackbar.
-- **Satu aksi saja**, berupa teks: "Batalkan".
+- **Satu aksi saja**, berupa teks: "Urungkan".
 - **Haptic:** tidak ada.
 - **Reduced motion:** fade saja, tanpa geser. Item langsung hilang dan kembali.
 
@@ -390,11 +390,11 @@ Permintaan pemilik 23 Des 2026. Nilai di bawah [D], memakai token §2; dipasang 
 | Buka-tutup | Tinggi mengalir 350 ms, isi memudar, panah berputar | Langsung |
 | Sheet dan modal | Sheet naik 500 ms, isinya menyusul 50 ms per bagian; layar di belakang mengecil ke 96,5% | Memudar 150 ms |
 | Slider | Tombol geser mengejar jari per bingkai, tanpa lompatan per langkah; membesar 12% saat dipegang | Langsung mengikuti jari |
-| Balon Rapor Menu | Gelembung melayang 18 px/detik, memantul antar gelembung dan dinding, penyok sebentar saat bertabrakan, bisa dilempar. Berhenti saat sheet terbuka atau di luar layar | Diam di tempat |
+| Balon Rapor Menu | Gelembung melayang 18 px/detik, memantul antar gelembung dan dinding, penyok sebentar saat bertabrakan, bisa dilempar. Berhenti saat sheet terbuka atau di luar layar | Awalnya diam; tombol "Gerakkan" tetap ada |
 | Kartu gulir (mendatar dan tegak) | Kartu di tepi mengecil ke 95% dan memudar ke 80%, mengikuti posisi jari | Diam |
 | Pilihan harga, tab paket, periode Rapor | Isi memudar atau bergeser 16 px, 200–300 ms | Langsung |
 
-- Balon bergerak terus, berbeda dari §4 butir 5. Ini permintaan langsung pemilik (23 Des 2026). Syaratnya: ada tombol "Jeda", karena [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) meminta gerakan otomatis lebih dari 5 detik bisa dijeda.
+- Balon bergerak terus, berbeda dari §4 butir 5. Ini permintaan langsung pemilik (23 Des 2026). Syaratnya: ada tombol "Hentikan gerakan", karena [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) meminta gerakan otomatis lebih dari 5 detik bisa dijeda.
 - Kartu gulir digerakkan posisi gulir, bukan waktu, jadi tidak melanggar §4 butir 10. Latar tetap diam (§4 butir 4).
 - Gerakan 350 ms pada sakelar dan segmen melewati batas 250 ms di §4 butir 7. Dipakai karena token `spring.fast.spatial` memang 350 ms dan sebagian besar jarak sudah ditempuh di awal. [D] (perlu disetujui pemilik).
 
