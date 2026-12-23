@@ -55,7 +55,6 @@ Cara memperbarui:
 - Pilihan font **Inter** sebagai sans serif modern ([D]).
 - HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
 
-- Gaya peta Rapor Menu: A Bidang, B Cahaya, C Gelembung, atau D Nama saja (pilih di panel peninjau prototipe).
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
 - ID paket `id.klop.app` ([D]): tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
@@ -75,6 +74,12 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+**23 Des 2026 (lanjutan): balon kaca, slider, istilah, dan audit bagaimana-jika**
+- **Isi:** Rapor Menu menjadi balon kaca satu area yang bergerak dan memantul; slider baru yang mengalir; istilah kaku diganti ("di perbatasan", "hitung buta", dan lainnya).
+- **Aturan:** butir 54 di `desain/00_aturan_tertinggi_uiux.md`, `desain/02_motion_interaksi.md` §3.18, `bahasa/00_panduan_gaya.md`, skill `ux-interaksi` dan `ui-visual`.
+- **Skill baru:** `skills/agen/audit-bagaimana-jika`. Hasil auditnya ditulis ke `desain/03_audit_bagaimana_jika.md` (agen masih berjalan saat commit ini).
+- **Status:** baru di prototipe; belum ada di aplikasi Android.
 
 **23 Des 2026 (lanjutan): gerakan, ikon berlebihan, tombol Google, dan gaya peta**
 - **Isi:** gerakan dipasang di sakelar, segmen, navbar, buka-tutup, sheet, dan kartu gulir; ikon yang mengulang teks dihapus; tombol Google pindah ke bawah email; empat gaya peta Rapor dalam satu kartu.

@@ -42,6 +42,11 @@ description: Aturan visual Klop: token warna (terang/gelap), kaca glassmorphism 
 - [ ] Tata letak tahan teks Indonesia panjang dan font scale 200%.
 - [ ] Semua teks lolos `bahasa/SKILL.md`.
 
+## Slider dan balon kaca
+
+- **Slider:** jalur 8 dp tanpa garis tepi, bagian terisi jingga, tombol geser putih 28 dp berbayang lembut. Nilai tampil di kanan judul, batas bawah dan atas di bawah jalur. Jangan memakai tampilan bawaan sistem, karena jalurnya menghitam.
+- **Balon kaca:** warna tembus pandang dengan pantulan di kiri atas. Warna pekat hanya bila "Efek kaca" dimatikan. Teks tetap minimal 4,5:1.
+
 ## Larangan
 
 - Gradien ungu-biru, kartu premium holografis, tombol sparkle/AI, glow/neon, emoji, ilustrasi 3D (kecuali satu gambar di `01_visual_warna.md` §6.10), maskot.

@@ -131,9 +131,10 @@ Urutan keputusan [S: BS-padanan, disesuaikan K]:
 2. **Padanan Indonesia yang lazim dipakai**: unduh, unggah, kata sandi, pengaturan, cadangan, impor, ekspor.
 3. **Istilah asing yang sudah umum di dunia kafe/HP tetap**, tegak (tanpa miring) di UI: *outlet, barista, kasir, WA, QRIS, link, void, varian, promo, tester, Pro*. Alasan: padanan resminya justru membingungkan pemilik kafe ("tautan", "luring").
 4. **Padanan kaku dilarang** walau benar menurut kamus: *luring* (pakai "tanpa internet"), *tautan* (pakai "link"), *surel* (pakai "email"), *gawai* (pakai "HP"), *peladen* (pakai "server", dan sebaiknya tidak disebut sama sekali).
-5. **Istilah akuntansi disembunyikan**: COGS, variance, shrinkage, yield, menu engineering tidak muncul di UI. HPP boleh muncul **kecil di sebelah** "Modal per porsi". [K, 00_konsep §6]
-6. Di dokumen teknis dan kode, istilah aslinya tetap (salt, hash, variance). [K, aturan proyek]
-7. Jangan membuat istilah baru. Bila ragu, cek KBBI/PASTI, lalu putuskan di glosarium. [S: BS-padanan]
+5. **Jangan menerjemahkan istilah kata per kata.** Tanyakan: apakah pemilik kafe mengucapkannya? "Hitung buta" dan "di perbatasan" terdengar terjemahan. Istilah usaha yang memang dipakai boleh muncul: stok opname, HPP, omzet, balik modal. Pakai BEP/titik impas hanya untuk arti sebenarnya, yaitu [jumlah yang harus terjual agar biaya tertutup](https://ukmindonesia.id/baca-deskripsi-posts/cara-menghitung-break-even-point-bep-untuk-bisnis-kamu) (dibuka 23 Des 2026), bukan untuk batas kelompok menu. [K, pemilik 23 Des 2026]
+6. **Istilah akuntansi disembunyikan**: COGS, variance, shrinkage, yield, menu engineering tidak muncul di UI. HPP boleh muncul **kecil di sebelah** "Modal per porsi". [K, 00_konsep §6]
+7. Di dokumen teknis dan kode, istilah aslinya tetap (salt, hash, variance). [K, aturan proyek]
+8. Jangan membuat istilah baru. Bila ragu, cek KBBI/PASTI, lalu putuskan di glosarium. [S: BS-padanan]
 
 Urutan kata Indonesia: yang diterangkan di depan. "Laporan mingguan", bukan "mingguan laporan"; "media sosial", bukan "sosial media". [S: BS-eyd]
 Kata kerja tunggal, bukan "melakukan + benda": "menghitung", bukan "melakukan penghitungan". [S: BS-eyd]

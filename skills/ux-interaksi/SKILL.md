@@ -29,10 +29,13 @@ description: Aturan alur dan interaksi Klop: token durasi, easing dan spring, ka
 - **Haptic** hanya untuk konfirmasi perubahan status dan ambang gestur. Fallback tanpa haptic, bukan `vibrate(ms)`. Tidak ada haptic pada angka kerugian. Hormati setelan sistem.
 - **Reduced motion:** baca `ANIMATOR_DURATION_SCALE` / `MediaQueryData.disableAnimations`, plus setelan "Kurangi animasi" dan "Efek kaca" di aplikasi. Setiap animasi punya versi setara tanpa gerak.
 - **Tidak memblokir input.** Pengguna selalu bisa mengetuk berikutnya.
-- **Hitung stok:** solid, kontras tinggi, hitung buta (angka sistem tidak tampil), validasi lembut tanpa dialog blokir, target <7 menit untuk 15 bahan.
+- **Hitung stok:** solid, kontras tinggi, angka stok catatan tidak ditampilkan ke penghitung, validasi lembut tanpa dialog blokir, target <7 menit untuk 15 bahan.
 - **Error impor:** tampil di langkah tempat terjadinya, warna oker untuk yang bisa diperbaiki, satu tombol perbaikan, tanpa shake layar.
 - **Empty state:** ikon garis + satu kalimat + satu tombol tindakan.
 - **Onboarding:** 6 langkah `01_mekanisme.md` §11, tanpa akun/KTP/rekening; Aha #1 tanpa hitung stok; tanpa confetti dan lencana.
+- **Semua perubahan keadaan bergerak** (`02_motion_interaksi.md` §3.18): sakelar, segmen, navbar, buka-tutup, sheet, dan kartu gulir. Cek dengan mengukur posisi per ±50 ms, bukan hanya membaca kode.
+- **Slider mengalir, tidak melompat per langkah.** Tombol geser mengejar jari per bingkai; yang dibulatkan hanya angka yang tampil (misal ke Rp100). Papan ketik tetap berpindah per langkah. Berlaku untuk semua isian geser baru.
+- **Grafik balon** (Rapor Menu): bergerak pelan, memantul, tidak pernah bertumpuk, berhenti saat sheet terbuka atau di luar layar, punya tombol "Jeda", dan diam bila animasi dikurangi.
 - **Performa:** animasikan hanya translation/scale/rotation/alpha; turun tingkat otomatis bila >5% frame lewat 16 ms.
 
 ## Checklist selesai
@@ -48,7 +51,7 @@ description: Aturan alur dan interaksi Klop: token durasi, easing dan spring, ka
 
 - Confetti, partikel, suara "tada", lencana berkilau.
 - Angka kerugian memerah, berkedip, bergetar, berdenyut, atau memantul; count-up dari Rp0 setiap buka aplikasi.
-- Parallax, blob bergerak, animasi radius blur, kaca bertumpuk.
+- Parallax, blob latar bergerak (balon Rapor Menu adalah pengecualian atas permintaan pemilik), animasi radius blur, kaca bertumpuk.
 - Shimmer dekoratif, spinner palsu, jeda buatan.
 - Animasi masuk per item saat menggulir; shake seluruh layar.
 - Lottie/Rive untuk hal yang bisa digambar kode, terutama di Beranda dan Hitung.

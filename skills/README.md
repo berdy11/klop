@@ -15,6 +15,6 @@ Titik masuk tetap `../AGENTS.md`. Baca itu dulu, lalu skill yang sesuai.
 | `harga-paywall/` | Paket, harga, paywall lembut, Google Play Billing |
 | `backend-data/` | Offline-first, event append-only, cadangan Drive, relay (belum final) |
 | `../bahasa/SKILL.md` (`bahasa-klop`) | Semua teks pengguna: gaya, glosarium UI, pola kalimat, lokalisasi, listing |
-| `agen/` (15 skill, lihat `agen/README.md`) | Tugas agen riset dan aset yang bisa dipakai ulang, juga di proyek lain |
+| `agen/` (16 skill, lihat `agen/README.md`) | Tugas agen riset dan aset yang bisa dipakai ulang, juga di proyek lain |
 
 Skill baru: tambahkan foldernya, baris di tabel ini, dan baris di Peta Skill `AGENTS.md` §3. Nama folder huruf kecil dengan tanda hubung, sama dengan `name` di frontmatter.

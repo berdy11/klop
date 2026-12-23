@@ -176,7 +176,7 @@ Rinciannya di `ilmu/02_menu_engineering.md`.
   | Puzzle | **Untung besar, kurang laku** |
   | Dog | **Kurang laku, untung kecil** |
 
-- **Tanda "di perbatasan":** muncul jika item dekat ambang. Rasio CM ÷ acuan kelompok (profit factor) juga ditampilkan.
+- **Tanda "nyaris {kelompok}" atau "rawan turun":** muncul jika item dekat ambang (sebelumnya "di perbatasan"). Rasio CM ÷ acuan kelompok (profit factor) juga ditampilkan.
 - **Saran tindakan berupa simulasi, bukan perintah [S]:**
   - Arah tindakan per kategori mengikuti literatur.
   - Angka yang ditampilkan:

@@ -285,7 +285,7 @@ Konteksnya: tangan basah, gudang redup, target < 7 menit untuk 15 bahan (`01_mek
   - **Titik tidak terbang dari tengah [D].** Gerak dari tengah memberi kesan nilai berubah, padahal tidak.
   - **Ganti periode** (item sama, nilai baru): titik **bergerak** ke posisi baru dengan `spring.default.spatial`. Di sini gerak bermakna, karena menunjukkan menu naik atau turun kelas. Titik yang pindah kuadran mendapat label kecil "pindah ke Andalan".
   - **Ganti kelompok** (kopi → non-kopi): itemnya berbeda, jadi pakai fade through, bukan gerak.
-  - Item "di perbatasan": cincin putus-putus statis, tanpa pulsa.
+  - Item "nyaris" atau "rawan turun": ditandai di daftar, bukan di balon.
 - **Haptic:** tidak ada. Memilih titik dengan ketukan memakai `SEGMENT_TICK` hanya saat menggeser pilihan antar-titik dengan jari.
 - **Reduced motion:** titik langsung di posisi. Ganti periode memakai crossfade.
 
@@ -389,9 +389,12 @@ Permintaan pemilik 23 Des 2026. Nilai di bawah [D], memakai token §2; dipasang 
 | Navbar | Penanda bergeser dan meregang; ikon garis dan ikon isi berganti memudar. Navbar turun di layar tanpa tab dan naik saat kembali | Langsung |
 | Buka-tutup | Tinggi mengalir 350 ms, isi memudar, panah berputar | Langsung |
 | Sheet dan modal | Sheet naik 500 ms, isinya menyusul 50 ms per bagian; layar di belakang mengecil ke 96,5% | Memudar 150 ms |
+| Slider | Tombol geser mengejar jari per bingkai, tanpa lompatan per langkah; membesar 12% saat dipegang | Langsung mengikuti jari |
+| Balon Rapor Menu | Gelembung melayang 18 px/detik, memantul antar gelembung dan dinding, penyok sebentar saat bertabrakan, bisa dilempar. Berhenti saat sheet terbuka atau di luar layar | Diam di tempat |
 | Kartu gulir (mendatar dan tegak) | Kartu di tepi mengecil ke 95% dan memudar ke 80%, mengikuti posisi jari | Diam |
 | Pilihan harga, tab paket, periode Rapor | Isi memudar atau bergeser 16 px, 200–300 ms | Langsung |
 
+- Balon bergerak terus, berbeda dari §4 butir 5. Ini permintaan langsung pemilik (23 Des 2026). Syaratnya: ada tombol "Jeda", karena [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) meminta gerakan otomatis lebih dari 5 detik bisa dijeda.
 - Kartu gulir digerakkan posisi gulir, bukan waktu, jadi tidak melanggar §4 butir 10. Latar tetap diam (§4 butir 4).
 - Gerakan 350 ms pada sakelar dan segmen melewati batas 250 ms di §4 butir 7. Dipakai karena token `spring.fast.spatial` memang 350 ms dan sebagian besar jarak sudah ditempuh di awal. [D] (perlu disetujui pemilik).
 

@@ -188,7 +188,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 151 | Bundle | **Paket** | Bundle | combo | KON |
 | 152 | Needs matching | **Perlu dicocokkan** | Needs matching | unmapped | KON |
 | 153 | Ignore (consignment item) | **Abaikan** | Ignore | — | KON |
-| 154 | Blind count | **Hitung buta** | Blind count | — | KON |
+| 154 | Blind count | **Tanpa melihat stok catatan** (bukan "hitung buta") | Blind count | — | KON |
 | 155 | Count link | **Link hitung** | Count link | — | KON |
 | 156 | Awaiting approval | **Menunggu disetujui** | Awaiting approval | pending | KON |
 | 157 | Spot check | **Cek silang** | Spot check | audit | KON |
@@ -199,7 +199,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 162 | Confidence: certain / likely / verify | **Pasti / Mungkin / Cek dulu** | Sure / Likely / Verify first | — | KON |
 | 163 | Possible cause | **Kemungkinan sebabnya** | Possible cause | penyebab (tanpa "kemungkinan") | KON |
 | 164 | Coverage | **Bahan yang dihitung = X% biaya bahan** | Counted = X% of ingredient cost | coverage | KON 01 §2 |
-| 165 | Audit trail | **Jejak** (siapa, kapan, dari mana) | History | audit trail, log | KON |
+| 165 | Audit trail | **Riwayat perubahan** (siapa, kapan, dari mana) | History | audit trail, log | KON |
 | 166 | Revision | **Revisi** | Edit history | — | — |
 | 167 | Team note | **Catatan tim** | Team note | — | KON |
 | 168 | Owner version / Team version | **Versi Pemilik / Versi Tim** | Owner / Team version | — | KON |
@@ -212,7 +212,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 175 | Matched (brand word) | **klop** ("Minggu ini 92% klop") | 92% matched | — | KON |
 | 176 | Simulation | **Simulasi** | Simulation | saran (untuk angka harga) | KON 01 §10 |
 | 177 | Safe sales floor | **Batas aman penjualan** | Break-even sales | — | KON |
-| 178 | Borderline | **Di perbatasan** | Borderline | — | KON |
+| 178 | Borderline | **Nyaris {kelompok}** bila sedikit lagi naik, **Rawan turun** bila sedikit lagi turun (bukan "di perbatasan") | Borderline | — | KON |
 
 ## F. Navigasi (tab bawah)
 

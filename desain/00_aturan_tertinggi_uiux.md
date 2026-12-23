@@ -248,7 +248,11 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Dasar: [NN/g Comparison tables](https://www.nngroup.com/articles/comparison-tables/): centang untuk ya/tidak, teks untuk nilai lain (Klop memakai teks untuk keduanya, permintaan pemilik), warna kolom tipis boleh selama kontrasnya cukup. Menonjolkan satu kolom adalah permintaan pemilik, bukan anjuran sumber itu.
 52. **Ikon hanya bila berguna** (permintaan pemilik 23 Des 2026). Ikon dipertahankan bila ia sendiri tombolnya (kembali, tutup, hapus, tambah, navbar) atau membedakan pilihan. Ikon yang hanya mengulang teks di sebelahnya dihapus, termasuk centang di sakelar, segmen, dan tabel.
 53. **Tombol Google di bawah isian email/nomor HP**, dipisah kata "atau", dengan logo dan teks rata tengah (permintaan pemilik 23 Des 2026). Warna logo dan tombol tetap mengikuti UIX-12 di `kebijakan/google_play.md`.
-54. **Peta Rapor Menu tetap satu kartu besar** (permintaan pemilik 23 Des 2026). Gayanya menunggu pilihan pemilik: A Bidang, B Cahaya, C Gelembung, D Nama saja. Nama menu tidak boleh saling menimpa di lebar 320–430.
+54. **Peta Rapor Menu: balon kaca dalam satu area** (pilihan pemilik 23 Des 2026). Tanpa empat potongan area.
+    - Warna = kelompok, ukuran = untung total. Letak tidak punya arti, dan itu ditulis di "Cara membaca".
+    - Nama selalu di dalam gelembung. Gelembung terkecil dibesarkan sedikit supaya namanya terbaca [D].
+    - Paling banyak 10 gelembung [D]; sisanya menjadi "+N lagi" yang membuka daftar. 0 menu: keadaan kosong; 1–2 menu: diberi catatan bahwa perbandingan belum terbaca.
+    - Warna pekat hanya bila "Efek kaca" dimatikan.
 55. **Setiap perubahan keadaan punya gerakan** (permintaan pemilik 23 Des 2026). Rinciannya di `02_motion_interaksi.md` §3.18. Warna gradasi tidak bisa bertransisi langsung; pudarkan lapisannya.
 
 **Cek sebelum menyerahkan**

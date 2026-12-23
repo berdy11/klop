@@ -158,7 +158,7 @@ Catatan hasil hitung: versi pertama kaca gelap (putih 7–14% tanpa tint, blob 4
 ### 2.3 Mode tema
 
 - Bawaan mengikuti sistem (`isSystemInDarkTheme` / `MediaQuery.platformBrightness`).
-- Ada pilihan manual Terang / Gelap / Ikuti sistem di Pengaturan.
+- Ada pilihan manual Terang / Gelap / Ikuti HP di Pengaturan.
 - **Tidak memakai dynamic color (Material You)** untuk aksen, agar status dan aksen tidak bergeser mengikuti wallpaper dan bentrok.
 
 ### 2.4 Hubungan dengan Material 3
