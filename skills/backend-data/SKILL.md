@@ -1,11 +1,11 @@
 ---
 name: backend-data
-description: Aturan data dan backend Klop (BELUM FINAL, dibahas nanti): offline-first, data sebagai event append-only, cadangan ke Google Drive milik pengguna, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, kandidat Supabase gratis, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
+description: Aturan data dan backend Klop (rancangan belum final): offline-first, data sebagai event append-only, cadangan ke Google Drive milik pengguna, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
 ---
 
 # Skill: backend dan data
 
-> **Status: belum final, dibahas nanti.** Urutan kerja proyek: UI/UX dulu, lalu backend dan paywall. Jangan membangun server atau skema final sebelum pemilik meminta. Isi skill ini merangkum keputusan yang sudah ada saja.
+> **Status:** pemilik memilih Supabase pada 23 Des 2026. Proyek Supabase dan skemanya belum dibuat. Isi skill ini merangkum keputusan yang sudah ada.
 
 ## Baca dulu
 
@@ -25,7 +25,7 @@ description: Aturan data dan backend Klop (BELUM FINAL, dibahas nanti): offline-
   1. relay link hitung karyawan (berlaku 12 jam, dihapus setelah diterima pemilik);
   2. verifikasi langganan Google Play.
 - **Data usaha pengguna tidak disimpan permanen di server.**
-- **Kandidat utama Supabase** (preferensi pemilik). Batas paket gratis wajib dicek ulang di https://supabase.com/pricing sebelum dipakai. Risiko jeda otomatis setelah 1 minggu tidak aktif: pindah ke Pro sebelum ada pelanggan berbayar.
+- **Server memakai Supabase** (keputusan pemilik, 23 Des 2026). Batas paket gratis wajib dicek ulang di https://supabase.com/pricing sebelum dipakai. Risiko jeda otomatis setelah 1 minggu tidak aktif: pindah ke Pro sebelum ada pelanggan berbayar.
 - **UU PDP:** data minimal, hanya nama panggilan, bisa dihapus. Mode per shift tanpa nama sebagai bawaan.
 - **Tanpa akun wajib** untuk pemilik maupun karyawan (link hitung tanpa akun).
 

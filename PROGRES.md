@@ -12,12 +12,14 @@ Cara memperbarui:
 ## Posisi sekarang (per 23 Des 2026)
 
 - **Nama dan target:** Klop, untuk Indonesia (dikunci pemilik 23 Des 2026). Nama repo, folder, logo, dan prototipe tidak berubah. Aplikasi untuk pasar global adalah proyek terpisah nanti, dengan nama lain.
-- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend belum dimulai.
+- **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); proyek dan skemanya belum dibuat.
 - **Prototipe layar:** `prototipe/index.html`, satu file HTML/CSS/JS mandiri, bingkai ponsel 390×844. Lebar bisa diganti 320–430 lewat panel peninjau.
   - Buka langsung di browser. Font Inter dimuat dari Google Fonts, jadi perlu internet; tanpa internet font jatuh ke system-ui.
   - Layar: perkenalan, masuk, Setup 1–6, Aha, Beranda, kosong, rincian bahan, Hitung, Hitung aktif, kirim hitung, karyawan, setuju, Catat, cocokkan, Menu, rincian menu, Rapor Menu, Paket, Pengaturan, dan sheet (rumus, simulasi, belanja, paywall).
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
+
+- **Aplikasi Android:** kerangka, mesin hitung, tema, perkenalan, dan Beranda sudah ditulis, tetapi **belum pernah dirakit atau diuji**. GitHub Actions belum bisa berjalan sampai akun GitHub pemilik aktif kembali. Beranda masih memakai data contoh.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -53,8 +55,15 @@ Cara memperbarui:
 - Pilihan font **Inter** sebagai sans serif modern ([D]).
 - HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
 
+- Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
+- ID paket `id.klop.app` ([D]): tidak bisa diganti setelah unggahan pertama ke Play Console.
+- Android minimal 8.0 / minSdk 26 ([D]).
+
 ## Langkah berikutnya (usulan)
 
+- Jalankan workflow "Aplikasi Klop", perbaiki sampai lolos, lalu periksa tangkapan layarnya terhadap prototipe.
+- Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
+- Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
 - Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
@@ -65,6 +74,12 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+**23 Des 2026 (lanjutan): kode aplikasi pertama** (commit `d28a53b`)
+- **Isi:** `aplikasi/` (modul `:mesin` Kotlin murni dan `:app` Compose) dan `.github/workflows/aplikasi.yml`.
+- **Mesin hitung:** selisih, rata-rata tertimbang, dan status menurut `01_mekanisme.md` §2-3, dengan tes dari contoh susu di prototipe.
+- **Belum terbukti:** belum ada tes yang dijalankan, karena perakitan pertama ditolak GitHub sebelum mulai.
+- **Backend:** pemilik memilih Supabase; `AGENTS.md` §4 dan skill `backend-data` disesuaikan.
 
 **23 Des 2026 (lanjutan): audit dan perbaikan desain dengan unslop** (belum di-commit)
 - **Arahan pemilik:** nama tetap Klop, Indonesia saja. Pasar global menyusul sebagai aplikasi lain setelah Klop tampil di Play Store. Kode aplikasi ditunda sampai desain selesai dicek.

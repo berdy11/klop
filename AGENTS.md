@@ -144,7 +144,7 @@ Bila pekerjaanmu tidak ada di tabel, baca `README.md` dan dokumen bidang yang pa
 2. UI/UX (sedang berjalan: `desain/`, `bahasa/`).
 3. Backend dan paywall (belum final, dibahas nanti).
 
-Pemilik meminta kode aplikasi dimulai pada 23 Des 2026. Platform: **Kotlin + Jetpack Compose** di folder `aplikasi/`, dirakit dan diuji oleh GitHub Actions (`.github/workflows/`). Server dan paywall tetap menunggu perintah pemilik.
+Pemilik meminta kode aplikasi dimulai pada 23 Des 2026. Platform: **Kotlin + Jetpack Compose** di folder `aplikasi/`, dirakit dan diuji oleh GitHub Actions (`.github/workflows/`). Server memakai **Supabase** (instruksi pemilik, 23 Des 2026), dengan batas di `skills/backend-data/SKILL.md`. Paywall tetap menunggu perintah pemilik.
 
 ## 5. Selesai berarti
 
