@@ -347,6 +347,19 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Kotak 24, tebal garis 1,5, bagian jingga 2. Tinggi dan lebar gambar seimbang antar ikon, sekitar 16.
     - Beranda rumah, Hitung toples berisi, Catat kertas dan pena, Menu cangkir, Lainnya penggeser. Logo tidak dipakai sebagai ikon menu (sudah dicoba dan ditolak pemilik).
     - Tanpa titik penanda di atas ikon. Yang perlu dicocokkan tampil sebagai kartu di layar Catat.
+72. **Setiap jumlah bisa diketik, dan papan ketiknya papan angka** (permintaan pemilik, 24 Des 2026).
+    - Tombol "+" dan "−" hanya jalan pintas untuk koreksi kecil, tidak pernah satu-satunya cara. Dasar: NN/g, Input Steppers [S].
+    - Bilangan bulat dan kode verifikasi: `inputmode="numeric"` (Compose `KeyboardType.Number`). Jumlah yang bisa pecahan: `inputmode="decimal"` (`KeyboardType.Decimal`), koma dan titik sama-sama diterima. Jangan `type="number"`. Dasar: GOV.UK Design System, Text input; MDN, inputmode [S].
+    - Saat isian disentuh: kursor terlihat, isi lama terpilih sehingga angka baru langsung menggantikannya.
+    - Tombol papan ketik "berikutnya" pindah ke isian angka berikutnya; di Hitung stok langsung ke bahan berikutnya tanpa menutup papan ketik. Isian terakhir memakai "selesai". Dasar: MDN, enterkeyhint [S].
+    - Kosong atau bukan angka tidak pernah diam-diam menjadi angka lama; tombol simpan menyebut yang kurang (butir 62).
+    - Isian yang sedang diketik dan tombol utamanya tidak boleh tertutup papan ketik (Compose `imePadding`).
+73. **Sakelar di kanan, seluruh baris bisa diketuk** (temuan pemilik, 24 Des 2026). Tulisan di kiri, sakelar di ujung kanan, dekat jempol kanan.
+74. **Atur jarak tepi, bukan mengunci ukuran isi** (koreksi pemilik, 24 Des 2026).
+    - Gambar, grafik, kartu, dan isian mengisi lebar yang tersisa setelah jarak kiri-kanan. Ukuran mati dalam px tidak dipakai untuk isi.
+    - Batas tinggi hanya pengaman di layar pendek supaya teks tidak tertutup tombol.
+    - Setiap perubahan ukuran dilihat di 320, 390, 430, dan 600, bukan hanya di layar sempit.
+75. **Satuan satu huruf ditulis lengkap** (permintaan pemilik, 24 Des 2026): gram, liter. Yang lebih dari satu huruf tetap: ml, kg.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.

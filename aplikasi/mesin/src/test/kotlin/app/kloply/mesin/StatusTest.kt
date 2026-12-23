@@ -41,7 +41,7 @@ class StatusTest {
     @Test fun formatIndonesia() {
         assertEquals("Rp194.250", rupiah(194_250))
         assertEquals("−Rp1.000", rupiah(-1_000))
-        assertEquals("106,5\u00A0L", jumlah(106.5, "L"))
+        assertEquals("106,5\u00A0liter", jumlah(106.5, "liter"))
         assertEquals("1.250,75", angka(1250.75))
         assertEquals("−0,5", angka(-0.5))
         assertEquals("0", angka(-0.001))

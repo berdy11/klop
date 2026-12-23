@@ -56,6 +56,8 @@ description: Aturan alur dan interaksi Kloply: token durasi, easing dan spring, 
 - [ ] Semua teks lolos `bahasa/SKILL.md`.
 - [ ] Setiap tombol sudah digolongkan: langsung jadi, menunggu, atau belum siap; keadaan gagal dan sinyal lambat sudah dicoba.
 - [ ] Setiap layar dicoba dengan 100 baris dan digulir sampai habis.
+- [ ] Setiap jumlah bisa diketik dengan papan angka; "+" dan "−" bukan satu-satunya cara (butir 72).
+- [ ] Sakelar di kanan dan seluruh barisnya bisa diketuk (butir 73).
 - [ ] Keadaan kosong, sebagian terisi, gagal baca, dan keluar di tengah sudah dirancang (`desain/00_aturan_tertinggi_uiux.md` butir 56).
 
 ## Larangan

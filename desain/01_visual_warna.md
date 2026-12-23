@@ -459,7 +459,7 @@ Keputusan pemilik, 23 Des 2026 [K]: **satu layar**, menggantikan empat kartu (ke
 Keputusan pemilik, 23 Des 2026 [K], menggantikan aturan vektor datar 20 Des 2026.
 
 - **Gambar terpilih (pemilik, 24 Des 2026):** grafik dua garis di papan, `desain/gambar/hero-dua-garis.webp` (1024 px, transparan). Garis atas = yang benar-benar terpakai, garis bawah = yang seharusnya, penanda gelap = selisihnya. Gambar lama (`hero-dua-wadah-v2.webp`, `hero-dua-wadah-asli.webp`, `hero-baki-asli.webp`) disimpan sebagai cadangan.
-- **Ukuran di layar perkenalan:** tinggi 28% layar, paling besar 212 [D]. Pemilik menilai 296 terlalu besar; gambar harus seimbang dengan judul dan tombol, dan mengecil lebih dulu supaya kalimat tidak tertutup tombol di HP kecil.
+- **Ukuran di layar perkenalan:** jarak kiri-kanan gambar 48 di dalam margin layar [D], lebarnya mengikuti sisa layar (butir 74 di `00_aturan_tertinggi_uiux.md`). Di layar pendek gambar mengecil lebih dulu supaya kalimat tidak tertutup tombol.
 - **Satu gambar 3D halus** hanya untuk layar perkenalan dan feature graphic Google Play: benda dapur keramik matte, paling banyak tiga benda, cahaya lembut dari kiri atas, sudut sekitar 20°, satu titik jingga, latar transparan.
 - **Penjelasan fitur memakai potongan UI asli** yang digambar kode, supaya ikut bahasa, mata uang, dan mode gelap. Datanya cocok dengan layar lain.
 - **Layar kosong memakai ilustrasi kecil segaya** (pemilik, 23 Des 2026); daftarnya di `00_aturan_tertinggi_uiux.md` butir 57. Ini menggantikan "satu gambar saja" di atas dan "ikon garis" di §7 butir 4.

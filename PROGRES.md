@@ -84,7 +84,7 @@ Cara memperbarui:
 
 ### 24 Des 2026: waktu, proses tombol, bilah atas, layar sempit, gelembung, rentang waktu, efek aksi
 
-Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android. Aturannya butir 61–71 di `desain/00_aturan_tertinggi_uiux.md`.
+Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android. Aturannya butir 61–75 di `desain/00_aturan_tertinggi_uiux.md`.
 
 - Jam mengikuti zona waktu HP (WIB, WITA, WIT, atau GMT±n) tanpa izin lokasi.
 - Tombol yang menunggu hasil menampilkan proses; tombol yang belum siap menyebut yang kurang. Pilihan di persiapan tidak lagi terisi sejak awal.
@@ -94,9 +94,10 @@ Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android.
 - Rapor Menu: rentang waktu siap pakai dan kalender. Kurang dari 14 hari tidak dikelompokkan.
 - Efek hapus, tambah, setujui, kirim, dan salah isi, dengan bunyi buatan sendiri. Sakelar Suara dan Getaran di Lainnya. Riset: `desain/03_gerak_aksi_dan_suara.md`, skill `skills/agen/riset-gerak-dan-suara/`.
 - Ikon menu bar: pemilik memilih set D (garis dengan aksen). Ikon Hitung diganti toples berisi; versi kotak bisa dicoba di panel. Titik penanda dihapus; logo sebagai ikon tengah dicoba lalu ditolak (butir 71).
-- Gambar perkenalan diganti grafik dua garis di papan (`desain/gambar/hero-dua-garis.webp`), tinggi 28% layar, paling besar 212. Dicek di 320×568 dan 390×780, terang dan gelap.
+- Gambar perkenalan diganti grafik dua garis di papan (`desain/gambar/hero-dua-garis.webp`), lebarnya mengikuti layar dengan jarak tepi tetap (butir 74).
 - Suara hapus final: usapan pelan (pilihan pemilik).
 - Bahan hilang turun = hijau, naik = merah (keputusan pemilik).
+- Isian angka: semua jumlah bisa diketik dengan papan angka, sakelar pindah ke kanan, satuan g dan L ditulis gram dan liter (butir 72–75). Contoh di aplikasi Android ikut memakai "liter".
 - Belum dicek: bunyi dan getar di HP sungguhan.
 - Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, dan ikon Hitung (toples atau kotak).
 

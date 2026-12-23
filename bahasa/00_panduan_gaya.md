@@ -108,12 +108,12 @@ Catatan EN: listing dan app berbahasa Inggris tetap menampilkan **rupiah** selam
 
 | Satuan | Tulis | Hindari |
 |---|---|---|
-| gram, kilogram | 250 g, 2,5 kg | gr, Kg, 250gr |
-| mililiter, liter | 200 ml, 1 L | ltr, lt, 1l (mirip angka 1) |
+| gram, kilogram | 250 gram, 2,5 kg | g, gr, Kg, 250gr (satuan satu huruf ditulis lengkap; pemilik, 24 Des 2026) |
+| mililiter, liter | 200 ml, 1 liter | L, ltr, lt, 1l |
 | buah/butir/potong | 12 butir, 9 potong | pcs (kecuali dari data kasir) |
 | kemasan | 3 pak, 2 karton, 1 ikat, 1 sak | — |
 | pecahan kemasan | 3 pak + ½ | 3,5 pak (untuk kemasan terbuka) |
-| satuan dapur | 1 sdm (= 12 g), 1 centong (= 150 g) | angka gram tebakan |
+| satuan dapur | 1 sdm (= 12 gram), 1 centong (= 150 gram) | angka gram tebakan |
 | porsi/gelas | 300 gelas, 120 porsi | cup (kecuali nama menu) |
 
 ## 6. Panjang teks

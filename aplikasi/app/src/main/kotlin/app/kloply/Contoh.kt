@@ -54,12 +54,12 @@ object Contoh {
         ),
         bahan = listOf(
             BarisBahan(
-                "Susu UHT full cream", R.drawable.ic_tetes, "L",
+                "Susu UHT full cream", R.drawable.ic_tetes, "liter",
                 PeriodeBahan(18.0, 18_500.0, listOf(Belanja(96.0, 1_776_000)), stokAkhir = 7.5, seharusnya = 96.0, terbuang = 2.0),
                 normal, "Mungkin takaran lebih dari resep, atau ada yang basi belum dicatat.",
             ),
             BarisBahan(
-                "Gula aren cair", R.drawable.ic_botol, "L",
+                "Gula aren cair", R.drawable.ic_botol, "liter",
                 PeriodeBahan(4.0, 58_000.0, listOf(Belanja(12.0, 696_000)), stokAkhir = 7.0, seharusnya = 7.8),
                 listOf(0.08, 0.09, 0.10, 0.08), "Coba cek takaran gula di resep dengan Uji takar.",
             ),

@@ -992,7 +992,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 }
 @container hp (max-width:350px){.hcar{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}}
 #s-onb{container-type:size}
-.heroImg{width:auto;max-width:100%;height:clamp(110px,28cqh,212px)}
+.onbVis{padding-inline:48px}.heroImg{width:100%;height:auto;max-height:max(110px,calc(100cqh - 370px))}
 /* ---------- Gelembung kaca: tembus pandang, cahaya dari kiri atas, warna memadat ke tepi, tepi halus, tanpa bayangan jatuh ----------
    --f badan, --e tepi, --p tengah, --q dekat tepi, --k cahaya yang menembus di kanan bawah */
 .ph .quad[data-v=G] .bal[data-c=A],.qmini .ba{--f:#F58433;--e:#E56A15;--p:64%;--q:90%;--k:.42;--ft:#2A1405}
@@ -1035,6 +1035,12 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 /* ---------- Efek aksi ---------- */
 .terbang{position:absolute;left:0;top:0;z-index:60;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--acc);color:#1F1206}.terbang .ic{width:20px;height:20px}
 .sorot{animation:sorot 900ms cubic-bezier(.2,0,0,1)}@keyframes sorot{0%,35%{background-color:var(--accT)}100%{background-color:transparent}}
+.qketik,.hketik{border:0;outline:0;background:transparent;color:var(--t1);padding:0;margin:0;text-align:center;font-family:inherit;caret-color:var(--accG);min-width:0;-webkit-appearance:none;appearance:none}
+.qketik{flex:0 1 auto;max-width:100%}
+.qketik::placeholder,.hketik::placeholder{color:var(--t3);opacity:1}
+/* Hitung: angka bergulir saat memakai tombol, kursor dan ketikan terlihat saat mengetik */
+.hketik{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;background:var(--surf)}
+.hketik:focus{opacity:1}
 </style>
 </head>
 <body>
@@ -1402,7 +1408,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    <div class="hdr sub"><button class="icbtn" data-back aria-label="Kembali"><svg class="ic"><use href="#i-back"/></svg></button><div class="grow"><p class="cap">12–18 Des · kulkas bar</p><h1 class="t-screen">Susu UHT full cream</h1></div></div>
    <div class="rowf"><span class="pill cek">Selisih besar</span></div>
    <p class="n-lg num mt8">Rp194.250 <span class="small" style="font-weight:500">hilang</span></p>
-   <p class="small">Lebih 10,5 L dari seharusnya. Biasanya di usahamu lebih 2–3%, minggu ini 10,9%.</p>
+   <p class="small">Lebih 10,5 liter dari seharusnya. Biasanya di usahamu lebih 2–3%, minggu ini 10,9%.</p>
 
    <div class="solid mt16" style="padding:16px">
     <p class="lbl">Seharusnya vs sebenarnya terpakai</p>
@@ -1410,8 +1416,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    </div>
 
    <div class="solid mt12">
-    <div class="row nodiv" style="cursor:default"><span class="sw-b" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Belum jelas</span><span class="cap">lebih 8,5 L dari seharusnya</span></div><div class="rt"><span class="n-in num">Rp157.250</span></div></div>
-    <div class="row" style="cursor:default"><span class="sw-a" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Sudah jelas sebabnya</span><span class="cap">terbuang tercatat 2 L (basi)</span></div><div class="rt"><span class="n-in num">Rp37.000</span></div></div>
+    <div class="row nodiv" style="cursor:default"><span class="sw-b" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Belum jelas</span><span class="cap">lebih 8,5 liter dari seharusnya</span></div><div class="rt"><span class="n-in num">Rp157.250</span></div></div>
+    <div class="row" style="cursor:default"><span class="sw-a" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Sudah jelas sebabnya</span><span class="cap">terbuang tercatat 2 liter (basi)</span></div><div class="rt"><span class="n-in num">Rp37.000</span></div></div>
    </div>
 
    <p class="sec-t">Kemungkinan penyebab</p>
@@ -1424,11 +1430,11 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    <p class="sec-t">Cara menghitungnya</p>
    <div class="solid" style="padding:4px 16px">
     <table class="prev" style="margin:8px 0;font-size:14px;line-height:20px">
-     <tr><td>Stok awal (Jum 11 Des)</td><td class="num" style="text-align:right">18 L</td></tr>
-     <tr><td>+ Belanja (8 karton × 12)</td><td class="num" style="text-align:right">96 L</td></tr>
-     <tr><td>− Stok akhir (Jum 18 Des)</td><td class="num" style="text-align:right">7,5 L</td></tr>
-     <tr><th>= Sebenarnya terpakai</th><th class="num" style="text-align:right;color:var(--t1)">106,5 L</th></tr>
-     <tr><td>Seharusnya: 312 kopi susu × 150 ml + 148 latte × 200 ml + 98 cokelat susu × 200 ml</td><td class="num" style="text-align:right">96 L</td></tr>
+     <tr><td>Stok awal (Jum 11 Des)</td><td class="num" style="text-align:right">18 liter</td></tr>
+     <tr><td>+ Belanja (8 karton × 12)</td><td class="num" style="text-align:right">96 liter</td></tr>
+     <tr><td>− Stok akhir (Jum 18 Des)</td><td class="num" style="text-align:right">7,5 liter</td></tr>
+     <tr><th>= Sebenarnya terpakai</th><th class="num" style="text-align:right;color:var(--t1)">106,5 liter</th></tr>
+     <tr><td>Seharusnya: 312 kopi susu × 150 ml + 148 latte × 200 ml + 98 cokelat susu × 200 ml</td><td class="num" style="text-align:right">96 liter</td></tr>
     </table>
    </div>
 
@@ -1735,18 +1741,18 @@ const eIn=bez(0,0,0,1);
 
 /* ---------- data contoh ---------- */
 const BAHAN=[
- {id:'susu',nm:'Susu UHT full cream',ic:'i-drop',st:'cek',rp:194250,unit:'kotak 1 L',loc:'Kulkas bar',lbh:'10,5 L',hrs:96,sbn:106.5,why:'Kemungkinan: takaran lebih dari resep, atau ada yang basi belum dicatat',last:7.5},
- {id:'aren',nm:'Gula aren cair',ic:'i-bottle',st:'per',rp:69600,unit:'botol 1 L',loc:'Rak kering',lbh:'1,2 L',hrs:7.8,sbn:9,why:'Kemungkinan: takaran gula di resep perlu dicek dengan Uji takar',last:7},
+ {id:'susu',nm:'Susu UHT full cream',ic:'i-drop',st:'cek',rp:194250,unit:'kotak 1 liter',loc:'Kulkas bar',lbh:'10,5 liter',hrs:96,sbn:106.5,why:'Kemungkinan: takaran lebih dari resep, atau ada yang basi belum dicatat',last:7.5},
+ {id:'aren',nm:'Gula aren cair',ic:'i-bottle',st:'per',rp:69600,unit:'botol 1 liter',loc:'Rak kering',lbh:'1,2 liter',hrs:7.8,sbn:9,why:'Kemungkinan: takaran gula di resep perlu dicek dengan Uji takar',last:7},
  {id:'esp',nm:'Espresso blend',ic:'i-bean',st:'per',rp:63000,unit:'pak 1 kg',loc:'Rak kering',lbh:'0,3 kg',hrs:6.3,sbn:6.6,why:'Kemungkinan: espresso dibuang saat kalibrasi gilingan, belum dicatat',last:4},
  {id:'kar',nm:'Sirup karamel',ic:'i-bottle',st:'aman',rp:14150,unit:'botol 750 ml',loc:'Rak kering',last:3},
- {id:'krim',nm:'Susu kental manis putih 490 g',ic:'i-box',st:'aman',rp:12000,unit:'kaleng',loc:'Kulkas bar',last:9},
+ {id:'krim',nm:'Susu kental manis putih 490 gram',ic:'i-box',st:'aman',rp:12000,unit:'kaleng',loc:'Kulkas bar',last:9},
  {id:'cok',nm:'Bubuk cokelat',ic:'i-box',st:'aman',rp:0,unit:'pak 1 kg',loc:'Rak kering',last:2},
- {id:'mat',nm:'Matcha bubuk',ic:'i-box',st:'aman',rp:0,unit:'pak 100 g',loc:'Rak kering',last:5},
- {id:'esk',nm:'Es krim vanila',ic:'i-box',st:'aman',rp:0,unit:'bak 5 L',loc:'Freezer',last:2},
+ {id:'mat',nm:'Matcha bubuk',ic:'i-box',st:'aman',rp:0,unit:'pak 100 gram',loc:'Rak kering',last:5},
+ {id:'esk',nm:'Es krim vanila',ic:'i-box',st:'aman',rp:0,unit:'bak 5 liter',loc:'Freezer',last:2},
  {id:'roti',nm:'Roti tawar',ic:'i-box',st:'aman',rp:0,unit:'bungkus',loc:'Rak kering',last:6},
 ];
 const WAJIB=[
- ['Kulkas bar',['Susu UHT full cream','Susu kental manis putih 490 g','Krimer cair','Susu oat']],
+ ['Kulkas bar',['Susu UHT full cream','Susu kental manis putih 490 gram','Krimer cair','Susu oat']],
  ['Rak kering',['Gula aren cair','Espresso blend','Sirup karamel','Sirup pandan','Bubuk cokelat','Matcha bubuk','Gelas plastik 16 oz','Roti tawar']],
  ['Freezer',['Es krim vanila','Kentang beku','Nugget ayam']],
 ];
@@ -1888,12 +1894,12 @@ const SIAP=[
  ['#s-karyawan [data-go=hitungaktif]',()=>ada('#nmPan','Isi nama panggilanmu dulu')],
  ['#kirimBtn',()=>hIsi()?null:['Hitung minimal satu bahan dulu','#kirimList button']],
  ['#duaGo',()=>duaP<0?['Pilih salah satu hitungan dulu','#duaPilih button']:null],
- ['#hlS',()=>ada('#hlN','Isi tempatnya dulu')],
+ ['#hlS',()=>ada('#hlN','Isi tempatnya dulu')||jml('hlq')],
  ['#p15S',()=>$('#p15L [aria-checked=true]')?null:['Pilih minimal satu bahan','#p15L button']],
- ['#wSave',()=>!$('#wPick .sel')?['Pilih bahan atau menunya dulu','#wPick .chip']:lainKurang('#wPick')],
- ['#bSave',()=>!$('#bPick .sel')?['Pilih bahannya dulu','#bPick .chip']:lainKurang('#bPick')||(angka($('#bTot').value)>0?null:['Isi total di nota dulu','#bTot'])],
- ['#pS',()=>!$('#pA .sel')?['Pilih cabang asalnya dulu','#pA .chip']:!$('#pB .sel')?['Pilih cabang tujuannya dulu','#pB .chip']:!$('#pC .sel')?['Pilih bahannya dulu','#pC .chip']:null],
- ['#tS',()=>+$('#tq').dataset.v>+$('#tq').dataset.kirim?['Lebih banyak dari yang dikirim. Cek lagi jumlahnya.','']:null],
+ ['#wSave',()=>!$('#wPick .sel')?['Pilih bahan atau menunya dulu','#wPick .chip']:lainKurang('#wPick')||jml('wq')],
+ ['#bSave',()=>!$('#bPick .sel')?['Pilih bahannya dulu','#bPick .chip']:lainKurang('#bPick')||jml('bq')||(angka($('#bTot').value)>0?null:['Isi total di nota dulu','#bTot'])],
+ ['#pS',()=>!$('#pA .sel')?['Pilih cabang asalnya dulu','#pA .chip']:!$('#pB .sel')?['Pilih cabang tujuannya dulu','#pB .chip']:!$('#pC .sel')?['Pilih bahannya dulu','#pC .chip']:jml('pq')],
+ ['#tS',()=>+$('#tq').dataset.v>+$('#tq').dataset.kirim?['Lebih banyak dari yang dikirim. Cek lagi jumlahnya.','']:jml('tq')],
  ['#tnOk',()=>ada('#tnI','Isi namanya dulu')||($('#tbU')&&!$('#tbU .sel')?['Pilih satuannya dulu','#tbU .chip']:null)],
  ['#caS',()=>($('#ca0')&&ada('#ca0','Isi nama cabang yang sekarang'))||ada('#ca1','Isi nama cabang barunya')||(CB.map(c=>c.nm).concat($('#ca0')?isi('#ca0'):[]).some(x=>x.toLowerCase()===isi('#ca1').toLowerCase())?['Nama itu sudah dipakai','#ca1']:null)],
  ['#kpS',()=>ada('#kpN','Isi nama panggilannya dulu')],
@@ -2004,7 +2010,7 @@ const kosongIsi=(g,t,s)=>`<div class="stack g4" style="padding:20px 16px 24px;te
    Hasil minus tidak pernah disebut bocor dan tidak mengurangi angka bahan hilang (01_mekanisme.md §2, §8). */
 const LAPS={
  biasa:{ke:412000,dari:488000,jelas:96000,tr:[520,610,455,540,488,412]},
- kurang:{ke:342400,dari:488000,jelas:96000,tr:[520,610,455,540,488,342],minus:[{nm:'Gula aren cair',q:'6,5 L'}]},
+ kurang:{ke:342400,dari:488000,jelas:96000,tr:[520,610,455,540,488,342],minus:[{nm:'Gula aren cair',q:'6,5 liter'}]},
  pas:{ke:0,dari:488000,jelas:0,tr:[520,610,455,540,488,0]},
  satu:{ke:412000,jelas:96000,tr:[412]},
  dua:{ke:412000,dari:488000,jelas:96000,tr:[488,412]}};
@@ -2043,7 +2049,7 @@ wajibRender();
 $('#wajibList').addEventListener('click',e=>{const h=e.target.closest('.grp-h');if(!h)return;const g=h.parentElement;const o=!g.classList.contains('open');g.classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
 $('#wajibList').addEventListener('input',e=>{if(e.target.id!=='wajibQ')return;const v=e.target.value;wajibRender(v);const i=$('#wajibQ');i.focus();i.setSelectionRange(v.length,v.length)});
 $('#riwayatList').innerHTML=[[W('2026-12-18T14:34Z'),'15 bahan · Rina','Disetujui'],[W('2026-12-11T14:40Z'),'15 bahan · Dimas','Disetujui'],[W('2026-12-04T14:31Z'),'15 bahan · Rina','Disetujui']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="lbl num">${r[0]}</span><span class="cap">${r[1]} · terkunci</span></span><span class="cap">${r[2]}</span></div>`).join('');
-$('#jejak').innerHTML=[['i-count','Stok akhir 7,5 L',`dihitung Rina · ${W('2026-12-18T14:34Z')} · tanpa melihat stok catatan`],['i-receipt','Belanja 8 karton',`dicatat pemilik · ${W('2026-12-14T03:12Z')} · ada foto nota`],['i-file','Penjualan 558 minuman berbahan susu',`impor kasir · ${W('2026-12-19T01:05Z')} · 1.284 baris`],['i-trash','Terbuang 2 L, basi',`dicatat Dimas · ${W('2026-12-16T15:01Z')}`],['i-scale','Resep kopi susu diubah 140<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> 150 ml','revisi pemilik · Sel 8 Des · berlaku mulai 8 Des']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[1]}</span><span class="cap">${r[2]}</span></span></div>`).join('');
+$('#jejak').innerHTML=[['i-count','Stok akhir 7,5 liter',`dihitung Rina · ${W('2026-12-18T14:34Z')} · tanpa melihat stok catatan`],['i-receipt','Belanja 8 karton',`dicatat pemilik · ${W('2026-12-14T03:12Z')} · ada foto nota`],['i-file','Penjualan 558 minuman berbahan susu',`impor kasir · ${W('2026-12-19T01:05Z')} · 1.284 baris`],['i-trash','Terbuang 2 liter, basi',`dicatat Dimas · ${W('2026-12-16T15:01Z')}`],['i-scale','Resep kopi susu diubah 140<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> 150 ml','revisi pemilik · Sel 8 Des · berlaku mulai 8 Des']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[1]}</span><span class="cap">${r[2]}</span></span></div>`).join('');
 $('#setujuList').innerHTML=[['Susu UHT full cream','6 + ½ kotak','Kulkas bar'],['Gula aren cair','30 botol','Rak kering',1],['Espresso blend','3 + ¾ pak','Rak kering'],['Es krim vanila','1 + ½ bak','Freezer']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default;align-items:flex-start"><span class="mid"><span class="nm">${r[0]}</span><span class="cap">${r[2]}</span>${r[3]?'<span class="warnline" style="margin-top:4px"><span>Jauh dari hitungan Jumat (7&nbsp;botol). Mungkin salah ketik.</span></span>':''}</span><span class="n-in num">${r[1]}</span></div>`).join('')+`<div class="row" style="cursor:default"><span class="mid"><span class="cap">11 bahan lainnya dekat hitungan Jumat</span></span></div>`;
 $('#setujuBtn').onclick=()=>{bunyi('setujui');getar([12,60,18]);back();snack('Hitungan Dimas disetujui')};
 $('#ulangBtn').onclick=()=>{back();snack('Hitungan diminta diulang',()=>snack('Hitungan kembali menunggu disetujui'))};
@@ -2069,8 +2075,8 @@ function drawChart(play){
  const data=[['Seharusnya',96,'var(--neu)',''],['Sebenarnya',106.5,'var(--c1)',''],['Terbuang tercatat',2,'transparent','hatch']];
  const max=110;
  $('#chart').innerHTML=`<div style="position:relative;display:flex;gap:8px;align-items:flex-end;height:150px;border-bottom:1.5px solid var(--inp);padding:0 8px">`+
-  data.map((d,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span class="cap num" style="color:var(--t1)">${fmt(d[1])} L</span><i class="cbar" style="position:relative;display:block;width:100%;max-width:56px;height:${d[1]/max*120}px;border-radius:8px 8px 3px 3px;background:${d[3]?'repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 5px)':d[2]};${d[3]?'border:1px solid var(--hatch);border-bottom:0;':''}transform-origin:bottom">${i===1?`<b class="takar" style="left:-22px;width:18px;bottom:${96/max*120-1}px"></b><b class="takar in" style="left:0;right:0;bottom:${96/max*120-1}px"></b>`:''}</i></div>`).join('')+
-  `</div><div style="display:flex;gap:8px;padding:6px 8px 0">${data.map(d=>`<span class="cap" style="flex:1 1 0;min-width:0;text-align:center;overflow-wrap:normal">${d[0]}</span>`).join('')}</div><p class="lbl mt12 num" id="cLbl">Selisih: lebih 10,5 L · Rp194.250</p>`;
+  data.map((d,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span class="cap num" style="color:var(--t1)">${fmt(d[1])} liter</span><i class="cbar" style="position:relative;display:block;width:100%;max-width:56px;height:${d[1]/max*120}px;border-radius:8px 8px 3px 3px;background:${d[3]?'repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 5px)':d[2]};${d[3]?'border:1px solid var(--hatch);border-bottom:0;':''}transform-origin:bottom">${i===1?`<b class="takar" style="left:-22px;width:18px;bottom:${96/max*120-1}px"></b><b class="takar in" style="left:0;right:0;bottom:${96/max*120-1}px"></b>`:''}</i></div>`).join('')+
+  `</div><div style="display:flex;gap:8px;padding:6px 8px 0">${data.map(d=>`<span class="cap" style="flex:1 1 0;min-width:0;text-align:center;overflow-wrap:normal">${d[0]}</span>`).join('')}</div><p class="lbl mt12 num" id="cLbl">Selisih: lebih 10,5 liter · Rp194.250</p>`;
  if(!play||rm())return;
  $$('#chart .cbar').forEach((b,i)=>anim(b,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:350,delay:i*60,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}));
  anim($('#cLbl'),[{opacity:0},{opacity:0,offset:.75},{opacity:1}],{duration:620});
@@ -2154,7 +2160,7 @@ function hRender(dir){
   <div class="stepper mt16">
    <button class="rb" id="hMin" aria-label="Kurangi satu">${ico('i-minus','ic')}</button>
    <label class="numbox" for="hInp"><span class="roll n-lg num" id="hRoll"><span>${ks?'–':fmt(Math.floor(v))}</span></span><span class="frac" id="hFrac">${ks?'':fracTxt(v)}</span><span class="unit">${it.unit}</span>
-    <input id="hInp" class="vh" inputmode="decimal" aria-label="Jumlah ${esc(it.nm)}" value="${ks?'':fmt(v)}"></label>
+    <input id="hInp" class="hketik n-lg num" type="text" autocomplete="off" enterkeyhint="${hEdit||hi===T-1?'done':'next'}" placeholder="0" inputmode="decimal" aria-label="Jumlah ${esc(it.nm)}" value="${ks?'':fmt(v)}"></label>
    <button class="rb" id="hPlus" aria-label="Tambah satu">${ico('i-plus','ic')}</button>
   </div>
   <div class="fchips" role="group" aria-label="Tambah pecahan kemasan">${[['¼',.25],['½',.5],['¾',.75],['Utuh',1]].map(f=>`<button class="chip" data-f="${f[1]}">${f[0]}</button>`).join('')}</div>
@@ -2195,9 +2201,24 @@ function wireStepper(){
  $$('.fchips .chip').forEach(c=>c.onclick=()=>{$$('.fchips .chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');setV((hv[hi]??0)+parseFloat(c.dataset.f),1)});
  $('#hHabis').onclick=()=>setV(0,0,true);
  $('#hLain').onclick=()=>{const it=HSEQ[hi],a=hv[hi]??0;sheet({t:'Ada di tempat lain',s:`${it.nm} di sini: ${fmt(a)} ${it.unit}`,b:`<div class="field" style="padding-top:12px"><label for="hlN">Tempatnya</label><input class="inp" id="hlN" placeholder="Contoh: gudang"></div><p class="lbl mt16">Jumlah di sana</p><div class="mt8">${qtyStepper('hlq',1,it.unit)}</div><div style="height:16px"></div>`,f:'<button class="btn pri full" id="hlS">Tambahkan</button>',on:()=>{wireQty();$('#hlS').onclick=()=>{const q=qv('hlq'),t=$('#hlN').value.trim()||'tempat lain';closeSheet();setV(a+q,1);$('#hEq').textContent=`${fmt(a)} di sini + ${fmt(q)} di ${kecil(t)} = ${fmt(a+q)} ${it.unit}`}}})};
- const inp=$('#hInp');inp.addEventListener('change',()=>{const t=inp.value.trim();if(!t)return;const v=angka(t);if(v===null||v<0){snack(v<0?'Jumlah tidak bisa kurang dari 0.':'Isi dengan angka, contoh: 1,5');inp.value=hv[hi]===undefined?'':fmt(hv[hi]);return}setV(v,0,true)});
+ const inp=$('#hInp');inp.addEventListener('blur',()=>{if(hv[hi]!==undefined&&inp.isConnected)setV(hv[hi],0,true)});
+ inp.addEventListener('input',()=>{const t=inp.value.trim(),v=angka(t);if(!t)hv[hi]=undefined;else if(v===null||v<0)return;else hv[hi]=Math.round(v*100)/100;$('#hRoll').innerHTML=`<span>${t?fmt(Math.floor(hv[hi])):'–'}</span>`;$('#hFrac').textContent=t?fracTxt(hv[hi]):'';$$('.fchips .chip').forEach(x=>x.classList.remove('sel'));hKet()});
+ inp.addEventListener('change',()=>{const t=inp.value.trim();if(!t)return;const v=angka(t);if(v===null||v<0){snack(v<0?'Jumlah tidak bisa kurang dari 0.':'Isi dengan angka, contoh: 1,5');inp.value=hv[hi]===undefined?'':fmt(hv[hi]);return}setV(v,0,true)});
 }
-$('#hNext').onclick=()=>{if(hEdit){hEdit=false;back();return}if(hi<HSEQ.length-1){hi++;hRender(1)}else{go('hitungkirim')}};
+/* ---------- Isian angka: selalu bisa diketik, papan ketik angka, "berikutnya" pindah isian ---------- */
+const ANGKA='input[inputmode=numeric]:not([readonly]),input[inputmode=decimal]:not([readonly])';
+const isianBerikut=e=>{const L=[...(e.closest('#sheet')||e.closest('.scr')||ph).querySelectorAll(ANGKA)].filter(x=>x.offsetParent&&!x.disabled);return L[L.indexOf(e)+1]||null};
+ph.addEventListener('focusin',e=>{const t=e.target;if(!t.matches||!t.matches(ANGKA)||t.closest('.kode'))return;
+ if(t.id!=='hInp')t.enterKeyHint=isianBerikut(t)?'next':'done';
+ /* isi lama terpilih, jadi angka baru langsung menggantikannya */
+ requestAnimationFrame(()=>{if(document.activeElement===t&&t.value)t.select()})});
+ph.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches(ANGKA))return;e.preventDefault();
+ if(t.closest('.kode')){const b=t.closest('#sheet').querySelector('.btn.pri');if(b)b.click();return}
+ if(t.id==='hInp'){if(hEdit||hi===HSEQ.length-1||!t.value.trim())t.blur();else $('#hNext').click();return}
+ const n=isianBerikut(t);if(n)n.focus();else t.blur()});
+/* papan ketik tetap terbuka saat pindah ke bahan berikutnya */
+$('#hNext').addEventListener('pointerdown',e=>{if(document.activeElement===$('#hInp'))e.preventDefault()});
+$('#hNext').onclick=()=>{const kt=document.activeElement===$('#hInp');if(hEdit){hEdit=false;back();return}if(hi<HSEQ.length-1){hi++;hRender(1);if(kt)$('#hInp').focus({preventScroll:true})}else{go('hitungkirim')}};
 $('#hPrev').onclick=()=>{if(hi>0){hi--;hRender(-1)}};
 $('#hTutup').onclick=()=>{if(hEdit){hEdit=false;back();return}const k=hIsi();back();if(k)snack(`${k} bahan tersimpan. Lanjutkan kapan saja.`)};
 
@@ -2251,7 +2272,7 @@ $('#p15Btn').onclick=()=>{let S=new Set(p15);const isi=()=>{$('#p15N').textConte
    Persen = bahan hilang ÷ modal bahan yang seharusnya terpakai (01_mekanisme.md §2). */
 const CB0=()=>[{nm:'Dago',ke:412000,mod:10050000,lap:'biasa'},{nm:'Buah Batu',ke:217750,mod:3960000,lap:'bb',kp:{nm:'Rina'}},{nm:'Antapani',ke:null}];
 let CB=[],cbA=0,PD=[];
-LAPS.bb={ke:217750,dari:236000,jelas:48000,mod:3960000,tr:[250,231,262,240,236,218],minus:[{nm:'Susu UHT full cream',q:'6 L',cab:1}]};
+LAPS.bb={ke:217750,dari:236000,jelas:48000,mod:3960000,tr:[250,231,262,240,236,218],minus:[{nm:'Susu UHT full cream',q:'6 liter',cab:1}]};
 const cbN=()=>CB.length>1?CB[cbA].nm:'',persen=(a,b)=>(a/b*100).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 function cbJudul(){const n=CB.length>1;$$('.cbP').forEach(e=>{e.style.display=n?'':'none';e.querySelector('span').textContent=cbN()});$('#pdKartu').style.display=n?'':'none';$('#cbBaris').textContent=n?CB.map(c=>c.nm).join(', '):'1 cabang'}
 function cbPilih(i){cbA=i;const c=CB[i];cbJudul();if(c.ke===null){go('hitung');snack(`${c.nm} belum dihitung minggu ini`);return}LAP=LAPS[c.lap];go('beranda');lapRender();playReport()}
@@ -2261,7 +2282,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.cbP')||kepala())ret
 /* bahan yang sama lebih di satu cabang dan kurang di cabang lain, tanpa catatan pindah: kemungkinan besar pindah bahan */
 const pola=()=>CB.length===3&&!PD.some(p=>p.nm==='Susu UHT full cream');
 function cabangRender(){const S=CB.filter(c=>c.ke!==null);$('#cbTot').textContent=rp(S.reduce((a,c)=>a+c.ke,0));$('#cbKet').textContent=S.length<CB.length?`Baru ${S.length} dari ${CB.length} cabang yang dihitung`:'Semua cabang sudah dihitung';
- $('#cbPola').innerHTML=pola()?`<div class="card mt24"><p class="t-card">Mungkin ada bahan yang pindah</p><p class="small mt8">Susu UHT full cream lebih 10,5&nbsp;L di Dago, tapi kurang 6&nbsp;L di Buah Batu. Kalau memang dipindah, catat supaya hitungan keduanya benar.</p><button class="btn pri full mt16" id="cbCatat">Catat pindah bahan</button><button class="btn sec full mt8" id="cbBukan">Bukan pindah bahan</button></div>`:'';
+ $('#cbPola').innerHTML=pola()?`<div class="card mt24"><p class="t-card">Mungkin ada bahan yang pindah</p><p class="small mt8">Susu UHT full cream lebih 10,5&nbsp;liter di Dago, tapi kurang 6&nbsp;liter di Buah Batu. Kalau memang dipindah, catat supaya hitungan keduanya benar.</p><button class="btn pri full mt16" id="cbCatat">Catat pindah bahan</button><button class="btn sec full mt8" id="cbBukan">Bukan pindah bahan</button></div>`:'';
  if(pola()){$('#cbCatat').onclick=()=>pindah({dari:0,ke:1,b:0,q:6});$('#cbBukan').onclick=()=>{tutup($('#cbPola').firstElementChild);snack('Oke, hitungannya tidak diubah')}}
  $('#cbList').innerHTML=CB.map((c,i)=>`<button class="row${i?'':' nodiv'}" data-cb="${i}"><span class="mid"><span class="nm">${esc(c.nm)}</span><span class="cap num">${c.ke===null?'Belum dihitung':'Hilang '+persen(c.ke,c.mod)}</span></span>${c.ke===null?'<span class="cap">–</span>':`<span class="n-in num">${rp(c.ke)}</span>`}<svg class="ic s16 chev"><use href="#i-chev"/></svg></button>`).join('');
  $('#pdList').innerHTML=PD.length?PD.map((p,i)=>`<button class="row${i?'':' nodiv'}" data-pd="${i}"><span class="mid"><span class="nm">${p.nm}</span><span class="cap num">${esc(CB[p.dari].nm)} ke ${esc(CB[p.ke].nm)} · ${fmt(p.q)} ${p.u}</span></span><span class="cap">${p.tiba===null?'Di jalan':p.tiba===0?"Tidak sampai":p.tiba<p.q?`Tiba ${fmt(p.tiba)} dari ${fmt(p.q)}`:'Sudah tiba'}</span></button>`).join(''):kosongIsi('pindah','Belum ada bahan yang dipindah','Pinjam susu dari cabang lain? Catat di sini supaya stok keduanya cocok.');ringkas('#pdList',5)}
@@ -2271,17 +2292,17 @@ $('#pdBtn').onclick=()=>pindah({dari:-1,ke:-1,b:-1,q:1});
 function pindah(o){const B=[['Susu UHT full cream','kotak',18500],['Gula aren cair','botol',58000],['Espresso blend','pak',210000]];let d=o.dari,k=o.ke,b=o.b,ubah='';
  const cp=(id,s)=>`<div class="chips mt4" id="${id}">${CB.map((c,i)=>`<button class="chip${i===s?' sel':''}" data-i="${i}">${esc(c.nm)}</button>`).join('')}</div>`;
  sheet({t:'Pindah bahan',s:'Stok cabang asal berkurang, stok cabang tujuan bertambah.',b:`<p class="lbl" style="padding-top:16px">Dari</p>${cp('pA',d)}<p class="lbl mt16">Ke</p>${cp('pB',k)}<p class="lbl mt16">Bahan</p><div class="chips mt4" id="pC">${B.map((x,i)=>`<button class="chip${i===b?' sel':''}" data-i="${i}">${x[0]}</button>`).join('')}</div><p class="lbl mt16">Jumlah</p><div class="mt8">${qtyStepper('pq',o.q,b<0?'':B[b][1])}</div><button class="swrow mt8" role="switch" aria-checked="true" id="pT" style="padding-inline:0"><span class="mid"><span class="lbl">Sudah sampai</span><span class="cap">Matikan kalau masih di jalan</span></span><span class="tgl" aria-hidden="true"><i></i></span></button><p class="cap num mt8" id="pH"></p><div style="height:12px"></div>`,f:'<button class="btn pri full" id="pS">Simpan</button>',
- on:()=>{const isi=()=>{if(kepala()&&d>=0&&d!==cbA&&k!==cbA){if(ubah==='d')k=cbA;else d=cbA}$$('#pA .chip').forEach((x,i)=>x.classList.toggle('sel',i===d));$$('#pB .chip').forEach((x,i)=>x.classList.toggle('sel',i===k));$$('#pC .chip').forEach((x,i)=>x.classList.toggle('sel',i===b));$('#pqu').textContent=b<0?'':B[b][1];$('#pH').textContent=b<0||d<0?'':`Nilainya ${rp(qv('pq')*B[b][2])}, memakai harga di ${CB[d].nm}.`};
+ on:()=>{const isi=()=>{if(kepala()&&d>=0&&d!==cbA&&k!==cbA){if(ubah==='d')k=cbA;else d=cbA}$$('#pA .chip').forEach((x,i)=>x.classList.toggle('sel',i===d));$$('#pB .chip').forEach((x,i)=>x.classList.toggle('sel',i===k));$$('#pC .chip').forEach((x,i)=>x.classList.toggle('sel',i===b));$('#pqu').textContent=b<0?'':B[b][1];$('#pH').textContent=b<0||d<0||!(qv('pq')>0)?'':`Nilainya ${rp(qv('pq')*B[b][2])}, memakai harga di ${CB[d].nm}.`};
   const pilih=(s,f)=>$(s).onclick=e=>{const c=e.target.closest('.chip');if(!c)return;f(+c.dataset.i);isi()};
   pilih('#pA',i=>{ubah='d';if(i===k)k=d;d=i});pilih('#pB',i=>{ubah='k';if(i===d)d=k;k=i});pilih('#pC',i=>b=i);wireQty(isi);isi();
   $('#pT').onclick=()=>$('#pT').setAttribute('aria-checked',$('#pT').getAttribute('aria-checked')!=='true');
   $('#pS').onclick=()=>{const q=qv('pq'),x={nm:B[b][0],u:B[b][1],hg:B[b][2],dari:d,ke:k,q,tiba:$('#pT').getAttribute('aria-checked')==='true'?q:null};if(kepala()&&d!==cbA){closeSheet();snack(`Dicatat. ${CB[d].nm} akan diminta mengiyakan.`);return}PD.unshift(x);const batal=x.batal=pdHitung(x);closeSheet();cabangRender();snack(x.tiba===null?`Dicatat. Tandai lagi kalau sudah sampai di ${CB[k].nm}.`:`${x.nm} ${fmt(q)} ${x.u} pindah ke ${CB[k].nm}`,()=>{PD.splice(PD.indexOf(x),1);batal();cabangRender()})}}})}
 /* contoh yang dihitung ulang: susu dari Dago ke Buah Batu; jumlah lain hanya masuk daftar */
 function pdHitung(x){if(!(x.b===0||x.nm==='Susu UHT full cream')||x.dari!==0||x.ke!==1||x.q>6||CB.length!==3)return()=>{};
- const s=BAHAN[0],l=LAPS.biasa,m=LAPS.bb.minus,a=[s.rp,s.lbh,s.sbn,s.st,l.ke,CB[0].ke,m],r=x.q*x.hg;s.rp-=r;s.lbh=fmt(10.5-x.q)+' L';s.sbn-=x.q;s.st='per';LAPS.biasa={...l,ke:l.ke-r,tr:[...l.tr.slice(0,-1),Math.round((l.ke-r)/1000)]};CB[0].ke-=r;if(x.tiba!==null)LAPS.bb.minus=x.q===6?null:[{...m[0],q:fmt(6-x.q)+' L'}];LAP=LAPS[CB[cbA].lap]||LAPS.biasa;lapRender();
+ const s=BAHAN[0],l=LAPS.biasa,m=LAPS.bb.minus,a=[s.rp,s.lbh,s.sbn,s.st,l.ke,CB[0].ke,m],r=x.q*x.hg;s.rp-=r;s.lbh=fmt(10.5-x.q)+' liter';s.sbn-=x.q;s.st='per';LAPS.biasa={...l,ke:l.ke-r,tr:[...l.tr.slice(0,-1),Math.round((l.ke-r)/1000)]};CB[0].ke-=r;if(x.tiba!==null)LAPS.bb.minus=x.q===6?null:[{...m[0],q:fmt(6-x.q)+' liter'}];LAP=LAPS[CB[cbA].lap]||LAPS.biasa;lapRender();
  return()=>{[s.rp,s.lbh,s.sbn,s.st]=a;LAPS.biasa=l;CB[0].ke=a[5];LAPS.bb.minus=m;LAP=LAPS[CB[cbA].lap]||LAPS.biasa;lapRender()}}
 $('#pdList').onclick=e=>{const b=e.target.closest('[data-pd]');if(!b)return;const p=PD[b.dataset.pd];if(p.tiba!==null)return;
- sheet({t:`Sudah sampai di ${CB[p.ke].nm}?`,s:`${p.nm}, dikirim ${fmt(p.q)} ${p.u}`,b:`<p class="lbl" style="padding-top:16px">Jumlah yang diterima</p><div class="mt8">${qtyStepper('tq',p.q,p.u)}</div><p class="small mt12" id="tK"></p><div style="height:12px"></div>`,f:'<button class="btn pri full" id="tS">Simpan</button><button class="btn sec full" id="tN0">Tidak sampai</button>',on:()=>{$("#tN0").onclick=()=>{p.tiba=0;closeSheet();cabangRender();snack(`Dicatat: ${fmt(p.q)} ${p.u} tidak sampai`)};const f=()=>{const k=p.q-qv('tq');$('#tK').textContent=k>0?`Kurang ${fmt(k)} ${p.u} di jalan. Ditulis terpisah, tidak masuk selisih cabang mana pun.`:''};$('#tq').dataset.kirim=p.q;wireQty(f);f();$('#tS').onclick=()=>{p.tiba=qv('tq');if(p.nm===BAHAN[0].nm&&p.ke===1){const s=6-p.tiba;LAPS.bb.minus=s>0?[{nm:p.nm,q:fmt(s)+' L',cab:1}]:null}closeSheet();cabangRender();snack('Penerimaan tersimpan')}}})};
+ sheet({t:`Sudah sampai di ${CB[p.ke].nm}?`,s:`${p.nm}, dikirim ${fmt(p.q)} ${p.u}`,b:`<p class="lbl" style="padding-top:16px">Jumlah yang diterima</p><div class="mt8">${qtyStepper('tq',p.q,p.u)}</div><p class="small mt12" id="tK"></p><div style="height:12px"></div>`,f:'<button class="btn pri full" id="tS">Simpan</button><button class="btn sec full" id="tN0">Tidak sampai</button>',on:()=>{$("#tN0").onclick=()=>{p.tiba=0;closeSheet();cabangRender();snack(`Dicatat: ${fmt(p.q)} ${p.u} tidak sampai`)};const f=()=>{const k=p.q-qv('tq');$('#tK').textContent=k>0&&qv('tq')>0?`Kurang ${fmt(k)} ${p.u} di jalan. Ditulis terpisah, tidak masuk selisih cabang mana pun.`:''};$('#tq').dataset.kirim=p.q;wireQty(f);f();$('#tS').onclick=()=>{p.tiba=qv('tq');if(p.nm===BAHAN[0].nm&&p.ke===1){const s=6-p.tiba;LAPS.bb.minus=s>0?[{nm:p.nm,q:fmt(s)+' liter',cab:1}]:null}closeSheet();cabangRender();snack('Penerimaan tersimpan')}}})};
 function aturRender(){const n=CB.length;$('#caIsi').innerHTML=(n<2?`<div class="card">${kosongIsi('cabang','Punya lebih dari satu tempat?','Tiap cabang punya stok, belanja, dan laporan sendiri. Menu dan resepnya bisa dipakai bersama.')}</div>`:`<div class="solid">${CB.map((c,i)=>`<button class="row${i?'':' nodiv'}" data-ca="${i}"><span class="mid"><span class="nm">${esc(c.nm)}</span><span class="cap">${c.kp?'Kepala cabang: '+esc(c.kp.nm)+(c.kp.tunggu?', belum diterima':''):'Diurus sendiri'}${c.sendiri?' · resep sendiri':''}</span></span><svg class="ic s16 chev"><use href="#i-chev"/></svg></button>`).join('')}</div>`)+(n<3?'<button class="btn pri full mt16" id="caTambah">Tambah cabang</button>':'<p class="cap mt12" style="padding:0 4px">Paket Usaha memuat sampai 3 cabang.</p>');
  if(n<3)$('#caTambah').onclick=()=>sheet({t:'Tambah cabang',b:`<div class="stack g12" style="padding-top:12px">${n<2?'<div class="field"><label for="ca0">Nama cabang yang sekarang</label><input class="inp" id="ca0" placeholder="Contoh: Dago"></div>':''}<div class="field"><label for="ca1">Nama cabang baru</label><input class="inp" id="ca1" placeholder="Contoh: Buah Batu"></div><button class="swrow" role="switch" aria-checked="true" id="caR" style="padding-inline:0"><span class="mid"><span class="lbl">Pakai menu dan resep yang sama</span><span class="cap">Stok, belanja, dan harga tetap terpisah</span></span><span class="tgl" aria-hidden="true"><i></i></span></button></div>`,f:'<button class="btn pri full" id="caS">Simpan</button>',on:()=>{$('#caR').onclick=()=>$('#caR').setAttribute('aria-checked',$('#caR').getAttribute('aria-checked')!=='true');$('#caS').onclick=()=>{const a=n<2?$('#ca0').value.trim():'x',b=$('#ca1').value.trim();if(n<2)CB=[{nm:a,ke:412000,mod:10050000,lap:'biasa'}];CB.push({nm:b,ke:null,sendiri:$('#caR').getAttribute('aria-checked')!=='true'});closeSheet();cbJudul();aturRender();snack(`${b} ditambahkan. Mulai dari hitung stok awalnya.`)}}})}
 $('#caIsi').onclick=e=>{const b=e.target.closest('[data-ca]');if(b)cabangSheet(+b.dataset.ca)};
@@ -2301,7 +2322,7 @@ function cabangSheet(i){const c=CB[i],k=c.kp;sheet({t:c.nm,b:`<div class="field"
    sheet({t:`Keluarkan ${esc(k.nm)}?`,s:`${k.nm} tidak bisa lagi membuka ${c.nm}. Catatan yang sudah dibuat tetap ada.`,f:'<button class="btn des full" id="kpK">Keluarkan</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Batal</button>',on:()=>{$('#kpK').onclick=()=>{delete c.kp;closeSheet();aturRender();snack(`${k.nm} sudah dikeluarkan`)}}})};
   if(i)$('#cnT').onclick=()=>sheet({t:`Tutup ${esc(c.nm)}?`,s:'Cabang ini tidak bisa dicatat lagi. Laporannya tetap bisa dibuka.',f:'<button class="btn des full" id="ctY">Tutup cabang</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Batal</button>',on:()=>{$('#ctY').onclick=()=>{CB.splice(i,1);cbA=0;LAP=LAPS.biasa;closeSheet();cbJudul();lapRender();aturRender();snack(`${c.nm} ditutup`)}}})}})}
 $('#hapusAkun').onclick=()=>sheet({t:'Hapus akun?',s:kepala()?'Kamu keluar dari Buah Batu dan akunmu dihapus. Catatan cabang tetap ada tanpa namamu.':'Semua cabang, catatan, dan laporan di server ikut terhapus dan tidak bisa dikembalikan. Langganan dihentikan terpisah di Google Play.',f:'<button class="btn des full" id="haY">Hapus akun</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Batal</button>',on:()=>{$('#haY').onclick=()=>{closeSheet();snack('Akun dihapus (contoh)')}}});
-$('#tC').onchange=e=>{PD.forEach(p=>p.batal&&p.batal());LAPS.bb.minus=[{nm:BAHAN[0].nm,q:"6 L",cab:1}];CB=e.target.value==='3'?CB0():[];ph.classList.remove('kepala');$('#tR').value='pemilik';cbA=0;PD=[];if(U.baru)setBaru(0);LAP=LAPS.biasa;lapRender();cbJudul();go(CB.length?'cabang':'beranda',{anim:'none'});if(CB.length)cabangRender()};
+$('#tC').onchange=e=>{PD.forEach(p=>p.batal&&p.batal());LAPS.bb.minus=[{nm:BAHAN[0].nm,q:"6 liter",cab:1}];CB=e.target.value==='3'?CB0():[];ph.classList.remove('kepala');$('#tR').value='pemilik';cbA=0;PD=[];if(U.baru)setBaru(0);LAP=LAPS.biasa;lapRender();cbJudul();go(CB.length?'cabang':'beranda',{anim:'none'});if(CB.length)cabangRender()};
 cbJudul();
 
 /* ---------- Paywall (arah C) dan halaman paket (arah D). Harga: 03_harga.md §2 ---------- */
@@ -2384,10 +2405,15 @@ $('#catList').addEventListener('click',e=>{const d=e.target.closest('[data-del]'
  snack(item.cat==='belanja'?'Belanja dihapus':'Catatan terbuang dihapus',()=>{LOG.splice(i,0,item);renderLog();masukEfek($(`#catList [data-i="${i}"]`))});});
 const QB=[['Susu UHT full cream','kotak',18500],['Gula aren cair','botol',58000],['Espresso blend','pak',210000],['Es krim vanila','bak',95000]];
 /* jumlah kemasan: boleh pecahan, tidak pernah 0 */
-function qtyStepper(id,v,unit){return `<div class="stepper" style="gap:12px"><button class="rb" data-st="-1" data-for="${id}" aria-label="Kurangi">${ico('i-minus','ic')}</button><div class="numbox" style="height:56px"><span class="n-lg num" id="${id}" data-v="${v}">${fmt(v)}</span><span class="unit" id="${id}u">${unit}</span></div><button class="rb" data-st="1" data-for="${id}" aria-label="Tambah">${ico('i-plus','ic')}</button></div><div class="fchips" role="group" aria-label="Pecahan kemasan">${[['¼',.25],['½',.5],['¾',.75],['Utuh',0]].map(f=>`<button class="chip" data-fr="${f[1]}" data-for="${id}">${f[0]}</button>`).join('')}</div>`}
+function qtyStepper(id,v,unit){return `<div class="stepper" style="gap:12px"><button class="rb" data-st="-1" data-for="${id}" aria-label="Kurangi">${ico('i-minus','ic')}</button><label class="numbox" style="height:56px" for="${id}"><input class="n-lg num qketik" id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Jumlah" data-v="${v}" value="${fmt(v)}" style="width:${lebarN(fmt(v))}"><span class="unit" id="${id}u">${unit}</span></label><button class="rb" data-st="1" data-for="${id}" aria-label="Tambah">${ico('i-plus','ic')}</button></div><div class="fchips" role="group" aria-label="Pecahan kemasan">${[['¼',.25],['½',.5],['¾',.75],['Utuh',0]].map(f=>`<button class="chip" data-fr="${f[1]}" data-for="${id}">${f[0]}</button>`).join('')}</div>`}
 const qv=id=>+$('#'+id).dataset.v;
-function setQ(id,v){const e=$('#'+id);e.dataset.v=v;e.textContent=fmt(v)}
-function wireQty(cb){let baru=true;$$('#shB [data-st]').forEach(b=>b.onclick=()=>{const id=b.dataset.for,v=qv(id)+ +b.dataset.st;baru=false;if(v>0){setQ(id,v);cb&&cb()}});
+function setQ(id,v){const e=$('#'+id);e.dataset.v=v;e.value=fmt(v);e.style.width=lebarN(e.value);e.dispatchEvent(new Event('change',{bubbles:true}))}
+const lebarN=s=>(Math.min(8,Math.max(1,String(s).length))+.4)+'ch';
+/* yang diketik langsung dihitung; kosong atau bukan angka = 0, jadi belum bisa disimpan */
+function ketikQ(cb){$$('#shB .qketik').forEach(e=>{e.addEventListener('input',()=>{const v=angka(e.value);e.dataset.v=v>0?Math.round(v*100)/100:0;e.style.width=lebarN(e.value);cb&&cb()});
+ e.addEventListener('change',()=>{const v=+e.dataset.v;if(v>0){e.value=fmt(v);e.style.width=lebarN(e.value)}else if(e.value.trim())snack('Isi dengan angka lebih dari 0, contoh: 1,5')})})}
+const jml=id=>qv(id)>0?null:['Isi jumlahnya dulu','#'+id];
+function wireQty(cb){let baru=true;ketikQ(()=>{baru=false;cb&&cb()});$$('#shB [data-st]').forEach(b=>b.onclick=()=>{const id=b.dataset.for,v=qv(id)+ +b.dataset.st;baru=false;if(v>0){setQ(id,v);cb&&cb()}});
  $$('#shB [data-fr]').forEach(b=>b.onclick=()=>{const id=b.dataset.for,f=+b.dataset.fr,v=qv(id),u=Math.floor(v);setQ(id,baru&&v===1&&f?f:f?u+f:Math.max(1,u));baru=false;cb&&cb()})}
 /* bahan di luar pilihan cepat */
 const LAINF=`<div id="blF" class="stack g12 mt12" style="display:none"><div class="field"><label for="blN">Nama bahan</label><input class="inp" id="blN" placeholder="Contoh: teh celup"></div><div class="chips" id="blU">${['pak','kg','liter','botol','butir'].map(x=>`<button class="chip">${x}</button>`).join('')}</div></div>`;
@@ -2411,18 +2437,19 @@ $('#belanjaBtn').onclick=()=>{let sel=-1,ketik=false;
   <p class="lbl mt16">Jumlah kemasan</p><div class="mt8">${qtyStepper('bq',1,'')}</div>
   <div class="field mt16"><label for="bTot">Total di nota</label><input class="inp num" id="bTot" inputmode="numeric" placeholder="Contoh: Rp390.000"></div>
   <div id="bWarn"></div>
-  <label class="rowf g8 mt12 small" style="cursor:pointer"><input type="checkbox" class="sw"> Simpan sebagai belanja rutin</label><div style="height:16px"></div>`,
+  <button type="button" class="swrow mt8" role="switch" aria-checked="false" id="bRutin" style="padding-inline:0"><span class="mid"><span class="lbl">Simpan sebagai belanja rutin</span></span><span class="tgl" aria-hidden="true"><i></i></span></button><div style="height:16px"></div>`,
   f:`<button class="btn pri full" id="bSave">Simpan</button>`,
   on:()=>{const B=()=>sel<0?['','',0]:sel<4?QB[sel]:[$('#blN').value.trim(),blUnit(),0],tot=()=>{const v=angka($('#bTot').value);return v>0?v:0};
    const upd=()=>{const [nm,u,last]=B(),q=qv('bq'),t=tot(),per=t/q,wj=last*q,W=$('#bWarn');$('#bqu').textContent=u;
     /* janggal = 3 kali lipat atau sepertiga harga lama [D]; tawarkan angka yang paling mungkin, pengguna tetap boleh menyimpan */
     const usul=last&&t&&(per>=last*3||per<=last/3)?[t/1000,t/100,t/10,t*10,t*100,t*1000].find(x=>x/wj>.6&&x/wj<1.6):0;
-    W.innerHTML=!t||sel<0?'':last&&(per>=last*3||per<=last/3)?`<p class="warnline"><span>Jauh dari belanja terakhir, ${rp(last)} per ${u}.</span></p>${usul?`<button class="btn sec sm mt8" id="bUsul">Maksudnya ${rp(usul)}?</button>`:''}`
+    W.innerHTML=!t||!(q>0)||sel<0?'':last&&(per>=last*3||per<=last/3)?`<p class="warnline"><span>Jauh dari belanja terakhir, ${rp(last)} per ${u}.</span></p>${usul?`<button class="btn sec sm mt8" id="bUsul">Maksudnya ${rp(usul)}?</button>`:''}`
      :last&&per>last*1.1?`<p class="warnline"><span>Harga ${kecil(nm)} naik ${Math.round((per/last-1)*100)}% dari belanja terakhir (${rp(last)} per ${u}).</span></p>`:`<p class="cap mt8 num">${rp(per)} per ${u}</p>`;
     if(usul){$('#bUsul').scrollIntoView({block:'nearest'});$('#bUsul').onclick=()=>{$('#bTot').value=rp(usul);upd()}}};
-   const isi=()=>{if(!ketik)$('#bTot').value=sel>=0&&sel<4?rp(QB[sel][2]*qv('bq')):'';upd()};lainWire(upd);
+   const isi=()=>{if(!ketik)$('#bTot').value=sel>=0&&sel<4&&qv('bq')>0?rp(QB[sel][2]*qv('bq')):'';upd()};lainWire(upd);
    $('#bPick').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#bPick .chip').forEach(x=>x.classList.toggle('sel',x===b));sel=+b.dataset.i;ketik=false;sel===4?buka($('#blF')):tutup($('#blF'));isi()};
-   wireQty(isi);$('#bTot').oninput=()=>{ketik=!!$('#bTot').value.trim();upd()};upd();
+   wireQty(isi);$('#bTot').oninput=()=>{ketik=!!$('#bTot').value.trim();upd()};$('#bTot').onchange=()=>{const v=angka($('#bTot').value);if(v>0)$('#bTot').value=rp(v)};upd();
+   $('#bRutin').onclick=()=>$('#bRutin').setAttribute('aria-checked',$('#bRutin').getAttribute('aria-checked')!=='true');
    $('#bSave').onclick=()=>{const [nm,u]=B(),t=tot();
     LOG.unshift({t:'21.52',k:'Belanja',nm,q:fmt(qv('bq'))+' '+u,rp:t,ic:'i-receipt',cat:'belanja'});terbang($('#bSave'),'i-receipt','catat');bunyi('tambah');renderLog();closeSheet();masukEfek($('#catList [data-i="0"]'));snack(`Belanja ${kecil(nm)} dicatat: ${rp(t)}`)}}});};
 $('#cocokQ').innerHTML=[['ES KOPSU AREN (XL)','Kopi susu gula aren · varian besar'],['KOPI PANDAN ICE','Es kopi pandan'],['CROISSANT TITIPAN','Barang titipan?']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default;flex-wrap:wrap"><span class="mid"><span class="lbl">${r[0]}</span><span class="cap">Tebakan Kloply: ${r[1]}</span></span><span class="acts rowf"><button class="btn sec sm" data-ok>Cocok</button><button class="btn ter sm">Ubah</button><button class="btn ter sm" data-ign>Abaikan</button></span></div>`).join('');
@@ -2440,7 +2467,7 @@ $('#grpChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;grup=b
 function resepUntuk(nm){U.simpan={r:U.resep,s:U.sentuh,a:U.adonan,p:U.pa,h:U.hasil};U.luar=1;U.resNama=nm;U.sentuh=0;bahanAwal();go('setup5')}
 $('#resepBaru').onclick=()=>{if(U.baru&&!U.jual.length&&!U.resep.length||!U.baru)tanyaNama('Tambah menu','Nama menu',v=>{if(U.baru){U.jual.push({nm:v,q:null});U.resMenu=v;bahanAwal();go('setup5');return}GRUP[grup].push({nm:v,hj:0,mod:0});menuRender();resepUntuk(v)});else go('setup5')};
 $('#menuList').onclick=e=>{const r=e.target.closest('[data-resep]');if(!r)return;const m=GRUP[grup][+r.dataset.resep];if(!m.mod){resepUntuk(m.nm);return}
- const R=m.nm==='Kopi susu gula aren'?[['Espresso blend','18 g',3780],['Susu UHT full cream','150 ml',2775],['Gula aren cair','25 ml',1450],['Gelas, tutup, sedotan','1 set',1400]]:[['Espresso blend','18 g',3780],['Bahan lain','—',m.mod-3780-1400],['Gelas, tutup, sedotan','1 set',1400]];
+ const R=m.nm==='Kopi susu gula aren'?[['Espresso blend','18 gram',3780],['Susu UHT full cream','150 ml',2775],['Gula aren cair','25 ml',1450],['Gelas, tutup, sedotan','1 set',1400]]:[['Espresso blend','18 gram',3780],['Bahan lain','—',m.mod-3780-1400],['Gelas, tutup, sedotan','1 set',1400]];
  sheet({t:m.nm,s:`Harga jual ${rp(m.hj)} · modal per porsi ${rp(m.mod)} (HPP)`,
   b:`<table class="prev" style="font-size:14px;line-height:20px;margin:12px 0"><tr><th>Bahan</th><th>Takaran</th><th style="text-align:right">Modal</th></tr>${R.map(x=>`<tr><td>${x[0]}</td><td class="num">${x[1]}</td><td class="num" style="text-align:right">${rp(x[2])}</td></tr>`).join('')}<tr><th colspan="2">Modal per porsi</th><th class="num" style="text-align:right;color:var(--t1)">${rp(m.mod)}</th></tr></table><p class="small">Porsi modal dari harga jual: ${Math.round(m.mod/m.hj*100)}%. Takaran contoh ditandai perkiraan sampai kamu ubah atau Uji takar.</p><div style="height:12px"></div>`,
   f:`<button class="btn sec full" id="ubR">Ubah resep</button>`,on:()=>{$('#ubR').onclick=()=>{closeSheet();resepUntuk(m.nm)}}});};
@@ -2630,7 +2657,7 @@ function kodePasang(el,pesan){const n=el.querySelector('input'),k=[...el.querySe
  n.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Home')e.preventDefault()});
  gambar();
  return{tempel:async()=>{let t=null;try{t=await navigator.clipboard.readText()}catch(_){}n.focus({preventScroll:true});if(t===null)pesan('Tekan lama kotaknya, lalu pilih Tempel.');else if(kodeAmbil(t).length===6)isi(t);else pesan('Belum ada kode yang disalin.')},kosong:()=>{n.value='';gambar();n.focus({preventScroll:true})}}}
-const kodeHTML=(id,label)=>`<div class="kode" id="${id}W">${'<i aria-hidden="true"></i>'.repeat(6)}<input id="${id}" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="${label}, 6 angka"></div>`;
+const kodeHTML=(id,label)=>`<div class="kode" id="${id}W">${'<i aria-hidden="true"></i>'.repeat(6)}<input id="${id}" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" enterkeyhint="done" aria-label="${label}, 6 angka"></div>`;
 $('#mKode').onclick=()=>{const v=$('#mEmail').value.trim();kdAkhir=Date.now()+60000;
  sheet({t:'Masukkan kode',s:'6 angka yang dikirim ke '+v,b:'<div class="field" style="padding:4px 0 16px;gap:4px"><div class="rowf between g8"><label for="kdI">Kode masuk</label><button class="btn txt" id="kdT" style="min-height:48px;padding:0 4px">Tempel kode</button></div>'+kodeHTML('kdI','Kode masuk')+'</div>',f:'<button class="btn pri full" id="kdOk">Masuk</button><button class="btn sec full" id="kdL">Kirim ulang</button>',on:()=>{const kd=kodePasang($('#kdIW'),snack);setTimeout(()=>{const n=$('#kdI');if(n)n.focus({preventScroll:true})},380);$('#kdT').onclick=kd.tempel;kodeJeda();$('#kdL').onclick=()=>{kdAkhir=Date.now()+60000;kodeJeda();snack('Kode dikirim ulang')};$('#kdOk').onclick=()=>{closeSheet();$('#acctLine').textContent='Sudah masuk · cadangan aktif';go('setup1')}}})};
 $('#gBtn').onclick=()=>{$('#acctLine').textContent='Masuk sebagai akun Google · cadangan aktif';snack('Masuk dengan Google (contoh)');go('setup1')};
@@ -2646,23 +2673,23 @@ function updSetup(id){const bar=$('#setupBar');const i=(NOMOR[id]||0)-1;bar.clas
  bar.classList.add('on');$('#setupFill').style.width=((i+1)/7*100)+'%';$('#setupN').textContent=Math.min(i+1,6)+' dari 6'}
 /* ---------- Pengguna baru: satu sumber data untuk semua layar persiapan ----------
    Kosong bukan nol: yang belum diisi = null dan tidak ikut dihitung (desain/03_audit_bagaimana_jika.md). */
-const RKOPI=[['Susu UHT full cream','ml',150,10,18500,1000,'kotak 1 L'],['Gula aren cair','ml',25,5,58000,1000,'botol 1 L'],['Espresso blend','g',18,1,210000,1000,'pak 1 kg'],['Gelas, tutup, sedotan','set',1,1,1400,1,'set']];
+const RKOPI=[['Susu UHT full cream','ml',150,10,18500,1000,'kotak 1 liter'],['Gula aren cair','ml',25,5,58000,1000,'botol 1 liter'],['Espresso blend','gram',18,1,210000,1000,'pak 1 kg'],['Gelas, tutup, sedotan','set',1,1,1400,1,'set']];
 const MKOPI=[['Kopi susu gula aren',312,'ES KOPSU AREN (L)',20000],['Cafe latte',148,'LATTE HOT',25000],['Cappuccino',121,'CAPPUCINO',25000],['Americano',96,'AMERICANO ICE',18000],['Es kopi pandan',64,'KOPI PANDAN ICE',28000]];
 /* [bahan, satuan, takaran, langkah, harga, isi kemasan, satuan hitung]; takaran selain kopi belum ada sumbernya, jadi kosong */
 const JENIS=[
  {nm:'Kedai kopi',ck:/kop.*(aren|susu)|kopsu/i,m:MKOPI,b:RKOPI},
  {nm:'Kafe dan makanan',ck:/kop.*(aren|susu)|kopsu/i,m:MKOPI.slice(0,3).concat([['Roti bakar cokelat',58,'ROTI BAKAR COKLAT'],['Kentang goreng',47,'KENTANG GRG']]),b:RKOPI},
- {nm:'Warung makan atau resto',ck:/ayam/i,m:[['Nasi ayam goreng',210,'NASI AYAM GRG'],['Nasi telur balado',135,'NASI TELOR'],['Nasi rendang',98,'NASI RENDANG'],['Tumis kangkung',74,'KANGKUNG'],['Es teh manis',190,'ES TEH']],b:[['Ayam','potong',null,1,null,null,'potong'],['Beras','g',null,10,null,1000,'kg'],['Minyak goreng','ml',null,5,null,1000,'liter']]},
- {nm:'Bakeri',ck:/roti.*(cokelat|coklat)/i,ad:1,m:[['Roti cokelat',180,'ROTI COKLAT'],['Donat gula',150,'DONAT'],['Roti sobek',66,'ROTI SOBEK'],['Roti tawar',52,'ROTI TAWAR'],['Bolu pandan',24,'BOLU PANDAN']],b:[['Tepung terigu','g',null,50,null,1000,'kg'],['Gula pasir','g',null,10,null,1000,'kg'],['Mentega','g',null,10,null,1000,'kg'],['Telur','butir',null,1,null,null,'butir']]},
+ {nm:'Warung makan atau resto',ck:/ayam/i,m:[['Nasi ayam goreng',210,'NASI AYAM GRG'],['Nasi telur balado',135,'NASI TELOR'],['Nasi rendang',98,'NASI RENDANG'],['Tumis kangkung',74,'KANGKUNG'],['Es teh manis',190,'ES TEH']],b:[['Ayam','potong',null,1,null,null,'potong'],['Beras','gram',null,10,null,1000,'kg'],['Minyak goreng','ml',null,5,null,1000,'liter']]},
+ {nm:'Bakeri',ck:/roti.*(cokelat|coklat)/i,ad:1,m:[['Roti cokelat',180,'ROTI COKLAT'],['Donat gula',150,'DONAT'],['Roti sobek',66,'ROTI SOBEK'],['Roti tawar',52,'ROTI TAWAR'],['Bolu pandan',24,'BOLU PANDAN']],b:[['Tepung terigu','gram',null,50,null,1000,'kg'],['Gula pasir','gram',null,10,null,1000,'kg'],['Mentega','gram',null,10,null,1000,'kg'],['Telur','butir',null,1,null,null,'butir']]},
  {nm:'Jenis lain',m:[],b:[]}];
 /* pj, pc, ph, pa = sudah memilih jenis usaha, cara catat, lama penjualan, dan takaran; sebelum dipilih tidak ada yang ditandai */
 const U={jenis:0,cara:0,pj:0,pc:0,ph:0,pa:0,nama:'Kedai Teduh',jam:'21.30',hari:7,jual:[],resep:[],adonan:0,hasil:null,sentuh:0,langkah:'setup1',selesai:0,awal:0,baru:0,luar:0,hj:0,baca:[],sisa:[]};
 const NOL=v=>v===null||v===undefined;
 /* "1.500" = seribu lima ratus, "1,5" dan "2.5" = pecahan, "Rp390.000,00" = 390.000 */
 function angka(s){s=String(s).trim().replace(/[Rr]p\.?|\s/g,'');if(!s||!/^-?[\d.,]+$/.test(s))return null;
- if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n}
+ if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const besar=(n,u)=>u==='g'&&n>=1000?fmt(n/1000)+' kg':u==='ml'&&n>=1000?fmt(n/1000)+' L':fmt(n)+' '+u;
+const besar=(n,u)=>u==='gram'&&n>=1000?fmt(n/1000)+' kg':u==='ml'&&n>=1000?fmt(n/1000)+' liter':fmt(n)+' '+u;
 const menit=n=>Math.max(1,Math.ceil(n*7/15));
 const kecil=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const utama=()=>U.resNama?U.resNama:U.resMenu&&U.jual.some(x=>x.nm===U.resMenu)?U.resMenu:U.jual.length?U.jual.reduce((a,b)=>(b.q||0)>(a.q||0)?b:a).nm:(JENIS[U.jenis].m[0]||[])[0]||'';
@@ -2698,6 +2725,7 @@ function jualSelesai(){if(U.luar){U.luar=0;hist=[];go('catat');snack('Penjualan 
 function ketikRender(){if(!U.jual.length)U.jual=JENIS[U.jenis].m.map(x=>({nm:x[0],q:null}));
  $('#ketikList').innerHTML=U.jual.length?U.jual.map((m,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${esc(m.nm)}</span></span><span class="rowf g4"><button class="icbtn kc" data-q="${i}" data-d="-1" aria-label="Kurangi ${esc(m.nm)}">${ico('i-minus')}</button><input class="inp num qin" id="kq${i}" inputmode="numeric" placeholder="–" aria-label="Terjual ${esc(m.nm)}" value="${NOL(m.q)?'':fmt(m.q)}"><button class="icbtn kc" data-q="${i}" data-d="1" aria-label="Tambah ${esc(m.nm)}">${ico('i-plus')}</button></span></div>`).join(''):`<div class="stack g4" style="padding:20px 16px;text-align:center"><p class="lbl">Belum ada menu</p><p class="small">Tambah menu paling larismu dulu.</p></div>`;cariDaftar('#ketikList',1e3,'Cari menu')}
 $('#ketikList').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const m=U.jual[+b.dataset.q];m.q=NOL(m.q)&&b.dataset.d<0?null:Math.max(0,(m.q||0)+ +b.dataset.d);$('#kq'+b.dataset.q).value=NOL(m.q)?'':fmt(m.q)};
+$('#ketikList').oninput=e=>{const m=U.jual[+e.target.id.slice(2)],v=angka(e.target.value);if(m&&e.target.id.startsWith('kq'))m.q=v===null||v<0?null:Math.round(v)};
 $('#ketikList').onchange=e=>{const i=e.target.id.slice(2),v=angka(e.target.value),ada=e.target.value.trim();if(ada&&(v===null||v<0))snack('Isi dengan angka, minimal 0.');U.jual[i].q=v===null||v<0?null:Math.round(v);e.target.value=NOL(U.jual[i].q)?'':fmt(U.jual[i].q)};
 function setHari(h){if(h)U.hari=h;U.ph=h?1:0;$$('#ketikSeg button').forEach(x=>{const on=+x.dataset.h===h;x.classList.toggle('sel',on);x.setAttribute('aria-checked',on)})}
 $('#ketikSeg').onclick=e=>{const b=e.target.closest('button');if(b)setHari(+b.dataset.h)};
@@ -2739,17 +2767,19 @@ function resepRender(){const nm=utama();$('#resT').textContent=nm?'Resep '+kecil
  $('#resGanti').style.display=!U.luar&&U.jual.length>1?'':'none';$('#resCaraW').style.display=U.jenis>=3||U.adonan?'':'none';$('#hasilW').style.display=U.adonan?'':'none';$('#hasilN').value=NOL(U.hasil)?'':fmt(U.hasil);$$('#resCara button').forEach(x=>{const on=!!U.pa&&+x.dataset.a===U.adonan;x.classList.toggle('sel',on);x.setAttribute('aria-checked',on)});
  $('#resepList').innerHTML=U.resep.length?U.resep.map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="lbl">${esc(r.nm)}</span><span class="cap" id="rk${i}"></span></span><span class="rowf g4"><button class="icbtn kc" data-rs="${i}" data-d="-1" aria-label="Kurangi ${esc(r.nm)}">${ico('i-minus')}</button><input class="inp num qin" id="rs${i}" inputmode="decimal" placeholder="–" aria-label="Takaran ${esc(r.nm)} dalam ${r.u}"><button class="icbtn kc" data-rs="${i}" data-d="1" aria-label="Tambah ${esc(r.nm)}">${ico('i-plus')}</button></span></div>`).join(''):`<div class="stack g4" style="padding:20px 16px;text-align:center"><p class="lbl">Belum ada bahan</p><p class="small">Tambah satu bahan utamanya dulu.</p></div>`;resepAngka()}
 const perPorsi=r=>NOL(r.n)?null:U.adonan?(U.hasil>0?r.n/U.hasil:null):r.n;
-function resepAngka(){U.resep.forEach((r,i)=>{$('#rs'+i).value=NOL(r.n)?'':fmt(r.n);const p=perPorsi(r);$('#rk'+i).textContent=NOL(r.n)?r.u+' · belum diisi':U.adonan&&!NOL(p)?`${r.u} · ${fmt(p)} ${r.u} per buah`:r.u+(r.kira?' · perkiraan':'')});
+function resepAngka(diketik){U.resep.forEach((r,i)=>{if($('#rs'+i)!==diketik)$('#rs'+i).value=NOL(r.n)?'':fmt(r.n);const p=perPorsi(r);$('#rk'+i).textContent=NOL(r.n)?r.u+' · belum diisi':U.adonan&&!NOL(p)?`${r.u} · ${fmt(p)} ${r.u} per buah`:r.u+(r.kira?' · perkiraan':'')});
  $('#resKaki').textContent=U.jenis<2?'Es batu tidak dihitung; masuk biaya lain-lain.':U.adonan&&!(U.hasil>0)?'Isi jumlah jadinya supaya takaran per buah bisa dihitung.':'';$('#resKaki').style.display=$('#resKaki').textContent?'':'none';$('#resGo').textContent=U.resep.some(x=>!NOL(x.n))?'Simpan resep':'Lewati dulu'}
 const ubahR=(r,v)=>{r.n=v;r.kira=0;U.sentuh=1;resepAngka()};
 $('#resepList').onclick=e=>{const b=e.target.closest('[data-rs]');if(!b)return;const r=U.resep[+b.dataset.rs];if(NOL(r.n)&&b.dataset.d<0)return;ubahR(r,Math.max(0,(r.n||0)+r.l*b.dataset.d))};
+$('#resepList').oninput=e=>{const r=U.resep[+e.target.id.slice(2)],v=angka(e.target.value);if(!r||e.target.value.trim()&&(v===null||v<0))return;r.n=v;r.kira=0;U.sentuh=1;resepAngka(e.target)};
 $('#resepList').onchange=e=>{const r=U.resep[+e.target.id.slice(2)],v=angka(e.target.value);if(e.target.value.trim()&&(v===null||v<0)){snack('Isi dengan angka, minimal 0.');resepAngka();return}ubahR(r,v)};
 $('#resCara').onclick=e=>{const b=e.target.closest('button');if(!b)return;U.adonan=+b.dataset.a;U.pa=1;$$('#resCara button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',x===b)});U.adonan?buka($('#hasilW')):tutup($('#hasilW'));resepAngka()};
+$('#hasilN').oninput=e=>{const v=angka(e.target.value);U.hasil=v>0?v:null;U.sentuh=1;resepAngka()};
 $('#hasilN').onchange=e=>{const v=angka(e.target.value);U.hasil=v>0?v:null;U.sentuh=1;e.target.value=NOL(U.hasil)?'':fmt(U.hasil);resepAngka()};
-function tambahBahan(ok){let u='';tanyaNama('Tambah bahan','Nama bahan',v=>{U.sentuh=1;U.resep.push({nm:v,u,n:null,l:u==='g'||u==='ml'?5:1,h:null,isi:u==='g'||u==='ml'?1000:null,k:{g:'kg',ml:'liter'}[u]||u,kira:0});ok()},`<p class="lbl mt16">Ditakar dalam</p><div class="chips mt4" id="tbU">${['g','ml','butir','potong','lembar'].map(x=>`<button class="chip">${x}</button>`).join('')}</div>`);$('#tbU').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;u=b.textContent;$$('#tbU .chip').forEach(x=>x.classList.toggle('sel',x===b))}}
+function tambahBahan(ok){let u='';tanyaNama('Tambah bahan','Nama bahan',v=>{U.sentuh=1;U.resep.push({nm:v,u,n:null,l:u==='gram'||u==='ml'?5:1,h:null,isi:u==='gram'||u==='ml'?1000:null,k:{gram:'kg',ml:'liter'}[u]||u,kira:0});ok()},`<p class="lbl mt16">Ditakar dalam</p><div class="chips mt4" id="tbU">${['gram','ml','butir','potong','lembar'].map(x=>`<button class="chip">${x}</button>`).join('')}</div>`);$('#tbU').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;u=b.textContent;$$('#tbU .chip').forEach(x=>x.classList.toggle('sel',x===b))}}
 $('#resGanti').onclick=()=>sheet({t:'Resep menu apa dulu?',s:'Pilih yang takarannya paling kamu hafal.',b:`<div class="stack" style="padding:8px 0 16px">${U.jual.map((m,i)=>`<button class="row${i?'':' nodiv'}" data-gm="${i}"><span class="mid"><span class="nm">${esc(m.nm)}</span></span>${m.nm===utama()?'<span class="cap tacc">Dipilih</span>':''}</button>`).join('')}</div>`,on:()=>{$('#shB').onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;$('#shB').onclick=null;U.resMenu=U.jual[b.dataset.gm].nm;bahanAwal();closeSheet();resepRender()}}});
 $('#resTambah').onclick=()=>tambahBahan(resepRender);
-$('#resTimbang').onclick=()=>sheet({t:'Hitung takaran sendok',s:'Taruh wadah di timbangan, nolkan, lalu masukkan beberapa sendok sekaligus supaya hasilnya lebih rata.',b:`<div class="rowf g12" style="padding-top:12px"><div class="field" style="flex:1"><label for="tmS">Berapa sendok</label><input class="inp num" id="tmS" inputmode="numeric"></div><div class="field" style="flex:1"><label for="tmG">Berat semua (g)</label><input class="inp num" id="tmG" inputmode="decimal"></div></div><p class="body mt16" id="tmH">Satu sendok = –</p><div style="height:16px"></div>`,f:`<button class="btn pri full" onclick="document.getElementById('shX').click()">Selesai</button>`,on:()=>{const f=()=>{const s=angka($('#tmS').value),g=angka($('#tmG').value);$('#tmH').textContent='Satu sendok = '+(s>0&&g>0?fmt(g/s)+' g':'–')};$('#tmS').oninput=$('#tmG').oninput=f}});
+$('#resTimbang').onclick=()=>sheet({t:'Hitung takaran sendok',s:'Taruh wadah di timbangan, nolkan, lalu masukkan beberapa sendok sekaligus supaya hasilnya lebih rata.',b:`<div class="rowf g12" style="padding-top:12px"><div class="field" style="flex:1"><label for="tmS">Berapa sendok</label><input class="inp num" id="tmS" inputmode="numeric"></div><div class="field" style="flex:1"><label for="tmG">Berat semua (gram)</label><input class="inp num" id="tmG" inputmode="decimal"></div></div><p class="body mt16" id="tmH">Satu sendok = –</p><div style="height:16px"></div>`,f:`<button class="btn pri full" onclick="document.getElementById('shX').click()">Selesai</button>`,on:()=>{const f=()=>{const s=angka($('#tmS').value),g=angka($('#tmG').value);$('#tmH').textContent='Satu sendok = '+(s>0&&g>0?fmt(g/s)+' gram':'–')};$('#tmS').oninput=$('#tmG').oninput=f}});
 $('#resGo').onclick=()=>{if(U.luar){const nm=U.resNama,ada=U.resep.some(x=>!NOL(x.n));go('menu');if(ada)bunyi('simpan');snack(ada?`Resep ${kecil(nm)} tersimpan`:'Resep belum diisi');return}go(U.resep.some(x=>!NOL(x.n))?'setup6':'aha')};
 
 /* harga: harga nota dibagi isi kemasan */
@@ -2852,7 +2882,7 @@ let asli=null;
 function dataBanyak(on){const klon=(s,n)=>{const e=$(s),K=[...e.children];for(let i=K.length;i<n;i++){const r=K[i%K.length].cloneNode(true);r.classList.remove('nodiv');e.appendChild(r)}},ST=['#riwayatList','#jejak','#setujuList','#cocokQ'];
  if(asli){ST.forEach((s,i)=>$(s).innerHTML=asli.h[i]);['#riwayatList','#jejak','#setujuList','#cocokQ','#duaList','#cocokList','#catList','#kirimList','#pdList'].forEach(s=>delete $(s).dataset.n);HLAMA.length=asli.a;WAJIB[1][1].length=asli.w;LOG=asli.l;DUA.length=asli.d;PD=asli.p;P15.length=asli.b;U.jual=asli.j;U.baca=asli.c;U.resep=asli.r;U.cok=0;U.cTot=0;asli=null}
  if(on){asli={h:ST.map(s=>$(s).innerHTML),a:HLAMA.length,w:WAJIB[1][1].length,l:LOG,d:DUA.length,p:PD,b:P15.length,j:U.jual,c:U.baca,r:U.resep};
-  ST.forEach(s=>klon(s,100));BANYAK.forEach((nm,i)=>{HLAMA.push({nm,unit:'botol',last:3,loc:WAJIB[1][0],uk:'botol 1 L'});WAJIB[1][1].push(nm);P15.push(nm);DUA.push([nm,3,4,'botol'])});
+  ST.forEach(s=>klon(s,100));BANYAK.forEach((nm,i)=>{HLAMA.push({nm,unit:'botol',last:3,loc:WAJIB[1][0],uk:'botol 1 liter'});WAJIB[1][1].push(nm);P15.push(nm);DUA.push([nm,3,4,'botol'])});
   LOG=LOG.concat(BANYAK.map(nm=>({t:'09.00',k:'Belanja',nm,q:'2 botol',rp:90000,ic:'i-receipt',cat:'belanja'})));PD=BANYAK.map(nm=>({nm,u:'botol',hg:45000,dari:0,ke:1,q:2,tiba:2}));
   U.jual=BANYAK.map((nm,i)=>({nm,q:i+1}));U.baca=BANYAK.map((nm,i)=>({nm,q:i+1,cat:''}));U.cok=BANYAK.map((nm,i)=>({nm,q:i+1,a:nm.toUpperCase(),s:""}));U.cTot=100;U.resep=BANYAK.slice(0,40).map(nm=>({nm,u:'ml',n:10,l:5,h:45000,isi:1000,k:'liter',kira:0}))}
  hMulai();wajibRender();renderLog();ringkas('#riwayatList',5);ringkas('#jejak',5);ringkas('#setujuList',20);cariDaftar('#cocokQ',20,'Cari nama menu');if(cur==='cabang')cabangRender()}
