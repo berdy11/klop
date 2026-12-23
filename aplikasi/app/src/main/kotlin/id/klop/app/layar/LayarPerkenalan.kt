@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -27,9 +28,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import id.klop.app.R
 import id.klop.app.tema.HurufKlop
@@ -45,11 +52,15 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                val gambar = ImageBitmap.imageResource(R.drawable.hero_dua_wadah)
                 Image(
-                    painterResource(R.drawable.hero_dua_wadah),
+                    // Tepi transparan gambar 1024 px dipotong, supaya jaraknya diatur oleh layar.
+                    remember(gambar) { BitmapPainter(gambar, IntOffset(138, 205), IntSize(748, 639)) },
                     contentDescription = null,
-                    modifier = Modifier.widthIn(max = 340.dp).fillMaxWidth(),
+                    modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth(),
+                    contentScale = ContentScale.FillWidth,
                 )
+                Spacer(Modifier.height(24.dp))
                 Text(
                     stringResource(R.string.kenal_judul),
                     style = HurufKlop.layar, color = w.teks, textAlign = TextAlign.Center,
@@ -58,7 +69,7 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                 Text(
                     stringResource(R.string.kenal_isi),
                     modifier = Modifier.widthIn(max = 320.dp),
-                    style = HurufKlop.isi, color = w.teks2, textAlign = TextAlign.Center,
+                    style = HurufKlop.isi.copy(lineBreak = LineBreak.Heading), color = w.teks2, textAlign = TextAlign.Center,
                 )
             }
             Button(

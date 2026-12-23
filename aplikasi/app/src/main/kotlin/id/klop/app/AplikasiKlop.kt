@@ -59,15 +59,13 @@ fun AplikasiKlop() {
 fun KerangkaTab(tab: Tab, onPilih: (Tab) -> Unit) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
     val ruang = PaddingValues(
-        start = 16.dp,
-        end = 16.dp,
         top = aman.calculateTopPadding() + 12.dp,
         bottom = aman.calculateBottomPadding() + 96.dp,
     )
     Box(Modifier.fillMaxSize().background(Klop.warna.latar)) {
         when (tab) {
             Tab.BERANDA -> LayarBeranda(Contoh.laporan, ruang)
-            else -> LayarSegera(tab, Modifier.padding(ruang))
+            else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = 16.dp))
         }
         BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter))
     }
@@ -91,7 +89,7 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .widthIn(max = 480.dp)
             .fillMaxWidth()
-            .shadow(if (w.gelap) 0.dp else 10.dp, CircleShape, ambientColor = w.teks2, spotColor = w.teks2)
+            .shadow(if (w.gelap) 0.dp else 6.dp, CircleShape, ambientColor = w.teks2, spotColor = w.teks2)
             .background(w.kartu, CircleShape)
             .padding(6.dp)
             .selectableGroup(),

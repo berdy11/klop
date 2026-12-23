@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** kerangka, mesin hitung, tema, perkenalan, dan Beranda sudah ditulis, tetapi **belum pernah dirakit atau diuji**. GitHub Actions belum bisa berjalan sampai akun GitHub pemilik aktif kembali. Beranda masih memakai data contoh.
+- **Aplikasi Android:** kerangka, mesin hitung, tema, perkenalan, dan Beranda sudah dirakit dan lolos tes di GitHub Actions (`github.com/berdy11/klop`). Belum dicoba di HP sungguhan. Beranda masih memakai data contoh.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -61,7 +61,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Jalankan workflow "Aplikasi Klop", perbaiki sampai lolos, lalu periksa tangkapan layarnya terhadap prototipe.
+- Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -77,6 +77,7 @@ Cara memperbarui:
 
 **23 Des 2026 (lanjutan): repo pindah akun**
 - Repo sekarang di `github.com/berdy11/klop`; akun lama tidak dipakai lagi untuk Klop.
+- Perakitan pertama yang lolos: tes mesin hitung, tes layar, lint, dan APK. `compileSdk` 37.1 karena syarat Compose 1.13.
 
 **23 Des 2026 (lanjutan): kode aplikasi pertama** (commit `d28a53b`)
 - **Isi:** `aplikasi/` (modul `:mesin` Kotlin murni dan `:app` Compose) dan `.github/workflows/aplikasi.yml`.

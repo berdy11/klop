@@ -52,18 +52,21 @@ import id.klop.mesin.ribuan
 import id.klop.mesin.rupiah
 import kotlin.math.abs
 
+/** Jarak tepi layar per bagian, bukan pada daftar, supaya kartu geser bisa sampai ke tepi layar. */
+private val tepi = Modifier.padding(horizontal = 16.dp)
+
 @Composable
 fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
     val w = Klop.warna
     LazyColumn(contentPadding = ruang) {
         item {
-            Text(stringResource(R.string.beranda_contoh, laporan.usaha), style = HurufKlop.keterangan, color = w.teks2)
+            Text(stringResource(R.string.beranda_contoh, laporan.usaha), tepi, style = HurufKlop.keterangan, color = w.teks2)
             Text(
                 stringResource(R.string.beranda_laporan, laporan.rentang),
-                Modifier.semantics { heading() }, style = HurufKlop.layar, color = w.teks,
+                tepi.semantics { heading() }, style = HurufKlop.layar, color = w.teks,
             )
         }
-        item { KartuUtama(laporan, Modifier.padding(top = 12.dp)) }
+        item { KartuUtama(laporan, tepi.padding(top = 12.dp)) }
         if (laporan.terbesar.isNotEmpty()) {
             item { JudulBagian(stringResource(R.string.beranda_terbesar)) }
             item { KartuGeser(laporan.terbesar) }
@@ -71,7 +74,7 @@ fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
         if (laporan.lainnya.isNotEmpty()) {
             item { JudulBagian(stringResource(R.string.beranda_lainnya, laporan.lainnya.size)) }
             item {
-                Kartu(jarak = 0.dp) {
+                Kartu(tepi, jarak = 0.dp) {
                     laporan.lainnya.forEachIndexed { i, b ->
                         if (i > 0) HorizontalDivider(Modifier.padding(start = 64.dp), color = w.garis)
                         BarisLain(b)
@@ -82,7 +85,7 @@ fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
         item {
             Text(
                 stringResource(R.string.beranda_petunjuk),
-                Modifier.fillMaxWidth().padding(top = 16.dp), style = HurufKlop.keterangan, color = w.teks2,
+                tepi.fillMaxWidth().padding(top = 16.dp), style = HurufKlop.keterangan, color = w.teks2,
             )
         }
     }
@@ -179,7 +182,8 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
     val status = rememberPagerState { bahan.size }
     HorizontalPager(
         status,
-        contentPadding = PaddingValues(end = if (bahan.size > 1) 32.dp else 0.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = if (bahan.size > 1) 48.dp else 16.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.Top,
         pageSpacing = 12.dp,
         beyondViewportPageCount = bahan.size,
     ) { i -> KartuBahan(bahan[i]) }
@@ -204,9 +208,9 @@ private fun KartuBahan(b: BarisBahan) {
                 jumlah(b.periode.seharusnya, b.satuan),
                 jumlah(b.hasil.sebenarnya, b.satuan),
             ),
-            style = HurufKlop.kecil, color = w.teks2,
+            Modifier.padding(top = 2.dp), style = HurufKlop.kecil, color = w.teks2,
         )
-        b.petunjuk?.let { Text(it, Modifier.padding(top = 4.dp), style = HurufKlop.kecil, color = w.teks) }
+        b.petunjuk?.let { Text(it, Modifier.padding(top = 8.dp), style = HurufKlop.kecil, color = w.teks) }
     }
 }
 
@@ -221,7 +225,7 @@ private fun BarisLain(b: BarisBahan) {
         Box(Modifier.size(36.dp).background(w.cekung, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Icon(painterResource(b.ikon), contentDescription = null, Modifier.size(20.dp), tint = w.teks2)
         }
-        Text(b.nama, Modifier.weight(1f), style = HurufKlop.isi, color = w.teks, maxLines = 2)
+        Text(b.nama, Modifier.weight(1f), style = HurufKlop.isi, color = w.teks)
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val rp = b.hasil.hilangRp ?: 0
             Text(
@@ -253,7 +257,7 @@ private fun Pil(status: Status) {
 private fun JudulBagian(teks: String) {
     Text(
         teks,
-        Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp).semantics { heading() },
         style = HurufKlop.label, color = Klop.warna.teks2,
     )
 }
