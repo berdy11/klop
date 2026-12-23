@@ -2,17 +2,14 @@ package id.klop.app.layar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -23,6 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -127,33 +131,65 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
     }
 }
 
-/** Tren mingguan: hanya minggu ini yang jingga (aturan butir 42). Label cukup di awal dan akhir. */
+/** Tren mingguan: satu garis halus, bayangan lembut, dan titik di minggu ini (aturan butir 42 dan 47). */
 @Composable
 private fun Tren(l: Laporan, modifier: Modifier) {
     val w = Klop.warna
     val ini = stringResource(R.string.beranda_ini)
     val data = l.mingguLalu + (ini to l.hilangRp)
-    val puncak = data.maxOf { it.second }.coerceAtLeast(1)
     val uraian = stringResource(R.string.beranda_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
     Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = uraian }) {
-        Row(
-            Modifier.fillMaxWidth().height(80.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            data.forEachIndexed { i, (_, nilai) ->
-                Box(
-                    Modifier
-                        .width(28.dp)
-                        .fillMaxHeight((nilai.toFloat() / puncak).coerceIn(0.06f, 1f))
-                        .background(if (i == data.lastIndex) w.aksen else w.batangLembut, RoundedCornerShape(8.dp)),
-                )
-            }
-        }
+        Spacer(
+            Modifier.fillMaxWidth().height(104.dp).drawWithCache {
+                val titik = titikTren(data.map { it.second }, size, 6.dp.toPx())
+                val garis = garisHalus(titik)
+                val bidang = Path().apply {
+                    addPath(garis)
+                    lineTo(titik.last().x, size.height)
+                    lineTo(titik.first().x, size.height)
+                    close()
+                }
+                val bayangan = Brush.verticalGradient(listOf(w.aksen.copy(alpha = 0.2f), w.aksen.copy(alpha = 0f)))
+                val tebal = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
+                onDrawBehind {
+                    drawPath(bidang, bayangan)
+                    drawPath(garis, w.aksen, style = tebal)
+                    drawCircle(w.latar, 6.5.dp.toPx(), titik.last())
+                    drawCircle(w.aksen, 4.dp.toPx(), titik.last())
+                }
+            },
+        )
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(data.first().first, style = HurufKlop.keterangan, color = w.teks3)
             if (data.size > 1) Text(ini, style = HurufKlop.keterangan, color = w.teksAksen)
         }
+    }
+}
+
+private fun titikTren(nilai: List<Long>, ukuran: Size, tepiDalam: Float): List<Offset> {
+    val puncak = nilai.max().toFloat()
+    val dasar = nilai.min() * 0.8f
+    val rentang = (puncak - dasar).takeIf { it > 0 } ?: 1f
+    val lebar = ukuran.width - 2 * tepiDalam
+    return nilai.mapIndexed { i, n ->
+        val x = if (nilai.size == 1) lebar else lebar * i / (nilai.size - 1)
+        Offset(tepiDalam + x, tepiDalam + (puncak - n) / rentang * (ukuran.height - 2 * tepiDalam))
+    }
+}
+
+/** Kubik monoton: garis melengkung halus tanpa melewati nilai data yang sebenarnya. */
+private fun garisHalus(t: List<Offset>) = Path().apply {
+    moveTo(t[0].x, t[0].y)
+    if (t.size < 2) return@apply
+    val miring = t.zipWithNext { a, b -> (b.y - a.y) / (b.x - a.x) }
+    fun arah(i: Int): Float {
+        val a = miring[(i - 1).coerceAtLeast(0)]
+        val b = miring[i.coerceAtMost(miring.lastIndex)]
+        return if (a * b <= 0) 0f else 2 * a * b / (a + b)
+    }
+    for (i in 0 until t.lastIndex) {
+        val h = (t[i + 1].x - t[i].x) / 3
+        cubicTo(t[i].x + h, t[i].y + arah(i) * h, t[i + 1].x - h, t[i + 1].y - arah(i + 1) * h, t[i + 1].x, t[i + 1].y)
     }
 }
 

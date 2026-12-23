@@ -69,7 +69,7 @@ object Contoh {
                 listOf(0.03, 0.04, 0.03, 0.04), "Mungkin ada espresso yang dibuang saat kalibrasi gilingan.",
             ),
             BarisBahan(
-                "Susu kental manis putih 490 g", R.drawable.ic_kotak, "kaleng",
+                "Susu kental manis putih 490\u00A0g", R.drawable.ic_kotak, "kaleng",
                 PeriodeBahan(12.0, 12_000.0, listOf(Belanja(24.0, 288_000)), stokAkhir = 9.0, seharusnya = 26.0),
                 listOf(0.04, 0.05, 0.04, 0.03),
             ),
