@@ -7,33 +7,26 @@
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <title>Kode ganti email Kloply</title>
 <style>
-@media screen and (max-width:480px){.kartu{padding:28px 24px !important}.kode{font-size:28px !important;letter-spacing:4px !important}}
+@media screen and (max-width:480px){.kartu{padding:32px 20px !important}}
 </style>
 </head>
 <body style="margin:0;padding:0;background:#F3F1ED">
 <div lang="id" dir="ltr">
-<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED">Masukkan kodenya di aplikasi. Berlaku 10 menit.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F1ED">
-<tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:left">
-<tr><td style="padding:0 0 20px;font-size:20px;line-height:28px;font-weight:700;color:#1C1916">Kloply</td></tr>
-<tr><td class="kartu" style="padding:32px;background:#FFFFFF;border-radius:24px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed">
-<tr><td>
-<h1 style="margin:0 0 12px;font-size:24px;line-height:32px;font-weight:600;color:#1C1916">Ganti email akunmu</h1>
-<p style="margin:0;font-size:16px;line-height:24px;color:#1C1916;word-break:break-word">Email akun Kloply akan diganti dari <strong>{{ .Email }}</strong> ke <strong>{{ .NewEmail }}</strong>. Masukkan kode ini di aplikasi kalau memang benar.</p>
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F1ED">Ketik kodenya di aplikasi kalau memang mau pindah email.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3F1ED" style="background-color:#F3F1ED;background-image:radial-gradient(circle at 92% 0,rgba(247,178,122,.45) 0,rgba(247,178,122,0) 220px),radial-gradient(circle at 0 45%,rgba(244,199,161,.45) 0,rgba(244,199,161,0) 200px)">
+<tr><td align="center" style="padding:40px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:440px;table-layout:fixed;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;color:#1C1916">
+<tr><td align="center" style="padding:0 0 24px"><img src="https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar/kloply.png" width="64" height="64" alt="Kloply" style="display:block;border:0;border-radius:16px;font-size:20px;font-weight:600;color:#1C1916"></td></tr>
+<tr><td class="kartu" align="center" bgcolor="#FDFCFB" style="padding:40px 32px;background-color:rgba(255,255,255,.78);border:1px solid #FFFFFF;border-radius:28px;box-shadow:0 10px 30px rgba(60,46,32,.08)">
+<h1 style="margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.2px;color:#1C1916">Pindah ke email baru</h1>
+<p style="margin:8px 0 0;font-size:16px;line-height:24px;color:#5A534B;word-break:break-word">Akunmu akan pindah dari <strong style="font-weight:600;color:#1C1916">{{ .Email }}</strong> ke <strong style="font-weight:600;color:#1C1916">{{ .NewEmail }}</strong>. Kalau sudah benar, ketik kode ini di aplikasi.</p>
+<p style="margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916">{{ .Token }}</p>
+<p style="margin:16px 0 0"><span style="display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06">Berlaku 10 menit</span></p>
 </td></tr>
-<tr><td style="padding:24px 0 0">
-<p style="margin:0 0 8px;font-size:14px;line-height:20px;color:#5A534B">Kode konfirmasi</p>
-<p class="kode" style="margin:0;padding:16px 20px;background:#FCE3D2;border-radius:16px;font-family:'Courier New',Courier,monospace;font-size:32px;line-height:40px;font-weight:700;letter-spacing:6px;color:#1C1916">{{ .Token }}</p>
-<p style="margin:8px 0 0;font-size:14px;line-height:20px;color:#5A534B">Berlaku 10 menit dan hanya bisa dipakai sekali.</p>
+<tr><td align="center" style="padding:24px 16px 0">
+<p style="margin:0;font-size:14px;line-height:21px;color:#5A534B">Bukan kamu yang minta? Jangan ketik kodenya, dan jangan berikan ke siapa pun.</p>
+<p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#5A534B">Omzet sudah dihitung kasir. Yang bocor, dihitung <strong style="font-weight:600;color:#1C1916">Kloply</strong>.</p>
 </td></tr>
-<tr><td style="padding:24px 0 0">
-<p style="margin:0;font-size:14px;line-height:20px;color:#5A534B">Bukan kamu yang meminta? Jangan berikan kodenya ke siapa pun. Buka Kloply, lalu pilih Lainnya dan Kirim masalah ke WA.</p>
-</td></tr>
-</table>
-</td></tr>
-<tr><td style="padding:20px 0 0;font-size:13px;line-height:20px;color:#5A534B">Email otomatis soal akunmu di Kloply. Bukan promosi.</td></tr>
 </table>
 </td></tr>
 </table>

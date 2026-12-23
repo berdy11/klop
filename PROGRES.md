@@ -84,7 +84,7 @@ Cara memperbarui:
 ### 23 Des 2026: templat email dan rencana SMTP
 
 - Skill baru `skills/agen/templat-email/`, disusun dari skill email Resend (MIT) dan pedoman Gmail.
-- Delapan email dari satu rangka di `server/email/`. Diperiksa di Edge; belum dikirim sungguhan.
+- Delapan email dari satu rangka di `server/email/`, rata tengah dan bergaya aplikasi dengan logo (permintaan pemilik). Diperiksa di Edge; belum dikirim sungguhan.
 - Langkah SMTP (Resend) ditulis. Menunggu pemilik membeli domain dan membuat akun Resend.
 
 ### 23 Des 2026: cara masuk Google dan email

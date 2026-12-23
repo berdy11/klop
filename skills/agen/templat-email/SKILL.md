@@ -25,16 +25,18 @@ Dasar: skill `email-best-practices` dan `react-email` dari Resend (MIT, https://
 - Masa berlaku yang ditulis harus sama dengan pengaturan server.
 - Jangan menyuruh membalas email bila alamatnya tidak dibaca orang.
 - Email akun tidak memuat promosi.
+- Hindari kalimat baku seperti "Abaikan email ini jika Anda tidak merasa…". Tulis seperti aplikasinya berbicara, tetap jelas soal akibatnya.
 
 ## Tampilan
 
 - Tabel untuk susunan, gaya ditulis inline, satu kolom, lebar paling besar 480–600 px. Tanpa flexbox, grid, `rem`, SVG, atau WebP.
 - Teks isi minimal 16 px, judul 20–24 px, kode 24–32 px dengan huruf lebar tetap. Kode ditulis tanpa spasi supaya bisa disalin.
 - Tombol minimal 44 px, dengan teks yang menyebut hasilnya.
-- Warna dan sudut mengikuti aplikasi. Efek kaca, gradasi, dan animasi tidak dibawa ke email.
+- **Ambil gaya dari aplikasinya, jangan dari templat email umum:** warna, sudut, ukuran huruf, bentuk chip, dan cara menampilkan angka utama. Tanpa logo dan ciri aplikasi, email terlihat seperti templat siapa saja.
+- Gradasi dan bayangan boleh sebagai hiasan, selama ada warna latar biasa sebagai cadangan. Gradasi harus habis sebelum tepi latar supaya tidak terpotong.
 - `<style>` hanya di `<head>` dan di bawah 16.384 karakter; di luar batas itu Gmail membuangnya. Tampilan harus tetap utuh tanpa `<style>`.
 - Gmail membuang `prefers-color-scheme`. Pakai `<meta name="color-scheme" content="light only">`, lalu pastikan warnanya tetap terbaca bila dibalik paksa.
-- Nama merek berupa teks lebih aman daripada gambar. Bila memakai gambar: PNG, alamat HTTPS, dan `alt`.
+- Logo memakai PNG dua kali ukuran tampil, alamat HTTPS, dan `alt` yang diberi gaya, supaya nama merek tetap terbaca saat gambar diblokir. SVG dan gambar tertanam (`data:`) tidak dipakai.
 - Alamat atau nama panjang dipatahkan (`word-break`, `table-layout:fixed`).
 
 ## Aksesibilitas
@@ -54,6 +56,6 @@ Dasar: skill `email-best-practices` dan `react-email` dari Resend (MIT, https://
 ## Uji sebelum serah terima
 
 - [ ] Lebar 320, 360, dan komputer, dengan isi terpanjang.
-- [ ] Warna dibalik paksa.
+- [ ] Warna dibalik paksa, dan gambar diblokir.
 - [ ] Tidak ada variabel atau penanda yang tertinggal.
 - [ ] Dikirim sungguhan ke Gmail Android, Gmail web, dan Outlook.

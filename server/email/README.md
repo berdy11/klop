@@ -4,6 +4,12 @@
 
 Semua email dirakit dari satu rangka. Ubah tampilan di `rangka.html` atau kalimat di `buat.pl`, lalu jalankan `perl server/email/buat.pl`. Jangan mengubah `templat/*.html` langsung. Aturan membuatnya: `skills/agen/templat-email/SKILL.md`; kalimatnya mengikuti `bahasa/SKILL.md`.
 
+## Tampilan
+
+Mengikuti aplikasi (permintaan pemilik, 23 Des 2026): **rata tengah**, logo di atas, kartu putih tembus dengan sudut halus, latar krem dengan gradasi jingga kecil, kode sebesar angka utama di Beranda, dan masa berlaku berbentuk chip. Gambar dua wadah hanya di email pendaftaran.
+
+Warna: `--bg #F3F1ED`, `--t1 #1C1916`, `--t2 #5A534B`, `--accT #FCE3D2`, `--tacc #9A3D06`.
+
 ## 1. SMTP
 
 Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per hari [E2]; ada panduan resmi untuk Supabase [E3]. Cadangan bila batas harian kurang: ZeptoMail, kredit pertama 10.000 email gratis selama 6 bulan [E4].
@@ -45,7 +51,8 @@ Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per har
 ## Batas saat ini
 
 - Baru bahasa Indonesia. Bahasa lain menunggu keputusan bahasa awal.
-- Nama "Kloply" ditulis sebagai teks, bukan gambar, supaya tetap tampil saat gambar diblokir. Logo PNG bisa ditambahkan setelah ada domain untuk menyimpannya.
+- Logo dan gambar pembuka diambil dari repo publik ini (`gambar/`). Sebelum rilis, pindahkan ke domain sendiri: ganti `$gambar` di `buat.pl`, rakit ulang, lalu pasang ulang. Bila gambar diblokir, nama "Kloply" tetap tampil sebagai teks.
+- Di Outlook Windows, gradasi, bayangan, dan sudut halus bisa hilang; isinya tetap terbaca [perlu dicek].
 - Tampilan baru diperiksa di Edge, belum di aplikasi email sungguhan.
 
 ## Sumber (dibuka 23 Des 2026)

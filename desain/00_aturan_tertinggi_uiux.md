@@ -272,6 +272,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Tinggi 112 dp [D]; tombol utama tetap terlihat tanpa menggulir. Sebelum gambarnya jadi, prototipe memakai bentuk pengganti.
 
 58. **Lebih dari satu cabang** mengikuti `04_banyak_cabang.md`: laporan selalu per cabang, rupiah ditemani persen, tanpa peringkat, dan yang belum dihitung tidak ditulis Rp0.
+59. **Email otomatis rata tengah dan bergaya aplikasi**, bukan templat umum: ada logo, kartu, chip, dan bahasa yang sama dengan aplikasi. Permintaan pemilik 23 Des 2026. Ini pengecualian dari teks rata kiri di dalam aplikasi. Rinciannya di `server/email/README.md`.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
