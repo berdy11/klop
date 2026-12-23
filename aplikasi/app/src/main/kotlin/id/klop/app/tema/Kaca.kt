@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.nativePaint
 import androidx.compose.ui.unit.dp
 
 /** Satu cahaya lembut di latar. Posisi dan jari-jari dalam pecahan lebar dan tinggi layar. */
@@ -85,7 +86,7 @@ private fun Modifier.bayanganLuar(bentuk: Shape, warna: Color) =
         val garis = Path().apply { addOutline(bentuk.createOutline(size, layoutDirection, this@drawWithCache)) }
         val kuas = Paint().apply {
             color = warna
-            asFrameworkPaint().maskFilter = BlurMaskFilter(14.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+            nativePaint.maskFilter = BlurMaskFilter(14.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
         }
         onDrawBehind {
             clipPath(garis, ClipOp.Difference) {

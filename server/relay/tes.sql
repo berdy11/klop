@@ -18,7 +18,8 @@ select pg_temp.cek(not exists (select from public.relay_buka(:'k')), 'link mati 
 select pg_temp.cek(not exists (select from public.relay_ambil(:'k')), 'karyawan tidak bisa membaca hasil');
 select pg_temp.cek((select hasil from public.relay_ambil(:'p')) = 'sandi-hasil', 'pemilik mengambil hasil');
 select pg_temp.cek(not public.relay_hapus(:'k'), 'karyawan tidak bisa menghapus');
-select pg_temp.cek(public.relay_hapus(:'p') and not exists (select from public.relay_ambil(:'p')), 'terhapus setelah diterima');
+select pg_temp.cek(public.relay_hapus(:'p'), 'pemilik menghapus setelah menerima');
+select pg_temp.cek(not exists (select from public.relay_ambil(:'p')), 'hasil sudah tidak ada');
 
 do $$ begin perform * from relay.kiriman; raise exception 'GAGAL: tabel terbaca';
 exception when insufficient_privilege then raise notice 'lolos: tabel tertutup'; end $$;
