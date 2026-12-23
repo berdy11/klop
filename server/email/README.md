@@ -16,11 +16,19 @@ Pilihan [D]: **Resend**. Gratis 3.000 email per bulan, paling banyak 100 per har
 
 Pilihan lain: **email bawaan Hostinger**, karena pemilik sudah punya hosting di sana. Host `smtp.hostinger.com`, port `465`, SSL [E6]; username dan password mengikuti kotak surat yang dibuat di hPanel [perlu dicek]. Batas kirim harian untuk paket pemilik belum ditemukan di halaman resmi Hostinger; cek di hPanel.
 
-Domain: pemilik punya dua pilihan gratis tahun pertama, `kloply.tech` dan `kloply.cloud`. Saran [D] (perlu disetujui pemilik): **`kloply.cloud`**, karena perpanjangannya lebih murah: $25.99 per tahun [E7], dibanding $63.99 untuk `.tech` [E8]. Alamat di bawah memakai saran ini.
+Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostinger sampai 23 Des 2027. Perpanjangannya $25.99 per tahun [E7], dibanding $63.99 untuk `.tech` [E8].
 
-1. Ambil domain gratis di Hostinger.
-2. Di Resend, tambahkan domain `mail.kloply.cloud`, lalu salin catatan DNS-nya (SPF dan DKIM) ke pengelola domain. Subdomain memisahkan reputasi email otomatis dari email biasa.
-3. Tambahkan DMARC di DNS: nama `_dmarc.kloply.cloud`, isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
+1. Domain di Hostinger: selesai.
+2. Di Resend, tambahkan domain `mail.kloply.cloud`, wilayah **Tokyo** (satu-satunya wilayah Asia [E9]; mengganti wilayah berarti menghapus dan menambah ulang domain). Subdomain memisahkan reputasi email otomatis dari email biasa. Lalu isi catatan DNS di Hostinger: **Domains → Domain portfolio → kloply.cloud → DNS / Nameservers** [E10]. Nama ditulis tanpa `kloply.cloud`:
+
+   | Jenis | Nama | Isi | Lainnya |
+   |---|---|---|---|
+   | MX | `send.mail` | dari Resend | Prioritas 10, TTL 3600 |
+   | TXT (SPF) | `send.mail` | dari Resend | TTL 3600 |
+   | TXT (DKIM) | `resend._domainkey.mail` | dari Resend | TTL 3600 |
+
+   Bila nama yang tampil di Resend berbeda, ikuti Resend. Setelah itu klik **Verify DNS Records**; bisa sampai 72 jam [E10].
+3. Tambahkan DMARC di DNS: jenis TXT, nama `_dmarc` (di Hostinger tanpa `kloply.cloud`), isi `v=DMARC1; p=none;`. Perketat setelah semua email terkirim benar.
 4. Di Resend, buat API key yang hanya boleh mengirim dan hanya untuk domain itu.
 5. Di Supabase, **Authentication → Emails → SMTP Settings**:
 
@@ -69,3 +77,5 @@ Domain: pemilik punya dua pilihan gratis tahun pertama, `kloply.tech` dan `klopl
 - E6: https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/
 - E7: https://www.hostinger.com/tld/cloud-domain (harga situs internasional; harga rupiah di keranjang bisa berbeda)
 - E8: https://www.hostinger.com/tld/tech-domain
+- E9: https://resend.com/docs/dashboard/domains/regions.md
+- E10: https://resend.com/docs/knowledge-base/hostinger
