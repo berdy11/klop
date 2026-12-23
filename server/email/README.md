@@ -1,6 +1,6 @@
 # Email Kloply
 
-> Status: SMTP aktif; satu email percobaan masuk ke kotak masuk Gmail (23 Des 2026). Pemasangan templat belum dipastikan. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
+> Status: SMTP aktif; email "Confirm sign up" masuk ke kotak masuk Gmail dengan desain dan pengirim yang benar, menurut pemilik (23 Des 2026). Belum diuji: email "Magic link or OTP", pengecekan kode, enam templat lain, SPF/DKIM/DMARC di Gmail, dan Outlook. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
 
 Semua email dirakit dari satu rangka. Ubah tampilan di `rangka.html` atau kalimat di `buat.pl`, lalu jalankan `perl server/email/buat.pl`. Jangan mengubah `templat/*.html` langsung. Aturan membuatnya: `skills/agen/templat-email/SKILL.md`; kalimatnya mengikuti `bahasa/SKILL.md`.
 
