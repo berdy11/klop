@@ -275,6 +275,11 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 
 58. **Lebih dari satu cabang** mengikuti `04_banyak_cabang.md`: laporan selalu per cabang, rupiah ditemani persen, tanpa peringkat, dan yang belum dihitung tidak ditulis Rp0.
 59. **Email otomatis rata tengah dan bergaya aplikasi**, bukan templat umum: ada logo, kartu, chip, dan bahasa yang sama dengan aplikasi. Permintaan pemilik 23 Des 2026. Ini pengecualian dari teks rata kiri di dalam aplikasi. Rinciannya di `server/email/README.md`.
+60. **Kode masuk memakai enam kotak** (permintaan pemilik, 24 Des 2026).
+    - Kotak kosong bergaris abu lembut. Kotak aktif dan terisi bergaris jingga; yang terisi berlatar jingga muda. Angkanya hitam, tebal 800, 28 sp. Kotak terisi membesar halus 180 ms, dan diam bila gerak dikurangi [D].
+    - **Di baliknya hanya ada satu isian asli.** Tempel sekali mengisi semua kotak, dan isi otomatis tetap jalan. WCAG 2.2 butir 3.3.8 mencontohkan enam kolom terpisah yang hanya terisi satu saat ditempel sebagai desain yang gagal (https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html, dibuka 24 Des 2026).
+    - Ada tombol "Tempel kode". Papan klip hanya dibaca saat tombol itu ditekan [D]. Spasi, tanda hubung, dan kalimat di sekitar kode diabaikan.
+    - Di Android, jenis isi otomatis yang ada hanya untuk kode SMS (`ContentType.SmsOtpCode`); untuk kode email belum ditemukan, jadi tombol tempel wajib ada.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.

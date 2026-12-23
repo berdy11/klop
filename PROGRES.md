@@ -80,6 +80,11 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+### 24 Des 2026: isian kode enam kotak
+
+- Kode masuk di prototipe memakai enam kotak dengan satu isian asli dan tombol "Tempel kode" (butir 60 di `desain/00_aturan_tertinggi_uiux.md`). Belum dibuat di aplikasi Android.
+- `server/email/uji-masuk.html` hanya ada di komputer pemilik, untuk menguji kode sungguhan.
+
 ### 23 Des 2026: logo final dan ilustrasi layar kosong
 
 - Logo lengkap final dari pemilik dijiplak menjadi vektor (`desain/logo/kloply-logo-lengkap*.svg`), lalu dipasang di 8 email, layar pembuka, dan layar masuk prototipe. Belum dipasang di aplikasi Android.

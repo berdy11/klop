@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Prototipe interaktif aplikasi Android dalam bingkai ponsel: layar pembuka, perkenalan, masuk, penyiapan awal, Beranda, hitung stok, catat, Rapor Menu, langganan, dan pengaturan. Pengunjung mengetuk antar-layar dan mencoba animasinya. Tampilan kaca beku terang di atas latar batu hangat dengan satu aksen jingga, ada mode gelap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ===== Halaman luar (di luar bingkai ponsel) ===== */
 :root{color-scheme:light;--pg:#E9E6E1;--pgink:#1C1916;--pgsub:#5A534B}
@@ -929,6 +929,19 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 .hDua{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:4px}.hDua .btn{min-height:44px;padding:8px 0}
 #p15L .swrow{padding-inline:0}.fchips .chip{white-space:nowrap}
 .gbr{display:block;margin:0 auto 12px;max-width:100%;object-fit:contain}.cbP{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;min-height:44px;margin:4px 0 -8px;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--tacc);cursor:pointer}.cbP .ic{transform:rotate(90deg)}
+/* Isian kode: satu kolom asli yang tembus pandang di atas enam kotak, supaya tempel dan isi otomatis tetap jalan */
+.kode{position:relative;display:flex;gap:8px}
+.kode i{flex:1 1 0;min-width:0;height:56px;display:grid;place-items:center;border-radius:14px;border:1.5px solid var(--inpL);background:var(--surf);color:var(--t1);font-family:inherit;font-weight:800;font-size:28px;line-height:36px;font-style:normal;font-variant-numeric:tabular-nums;transition:border-color 120ms,background-color 120ms,box-shadow 120ms}
+.kode i.ada{border-color:var(--accG);background:color-mix(in srgb,var(--accT) 45%,var(--surf));animation:kdIsi 180ms cubic-bezier(.2,0,0,1)}
+.kode.fok i.kini{border-color:var(--accG);box-shadow:0 0 0 1px var(--accG)}
+.kode.fok i.kini:empty::after{content:"";width:2px;height:24px;border-radius:1px;background:var(--accG);animation:kdKedip 1.1s steps(1) infinite}
+.kode input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;text-align:center;cursor:text;-webkit-appearance:none;appearance:none}
+.kode input::selection{background:transparent;color:transparent}
+.kode input:-webkit-autofill{-webkit-text-fill-color:transparent;transition:background-color 99999s}
+@keyframes kdIsi{from{transform:scale(.92);background-color:var(--accT)}}
+@keyframes kdKedip{50%{opacity:0}}
+.ph.rm .kode i,.ph.rm .kode i::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){.kode i,.kode i::after{animation:none!important}.kode i{transition:none}}
 </style>
 </head>
 <body>
@@ -2368,8 +2381,21 @@ function simSheet(i){const R=rapor(per);const it=R.items[i];selDot=i;drawQuad(fa
 function onbRender(){const h=HERO_IMG;
  $('#onbVis').innerHTML=`<svg class="heroImg" viewBox="${h.b}" aria-hidden="true"><image href="${h.u}" width="1024" height="1024"/></svg>`;
  if(!rm())[$('#onbVis'),$('#onbMid .onbTxt')].forEach((g,k)=>anim(g,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:250,delay:k*40,easing:'cubic-bezier(0,0,0,1)',fill:'backwards'}));}
+/* Enam kotak kode. Hanya angka yang diambil, jadi "482 913" atau satu kalimat berisi kode tetap terbaca. */
+const kodeAmbil=t=>{const m=String(t).match(/(?<!\d)\d(?:[\s-]?\d){5}(?!\d)/);return(m?m[0]:String(t)).replace(/\D/g,'').slice(0,6)};
+function kodePasang(el,pesan){const n=el.querySelector('input'),k=[...el.querySelectorAll('i')];
+ const gambar=()=>{const v=n.value;k.forEach((x,i)=>{x.textContent=v[i]||'';x.classList.toggle('ada',i<v.length);x.classList.toggle('kini',i===Math.min(v.length,5))})};
+ const isi=t=>{n.value=kodeAmbil(t);gambar();ujung()};
+ const ujung=()=>{try{n.setSelectionRange(n.value.length,n.value.length)}catch(_){}};
+ n.addEventListener('input',()=>{const v=kodeAmbil(n.value);if(v!==n.value)n.value=v;gambar()});
+ n.addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t==null)return;e.preventDefault();if(/\d/.test(t))isi(t);else pesan('Belum ada kode yang disalin.')});
+ n.addEventListener('focus',()=>{el.classList.add('fok');ujung()});n.addEventListener('blur',()=>el.classList.remove('fok'));n.addEventListener('click',ujung);
+ n.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='Home')e.preventDefault()});
+ gambar();
+ return{tempel:async()=>{let t=null;try{t=await navigator.clipboard.readText()}catch(_){}n.focus({preventScroll:true});if(t===null)pesan('Tekan lama kotaknya, lalu pilih Tempel.');else if(kodeAmbil(t).length===6)isi(t);else pesan('Belum ada kode yang disalin.')},kosong:()=>{n.value='';gambar();n.focus({preventScroll:true})}}}
+const kodeHTML=(id,label)=>`<div class="kode" id="${id}W">${'<i aria-hidden="true"></i>'.repeat(6)}<input id="${id}" type="text" inputmode="numeric" autocomplete="one-time-code" aria-label="${label}, 6 angka"></div>`;
 $('#mKode').onclick=()=>{const v=$('#mEmail').value.trim();if(!v){$('#mEmail').focus();snack('Isi emailnya dulu.');return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('#mEmail').focus();snack('Cek lagi, emailnya belum lengkap.');return}
- sheet({t:'Masukkan kode',s:'6 angka yang dikirim ke '+v,b:'<div class="field" style="padding:12px 0 16px"><label for="kdI">Kode masuk</label><input class="inp num" id="kdI" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>',f:'<button class="btn pri full" id="kdOk">Masuk</button><button class="btn sec full" id="kdL">Kirim ulang</button>',on:()=>{setTimeout(()=>$('#kdI').focus(),380);$('#kdL').onclick=()=>snack('Kode dikirim ulang');$('#kdOk').onclick=()=>{if(!/^\d{6}$/.test($('#kdI').value)){$('#kdI').focus();snack('Kodenya 6 angka.');return}closeSheet();$('#acctLine').textContent='Sudah masuk · cadangan aktif';go('setup1')}}})};
+ sheet({t:'Masukkan kode',s:'6 angka yang dikirim ke '+v,b:'<div class="field" style="padding:4px 0 16px;gap:4px"><div class="rowf between g8"><label for="kdI">Kode masuk</label><button class="btn txt" id="kdT" style="min-height:48px;padding:0 4px">Tempel kode</button></div>'+kodeHTML('kdI','Kode masuk')+'</div>',f:'<button class="btn pri full" id="kdOk">Masuk</button><button class="btn sec full" id="kdL">Kirim ulang</button>',on:()=>{const kd=kodePasang($('#kdIW'),snack);setTimeout(()=>{const n=$('#kdI');if(n)n.focus({preventScroll:true})},380);$('#kdT').onclick=kd.tempel;$('#kdL').onclick=()=>snack('Kode dikirim ulang');$('#kdOk').onclick=()=>{if(!/^\d{6}$/.test($('#kdI').value)){$('#kdI').focus();snack('Kodenya 6 angka.');return}closeSheet();$('#acctLine').textContent='Sudah masuk · cadangan aktif';go('setup1')}}})};
 $('#gBtn').onclick=()=>{$('#acctLine').textContent='Masuk sebagai akun Google · cadangan aktif';snack('Masuk dengan Google (contoh)');go('setup1')};
 $('#mDaftar').onclick=e=>{e.preventDefault();snack('Isi emailmu di atas. Akunnya dibuat saat kodenya cocok.')};
 $('#keluarBtn').onclick=()=>sheet({t:'Keluar dari akun?',s:'Data di HP ini tetap ada. Cadangan berhenti sampai kamu masuk lagi.',f:`<button class="btn des full" id="kOut">Keluar</button><button class="btn sec full" onclick="document.getElementById('shX').click()">Batal</button>`,on:()=>{$('#kOut').onclick=()=>{closeSheet();$('#acctLine').textContent='Belum masuk · data hanya di HP ini';snack('Kamu sudah keluar')}}});
