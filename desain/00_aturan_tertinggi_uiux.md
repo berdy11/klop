@@ -266,6 +266,13 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - tidak ada kelompok, warna status, atau tren bila datanya belum cukup;
     - menu yang rugi disebut rugi, dan simulasinya tidak menampilkan batas aman.
 
+57. **Ilustrasi layar kosong** (permintaan pemilik, 23 Des 2026): satu gambar 3D matte kecil, segaya dengan gambar dua wadah, di atas kalimat dan tombolnya.
+    - Dipakai di: Beranda pengguna baru, hitung tanpa bahan, menu kosong, catatan kosong, Rapor yang belum cukup, semua bahan pas, link tidak berlaku, dan cabang.
+    - Tidak dipakai di: error, paket, masuk, langkah persiapan, dan hitungan terkirim.
+    - Tinggi 112 dp [D]; tombol utama tetap terlihat tanpa menggulir. Sebelum gambarnya jadi, prototipe memakai bentuk pengganti.
+
+58. **Lebih dari satu cabang** mengikuti `04_banyak_cabang.md`: laporan selalu per cabang, rupiah ditemani persen, tanpa peringkat, dan yang belum dihitung tidak ditulis Rp0.
+
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
 

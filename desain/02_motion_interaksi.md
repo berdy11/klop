@@ -333,7 +333,7 @@ Karena aplikasi offline-first, "refresh" berarti menarik hasil link hitung karya
 ### 3.15 Empty state
 
 - **Contoh:** "Belum ada hitung stok minggu ini." + tombol "Mulai hitung 5 bahan".
-- **Animasi:** ikon garis sederhana + satu kalimat + satu tombol, muncul dengan fade 200 ms. **Tanpa loop, tanpa ilustrasi 3D, tanpa maskot bergoyang.**
+- **Animasi:** gambar kecil diam (`00_aturan_tertinggi_uiux.md` butir 57) + satu kalimat + satu tombol, muncul dengan fade 200 ms. **Tanpa loop, tanpa maskot bergoyang.**
 - **Haptic:** tidak ada.
 - **Reduced motion:** langsung tampil.
 

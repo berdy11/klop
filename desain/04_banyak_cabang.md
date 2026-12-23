@@ -1,0 +1,72 @@
+# Lebih dari satu cabang: konsep dan simulasi
+
+Status: rancangan 23 Des 2026, atas permintaan pemilik. Semua butir **[D] (perlu disetujui pemilik)** kecuali yang bertanda [S]. Bisa dicoba di `prototipe/index.html`: panel peninjau, "Jumlah cabang (uji)" = 3. Risetnya ada di dokumen lokal pemilik.
+
+## Inti
+
+1. **Setiap cabang dihitung sendiri.** Stok, belanja, penjualan, hitungan, dan laporannya terpisah. Selisih gabungan bisa menutupi masalah: lebih 6 L di satu cabang dan kurang 6 L di cabang lain terlihat seperti nol.
+2. **Menu dan resep boleh dipakai bersama.** Harga beli tetap mengikuti belanja tiap cabang.
+3. **Pemilik satu cabang tidak melihat apa pun tentang cabang,** kecuali satu baris di Lainnya.
+
+## Rumus
+
+| Hal | Cara | Dasar |
+|---|---|---|
+| Sebenarnya terpakai per cabang | stok awal + belanja + pindah masuk − pindah keluar − retur − stok akhir | [S] `01_mekanisme.md` §2; sudah ada di `aplikasi/mesin` |
+| Pembanding antar cabang | bahan hilang ÷ modal bahan yang seharusnya terpakai | [D], turunan dari rumus % di `01_mekanisme.md` §2 |
+| Nilai bahan yang dipindah | jumlah × harga di cabang pengirim, jadi total semua cabang tidak berubah | [D], belum ada sumber |
+| Total semua cabang | jumlah cabang yang sudah dihitung, selalu menyebut "2 dari 3 cabang" | [D] |
+
+Rupiah dan persen ditampilkan bersama. Cabang kecil bisa hilang lebih sedikit dalam rupiah, tetapi lebih banyak menurut ukurannya. Cabang tidak diberi peringkat, juara, atau warna merah.
+
+## Simulasi angka
+
+Angka contoh, bukan data nyata.
+
+| | Dago | Buah Batu | Antapani | Total |
+|---|---|---|---|---|
+| Seharusnya terpakai | Rp10.050.000 | Rp3.960.000 | belum dihitung | |
+| Bahan hilang | Rp412.000 (4,1%) | Rp217.750 (5,5%) | belum dihitung | Rp629.750, 2 dari 3 cabang |
+| Susu UHT | lebih 10,5 L | kurang 6 L | | |
+| Setelah pindah 6 kotak dicatat | Rp301.000 (3,0%) | Rp217.750 (5,5%) | belum dihitung | Rp518.750 |
+
+6 kotak × Rp18.500 = Rp111.000. Jadi Rp111.000 "bahan hilang" di Dago sebenarnya cuma susu yang lupa dicatat pindah.
+
+## Alur
+
+1. **Tambah cabang:** Lainnya → Cabang → Tambah. Isi nama, resep yang sama menyala sejak awal, lalu hitung stok awalnya.
+2. **Ganti cabang:** nama cabang di bawah judul Beranda, Hitung, dan Catat. Semua yang dicatat masuk ke cabang yang tertulis di sana.
+3. **Semua cabang:** total, daftar cabang, dan bahan yang dipindah.
+4. **Pindah bahan:** dari, ke, bahan, jumlah. Bisa "sudah sampai" atau "masih di jalan".
+5. **Petunjuk otomatis:** bahan yang sama lebih di satu cabang dan kurang di cabang lain pada minggu yang sama, tanpa catatan pindah → "Mungkin ada bahan yang pindah". Pengguna yang memutuskan; tidak pernah dicatat otomatis.
+
+## Bagaimana jika
+
+| Keadaan | Yang terjadi |
+|---|---|
+| Satu cabang belum dihitung | Ditulis "Belum dihitung", bukan Rp0; total menyebut berapa cabang yang masuk |
+| Hari hitung berbeda | Boleh. Total hanya menjumlah laporan minggu yang sama; aplikasi menyarankan hari yang sama |
+| Yang diterima lebih sedikit | Kekurangannya ditulis terpisah sebagai kurang di jalan, tidak dibebankan ke cabang mana pun |
+| Kiriman tidak sampai | "Tidak sampai"; stok tujuan tidak bertambah |
+| Masih di jalan saat hitung stok | Sudah keluar dari cabang asal, belum masuk ke tujuan, dan terlihat di daftar |
+| Satu file kasir berisi semua cabang | Dibaca dari kolom cabang, lalu pengguna mencocokkan namanya sekali. **Belum ada di prototipe** |
+| Resep satu cabang berbeda | Menu itu dilepas dari resep bersama. **Belum ada di prototipe** |
+| Harga beli berbeda | Modal per porsi dihitung per cabang |
+| Cabang tutup | Diarsipkan; laporannya tetap bisa dibuka. **Tombolnya belum ada di prototipe** |
+| Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas. **Belum ada di prototipe** |
+| Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
+
+## Tahap
+
+| Tahap | Isi |
+|---|---|
+| Pertama | Cabang terpisah, resep bersama, pindah bahan, perbandingan, link per cabang. Semua di HP pemilik, tanpa server tambahan |
+| Nanti | Gudang: tempat tanpa penjualan, hanya menerima dan mengirim |
+| Nanti, perlu riset | Dapur pusat yang membuat saus atau adonan, karena bahan mentah berubah menjadi bahan jadi |
+| Nanti, perlu keputusan | Kepala cabang memakai HP sendiri. Ini butuh penyimpanan bersama di server, bertentangan dengan aturan "data usaha tidak disimpan permanen di server" |
+
+## Keputusan pemilik
+
+1. Kepala cabang cukup memakai link hitung, atau perlu masuk dari HP sendiri?
+2. Dapur pusat masuk versi pertama atau nanti?
+3. Kata di layar: "cabang" menggantikan "outlet".

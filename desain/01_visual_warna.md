@@ -461,7 +461,8 @@ Keputusan pemilik, 23 Des 2026 [K], menggantikan aturan vektor datar 20 Des 2026
 - **Gambar terpilih (pemilik, 23 Des 2026):** dua wadah kopi, `desain/gambar/hero-dua-wadah-v2.webp` (garis jingga diperpanjang; versi pertama: `hero-dua-wadah-asli.webp`). Isi wadah kanan sedikit di bawah garis jingga. `hero-baki-asli.webp` hanya cadangan.
 - **Satu gambar 3D halus** hanya untuk layar perkenalan dan feature graphic Google Play: benda dapur keramik matte, paling banyak tiga benda, cahaya lembut dari kiri atas, sudut sekitar 20°, satu titik jingga, latar transparan.
 - **Penjelasan fitur memakai potongan UI asli** yang digambar kode, supaya ikut bahasa, mata uang, dan mode gelap. Datanya cocok dengan layar lain.
-- **Tanpa ilustrasi** di paywall, error, izin, sukses, jenis usaha, dan bahan. Cukup ikon, kalimat, dan tombol.
+- **Layar kosong memakai ilustrasi kecil segaya** (pemilik, 23 Des 2026); daftarnya di `00_aturan_tertinggi_uiux.md` butir 57. Ini menggantikan "satu gambar saja" di atas dan "ikon garis" di §7 butir 4.
+- **Tanpa ilustrasi** di paywall, error, izin, sukses, dan jenis usaha. Cukup ikon, kalimat, dan tombol.
 - **Dilarang di dalam gambar:** teks, angka, mata uang, merek, orang, tangan, dan logo buatan generator.
 - **Gambar hiasan** tidak dibacakan pembaca layar.
 - **Format:** WebP dengan alpha, 280 dp (840 px), induk minimal 2048 px.

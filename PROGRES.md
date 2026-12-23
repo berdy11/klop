@@ -45,7 +45,9 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- Riset satuan dan variabel antarnegara sedang dikerjakan agen (diluncurkan 23 Des 2026); hasilnya nanti di `riset/satuan_dan_variabel_negara.md` (lokal).
+- Cabang (`desain/04_banyak_cabang.md`): kepala cabang cukup link hitung atau masuk dari HP sendiri; dapur pusat sekarang atau nanti; kata "cabang" menggantikan "outlet".
+- Ilustrasi layar kosong: 9 gambar menunggu dibuat pemilik; prompt di `riset/prompt_ilustrasi_kosong.md` (lokal). Setelah jadi, pasang ke `GB` di prototipe.
+- Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
 - Nama universal: pilih dari hasil riset, lalu putuskan bahasa awal, mata uang, dan ID paket.
 - Akun pengembang Google Play: pribadi atau organisasi.
 - Corong: definisi aktivasi, tempat data, izin bawaan mati.
@@ -77,6 +79,13 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 23 Des 2026: ilustrasi layar kosong dan konsep banyak cabang
+
+- Prototipe: 9 tempat ilustrasi memakai bentuk pengganti; layar Semua cabang, Atur cabang, ganti cabang, dan Pindah bahan (panel "Jumlah cabang (uji)").
+- Petunjuk "Mungkin ada bahan yang pindah" dari pola lebih dan kurang antar cabang.
+- Diuji di browser pada lebar 320 dan 430; dilihat di 360 terang dan gelap. Belum dicoba di HP.
+- File: `desain/04_banyak_cabang.md` (baru), aturan butir 57–58, `01_visual_warna.md` §6.10, glosarium no. 173; lokal: `riset/banyak_cabang.md`, `riset/prompt_ilustrasi_kosong.md`.
 
 ### 23 Des 2026: sisa temuan audit di prototipe
 

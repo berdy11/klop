@@ -207,7 +207,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Klop, walaupun mungk
 | 170 | Price alert | **Peringatan harga** | Price alert | — | KON |
 | 171 | Supplier | **Pemasok** | Supplier | vendor | K (selaras 01_mekanisme "retur ke pemasok") |
 | 172 | Return to supplier | **Retur ke pemasok** | Return to supplier | — | KON |
-| 173 | Transfer between outlets | **Transfer antar-outlet** | Outlet transfer | mutasi | KON |
+| 173 | Transfer between branches | **Pindah bahan** (dari cabang, ke cabang) | Transfer antar-outlet | mutasi | KON; [D] 23 Des 2026: "cabang" menggantikan "outlet" |
 | 174 | Outlet | **Outlet** | Outlet | cabang (boleh di teks bantuan) | 03_harga |
 | 175 | Matched (brand word) | **klop** ("Minggu ini 92% klop") | 92% matched | — | KON |
 | 176 | Simulation | **Simulasi** | Simulation | saran (untuk angka harga) | KON 01 §10 |
