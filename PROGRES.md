@@ -75,6 +75,11 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+**23 Des 2026 (lanjutan): rancangan kontrol jingga dan tabel paket**
+- **Isi:** sakelar di Pengaturan, pilihan aktif jingga, tombol utama berdimensi, kolom Pro/Usaha yang menonjol. Aturan 50–51.
+- **Status:** baru di prototipe, menunggu persetujuan pemilik. Belum ada di aplikasi Android, dan paywall aplikasi tetap menunggu perintah pemilik.
+- **Pilihan "Ikuti sistem" untuk animasi:** kini bawaan sakelar, bukan tombol sendiri; setelah diubah belum ada cara kembali mengikuti HP.
+
 **23 Des 2026 (lanjutan): desain lega, kartu baru, dan efek kaca kembali**
 - **Keluhan pemilik:** layar sesak, huruf besar dan hitam, grafik batang berjarak lebar, isi kartu bertumpuk, efek kaca hilang.
 - **Hasil:** aturan 46–49 di `desain/00_aturan_tertinggi_uiux.md`, diterapkan ke semua layar prototipe dan ke Beranda aplikasi (`tema/Kaca.kt`, `layar/LayarBeranda.kt`).

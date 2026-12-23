@@ -239,6 +239,13 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Di aplikasi Android kartunya tanpa blur langsung, karena cahaya latarnya sudah lembut; hasilnya sama dan ringan di HP lama.
     - Tetap padat: isian, Hitung aktif, pesan error, dan mode Hemat. Tidak ada kaca di atas kaca.
     - Dasar: [NN/g, Glassmorphism](https://www.nngroup.com/articles/glassmorphism/) (contoh isi 30% + blur 25 px, garis tipis, kontras wajib lolos) dan [Figma, Glassmorphism](https://www.figma.com/resource-library/glassmorphism/) (perlu warna di baliknya, jangan ditumpuk). Isi Klop lebih pekat dari contoh itu supaya teks kecil terbaca [D].
+50. **Kontrol yang aktif berwarna jingga** (permintaan pemilik 23 Des 2026; rancangan prototipe, bentuk persisnya [D] (perlu disetujui pemilik)).
+    - **Dua keadaan** (nyala/mati) memakai sakelar di baris daftar, langsung berlaku tanpa tombol simpan. Nyala: jingga, bulatan pindah dan berisi centang, kata "Aktif" jingga di bawah nama. Mati: abu bergaris, kata "Nonaktif". Tandanya tidak pernah hanya warna.
+    - **Tiga pilihan atau lebih** tetap kontrol segmen. Yang terpilih: jingga muda dengan teks jingga tua dan bayangan tipis.
+    - **Tombol utama** punya gradasi jingga halus dan bayangan; **tombol sekunder tetap putih** (butir 28), hanya ditambah bayangan tipis.
+    - Dasar: [HIG Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles), [HIG Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls), [NN/g Toggle switch](https://www.nngroup.com/articles/toggle-switch-guidelines/).
+51. **Tabel perbandingan paket menonjolkan paket yang ditawarkan.** Kolomnya jingga muda dari atas ke bawah, namanya label jingga, "Ya" menjadi centang jingga, dan nilai tetap ditulis (Semua, Penuh). Kolom pembanding netral dan tetap terbaca, jangan disamarkan. Tanpa garis antar baris.
+    - Dasar: [NN/g Comparison tables](https://www.nngroup.com/articles/comparison-tables/): centang untuk ya/tidak, teks untuk nilai lain, warna kolom tipis boleh selama kontrasnya cukup. Menonjolkan satu kolom adalah permintaan pemilik, bukan anjuran sumber itu.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
