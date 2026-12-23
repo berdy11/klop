@@ -84,6 +84,23 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+### 24 Des 2026: simulasi kedai kopi dan warung (29 temuan, belum diperbaiki)
+
+Diuji di prototipe versi hari ini. Yang tinggi:
+1. Kartu WA memakai judul dan total minggu ini, tetapi daftarnya mengikuti periode yang dipilih.
+2. Ganti menu memindahkan takaran ke menu lain; resep harus disimpan per menu.
+3. Pengguna baru: tab Menu selalu membuka resep yang sama; Tambah menu tidak menanyakan nama.
+4. Memilih ulang jenis usaha yang sama mengosongkan penjualan.
+5. Ketukan ganda pada "Selesai" langsung mengirim hitungan yang belum lengkap.
+6. Belanja dan terbuang menampilkan bahan kedai kopi untuk warung.
+7. Tempel rekap: baris total dan omzet menjadi menu.
+8. Tempel rekap: menu yang didahului tanggal hilang.
+9. Laporan pertama tidak muncul setelah hitungan kedua (bisa jadi batas prototipe).
+
+Yang sedang: desimal tidak tampil di angka besar Hitung, 1.500 kg tidak ditanyakan, harga per gram yang janggal tidak diperingatkan, satuan "ikat" belum ada, Penjualan hari kedua menimpa hari pertama, dan stok awal tidak bisa dibetulkan.
+
+Riset templat paywall ditambah di `riset/referensi_paywall.md` (lokal); lima templat menunggu pilihan pemilik.
+
 ### 24 Des 2026: temuan jempol, periode laporan, elemen modern, garis riwayat, latar kepala
 
 - Audit jempol (20 temuan): semuanya ditangani di prototipe, kecuali yang hanya bisa dikerjakan di Android (gestur kembali, `imePadding`) dan "Kirim ke WA" yang tetap di bawah Beranda. Aturan: butir 86.
