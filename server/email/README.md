@@ -1,6 +1,6 @@
 # Email Kloply
 
-> Status: templat siap, **belum dipasang**. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
+> Status: SMTP aktif; satu email percobaan masuk ke kotak masuk Gmail (23 Des 2026). Pemasangan templat belum dipastikan. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
 
 Semua email dirakit dari satu rangka. Ubah tampilan di `rangka.html` atau kalimat di `buat.pl`, lalu jalankan `perl server/email/buat.pl`. Jangan mengubah `templat/*.html` langsung. Aturan membuatnya: `skills/agen/templat-email/SKILL.md`; kalimatnya mengikuti `bahasa/SKILL.md`.
 
@@ -36,7 +36,7 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 
 | Kolom | Isi |
 |---|---|
-| Sender email | `akun@mail.kloply.cloud` |
+| Sender email | `account@mail.kloply.cloud` (berlaku untuk semua negara; permintaan pemilik, 23 Des 2026) |
 | Sender name | `Kloply` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
@@ -64,7 +64,7 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 
 ## Batas saat ini
 
-- Baru bahasa Indonesia. Bahasa lain menunggu keputusan bahasa awal.
+- Baru bahasa Indonesia. Bahasa lain menunggu keputusan bahasa awal; alamat pengirimnya sudah netral.
 - Logo dan gambar pembuka diambil dari repo publik ini (`gambar/`). Sebelum rilis, pindahkan ke domain sendiri: ganti `$gambar` di `buat.pl`, rakit ulang, lalu pasang ulang. Bila gambar diblokir, nama "Kloply" tetap tampil sebagai teks.
 - Di Outlook Windows, gradasi, bayangan, dan sudut halus bisa hilang; isinya tetap terbaca [perlu dicek].
 - Tampilan baru diperiksa di Edge, belum di aplikasi email sungguhan.
