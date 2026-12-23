@@ -96,8 +96,9 @@ Semua di `prototipe/index.html`; belum ada yang dipindahkan ke aplikasi Android.
 - Efek hapus, tambah, setujui, kirim, dan salah isi, dengan bunyi buatan sendiri. Sakelar Suara dan Getaran di Lainnya. Riset: `desain/03_gerak_aksi_dan_suara.md`, skill `skills/agen/riset-gerak-dan-suara/`.
 - Ikon menu bar: pemilik memilih set D (garis dengan aksen). Ikon Hitung diganti toples berisi; versi kotak bisa dicoba di panel. Titik penanda dihapus; logo sebagai ikon tengah dicoba lalu ditolak (butir 71).
 - Tiga prompt gambar pengganti dua wadah ada di dokumen lokal `riset/prompt_gambar.md`.
+- Bahan hilang turun = hijau, naik = merah (keputusan pemilik).
 - Belum dicek: bunyi dan getar di HP sungguhan.
-- Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, suara hapus (3 pilihan), ikon Hitung (toples atau kotak), gambar pembuka, dan warna "Turun" pada bahan hilang.
+- Menunggu keputusan pemilik [D]: bawaan suara aktif, lama gerak hapus dan tambah, suara hapus (3 pilihan), ikon Hitung (toples atau kotak), dan gambar pembuka.
 
 ### 24 Des 2026: isian kode enam kotak
 

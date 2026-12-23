@@ -1348,7 +1348,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    <div class="sum tap" id="heroCard" tabindex="0" role="button" aria-label="Bahan hilang minggu ini, buka rincian rumus">
     <p class="small">Bahan hilang minggu ini</p>
     <p class="n-hero num mt4" aria-live="off"><span class="rp">Rp</span><span id="heroNum">412.000</span></p>
-    <p class="small mt4" id="heroCmp" style="color:var(--cekT)"><span>Turun Rp76.000 dari minggu lalu</span></p>
+    <p class="small mt4" id="heroCmp" style="color:var(--amanT)"><span>Turun Rp76.000 dari minggu lalu</span></p>
     <div class="mt24" id="trendW" role="img" aria-label="Grafik bahan hilang 6 minggu terakhir">
      <div id="trend"></div>
      <div class="tr-lbl" aria-hidden="true"><span>9 Nov</span><span class="on">Minggu ini</span></div>
@@ -2021,7 +2021,7 @@ function topCards(){return lapAtas().map(b=>`
  </div>`).join('')}
 function lapRender(){const L=LAP,a=lapAtas(),n=L.tr.length,s=L.dari-L.ke;
  $('#heroNum').textContent=L.ke.toLocaleString('id-ID');
- $('#heroCmp').innerHTML=n<2?'<span>Laporan pertamamu. Minggu depan ada pembandingnya.</span>':`<span>${s>=0?'Turun':'Naik'} ${rp(Math.abs(s))} dari minggu lalu</span>`;$('#heroCmp').style.color=n<2||s<0?'var(--t2)':'var(--cekT)';/* turun = merah: permintaan pemilik 24 Des 2026 */
+ $('#heroCmp').innerHTML=n<2?'<span>Laporan pertamamu. Minggu depan ada pembandingnya.</span>':`<span>${s>=0?'Turun':'Naik'} ${rp(Math.abs(s))} dari minggu lalu</span>`;$('#heroCmp').style.color=n<2||!s?'var(--t2)':s>0?'var(--amanT)':'var(--cekT)';/* bahan hilang: turun = hijau, naik = merah (pemilik, 24 Des 2026) */
  $('#trendW').style.display=n<3?'none':'';$('#lapBelum').textContent=rp(L.ke-L.jelas);$('#lapJelas').textContent=rp(L.jelas);
  $('#topT').style.display=$('#topList').style.display=a.length?'':'none';$('#topList').innerHTML=topCards();
  $('#pasKartu').style.display=a.length?'none':'';
@@ -2116,7 +2116,7 @@ $('#heroCard').addEventListener('click',()=>sheet({t:'Rincian rumus',s:'Bahan hi
  f:`<button class="btn sec full" onclick="document.getElementById('shX').click()">Tutup</button>`}));
 $('#waBtn').onclick=()=>sheet({t:'Kartu WA minggu ini',clear:true,
  b:`<div class="seg" style="margin-bottom:12px"><button class="sel">Versi Pemilik</button><button>Versi Tim</button></div>
- <div class="card" style="box-shadow:none;border:1px solid var(--line)"><p class="cap">Kedai Teduh · 12–18 Des 2026</p><p class="lbl mt8">Bahan hilang minggu ini</p><p class="n-lg num">${rp(LAP.ke)}</p>${LAP.dari?`<p class="small"${LAP.dari>=LAP.ke?' style="color:var(--cekT)"':''}>${LAP.dari>=LAP.ke?'turun':'naik'} ${rp(Math.abs(LAP.dari-LAP.ke))} dari minggu lalu</p>`:''}
+ <div class="card" style="box-shadow:none;border:1px solid var(--line)"><p class="cap">Kedai Teduh · 12–18 Des 2026</p><p class="lbl mt8">Bahan hilang minggu ini</p><p class="n-lg num">${rp(LAP.ke)}</p>${LAP.dari?`<p class="small" style="color:var(${LAP.dari===LAP.ke?'--t2':LAP.dari>LAP.ke?'--amanT':'--cekT'})">${LAP.dari>=LAP.ke?'turun':'naik'} ${rp(Math.abs(LAP.dari-LAP.ke))} dari minggu lalu</p>`:''}
  <div class="stack g4 mt12 small" style="color:var(--t1)">${lapAtas().map((b,i)=>`<span>${i+1}. ${b.nm} · ${rp(b.rp)}</span>`).join('')||'<span>Semua bahan pas.</span>'}</div>
  <p class="cap mt12">Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji. · dicek dengan Kloply</p></div><div style="height:8px"></div>`,
  f:`<button class="btn pri full" id="waSend">Kirim ke WA</button>`,

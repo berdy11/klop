@@ -16,7 +16,7 @@ Status: **v0.2, 20 Des 2026** (menambah keputusan pemilik soal sudut, ilustrasi,
   - perhatikan: oker, ▲
   - cek: merah mawar, ◆
 - **Angka "Bahan hilang"** ditulis dengan tinta netral, bukan merah. Tujuannya agar pengguna tenang, bukan panik.
-- **Baris pembanding** ("Turun Rp… dari minggu lalu"): turun memakai merah mawar, termasuk angkanya (permintaan pemilik, 24 Des 2026). Catatan: di sini yang turun adalah bahan hilang, jadi hasilnya baik; penegasan pemilik masih ditunggu.
+- **Baris pembanding** ("Turun Rp… dari minggu lalu"): warna mengikuti arti hasilnya, bukan arah angkanya, dan berlaku juga untuk angka rupiahnya. Bahan hilang turun = hijau, naik = merah mawar, sama = netral (keputusan pemilik, 24 Des 2026). Kata "Turun" atau "Naik" selalu tertulis, supaya warna bukan satu-satunya tanda.
 - **Font:** **Inter** (SIL OFL 1.1), sans serif modern; `tnum` terverifikasi. Keputusan pemilik, 20 Des 2026: ganti dari Plus Jakarta Sans ke sans serif modern. Pemilihan Inter: [D] (perlu disetujui pemilik), karena sudah tercatat di `01_visual_warna.md` §4.1 dengan angka tabular terverifikasi.
 - **Ikon:** Phosphor.
 - **Ukuran sentuh:** minimal 48 dp. Tombol −/+ di layar hitung stok 56 dp.
