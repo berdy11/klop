@@ -41,6 +41,7 @@ import id.klop.app.layar.LayarBeranda
 import id.klop.app.layar.LayarPerkenalan
 import id.klop.app.tema.HurufKlop
 import id.klop.app.tema.Klop
+import id.klop.app.tema.latarCahaya
 
 enum class Tab(@param:StringRes val nama: Int, @param:DrawableRes val ikon: Int, @param:DrawableRes val ikonIsi: Int) {
     BERANDA(R.string.tab_beranda, R.drawable.ic_beranda, R.drawable.ic_beranda_isi),
@@ -64,7 +65,7 @@ fun KerangkaTab(tab: Tab, onPilih: (Tab) -> Unit) {
         top = aman.calculateTopPadding() + 24.dp,
         bottom = aman.calculateBottomPadding() + 120.dp,
     )
-    Box(Modifier.fillMaxSize().background(Klop.warna.latar)) {
+    Box(Modifier.fillMaxSize().latarCahaya()) {
         when (tab) {
             Tab.BERANDA -> LayarBeranda(Contoh.laporan, ruang)
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = 24.dp))

@@ -2,10 +2,13 @@ package id.klop.app.layar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +47,7 @@ import id.klop.app.Laporan
 import id.klop.app.R
 import id.klop.app.tema.HurufKlop
 import id.klop.app.tema.Klop
+import id.klop.app.tema.kaca
 import id.klop.mesin.Status
 import id.klop.mesin.jumlah
 import id.klop.mesin.persen
@@ -78,7 +83,7 @@ fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
             item { JudulBagian(stringResource(R.string.beranda_lainnya)) }
             item {
                 Column(
-                    tepi.fillMaxWidth().background(w.kartu, RoundedCornerShape(24.dp)).padding(vertical = 12.dp),
+                    tepi.fillMaxWidth().kaca(RoundedCornerShape(24.dp)).padding(vertical = 12.dp),
                 ) { laporan.lainnya.forEach { BarisLain(it) } }
             }
         }
@@ -208,31 +213,50 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
     HorizontalPager(
         rememberPagerState { bahan.size },
         contentPadding = PaddingValues(horizontal = 24.dp),
-        pageSize = PageSize.Fixed(208.dp * besarHuruf),
+        pageSize = PageSize.Fixed(248.dp * besarHuruf),
         verticalAlignment = Alignment.Top,
         pageSpacing = 12.dp,
         beyondViewportPageCount = bahan.size,
     ) { i -> KartuBahan(bahan[i]) }
 }
 
-/** Hanya nama, rupiah, jumlah, dan status. Kemungkinan sebab ada di rincian bahan. */
+/** Empat unsur saja (aturan butir 48): nama, satu angka, bilah takar, lalu satu baris kaki. Sebabnya ada di rincian. */
 @Composable
 private fun KartuBahan(b: BarisBahan) {
     val w = Klop.warna
-    Column(Modifier.fillMaxWidth().background(w.kartu, RoundedCornerShape(24.dp)).padding(20.dp)) {
-        Text(b.nama, style = HurufKlop.kecil, color = w.teks2)
+    Column(Modifier.fillMaxWidth().kaca(RoundedCornerShape(24.dp)).padding(20.dp)) {
+        Text(b.nama, style = HurufKlop.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             b.hasil.hilangRp?.let(::rupiah).orEmpty(),
-            Modifier.padding(top = 4.dp), style = HurufKlop.angkaBesar, color = w.teks,
+            Modifier.padding(top = 2.dp), style = HurufKlop.angkaBesar, color = w.teks,
         )
-        Text(
-            stringResource(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
-            Modifier.padding(top = 2.dp), style = HurufKlop.keterangan, color = w.teks3,
-        )
-        Spacer(Modifier.height(20.dp))
-        Pil(b.status)
+        BilahTakar(b.periode.seharusnya, b.hasil.hilang, Modifier.padding(top = 24.dp))
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
+                style = HurufKlop.keterangan, color = w.teks2,
+            )
+            Pil(b.status)
+        }
     }
 }
+
+/** Abu: yang seharusnya terpakai. Jingga: lebihnya. Isinya sudah tertulis di bawah, jadi tidak dibacakan. */
+@Composable
+private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
+    val w = Klop.warna
+    val bagian = if (seharusnya + lebih > 0) (lebih / (seharusnya + lebih)).toFloat() else 0f
+    Row(modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Box(Modifier.weight(1f - bagian.coerceIn(0.03f, 0.97f)).fillMaxHeight().background(w.teks3.copy(alpha = 0.24f), CircleShape))
+        Box(Modifier.weight(bagian.coerceIn(0.03f, 0.97f)).fillMaxHeight().background(w.aksen, CircleShape))
+    }
+}
+
 
 /** Status hanya ditulis bila tidak aman, supaya yang perlu dilihat langsung menonjol. */
 @Composable
