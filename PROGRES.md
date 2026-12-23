@@ -75,6 +75,10 @@ Cara memperbarui:
 
 ## Log (terbaru di atas)
 
+**23 Des 2026 (lanjutan): rancangan relay link hitung**
+- `server/relay/`: rancangan, SQL, dan tes di GitHub Actions. Isi dienkripsi di HP; server tidak bisa membacanya.
+- Belum dipasang di Supabase: menunggu persetujuan pemilik dan akses konektor ke proyeknya.
+
 **23 Des 2026 (lanjutan): repo pindah akun**
 - Repo sekarang di `github.com/berdy11/klop`; akun lama tidak dipakai lagi untuk Klop.
 - Perakitan pertama yang lolos: tes mesin hitung, tes layar, lint, dan APK. `compileSdk` 37.1 karena syarat Compose 1.13.
