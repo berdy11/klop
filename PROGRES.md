@@ -45,6 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
+- Audit bagaimana-jika (`desain/03_audit_bagaimana_jika.md`): siapa memilih 15 bahan setelah masa coba, apakah link hitung wajib akun, hitungan mana yang dipakai bila dua orang mengisi link yang sama, tempel catatan WhatsApp di versi pertama atau tidak, dan bentuk resep per adonan untuk bakeri.
 - Akun pengembang Google Play: pribadi atau organisasi.
 - Corong: definisi aktivasi, tempat data, izin bawaan mati.
 - Logo: cek kemiripan dengan merek lain sebelum dipakai di Play Store.
@@ -61,6 +62,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
+- Perbaiki temuan audit di prototipe, mulai dari jalur input pengguna baru (temuan 1–6), lalu angka yang keliru (7–18).
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
@@ -78,7 +80,7 @@ Cara memperbarui:
 **23 Des 2026 (lanjutan): balon kaca, slider, istilah, dan audit bagaimana-jika**
 - **Isi:** Rapor Menu menjadi balon kaca satu area yang bergerak dan memantul; slider baru yang mengalir; istilah kaku diganti ("di perbatasan", "hitung buta", dan lainnya).
 - **Aturan:** butir 54 di `desain/00_aturan_tertinggi_uiux.md`, `desain/02_motion_interaksi.md` §3.18, `bahasa/00_panduan_gaya.md`, skill `ux-interaksi` dan `ui-visual`.
-- **Skill baru:** `skills/agen/audit-bagaimana-jika`. Hasil auditnya ditulis ke `desain/03_audit_bagaimana_jika.md` (agen masih berjalan saat commit ini).
+- **Skill baru:** `skills/agen/audit-bagaimana-jika`. Hasil auditnya di `desain/03_audit_bagaimana_jika.md`: 55 kondisi, 35 temuan, 12 aturan usulan [D]. Belum ada temuan yang diperbaiki, dan balon yang baru belum ikut diaudit.
 - **Status:** baru di prototipe; belum ada di aplikasi Android.
 
 **23 Des 2026 (lanjutan): gerakan, ikon berlebihan, tombol Google, dan gaya peta**
