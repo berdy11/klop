@@ -55,6 +55,7 @@ Cara memperbarui:
 - Pilihan font **Inter** sebagai sans serif modern ([D]).
 - HIG diterapkan pada aplikasi Android: gestur kembali, bilah sistem, dan pemilih berkas tetap mengikuti Android ([D]).
 
+- Gaya peta Rapor Menu: A Bidang, B Cahaya, C Gelembung, atau D Nama saja (pilih di panel peninjau prototipe).
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
 - ID paket `id.klop.app` ([D]): tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
@@ -74,6 +75,12 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+**23 Des 2026 (lanjutan): gerakan, ikon berlebihan, tombol Google, dan gaya peta**
+- **Isi:** gerakan dipasang di sakelar, segmen, navbar, buka-tutup, sheet, dan kartu gulir; ikon yang mengulang teks dihapus; tombol Google pindah ke bawah email; empat gaya peta Rapor dalam satu kartu.
+- **Aturan:** butir 50–55 di `desain/00_aturan_tertinggi_uiux.md`, `desain/02_motion_interaksi.md` §3.18.
+- **Cek:** gerakan diukur per langkah di browser; 25 layar tidak meluber di 320 dan 430; nama menu tidak bertumpuk di 320–430 pada semua gaya dan kedua periode.
+- **Status:** baru di prototipe. Belum ada di aplikasi Android dan belum dicoba di HP sungguhan.
 
 **23 Des 2026 (lanjutan): rancangan kontrol jingga dan tabel paket**
 - **Isi:** sakelar di Pengaturan, pilihan aktif jingga, tombol utama berdimensi, kolom Pro/Usaha yang menonjol. Aturan 50–51.
