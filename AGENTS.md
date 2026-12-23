@@ -32,6 +32,7 @@ Keputusan pemilik, 23 Des 2026. Berlaku untuk semua pekerjaan: konsep, fitur, UI
 5. **Instruksi langsung pemilik tetap dijalankan.** Bila riset bertentangan dengan instruksi itu, sampaikan faktanya.
 6. **Setiap serah terima menyebut dasar risetnya** (file dan bagian), serta apa yang masih dugaan.
 7. **Tugas agen disimpan sebagai skill.** Setiap tugas agen yang bisa dipakai ulang ditulis atau diperbarui di `skills/agen/<nama>/SKILL.md`, dengan isi umum supaya bisa dipakai di proyek aplikasi lain. Jangan memasukkan data atau keputusan bisnis Kloply ke sana. Keputusan pemilik, 23 Des 2026.
+8. **Pikirkan perilaku pengguna sebelum membuat apa pun.** Jawab kartu periksa di `desain/04_perilaku_pengguna.md` §3 secara tertulis (malas, ingin cepat, mudah, tangan kanan dan jempol, terputus, salah tekan, tidak membaca, kondisi buruk), lalu sertakan jawabannya di serah terima. Ini pertimbangan utama setiap agen. Keputusan pemilik, 24 Des 2026.
 
 **Kebijakan Google Play:** aturan bertanda WAJIB di `kebijakan/google_play.md` berlaku untuk semua layar, kode, dan listing. Bila bertentangan dengan aturan desain, laporkan ke pemilik. Keputusan pemilik, 23 Des 2026.
 
@@ -133,6 +134,7 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | Penyimpanan data, cadangan, relay, langganan di server | `skills/backend-data/SKILL.md` | `01_mekanisme.md` §12, `catatan_backend_awal.md` |
 | Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-kloply`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
 | Merancang, menulis kode, atau merilis aplikasi Android (layar beli, izin, privasi, akun, listing) | Skill bidangnya + `skills/agen/riset-kebijakan-google-play/SKILL.md` saat meninjau ulang | `kebijakan/google_play.md` |
+| Memahami perilaku pengguna sebelum membuat layar, alur, atau fitur | `skills/agen/riset-perilaku-pengguna/SKILL.md` | `desain/04_perilaku_pengguna.md` |
 | Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
 | Email otomatis (kode masuk, pemberitahuan akun), SMTP, domain pengirim | `skills/agen/templat-email/SKILL.md` + `bahasa/SKILL.md` | `server/email/README.md` |
 | Meluncurkan agen riset, ilustrasi, atau prompt gambar | `skills/agen/README.md`, lalu skill yang ditunjuk | `skills/agen/agen-riset-dasar/SKILL.md` |

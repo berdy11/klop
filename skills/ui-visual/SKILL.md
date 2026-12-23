@@ -8,6 +8,7 @@ description: Aturan visual Kloply: token warna (terang/gelap), kaca glassmorphis
 ## Baca dulu
 
 1. `G:/Klop/AGENTS.md`
+2. **`G:/Klop/desain/04_perilaku_pengguna.md`: jawab kartu periksa §3 sebelum membuat apa pun** (keputusan pemilik, 24 Des 2026). Perilaku pengguna adalah pertimbangan utama.
 2. **`G:/Klop/desain/00_aturan_tertinggi_uiux.md`: wajib paling awal.** Berisi aturan tertinggi (Apple HIG), aturan tertinggi kedua (Laws of UX, NN/g, principles.design), aturan pemilik, dan daftar periksa sebelum menyerahkan. Sebelum membuat komponen, cek "Catatan HIG per topik" di `00_desain_sistem.md`; bila topiknya belum ada, buka situs HIG, catat, lalu terapkan.
 3. `G:/Klop/desain/00_desain_sistem.md` (ringkasan dan keputusan; menang bila bertentangan dengan dokumen detail)
 3. `G:/Klop/desain/01_visual_warna.md` (token §2, kaca §3, tipografi §4, ruang §5, komponen §6, anti AI-slop §7)

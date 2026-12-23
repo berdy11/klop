@@ -6,6 +6,8 @@ Label: **[S]** bersumber (URL dibuka 20 Des 2026), **[K]** keputusan pemilik/Klo
 
 ---
 
+> **Yang pertama dari semuanya: pikirkan perilaku pengguna** (keputusan pemilik, 24 Des 2026). Sebelum membuat apa pun, buka `desain/04_perilaku_pengguna.md` dan jawab kartu periksanya (§3) secara tertulis: malas, ingin cepat, tangan kanan dan jempol, mudah terputus, salah tekan, tidak membaca, dan seterusnya. Sertakan jawabannya di serah terima. Desain yang belum bisa menjawab berapa ketukan, apa yang terjadi bila terputus, dan bagaimana memperbaiki salah tekan, belum siap dibuat.
+
 > **Sebelum aturan apa pun di dokumen ini: riset dulu, baru membuat** (`AGENTS.md` §0, keputusan pemilik 23 Des 2026). Layar, alur, teks, dan isi contoh harus punya dasar riset yang bisa ditunjuk.
 
 ## 0. Urutan rujukan
@@ -217,7 +219,7 @@ Semua ini wajib, dan dicek sebelum pekerjaan UI dianggap selesai.
 Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop. Bila bertentangan dengan aturan pemilik di atas (misalnya kartu kaca), aturan pemilik yang berlaku.
 
 39. **Arah desain.** Karakter: teliti, tenang, hangat. Dunia: rak bahan dan wadah kopi di dapur kafe. Satu pusat perhatian per layar.
-40. **Judul layar menyebut isi atau periode, bukan sapaan** (contoh: "Laporan 12–18 Des", nama usaha kecil di atasnya).
+40. **Judul layar menyebut isi atau periode** (contoh: "Laporan 12–18 Des"). Pengecualian sejak 24 Des 2026, atas permintaan pemilik: bagian atas Beranda berisi sapaan menurut jam HP (butir 76). Judul laporannya tetap ada di bawahnya.
 41. **Data yang sama tidak tampil dua kali di satu layar.** Bahan di kartu geser tidak diulang di daftar bawahnya; progres cukup satu penanda.
 42. **Satu warna aksen per grafik.** Jingga untuk angka yang diperiksa ("sebenarnya", "belum jelas"); pembandingnya abu.
 43. **Garis takar** adalah ciri khas: garis jingga pendek yang menandai batas "seharusnya", sama seperti pada gambar dua wadah. Hanya dipakai untuk arti itu.
@@ -360,6 +362,18 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Batas tinggi hanya pengaman di layar pendek supaya teks tidak tertutup tombol.
     - Setiap perubahan ukuran dilihat di 320, 390, 430, dan 600, bukan hanya di layar sempit.
 75. **Satuan satu huruf ditulis lengkap** (permintaan pemilik, 24 Des 2026): gram, liter. Yang lebih dari satu huruf tetap: ml, kg.
+76. **Kepala Beranda: sapaan, cabang, dan bidang jingga yang mengecil** (permintaan pemilik, 24 Des 2026). Tiga rancangan ada di prototipe (panel "Kepala Beranda"); pemilik memilih satu.
+    - Sapaan mengikuti jam HP: pagi 04.00–10.00, siang 10.00–14.00, sore 14.00–18.30, malam 18.30–04.00. Dasar: kebiasaan umum menurut [RRI, Rubrik Bahasa](https://rri.co.id/cek-fakta/696526/seperti-ini-penggunaan-kata-siang-malam-pagi-dan-sore-dalam-sapaan). Batas ini bukan aturan baku; KBBI menaruh siang sekitar 11.00–14.00.
+    - Satu sapaan dan satu kalimat pendek yang hangat. Kalimat berganti per hari, bukan setiap dibuka. Isinya doa ringan, ajakan istirahat, atau ajakan mencatat. Tidak menyinggung angka kerugian dan tidak memuji hasil. Daftar kalimat [D] (perlu disetujui pemilik).
+    - Ganti cabang langsung di Beranda dan tetap di Beranda. Nama cabang yang aktif selalu terlihat, juga setelah mengecil ([SaaSUI](https://www.saasui.design/blog/saas-workspace-organization-switcher-ux-patterns)). Satu cabang: tanpa pilihan. Kepala cabang: nama cabangnya saja.
+    - Cabang yang belum dihitung menampilkan ajakan menghitung, bukan laporan cabang lain.
+    - Saat digulir, bidang mengecil mengikuti jari menjadi bilah setinggi 48 dp ditambah bilah status, padat dan tidak tembus pandang. Dasar: [NN/g, Sticky headers](https://www.nngroup.com/articles/sticky-headers/) (sekecil mungkin, kontras, sedikit gerak). Di Android: perilaku `exitUntilCollapsed`.
+    - Angka utama tidak ditulis dua kali: bila sudah ada di bidang jingga, bagian laporan mulai dari grafiknya.
+77. **Keterangan yang opsional tidak dipajang** (permintaan pemilik, 24 Des 2026). Cara menghitung, rumus, dan penjelasan panjang dibuka lewat baris seperti "Lihat cara menghitungnya" yang memunculkan lembar.
+    - Isi lembar dibagi per langkah, masing-masing dengan judul. Satu baris satu angka: tanda hitung di kiri, nama, keterangan kecil di bawah nama, angka rata kanan. Hasil tiap langkah tebal dan dipisah garis.
+    - Jangan menulis rumus sebagai satu kalimat ("312 kopi susu × 150 ml + 148 latte × 200 ml + …").
+78. **Riwayat dan urutan waktu memakai garis tegak** dengan titik, seperti jadwal masa coba (permintaan pemilik, 24 Des 2026). Terbaru di atas dengan titik jingga; tiap butir berisi kejadian, waktu, lalu keterangan.
+79. **Catatan informasi bukan kartu** (permintaan pemilik, 24 Des 2026). Kalimat yang hanya memberi tahu ditulis langsung di latar: ikon info kecil, teks 14 sp warna `teks2`. Kartu hanya untuk isi yang berdiri sendiri atau bisa disentuh.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
@@ -384,6 +398,8 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Di 320 dan 360 tidak ada satuan, harga, atau tombol yang pecah baris, dan tidak ada baris sisa satu kata (butir 66).
 - [ ] Gerakan yang jalan sendiri punya tombol berhenti yang terlihat (butir 67).
 - [ ] Hapus bisa diurungkan; bunyi dan getar bisa dimatikan dan tidak menjadi satu-satunya tanda (butir 69).
+- [ ] Kartu periksa perilaku pengguna (`04_perilaku_pengguna.md` §3) sudah dijawab tertulis.
+- [ ] Tidak ada rumus atau penjelasan panjang yang terpajang, dan catatan informasi tidak dibungkus kartu (butir 77–79).
 - [ ] Jam memakai zona waktu HP, tanpa izin lokasi (butir 63).
 - [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
 - [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.

@@ -1041,6 +1041,84 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 /* Hitung: angka bergulir saat memakai tombol, kursor dan ketikan terlihat saat mengetik */
 .hketik{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;background:var(--surf)}
 .hketik:focus{opacity:1}
+/* ---------- Kepala Beranda ---------- */
+#kep{--p:0;--kpp:24px;--k1:#FFAE5E;--k2:#EF7A20;--kt:#1C1916;--ks:rgba(28,25,22,.82);--kg:rgba(255,255,255,.34);--kn:#FFFDF8;--knt:#1C1916;
+ position:sticky;z-index:7;top:calc(var(--m,100px) - var(--H,300px) - 44px);margin:-44px calc(50% - 50cqw) 24px;color:var(--kt)}
+#kep.w-pagi{--k1:#FFD39A;--k2:#FF9C50}#kep.w-siang{--k1:#FFB465;--k2:#F0781E}#kep.w-sore{--k1:#FFA25F;--k2:#E56022}
+#kep.w-malam,.ph.dark #kep{--k1:#8A3C10;--k2:#4A210F;--kt:#FFF3E6;--ks:rgba(255,243,230,.86);--kg:rgba(255,243,230,.16)}
+.ph.dark #kep.w-malam{--k1:#6B2E0E;--k2:#34180C}
+.kpX{position:relative;overflow:hidden;padding:44px calc(50cqw - 50%) 24px;background:linear-gradient(150deg,var(--k1),var(--k2));border-radius:0 0 32px 32px}
+.kpX,.kpM{padding-inline:var(--kpp)}
+@container hp (max-width:350px){#kep{--kpp:16px}}
+.kpX>*{opacity:calc(1 - var(--p)*1.7)}
+.kpL{position:absolute;right:-56px;top:-40px;width:240px;height:240px;pointer-events:none}
+.kpL circle{fill:#fff;fill-opacity:.1}
+.kpS{position:relative}
+.kpH{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.kpT{text-wrap:balance;font-size:15px;line-height:22px;margin-top:4px;color:var(--ks)}
+.kpK{font-size:13px;line-height:18px;color:var(--ks)}
+.kpC{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:20px calc(-1*var(--kpp)) 0;padding:0 var(--kpp)}
+.kpC::-webkit-scrollbar,.kpR::-webkit-scrollbar{display:none}
+.kpC button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--kg);color:var(--kt);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background-color var(--warna),color var(--warna)}
+.kpC button[aria-pressed=true],.kpG{background:var(--kn);color:var(--knt)}
+.kpG{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:48px;padding:0 14px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.kpG>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpG .put{transform:rotate(90deg)}
+.kpG.diam{background:none;color:inherit;padding:0;cursor:default}
+.kpX>.kpG{position:relative;margin-top:16px;max-width:100%}
+.kpN{font-weight:600}
+.kpB{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:500}
+.kpB.turun{color:#16704D}.kpB.naik{color:#B23A48}
+.kpM{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:44px 8px;border-radius:0 0 24px 24px;background:linear-gradient(100deg,var(--k1),var(--k2));box-shadow:0 8px 20px rgba(60,30,10,.16);opacity:clamp(0,calc((var(--p) - .55)*3),1);pointer-events:none}
+#kep.mini .kpM{pointer-events:auto}
+.kpM .kpN{flex:none;font-size:17px}.kpM .kpC{flex:1;min-width:0;margin-block:0}
+#kep button:focus-visible{outline:2px solid var(--kt);outline-offset:2px}
+#kep button:active{scale:.97}
+.kpM .kpN.blm{font-size:14px;font-weight:500}
+/* A. Kanopi: angka utama tetap di bawahnya */
+/* B. Kartu mengambang: angka utama masuk ke kartu, menjadi pil saat digulir */
+#kep.kepB{margin-inline:calc(50% - 50cqw)}
+.kepB .kpX{opacity:calc(1 - var(--p)*1.5);margin:32px var(--kpp) 0;padding:22px 20px 20px;border-radius:28px}
+.kepB .kpA2{position:relative;display:grid;justify-items:start;margin-top:24px}
+.kepB .kpA2 .kpN{font-size:36px;line-height:44px;letter-spacing:-.02em}.kepB .kpA2 .kpN.blm{font-size:24px;line-height:36px}
+.kepB .kpA2 .kpB{margin-top:6px;padding:5px 12px 5px 8px;border-radius:12px;background:#FFFDF8;color:#1C1916}
+.kepB .kpA2 .kpB.turun{color:#16704D}.kepB .kpA2 .kpB.naik{color:#B23A48}
+#kep.kepB .kpM{inset-inline:0;padding:32px var(--kpp) 0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
+#kep.kepB .kpM::before{content:"";grid-area:1/1/2/3;align-self:stretch;border-radius:22px;background:linear-gradient(100deg,var(--k1),var(--k2));box-shadow:0 8px 20px rgba(60,30,10,.18)}
+#kep.kepB .kpM::after{content:"";position:absolute;inset:0 0 -12px;z-index:-1;background:linear-gradient(var(--bg) 70%,transparent)}
+#kep.kepB .kpM .kpG{grid-area:1/1;margin:8px;justify-self:start;max-width:calc(100% - 16px)}#kep.kepB .kpM .kpN{grid-area:1/2;align-self:center;padding-right:18px}
+#kep.kepB .kpM .kpG.diam{padding-left:10px}
+/* C. Kartu cabang berjajar: menumpang di tepi bidang jingga */
+#kep.kepC{margin-inline:calc(50% - 50cqw);margin-bottom:16px}
+#kep.kepC .kpX{background:none;border-radius:0;padding-bottom:8px;overflow:visible;overflow-x:clip}
+#kep.kepC .kpX::before{content:"";position:absolute;inset:0 0 64px;border-radius:0 0 32px 32px;background:linear-gradient(150deg,var(--k1),var(--k2));opacity:calc(1 - var(--p)*1.7)}
+.kpR{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:20px calc(-1*var(--kpp)) 0;padding:0 var(--kpp) 16px}
+.kpD{flex:0 0 58%;scroll-snap-align:center;display:grid;gap:6px;justify-items:start;text-align:left;padding:16px 18px;border:0;border-radius:24px;font:inherit;background:color-mix(in srgb,var(--surf) 88%,var(--k1));color:var(--t1);cursor:pointer;box-shadow:0 6px 16px rgba(60,30,10,.1)}
+.kpD[aria-pressed=true]{background:var(--surf)}
+.kpR.satu .kpD{flex-basis:100%;cursor:default}
+.kpDn{display:flex;align-items:center;gap:6px;width:100%;font-size:14px;font-weight:500;color:var(--t2)}.kpDn .cek{margin-left:auto;color:var(--tacc)}
+.kpD[aria-pressed=true] .kpDn{color:var(--t1);font-weight:600}
+.kpD .kpN{font-size:22px;line-height:28px}.kpD .kpN.blm{font-size:16px}.kpD .kpK{color:var(--t2)}
+.kpD .kpB.turun{color:var(--amanT)}.kpD .kpB.naik{color:var(--cekT)}
+/* angka utama tidak ditulis dua kali */
+#s-beranda:is([data-kep=B],[data-kep=C]) #heroCard>p{display:none}
+#s-beranda:is([data-kep=B],[data-kep=C]) #heroCard>.mt24:first-of-type{margin-top:0}
+/* cabang yang belum dihitung: ajakan menghitung, bukan laporan cabang lain */
+#cbKs{display:none}#s-beranda.cbks>*:not(#kep):not(#cbKs){display:none!important}#s-beranda.cbks>#cbKs{display:block}
+.ph.rm #kep *{transition:none}
+#lapJ{margin-bottom:12px}#s-beranda:is([data-kep=B],[data-kep=C]) #lapJ{margin-bottom:0}
+/* ---------- Cara menghitung: opsional, jadi hanya di lembar; satu baris satu angka ---------- */
+.cmG{padding:16px 0}.cmG+.cmG{border-top:1px solid var(--line)}
+.cmG h3{font-size:16px;line-height:22px;font-weight:600;margin:0}
+.cmG>.cap{margin-top:2px}
+.cmR{display:grid;grid-template-columns:20px minmax(0,1fr) auto;column-gap:8px;align-items:start;margin-top:12px;font-size:15px;line-height:20px}
+.cmR i{font-style:normal;text-align:center;color:var(--t2)}
+.cmR .cap{display:block;font-size:13px;line-height:18px;margin-top:2px}
+.cmR>.num{white-space:nowrap;text-align:right}
+.cmR.tot{padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+/* catatan informasi: bukan kartu, karena kartu berarti isi yang berdiri sendiri atau bisa disentuh */
+.nota{display:flex;gap:10px;align-items:flex-start;padding:0 4px;color:var(--t2);font-size:14px;line-height:20px}
+.nota .ic{flex:none;margin-top:2px}.nota p{margin:0;text-wrap:pretty}
+#jejak{padding:0}#jejak li:last-child{padding-bottom:0}
 </style>
 </head>
 <body>
@@ -1124,6 +1202,8 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
      <option value="hemat">Hemat (kaca palsu)</option>
     </select></label>
    <label>Masuk sebagai (uji) <select id="tR" aria-label="Masuk sebagai"><option value="pemilik">Pemilik</option><option value="kepala">Kepala cabang</option></select></label>
+   <label>Kepala Beranda (pilih) <select id="tKb" aria-label="Kepala Beranda"><option value="A">1. Kanopi</option><option value="B">2. Kartu mengambang</option><option value="C">3. Kartu cabang</option></select></label>
+   <label>Waktu sapaan (uji) <select id="tWs" aria-label="Waktu sapaan"><option value="">Ikut jam HP</option><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="sore">Sore</option><option value="malam">Malam</option></select></label>
    <label>Jumlah cabang (uji) <select id="tC" aria-label="Jumlah cabang"><option value="1">1</option><option value="3">3</option></select></label>
    <label>Keadaan laporan (uji) <select id="tB" aria-label="Keadaan laporan"><option value="biasa">Biasa</option><option value="kurang">Ada yang kurang</option><option value="pas">Semua pas</option><option value="satu">Laporan pertama</option><option value="dua">Laporan kedua</option></select></label>
    <label>Jumlah menu (uji) <select id="tN" aria-label="Jumlah menu"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>7</option><option>20</option><option>60</option><option>200</option><option value="rugi">7, satu dijual rugi</option><option value="sama">7, semua sama</option><option value="nol">7, belum terjual</option></select></label>
@@ -1349,7 +1429,9 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 
   <!-- ===== BERANDA ===== -->
   <section class="scr navd" id="s-beranda" data-title="Beranda" data-tab="beranda">
-   <div class="hdr"><div class="grow"><h1 class="t-screen">Laporan 12–18 Des</h1><p class="cap nmU">Kedai Teduh</p><button class="cbP" style="display:none" aria-haspopup="dialog"><span></span><svg class="ic s16"><use href="#i-chev"/></svg></button></div></div>
+   <div id="kep"></div>
+   <div class="card" id="cbKs"></div>
+   <h1 class="t-screen" id="lapJ">Laporan 12–18 Des</h1>
 
    <div class="sum tap" id="heroCard" tabindex="0" role="button" aria-label="Bahan hilang minggu ini, buka rincian rumus">
     <p class="small">Bahan hilang minggu ini</p>
@@ -1418,6 +1500,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
    <div class="solid mt12">
     <div class="row nodiv" style="cursor:default"><span class="sw-b" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Belum jelas</span><span class="cap">lebih 8,5 liter dari seharusnya</span></div><div class="rt"><span class="n-in num">Rp157.250</span></div></div>
     <div class="row" style="cursor:default"><span class="sw-a" aria-hidden="true" style="margin:0 10px"></span><div class="mid"><span class="lbl">Sudah jelas sebabnya</span><span class="cap">terbuang tercatat 2 liter (basi)</span></div><div class="rt"><span class="n-in num">Rp37.000</span></div></div>
+    <button class="row" id="caraBtn" aria-haspopup="dialog"><span class="mid"><span class="lbl">Lihat cara menghitungnya</span></span><svg class="ic s16 chev"><use href="#i-chev"/></svg></button>
    </div>
 
    <p class="sec-t">Kemungkinan penyebab</p>
@@ -1427,20 +1510,9 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
     <div class="row sebab" style="cursor:default"><div class="mid"><div class="sb-h"><span class="nm">Penjualan tidak tercatat</span><span class="pill net sm">Cek dulu</span></div><p class="cap">Misalnya minuman yang dibatalkan setelah dibuat.</p></div></div>
    </div>
 
-   <p class="sec-t">Cara menghitungnya</p>
-   <div class="solid" style="padding:4px 16px">
-    <table class="prev" style="margin:8px 0;font-size:14px;line-height:20px">
-     <tr><td>Stok awal (Jum 11 Des)</td><td class="num" style="text-align:right">18 liter</td></tr>
-     <tr><td>+ Belanja (8 karton × 12)</td><td class="num" style="text-align:right">96 liter</td></tr>
-     <tr><td>− Stok akhir (Jum 18 Des)</td><td class="num" style="text-align:right">7,5 liter</td></tr>
-     <tr><th>= Sebenarnya terpakai</th><th class="num" style="text-align:right;color:var(--t1)">106,5 liter</th></tr>
-     <tr><td>Seharusnya: 312 kopi susu × 150 ml + 148 latte × 200 ml + 98 cokelat susu × 200 ml</td><td class="num" style="text-align:right">96 liter</td></tr>
-    </table>
-   </div>
-
    <p class="sec-t">Riwayat perubahan</p>
-   <div class="solid" id="jejak"></div>
-   <div class="card mt16"><p class="small" style="color:var(--t1)">Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</p></div>
+   <div class="solid" style="padding:20px"><ol class="tl" id="jejak"></ol></div>
+   <div class="nota mt16"><svg class="ic s16"><use href="#i-info"/></svg><p>Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</p></div>
    <button class="btn sec full mt16">Tambah catatan tim</button>
   </section>
 
@@ -1502,7 +1574,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
     <div class="stack g8 mt8"><p class="cap">Kedai Teduh mengajakmu menghitung stok</p><h1 class="t-screen">Yuk, hitung 15 bahan</h1><p class="small">Cuma sekitar 7 menit. Hitung yang ada di rak dan kulkas, termasuk kemasan yang sudah dibuka. Setelah halaman ini terbuka, kamu bisa menghitung tanpa sinyal.</p></div>
     <div class="field"><label for="nmPan">Nama panggilanmu</label><input class="inp" id="nmPan" placeholder="Contoh: Rina"></div>
     <p class="cap">Hanya nama panggilan yang disimpan, dan bisa dihapus pemilik kapan saja.</p>
-    <div class="card"><p class="small" style="color:var(--t1)">Hasil dilihat per bahan, bukan per orang. Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</p></div>
+    <div class="nota"><svg class="ic s16"><use href="#i-info"/></svg><p>Hasil dilihat per bahan, bukan per orang. Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.</p></div>
     <div class="stick" style="margin-top:auto"><button class="btn pri full" data-go="hitungaktif">Mulai hitung</button></div>
    </div>
   </section>
@@ -1557,7 +1629,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
   <!-- ===== SETUJUI HITUNGAN ===== -->
   <section class="scr solidbg" id="s-setuju" data-title="Setujui hitungan"><div class="stack" style="min-height:100%">
    <div class="hdr"><button class="icbtn" data-back aria-label="Kembali"><svg class="ic"><use href="#i-back"/></svg></button><div class="grow"><h1 class="t-screen">Hitungan Dimas</h1><p class="cap">Menunggu disetujui</p></div></div>
-   <div class="card"><p class="small" style="color:var(--t1)">15 bahan · <span data-saat="2026-12-19T14:42Z"></span> · dikirim lewat link, sudah terkunci. Dimas menghitung tanpa melihat stok catatan.</p></div>
+   <div class="nota"><svg class="ic s16"><use href="#i-info"/></svg><p>15 bahan · <span data-saat="2026-12-19T14:42Z"></span> · dikirim lewat link, sudah terkunci. Dimas menghitung tanpa melihat stok catatan.</p></div>
    <div class="solid mt12" id="setujuList"></div>
    <div class="stick" style="margin-top:auto;padding-top:24px"><div class="stack g8">
     <button class="btn pri full" id="setujuBtn">Setujui hitungan</button>
@@ -2030,7 +2102,7 @@ function lapRender(){const L=LAP,a=lapAtas(),n=L.tr.length,s=L.dari-L.ke;
  $('#topT').style.display=$('#topList').style.display=a.length?'':'none';$('#topList').innerHTML=topCards();
  $('#pasKartu').style.display=a.length?'none':'';
  $('#minusW').style.display=L.minus?'':'none';$('#minusList').innerHTML=(L.minus||[]).map((m,i)=>`<button class="row${i?'':' nodiv'}" data-minus="${i}"><span class="mid"><span class="nm">${m.nm}</span><span class="cap num">Kurang ${m.q.replace(' ','&nbsp;')} dari seharusnya</span></span>${ico('i-chev','ic s16 chev')}</button>`).join('');
- allRender();drawTrend()}
+ allRender();drawTrend();kepRender()}
 $('#minusList').onclick=e=>{const b=e.target.closest('[data-minus]');if(!b)return;const m=LAP.minus[b.dataset.minus];
  sheet({t:m.nm,s:`Yang terpakai ${m.q} lebih sedikit dari seharusnya.`,b:`<p class="lbl" style="padding-top:16px">Biasanya karena catatan</p><div class="stack" style="margin:0 -20px">${[...(m.cab?[['Bahan datang dari cabang lain','Kalau ada kiriman, catat di Pindah bahan.']]:[]),['Belanja tercatat dua kali','Bandingkan dengan nota minggu ini.'],['Stok salah hitung','Stok awal terlalu kecil, atau stok akhir terhitung lebih.'],['Porsi lebih kecil dari resep','Coba Uji takar beberapa porsi.']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[0]}</span><span class="cap">${r[1]}</span></span></div>`).join('')}</div><p class="small">Angka ini tidak mengurangi bahan hilang dari bahan lain.</p><div style="height:12px"></div>`,f:'<button class="btn pri full" id="mnH">Hitung ulang bahan ini</button><button class="btn sec full" onclick="document.getElementById(\'shX\').click()">Tutup</button>',
  on:()=>{$('#mnH').onclick=()=>{closeSheet();const i=HSEQ.findIndex(x=>x.nm===m.nm);if(i<0)return;hi=i;hEdit=true;karyawan=false;go('hitungaktif')}}})};
@@ -2049,7 +2121,7 @@ wajibRender();
 $('#wajibList').addEventListener('click',e=>{const h=e.target.closest('.grp-h');if(!h)return;const g=h.parentElement;const o=!g.classList.contains('open');g.classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
 $('#wajibList').addEventListener('input',e=>{if(e.target.id!=='wajibQ')return;const v=e.target.value;wajibRender(v);const i=$('#wajibQ');i.focus();i.setSelectionRange(v.length,v.length)});
 $('#riwayatList').innerHTML=[[W('2026-12-18T14:34Z'),'15 bahan · Rina','Disetujui'],[W('2026-12-11T14:40Z'),'15 bahan · Dimas','Disetujui'],[W('2026-12-04T14:31Z'),'15 bahan · Rina','Disetujui']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="lbl num">${r[0]}</span><span class="cap">${r[1]} · terkunci</span></span><span class="cap">${r[2]}</span></div>`).join('');
-$('#jejak').innerHTML=[['i-count','Stok akhir 7,5 liter',`dihitung Rina · ${W('2026-12-18T14:34Z')} · tanpa melihat stok catatan`],['i-receipt','Belanja 8 karton',`dicatat pemilik · ${W('2026-12-14T03:12Z')} · ada foto nota`],['i-file','Penjualan 558 minuman berbahan susu',`impor kasir · ${W('2026-12-19T01:05Z')} · 1.284 baris`],['i-trash','Terbuang 2 liter, basi',`dicatat Dimas · ${W('2026-12-16T15:01Z')}`],['i-scale','Resep kopi susu diubah 140<svg class="arr" aria-hidden="true"><use href="#i-chev"/></svg> 150 ml','revisi pemilik · Sel 8 Des · berlaku mulai 8 Des']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default"><span class="mid"><span class="nm">${r[1]}</span><span class="cap">${r[2]}</span></span></div>`).join('');
+$('#jejak').innerHTML=[['Penjualan masuk, 558 minuman bersusu','2026-12-19T01:05Z','Impor dari kasir, 1.284 baris'],['Stok akhir dihitung, 7,5 liter','2026-12-18T14:34Z','Oleh Rina, tanpa melihat stok catatan'],['Terbuang 2 liter, basi','2026-12-16T15:01Z','Dicatat Dimas'],['Belanja 8 karton','2026-12-14T03:12Z','Dicatat kamu, ada foto nota'],['Resep kopi susu diubah','','Dari 140 ml jadi 150 ml, mulai 8 Des']].map((r,i)=>`<li${i?'':' class="on"'}><b>${r[0]}</b><span class="num">${r[1]?W(r[1]):'Sel 8 Des'}</span><span>${r[2]}</span></li>`).join('');
 $('#setujuList').innerHTML=[['Susu UHT full cream','6 + ½ kotak','Kulkas bar'],['Gula aren cair','30 botol','Rak kering',1],['Espresso blend','3 + ¾ pak','Rak kering'],['Es krim vanila','1 + ½ bak','Freezer']].map((r,i)=>`<div class="row${i?'':' nodiv'}" style="cursor:default;align-items:flex-start"><span class="mid"><span class="nm">${r[0]}</span><span class="cap">${r[2]}</span>${r[3]?'<span class="warnline" style="margin-top:4px"><span>Jauh dari hitungan Jumat (7&nbsp;botol). Mungkin salah ketik.</span></span>':''}</span><span class="n-in num">${r[1]}</span></div>`).join('')+`<div class="row" style="cursor:default"><span class="mid"><span class="cap">11 bahan lainnya dekat hitungan Jumat</span></span></div>`;
 $('#setujuBtn').onclick=()=>{bunyi('setujui');getar([12,60,18]);back();snack('Hitungan Dimas disetujui')};
 $('#ulangBtn').onclick=()=>{back();snack('Hitungan diminta diulang',()=>snack('Hitungan kembali menunggu disetujui'))};
@@ -2107,17 +2179,20 @@ function playReport(){
   if(p<1)requestAnimationFrame(f);else{
    anim(cmp,[{opacity:0},{opacity:1}],{duration:150,fill:'forwards'}).finished.then(()=>cmp.style.opacity='');}})(t0);
 }
-$('#heroCard').addEventListener('click',()=>sheet({t:'Rincian rumus',s:'Bahan hilang = terbuang tercatat + selisih yang belum jelas sebabnya.',
- b:`<table class="prev" style="font-size:14px;line-height:20px;margin:12px 0">
- <tr><td>Terbuang tercatat (basi, tumpah, gagal)</td><td class="num" style="text-align:right">${rp(LAP.jelas)}</td></tr>
- <tr><td>Selisih belum jelas (sebenarnya − seharusnya − dikeluarkan − terbuang)</td><td class="num" style="text-align:right">${rp(LAP.ke-LAP.jelas)}</td></tr>
- <tr><th>Bahan hilang</th><th class="num" style="text-align:right;color:var(--t1)">${rp(LAP.ke)}</th></tr>
- <tr><td>Dikeluarkan dari biaya (makan karyawan, promo, tester)</td><td class="num" style="text-align:right">Rp54.000</td></tr>
- <tr><td>Modal bahan seharusnya terpakai</td><td class="num" style="text-align:right">${rp(LAP.mod||10050000)}</td></tr>
- </table>
- <p class="small">Rupiah dihitung dengan harga rata-rata tertimbang (stok awal + belanja minggu ini). Bahan yang dihitung = 82% biaya bahan; hitung semua bahan minimal sebulan sekali.</p>
- <p class="small mt12 mb">${LAP.tr.length>4?'Warna status mengikuti kebiasaan usahamu sendiri. Aturan ini keputusan Kloply, bukan standar industri.':'Kloply masih mengenal kebiasaan usahamu, jadi status baru muncul setelah 4 laporan.'}</p><div style="height:12px"></div>`,
+$('#heroCard').addEventListener('click',()=>sheet({t:'Cara menghitungnya',s:'Semua bahan, 12–18 Des',
+ b:`${cmG('Bahan hilang','',cmR('','Sudah jelas sebabnya','basi, tumpah, atau gagal',rp(LAP.jelas)),cmR('+','Belum jelas','lebih dari seharusnya, tanpa catatan',rp(LAP.ke-LAP.jelas)),cmR('=','Bahan hilang','',rp(LAP.ke),'tot'))}
+ ${cmG('Pembandingnya','',cmR('','Modal bahan seharusnya terpakai','dari menu terjual dan takaran resep',rp(LAP.mod||10050000)),cmR('','Tidak dihitung hilang','makan karyawan, promo, tester','Rp54.000'))}
+ <section class="cmG"><h3>Yang perlu kamu tahu</h3><p class="small mt8">Harga memakai rata-rata stok awal dan belanja minggu ini.</p><p class="small mt8">Bahan yang dihitung mencakup 82% biaya bahan. Hitung semua bahan minimal sebulan sekali.</p>
+ <p class="small mt8">${LAP.tr.length>4?'Warna status mengikuti kebiasaan usahamu sendiri. Aturan ini keputusan Kloply, bukan standar industri.':'Kloply masih mengenal kebiasaan usahamu, jadi status baru muncul setelah 4 laporan.'}</p></section>`,
  f:`<button class="btn sec full" onclick="document.getElementById('shX').click()">Tutup</button>`}));
+/* baris hitungan: tanda, nama, keterangan kecil, angka rata kanan */
+function cmR(t,n,k,a,c=''){return`<div class="cmR ${c}"><i>${t}</i><div>${n}${k?`<span class="cap num">${k}</span>`:''}</div><span class="num">${a}</span></div>`}
+function cmG(j,k,...r){return`<section class="cmG"><h3>${j}</h3>${k?`<p class="cap">${k}</p>`:''}${r.join('')}</section>`}
+$('#caraBtn').onclick=()=>sheet({t:'Cara menghitungnya',s:'Susu UHT full cream, 12–18 Des',b:
+ cmG('Sebenarnya terpakai','Dari hitungan stok dan catatan belanja',cmR('','Stok awal','Jum 11 Des','18 liter'),cmR('+','Belanja','8 karton × 12 liter','96 liter'),cmR('−','Stok akhir','Jum 18 Des','7,5 liter'),cmR('=','Terpakai','','106,5 liter','tot'))+
+ cmG('Seharusnya terpakai','Dari menu terjual dan takaran resep',cmR('','Kopi susu','312 gelas × 150 ml','46,8 liter'),cmR('+','Latte','148 gelas × 200 ml','29,6 liter'),cmR('+','Cokelat susu','98 gelas × 200 ml','19,6 liter'),cmR('=','Seharusnya','','96 liter','tot'))+
+ cmG('Selisihnya','',cmR('','Sebenarnya terpakai','','106,5 liter'),cmR('−','Seharusnya terpakai','','96 liter'),cmR('=','Lebih','','10,5 liter','tot'),cmR('×','Harga per liter','rata-rata stok awal dan belanja',rp(18500)),cmR('=','Bahan hilang','',rp(194250),'tot')),
+ f:`<button class="btn sec full" onclick="document.getElementById('shX').click()">Tutup</button>`});
 $('#waBtn').onclick=()=>sheet({t:'Kartu WA minggu ini',clear:true,
  b:`<div class="seg" style="margin-bottom:12px"><button class="sel">Versi Pemilik</button><button>Versi Tim</button></div>
  <div class="card" style="box-shadow:none;border:1px solid var(--line)"><p class="cap">Kedai Teduh · 12–18 Des 2026</p><p class="lbl mt8">Bahan hilang minggu ini</p><p class="n-lg num">${rp(LAP.ke)}</p>${LAP.dari?`<p class="small" style="color:var(${LAP.dari===LAP.ke?'--t2':LAP.dari>LAP.ke?'--amanT':'--cekT'})">${LAP.dari>=LAP.ke?'turun':'naik'} ${rp(Math.abs(LAP.dari-LAP.ke))} dari minggu lalu</p>`:''}
@@ -2274,11 +2349,12 @@ const CB0=()=>[{nm:'Dago',ke:412000,mod:10050000,lap:'biasa'},{nm:'Buah Batu',ke
 let CB=[],cbA=0,PD=[];
 LAPS.bb={ke:217750,dari:236000,jelas:48000,mod:3960000,tr:[250,231,262,240,236,218],minus:[{nm:'Susu UHT full cream',q:'6 liter',cab:1}]};
 const cbN=()=>CB.length>1?CB[cbA].nm:'',persen=(a,b)=>(a/b*100).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-function cbJudul(){const n=CB.length>1;$$('.cbP').forEach(e=>{e.style.display=n?'':'none';e.querySelector('span').textContent=cbN()});$('#pdKartu').style.display=n?'':'none';$('#cbBaris').textContent=n?CB.map(c=>c.nm).join(', '):'1 cabang'}
-function cbPilih(i){cbA=i;const c=CB[i];cbJudul();if(c.ke===null){go('hitung');snack(`${c.nm} belum dihitung minggu ini`);return}LAP=LAPS[c.lap];go('beranda');lapRender();playReport()}
-document.addEventListener('click',e=>{if(!e.target.closest('.cbP')||kepala())return;
+function cbJudul(){const n=CB.length>1;$$('.cbP').forEach(e=>{e.style.display=n?'':'none';e.querySelector('span').textContent=cbN()});$('#pdKartu').style.display=n?'':'none';$('#cbBaris').textContent=n?CB.map(c=>c.nm).join(', '):'1 cabang';kepRender()}
+function cbPilih(i){if(cur==='beranda'){kepGanti(i);return}cbA=i;const c=CB[i];cbJudul();if(c.ke===null){go('hitung');snack(`${c.nm} belum dihitung minggu ini`);return}LAP=LAPS[c.lap];go('beranda');lapRender();playReport()}
+document.addEventListener('click',e=>{if(e.target.closest('.cbP')&&!kepala())cbLembar()});
+function cbLembar(){
  sheet({t:'Pilih cabang',b:`<div class="stack" style="margin:0 -20px">${CB.map((c,i)=>`<button class="row${i?'':' nodiv'}" data-cb="${i}"><span class="mid"><span class="nm">${esc(c.nm)}</span><span class="cap num">${c.ke===null?'Belum dihitung minggu ini':rp(c.ke)+' bahan hilang'}</span></span>${i===cbA?`<span class="tacc" style="display:flex">${ico('s-aman','ic s20')}</span>`:''}</button>`).join('')}</div><div style="height:8px"></div>`,f:'<button class="btn sec full" id="cbSemua">Lihat semua cabang</button>',
- on:()=>{$('#shB').onclick=e=>{const b=e.target.closest('[data-cb]');if(!b)return;$('#shB').onclick=null;closeSheet();cbPilih(+b.dataset.cb)};$('#cbSemua').onclick=()=>{closeSheet();go('cabang')}}})});
+ on:()=>{$('#shB').onclick=e=>{const b=e.target.closest('[data-cb]');if(!b)return;$('#shB').onclick=null;closeSheet();cbPilih(+b.dataset.cb)};$('#cbSemua').onclick=()=>{closeSheet();go('cabang')}}})}
 /* bahan yang sama lebih di satu cabang dan kurang di cabang lain, tanpa catatan pindah: kemungkinan besar pindah bahan */
 const pola=()=>CB.length===3&&!PD.some(p=>p.nm==='Susu UHT full cream');
 function cabangRender(){const S=CB.filter(c=>c.ke!==null);$('#cbTot').textContent=rp(S.reduce((a,c)=>a+c.ke,0));$('#cbKet').textContent=S.length<CB.length?`Baru ${S.length} dari ${CB.length} cabang yang dihitung`:'Semua cabang sudah dihitung';
@@ -2940,6 +3016,42 @@ $('#aSkel').onclick=()=>{if(cur!=='beranda')go('beranda',{anim:'none'});scr('ber
 const mq=matchMedia('(prefers-reduced-motion: reduce)');setRm(mq.matches);swSet('#glassSw',ph.classList.contains('blur'),ph.classList.contains('blur')?'kartu tembus pandang':'lebih ringan untuk HP dan baterai');if(mq.matches)swSet('#rmSw',true,'mengikuti pengaturan HP');
 mq.addEventListener?.('change',e=>setRm(e.matches));
 addEventListener('resize',()=>{indX=null;const t=$('.tab.act');if(t)setTab(t.dataset.tab,true)});
+/* ---------- Kepala Beranda: sapaan menurut jam HP, ganti cabang langsung, mengecil saat digulir ----------
+   Batas jam: kebiasaan umum (RRI, Rubrik Bahasa, 2024), bukan batas baku. Kalimat berganti per hari, tidak setiap dibuka. */
+var SAPA={
+ pagi:[['Semangat pagi','Semoga jualan hari ini lancar.'],['Selamat pagi','Sudah siap buka hari ini?'],['Selamat pagi','Mulai pelan-pelan, satu per satu beres.']],
+ siang:[['Selamat siang','Semoga hari ini ramai, ya.'],['Selamat siang','Jangan lupa makan siang, ya.'],['Selamat siang','Kalau sempat, catat belanja hari ini.']],
+ sore:[['Selamat sore','Sempatkan istirahat sebentar, ya.'],['Selamat sore','Semoga sore ini ramai.'],['Selamat sore','Ada bahan yang terbuang? Catat sekarang, biar tidak lupa.']],
+ malam:[['Selamat malam','Terima kasih sudah bekerja keras hari ini.'],['Selamat malam','Sebelum istirahat, catat yang belum sempat.'],['Selamat malam','Istirahat yang cukup, ya.']]};
+var kepW='',kepV='A',kepUji='';
+function kepWaktu(){if(kepUji)return kepUji;const p=bagian(new Date(),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),m=+p.hour*60+ +p.minute;return m<240||m>=1110?'malam':m<600?'pagi':m<840?'siang':'sore'}
+function kepBanding(L){if(!L||L.tr.length<2)return'';const s=L.dari-L.ke;return s?`<span class="kpB ${s>0?'turun':'naik'}">${ico(s>0?'i-down':'i-up','ic s16')}<span>${s>0?'Turun':'Naik'} ${rp(Math.abs(s))}</span></span>`:'<span class="kpB">Sama seperti minggu lalu</span>'}
+function kepRender(){const h=$('#kep');if(!h||!SAPA)return;const w=kepWaktu(),hr=bagian(new Date(),{day:'numeric'}).day,[s,t]=SAPA[w][hr%SAPA[w].length],n=CB.length>1&&!U.baru,k=kepala(),c=n?CB[cbA]:{nm:U.nama,ke:LAP.ke},nama=k?'Rina':U.nama,kosong=c.ke===null;
+ kepW=w;scr('beranda').classList.toggle('cbks',kosong);scr('beranda').dataset.kep=kepV;h.className="kep"+kepV+' w-'+w;
+ const ang=x=>x.ke===null?'<span class="kpN blm">Belum dihitung</span>':`<span class="kpN num">${rp(x===c&&!n?LAP.ke:x.ke)}</span>`,lp=i=>n?LAPS[CB[i].lap]:LAP;
+ const langit=`<svg class="kpL" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="44"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="114"/></svg>`;
+ const sapa=`<div class="kpS"><p class="kpH">${s}, ${esc(nama)}</p><p class="kpT">${t}</p></div>`;
+ const ganti=n&&!k?`<button class="kpG" data-kg aria-haspopup="dialog" aria-label="Ganti cabang, sekarang ${esc(c.nm)}">${ico('i-store','ic s20')}<span>${esc(c.nm)}</span>${ico('i-chev','ic s16 put')}</button>`:`<span class="kpG diam">${ico('i-store','ic s20')}<span>${esc(c.nm)}</span></span>`;
+ const tab=(cls)=>`<div class="${cls}" role="group" aria-label="Pilih cabang">${CB.map((x,i)=>`<button data-kc="${i}" aria-pressed="${i===cbA}"><span>${esc(x.nm)}</span></button>`).join('')}</div>`;
+ let isi='',mini='';
+ if(kepV==='A'){isi=sapa+(n&&!k?tab('kpC'):n?ganti:'');mini=ganti+ang(c)}
+ if(kepV==='B'){isi=`<div class="kpA1">${sapa}</div><div class="kpA2"><p class="kpK">Bahan hilang 12–18 Des</p>${ang(c)}${kosong?'':kepBanding(lp(cbA))}</div>${n?ganti:''}`;mini=ganti+ang(c)}
+ if(kepV==='C'){const D=n?(k?[[c,cbA]]:CB.map((x,i)=>[x,i])):[[c,0]];
+  isi=sapa+`<div class="kpR${D.length<2?' satu':''}" role="group" aria-label="Pilih cabang">${D.map(([x,i])=>`<button class="kpD" data-kc="${i}" aria-pressed="${x===c}"><span class="kpDn">${ico('i-store','ic s16')}<span>${esc(x.nm)}</span>${x===c&&D.length>1?ico('i-check','ic s16 cek'):''}</span>${ang(x)}${x.ke===null?'<span class="kpK">minggu ini</span>':kepBanding(lp(i))}</button>`).join('')}</div>`;
+  mini=n&&!k?tab('kpC'):ganti+ang(c)}
+ h.innerHTML=`<div class="kpX">${langit}${isi}</div><div class="kpM">${mini}</div>`;
+ $('#cbKs').innerHTML=kosong?`<p class="t-card">${esc(c.nm)} belum dihitung minggu ini</p><p class="small mt4">Hitung stoknya dulu, lalu laporannya muncul di sini.</p><button class="btn pri full mt16" data-go="hitung">Mulai hitung</button>`:'';
+ kepUkur();$$('#kep .kpR,#kep .kpC').forEach(r=>{const a=r.querySelector('[aria-pressed=true]');if(a)r.scrollLeft=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2})}
+function kepUkur(){const h=$('#kep'),H=h.offsetHeight,m=h.querySelector('.kpM');if(!H||!m)return;h.style.setProperty('--H',H+'px');h.style.setProperty('--m',m.offsetHeight+'px');kepGulir()}
+function kepGulir(){const h=$('#kep'),s=scr('beranda'),m=h.querySelector('.kpM');if(!m)return;const j=h.offsetHeight-m.offsetHeight,p=j>0?Math.min(1,Math.max(0,s.scrollTop/j)):0;h.style.setProperty('--p',p.toFixed(3));const c=p>.8;h.classList.toggle('mini',c);h.querySelector('.kpX').inert=c;m.inert=!c}
+/* ganti cabang di tempat: tetap di Beranda, posisi gulir tidak melompat */
+function kepGanti(i){if(i===cbA)return;cbA=i;const c=CB[i];if(c.ke!==null)LAP=LAPS[c.lap];lapRender();cbJudul();if(c.ke!==null)playReport()}
+$('#kep').onclick=e=>{const c=e.target.closest('[data-kc]'),g=e.target.closest('[data-kg]');if(c&&CB.length>1&&!kepala())kepGanti(+c.dataset.kc);else if(g)cbLembar()};
+scr('beranda').addEventListener('scroll',kepGulir,{passive:true});new ResizeObserver(kepUkur).observe($('#kep'));
+const kepSegar=()=>{if(kepWaktu()!==kepW)kepRender()};setInterval(kepSegar,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kepSegar()});
+$('#tKb').onchange=e=>{kepV=e.target.value;if(CB.length<3){CB=CB0();$('#tC').value='3';cbJudul()}kepRender();go('beranda',{anim:'none'});scr('beranda').scrollTop=0;kepUkur()};
+$('#tWs').onchange=e=>{kepUji=e.target.value;kepRender()};
+CB=CB0();$('#tC').value='3';cbJudul();
 window._klop={go,simSheet:i=>simSheet(i),U,setJenis,setCara,cur:()=>cur};
 setJenis(0,1);setCara(0,1);hMulai();wktSegar();cekSiap();
 go('splash',{anim:'none'});

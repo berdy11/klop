@@ -15,6 +15,7 @@ Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa d
 | `riset-pengguna-perangkat` | Asumsi pengguna, perangkat, jaringan, cara bayar |
 | `riset-langganan` | Tolok ukur langganan dan aturan paywall |
 | `riset-referensi-desain` | Contoh layar nyata dan pilihan arah desain |
+| `riset-perilaku-pengguna` | Perilaku pengguna (malas, terburu-buru, jempol, terputus, salah tekan) menjadi kartu periksa sebelum membuat apa pun |
 | `riset-kebijakan-google-play` | Kebijakan dan pedoman Google Play menjadi aturan boleh/tidak boleh |
 | `riset-nama-merek` | Kelayakan nama aplikasi di pasar global |
 | `riset-pasar-global` | Negara, bahasa, dan rencana Google Play |
