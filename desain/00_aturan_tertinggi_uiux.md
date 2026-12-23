@@ -362,18 +362,22 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Batas tinggi hanya pengaman di layar pendek supaya teks tidak tertutup tombol.
     - Setiap perubahan ukuran dilihat di 320, 390, 430, dan 600, bukan hanya di layar sempit.
 75. **Satuan satu huruf ditulis lengkap** (permintaan pemilik, 24 Des 2026): gram, liter. Yang lebih dari satu huruf tetap: ml, kg.
-76. **Kepala Beranda: sapaan, cabang, dan bidang jingga yang mengecil** (permintaan pemilik, 24 Des 2026). Tiga rancangan ada di prototipe (panel "Kepala Beranda"); pemilik memilih satu.
-    - Sapaan mengikuti jam HP: pagi 04.00–10.00, siang 10.00–14.00, sore 14.00–18.30, malam 18.30–04.00. Dasar: kebiasaan umum menurut [RRI, Rubrik Bahasa](https://rri.co.id/cek-fakta/696526/seperti-ini-penggunaan-kata-siang-malam-pagi-dan-sore-dalam-sapaan). Batas ini bukan aturan baku; KBBI menaruh siang sekitar 11.00–14.00.
-    - Satu sapaan dan satu kalimat pendek yang hangat. Kalimat berganti per hari, bukan setiap dibuka. Isinya doa ringan, ajakan istirahat, atau ajakan mencatat. Tidak menyinggung angka kerugian dan tidak memuji hasil. Daftar kalimat [D] (perlu disetujui pemilik).
-    - Ganti cabang langsung di Beranda dan tetap di Beranda. Nama cabang yang aktif selalu terlihat, juga setelah mengecil ([SaaSUI](https://www.saasui.design/blog/saas-workspace-organization-switcher-ux-patterns)). Satu cabang: tanpa pilihan. Kepala cabang: nama cabangnya saja.
-    - Cabang yang belum dihitung menampilkan ajakan menghitung, bukan laporan cabang lain.
-    - Saat digulir, bidang mengecil mengikuti jari menjadi bilah setinggi 48 dp ditambah bilah status, padat dan tidak tembus pandang. Dasar: [NN/g, Sticky headers](https://www.nngroup.com/articles/sticky-headers/) (sekecil mungkin, kontras, sedikit gerak). Di Android: perilaku `exitUntilCollapsed`.
-    - Angka utama tidak ditulis dua kali: bila sudah ada di bidang jingga, bagian laporan mulai dari grafiknya.
+76. **Kepala Beranda: satu bidang jingga penuh, bukan kartu** (pilihan gaya pemilik, 24 Des 2026; menggantikan tiga rancangan sebelumnya).
+    - Susunan: lingkaran profil di kiri, sapaan dan nama di tengah, lonceng di kanan; lalu "Bahan hilang", angka utama, bandingannya, nama cabang, dan dua aksi ("Hitung stok", "Catat belanja").
+    - Ganti cabang lewat teks "Cabang Dago ⌄", tanpa kotak putih. Tetap di Beranda setelah berganti. Satu cabang: tanpa pilihan. Kepala cabang: nama cabangnya saja. Cabang yang belum dihitung menampilkan ajakan menghitung.
+    - Sapaan mengikuti jam HP: pagi 04.00–10.00, siang 10.00–14.00, sore 14.00–18.30, malam 18.30–04.00. Dasar: kebiasaan umum menurut [RRI, Rubrik Bahasa](https://rri.co.id/cek-fakta/696526/seperti-ini-penggunaan-kata-siang-malam-pagi-dan-sore-dalam-sapaan), bukan batas baku. Daftar sapaan [D] (perlu disetujui pemilik).
+    - **Saat digulir, baris atas tetap di tempatnya**; sapaan berganti menjadi nama cabang dan angka. Isi di bawahnya larut, tidak pernah menimpa. Tinggi akhirnya bilah status + 12 + 44 + 12 dp: **jarak di atas dan di bawah tombol harus sama**. Dasar: [NN/g, Sticky headers](https://www.nngroup.com/articles/sticky-headers/). Di Android: `exitUntilCollapsed`.
+    - **Gradasi halus:** satu rona, beda terang yang kecil, cahaya lembut dari kiri atas dengan banyak titik henti. Tidak ada lingkaran atau bentuk bertepi tegas di atasnya. Bidang yang mengecil memakai gradasi yang sama, bukan gradasi baru.
+    - Angka utama tidak ditulis dua kali: bagian laporan mulai dari grafiknya.
 77. **Keterangan yang opsional tidak dipajang** (permintaan pemilik, 24 Des 2026). Cara menghitung, rumus, dan penjelasan panjang dibuka lewat baris seperti "Lihat cara menghitungnya" yang memunculkan lembar.
     - Isi lembar dibagi per langkah, masing-masing dengan judul. Satu baris satu angka: tanda hitung di kiri, nama, keterangan kecil di bawah nama, angka rata kanan. Hasil tiap langkah tebal dan dipisah garis.
     - Jangan menulis rumus sebagai satu kalimat ("312 kopi susu × 150 ml + 148 latte × 200 ml + …").
 78. **Riwayat dan urutan waktu memakai garis tegak** dengan titik, seperti jadwal masa coba (permintaan pemilik, 24 Des 2026). Terbaru di atas dengan titik jingga; tiap butir berisi kejadian, waktu, lalu keterangan.
 79. **Catatan informasi bukan kartu** (permintaan pemilik, 24 Des 2026). Kalimat yang hanya memberi tahu ditulis langsung di latar: ikon info kecil, teks 14 sp warna `teks2`. Kartu hanya untuk isi yang berdiri sendiri atau bisa disentuh.
+80. **Layar lebar dan huruf besar** (audit 24 Des 2026). Angka 600 dan 640 [D] (perlu disetujui pemilik).
+    - Satu sumber jarak tepi (`--sisi`): 24 dp, 16 dp di bawah 350, dan di atas 648 isi mengalir dalam kolom 600 dp di tengah. Lembar bawah paling lebar 640 dp.
+    - Ukuran benda di dalam isi memakai persen dengan batas, bukan angka mati (kartu geser 74%, batang grafik 60%).
+    - Saat huruf diperbesar, baris dan tombol boleh turun baris; angka rupiah tidak boleh keluar layar.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.

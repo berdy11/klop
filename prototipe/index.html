@@ -1041,71 +1041,44 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 /* Hitung: angka bergulir saat memakai tombol, kursor dan ketikan terlihat saat mengetik */
 .hketik{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;background:var(--surf)}
 .hketik:focus{opacity:1}
-/* ---------- Kepala Beranda ---------- */
-#kep{--p:0;--kpp:24px;--k1:#FFAE5E;--k2:#EF7A20;--kt:#1C1916;--ks:rgba(28,25,22,.82);--kg:rgba(255,255,255,.34);--kn:#FFFDF8;--knt:#1C1916;
- position:sticky;z-index:7;top:calc(var(--m,100px) - var(--H,300px) - 44px);margin:-44px calc(50% - 50cqw) 24px;color:var(--kt)}
-#kep.w-pagi{--k1:#FFD39A;--k2:#FF9C50}#kep.w-siang{--k1:#FFB465;--k2:#F0781E}#kep.w-sore{--k1:#FFA25F;--k2:#E56022}
-#kep.w-malam,.ph.dark #kep{--k1:#8A3C10;--k2:#4A210F;--kt:#FFF3E6;--ks:rgba(255,243,230,.86);--kg:rgba(255,243,230,.16)}
-.ph.dark #kep.w-malam{--k1:#6B2E0E;--k2:#34180C}
-.kpX{position:relative;overflow:hidden;padding:44px calc(50cqw - 50%) 24px;background:linear-gradient(150deg,var(--k1),var(--k2));border-radius:0 0 32px 32px}
-.kpX,.kpM{padding-inline:var(--kpp)}
+/* ---------- Kepala Beranda: bidang jingga penuh dari tepi ke tepi, bukan kartu ---------- */
+#kep{--p:0;--s:0px;--kpp:24px;--kt:#1C1916;--ks:rgba(28,25,22,.84);--kg:rgba(255,255,255,.3);--k1:#FFC08A;--k2:#FFAC69;--k3:#FD994C;--kc:rgba(255,238,214,.5);
+ position:sticky;z-index:7;top:calc(100px - var(--H,360px) - 44px);margin:-44px calc(50% - 50cqw) 24px;color:var(--kt);border-radius:0 0 28px 28px;
+ background:radial-gradient(130% 120% at 0% 0%,var(--kc) 0%,color-mix(in srgb,var(--kc) 74%,transparent) 22%,color-mix(in srgb,var(--kc) 38%,transparent) 45%,color-mix(in srgb,var(--kc) 12%,transparent) 68%,transparent 90%),linear-gradient(in oklab 170deg,var(--k1),var(--k2) 52%,var(--k3))}
+.ph.dark #kep{--kt:#FFF3E6;--ks:rgba(255,243,230,.86);--kg:rgba(255,243,230,.13);--k1:#7A3A16;--k2:#683012;--k3:#57270F;--kc:rgba(255,160,90,.2)}
 @container hp (max-width:350px){#kep{--kpp:16px}}
-.kpX>*{opacity:calc(1 - var(--p)*1.7)}
-.kpL{position:absolute;right:-56px;top:-40px;width:240px;height:240px;pointer-events:none}
-.kpL circle{fill:#fff;fill-opacity:.1}
-.kpS{position:relative}
-.kpH{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
-.kpT{text-wrap:balance;font-size:15px;line-height:22px;margin-top:4px;color:var(--ks)}
-.kpK{font-size:13px;line-height:18px;color:var(--ks)}
-.kpC{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:20px calc(-1*var(--kpp)) 0;padding:0 var(--kpp)}
-.kpC::-webkit-scrollbar,.kpR::-webkit-scrollbar{display:none}
-.kpC button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--kg);color:var(--kt);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background-color var(--warna),color var(--warna)}
-.kpC button[aria-pressed=true],.kpG{background:var(--kn);color:var(--knt)}
-.kpG{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:48px;padding:0 14px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.kpG>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpG .put{transform:rotate(90deg)}
-.kpG.diam{background:none;color:inherit;padding:0;cursor:default}
-.kpX>.kpG{position:relative;margin-top:16px;max-width:100%}
-.kpN{font-weight:600}
-.kpB{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:500}
-.kpB.turun{color:#16704D}.kpB.naik{color:#B23A48}
-.kpM{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:44px 8px;border-radius:0 0 24px 24px;background:linear-gradient(100deg,var(--k1),var(--k2));box-shadow:0 8px 20px rgba(60,30,10,.16);opacity:clamp(0,calc((var(--p) - .55)*3),1);pointer-events:none}
-#kep.mini .kpM{pointer-events:auto}
-.kpM .kpN{flex:none;font-size:17px}.kpM .kpC{flex:1;min-width:0;margin-block:0}
-#kep button:focus-visible{outline:2px solid var(--kt);outline-offset:2px}
-#kep button:active{scale:.97}
-.kpM .kpN.blm{font-size:14px;font-weight:500}
-/* A. Kanopi: angka utama tetap di bawahnya */
-/* B. Kartu mengambang: angka utama masuk ke kartu, menjadi pil saat digulir */
-#kep.kepB{margin-inline:calc(50% - 50cqw)}
-.kepB .kpX{opacity:calc(1 - var(--p)*1.5);margin:32px var(--kpp) 0;padding:22px 20px 20px;border-radius:28px}
-.kepB .kpA2{position:relative;display:grid;justify-items:start;margin-top:24px}
-.kepB .kpA2 .kpN{font-size:36px;line-height:44px;letter-spacing:-.02em}.kepB .kpA2 .kpN.blm{font-size:24px;line-height:36px}
-.kepB .kpA2 .kpB{margin-top:6px;padding:5px 12px 5px 8px;border-radius:12px;background:#FFFDF8;color:#1C1916}
-.kepB .kpA2 .kpB.turun{color:#16704D}.kepB .kpA2 .kpB.naik{color:#B23A48}
-#kep.kepB .kpM{inset-inline:0;padding:32px var(--kpp) 0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
-#kep.kepB .kpM::before{content:"";grid-area:1/1/2/3;align-self:stretch;border-radius:22px;background:linear-gradient(100deg,var(--k1),var(--k2));box-shadow:0 8px 20px rgba(60,30,10,.18)}
-#kep.kepB .kpM::after{content:"";position:absolute;inset:0 0 -12px;z-index:-1;background:linear-gradient(var(--bg) 70%,transparent)}
-#kep.kepB .kpM .kpG{grid-area:1/1;margin:8px;justify-self:start;max-width:calc(100% - 16px)}#kep.kepB .kpM .kpN{grid-area:1/2;align-self:center;padding-right:18px}
-#kep.kepB .kpM .kpG.diam{padding-left:10px}
-/* C. Kartu cabang berjajar: menumpang di tepi bidang jingga */
-#kep.kepC{margin-inline:calc(50% - 50cqw);margin-bottom:16px}
-#kep.kepC .kpX{background:none;border-radius:0;padding-bottom:8px;overflow:visible;overflow-x:clip}
-#kep.kepC .kpX::before{content:"";position:absolute;inset:0 0 64px;border-radius:0 0 32px 32px;background:linear-gradient(150deg,var(--k1),var(--k2));opacity:calc(1 - var(--p)*1.7)}
-.kpR{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:20px calc(-1*var(--kpp)) 0;padding:0 var(--kpp) 16px}
-.kpD{flex:0 0 58%;scroll-snap-align:center;display:grid;gap:6px;justify-items:start;text-align:left;padding:16px 18px;border:0;border-radius:24px;font:inherit;background:color-mix(in srgb,var(--surf) 88%,var(--k1));color:var(--t1);cursor:pointer;box-shadow:0 6px 16px rgba(60,30,10,.1)}
-.kpD[aria-pressed=true]{background:var(--surf)}
-.kpR.satu .kpD{flex-basis:100%;cursor:default}
-.kpDn{display:flex;align-items:center;gap:6px;width:100%;font-size:14px;font-weight:500;color:var(--t2)}.kpDn .cek{margin-left:auto;color:var(--tacc)}
-.kpD[aria-pressed=true] .kpDn{color:var(--t1);font-weight:600}
-.kpD .kpN{font-size:22px;line-height:28px}.kpD .kpN.blm{font-size:16px}.kpD .kpK{color:var(--t2)}
-.kpD .kpB.turun{color:var(--amanT)}.kpD .kpB.naik{color:var(--cekT)}
+#kep p{margin:0}#kep button{font:inherit;color:inherit;border:0;cursor:pointer}
+/* baris atas: tetap menempel. 32 bilah status + 12 + 44 + 12 = 100, jarak atas dan bawahnya sama */
+.kpT{position:sticky;top:-44px;z-index:2;height:100px;padding:44px var(--kpp) 12px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.kpF,.kpL{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kg);padding:0;position:relative}
+#kep .kpF{font-size:15px;font-weight:600;letter-spacing:.02em}
+.kpL i{position:absolute;right:11px;top:10px;width:9px;height:9px;border-radius:50%;background:#B3261E;box-shadow:0 0 0 2px var(--k2)}.ph.dark .kpL i{background:#FFB4A8}
+.kpP{position:relative;height:44px;text-align:center}
+.kpH,.kpM{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;line-height:20px;color:var(--ks)}
+.kpP .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;line-height:22px;font-weight:600;color:var(--kt)}
+.kpH{opacity:calc(1 - var(--p)*2.6);transform:translateY(calc(var(--p)*-10px))}
+.kpM{opacity:calc((var(--p) - .55)*3);transform:translateY(calc((1 - var(--p))*10px));pointer-events:none}#kep.mini .kpM{pointer-events:auto}
+/* isi: larut di bawah baris atas saat digulir, tidak pernah menimpanya */
+.kpI{padding:12px var(--kpp) 24px;opacity:calc(1 - var(--p)*1.25);-webkit-mask-image:linear-gradient(transparent var(--s),#000 calc(var(--s) + min(24px,var(--s))));mask-image:linear-gradient(transparent var(--s),#000 calc(var(--s) + min(24px,var(--s))))}
+.kpK{font-size:14px;line-height:20px;color:var(--ks)}
+.kpN{font-size:36px;line-height:44px;font-weight:600;letter-spacing:-.02em;margin-top:2px!important}.kpN.blm{font-size:26px}
+.kpB{display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--ks);margin-top:2px!important}
+.kpG{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:0;background:none}
+.kpG span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kpG .ic{flex:none;transform:rotate(90deg)}
+#kep .kpI .kpG{min-height:48px;margin-top:4px;font-size:15px;font-weight:600}#kep .kpI p.kpG{min-height:36px}
+#kep .kpM .kpG{position:relative;font-size:14px;line-height:20px;color:var(--ks)}#kep .kpM button.kpG::after{content:"";position:absolute;inset:-4px -40px -26px}
+.kpA{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.kpI .kpG+.kpA{margin-top:4px}
+#kep .kpA button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 8px;border-radius:16px;background:var(--kg);font-size:15px;font-weight:500;white-space:nowrap}
+#kep button:focus-visible{outline:2px solid var(--kt);outline-offset:2px}#kep .kpA button:active,#kep .kpF:active,#kep .kpL:active{transform:scale(.97)}
 /* angka utama tidak ditulis dua kali */
-#s-beranda:is([data-kep=B],[data-kep=C]) #heroCard>p{display:none}
-#s-beranda:is([data-kep=B],[data-kep=C]) #heroCard>.mt24:first-of-type{margin-top:0}
+#s-beranda #heroCard>p{display:none}#s-beranda #trendW{margin-top:12px}
+#lapJ{margin-bottom:0}
 /* cabang yang belum dihitung: ajakan menghitung, bukan laporan cabang lain */
 #cbKs{display:none}#s-beranda.cbks>*:not(#kep):not(#cbKs){display:none!important}#s-beranda.cbks>#cbKs{display:block}
-.ph.rm #kep *{transition:none}
-#lapJ{margin-bottom:12px}#s-beranda:is([data-kep=B],[data-kep=C]) #lapJ{margin-bottom:0}
+/* bilah status tiruan */
+#stb{position:absolute;inset:0 0 auto;height:32px;z-index:16;padding:0 24px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--t1);pointer-events:none}
+#stb svg{height:12px;width:auto}
+.ph:has(#s-beranda.on) #stb{color:#1C1916}.ph.dark:has(#s-beranda.on) #stb{color:#FFF3E6}
 /* ---------- Cara menghitung: opsional, jadi hanya di lembar; satu baris satu angka ---------- */
 .cmG{padding:16px 0}.cmG+.cmG{border-top:1px solid var(--line)}
 .cmG h3{font-size:16px;line-height:22px;font-weight:600;margin:0}
@@ -1119,6 +1092,46 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 .nota{display:flex;gap:10px;align-items:flex-start;padding:0 4px;color:var(--t2);font-size:14px;line-height:20px}
 .nota .ic{flex:none;margin-top:2px}.nota p{margin:0;text-wrap:pretty}
 #jejak{padding:0}#jejak li:last-child{padding-bottom:0}
+/* ===== Lebar layar dan huruf besar (audit 24 Des 2026) ===== */
+/* 1. satu sumber jarak tepi; isi mengalir sampai kolom 600, sisanya menjadi margin */
+.ph{--tepi:24px;--kolom:600px;--sisi:max(var(--tepi),calc((100cqw - var(--kolom))/2))}
+.scr,.setupbar,.skel{padding-inline:var(--sisi)!important}
+.bnav,.snack{left:var(--sisi);right:var(--sisi)}
+.sheet{max-width:640px;margin-inline:auto}
+/* 2. bocor tersembunyi yang bergantung pada jarak tepi */
+.sheet .sh-b [style*="margin:0 -20px"]{margin-inline:-20px!important}
+@container hp (max-width:350px){.scr,.setupbar,.skel{padding-inline:16px!important}.sheet .sh-b [style*="margin:0 -20px"]{margin-inline:-16px!important}}
+/* 3. kartu geser: bagian dari lebar layar, bukan 248px */
+.hcar>.card.kb{flex-basis:clamp(240px,74%,340px)}
+/* 4. batang grafik, peta kecil, logo pembuka, teks perkenalan */
+#chart .cbar{width:min(60%,120px)!important;max-width:none!important}
+#raporCard .qmini{width:clamp(80px,30%,132px);height:auto;aspect-ratio:88/72}
+#s-splash .logoL{width:clamp(200px,62%,300px)!important}
+#s-splash .small{max-width:30em!important}
+.onbTxt{max-width:min(100%,30em)}
+/* 5. alas tombol: ruang pudar jadi bagian dari tinggi tombol, isi terakhir tidak ikut memudar */
+.stick:not(.free){padding-top:32px!important}.stick::before{top:0}
+.hact{background:none!important}.hact::before{content:"";position:absolute;inset:0 calc(-1*var(--tepi)) -40px;z-index:-1;background:var(--bg);-webkit-mask:linear-gradient(transparent,#000 24px);mask:linear-gradient(transparent,#000 24px)}
+/* 6. huruf besar: dasar lebar memakai em, baris turun sendiri saat tidak muat */
+.row{flex-wrap:wrap}.row .mid{flex:1 1 6em}
+.rowf.between{flex-wrap:wrap}
+.kb-f{flex-wrap:wrap}.hact .rowf{flex-wrap:wrap}.hact .btn{flex-basis:7em!important}
+.seg{flex-wrap:wrap}.seg button{flex:1 1 auto}
+.acts{grid-template-columns:repeat(auto-fit,minmax(5.6em,1fr))!important}
+.duo{grid-template-columns:repeat(auto-fit,minmax(7.6em,1fr))}
+#gBtn{white-space:normal!important}
+@container hp (max-width:350px){.scr{--tepi:16px}}
+.ph .btn.full,.ph .btn.txt,.ph .chip.big{white-space:normal;text-wrap:balance}
+.sb-h{flex-wrap:wrap}.scr .rowf:has(>#belanjaBtn){flex-wrap:wrap}#belanjaBtn,#jualBtn{flex:1 1 7.5em!important}
+.rnt{height:auto;min-height:52px}#rtBuka{height:auto;min-height:44px;flex-wrap:wrap}
+.cmpw,.pvw{overflow-x:auto}
+.ph h1+.small,.ph #shS{text-wrap:pretty}
+.ph .setupbar{padding-left:calc(var(--sisi) - 14px)!important}
+#kep{--kpp:var(--sisi)}@container hp (max-width:350px){#kep{--kpp:16px}}
+/* isi yang tergulir larut di bawah bilah status */
+.ph:has(.scr.navd.on):not(:has(#s-beranda.on)) #stb::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;background:linear-gradient(var(--bg) 70%,transparent)}
+@container hp (max-width:429px){.ph h1+.small,.ph #shS{text-wrap:balance}}
+@container hp (min-width:601px){.hcar{margin-inline:calc(-1*var(--sisi));padding-inline:var(--sisi);scroll-padding-inline:var(--sisi)}}
 </style>
 </head>
 <body>
@@ -1127,6 +1140,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
   <!-- Ikon layar: Phosphor Icons v2 bobot light (MIT, (c) 2023 Phosphor Icons, github.com/phosphor-icons/core) -->
 <symbol id="i-home" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M217.9,110.1l-80-80a14,14,0,0,0-19.8,0l-80,80A13.92,13.92,0,0,0,34,120v96a6,6,0,0,0,6,6H216a6,6,0,0,0,6-6V120A13.92,13.92,0,0,0,217.9,110.1ZM210,210H46V120a2,2,0,0,1,.58-1.42l80-80a2,2,0,0,1,2.84,0l80,80A2,2,0,0,1,210,120Z"/></symbol>
 <symbol id="i-home-f" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M224,120v96a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a15.87,15.87,0,0,1,4.69-11.32l80-80a16,16,0,0,1,22.62,0l80,80A15.87,15.87,0,0,1,224,120Z"/></symbol>
+<symbol id="i-bel" viewBox="0 0 256 256"><path fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M56 112a72 72 0 0 1 144 0c0 35.800 8.300 56.600 14.900 68a8 8 0 0 1-6.900 12H48a8 8 0 0 1-6.900-12C47.700 168.600 56 147.800 56 112ZM100 192a28 28 0 0 0 56 0"/></symbol>
 <symbol id="i-count" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M222,128a6,6,0,0,1-6,6H128a6,6,0,0,1,0-12h88A6,6,0,0,1,222,128ZM128,70h88a6,6,0,0,0,0-12H128a6,6,0,0,0,0,12Zm88,116H128a6,6,0,0,0,0,12h88a6,6,0,0,0,0-12ZM83.76,43.76,56,71.51,44.24,59.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48,0l32-32a6,6,0,0,0-8.48-8.48Zm0,64L56,135.51,44.24,123.76a6,6,0,1,0-8.48,8.48l16,16a6,6,0,0,0,8.48,0l32-32a6,6,0,0,0-8.48-8.48Zm0,64L56,199.51,44.24,187.76a6,6,0,0,0-8.48,8.48l16,16a6,6,0,0,0,8.48,0l32-32a6,6,0,0,0-8.48-8.48Z"/></symbol>
 <symbol id="i-count-f" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM117.66,149.66l-32,32a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L80,164.69l26.34-26.35a8,8,0,0,1,11.32,11.32Zm0-64-32,32a8,8,0,0,1-11.32,0l-16-16A8,8,0,0,1,69.66,90.34L80,100.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM192,168H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm0-64H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Z"/></symbol>
 <symbol id="i-note" viewBox="0 0 256 256"><path fill="currentColor" stroke="none" d="M225.91,74.79,181.22,30.1a14,14,0,0,0-19.8,0L38.1,153.41a13.94,13.94,0,0,0-4.1,9.9V208a14,14,0,0,0,14,14H216a6,6,0,0,0,0-12H110.49L225.91,94.59A14,14,0,0,0,225.91,74.79ZM93.52,210H48a2,2,0,0,1-2-2V163.31a2,2,0,0,1,.59-1.41L136,72.49,183.52,120ZM217.42,86.1,192,111.52,144.49,64,169.9,38.59a2,2,0,0,1,2.83,0l44.69,44.68A2,2,0,0,1,217.42,86.1Z"/></symbol>
@@ -1202,7 +1216,6 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
      <option value="hemat">Hemat (kaca palsu)</option>
     </select></label>
    <label>Masuk sebagai (uji) <select id="tR" aria-label="Masuk sebagai"><option value="pemilik">Pemilik</option><option value="kepala">Kepala cabang</option></select></label>
-   <label>Kepala Beranda (pilih) <select id="tKb" aria-label="Kepala Beranda"><option value="A">1. Kanopi</option><option value="B">2. Kartu mengambang</option><option value="C">3. Kartu cabang</option></select></label>
    <label>Waktu sapaan (uji) <select id="tWs" aria-label="Waktu sapaan"><option value="">Ikut jam HP</option><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="sore">Sore</option><option value="malam">Malam</option></select></label>
    <label>Jumlah cabang (uji) <select id="tC" aria-label="Jumlah cabang"><option value="1">1</option><option value="3">3</option></select></label>
    <label>Keadaan laporan (uji) <select id="tB" aria-label="Keadaan laporan"><option value="biasa">Biasa</option><option value="kurang">Ada yang kurang</option><option value="pas">Semua pas</option><option value="satu">Laporan pertama</option><option value="dua">Laporan kedua</option></select></label>
@@ -1234,6 +1247,7 @@ textarea.inp{height:auto;min-height:152px;padding:14px 16px;line-height:24px;res
 
  <div class="device">
  <div class="ph blur" id="ph">
+  <div id="stb" aria-hidden="true"><span>9.41</span><svg viewBox="0 0 58 14" fill="currentColor"><path d="M0 9h3v4H0zM5 6.5h3V13H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><rect x="28.6" y="1.6" width="25" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="30.6" y="3.6" width="17" height="6.8" rx="1.4"/><path d="M55 5v4q2-.6 2-2t-2-2"/></svg></div>
   <div class="blob w"></div><div class="blob c"></div><div class="blob m"></div><div class="noise"></div>
 
   <!-- ===== SPLASH ===== -->
@@ -3016,41 +3030,36 @@ $('#aSkel').onclick=()=>{if(cur!=='beranda')go('beranda',{anim:'none'});scr('ber
 const mq=matchMedia('(prefers-reduced-motion: reduce)');setRm(mq.matches);swSet('#glassSw',ph.classList.contains('blur'),ph.classList.contains('blur')?'kartu tembus pandang':'lebih ringan untuk HP dan baterai');if(mq.matches)swSet('#rmSw',true,'mengikuti pengaturan HP');
 mq.addEventListener?.('change',e=>setRm(e.matches));
 addEventListener('resize',()=>{indX=null;const t=$('.tab.act');if(t)setTab(t.dataset.tab,true)});
-/* ---------- Kepala Beranda: sapaan menurut jam HP, ganti cabang langsung, mengecil saat digulir ----------
-   Batas jam: kebiasaan umum (RRI, Rubrik Bahasa, 2024), bukan batas baku. Kalimat berganti per hari, tidak setiap dibuka. */
-var SAPA={
- pagi:[['Semangat pagi','Semoga jualan hari ini lancar.'],['Selamat pagi','Sudah siap buka hari ini?'],['Selamat pagi','Mulai pelan-pelan, satu per satu beres.']],
- siang:[['Selamat siang','Semoga hari ini ramai, ya.'],['Selamat siang','Jangan lupa makan siang, ya.'],['Selamat siang','Kalau sempat, catat belanja hari ini.']],
- sore:[['Selamat sore','Sempatkan istirahat sebentar, ya.'],['Selamat sore','Semoga sore ini ramai.'],['Selamat sore','Ada bahan yang terbuang? Catat sekarang, biar tidak lupa.']],
- malam:[['Selamat malam','Terima kasih sudah bekerja keras hari ini.'],['Selamat malam','Sebelum istirahat, catat yang belum sempat.'],['Selamat malam','Istirahat yang cukup, ya.']]};
-var kepW='',kepV='A',kepUji='';
+/* ---------- Kepala Beranda (gaya pilihan pemilik, 24 Des 2026): profil, sapaan, lonceng, angka utama, cabang, dua aksi ----------
+   Batas jam: kebiasaan umum (RRI, Rubrik Bahasa, 2024), bukan batas baku. Sapaan berganti per hari, tidak setiap dibuka. */
+var SAPA={pagi:['Semangat pagi','Selamat pagi'],siang:['Selamat siang','Semangat siang'],sore:['Selamat sore','Semangat sore'],malam:['Selamat malam']};
+var kepW='',kepUji='';
 function kepWaktu(){if(kepUji)return kepUji;const p=bagian(new Date(),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),m=+p.hour*60+ +p.minute;return m<240||m>=1110?'malam':m<600?'pagi':m<840?'siang':'sore'}
-function kepBanding(L){if(!L||L.tr.length<2)return'';const s=L.dari-L.ke;return s?`<span class="kpB ${s>0?'turun':'naik'}">${ico(s>0?'i-down':'i-up','ic s16')}<span>${s>0?'Turun':'Naik'} ${rp(Math.abs(s))}</span></span>`:'<span class="kpB">Sama seperti minggu lalu</span>'}
-function kepRender(){const h=$('#kep');if(!h||!SAPA)return;const w=kepWaktu(),hr=bagian(new Date(),{day:'numeric'}).day,[s,t]=SAPA[w][hr%SAPA[w].length],n=CB.length>1&&!U.baru,k=kepala(),c=n?CB[cbA]:{nm:U.nama,ke:LAP.ke},nama=k?'Rina':U.nama,kosong=c.ke===null;
- kepW=w;scr('beranda').classList.toggle('cbks',kosong);scr('beranda').dataset.kep=kepV;h.className="kep"+kepV+' w-'+w;
- const ang=x=>x.ke===null?'<span class="kpN blm">Belum dihitung</span>':`<span class="kpN num">${rp(x===c&&!n?LAP.ke:x.ke)}</span>`,lp=i=>n?LAPS[CB[i].lap]:LAP;
- const langit=`<svg class="kpL" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="44"/><circle cx="120" cy="120" r="78"/><circle cx="120" cy="120" r="114"/></svg>`;
- const sapa=`<div class="kpS"><p class="kpH">${s}, ${esc(nama)}</p><p class="kpT">${t}</p></div>`;
- const ganti=n&&!k?`<button class="kpG" data-kg aria-haspopup="dialog" aria-label="Ganti cabang, sekarang ${esc(c.nm)}">${ico('i-store','ic s20')}<span>${esc(c.nm)}</span>${ico('i-chev','ic s16 put')}</button>`:`<span class="kpG diam">${ico('i-store','ic s20')}<span>${esc(c.nm)}</span></span>`;
- const tab=(cls)=>`<div class="${cls}" role="group" aria-label="Pilih cabang">${CB.map((x,i)=>`<button data-kc="${i}" aria-pressed="${i===cbA}"><span>${esc(x.nm)}</span></button>`).join('')}</div>`;
- let isi='',mini='';
- if(kepV==='A'){isi=sapa+(n&&!k?tab('kpC'):n?ganti:'');mini=ganti+ang(c)}
- if(kepV==='B'){isi=`<div class="kpA1">${sapa}</div><div class="kpA2"><p class="kpK">Bahan hilang 12–18 Des</p>${ang(c)}${kosong?'':kepBanding(lp(cbA))}</div>${n?ganti:''}`;mini=ganti+ang(c)}
- if(kepV==='C'){const D=n?(k?[[c,cbA]]:CB.map((x,i)=>[x,i])):[[c,0]];
-  isi=sapa+`<div class="kpR${D.length<2?' satu':''}" role="group" aria-label="Pilih cabang">${D.map(([x,i])=>`<button class="kpD" data-kc="${i}" aria-pressed="${x===c}"><span class="kpDn">${ico('i-store','ic s16')}<span>${esc(x.nm)}</span>${x===c&&D.length>1?ico('i-check','ic s16 cek'):''}</span>${ang(x)}${x.ke===null?'<span class="kpK">minggu ini</span>':kepBanding(lp(i))}</button>`).join('')}</div>`;
-  mini=n&&!k?tab('kpC'):ganti+ang(c)}
- h.innerHTML=`<div class="kpX">${langit}${isi}</div><div class="kpM">${mini}</div>`;
+const inisial=s=>s.trim().split(/\s+/).slice(0,2).map(x=>[...x][0]).join('').toUpperCase();
+function kepRender(){const h=$('#kep');if(!h||!SAPA)return;const w=kepWaktu(),hr=bagian(new Date(),{day:'numeric'}).day,s=SAPA[w][hr%SAPA[w].length],n=CB.length>1&&!U.baru,k=kepala(),c=n?CB[cbA]:{nm:U.nama,ke:LAP.ke},nama=k?'Rina':U.nama,kosong=c.ke===null;
+ kepW=w;scr('beranda').classList.toggle('cbks',kosong);
+ const ang=kosong?'Belum dihitung':rp(c.ke),L=LAP,d=kosong||L.tr.length<2?0:L.dari-L.ke,ganti=n&&!k;
+ const cab=cls=>ganti?`<button class="${cls}" data-kg aria-haspopup="dialog" aria-label="Ganti cabang, sekarang ${esc(c.nm)}"><span>Cabang ${esc(c.nm)}</span>${ico('i-chev','ic s16')}</button>`:n?`<p class="${cls}"><span>Cabang ${esc(c.nm)}</span></p>`:'';
+ h.innerHTML=`<div class="kpT"><button class="kpF" data-go="pengaturan" aria-label="Profil dan pengaturan">${esc(inisial(nama))}</button>
+  <div class="kpP"><div class="kpH"><p>${s}</p><p class="nm">${esc(nama)}</p></div><div class="kpM">${cab('kpG')||'<p class="kpG"><span>Bahan hilang</span></p>'}<p class="nm num">${ang}</p></div></div>
+  <button class="kpL" data-kl aria-haspopup="dialog" aria-label="Pemberitahuan, 1 perlu dicek">${ico('i-bel','ic')}<i></i></button></div>
+ <div class="kpI"><p class="kpK">Bahan hilang 12–18 Des</p><p class="kpN num${kosong?' blm':''}">${ang}</p>
+  <p class="kpB">${kosong?'Hitung stoknya dulu, ya':d?`${ico(d>0?'i-down':'i-up','ic s16')}<span>${d>0?'Turun':'Naik'} ${rp(Math.abs(d))} dari minggu lalu</span>`:L.tr.length<2?'Laporan pertamamu':'Sama seperti minggu lalu'}</p>${cab('kpG')}
+  <div class="kpA"><button data-go="hitung">${ico('i-count','ic s20')}<span>Hitung stok</span></button><button data-kb>${ico('i-receipt','ic s20')}<span>Catat belanja</span></button></div></div>`;
  $('#cbKs').innerHTML=kosong?`<p class="t-card">${esc(c.nm)} belum dihitung minggu ini</p><p class="small mt4">Hitung stoknya dulu, lalu laporannya muncul di sini.</p><button class="btn pri full mt16" data-go="hitung">Mulai hitung</button>`:'';
- kepUkur();$$('#kep .kpR,#kep .kpC').forEach(r=>{const a=r.querySelector('[aria-pressed=true]');if(a)r.scrollLeft=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2})}
-function kepUkur(){const h=$('#kep'),H=h.offsetHeight,m=h.querySelector('.kpM');if(!H||!m)return;h.style.setProperty('--H',H+'px');h.style.setProperty('--m',m.offsetHeight+'px');kepGulir()}
-function kepGulir(){const h=$('#kep'),s=scr('beranda'),m=h.querySelector('.kpM');if(!m)return;const j=h.offsetHeight-m.offsetHeight,p=j>0?Math.min(1,Math.max(0,s.scrollTop/j)):0;h.style.setProperty('--p',p.toFixed(3));const c=p>.8;h.classList.toggle('mini',c);h.querySelector('.kpX').inert=c;m.inert=!c}
+ kepUkur()}
+function kepUkur(){const h=$('#kep'),H=h.offsetHeight;if(!H)return;h.style.setProperty('--H',H+'px');kepGulir()}
+function kepGulir(){const h=$('#kep'),t=h.querySelector('.kpT'),i=h.querySelector('.kpI');if(!t)return;const y=scr('beranda').scrollTop,j=h.offsetHeight-t.offsetHeight,s=Math.min(j,Math.max(0,y)),p=j>0?s/j:0;
+ h.style.setProperty('--s',s+'px');h.style.setProperty('--p',p.toFixed(3));const c=p>.6;h.classList.toggle('mini',c);i.inert=c;h.querySelector('.kpM').inert=!c}
 /* ganti cabang di tempat: tetap di Beranda, posisi gulir tidak melompat */
 function kepGanti(i){if(i===cbA)return;cbA=i;const c=CB[i];if(c.ke!==null)LAP=LAPS[c.lap];lapRender();cbJudul();if(c.ke!==null)playReport()}
-$('#kep').onclick=e=>{const c=e.target.closest('[data-kc]'),g=e.target.closest('[data-kg]');if(c&&CB.length>1&&!kepala())kepGanti(+c.dataset.kc);else if(g)cbLembar()};
+$('#kep').onclick=e=>{if(e.target.closest('[data-kg]'))cbLembar();else if(e.target.closest('[data-kb]')){go('catat');setTimeout(()=>$('#belanjaBtn').click(),rm()?0:260)}
+ else if(e.target.closest('[data-kl]'))sheet({t:'Pemberitahuan',b:'<div class="stack" style="margin:0 -20px 8px"><button class="row nodiv" id="klS"><span class="mid"><span class="nm">Hitungan Dimas menunggu disetujui</span><span class="cap">15 bahan, dikirim lewat link</span></span>'+ico('i-chev','ic s16 chev')+'</button></div>',on:()=>{$('#klS').onclick=()=>{closeSheet();go('setuju')}}})};
 scr('beranda').addEventListener('scroll',kepGulir,{passive:true});new ResizeObserver(kepUkur).observe($('#kep'));
 const kepSegar=()=>{if(kepWaktu()!==kepW)kepRender()};setInterval(kepSegar,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kepSegar()});
-$('#tKb').onchange=e=>{kepV=e.target.value;if(CB.length<3){CB=CB0();$('#tC').value='3';cbJudul()}kepRender();go('beranda',{anim:'none'});scr('beranda').scrollTop=0;kepUkur()};
 $('#tWs').onchange=e=>{kepUji=e.target.value;kepRender()};
+/* bilah status HP: hanya tiruan, supaya jarak atas terlihat seperti di HP */
+const stJam=()=>{const p=bagian(new Date(),{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});$('#stb span').textContent=p.hour+'.'+p.minute};stJam();setInterval(stJam,20000);
 CB=CB0();$('#tC').value='3';cbJudul();
 window._klop={go,simSheet:i=>simSheet(i),U,setJenis,setCara,cur:()=>cur};
 setJenis(0,1);setCara(0,1);hMulai();wktSegar();cekSiap();

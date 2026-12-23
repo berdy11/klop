@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Kepala Beranda:** pilih satu dari tiga rancangan (butir 76), dan setujui daftar kalimat sapaannya.
+- Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
 - **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: selesaikan uji email masuk (`server/email/README.md` §3; SMTP dan email pendaftaran sudah jalan, 23 Des 2026) (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
 - Riset satuan dan variabel antarnegara **selesai** (23 Des 2026), di `riset/satuan_dan_variabel_negara.md` (lokal). Menunggu 8 keputusan: satuan dasar, volume ke berat, satuan sendiri, negara di awal persiapan, pajak, ambang uang, alergen, dan pembukaan negara bertahap. Yang harus diperbaiki sebelum dibuka di negara lain: pembacaan angka bertitik desimal, uang berdesimal, dan `Format.kt`.
@@ -66,7 +66,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Pindahkan butir 60–79 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
+- Pindahkan butir 60–80 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
 - Rancang pilihan rentang untuk laporan bahan hilang, dari hitungan ke hitungan.
 - Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
@@ -85,11 +85,12 @@ Cara memperbarui:
 
 ### 24 Des 2026: kepala Beranda, cara hitung, riwayat, perilaku pengguna
 
-- **Tiga rancangan kepala Beranda** di prototipe (panel "Kepala Beranda"): Kanopi, Kartu mengambang, Kartu cabang. Sapaan mengikuti jam HP, cabang diganti langsung, dan bagian ini mengecil saat digulir. Butir 76. Menunggu pilihan pemilik.
+- **Kepala Beranda** dirancang ulang mengikuti contoh pemilik: profil, sapaan menurut jam HP, lonceng, angka utama, ganti cabang, dan dua aksi dalam satu bidang jingga yang mengecil saat digulir (butir 76). Bilah status tiruan ditambahkan di prototipe.
+- **Audit lebar layar** selesai: 21 temuan, sebagian besar perbaikannya sudah dipasang (butir 80). Belum: grafik batang mendatar untuk huruf besar, dan uji huruf 200% ulang.
 - Cara menghitung pindah ke lembar dengan susunan per langkah, di rincian bahan dan Beranda (butir 77).
 - Riwayat perubahan memakai garis waktu (butir 78); catatan informasi tidak lagi dibungkus kartu (butir 79).
 - Riset perilaku pengguna selesai: `desain/04_perilaku_pengguna.md` dan `skills/agen/riset-perilaku-pengguna/`. Kartu periksanya menjadi aturan pertama untuk semua agen (`AGENTS.md` §0 butir 8). Sepuluh celah di §4 dokumen itu belum diperbaiki.
-- Audit jangkauan jempol dan audit lebar layar sedang berjalan; simulasi beberapa jenis pemilik usaha menyusul sebelum kode aplikasi dilanjutkan.
+- Audit jangkauan jempol selesai: 20 temuan, belum diperbaiki. Dua yang menghambat: layar tergulir saat isian wajib kosong di Setup 1, dan tombol "Ubah" di Perlu dicocokkan tidak bereaksi. Simulasi beberapa jenis pemilik usaha dijalankan satu per satu; perbaikan digabung sesudahnya.
 
 ### 24 Des 2026: waktu, proses tombol, bilah atas, layar sempit, gelembung, rentang waktu, efek aksi
 
