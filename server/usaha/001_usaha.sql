@@ -66,7 +66,7 @@ create table public.kejadian (
   foreign key (usaha_id, cabang_ke) references public.cabang (usaha_id, id),
   check ((jenis in ('bahan', 'menu', 'resep', 'harga_jual')) or cabang_id is not null),
   check ((jenis in ('pindah', 'terima')) = (cabang_ke is not null)),
-  check (cabang_ke is distinct from cabang_id)
+  check (cabang_ke <> cabang_id)
 );
 create index kejadian_cabang on public.kejadian (usaha_id, cabang_id, urut);
 create index kejadian_ke on public.kejadian (usaha_id, cabang_ke, urut) where cabang_ke is not null;
