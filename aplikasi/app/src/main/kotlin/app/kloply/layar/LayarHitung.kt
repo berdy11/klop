@@ -78,6 +78,7 @@ fun LayarHitung(
     val zona = riwayat.zona
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var banyak by rememberSaveable { mutableIntStateOf(20) }
     var dibuka by rememberSaveable(stateSaver = IsianHitungan.Penyimpan) { mutableStateOf<IsianHitungan?>(null) }
     val berikut = riwayat.berikut

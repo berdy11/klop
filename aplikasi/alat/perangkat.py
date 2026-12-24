@@ -38,18 +38,34 @@ def kotak(n):
     return x0, y0, x1, y1
 
 
-def cari(teks, kelas=None):
+def cari(teks, kelas=None, persis=False):
+    ada = []
     for n in pohon().iter("node"):
         if kelas and kelas not in n.get("class", ""):
             continue
-        if teks in (n.get("text") or "") or teks in (n.get("content-desc") or ""):
-            return kotak(n)
-    return None
+        isi = (n.get("text") or "", n.get("content-desc") or "")
+        if teks in isi if persis else any(teks in s for s in isi):
+            ada.append(kotak(n))
+    # Nama tab dicari di bilah bawah, jadi yang terbawah yang dipakai.
+    return max(ada, key=lambda k: k[1]) if ada and persis else ada[0] if ada else None
 
 
-def ketuk(teks, kelas=None, wajib=True, tunggu=1.0):
-    for _ in range(4):
-        k = cari(teks, kelas)
+def isian(ke=0):
+    """Isian ke-n di layar. Namanya tidak dipakai: uiautomator tidak selalu menyebutkannya."""
+    ada = [kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")]
+    if len(ada) <= ke:
+        raise RuntimeError(f"isian ke-{ke} tidak ada, hanya {len(ada)}")
+    x0, y0, x1, y1 = ada[ke]
+    adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2)); time.sleep(1)
+
+
+def ketik(s):
+    adb("shell", "input", "text", s.replace(" ", "%s")); time.sleep(.5)
+
+
+def ketuk(teks, kelas=None, wajib=True, tunggu=1.0, persis=False, kali=4):
+    for _ in range(kali):
+        k = cari(teks, kelas, persis)
         if k:
             adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2))
             time.sleep(tunggu)
@@ -124,7 +140,12 @@ def coba(judul, f):
         f()
     except Exception as e:  # satu bagian yang gagal tidak menghentikan yang lain
         tulis(f"GAGAL {judul}: {e}")
-        potret("gagal_" + re.sub(r"\W+", "_", judul))
+        nama = "gagal_" + re.sub(r"\W+", "_", judul)
+        potret(nama)
+        try:
+            (HASIL / f"{nama}.xml").write_text(ET.tostring(pohon(), encoding="unicode"), encoding="utf-8")
+        except Exception:
+            pass
 
 
 def jalankan(n, apk):
@@ -135,51 +156,67 @@ def jalankan(n, apk):
     tulis(f"{n} mulai dingin: {re.search(r'TotalTime: (.*)', s).group(1).strip()} ms")
     time.sleep(3); potret(f"{n}_perkenalan")
 
+    def tab(nama, tunggu=1.0):
+        ketuk(nama, persis=True, tunggu=tunggu)
+
     def setup():
         ketuk("Mulai"); time.sleep(1)
         geser(1500, 500); time.sleep(1)
         ketuk("Jenis lain"); time.sleep(1); tutup_papan()
-        potret(f"{n}_jenis_lain")
-        papan(n, "nama_usaha", lambda: ketuk("Nama usaha", "EditText"))
-        tutup_papan()
+        papan(n, "nama_usaha", lambda: isian(1))
+        ketik("Kedai Uji"); tutup_papan(); potret(f"{n}_setup")
     coba(f"{n} setup", setup)
 
     def roda():
-        ketuk("Jam hitung", wajib=False) or ketuk("Pilih jam")
+        geser(1500, 700); time.sleep(1)
+        ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok")
         time.sleep(1); potret(f"{n}_roda")
         ukur(f"{n} roda jam", lambda: [geser(1900, 1500, 120, 440) or time.sleep(1) for _ in range(4)])
-        adb("shell", "input", "keyevent", "4"); time.sleep(1)
+        ketuk("Simpan")
     coba(f"{n} roda", roda)
 
     def beranda():
-        ketuk("Nanti"); time.sleep(2); potret(f"{n}_beranda")
+        if not ketuk("Nanti", persis=True, wajib=False, kali=1):
+            geser(700, 1700); geser(700, 1700); time.sleep(1); ketuk("Kedai kopi"); ketuk("Lanjut", persis=True); time.sleep(1)
+            ketuk("Nanti", persis=True)
+        time.sleep(2); potret(f"{n}_beranda")
+        ketuk("contoh", wajib=False, kali=1); time.sleep(1); potret(f"{n}_beranda_contoh")
         ukur(f"{n} gulir Beranda", lambda: [geser(1700, 500) or time.sleep(.6) or geser(500, 1700) or time.sleep(.6) for _ in range(4)])
-        ukur(f"{n} ganti tab", lambda: [ketuk(t, tunggu=.7) for t in ("Hitung", "Catat", "Menu", "Lainnya", "Beranda")])
+        ukur(f"{n} ganti tab", lambda: [tab(t, .7) for t in ("Hitung", "Catat", "Menu", "Lainnya", "Beranda")])
+        rekam(f"{n}_ganti_tab", lambda: [tab(t, .3) for t in ("Catat", "Menu")], 8)
     coba(f"{n} beranda", beranda)
 
     def catat():
-        ketuk("Catat"); time.sleep(1); potret(f"{n}_catat")
-        ketuk("Catat belanja", wajib=False) or ketuk("Belanja")
-        time.sleep(1.5); potret(f"{n}_lembar_belanja")
+        tab("Catat"); potret(f"{n}_catat")
+        ketuk("Catat belanja"); time.sleep(1); potret(f"{n}_lembar_belanja")
+        geser(1700, 900); time.sleep(1)
+        papan(n, "total_belanja", lambda: isian(1))
+        ketik("390000"); potret(f"{n}_total_terisi"); tutup_papan()
+        ketuk("Tutup", persis=True)
     coba(f"{n} catat", catat)
 
-    def harga():
-        papan(n, "lembar", lambda: ketuk("", "EditText"))
-        tutup_papan(); adb("shell", "input", "keyevent", "4"); time.sleep(1)
-    coba(f"{n} lembar", harga)
-
     def menu():
-        ketuk("Menu"); time.sleep(1); potret(f"{n}_menu")
+        tab("Menu"); potret(f"{n}_menu")
         ukur(f"{n} gulir Menu", lambda: [geser(1700, 500) or time.sleep(.6) or geser(500, 1700) or time.sleep(.6) for _ in range(4)])
-        if cari("", "EditText"):
-            papan(n, "menu", lambda: ketuk("", "EditText")); tutup_papan()
+        ketuk("Cafe latte"); time.sleep(1)
+        papan(n, "harga_menu", lambda: isian(0)); tutup_papan()
+        ketuk("Tutup", persis=True)
     coba(f"{n} menu", menu)
 
+    def lainnya():
+        tab("Lainnya"); geser(1700, 700); time.sleep(1); potret(f"{n}_lainnya")
+        if n == "baru":
+            ketuk("Mode gelap"); time.sleep(1); potret(f"{n}_gelap")
+            adb("shell", "am", "force-stop", PAKET)
+            adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(2)
+            potret(f"{n}_gelap_dibuka_lagi")
+            tab("Lainnya"); geser(1700, 700); time.sleep(1); ketuk("Mode gelap"); time.sleep(1)
+    coba(f"{n} lainnya", lainnya)
+
     def masuk():
-        ketuk("Lainnya"); time.sleep(1); potret(f"{n}_lainnya")
-        if not ketuk("Masuk", wajib=False):
-            return
-        time.sleep(1); papan(n, "masuk", lambda: ketuk("", "EditText")); tutup_papan()
+        tab("Lainnya"); geser(700, 1700); geser(700, 1700); time.sleep(1)
+        if ketuk("Belum masuk", wajib=False):
+            papan(n, "masuk", lambda: isian(0)); tutup_papan()
     coba(f"{n} masuk", masuk)
 
 

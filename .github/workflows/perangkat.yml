@@ -20,10 +20,26 @@ env:
 
 jobs:
   emulator:
+    name: ${{ matrix.nama }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Versi sebelum 24 Des 2026 yang dicoba pemilik, sebagai pembanding.
+          - { nama: lama, varian: debug, kode: efbd164 }
+          - { nama: baru, varian: uji, kode: "" }
     steps:
       - uses: actions/checkout@v7
+      - if: matrix.kode
+        run: |
+          cp aplikasi/alat/perangkat.py /tmp/perangkat.py
+          git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/${{ matrix.kode }} --jq .sha)
+          git checkout -q FETCH_HEAD
+          cp /tmp/perangkat.py aplikasi/alat/perangkat.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -39,9 +55,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ALAT=$ANDROID_HOME/cmdline-tools/latest/bin
           ($ALAT/sdkmanager --install emulator platform-tools "$CITRA" </dev/null >pasang.log 2>&1; echo "pasang: $?" >>pasang.log) &
-          TUGAS=":app:assembleDebug"
-          grep -q 'create("uji")' aplikasi/app/build.gradle.kts && TUGAS="$TUGAS :app:assembleUji"
-          (cd aplikasi && gradle $TUGAS --console=plain)
+          (cd aplikasi && gradle :app:assemble${{ matrix.varian == 'uji' && 'Uji' || 'Debug' }} --console=plain)
           wait; tail -3 pasang.log
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
@@ -52,14 +66,11 @@ jobs:
           sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
-          D=aplikasi/app/build/outputs/apk
-          APK="debug=$(ls $D/debug/*.apk)"
-          [ -d $D/uji ] && APK="$APK uji=$(ls $D/uji/*.apk)"
-          python3 aplikasi/alat/perangkat.py hasil $APK
+          python3 aplikasi/alat/perangkat.py hasil ${{ matrix.nama }}=$(ls aplikasi/app/build/outputs/apk/${{ matrix.varian }}/*.apk)
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: hasil-perangkat
+          name: hasil-perangkat-${{ matrix.nama }}
           path: |
             hasil
             emulator.log
