@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HitunganStok
@@ -42,6 +43,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
@@ -53,6 +55,7 @@ fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: 
     val samping = sisi()
     val kosong = hitungan.total - hitungan.terisi
     val siap = hitungan.terisi > 0
+    val tumpuk = hurufBesar()
     var diminta by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
@@ -71,7 +74,7 @@ fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: 
             Text(stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), style = HurufKloply.angka, color = w.teks)
             Text(
                 if (kosong > 0) stringResource(R.string.kirim_kosong, kosong) else stringResource(R.string.kirim_lengkap),
-                Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2,
+                Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
             )
             Column(Modifier.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
                 hitungan.bahan.withIndex().sortedBy { (_, b) -> hitungan[b] != null }.forEach { (i, b) ->
@@ -84,8 +87,11 @@ fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: 
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(b.nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
-                        NilaiBahan(b, hitungan[b])
+                        Column(Modifier.weight(1f)) {
+                            Text(b.nama, style = HurufKloply.isi, color = w.teks)
+                            if (tumpuk) NilaiBahan(b, hitungan[b])
+                        }
+                        if (!tumpuk) NilaiBahan(b, hitungan[b])
                         Panah()
                     }
                 }

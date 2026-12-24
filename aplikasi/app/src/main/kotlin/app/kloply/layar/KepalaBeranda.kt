@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -47,6 +48,7 @@ import app.kloply.mesin.bagianHari
 import app.kloply.mesin.rupiah
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.latarMadu
 import app.kloply.tema.sisi
 import java.time.LocalTime
@@ -147,7 +149,7 @@ fun KepalaBeranda(
                 .fillMaxWidth()
                 .padding(start = samping, end = samping, top = 12.dp, bottom = 24.dp),
         ) {
-            Text(stringResource(R.string.beranda_hilang), style = HurufKloply.kecil, color = w.kepalaTeks2)
+            Text(stringResource(R.string.beranda_hilang), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2)
             Text(
                 rupiah(laporan.hilangRp), Modifier.padding(top = 2.dp),
                 style = HurufKloply.angkaKepala, color = w.kepalaTeks,
@@ -186,9 +188,14 @@ private fun Banding(beda: Long) {
 @Composable
 private fun DuaBaris(atas: String, bawah: String, modifier: Modifier) {
     val w = Kloply.warna
+    val besar = hurufBesar()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(atas, style = HurufKloply.kecil, color = w.kepalaTeks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(bawah, style = HurufKloply.namaKepala, color = w.kepalaTeks, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Huruf besar di layar sempit: yang penting saja, supaya nama usaha tidak terpotong.
+        if (!besar) Text(atas, style = HurufKloply.kecil, color = w.kepalaTeks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            bawah, style = HurufKloply.namaKepala, color = w.kepalaTeks, textAlign = TextAlign.Center,
+            maxLines = if (besar) 2 else 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

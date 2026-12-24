@@ -80,9 +80,13 @@ fun sisi(): Dp {
     }
 }
 
-/** Huruf diperbesar sampai dua kolom tidak muat lagi: susunannya pindah menjadi bertumpuk (butir 66 dan 80). Batas 1,5 [D]. */
+/** Huruf diperbesar sampai dua kolom tidak muat lagi: susunannya pindah menjadi bertumpuk (butir 66 dan 80). Batas 1,5 dan 270 dp [D]. */
 @Composable
-fun hurufBesar(): Boolean = LocalDensity.current.fontScale >= 1.5f
+fun hurufBesar(): Boolean {
+    val skala = LocalDensity.current.fontScale
+    val lebar = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return skala >= 1.5f || lebar / skala < 270.dp
+}
 
 /** Tombol mengecil sedikit saat ditekan. Kurangi animasi di pengaturan HP membuatnya diam dengan sendirinya. */
 @Composable

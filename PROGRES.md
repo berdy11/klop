@@ -70,7 +70,6 @@ Cara memperbarui:
 - Lanjutkan pemindahan prototipe ke Android: rincian bahan, Catat, Menu, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
 - Penyimpanan data di HP, supaya laporan dihitung dari hitungan pengguna, bukan data contoh.
-- Sertakan font Inter (lisensi OFL) di aplikasi; sekarang masih memakai font sistem.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
@@ -92,6 +91,7 @@ Permintaan pemilik. Dasar: `prototipe/index.html`, `desain/00_aturan_tertinggi_u
 - **Beranda:** kepala Madu yang mengecil saat digulir, sapaan menurut jam HP, dan jalan pintas Hitung stok dan Catat belanja. Menu bar memakai ikon pilihan D dengan penanda yang bergeser.
 - **Hitung stok:** kartu utama, bahan per tempat, riwayat bergaris tegak, isi jumlah satu bahan per layar, pilih bahan, "Di tempat lain", daftar sebelum kirim, dan layar selesai.
 - **Mesin:** membaca angka dengan koma atau titik, pecahan seperempatan, jumlah janggal (lebih dari 3 kali hitungan lalu [D]), dan waktu menurut zona HP. Ada tesnya.
+- **Font Inter** (Google Fonts, SIL OFL 1.1, diunduh 24 Des 2026 dengan izin pemilik) disertakan sebagai satu berkas variabel, 877 KB; lisensinya di `aplikasi/app/src/main/assets/lisensi/`.
 - **Diuji:** alur dari Beranda sampai terkirim, isian bukan angka, dan hitungan yang dilanjutkan setelah ditutup. Potret layar dilihat di 320, 360, dan 800 dp, terang dan gelap, huruf sampai 200%. Belum di HP sungguhan, dengan TalkBack, atau dengan papan ketik asli.
 - **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3), untuk Hitung stok:
   1. Pemilik; bisa pertama kali atau ke-50 kali. Tampilan karyawan lewat link belum dibuat.
