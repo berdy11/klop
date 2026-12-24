@@ -4,6 +4,8 @@
   --teks: #332E29; --teks2: #514A42; --teks3: #5F574E; --aksen: #E8650F; --aksen-atas: #F27A28; --di-aksen: #1C1916; --teks-aksen: #9A3D06;
   --aman: #16704D; --aman-latar: #DDF1E7; --sedang: #7A4F00;
   --sisi: 24px;
+  /* Bagian bawah halaman yang tertutup papan ketik, diisi hitung.js. */
+  --papan: 0px;
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
@@ -11,7 +13,7 @@ html { background: var(--latar); color: var(--teks); font: 400 1rem/1.5 Inter, R
 body { max-width: 648px; margin: 0 auto; overflow-wrap: break-word }
 @media (max-width: 350px) { :root { --sisi: 16px } }
 
-main { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 var(--sisi) }
+main { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 var(--sisi) var(--papan) }
 h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; outline: none }
 .kecil { font-size: .875rem; line-height: 1.375rem; color: var(--teks2); text-wrap: pretty }
 .ket { font-size: .8125rem; line-height: 1.125rem; color: var(--teks3); text-wrap: pretty }
@@ -34,7 +36,11 @@ button, .tombol { font: inherit; color: inherit; border: 0; background: none; cu
 .putar { width: 18px; height: 18px; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: putar .8s linear infinite }
 @keyframes putar { to { transform: rotate(1turn) } }
 
-.kaki { position: sticky; bottom: 0; margin: auto calc(-1 * var(--sisi)) 0; padding: 24px var(--sisi) calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; background: linear-gradient(transparent, var(--latar) 24px) }
+.kaki { position: sticky; bottom: var(--papan); margin: auto calc(-1 * var(--sisi)) 0; padding: 24px var(--sisi) calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; background: linear-gradient(transparent, var(--latar) 24px) }
+/* Tingginya hanya perkiraan: isiannya dinaikkan, tombolnya tidak ikut mengambang di tengah layar. */
+.duga .kaki { bottom: 0 }
+/* Terlalu pendek untuk isian dan tombol sekaligus, misalnya HP yang dimiringkan. */
+.sempit .kaki { position: static }
 .dua { display: flex; flex-wrap: wrap; gap: 8px }
 .dua > * { flex: 1 1 0; min-width: min-content }
 
@@ -86,7 +92,8 @@ label { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--t
 .bulatan.tunda { background: var(--cekung); color: var(--teks) }
 .bulatan svg { width: 32px; height: 32px }
 
-dialog { width: 100%; max-width: 648px; max-height: 85dvh; margin: auto auto 0; padding: 24px var(--sisi) calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; background: var(--latar); color: var(--teks); overflow-y: auto }
+dialog { width: 100%; max-width: 648px; max-height: calc(85dvh - var(--papan)); margin: auto auto var(--papan); padding: 24px var(--sisi) calc(24px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; background: var(--latar); color: var(--teks); overflow-y: auto }
+dialog .isian { scroll-margin-block: 32px }
 dialog::backdrop { background: rgb(28 25 22 / .4) }
 dialog[open] { animation: naik .25s cubic-bezier(.2, 0, 0, 1) }
 @keyframes naik { from { transform: translateY(40px); opacity: 0 } }
@@ -96,7 +103,7 @@ dialog .kepala > div { padding-top: 8px }
 dialog .baris { padding: 8px 0 }
 dialog .isi-lembar { display: flex; flex-direction: column; gap: 16px; padding-top: 16px }
 
-#pesan { position: fixed; left: 0; right: 0; bottom: calc(96px + env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 0 var(--sisi); pointer-events: none }
+#pesan { position: fixed; left: 0; right: 0; bottom: calc(96px + var(--papan) + env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 0 var(--sisi); pointer-events: none }
 #pesan > div { display: flex; align-items: center; gap: 8px; max-width: 480px; min-height: 48px; padding: 4px 8px 4px 16px; border-radius: 16px; background: #332E29; color: #FFF; font-size: .875rem; line-height: 1.25rem; pointer-events: auto }
 #pesan button { min-height: 48px; padding: 0 12px; color: #FFB27A; font-weight: 500 }
 

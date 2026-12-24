@@ -90,6 +90,63 @@ function bukaLembar(judul, ket, ...isi) {
 }
 lembar.addEventListener('click', e => { if (e.target === lembar) lembar.close(); });
 
+// ---------- Papan ketik ----------
+
+const PERKIRAAN = .45; // [D] bagian layar yang tertutup papan ketik, bila browsernya tidak memberi tahu
+const akar = document.documentElement;
+const pandang = window.visualViewport;
+let papan = 0, penuh = 0, lebar = 0, duga = false, jamDuga;
+
+const diketik = () => document.activeElement?.matches('input') ? document.activeElement : null;
+
+/**
+ * Chrome Android mengecilkan halamannya, Safari iPhone hanya mengecilkan bidang pandangnya,
+ * dan browser di dalam aplikasi lain bisa menutup halaman tanpa memberi tahu. Sumbernya di server/relay/README.md.
+ */
+function ukurPapan() {
+  if (pandang?.scale > 1.01) return; // Halamannya sedang dibesarkan dengan dua jari.
+  const tinggi = akar.clientHeight, tampak = pandang?.height ?? innerHeight;
+  if (akar.clientWidth !== lebar) { lebar = akar.clientWidth; penuh = 0; }
+  penuh = Math.max(penuh, tampak);
+  const terbuka = penuh - tampak > 100; // [D] lebih dari bilah alamat yang muncul dan hilang
+  if (terbuka || !diketik()) duga = false;
+  papan = terbuka ? Math.max(0, Math.round(tinggi - (pandang?.offsetTop ?? 0) - tampak)) : duga ? Math.round(tinggi * PERKIRAAN) : 0;
+  akar.style.setProperty('--papan', `${papan}px`);
+  akar.classList.toggle('duga', duga);
+  if (!terbuka && !duga) akar.classList.remove('sempit');
+}
+
+/** Isian yang sedang diketik berhenti 32 piksel di atas papan ketik atau tombol bawah (desain/00_aturan_tertinggi_uiux.md butir 72 dan 88). */
+function perlihatkan() {
+  const e = diketik();
+  if (!e) return;
+  if (lembar.open) { e.scrollIntoView({ block: 'nearest' }); return; }
+  const kaki = layar.querySelector('.kaki'), kotak = (e.closest('.jumlah') ?? e).getBoundingClientRect();
+  const dasar = akar.clientHeight - papan;
+  const sempit = dasar - kaki.offsetHeight < kotak.height + 48;
+  akar.classList.toggle('sempit', sempit);
+  // Pudaran di atas tombol setinggi 24, jadi 8 lagi menjadi 32.
+  const lebih = kotak.bottom - Math.min(dasar - 32, sempit ? Infinity : kaki.getBoundingClientRect().top - 8);
+  if (lebih > 0) scrollBy(0, lebih);
+}
+
+function papanBerubah() {
+  ukurPapan();
+  perlihatkan();
+}
+ukurPapan();
+(pandang ?? window).addEventListener('resize', papanBerubah);
+pandang?.addEventListener('scroll', ukurPapan);
+document.addEventListener('focusin', () => {
+  if (!diketik()) return;
+  clearTimeout(jamDuga);
+  perlihatkan();
+  // Papan ketik yang memberi tahu sudah terbuka sebelum ini; sisanya diperkirakan.
+  jamDuga = setTimeout(() => { duga = matchMedia('(pointer: coarse)').matches; papanBerubah(); }, 700);
+});
+// Ditunda, supaya tombol yang sedang diketuk tidak bergeser sebelum jarinya diangkat.
+document.addEventListener('focusout', () => { clearTimeout(jamDuga); jamDuga = setTimeout(ukurPapan, 300); });
+
 // ---------- Perpindahan layar ----------
 
 const LAYAR = { mulai: layarMulai, isi: layarIsi, kirim: layarKirim, selesai: layarSelesai };
@@ -100,6 +157,7 @@ function tampil(nama) {
   if (lembar.open) lembar.close();
   document.getElementById('pesan').replaceChildren();
   layar.replaceChildren(...[LAYAR[nama]()].flat());
+  ukurPapan();
   scrollTo(0, 0);
   layar.querySelector('h1')?.focus({ preventScroll: true });
 }
@@ -247,7 +305,7 @@ function layarIsi() {
     ketukan = 0;
     segar();
     // Papan ketik tetap terbuka saat pindah bahan; tanpa papan ketik, pembaca layar membacakan nama barunya.
-    if (mengetik) isian.select();
+    if (mengetik) { isian.select(); perlihatkan(); }
     else judul.focus({ preventScroll: true });
   }
 

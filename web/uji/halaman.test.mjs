@@ -164,3 +164,85 @@ test('tidak ada yang keluar layar di 320 dan 800 piksel, juga dengan huruf 200%'
     await h.screenshot({ path: `potret/kirim-${nama}.png` });
   }
 });
+
+/** Isiannya benar-benar terlihat di atas [batas], tidak di belakang tombol atau pudarannya. */
+async function terlihat(h, isian, batas, apa) {
+  const k = await isian.evaluate(e => {
+    const r = (e.closest('.jumlah') ?? e).getBoundingClientRect(), x = r.left + r.width / 2;
+    const kena = y => { const p = document.elementFromPoint(x, y); return p === e || e.closest('.jumlah')?.contains(p) || !!p?.closest('dialog')?.contains(e); };
+    return { atas: r.top, bawah: r.bottom, kena: kena(r.top + 4) && kena(r.bottom - 4) };
+  });
+  assert.ok(k.atas >= 0 && k.bawah <= batas + 1 && k.kena, `${apa}: ${JSON.stringify(k)}, batas ${batas}`);
+}
+const bawahnya = (h, nama) => h.getByRole('button', { name: nama, exact: true }).evaluate(e => e.getBoundingClientRect().bottom);
+
+test('papan ketik Android: isian dan tombolnya tetap terlihat', async () => {
+  const l = await buatLink();
+  for (const [lebar, penuh, sisa] of [[360, 740, 440], [360, 640, 350], [320, 568, 300], [740, 360, 160]]) {
+    const h = await buka(l.alamat), apa = `${lebar}x${sisa}`;
+    await h.setViewportSize({ width: lebar, height: penuh });
+    await h.judul('Yuk, hitung 3 bahan');
+    const nama = h.getByLabel('Nama panggilanmu');
+    await nama.tap();
+    await h.setViewportSize({ width: lebar, height: sisa });
+    await h.waitForTimeout(900);
+    await terlihat(h, nama, sisa, `nama di ${apa}`);
+    if (sisa >= 300) assert.ok(await bawahnya(h, 'Mulai hitung') <= sisa, `tombol di ${apa}`);
+    if (lebar === 360) await h.screenshot({ path: `potret/papan-nama-${apa}.png` });
+    await h.setViewportSize({ width: lebar, height: penuh });
+    await h.tekan('Mulai hitung');
+    const jumlah = h.getByLabel('Jumlah Susu');
+    await h.locator('.jumlah').tap();
+    await h.setViewportSize({ width: lebar, height: sisa });
+    await h.waitForTimeout(900);
+    await terlihat(h, jumlah, sisa, `jumlah di ${apa}`);
+    if (lebar === 360) await h.screenshot({ path: `potret/papan-jumlah-${apa}.png` });
+    await jumlah.press('Enter');
+    await h.judul('Gula <b>aren</b> cair');
+    await terlihat(h, h.getByLabel('Jumlah Gula'), sisa, `bahan berikutnya di ${apa}`);
+    assert.deepEqual(h.galat, []);
+    await h.context().close();
+  }
+});
+
+test('papan ketik iPhone: hanya bidang pandangnya yang mengecil', async () => {
+  const l = await buatLink();
+  const konteks = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+  await konteks.addInitScript(() => {
+    const v = Object.assign(new EventTarget(), { height: 664, width: 390, offsetTop: 0, offsetLeft: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: v });
+    window.papanUji = tinggi => { v.height = tinggi; v.dispatchEvent(new Event('resize')); };
+  });
+  const h = await buka(l.alamat, konteks);
+  await h.judul('Yuk, hitung 3 bahan');
+  const nama = h.getByLabel('Nama panggilanmu');
+  await nama.tap();
+  await h.evaluate(() => papanUji(330));
+  await terlihat(h, nama, 330, 'nama');
+  assert.ok(await bawahnya(h, 'Mulai hitung') <= 330, 'tombolnya ikut naik');
+  await h.screenshot({ path: 'potret/papan-iphone.png' });
+  await h.evaluate(() => papanUji(664));
+  assert.ok(await bawahnya(h, 'Mulai hitung') > 600, 'tombolnya turun lagi setelah papan ketik ditutup');
+  await h.tekan('Mulai hitung');
+  await h.tekan('Di tempat lain');
+  const banyak = h.getByLabel('Jumlah di sana');
+  await banyak.tap();
+  await h.evaluate(() => papanUji(330));
+  await terlihat(h, banyak, 330, 'isian di lembar');
+  assert.deepEqual(h.galat, []);
+});
+
+test('papan ketik yang tidak memberi tahu: isiannya naik ke paruh atas', async () => {
+  const l = await buatLink();
+  const h = await buka(l.alamat);
+  await h.setViewportSize({ width: 360, height: 560 });
+  await h.judul('Yuk, hitung 3 bahan');
+  const nama = h.getByLabel('Nama panggilanmu');
+  await nama.tap();
+  await h.waitForTimeout(900);
+  await terlihat(h, nama, 560 * .55, 'nama');
+  await h.tekan('Mulai hitung');
+  await h.waitForTimeout(400);
+  assert.equal(await h.evaluate(() => document.documentElement.style.getPropertyValue('--papan')), '0px');
+  assert.deepEqual(h.galat, []);
+});

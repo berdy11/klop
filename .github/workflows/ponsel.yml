@@ -1,0 +1,63 @@
+# Halaman karyawan di Chrome Android dengan papan ketik sungguhan. Dijalankan dengan sengaja saja, karena lama.
+name: Halaman hitung di Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/ponsel.yml", "web/uji/ponsel.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ponsel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CITRA: system-images;android-35;google_apis;x86_64
+  ANDROID_AVD_HOME: /home/runner/avd
+
+jobs:
+  emulator:
+    name: ${{ matrix.nama }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Halaman sebelum diperbaiki, sebagai pembanding: harus gagal.
+          - { nama: lama, kode: ad7e8fc }
+          - { nama: baru, kode: "" }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - if: matrix.kode
+        run: git checkout -q ${{ matrix.kode }} -- web/hitung
+      - name: Pasang dan nyalakan emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ALAT=$ANDROID_HOME/cmdline-tools/latest/bin
+          $ALAT/sdkmanager --install emulator platform-tools "$CITRA" </dev/null >pasang.log 2>&1 || { tail -20 pasang.log; exit 1; }
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
+          export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+          sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+      - name: Sentuh isiannya
+        continue-on-error: ${{ matrix.nama == 'lama' }}
+        run: |
+          export PATH=$PATH:$ANDROID_HOME/platform-tools
+          nohup node web/uji/ponsel.mjs >alamat.txt 2>&1 &
+          sleep 3; cat alamat.txt
+          python3 web/uji/ponsel.py hasil "$(head -1 alamat.txt)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ponsel-${{ matrix.nama }}
+          path: hasil
+          retention-days: 14
