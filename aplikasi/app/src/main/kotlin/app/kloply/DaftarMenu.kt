@@ -139,9 +139,12 @@ class DaftarMenu(
         if (di >= 0) daftarBahan[di] = b else daftarBahan.add(b)
     }
 
-    /** Menghapus semua contoh yang belum diubah. Bahan contoh yang masih dipakai menu pengguna tetap ada. */
+    /** Menu contoh yang belum diubah dan belum pernah terjual, jadi belum tentu ada di usahanya. */
+    val menuContoh: List<Menu> get() = menu.filter { it.contoh && !pernahTerjual(it.id) }
+
+    /** Bahan contoh yang masih dipakai menu pengguna tetap ada. */
     fun hapusContoh(): () -> Unit {
-        val menuContoh = menu.filter { it.contoh }
+        val menuContoh = menuContoh
         menuContoh.forEach(::hapusMenu)
         val dipakai = daftarMenu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
         val bahanContoh = daftarBahan.filter { it.contoh && it.id !in dipakai }

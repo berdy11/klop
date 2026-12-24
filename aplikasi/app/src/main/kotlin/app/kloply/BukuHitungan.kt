@@ -4,10 +4,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import app.kloply.mesin.isiPasti
+import app.kloply.mesin.jadwalBerikut
+import app.kloply.mesin.jadwalPertama
 import app.kloply.mesin.jumlahBaca
 import app.kloply.mesin.tanggalHitung
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -41,6 +44,8 @@ interface SimpananRiwayat {
 class BukuHitungan(
     private val simpanan: SimpananRiwayat,
     val zona: ZoneId = ZoneId.systemDefault(),
+    /** Jam hitung stok yang dipilih saat persiapan. */
+    private val jamHitung: () -> LocalTime? = { null },
     private val jam: () -> Instant = Instant::now,
 ) {
     private val daftar = mutableStateListOf<Hitungan>().apply { addAll(simpanan.bacaHitungan().sortedBy { it.sampai }) }
@@ -49,8 +54,12 @@ class BukuHitungan(
 
     fun sekarang(): ZonedDateTime = jam().atZone(zona)
 
-    /** Hari dan jam yang sama seminggu lagi (01_mekanisme.md §7). */
-    val berikut: ZonedDateTime? get() = terakhir?.saat?.atZone(zona)?.plusWeeks(1)
+    /** Hari dan jam yang sama seminggu lagi (01_mekanisme.md §7). Tanpa jam pilihan, mengikuti jam hitungan terakhir. */
+    val berikut: ZonedDateTime?
+        get() = terakhir?.let { h -> jamHitung()?.let { jadwalBerikut(h.sampai, it).atZone(zona) } ?: h.saat.atZone(zona).plusWeeks(1) }
+
+    /** Hitungan pertama: jam pilihan yang paling dekat. */
+    val pertama: ZonedDateTime? get() = jamHitung()?.let { jadwalPertama(sekarang(), it) }
 
     /** Batas penjualan yang mungkin; tidak pernah mundur dari hitungan terakhir. Yang pertama adalah pilihan awal. */
     fun pilihanSampai(): List<LocalDate> {
@@ -106,6 +115,7 @@ class Usaha(
     val daftar: DaftarMenu,
     val jual: BukuPenjualan,
     val riwayat: BukuHitungan,
+    val setup: SetupAwal,
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar) }

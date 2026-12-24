@@ -64,6 +64,7 @@ import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
+import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.persiapan
 import app.kloply.mesin.ribuan
@@ -88,25 +89,21 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR }
+private enum class Halaman { SETUP, TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR }
 
 @Composable
 fun AplikasiKloply() {
-    var sudahKenal by rememberSaveable { mutableStateOf(false) }
-    if (!sudahKenal) {
-        LayarPerkenalan(onMulai = { sudahKenal = true })
-        return
-    }
     val konteks = LocalContext.current.applicationContext
     val usaha = remember {
         val basis = BasisData(konteks)
         val buku = BukuCatatan(basis)
         val jual = BukuPenjualan(basis, DrafHp(konteks))
         val daftar = DaftarMenu(basis, buku, jual::pernah)
-        val riwayat = BukuHitungan(basis)
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat)
+        val setup = SetupAwal(DrafHp(konteks, "setup"))
+        val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup).also(setup::sesuaikan)
     }
-    AlurUtama(usaha)
+    if (usaha.setup.kenal) AlurUtama(usaha) else LayarPerkenalan(onMulai = { usaha.setup.kenal = true })
 }
 
 @Composable
@@ -114,8 +111,9 @@ fun AlurUtama(usaha: Usaha) {
     val hitungan = usaha.hitungan
     val daftar = usaha.daftar
     val jual = usaha.jual
+    val setup = usaha.setup
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
-    var halaman by rememberSaveable { mutableStateOf(Halaman.TAB) }
+    var halaman by rememberSaveable { mutableStateOf(if (setup.selesai || setup.ditunda) Halaman.TAB else Halaman.SETUP) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
     var membetulkan by rememberSaveable { mutableStateOf(false) }
     var kosong by rememberSaveable { mutableIntStateOf(0) }
@@ -126,8 +124,10 @@ fun AlurUtama(usaha: Usaha) {
     // Beranda tetap di posisi gulirnya setelah rincian ditutup.
     val simpan = rememberSaveableStateHolder()
     var resepId by rememberSaveable { mutableStateOf("") }
-    // Tab Menu dan Rapor Menu membuka kelompok yang sama.
-    var kelompok by rememberSaveable { mutableStateOf(Kelompok.KOPI) }
+    var lihatContoh by rememberSaveable { mutableStateOf(false) }
+    // Tab Menu dan Rapor Menu membuka kelompok yang sama. Bakeri dan warung tidak dibukakan kelompok Kopi yang kosong.
+    var kelompokPilihan by rememberSaveable { mutableStateOf<Kelompok?>(null) }
+    val kelompok = kelompokPilihan ?: daftar.menu.firstOrNull()?.kelompok ?: Kelompok.KOPI
     var bukaMenu by rememberSaveable { mutableStateOf<String?>(null) }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
@@ -223,6 +223,24 @@ fun AlurUtama(usaha: Usaha) {
         halaman = Halaman.TAB
     }
 
+    fun tampilkanContoh(ya: Boolean) {
+        simpan.removeState(Tab.BERANDA)
+        lihatContoh = ya
+    }
+
+    fun keluarSetup(selesai: Boolean) {
+        setup.ditunda = !selesai
+        setup.selesai = selesai
+        pindahTab(Tab.BERANDA)
+        if (!selesai) kabari(teks.getString(R.string.setup_tersimpan))
+    }
+
+    fun lanjutkanSetup() {
+        pesan.currentSnackbarData?.dismiss()
+        setup.ditunda = false
+        halaman = Halaman.SETUP
+    }
+
     fun tutupRincian() {
         halaman = Halaman.TAB
     }
@@ -234,9 +252,11 @@ fun AlurUtama(usaha: Usaha) {
     }
 
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
-    BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA) {
+    BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA || lihatContoh) {
         when (halaman) {
-            Halaman.TAB -> tab = Tab.BERANDA
+            // Persiapan mengatur langkah mundurnya sendiri.
+            Halaman.SETUP -> Unit
+            Halaman.TAB -> if (tab != Tab.BERANDA) tab = Tab.BERANDA else tampilkanContoh(false)
             Halaman.ISI -> tutupIsi()
             Halaman.KIRIM -> { membetulkan = false; halaman = Halaman.ISI }
             Halaman.TERKIRIM -> selesai()
@@ -249,6 +269,9 @@ fun AlurUtama(usaha: Usaha) {
 
     Box(Modifier.fillMaxSize().latarCahaya()) {
         when (halaman) {
+            Halaman.SETUP -> LayarSetup(
+                usaha, pesan, onPerkenalan = { setup.kenal = false }, onNanti = { keluarSetup(false) }, onSelesai = { keluarSetup(true) },
+            )
             Halaman.TAB -> KerangkaTab(
                 tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
                 onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) },
@@ -257,12 +280,13 @@ fun AlurUtama(usaha: Usaha) {
                     rincianNama = nama
                     halaman = Halaman.RINCIAN
                 },
-                simpan = simpan, kelompok = kelompok, onKelompok = { kelompok = it },
+                simpan = simpan, kelompok = kelompok, onKelompok = { kelompokPilihan = it },
                 bukaMenu = bukaMenu, onMenuTerbuka = { bukaMenu = null },
                 onRapor = {
                     pesan.currentSnackbarData?.dismiss()
                     halaman = Halaman.RAPOR
                 },
+                onLanjutkan = ::lanjutkanSetup, lihatContoh = lihatContoh, onContoh = ::tampilkanContoh,
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -297,7 +321,7 @@ fun AlurUtama(usaha: Usaha) {
             )
             Halaman.RAPOR -> simpan.SaveableStateProvider(Halaman.RAPOR) {
                 LayarRapor(
-                    daftar, jual, kelompok, { kelompok = it },
+                    daftar, jual, kelompok, { kelompokPilihan = it },
                     AksiRapor(::tutupRapor, { bukaJual(jual.mulai()) }) { id -> bukaMenu = id; tutupRapor() },
                 )
             }
@@ -331,6 +355,9 @@ fun KerangkaTab(
     bukaMenu: String? = null,
     onMenuTerbuka: () -> Unit = {},
     onRapor: () -> Unit = {},
+    onLanjutkan: () -> Unit = {},
+    lihatContoh: Boolean = false,
+    onContoh: (Boolean) -> Unit = {},
     onUlang: () -> Unit,
 ) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
@@ -341,9 +368,10 @@ fun KerangkaTab(
     Box(Modifier.fillMaxSize()) {
         when (tab) {
             Tab.BERANDA -> simpan.SaveableStateProvider(Tab.BERANDA) { LayarBeranda(
-                usaha.laporan ?: Contoh.laporan, persiapan(usaha), atas, bawah + 120.dp,
+                usaha.laporan ?: Contoh.laporan, if (lihatContoh) null else persiapan(usaha), usaha.setup.nama, atas, bawah + 120.dp,
                 onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
-                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan, jam = jam,
+                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
+                onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam,
             ) }
             Tab.HITUNG -> LayarHitung(
                 usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },

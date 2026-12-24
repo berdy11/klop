@@ -33,6 +33,7 @@ import app.kloply.Bahan
 import app.kloply.DaftarMenu
 import app.kloply.IsiResep
 import app.kloply.Kelompok
+import app.kloply.Menu
 import app.kloply.R
 import app.kloply.mesin.Modal
 import app.kloply.mesin.angka
@@ -47,6 +48,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -60,35 +62,7 @@ import kotlin.math.roundToLong
 @Composable
 fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onSelesai: () -> Unit) {
     val w = Kloply.warna
-    val teks = LocalResources.current
-    val lingkup = rememberCoroutineScope()
     val menu = daftar.menu(menuId) ?: return
-    var menambah by rememberSaveable { mutableStateOf(false) }
-    var namaBaru by rememberSaveable { mutableStateOf("") }
-    var takarBaru by rememberSaveable { mutableStateOf<String?>(null) }
-    var isianHarga by rememberSaveable(stateSaver = IsianHarga.Penyimpan) { mutableStateOf<IsianHarga?>(null) }
-
-    fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
-        lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
-    }
-
-    fun ubahResep(ubah: (List<IsiResep>) -> List<IsiResep>) {
-        daftar.menu(menuId)?.let { daftar.ubahMenu(it.copy(resep = ubah(it.resep))) }
-    }
-
-    fun tambah(b: Bahan) {
-        menambah = false
-        namaBaru = ""
-        takarBaru = null
-        ubahResep { r -> if (r.any { it.bahanId == b.id }) r else r + IsiResep(b.id, null) }
-    }
-
-    fun bukaHarga(b: Bahan) {
-        pesan.currentSnackbarData?.dismiss()
-        isianHarga = IsianHarga.dari(b, daftar.hargaKemasan(b))
-    }
-
-    val isi = menu.resep.mapNotNull { r -> daftar.bahan(r.bahanId)?.let { it to r.jumlah } }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onSelesai) {
             Text(stringResource(R.string.resep_judul), style = HurufKloply.kartu, color = w.teks)
@@ -98,32 +72,7 @@ fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onS
                 menu.nama, Modifier.padding(top = 12.dp).semantics { heading() }, style = HurufKloply.layar, color = w.teks,
             )
             Text(stringResource(R.string.resep_ket), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
-            Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 12.dp)) {
-                if (isi.isEmpty()) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.resep_kosong), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
-                        Text(
-                            stringResource(R.string.resep_kosong_ket), Modifier.padding(top = 4.dp),
-                            style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                isi.forEachIndexed { i, (b, jumlah) ->
-                    key(b.id) {
-                        BarisTakaran(
-                            b, jumlah, daftar.hargaKemasan(b), i == isi.lastIndex, onHarga = { bukaHarga(b) },
-                            onUbah = { v -> ubahResep { r -> r.map { if (it.bahanId == b.id) it.copy(jumlah = v) else it } } },
-                        )
-                    }
-                }
-            }
-            TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
-                pesan.currentSnackbarData?.dismiss()
-                menambah = true
-            }
-            if (menu.kelompok == Kelompok.KOPI || menu.kelompok == Kelompok.NON_KOPI) {
-                Text(stringResource(R.string.resep_es), Modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = w.teks3)
-            }
+            IsiResepMenu(daftar, menu, pesan)
         }
         PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
         KakiLayar {
@@ -140,6 +89,74 @@ fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onS
                 stringResource(if (modal == Modal.BelumAda) R.string.resep_nanti else R.string.resep_simpan), Modifier.fillMaxWidth(), onClick = onSelesai,
             )
         }
+    }
+}
+
+/** Baris takaran, "Tambah bahan", dan lembarnya. [denganHarga] false: harganya ditanyakan di langkah lain. */
+@Composable
+internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostState, denganHarga: Boolean = true) {
+    val w = Kloply.warna
+    val teks = LocalResources.current
+    val lingkup = rememberCoroutineScope()
+    var menambah by rememberSaveable { mutableStateOf(false) }
+    var namaBaru by rememberSaveable { mutableStateOf("") }
+    var takarBaru by rememberSaveable { mutableStateOf<String?>(null) }
+    var isianHarga by rememberSaveable(stateSaver = IsianHarga.Penyimpan) { mutableStateOf<IsianHarga?>(null) }
+
+    fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
+        lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
+    }
+
+    fun ubahResep(ubah: (List<IsiResep>) -> List<IsiResep>) {
+        daftar.menu(menu.id)?.let { daftar.ubahMenu(it.copy(resep = ubah(it.resep))) }
+    }
+
+    fun tambah(b: Bahan) {
+        menambah = false
+        namaBaru = ""
+        takarBaru = null
+        ubahResep { r -> if (r.any { it.bahanId == b.id }) r else r + IsiResep(b.id, null) }
+    }
+
+    fun hapus(b: Bahan) {
+        val lama = menu.resep
+        ubahResep { r -> r.filter { it.bahanId != b.id } }
+        kabari(teks.getString(R.string.resep_dihapus, b.nama), R.string.umum_urungkan) { ubahResep { lama } }
+    }
+
+    fun bukaHarga(b: Bahan) {
+        pesan.currentSnackbarData?.dismiss()
+        isianHarga = IsianHarga.dari(b, daftar.hargaKemasan(b))
+    }
+
+    val isi = menu.resep.mapNotNull { r -> daftar.bahan(r.bahanId)?.let { it to r.jumlah } }
+    Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 12.dp)) {
+        if (isi.isEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.resep_kosong), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.resep_kosong_ket), Modifier.padding(top = 4.dp),
+                    style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
+                )
+            }
+        }
+        isi.forEachIndexed { i, (b, jumlah) ->
+            key(menu.id, b.id) {
+                BarisTakaran(
+                    b, jumlah, i == isi.lastIndex,
+                    onUbah = { v -> ubahResep { r -> r.map { if (it.bahanId == b.id) it.copy(jumlah = v) else it } } },
+                ) {
+                    if (denganHarga) KepalaHarga(b, daftar.hargaKemasan(b)) { bukaHarga(b) } else KepalaHapus(b) { hapus(b) }
+                }
+            }
+        }
+    }
+    TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
+        pesan.currentSnackbarData?.dismiss()
+        menambah = true
+    }
+    if (menu.kelompok == Kelompok.KOPI || menu.kelompok == Kelompok.NON_KOPI) {
+        Text(stringResource(R.string.resep_es), Modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = w.teks3)
     }
 
     if (menambah) {
@@ -178,12 +195,39 @@ fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onS
             onHapus = {
                 if (isianHarga === i) {
                     isianHarga = null
-                    val lama = menu.resep
-                    ubahResep { r -> r.filter { it.bahanId != b.id } }
-                    kabari(teks.getString(R.string.resep_dihapus, b.nama), R.string.umum_urungkan) { ubahResep { lama } }
+                    hapus(b)
                 }
             },
         )
+    }
+}
+
+/** Nama bahan dan harga belanjanya; ketuk untuk mengubah harga atau menghapusnya dari resep. */
+@Composable
+private fun KepalaHarga(b: Bahan, harga: Double?, onHarga: () -> Unit) {
+    val w = Kloply.warna
+    Row(
+        Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.resep_ubah_harga), role = Role.Button, onClick = onHarga)
+            .heightIn(min = 48.dp).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(b.nama, style = HurufKloply.isi, color = w.teks)
+            Text(
+                if (harga == null) stringResource(R.string.resep_isi_harga)
+                else stringResource(R.string.harga_per, rupiah(harga.roundToLong()), b.kemasan),
+                style = HurufKloply.keterangan, color = if (harga == null) w.teksAksen else w.teks3,
+            )
+        }
+        Panah()
+    }
+}
+
+@Composable
+private fun KepalaHapus(b: Bahan, onHapus: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(b.nama, Modifier.weight(1f), style = HurufKloply.isi, color = Kloply.warna.teks)
+        TombolIkon(R.drawable.ic_hapus, stringResource(R.string.resep_hapus_bahan, b.nama), onClick = onHapus)
     }
 }
 
@@ -191,10 +235,9 @@ fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onS
 private fun BarisTakaran(
     b: Bahan,
     jumlah: Double?,
-    harga: Double?,
     terakhir: Boolean,
-    onHarga: () -> Unit,
     onUbah: (Double?) -> Unit,
+    kepala: @Composable () -> Unit,
 ) {
     val w = Kloply.warna
     var isian by rememberSaveable { mutableStateOf(jumlah?.let { angka(it) }.orEmpty()) }
@@ -208,21 +251,7 @@ private fun BarisTakaran(
         onUbah(v.takeIf { it > 0 })
     }
     Column(Modifier.padding(vertical = 8.dp)) {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.resep_ubah_harga), role = Role.Button, onClick = onHarga)
-                .heightIn(min = 48.dp).padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(b.nama, style = HurufKloply.isi, color = w.teks)
-                Text(
-                    if (harga == null) stringResource(R.string.resep_isi_harga)
-                    else stringResource(R.string.harga_per, rupiah(harga.roundToLong()), b.kemasan),
-                    style = HurufKloply.keterangan, color = if (harga == null) w.teksAksen else w.teks3,
-                )
-            }
-            Panah()
-        }
+        kepala()
         IsianLangkah(
             isian, { isian = it; onUbah(bacaAngka(it)?.takeIf { v -> v > 0 }) }, stringResource(R.string.resep_takaran, b.nama, b.takar), b.takar,
             stringResource(R.string.resep_kurangi, b.nama), stringResource(R.string.resep_tambahkan, b.nama), ::geser,

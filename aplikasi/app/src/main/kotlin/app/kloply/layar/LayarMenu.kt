@@ -147,7 +147,7 @@ fun LayarMenu(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok) { onKelompok(k) } } }
         }
-        if (daftar.menu.any { it.contoh }) {
+        if (daftar.menuContoh.isNotEmpty()) {
             item {
                 Column(tepi.padding(top = 20.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

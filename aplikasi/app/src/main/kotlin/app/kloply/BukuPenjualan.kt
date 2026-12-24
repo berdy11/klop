@@ -43,8 +43,8 @@ interface SimpananDraf {
     fun tulis(isi: Map<String, String>)
 }
 
-class DrafHp(konteks: Context) : SimpananDraf {
-    private val berkas = konteks.getSharedPreferences("draf_penjualan", Context.MODE_PRIVATE)
+class DrafHp(konteks: Context, nama: String = "draf_penjualan") : SimpananDraf {
+    private val berkas = konteks.getSharedPreferences(nama, Context.MODE_PRIVATE)
 
     override fun baca(): Map<String, String> = berkas.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
 

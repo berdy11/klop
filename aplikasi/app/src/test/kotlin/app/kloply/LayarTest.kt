@@ -102,7 +102,7 @@ class LayarTest {
     private fun hitungan(awal: Map<String, Double> = emptyMap()) = HitunganStok(SimpananUji(awal)) { HitungUji.hitungan }
 
     private fun riwayat(isi: List<Hitungan> = emptyList(), jam: () -> Instant = { saat }) =
-        BukuHitungan(RiwayatUji(isi), ZoneId.of("Asia/Makassar"), jam)
+        BukuHitungan(RiwayatUji(isi), ZoneId.of("Asia/Makassar"), jam = jam)
 
     private fun usaha(
         b: BukuCatatan = buku(),
@@ -110,7 +110,7 @@ class LayarTest {
         j: BukuPenjualan = jual(),
         r: BukuHitungan = riwayat(),
         h: HitunganStok = HitunganStok(SimpananUji()) { bahanHitung(d, r) },
-    ) = Usaha(h, b, d, j, r)
+    ) = Usaha(h, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1"))))
 
     private val saat = Instant.parse("2026-12-18T14:00:00Z")
 
@@ -135,16 +135,16 @@ class LayarTest {
         IsiTab(tab, usaha(buku(catatan), j = jual, h = hitungan(awal)))
 
     @Composable
-    private fun IsiTab(tab: Tab, u: Usaha) = KerangkaTab(tab, u, SnackbarHostState(), {}, {}, {}, {}, LocalTime.of(13, 0)) {}
+    private fun IsiTab(tab: Tab, u: Usaha) =
+        KerangkaTab(tab, u, SnackbarHostState(), {}, {}, {}, {}, LocalTime.of(13, 0), lihatContoh = u.riwayat.isi.isEmpty()) {}
 
     @Composable
     private fun Isi(posisi: Int, awal: Map<String, Double> = emptyMap()) =
         LayarIsiHitung(hitungan(awal), posisi, false, SnackbarHostState(), {}, {}, {})
 
-    @Test fun mulaiMembukaBeranda() {
-        aturan.setContent { TemaKloply(false) { AplikasiKloply() } }
-        aturan.onNodeWithText("Mulai").performClick()
-        aturan.onNodeWithText("Bahan hilang minggu ini").assertIsDisplayed()
+    @Test fun pindahTabDariBeranda() {
+        aturan.setContent { TemaKloply(false) { AlurUtama(usaha()) } }
+        aturan.onNodeWithText("Hitung stok pertamamu").assertIsDisplayed()
         aturan.onNodeWithContentDescription("Hitung").performClick()
         aturan.onNodeWithContentDescription("Hitung").assertIsSelected()
         aturan.onNodeWithText("Mulai hitung").assertIsDisplayed()
@@ -655,6 +655,7 @@ class LayarTest {
             version = 2
         } }
         val satu = BasisData(konteks)
+        isiContoh(satu)
         val j = BukuPenjualan(satu, DrafHp(konteks), ZoneId.of("Asia/Makassar")) { saat }
         val a = j.baru(Rentang(des(17)), terjual("", Rentang(des(17)), 0 to 20, 7 to 0).isi)
         val b = j.baru(Rentang(des(12), des(18)), a.isi.take(1))
@@ -667,6 +668,11 @@ class LayarTest {
         satu.close()
         BasisData(konteks).use { assertEquals(listOf(a), it.bacaPenjualan()) }
         assertEquals("3", DrafHp(konteks).baca()["menu:m"])
+    }
+
+    private fun isiContoh(b: BasisData) {
+        Contoh.bahan.forEach(b::simpanBahan)
+        Contoh.menu.forEach(b::simpanMenu)
     }
 
     @Test fun nilaiPenjualanJujur() {
@@ -810,6 +816,7 @@ class LayarTest {
             version = 3
         } }
         val satu = BasisData(konteks)
+        isiContoh(satu)
         assertEquals(Contoh.menu, satu.bacaMenu().sortedBy { it.urutan })
         val r = BukuHitungan(satu, ZoneId.of("Asia/Makassar")) { saat }
         duaHitungan.forEach(r::taruh)
@@ -935,6 +942,8 @@ class LayarTest {
 
     @Test fun rincianContohHanyaDibaca() {
         aturan.setContent { TemaKloply(false) { AlurUtama(usaha()) } }
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(1)
+        aturan.onNodeWithText("Lihat contoh laporan").performScrollTo().performClick()
         aturan.onNodeWithText("Susu UHT full cream").performScrollTo().performClick()
         aturan.onNodeWithText("Data contoh, bukan data usahamu.", substring = true).assertIsDisplayed()
         aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()

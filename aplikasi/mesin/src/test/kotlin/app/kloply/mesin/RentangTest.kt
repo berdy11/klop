@@ -6,6 +6,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
 class RentangTest {
@@ -47,6 +49,15 @@ class RentangTest {
         assertEquals(des(24), pada("21:30"))
         assertEquals(des(23), pada("09:00"))
         assertEquals(des(23), pada("00:30"))
+    }
+
+    @Test fun jadwalHitungSelaluDiJamYangSama() {
+        // Dihitung setelah tutup: hari yang sama. Dihitung lewat tengah malam atau sebelum buka: sehari sesudah penjualannya.
+        assertEquals(LocalDateTime.of(2026, 12, 25, 22, 0), jadwalBerikut(des(18), LocalTime.of(22, 0)))
+        assertEquals(LocalDateTime.of(2026, 12, 26, 1, 0), jadwalBerikut(des(18), LocalTime.of(1, 0)))
+        fun pertama(jam: String) = jadwalPertama(ZonedDateTime.parse("2026-12-24T$jam:00+08:00[Asia/Makassar]"), LocalTime.of(22, 0)).toLocalDate()
+        assertEquals(des(24), pertama("20:00"))
+        assertEquals(des(25), pertama("22:00"))
     }
 
     @Test fun satuanYangEnakDibaca() {

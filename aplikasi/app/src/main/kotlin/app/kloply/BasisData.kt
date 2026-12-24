@@ -29,7 +29,11 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
-        if (lama < 2) buatMenu(db)
+        if (lama < 2) {
+            buatMenu(db)
+            Contoh.bahan.forEach { tulis(db, "bahan", isi(it)) }
+            Contoh.menu.forEach { tulis(db, it) }
+        }
         if (lama < 3) buatPenjualan(db)
         if (lama in 2..3) db.execSQL("ALTER TABLE menu ADD COLUMN arsip INTEGER NOT NULL DEFAULT 0")
         if (lama < 4) buatHitungan(db)
@@ -51,8 +55,6 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 menu_id TEXT NOT NULL REFERENCES menu(id) ON DELETE CASCADE, bahan_id TEXT NOT NULL REFERENCES bahan(id),
                 jumlah REAL CHECK(jumlah > 0), urutan INTEGER NOT NULL, PRIMARY KEY(menu_id, bahan_id))""",
         )
-        Contoh.bahan.forEach { tulis(db, "bahan", isi(it)) }
-        Contoh.menu.forEach { tulis(db, it) }
     }
 
     /** menu_id tanpa REFERENCES: penjualan lama tetap ada walau menunya dihapus. Tanggal ditulis "2026-12-24". */

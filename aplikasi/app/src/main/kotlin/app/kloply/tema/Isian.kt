@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -184,6 +185,8 @@ fun IsianTeks(
     onUbah: (String) -> Unit,
     papanKetik: KeyboardOptions,
     modifier: Modifier,
+    /** Dibacakan pembaca layar bila [label] saja belum jelas. */
+    namaBaca: String = label,
 ) {
     val w = Kloply.warna
     val bentuk = RoundedCornerShape(12.dp)
@@ -196,7 +199,7 @@ fun IsianTeks(
                 .padding(top = 8.dp)
                 .fillMaxWidth()
                 .onFocusChanged { fokus = it.isFocused }
-                .semantics { contentDescription = label }
+                .semantics { contentDescription = namaBaca }
                 .background(w.kartu, bentuk)
                 .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, bentuk),
             textStyle = HurufKloply.isi.copy(color = w.teks),
@@ -210,6 +213,32 @@ fun IsianTeks(
                 }
             },
         )
+    }
+}
+
+/** Terlihat seperti isian, tetapi isinya dipilih di lembar yang dibuka [onBuka]. */
+@Composable
+fun IsianPilih(label: String, contoh: String, nilai: String?, onBuka: () -> Unit, modifier: Modifier) {
+    val w = Kloply.warna
+    val bentuk = RoundedCornerShape(12.dp)
+    Column(modifier) {
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        Row(
+            Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+                .clip(bentuk)
+                .background(w.kartu)
+                .border(1.dp, w.garisIsian, bentuk)
+                .clickable(role = Role.Button, onClick = onBuka)
+                .semantics { contentDescription = label; stateDescription = nilai ?: contoh }
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(nilai ?: contoh, Modifier.weight(1f), style = HurufKloply.isi, color = if (nilai == null) w.teks3 else w.teks)
+            Panah()
+        }
     }
 }
 

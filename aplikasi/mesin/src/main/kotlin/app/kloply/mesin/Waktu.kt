@@ -1,6 +1,7 @@
 package app.kloply.mesin
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
@@ -83,7 +84,17 @@ fun tanggalJual(t: ZonedDateTime): LocalDate = if (t.hour < 4) t.toLocalDate().m
  * Hari penjualan terakhir yang sudah tercakup saat stok dihitung (cut-off, 01_mekanisme.md §2). Dari jam 15.00
  * dianggap dihitung setelah tutup; sebelumnya dianggap dihitung sebelum buka [D]. Pengguna tetap bisa menggantinya.
  */
-fun tanggalHitung(t: ZonedDateTime): LocalDate = if (t.hour >= 15) t.toLocalDate() else t.toLocalDate().minusDays(1)
+fun tanggalHitung(t: ZonedDateTime): LocalDate = if (t.hour >= MULAI_TUTUP) t.toLocalDate() else t.toLocalDate().minusDays(1)
+
+private const val MULAI_TUTUP = 15
+
+/** Hitungan seminggu setelah yang mencakup penjualan sampai [sampai], di jam yang sama setiap kali (01_mekanisme.md §7). */
+fun jadwalBerikut(sampai: LocalDate, jam: LocalTime): LocalDateTime =
+    sampai.plusWeeks(1).plusDays(if (jam.hour >= MULAI_TUTUP) 0 else 1).atTime(jam)
+
+/** Hari ini bila jamnya belum lewat, selain itu besok. */
+fun jadwalPertama(kini: ZonedDateTime, jam: LocalTime): ZonedDateTime =
+    kini.toLocalDate().plusDays(if (kini.toLocalTime() < jam) 0 else 1).atTime(jam).atZone(kini.zone)
 
 private val BULAN_PANJANG = listOf(
     "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember",

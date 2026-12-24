@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -66,6 +67,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolTeks
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
@@ -73,10 +75,12 @@ import java.time.LocalTime
 
 @Composable
 fun LayarBeranda(
-    /** Data pengguna, atau contoh sebelum stok pertama dihitung. */
+    /** Data pengguna, atau contoh bila [persiapan] null dan laporannya belum ada. */
     laporan: Laporan,
-    /** Terisi setelah stok awal dihitung dan laporan pertama belum ada. */
+    /** Terisi selama laporan pertama belum ada. */
     persiapan: Persiapan?,
+    /** Kosong bila namanya belum diisi. */
+    namaUsaha: String,
     ruangAtas: Dp,
     ruangBawah: Dp,
     onProfil: () -> Unit,
@@ -86,6 +90,9 @@ fun LayarBeranda(
     onMenu: () -> Unit,
     /** Membuka rincian bahan dengan nama ini. */
     onBahan: (String) -> Unit,
+    onLanjutkan: () -> Unit,
+    /** Membuka atau menutup laporan contoh. */
+    onContoh: (Boolean) -> Unit,
     jam: LocalTime = LocalTime.now(),
 ) {
     val w = Kloply.warna
@@ -96,7 +103,7 @@ fun LayarBeranda(
     Box(Modifier.fillMaxSize()) {
         // Diukur lebih dulu supaya daftar tahu tinggi kepalanya, tetapi digambar di atas daftar.
         KepalaBeranda(
-            isiKepala(laporan, persiapan), jam, kepala, ruangAtas,
+            isiKepala(laporan, persiapan, namaUsaha.ifBlank { null }), jam, kepala, ruangAtas,
             onProfil = onProfil, onLonceng = { lonceng = true }, onHitung = onHitung, onCatat = onCatat,
             modifier = Modifier.zIndex(1f),
         )
@@ -110,9 +117,10 @@ fun LayarBeranda(
                 )
             }
             if (persiapan != null) {
-                item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) } }
+                if (persiapan.langkah != null) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
+                item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) { onContoh(true) } } }
             } else {
-                isiLaporan(laporan, tepi, onJual, onMenu, onBahan)
+                isiLaporan(laporan, tepi, onJual, onMenu, onBahan) { onContoh(false) }
             }
         }
     }
@@ -122,9 +130,10 @@ fun LayarBeranda(
 }
 
 @Composable
-private fun isiKepala(l: Laporan, persiapan: Persiapan?): IsiKepala = when {
+private fun isiKepala(l: Laporan, persiapan: Persiapan?, usaha: String?): IsiKepala = when {
+    persiapan?.adaStokAwal == false -> kepalaBaru(persiapan, usaha)
     persiapan != null -> IsiKepala(
-        null, stringResource(R.string.siap_label), stringResource(R.string.siap_utama), angka = false,
+        usaha, stringResource(R.string.siap_label), stringResource(R.string.siap_utama), angka = false,
         keterangan = stringResource(R.string.siap_ket),
     )
     l.sendiri == null -> IsiKepala(
@@ -132,17 +141,36 @@ private fun isiKepala(l: Laporan, persiapan: Persiapan?): IsiKepala = when {
         beda = l.mingguLalu.lastOrNull()?.let { l.hilangRp - it.second }, contoh = true,
     )
     l.bahan.isEmpty() -> IsiKepala(
-        null, l.rentang, stringResource(R.string.lapor_belum_utama), angka = false, keterangan = stringResource(R.string.lapor_belum_ket),
+        usaha, l.rentang, stringResource(R.string.lapor_belum_utama), angka = false, keterangan = stringResource(R.string.lapor_belum_ket),
     )
     else -> IsiKepala(
-        null, stringResource(R.string.lapor_hilang, l.rentang), rupiah(l.hilangRp), beda = l.sendiri.sebelumnya?.let { l.hilangRp - it },
+        usaha, stringResource(R.string.lapor_hilang, l.rentang), rupiah(l.hilangRp), beda = l.sendiri.sebelumnya?.let { l.hilangRp - it },
     )
 }
 
-private fun LazyListScope.isiLaporan(laporan: Laporan, tepi: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onBahan: (String) -> Unit) {
+/** Sebelum stok awal dihitung: satu hal berikutnya, bukan angka contoh (butir 56). */
+@Composable
+private fun kepalaBaru(p: Persiapan, usaha: String?): IsiKepala {
+    val (utama, keterangan) = when {
+        p.terisi > 0 -> stringResource(R.string.baru_terputus) to stringResource(R.string.isi_sudah, p.terisi, p.bahan)
+        p.bahan == 0 -> stringResource(R.string.hitung_tanpa_bahan_judul) to stringResource(R.string.hitung_tanpa_bahan_ket)
+        else -> (p.berikut ?: stringResource(R.string.baru_hitung)) to
+            stringResource(R.string.hitung_perkiraan, p.bahan, menit(p.bahan)) + "\n" + stringResource(R.string.hitung_pertama_ket)
+    }
+    return IsiKepala(usaha, stringResource(R.string.hitung_pertama), utama, angka = false, keterangan = keterangan)
+}
+
+private fun LazyListScope.isiLaporan(
+    laporan: Laporan,
+    tepi: Modifier,
+    onJual: () -> Unit,
+    onMenu: () -> Unit,
+    onBahan: (String) -> Unit,
+    onTutupContoh: () -> Unit,
+) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
-    item { JudulLaporan(laporan, tepi.padding(top = 24.dp)) }
+    item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onTutupContoh) }
     if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu) }
     if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
     if (laporan.terbesar.isNotEmpty()) {
@@ -177,7 +205,7 @@ private fun LazyListScope.isiLaporan(laporan: Laporan, tepi: Modifier, onJual: (
 
 /** Rentangnya hanya teks sampai ada lebih dari satu laporan yang bisa dipilih (butir 81 dan 86). */
 @Composable
-private fun JudulLaporan(l: Laporan, modifier: Modifier) {
+private fun JudulLaporan(l: Laporan, modifier: Modifier, onTutupContoh: () -> Unit) {
     val w = Kloply.warna
     Column(modifier.fillMaxWidth()) {
         FlowRow(
@@ -188,7 +216,10 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier) {
             Text(stringResource(R.string.beranda_laporan), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
             Text(l.rentang, style = HurufKloply.kecil, color = w.teks2)
         }
-        if (l.sendiri == null) Text(stringResource(R.string.lapor_contoh), style = HurufKloply.keterangan, color = w.teks3)
+        if (l.sendiri == null) {
+            Text(stringResource(R.string.lapor_contoh), style = HurufKloply.keterangan, color = w.teks3)
+            TombolTeks(stringResource(R.string.baru_tutup_contoh), Modifier.offset(x = (-12).dp), onTutupContoh)
+        }
     }
 }
 

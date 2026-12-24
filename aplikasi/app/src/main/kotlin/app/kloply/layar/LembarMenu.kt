@@ -64,7 +64,7 @@ private fun JudulIsian(teks: String) =
 
 /** Harga di bawah Rp500 hampir pasti kurang tiga nol (butir 87) [D]; tetap boleh disimpan. */
 @Composable
-private fun UsulHarga(harga: Long?, onPakai: (String) -> Unit) {
+internal fun UsulHarga(harga: Long?, onPakai: (String) -> Unit) {
     if (harga != null && harga < 500) {
         TombolKedua(stringResource(R.string.harga_usul, rupiah(harga * 1000)), Modifier.padding(top = 8.dp)) { onPakai(rupiah(harga * 1000)) }
     }
@@ -237,7 +237,14 @@ fun LembarTambahBahan(
 
 /** Harga belanja satu bahan, dipakai di semua resep yang memakainya. */
 @Composable
-fun LembarHarga(nama: String, isian: IsianHarga, onTutup: () -> Unit, onSimpan: () -> Unit, onHapus: () -> Unit) {
+fun LembarHarga(
+    nama: String,
+    isian: IsianHarga,
+    onTutup: () -> Unit,
+    onSimpan: () -> Unit,
+    /** Null bila lembarnya dibuka dari luar resep. */
+    onHapus: (() -> Unit)?,
+) {
     val w = Kloply.warna
     var diminta by remember(isian) { mutableStateOf(false) }
     val pasti = isiPasti(isian.kemasan, isian.takar) != null
@@ -278,6 +285,6 @@ fun LembarHarga(nama: String, isian: IsianHarga, onTutup: () -> Unit, onSimpan: 
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }
-        TombolTeks(stringResource(R.string.resep_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
+        if (onHapus != null) TombolTeks(stringResource(R.string.resep_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
     }
 }

@@ -73,7 +73,16 @@ import kotlinx.coroutines.launch
 private const val SEHALAMAN = 20
 
 /** Satu baris yang bisa diisi: menu sekarang, atau menu yang sudah dihapus tetapi ada di catatan lama. */
-private data class BarisJual(val id: String, val nama: String, val harga: Long?)
+internal data class BarisJual(val id: String, val nama: String, val harga: Long?)
+
+internal fun barisJual(daftar: DaftarMenu, lama: Penjualan?): List<BarisJual> {
+    val dulu = lama?.isi?.associateBy { it.menuId }.orEmpty()
+    return daftar.menu.map { BarisJual(it.id, it.nama, dulu[it.id]?.harga ?: it.hargaJual) } +
+        dulu.values.filter { daftar.menu(it.menuId) == null }.map { BarisJual(it.menuId, it.nama, it.harga) }
+}
+
+internal fun terjual(baris: List<BarisJual>, isian: IsianJual): List<Terjual> =
+    baris.mapNotNull { b -> isian.jumlah(b.id)?.let { Terjual(b.id, b.nama, it, b.harga) } }
 
 /** Rekap penjualan per menu. Setiap angka langsung tersimpan sebagai isian yang bisa dilanjutkan. */
 @Composable
@@ -96,10 +105,8 @@ fun LayarPenjualan(
     var menuBaru by rememberSaveable(stateSaver = IsianMenu.Penyimpan) { mutableStateOf<IsianMenu?>(null) }
     val lama = buku.isi.find { it.id == isian.ubahId }
 
-    val hargaLama = lama?.isi?.associateBy { it.menuId }.orEmpty()
-    val baris = daftar.menu.map { BarisJual(it.id, it.nama, hargaLama[it.id]?.harga ?: it.hargaJual) } +
-        hargaLama.values.filter { daftar.menu(it.menuId) == null }.map { BarisJual(it.menuId, it.nama, it.harga) }
-    val terjual = baris.mapNotNull { b -> isian.jumlah(b.id)?.let { Terjual(b.id, b.nama, it, b.harga) } }
+    val baris = barisJual(daftar, lama)
+    val terjual = terjual(baris, isian)
     val porsi = terjual.sumOf { it.jumlah }
     val salah = baris.firstOrNull { isian.salah(it.id) }
     val kurang = when {
@@ -250,7 +257,7 @@ private fun PilihTanggal(buku: BukuPenjualan, terpilih: Rentang, onPilih: (Renta
 }
 
 @Composable
-private fun KosongMenu(belumAda: Boolean) {
+internal fun KosongMenu(belumAda: Boolean) {
     val w = Kloply.warna
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
@@ -267,7 +274,7 @@ private fun KosongMenu(belumAda: Boolean) {
 }
 
 @Composable
-private fun BarisIsi(b: BarisJual, isian: IsianJual, terakhir: Boolean, onTulis: (String) -> Unit, onGeser: (Int) -> Unit) {
+internal fun BarisIsi(b: BarisJual, isian: IsianJual, terakhir: Boolean, onTulis: (String) -> Unit, onGeser: (Int) -> Unit) {
     val w = Kloply.warna
     val tumpuk = hurufBesar()
     val pengatur: @Composable (Modifier) -> Unit = { m ->
@@ -301,7 +308,7 @@ private fun BarisIsi(b: BarisJual, isian: IsianJual, terakhir: Boolean, onTulis:
 
 /** Tanggal yang sama tidak pernah dihitung dua kali: diganti, atau ditambahkan bila tanggalnya persis sama. */
 @Composable
-private fun LembarBentrok(
+internal fun LembarBentrok(
     ada: List<Penjualan>,
     rentang: Rentang,
     porsi: Long,

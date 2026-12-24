@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.ceil
 
 /** Sekitar 7 menit untuk 15 bahan (perkiraan) [D]; diganti catatan waktu usaha sendiri setelah data tersimpan. */
-private fun menit(jumlahBahan: Int) = ceil(jumlahBahan * 7 / 15.0).toInt().coerceAtLeast(1)
+internal fun menit(jumlahBahan: Int) = ceil(jumlahBahan * 7 / 15.0).toInt().coerceAtLeast(1)
 
 @Composable
 fun LayarHitung(

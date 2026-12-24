@@ -1,0 +1,180 @@
+package app.kloply
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.kloply.mesin.Modal
+import java.time.Instant
+import java.time.LocalTime
+
+/** [kode] disimpan di HP. */
+enum class JenisUsaha(val kode: String, @param:StringRes val nama: Int, @param:StringRes val isi: Int, @param:DrawableRes val ikon: Int) {
+    KOPI("kopi", R.string.jenis_kopi, R.string.jenis_kopi_isi, R.drawable.ic_kopi),
+    KAFE("kafe", R.string.jenis_kafe, R.string.jenis_kafe_isi, R.drawable.ic_toko),
+    RESTO("resto", R.string.jenis_resto, R.string.jenis_resto_isi, R.drawable.ic_api),
+    BAKERI("bakeri", R.string.jenis_bakeri, R.string.jenis_bakeri_isi, R.drawable.ic_kotak),
+    LAIN("lain", R.string.jenis_lain, R.string.jenis_lain_isi, R.drawable.ic_tambah),
+}
+
+/** Urutan persiapan (01_mekanisme.md §11). [HASIL] bukan langkah isian. */
+enum class LangkahSetup {
+    USAHA, JUAL, RESEP, HARGA, HASIL;
+
+    val nomor get() = minOf(ordinal + 1, BANYAK)
+
+    companion object { const val BANYAK = 4 }
+}
+
+/**
+ * Isian persiapan. Setiap ketikan langsung tersimpan, jadi persiapannya bisa ditunda dan dilanjutkan
+ * dari tempat yang sama (butir 56).
+ */
+class SetupAwal(private val simpanan: SimpananDraf) {
+    private var isi by mutableStateOf(simpanan.baca())
+
+    private fun tulis(kunci: String, nilai: String?) {
+        isi = if (nilai.isNullOrEmpty()) isi - kunci else isi + (kunci to nilai)
+        simpanan.tulis(isi)
+    }
+
+    /** Layar perkenalan sudah dilewati. */
+    var kenal: Boolean
+        get() = isi["kenal"] != null
+        set(v) = tulis("kenal", if (v) "1" else null)
+
+    var jenis: JenisUsaha?
+        get() = JenisUsaha.entries.find { it.kode == isi["jenis"] }
+        set(v) = tulis("jenis", v?.kode)
+
+    /** Ditulis sendiri bila [jenis] adalah [JenisUsaha.LAIN]. */
+    var jenisLain: String
+        get() = isi["jenis_lain"].orEmpty()
+        set(v) = tulis("jenis_lain", v)
+
+    var nama: String
+        get() = isi["nama"].orEmpty()
+        set(v) = tulis("nama", v.take(60))
+
+    /** Jam hitung stok; null bila belum dipilih. */
+    var jam: LocalTime?
+        get() = isi["jam"]?.let(LocalTime::parse)
+        set(v) = tulis("jam", v?.toString())
+
+    var langkah: LangkahSetup
+        get() = LangkahSetup.entries.find { it.name == isi["langkah"] } ?: LangkahSetup.USAHA
+        set(v) = tulis("langkah", v.name)
+
+    /** Persiapan ditutup dengan "Nanti". */
+    var ditunda: Boolean
+        get() = isi["ditunda"] != null
+        set(v) = tulis("ditunda", if (v) "1" else null)
+
+    var selesai: Boolean
+        get() = isi["selesai"] != null
+        set(v) = tulis("selesai", if (v) "1" else null)
+
+    /** Null sebelum memilih; true bila penjualannya memang belum pernah dicatat. */
+    var tanpaPenjualan: Boolean?
+        get() = isi["tanpa_jual"]?.toBoolean()
+        set(v) = tulis("tanpa_jual", v?.toString())
+
+    /** Penjualan yang disimpan dari persiapan, supaya langkahnya bisa dibuka lagi tanpa mencatat dua kali. */
+    var jualId: String?
+        get() = isi["jual_id"]
+        set(v) = tulis("jual_id", v)
+
+    /** Menu yang resepnya diisi lebih dulu; null berarti dipilihkan. */
+    var menuId: String?
+        get() = isi["menu_id"]
+        set(v) = tulis("menu_id", v)
+
+    /** Jenis yang menu contohnya sedang terpasang. */
+    var terpasang: String?
+        get() = isi["terpasang"]
+        private set(v) = tulis("terpasang", v)
+
+    /** Persiapan belum selesai, tetapi langkah pertamanya sudah. */
+    val berjalan get() = !selesai && terpasang != null
+
+    /** Yang sudah memakai aplikasi sebelum ada persiapan tidak disuruh mengulang dari awal. */
+    fun sesuaikan(u: Usaha) {
+        if (selesai || jenis != null) return
+        if (u.buku.isi.isNotEmpty() || u.jual.isi.isNotEmpty() || u.riwayat.isi.isNotEmpty() || u.daftar.semuaMenu.any { !it.contoh }) {
+            kenal = true
+            selesai = true
+        }
+    }
+
+    /**
+     * Menu contoh mengikuti jenis usaha. Contoh lama yang belum disentuh diganti; menu yang sudah diubah
+     * atau sudah ada penjualannya tetap (03_audit_bagaimana_jika.md).
+     */
+    fun pasangContoh(daftar: DaftarMenu) {
+        val j = jenis ?: return
+        if (terpasang == j.kode) return
+        daftar.hapusContoh()
+        val (menu, bahan) = contohUsaha(j)
+        val id = bahan.associate { b -> b.id to (daftar.cariBahan(b.nama) ?: b.also(daftar::taruh)).id }
+        menu.filter { m -> daftar.semuaMenu.none { it.id == m.id } && daftar.cariMenu(m.nama) == null }.forEach { m ->
+            val urutan = (daftar.semuaMenu.maxOfOrNull { it.urutan } ?: 0) + 1
+            daftar.taruh(m.copy(urutan = urutan, resep = m.resep.map { it.copy(bahanId = id.getValue(it.bahanId)) }))
+        }
+        menuId = null
+        terpasang = j.kode
+    }
+
+    fun penjualan(u: Usaha): Penjualan? = jualId?.let { id -> u.jual.isi.find { it.id == id } }
+
+    /** Menu untuk langkah resep: yang dipilih, lalu yang paling laris dan sudah ada bahannya, lalu yang paling laris. */
+    fun menu(u: Usaha): Menu? {
+        menuId?.let(u.daftar::menu)?.let { return it }
+        val laku = penjualan(u)?.isi.orEmpty().filter { it.jumlah > 0 }.sortedByDescending { it.jumlah }.mapNotNull { u.daftar.menu(it.menuId) }
+        val calon = laku.ifEmpty { u.daftar.menu }
+        return calon.firstOrNull { u.daftar.modal(it) != Modal.BelumAda } ?: calon.firstOrNull { it.resep.isNotEmpty() } ?: calon.firstOrNull()
+    }
+}
+
+/**
+ * Menu dan bahan contoh per jenis usaha, tanpa harga: harga belanja dan harga jual selalu diisi pengguna,
+ * supaya angka contoh tidak terbaca sebagai hasil usahanya. Takaran hanya ada untuk kopi dan ditandai
+ * perkiraan; jenis lain belum ada sumbernya, jadi takarannya kosong.
+ */
+fun contohUsaha(j: JenisUsaha): Pair<List<Menu>, List<Bahan>> {
+    fun kopi(vararg urutan: Int) = Contoh.menu.filter { it.urutan in urutan }.map { it.copy(hargaJual = null) }
+
+    fun bahan(id: String, nama: String, takar: String, kemasan: String, isi: Double) =
+        Bahan("contoh-$id", nama, takar, kemasan, isi, null, Instant.EPOCH, contoh = true)
+
+    fun menu(id: String, nama: String, kelompok: Kelompok, vararg resep: String) =
+        Menu("contoh-$id", nama, kelompok, null, resep.map { IsiResep("contoh-$it", null) }, 0, contoh = true)
+
+    val menu = when (j) {
+        JenisUsaha.KOPI -> kopi(1, 2, 3, 4, 5, 8, 9)
+        JenisUsaha.KAFE -> kopi(1, 2, 3, 10) + menu("kentang", "Kentang goreng", Kelompok.CAMILAN)
+        JenisUsaha.RESTO -> listOf(
+            menu("nasi-ayam", "Nasi ayam goreng", Kelompok.MAKANAN, "ayam", "beras", "minyak"),
+            menu("nasi-telur", "Nasi telur balado", Kelompok.MAKANAN),
+            menu("nasi-rendang", "Nasi rendang", Kelompok.MAKANAN),
+            menu("kangkung", "Tumis kangkung", Kelompok.MAKANAN),
+            menu("es-teh", "Es teh manis", Kelompok.NON_KOPI),
+        )
+        JenisUsaha.BAKERI -> listOf(
+            menu("roti-cokelat", "Roti cokelat", Kelompok.MAKANAN, "terigu", "gula", "mentega", "telur"),
+            menu("donat", "Donat gula", Kelompok.MAKANAN),
+            menu("roti-sobek", "Roti sobek", Kelompok.MAKANAN),
+            menu("roti-tawar", "Roti tawar", Kelompok.MAKANAN),
+            menu("bolu", "Bolu pandan", Kelompok.MAKANAN),
+        )
+        JenisUsaha.LAIN -> emptyList()
+    }
+    val semua = Contoh.bahan.map { it.copy(harga = null) } + listOf(
+        bahan("ayam", "Ayam", "potong", "potong", 1.0), bahan("beras", "Beras", "gram", "kg", 1000.0),
+        bahan("minyak", "Minyak goreng", "ml", "liter", 1000.0), bahan("terigu", "Tepung terigu", "gram", "kg", 1000.0),
+        bahan("gula", "Gula pasir", "gram", "kg", 1000.0), bahan("mentega", "Mentega", "gram", "kg", 1000.0),
+        bahan("telur", "Telur", "butir", "butir", 1.0),
+    )
+    val dipakai = menu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
+    return menu to semua.filter { it.id in dipakai }
+}
