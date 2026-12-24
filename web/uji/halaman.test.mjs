@@ -239,7 +239,7 @@ test('papan ketik yang tidak memberi tahu: isiannya naik ke paruh atas', async (
   const nama = h.getByLabel('Nama panggilanmu');
   await nama.tap();
   await h.waitForTimeout(900);
-  await terlihat(h, nama, 560 * .55, 'nama');
+  await terlihat(h, nama, 560 * .5, 'nama');
   await h.tekan('Mulai hitung');
   await h.waitForTimeout(400);
   assert.equal(await h.evaluate(() => document.documentElement.style.getPropertyValue('--papan')), '0px');

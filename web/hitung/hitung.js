@@ -92,7 +92,7 @@ lembar.addEventListener('click', e => { if (e.target === lembar) lembar.close();
 
 // ---------- Papan ketik ----------
 
-const PERKIRAAN = .45; // [D] bagian layar yang tertutup papan ketik, bila browsernya tidak memberi tahu
+const PERKIRAAN = .5; // [D] bagian layar yang tertutup papan ketik, bila browsernya tidak memberi tahu
 const akar = document.documentElement;
 const pandang = window.visualViewport;
 let papan = 0, penuh = 0, lebar = 0, duga = false, jamDuga;

@@ -1,0 +1,12 @@
+@font-face{font-family:Inter;src:url(../../aplikasi/app/src/main/res/font/inter.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Inter,sans-serif;color:#332E29}
+.madu{background:
+ radial-gradient(75% 70% at 102% 8%,#ffb05cd9,#ffb05c66 45%,transparent),
+ radial-gradient(80% 75% at -4% 62%,#ff9e68cc,#ff9e6855 45%,transparent),
+ radial-gradient(70% 60% at 8% -4%,#fff1d6f2,#fff1d677 45%,transparent),
+ radial-gradient(75% 60% at 104% 88%,#ff9254b8,#ff925455 45%,transparent),
+ radial-gradient(60% 45% at 50% 104%,#ffd696d9,#ffd69666 45%,transparent),
+ linear-gradient(#ffddb4,#ffcf9f)}
+.a{position:absolute}
+.bayang{position:absolute;border-radius:50%;filter:blur(18px)}

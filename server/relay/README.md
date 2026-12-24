@@ -1,6 +1,6 @@
 # Relay link hitung
 
-> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **SQL sudah terpasang** di proyek Supabase Kloply dengan izin pemilik (25 Des 2026); kedua filenya tidak diubah lagi, dan perubahan berikutnya memakai file baru. **Halamannya aktif di `go.kloply.cloud`** dan aplikasinya sudah menampilkan link hitung (25 Des 2026); belum dicoba lewat WhatsApp sungguhan. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
+> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **SQL sudah terpasang** di proyek Supabase Kloply dengan izin pemilik (25 Des 2026); kedua filenya tidak diubah lagi, dan perubahan berikutnya memakai file baru. **Halamannya aktif di `go.kloply.cloud`** dan aplikasinya sudah menampilkan link hitung (25 Des 2026), dan pemilik sudah mencobanya lewat WhatsApp. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
 
 Dasar: `01_mekanisme.md` §7 (link tanpa akun, 12 jam, bisa diisi offline, hitung buta), §9 (nama panggilan saja), §12; `skills/backend-data/SKILL.md`. Keputusan pemilik, 24 Des 2026 (`desain/03_audit_bagaimana_jika.md`): link hitung tidak mewajibkan akun, dan kalau dua orang mengisi link yang sama, keduanya ditampilkan lalu pemilik memilih.
 
@@ -57,6 +57,18 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 - **Tanpa sinyal di HP pemilik:** link belum bisa dibuat, dan aplikasinya mengatakan itu. Menghitung sendiri tetap jalan.
 - **Karyawan membetulkan angka saat pemilik hendak menyetujui:** aplikasi mengambil kiriman terbaru dulu, paling lama 4 detik [D]. Kalau berubah, persetujuannya batal dan pemilik diminta mengecek lagi.
 - **HP pemilik tidak dibuka lebih dari 7 hari:** hasil terhapus dan perlu dihitung ulang.
+
+## Papan ketik di halaman karyawan
+
+Isian yang sedang diketik tidak boleh tertutup papan ketik atau tombol bawah (temuan pemilik, 25 Des 2026; `desain/00_aturan_tertinggi_uiux.md` butir 72 dan 88). Browser memperlakukan papan ketik dengan tiga cara, dan `web/hitung/hitung.js` menangani semuanya:
+
+| Yang terjadi | Contoh | Yang dilakukan halaman |
+|---|---|---|
+| Halamannya ikut mengecil | Chrome Android dengan `interactive-widget=resizes-content` | isian digulir sampai di atas tombol |
+| Hanya bidang pandangnya yang mengecil | Safari iPhone | tombol dan lembar bawah dinaikkan setinggi papan ketik, lalu isian digulir |
+| Tidak ada pemberitahuan | WebView Android sebelum versi 139, di aplikasi yang tidak mengurusnya sendiri | papan ketik dianggap menutup separuh layar [D], dan isian dinaikkan ke paruh atas |
+
+Sumber, dibuka 25 Des 2026: https://developer.chrome.com/blog/viewport-resize-behavior dan https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets. Dites di `web/uji/halaman.test.mjs` (tiga cara, disimulasikan) dan `.github/workflows/ponsel.yml` (Chrome 124 di emulator dengan papan ketik sungguhan, dijalankan bila perlu). Belum dicoba di iPhone sungguhan.
 
 ## Memasang
 
