@@ -61,12 +61,15 @@ label { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--t
 .isian:focus { outline: 2px solid var(--aksen); outline-offset: -1px }
 .isian::placeholder { color: var(--teks3); opacity: .8 }
 
+/* Menahan + atau − di iPhone menyeleksi teks terdekat dan memunculkan menu Salin, walau tombolnya sendiri tidak bisa diseleksi. */
+.hitung, .hitung ~ .kaki { -webkit-user-select: none; user-select: none }
+.hitung input { -webkit-user-select: text; user-select: text }
 .hitung { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 24px 0 0 }
 .nama { font-size: 1.75rem; line-height: 2.25rem }
 .petunjuk { min-height: 1.375rem }
 .awas { color: var(--sedang) }
 .langkah { display: flex; align-items: center; gap: 8px; margin-top: 12px }
-.bulat { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--garis-tombol); background: var(--kartu); touch-action: none; user-select: none; transition: transform .25s }
+.bulat { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--garis-tombol); background: var(--kartu); touch-action: none; transition: transform .25s }
 .bulat:disabled { opacity: .45 }
 .jumlah { position: relative; flex: 1; min-width: 0; min-height: 64px; display: grid; place-items: center; border: 1px solid var(--garis-isian); border-radius: 16px; background: var(--kartu); cursor: text; overflow: hidden }
 .jumlah:focus-within { outline: 2px solid var(--aksen); outline-offset: -1px }

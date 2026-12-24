@@ -228,7 +228,7 @@ function layarMulai() {
     h('div', { class: 'atas24' },
       h('label', { for: 'nama' }, 'Nama panggilanmu (boleh dikosongkan)'),
       h('input', {
-        id: 'nama', class: 'isian', value: S.nama, placeholder: 'Contoh: Rina', maxlength: 30, autocomplete: 'nickname', enterkeyhint: 'done',
+        id: 'nama', class: 'isian', value: S.nama, placeholder: 'Contoh: Rina', maxlength: 30, autocomplete: 'nickname', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done',
         oninput: e => { S.nama = e.target.value; simpan(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); },
       }),
       h('p', { class: 'ket atas8' }, 'Hanya nama panggilan yang disimpan, dan bisa dihapus pemilik kapan saja.')),
@@ -367,7 +367,7 @@ function layarIsi() {
 
   function tempatLain() {
     const b = bahan[posisi], sini = S.isi[posisi] ?? 0;
-    const di = h('input', { id: 'lainDi', class: 'isian', placeholder: 'Contoh: gudang', maxlength: 40, enterkeyhint: 'next' });
+    const di = h('input', { id: 'lainDi', class: 'isian', placeholder: 'Contoh: gudang', maxlength: 40, autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next' });
     const banyak = h('input', { id: 'lainBanyak', class: 'isian', placeholder: 'Contoh: 2', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'done' });
     const kurangnya = h('p', { class: 'kecil tengah' }, 'Isi jumlahnya dulu');
     const pakai = tombol('Tambahkan', () => {

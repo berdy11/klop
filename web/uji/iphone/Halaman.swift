@@ -29,7 +29,13 @@ final class Halaman: XCTestCase {
     /// Mengetuk isian, lalu memastikan isiannya terlihat di atas papan ketik.
     private func ketuk(_ isian: XCUIElement, _ nama: String) {
         isian.tap()
-        let muncul = papan.waitForExistence(timeout: 20)
+        var muncul = papan.waitForExistence(timeout: 10)
+        if !muncul {
+            // Di iOS 26 Safari menampilkan gelembung perkenalannya sendiri, dan ketukan pertama hanya menutupnya.
+            print("CATATAN \(nama) diketuk dua kali")
+            isian.tap()
+            muncul = papan.waitForExistence(timeout: 20)
+        }
         periksa("papan ketik muncul di \(nama)", muncul)
         let kenalan = safari.buttons["Continue"]
         if kenalan.exists { kenalan.tap() }
@@ -50,7 +56,7 @@ final class Halaman: XCTestCase {
         safari.open(URL(string: ProcessInfo.processInfo.environment["ALAMAT"]!)!)
         guard tombol("Mulai hitung").waitForExistence(timeout: 120) else { return periksa("halaman terbuka", false) }
         let petunjuk = safari.buttons["Close"].firstMatch
-        if petunjuk.exists && petunjuk.isHittable { petunjuk.tap() }
+        if petunjuk.waitForExistence(timeout: 15) && petunjuk.isHittable { petunjuk.tap() }
         potret("buka")
 
         ketuk(web.textFields.firstMatch, "nama")
@@ -67,6 +73,7 @@ final class Halaman: XCTestCase {
         tombol("Tambah satu").press(forDuration: 2)
         Thread.sleep(forTimeInterval: 1)
         potret("ditahan")
+        periksa("menahan tombol tidak memunculkan menu Salin", !safari.menuItems["Copy"].exists)
         let ditahan = Int(isi(jumlah)) ?? 0
         periksa("tombol yang ditahan terus menambah", ditahan >= 4, isi(jumlah))
         Thread.sleep(forTimeInterval: 1)
