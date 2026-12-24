@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -1087,6 +1088,12 @@ class LayarTest {
         aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToNode(hasText("Tambah bahan"))
         aturan.onNodeWithText("Lihat 20 lagi").performScrollTo().performClick()
         aturan.onNodeWithText("Bahan nomor 40").assertExists()
+
+        // Yang dicari tetapi tidak ada langsung menjadi nama bahan barunya.
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(3)
+        aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("Kayu manis")
+        aturan.onNodeWithText("Tambah bahan").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("Nama bahan").assertTextEquals("Kayu manis")
     }
 
     @Test fun pilihBahanSaatMenghitungBisaDicari() {

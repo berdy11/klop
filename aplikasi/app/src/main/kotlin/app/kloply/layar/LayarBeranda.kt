@@ -27,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -272,9 +273,9 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier, onPeriode: (() -> Unit)
                 val nama = stringResource(R.string.periode_nama, l.rentang)
                 val ubah = stringResource(R.string.periode_ubah)
                 Row(
-                    // Bidang sentuhnya melebar ke tepi; tulisannya tetap sejajar dengan isi.
-                    Modifier.offset(x = 12.dp).clip(CircleShape).clickable(onClickLabel = ubah, role = Role.Button, onClick = onPeriode)
-                        .semantics { contentDescription = nama }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                    // Tanpa jarak samping: sejajar dengan isi, di kanan judul maupun saat turun ke baris berikutnya.
+                    Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = ubah, role = Role.Button, onClick = onPeriode)
+                        .semantics { contentDescription = nama }.heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(l.rentang, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)

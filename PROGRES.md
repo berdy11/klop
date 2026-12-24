@@ -67,6 +67,7 @@ Cara memperbarui:
 - Catat dan resep: 8 pilihan tampil dulu, sisanya lewat kolom cari; yang terakhir dipakai di depan; daftar menampilkan 20 catatan lalu "Lihat lagi"; total di bawah Rp500 ditanya ulang ([D]).
 - Menu: menu contoh terisi di awal dan bisa dihapus sekaligus; yang sudah diubah dianggap milik pengguna. Harga bahan mengikuti yang lebih baru antara belanja di Catat dan harga di resep. Langkah + dan − 1, atau 5 bila takarannya di atas 20 gram/ml ([D]).
 - Laporan ([D], perlu disetujui pemilik): (1) hitungan dari jam 15.00 dianggap setelah tutup toko, sebelumnya dianggap sebelum buka, dan bisa diganti sebelum dikirim; (2) resep yang dibetulkan ikut mengubah laporan lama; (3) total penjualan yang melewati tanggal hitung dibagi rata per hari dan ditandai perkiraan; (4) hitungan berikutnya seminggu setelah yang terakhir; (5) laporan sebelumnya hanya dibandingkan bila lama harinya beda paling banyak satu hari.
+- Periode laporan dan daftar hitung ([D], perlu disetujui pemilik): (1) beberapa laporan digabung dari stok awal pertama ke stok akhir terakhir, dan batas rupiahnya dikalikan banyaknya laporan; (2) kata "laporan" menggantikan "minggu"; (3) grafik menampilkan paling banyak 12 laporan; (4) bahan yang dikeluarkan dari daftar hitung tetap ada di resep, dan bisa dipilih lagi; (5) bahan yang belum ada di resep dihitung stoknya, tetapi selisihnya ditulis "belum bisa dibandingkan"; (6) petunjuk "Tahan tombolnya supaya lebih cepat" muncul setelah lima ketukan.
 - Rincian bahan ([D], perlu disetujui pemilik): (1) urutan sebab: yang ada petunjuknya di data lebih dulu, paling banyak tiga; (2) "Mungkin" berarti ada petunjuk di data, selain itu "Cek dulu"; (3) belanja dianggap mungkin dobel bila jumlah dan totalnya sama dalam 24 jam; (4) lonjakan berarti 2 kali biasanya; takaran dicurigai bila dua laporan sebelumnya juga lebih; (5) sebab tidak dicari bila selisihnya masih dalam batas biasanya.
 - Rapor Menu ([D], perlu disetujui pemilik): (1) 14 hari dihitung dari hari yang ada catatan penjualannya, bukan hari kalender; (2) minimal 3 menu yang terjual; (3) menu yang tidak pernah ditulis jumlahnya di rentang itu tidak ikut dibandingkan dan disebut namanya, yang ditulis 0 tetap ikut; (4) "nyaris" berarti kurang dari 25% di bawah batas laku atau 5% di bawah batas untung; (5) satu baris "Yang biasa dicoba" ditambahkan di lembar simulasi, isinya dari `ilmu/02_menu_engineering.md` §3; (6) paling banyak 10 gelembung, sisanya "+N lagi".
 - Persiapan pengguna baru ([D], perlu disetujui pemilik): (1) nama usaha dan jam hitung wajib diisi menurut butir 62, sedangkan `desain/04_perilaku_pengguna.md` §4 no. 6 dan §5 menyarankan boleh dilewati; aplikasi mengikuti butir 62; (2) harga contoh tidak dipasang, supaya angka contoh tidak terbaca sebagai hasil usaha pengguna; (3) menu contoh warung, kafe, dan bakeri tanpa takaran, karena belum ada sumbernya; (4) "Lihat contoh laporan" menggantikan laporan contoh yang dulu langsung tampil di Beranda; (5) roda jam mulai dari 22.00 dengan menit per 5; (6) hitungan berikutnya memakai jam yang dipilih, dan jam sebelum 15.00 jatuh sehari sesudah penjualan terakhirnya; (7) menu contoh yang sudah ada penjualannya tidak ikut terhapus saat contohnya dihapus.
@@ -83,11 +84,11 @@ Cara memperbarui:
 ## Langkah berikutnya (usulan)
 
 - Lanjutkan pemindahan prototipe ke Android: persetujuan hitungan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
-- Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
+- Yang ditunda dari Beranda dan Hitung stok: Kirim ke WA, link hitung, dan ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
-- Yang ditunda dari laporan: laporan periode lama, tempat simpan bahan, dan tanggal belanja yang bisa diubah dari tab Catat.
+- Yang ditunda dari laporan: tempat simpan bahan (jadi daftar Hitung belum dikelompokkan per lokasi), dan tanggal belanja yang bisa diubah dari tab Catat.
 - Yang ditunda dari rincian bahan: Uji takar dengan hasil yang disimpan (3 atau 6 sampel, `01_mekanisme.md` §4 dan §8), catatan tim dan foto, jejak revisi (siapa dan kapan), serta peringatan bila bahan terbuang tercatat melonjak (`01_mekanisme.md` §3).
 - Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
 - Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu).
@@ -105,6 +106,38 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: periode laporan di Beranda, serta cari dan tambah bahan di Hitung
+
+Permintaan pemilik ("Beranda dan Hitung"). Dasar: `prototipe/index.html`; `desain/00_aturan_tertinggi_uiux.md` butir 34, 76, 81, 86, 87; `desain/02_motion_interaksi.md` (tekan lama, jeda 400 ke 80 ms); `desain/04_perilaku_pengguna.md` §3 dan baris "Panduan umum mudah lupa"; `01_mekanisme.md` §2; HIG Steppers, Search fields, dan Pickers (dibaca 24 Des 2026, dicatat di `desain/00_desain_sistem.md`). File: `aplikasi/`, `desain/`, `bahasa/01_glosarium_ui.md`.
+
+- **Periode laporan:** tulisan kecil di kanan judul "Laporan" bisa diketuk bila sudah ada dua laporan. Pilihannya: terbaru, sebelumnya, 2 atau 4 laporan terakhir, semua, atau tanggal sendiri lewat kalender. Satu ketukan di kalender memilih seluruh periodenya.
+- **Laporan lama:** total dan bandingannya muncul di bagian laporan, rentangnya ditandai di grafik, dan bahannya membuka rincian periode itu. Kepala Beranda tetap laporan terbaru.
+- **Tambah bahan di Hitung:** bahan yang sudah dikenal cukup diketuk. Bahan baru diisi nama, satuan hitung, dan isinya bila belum pasti (kg dan liter tidak ditanya lagi).
+- **Keluarkan bahan dari daftar hitung**, bisa diurungkan. Resepnya tidak berubah.
+- **Cari bahan** muncul bila bahannya lebih dari 20, di daftar Hitung dan di "Pilih bahan" saat menghitung.
+- **Tekan lama + dan −** mengulang makin cepat, di Hitung, Catat, resep, dan Penjualan. Mengangkat jari tidak menambah satu langkah lagi.
+- **Beranda** menampilkan lima baris per daftar, sisanya lewat "Lihat semua".
+- **Data:** SQLite naik ke versi 6 (pilihan dihitung atau tidak, per bahan); data lama tetap ada. Cadangan ikut membawanya; server tidak perlu diubah.
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: pemilik yang menghitung sendiri di rak, dan melihat laporan lama saat ada yang janggal.
+2. Di mana: gudang dan dapur, satu tangan memegang barang.
+3. Tangan: + dan − di tengah bawah; pilihan periode di lembar bawah.
+4. Terburu: pencarian langsung menyaring sejak huruf pertama.
+5. Ketukan: 18 kotak cukup satu tekanan sekitar 3 detik (perkiraan dari jeda di atas), bukan 18 ketukan. Laporan sebelumnya dua ketukan.
+6. Malas: tidak ada yang wajib diatur; daftar hitung tetap mengikuti resep.
+7. Tidak membaca: yang kurang disebut di atas tombolnya, satu per satu.
+8. Mengingat: bahan yang pernah dipakai tampil sebagai pilihan.
+9. Terputus: isian bahan baru bisa dibuka lagi; periode yang dipilih tetap setelah membuka rincian.
+10. Salah: menambah dan mengeluarkan bahan bisa diurungkan; nama yang sama ditolak.
+11. Kondisi buruk: dilihat di 320 dp, huruf 200%, mode gelap, dan 100 bahan.
+12. Percaya: periode gabungan menulis bahwa totalnya bisa sedikit berbeda dari jumlah tiap laporan.
+13. Sering dipakai: petunjuk tekan lama berhenti muncul setelah dicoba.
+14. Bukti: ambang lima ketukan dan 12 laporan masih dugaan [D].
+
+**Belum diperiksa:** tekan lama dan getarnya di HP sungguhan, serta TalkBack.
 
 ### 24 Des 2026: hasil coba di HP pemilik (papan ketik, suara, mode, Rp, gambar)
 

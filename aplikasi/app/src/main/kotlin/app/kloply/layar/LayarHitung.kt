@@ -199,7 +199,11 @@ fun LayarHitung(
                 }
             }
             item {
-                TombolKedua(stringResource(R.string.resep_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) { bukaTambah(IsianBahanHitung()) }
+                TombolKedua(stringResource(R.string.resep_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
+                    // Yang dicari tetapi tidak ada tidak perlu diketik lagi.
+                    val dicari = cari.trim().takeIf { c -> hitungan.total > BANYAK_CARI && hitungan.bahan.none { it.nama.contains(c, ignoreCase = true) } }
+                    bukaTambah(IsianBahanHitung(dicari.orEmpty()))
+                }
             }
             if (daftar.bahanDihitung.any { it.contoh }) {
                 item {
