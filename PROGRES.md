@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, dan alur Hitung stok sampai kirim sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Catat, Menu, dan Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi sudah tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, dan Catat (belanja, terbuang, dipakai sendiri) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Menu dan Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi dan semua catatan sudah tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -64,15 +64,16 @@ Cara memperbarui:
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
 - ID paket `app.kloply`: tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
+- Catat: pilihan cepat paling banyak 8 bahan, yang terakhir dipakai di depan; daftar menampilkan 20 catatan lalu "Lihat lagi"; total di bawah Rp500 ditanya ulang ([D]).
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan pemindahan prototipe ke Android: rincian bahan, Catat, Menu, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Lanjutkan pemindahan prototipe ke Android: rincian bahan, Menu, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
-- Penyimpanan data di HP, supaya laporan dihitung dari hitungan pengguna, bukan data contoh.
+- Yang ditunda dari Catat: Penjualan, Pindah bahan, Perlu dicocokkan, belanja rutin, kolom cari bahan, dan suara tambah atau hapus. Tombolnya belum dipasang.
+- Hubungkan catatan dan hitungan yang tersimpan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Perlu daftar bahan, resep, dan penjualan milik pengguna.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
-- Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
 - Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
@@ -83,6 +84,34 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: layar Catat di aplikasi Android
+
+Permintaan pemilik ("Ya, lanjut Catat"). Dasar: `prototipe/index.html` bagian Catat, `01_mekanisme.md` §6, `desain/00_aturan_tertinggi_uiux.md` butir 61–63, 66, 72, 78, 86, 87. File: `aplikasi/`.
+
+- **Belanja cepat:** pilih bahan, jumlah, dan total di nota yang sudah terisi dari harga terakhir. "Catat belanja" di Beranda langsung membuka lembarnya.
+- **Terbuang atau dipakai sendiri:** enam sebab dan "Simpan, lalu catat lagi". Basi, tumpah, dan gagal dipisahkan dari makan karyawan, promo, dan tester, sesuai mekanisme.
+- **Daftar:** Hari ini, Belanja, Terbuang; ketuk untuk mengubah, hapus bisa diurungkan.
+- **Harga janggal:** 3 kali lipat atau sepertiga harga lama ditanya ulang dengan usul angka, misalnya "Maksudnya Rp215.000?". Naik lebih dari 10% diberi tahu. Ambangnya [D].
+- **Penyimpanan:** SQLite bawaan Android (`BukuCatatan.kt`), tanpa pustaka baru; waktu disimpan sebagai UTC. Harga terakhir hanya dibandingkan bila satuannya sama.
+- **Batas:** catatan belum mengubah laporan di Beranda. Pilihan bahan dan harga awalnya masih contoh sampai pemakai mencatat belanjanya sendiri.
+- **Data contoh:** harga es krim vanila di laporan contoh disamakan menjadi Rp95.000, sama dengan prototipe; selisih contohnya tetap nol.
+- **Diuji:** simpan, urungkan, hapus, isian yang tertutup sebelum disimpan, basis data yang ditutup lalu dibuka lagi, dan total yang kurang nol. Potret layar dilihat di 320 dan 360 dp, terang dan gelap, huruf sampai 200%. Belum di HP sungguhan, dengan TalkBack, atau dengan papan ketik asli.
+- **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3):
+  1. Pemilik atau kepala cabang, sering kali yang ke-50 kali.
+  2. Berdiri di dapur atau baru pulang belanja, bisa tanpa sinyal; semuanya berjalan di HP.
+  3. Lembar terbuka dari bawah dan tombol simpan tetap di bawah, jadi cukup satu jempol.
+  4. Yang dilihat sekilas: nama bahan, jumlah, total pada tombol simpan.
+  5. Belanja dari Beranda dengan harga dan jumlah bawaan: 3 ketukan tanpa mengetik. Terbuang dari tab Catat: 3 ketukan.
+  6. Isian bawaannya 1 kemasan dan harga terakhir; bahannya wajib dipilih, jadi tidak ada catatan yang tersimpan tanpa sengaja.
+  7. Tombol simpan menyebut totalnya, dan kalimat di atasnya menyebut satu hal yang masih kurang.
+  8. Harga terakhir dan bahan yang terakhir dipakai diingat aplikasi.
+  9. Isian bertahan saat HP diputar; lembar yang tertutup bisa dibuka lagi lewat "Buka lagi" selama pesannya tampil. Setelah itu isian yang belum disimpan hilang.
+  10. Simpan, ubah, dan hapus bisa diurungkan selama pesannya tampil; sesudahnya masih bisa diubah atau dihapus dari daftar.
+  11. Tanpa sinyal tetap jalan. Pada huruf 200% pilihan ditumpuk dan kepala lembar ikut tergulir.
+  12. Tidak meminta akun, izin, atau uang.
+  13. Jalan pintas di Beranda, bahan terakhir di depan, dan catat beruntun tanpa menutup lembar.
+  14. Bukti: §2 dokumen itu. Dugaan: batas 8 bahan, ambang harga, dan urutan pilihan.
 
 ### 24 Des 2026: desain prototipe mulai dipindahkan ke aplikasi Android
 

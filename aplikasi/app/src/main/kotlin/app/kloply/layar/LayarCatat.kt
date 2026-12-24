@@ -23,6 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -110,7 +111,7 @@ fun LayarCatat(
     fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
         lingkup.launch {
             pesan.currentSnackbarData?.dismiss()
-            if (pesan.showSnackbar(isi, teks.getString(tombol)) == SnackbarResult.ActionPerformed) aksi()
+            if (pesan.showSnackbar(isi, teks.getString(tombol), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) aksi()
         }
     }
 
