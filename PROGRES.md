@@ -162,7 +162,9 @@ Android mengolah aplikasi yang dipasang dari file saat HP menganggur (biasanya s
 13. Sering dipakai: bunyi aksi yang sama paling banyak dua kali berturut-turut.
 14. Bukti: volume, nada, dan lama gerak masih dugaan [D] sampai dicoba di HP.
 
-**Belum diperiksa:** suara dan getar di HP sungguhan (emulator tanpa suara), HP kelas bawah, dan TalkBack. Di emulator ada jeda gelap sekitar satu detik setelah logo pembuka, juga di APK pertama; perlu dilihat apakah muncul di HP sungguhan.
+**Belum diperiksa:** suara dan getar di HP sungguhan (emulator tanpa suara), HP kelas bawah, dan TalkBack. Di emulator ada jeda gelap sekitar satu detik setelah logo pembuka, juga di APK pertama. Profilnya menunjukkan 97% waktu itu dipakai menunggu kartu grafis tiruan emulator (menyiapkan program gambar pertama kali), jadi kemungkinan besar tidak terlihat di HP; tetap perlu dilihat di HP sungguhan.
+
+**Status:** di `main`, lolos semua tes, lint, dan pemeriksaan kunci. APK-nya `aplikasi/build/kloply-0.1-uji.apk` (3 MB, hanya di komputer pemilik). APK lama harus dihapus dulu sebelum memasang yang baru, karena kunci tanda tangannya berbeda.
 
 ### 24 Des 2026: masuk, cadangan otomatis, dan hapus akun di aplikasi Android
 
