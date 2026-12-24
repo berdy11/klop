@@ -45,6 +45,9 @@ jobs:
         with:
           gradle-version: 9.9.4
       - run: gradle ${{ matrix.tugas }} --continue --console=plain
+        env:
+          # Hanya untuk APK. Pengujian selalu memakai server tiruan.
+          KLOPLY_SERVER_KUNCI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_SERVER_KUNCI || '' }}
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v7

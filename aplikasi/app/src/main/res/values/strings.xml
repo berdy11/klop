@@ -11,6 +11,7 @@
     <string name="kenal_judul">Selisih stok, dalam rupiah</string>
     <string name="kenal_isi">Kloply membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
     <string name="kenal_mulai">Mulai</string>
+    <string name="kenal_masuk">Sudah punya akun? Masuk</string>
 
     <string name="beranda_laporan">Laporan</string>
     <string name="beranda_hilang">Bahan hilang minggu ini</string>
@@ -425,6 +426,8 @@
     <string name="umum_kembali">Kembali</string>
     <string name="umum_lanjut">Lanjut</string>
     <string name="umum_simpan">Simpan</string>
+    <string name="umum_batal">Batal</string>
+    <string name="umum_coba_lagi">Coba lagi</string>
     <string name="umum_selesai">Selesai</string>
     <string name="umum_urungkan">Urungkan</string>
     <string name="umum_aktif">Aktif</string>
@@ -731,6 +734,78 @@
         <item>Harga per kemasan (Rp)</item>
         <item>Keterangan</item>
     </string-array>
+
+    <string name="akun_judul">Akun</string>
+    <string name="akun_belum">Belum masuk, catatan hanya di HP ini</string>
+    <string name="masuk_judul">Masuk ke Kloply</string>
+    <string name="masuk_isi">Catatanmu jadi punya cadangan dan ikut kembali kalau kamu ganti HP. Tanpa akun pun, Kloply tetap bisa dipakai.</string>
+    <string name="masuk_email">Email</string>
+    <string name="masuk_email_contoh">Contoh: nama@gmail.com</string>
+    <string name="masuk_daftar">Belum punya akun? Caranya sama. Akunnya dibuat saat kodemu cocok.</string>
+    <string name="masuk_data">Yang dikirim ke server Kloply: email, nama usaha, menu, resep, harga, penjualan, belanja, bahan terbuang, dan hitungan stok. Pengguna lain tidak bisa melihatnya.</string>
+    <string name="masuk_kurang_email">Isi emailmu dulu</string>
+    <string name="masuk_kurang_lengkap">Emailnya belum lengkap</string>
+    <string name="masuk_kirim">Kirim kode masuk</string>
+    <string name="masuk_mengirim">Mengirim kode…</string>
+    <string name="masuk_memeriksa">Memeriksa kode…</string>
+    <string name="masuk_mengirim_ulang">Mengirim ulang…</string>
+    <string name="masuk_menyambung">Menyiapkan cadangan…</string>
+    <string name="masuk_lambat">Sinyalnya lambat. Tunggu sebentar, tidak perlu ditekan lagi.</string>
+    <string name="masuk_tombol">Masuk</string>
+    <string name="masuk_tertunda">Kamu sudah masuk, tetapi cadanganmu belum terbaca. Cek internetmu, lalu coba lagi.</string>
+    <string name="masuk_beres">Kamu sudah masuk. Catatan di HP ini ikut dicadangkan.</string>
+    <string name="masuk_memilih">Kamu sudah masuk. Cadangannya menunggu pilihanmu di Lainnya.</string>
+    <string name="masuk_menyusul">Kamu sudah masuk. Cadangannya menyusul saat ada internet.</string>
+    <string name="masuk_kembali">Catatan %1$s sudah kembali</string>
+    <string name="kode_judul">Masukkan kode</string>
+    <string name="kode_ket">6 angka yang dikirim ke %1$s</string>
+    <string name="kode_nama">Kode masuk</string>
+    <string name="kode_baca">Kode masuk, 6 angka</string>
+    <string name="kode_tempel">Tempel kode</string>
+    <string name="kode_tidak_ada">Belum ada kode yang disalin. Salin dulu dari emailmu.</string>
+    <string name="kode_ulang">Kirim ulang</string>
+    <string name="kode_tunggu">Kirim ulang dalam %1$d detik</string>
+    <string name="ganggu_sambungan">Tidak tersambung. Cek internetmu, lalu coba lagi.</string>
+    <string name="ganggu_sering">Terlalu sering dicoba. Tunggu beberapa menit, lalu coba lagi.</string>
+    <string name="ganggu_kode">Kodenya salah atau sudah lewat 10 menit. Cek lagi, atau kirim ulang.</string>
+    <string name="ganggu_email">Email ini tidak bisa dipakai. Cek lagi tulisannya.</string>
+    <string name="ganggu_sesi">Kamu perlu masuk lagi dulu.</string>
+    <string name="ganggu_server">Server sedang bermasalah. Coba lagi sebentar lagi.</string>
+    <string name="cadang_judul">Cadangan otomatis</string>
+    <string name="cadang_belum">Belum aktif. Masuk dulu untuk mencadangkan.</string>
+    <string name="cadang_terputus">Berhenti. Masuk lagi untuk melanjutkan.</string>
+    <string name="cadang_memilih">Pilih dulu catatan yang dipakai</string>
+    <string name="cadang_mengirim">Mengirim catatan…</string>
+    <string name="cadang_masalah">Belum terkirim. Server sedang bermasalah.</string>
+    <string name="cadang_menunggu">Menunggu internet</string>
+    <string name="cadang_menunggu_isi">%1$d perubahan menunggu internet</string>
+    <string name="cadang_beres">Semua catatan sudah terkirim, %1$s</string>
+    <string name="cadang_kosong">Belum ada yang dicadangkan</string>
+    <string name="cadang_ket">Setiap perubahan dikirim saat ada internet. Kalau ganti HP, masuk dengan akun yang sama dan catatanmu kembali.</string>
+    <string name="cadang_ket_belum">Catatanmu sekarang hanya ada di HP ini. Masuk supaya ikut tersimpan di akunmu.</string>
+    <string name="cadang_ket_terputus">Akunmu keluar sendiri di HP ini, tetapi catatanmu aman. Masuk lagi supaya cadangannya jalan.</string>
+    <string name="cadang_ket_gagal">Catatanmu aman di HP ini. Kloply mencoba lagi sendiri selama aplikasinya terbuka.</string>
+    <string name="pilih_judul">Pilih catatan yang dipakai</string>
+    <string name="pilih_ket">Akunmu sudah punya cadangan.</string>
+    <string name="pilih_kurang">Pilih salah satu dulu</string>
+    <string name="pilih_tombol">Pakai ini</string>
+    <string name="pilih_mengambil">Mengambil catatan…</string>
+    <string name="pilih_terakhir">Cadangan terakhir %1$s</string>
+    <string name="pilih_cadangan">Cadangan di akunmu</string>
+    <string name="pilih_hp">Catatan di HP ini</string>
+    <string name="pilih_awal">Mulai dari awal</string>
+    <string name="pilih_hp_ket">Cadangan lama tetap tersimpan di akunmu.</string>
+    <string name="pilih_akibat">Catatan yang sekarang ada di HP ini diganti dan tidak bisa dikembalikan.</string>
+    <string name="keluar_judul">Keluar dari akun?</string>
+    <string name="keluar_isi">Catatan di HP ini tetap ada. Cadangan berhenti sampai kamu masuk lagi.</string>
+    <string name="keluar_tertunda">%1$d perubahan belum terkirim. Kirim dulu kalau HP ini tidak akan kamu pakai lagi.</string>
+    <string name="keluar_tombol">Keluar</string>
+    <string name="keluar_jadi">Kamu sudah keluar. Catatan di HP ini tetap ada.</string>
+    <string name="hapus_akun">Hapus akun</string>
+    <string name="hapus_akun_judul">Hapus akun?</string>
+    <string name="hapus_akun_isi">Email dan semua catatanmu di server terhapus dan tidak bisa dikembalikan. Catatan di HP ini tetap ada.</string>
+    <string name="hapus_akun_proses">Menghapus akun…</string>
+    <string name="hapus_akun_jadi">Akun dihapus. Catatan di HP ini tetap ada.</string>
 
     <string name="lain_tentang">Tentang</string>
     <string name="tentang_judul">Tentang Kloply</string>

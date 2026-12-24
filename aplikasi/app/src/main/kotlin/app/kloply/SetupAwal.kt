@@ -34,6 +34,9 @@ enum class LangkahSetup {
 class SetupAwal(private val simpanan: SimpananDraf) {
     private var isi by mutableStateOf(simpanan.baca())
 
+    /** Semua isian, untuk dicadangkan. */
+    val semua: Map<String, String> get() = isi
+
     private fun tulis(kunci: String, nilai: String?) {
         isi = if (nilai.isNullOrEmpty()) isi - kunci else isi + (kunci to nilai)
         simpanan.tulis(isi)

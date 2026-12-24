@@ -3,7 +3,12 @@ name: Data usaha
 on:
   push:
     branches: [main]
-    paths: ["server/usaha/**", ".github/workflows/usaha.yml"]
+    paths:
+      - "server/usaha/**"
+      - ".github/workflows/usaha.yml"
+      - "aplikasi/app/src/main/kotlin/app/kloply/Sambungan.kt"
+      - "aplikasi/app/src/main/kotlin/app/kloply/Akun.kt"
+      - "aplikasi/app/src/main/kotlin/app/kloply/*Cadangan.kt"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +17,7 @@ permissions:
 jobs:
   tes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:17
@@ -23,3 +28,35 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: psql -h localhost -U postgres -f server/usaha/tes.sql
+      - name: Nyalakan PostgREST
+        # Server HTTP yang dipakai Supabase (lisensi MIT), hanya untuk pengujian ini.
+        run: |
+          createdb -h localhost -U postgres uji
+          psql -q -h localhost -U postgres -d uji -f server/usaha/uji_postgrest.sql
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-linux-static-x86-64.tar.xz
+          echo "b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac  postgrest-v16.8-linux-static-x86-64.tar.xz" | sha256sum -c
+          tar xJf postgrest-v16.8-linux-static-x86-64.tar.xz
+          nohup ./postgrest > postgrest.log 2>&1 &
+          curl -sSf --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:3000/
+        env:
+          PGRST_DB_URI: postgres://postgres@localhost:5432/uji
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: anon
+          PGRST_JWT_SECRET: hanya-untuk-uji-di-github-actions-0001
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+      - name: Cadangan aplikasi lewat server sungguhan
+        working-directory: aplikasi
+        run: |
+          gradle :app:testDebugUnitTest --tests '*CadanganTest' --console=plain
+          grep -q '<testsuite [^>]*skipped="0"' app/build/test-results/testDebugUnitTest/*CadanganTest.xml
+        env:
+          KLOPLY_UJI_SERVER: http://localhost:3000
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP/postgrest.log"

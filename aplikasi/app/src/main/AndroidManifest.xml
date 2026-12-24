@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Tanpa izin apa pun: fungsi inti berjalan di HP. Tambah izin hanya dengan alasan tertulis. -->
+    <!-- Fungsi inti berjalan di HP tanpa izin apa pun. Tambah izin hanya dengan alasan tertulis.
+         INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

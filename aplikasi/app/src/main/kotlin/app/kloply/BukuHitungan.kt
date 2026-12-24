@@ -117,7 +117,14 @@ class Usaha(
     val riwayat: BukuHitungan,
     val setup: SetupAwal,
     val setelan: Setelan,
+    /** Null bila aplikasinya dirakit tanpa server. */
+    val cadangan: Cadangan? = null,
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan) }
+
+    /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
+    fun untukCadangan() = IsiCadangan(
+        daftar.bahan.toList(), daftar.semuaMenu.toList(), buku.isi.toList(), jual.isi.toList(), riwayat.isi.toList(), setup.semua, setelan.batasRp,
+    )
 }

@@ -151,6 +151,28 @@ fun TombolKedua(teks: String, modifier: Modifier = Modifier, aktif: Boolean = tr
     ) { TeksTombol(teks, w.teks) }
 }
 
+/** Untuk yang menghentikan atau menghapus. Garis merah tanpa isi, supaya tidak menonjol melebihi tombol lain. */
+@Composable
+fun TombolBahaya(teks: String, modifier: Modifier = Modifier, proses: Boolean = false, onClick: () -> Unit) {
+    val w = Kloply.warna
+    val sumber = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .tekan(sumber)
+            .clip(SudutTombol)
+            .border(1.dp, w.besarTeks, SudutTombol)
+            .clickable(sumber, null, role = Role.Button) { if (!proses) onClick() }
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (proses) CircularProgressIndicator(Modifier.size(18.dp), w.besarTeks, 2.dp)
+            TeksTombol(teks, w.besarTeks)
+        }
+    }
+}
+
 /** Pilihan kecil di dalam layar, misalnya pecahan kemasan. */
 @Composable
 fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle = HurufKloply.isi, onClick: () -> Unit) {

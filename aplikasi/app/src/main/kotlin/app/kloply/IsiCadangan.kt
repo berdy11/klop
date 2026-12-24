@@ -1,0 +1,202 @@
+package app.kloply
+
+import app.kloply.mesin.Rentang
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.security.MessageDigest
+import java.time.DateTimeException
+import java.time.Instant
+import java.time.LocalDate
+
+/** Satu hal yang dicadangkan. [kunci] tetap selama datanya ada; [data] berganti bila datanya diubah. */
+class Butir(val jenis: String, id: String, val saat: Instant?, val data: JSONObject) {
+    val kunci = "$jenis:$id"
+    val sidik: String = MessageDigest.getInstance("SHA-256").digest(data.toString().toByteArray()).joinToString("") { "%02x".format(it) }
+}
+
+/**
+ * Isi usaha di HP ini. Berubah menjadi [Butir] untuk dikirim, dan sebaliknya saat dikembalikan di HP baru.
+ * Harga jual selalu di butirnya sendiri, karena nanti tidak boleh terbaca kepala cabang (server/usaha/README.md).
+ */
+data class IsiCadangan(
+    val bahan: List<Bahan>,
+    val menu: List<Menu>,
+    val catatan: List<Catatan>,
+    val penjualan: List<Penjualan>,
+    val hitungan: List<Hitungan>,
+    /** Isian persiapan: nama dan jenis usaha, jam hitung, dan langkah terakhirnya. */
+    val setup: Map<String, String>,
+    val batasRp: Long,
+) {
+    /** Sudah ada yang ditulis pengguna sendiri, bukan hanya contoh dari Kloply. */
+    val milikSendiri: Boolean
+        get() = catatan.isNotEmpty() || penjualan.isNotEmpty() || hitungan.isNotEmpty() || menu.any { !it.contoh } || bahan.any { !it.contoh }
+
+    val namaUsaha: String get() = setup["nama"].orEmpty().trim()
+
+    fun butir(): List<Butir> = buildList {
+        bahan.forEach { b ->
+            add(
+                Butir(
+                    "bahan", b.id, null,
+                    json(
+                        "id" to b.id, "nama" to b.nama, "takar" to b.takar, "kemasan" to b.kemasan, "isi" to b.isi, "harga" to b.harga,
+                        "harga_saat" to b.hargaSaat.toEpochMilli(), "contoh" to b.contoh,
+                    ),
+                ),
+            )
+        }
+        menu.forEach { m ->
+            add(
+                Butir(
+                    "menu", m.id, null,
+                    json("id" to m.id, "nama" to m.nama, "kelompok" to m.kelompok.kode, "urutan" to m.urutan, "contoh" to m.contoh, "arsip" to m.arsip),
+                ),
+            )
+            if (m.resep.isNotEmpty()) {
+                add(Butir("resep", m.id, null, json("menu_id" to m.id, "isi" to larik(m.resep) { json("bahan_id" to it.bahanId, "jumlah" to it.jumlah) })))
+            }
+            if (m.hargaJual != null) add(Butir("harga_jual", "menu:${m.id}", null, json("menu_id" to m.id, "harga" to m.hargaJual)))
+        }
+        add(Butir("setelan", "usaha", null, json("setup" to json(*(setup - "kenal").toSortedMap().toList().toTypedArray()), "batas_rp" to batasRp)))
+        catatan.forEach { c ->
+            val jenis = when {
+                c.jenis == JenisCatatan.BELANJA -> "belanja"
+                c.jenis.terbuang -> "terbuang"
+                else -> "dikeluarkan"
+            }
+            add(
+                Butir(
+                    jenis, c.id, c.saat,
+                    json(
+                        "id" to c.id, "saat" to c.saat.toEpochMilli(), "jenis" to c.jenis.kode, "nama" to c.nama, "jumlah" to c.jumlah,
+                        "satuan" to c.satuan, "nilai_rp" to c.nilaiRp,
+                    ),
+                ),
+            )
+        }
+        penjualan.forEach { p ->
+            add(
+                Butir(
+                    "penjualan", p.id, p.saat,
+                    json(
+                        "id" to p.id, "dari" to p.rentang.dari.toString(), "sampai" to p.rentang.sampai.toString(), "saat" to p.saat.toEpochMilli(),
+                        "isi" to larik(p.isi) { json("menu_id" to it.menuId, "nama" to it.nama, "jumlah" to it.jumlah) },
+                    ),
+                ),
+            )
+            val harga = p.isi.filter { it.harga != null }
+            if (harga.isNotEmpty()) {
+                add(
+                    Butir(
+                        "harga_jual", "penjualan:${p.id}", p.saat,
+                        json("penjualan_id" to p.id, "isi" to larik(harga) { json("menu_id" to it.menuId, "harga" to it.harga) }),
+                    ),
+                )
+            }
+        }
+        hitungan.forEach { h ->
+            add(
+                Butir(
+                    "hitung", h.id, h.saat,
+                    json(
+                        "id" to h.id, "sampai" to h.sampai.toString(), "saat" to h.saat.toEpochMilli(),
+                        "isi" to larik(h.isi) {
+                            json(
+                                "bahan_id" to it.bahanId, "nama" to it.nama, "jumlah" to it.jumlah, "kemasan" to it.kemasan, "isi" to it.isi,
+                                "takar" to it.takar, "harga" to it.harga, "saat" to it.saat.toEpochMilli(),
+                            )
+                        },
+                    ),
+                ),
+            )
+        }
+    }
+
+    companion object {
+        /** Jenis yang berlaku untuk semua cabang; selebihnya milik satu cabang. */
+        val BERSAMA = setOf("bahan", "menu", "resep", "harga_jual", "setelan")
+
+        /** Dari data terakhir tiap kunci. Yang tidak lengkap dilewati, supaya sisanya tetap kembali. */
+        fun dari(data: Map<String, JSONObject>): IsiCadangan {
+            fun <T> semua(vararg jenis: String, ubah: (JSONObject) -> T?): List<T> =
+                data.filterKeys { it.substringBefore(':') in jenis }.values.mapNotNull { o ->
+                    try {
+                        ubah(o)
+                    } catch (_: JSONException) {
+                        null
+                    } catch (_: DateTimeException) {
+                        null
+                    } catch (_: IllegalArgumentException) {
+                        null
+                    }
+                }
+
+            val bahan = semua("bahan") { o ->
+                Bahan(
+                    o.getString("id"), o.getString("nama"), o.getString("takar"), o.getString("kemasan"), o.getDouble("isi"), o.bulat("harga"),
+                    Instant.ofEpochMilli(o.getLong("harga_saat")), o.getBoolean("contoh"),
+                ).takeIf { it.isi > 0 }
+            }
+            val adaBahan = bahan.map { it.id }.toSet()
+            val menu = semua("menu") { o ->
+                val id = o.getString("id")
+                Menu(
+                    id, o.getString("nama"), Kelompok.entries.find { it.kode == o.getString("kelompok") } ?: Kelompok.entries.first(),
+                    data["harga_jual:menu:$id"]?.bulat("harga"),
+                    data["resep:$id"]?.optJSONArray("isi").semua { r ->
+                        IsiResep(r.getString("bahan_id"), r.pecahan("jumlah")).takeIf { it.bahanId in adaBahan }
+                    },
+                    o.getInt("urutan"), o.getBoolean("contoh"), o.getBoolean("arsip"),
+                )
+            }
+            val catatan = semua("belanja", "terbuang", "dikeluarkan") { o ->
+                val jenis = JenisCatatan.entries.find { it.kode == o.getString("jenis") }
+                val jumlah = o.getDouble("jumlah")
+                if (jenis == null || jumlah <= 0) null
+                else Catatan(o.getString("id"), Instant.ofEpochMilli(o.getLong("saat")), jenis, o.getString("nama"), jumlah, o.getString("satuan"), o.bulat("nilai_rp"))
+            }
+            val penjualan = semua("penjualan") { o ->
+                val id = o.getString("id")
+                val harga = data["harga_jual:penjualan:$id"]?.optJSONArray("isi").semua { it.getString("menu_id") to it.getLong("harga") }.toMap()
+                Penjualan(
+                    id, Rentang(LocalDate.parse(o.getString("dari")), LocalDate.parse(o.getString("sampai"))), Instant.ofEpochMilli(o.getLong("saat")),
+                    o.getJSONArray("isi").semua { t ->
+                        val menuId = t.getString("menu_id")
+                        Terjual(menuId, t.getString("nama"), t.getLong("jumlah"), harga[menuId])
+                    },
+                )
+            }
+            val hitungan = semua("hitung") { o ->
+                Hitungan(
+                    o.getString("id"), LocalDate.parse(o.getString("sampai")), Instant.ofEpochMilli(o.getLong("saat")),
+                    o.getJSONArray("isi").semua { b ->
+                        IsiHitungan(
+                            b.getString("bahan_id"), b.getString("nama"), b.getDouble("jumlah"), b.getString("kemasan"), b.getDouble("isi"),
+                            b.getString("takar"), b.pecahan("harga"), Instant.ofEpochMilli(b.getLong("saat")),
+                        )
+                    },
+                )
+                // Satu batas penjualan hanya punya satu hitungan; yang terakhir dikirim yang dipakai.
+            }.sortedByDescending { it.saat }.distinctBy { it.sampai }
+            val setelan = data["setelan:usaha"]
+            val setup = setelan?.optJSONObject("setup")
+            return IsiCadangan(
+                bahan, menu, catatan, penjualan, hitungan, setup?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty(),
+                setelan?.bulat("batas_rp") ?: Setelan.BATAS_AWAL,
+            )
+        }
+    }
+}
+
+private fun json(vararg isi: Pair<String, Any?>) = JSONObject().apply { isi.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) } }
+
+private fun <T> larik(isi: List<T>, ubah: (T) -> JSONObject) = JSONArray().apply { isi.forEach { put(ubah(it)) } }
+
+private fun <T> JSONArray?.semua(ubah: (JSONObject) -> T?): List<T> =
+    if (this == null) emptyList() else (0 until length()).mapNotNull { ubah(getJSONObject(it)) }
+
+private fun JSONObject.bulat(kunci: String): Long? = if (isNull(kunci)) null else getLong(kunci)
+
+private fun JSONObject.pecahan(kunci: String): Double? = if (isNull(kunci)) null else getDouble(kunci)

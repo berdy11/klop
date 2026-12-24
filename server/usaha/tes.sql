@@ -5,6 +5,7 @@ create schema auth; grant usage on schema auth to anon, authenticated;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('tes.saya', true), '')::uuid $$;
 \ir 001_usaha.sql
+\ir 002_akun_cadangan.sql
 create function public.cek(benar boolean, nama text) returns void language plpgsql as $$
 begin if benar is not true then raise exception 'GAGAL: %', nama; end if; raise notice 'lolos: %', nama; end $$;
 create function public.tolak(perintah text, pesan text, nama text) returns void language plpgsql as $$
@@ -38,6 +39,8 @@ select public.cabang_tambah(:U, :C3, 'Antapani');
 select public.tolak(format('select public.cabang_tambah(%L, %L, %L)', :U, gen_random_uuid(), 'Keempat'), 'batas cabang', 'batas cabang dijaga');
 select public.cek(public.kejadian_kirim(:U, jsonb_build_array(k(1, 'bahan'), k(2, 'resep'), k(3, 'harga_jual'), k(4, 'belanja', '1'), k(5, 'belanja', '2'), k(6, 'pindah', '1', '2'), k(7, 'pindah', '1', '3'))) = 7, 'pemilik mengirim tujuh catatan');
 select public.cek(public.kejadian_kirim(:U, jsonb_build_array(k(4, 'belanja', '1'))) = 7, 'kiriman ulang tidak dobel');
+select public.usaha_nama(:U, ' Kedai Senja ');
+select public.cek((select nama from public.usaha) = 'Kedai Senja', 'nama usaha bisa diganti');
 select public.undangan_buat(:U, :C2, 'Rina', repeat('r', 40)) > now() as undangan;
 select public.tolak(format('select public.undangan_buat(%L, %L, %L, %L)', :U, :C2, 'Rina', 'pendek'), 'kode tidak sah', 'kode pendek ditolak');
 
@@ -45,6 +48,7 @@ select set_config('tes.saya', :asing, false);
 select public.cek((select count(*) from public.usaha) + (select count(*) from public.cabang) + (select count(*) from public.anggota) + (select count(*) from public.kejadian) = 0, 'orang luar tidak melihat apa pun');
 select public.tolak(format('select public.kejadian_kirim(%L, %L)', :U, jsonb_build_array(k(20, 'belanja', '1'))), 'tidak punya akses', 'orang luar tidak bisa mengirim');
 select public.tolak(format('select public.usaha_hapus(%L)', :U), 'bukan pemilik', 'orang luar tidak bisa menghapus');
+select public.tolak(format('select public.usaha_nama(%L, %L)', :U, 'X'), 'bukan pemilik', 'orang luar tidak bisa mengganti nama');
 select public.tolak('select public.undangan_terima(repeat(''x'', 40))', 'undangan tidak berlaku', 'kode tebakan ditolak');
 select public.usaha_buat(:V, 'Usaha lain', :C9, 'Pusat');
 select public.cek(public.kejadian_kirim(:V, jsonb_build_array(k(22, 'belanja', '9'))) = 1, 'nomor urut terpisah per usaha');
@@ -66,6 +70,7 @@ select public.tolak(format('select public.kejadian_kirim(%L, %L)', :U, jsonb_bui
 select public.cek((select max(urut) from public.kejadian) = 10 and not exists (select from public.kejadian where isi ->> 'n' = '12'), 'kiriman yang ditolak tidak tersimpan sebagian');
 select public.tolak(format('select public.undangan_buat(%L, %L, %L, %L)', :U, :C2, 'X', repeat('z', 40)), 'bukan pemilik', 'kepala cabang tidak bisa mengundang');
 select public.tolak(format('select public.cabang_ubah(%L, %L, %L, false)', :U, :C2, 'X'), 'bukan pemilik', 'kepala cabang tidak bisa mengubah cabang');
+select public.tolak(format('select public.kejadian_kirim(%L, %L)', :U, jsonb_build_array(k(23, 'setelan'))), 'hanya pemilik', 'kepala cabang tidak bisa mengubah setelan');
 select public.tolak('update public.kejadian set isi = ''{}''', 'permission denied', 'catatan tidak bisa diubah');
 select public.tolak('delete from public.kejadian', 'permission denied', 'catatan tidak bisa dihapus');
 select public.tolak('update public.usaha set batas_cabang = 99', 'permission denied', 'batas cabang tidak bisa diubah');
@@ -90,8 +95,26 @@ select public.cek(exists (select from public.kejadian where cabang_ke = :C3), 'c
 select public.cek(public.usaha_hapus(:U), 'pemilik menghapus usahanya');
 reset role;
 select public.cek((select count(*) from public.kejadian) = 1 and (select count(*) from public.cabang where usaha_id = :U) = 0 and (select count(*) from public.usaha) = 1, 'semua data usaha terhapus, usaha lain utuh');
-delete from auth.users where id = :asing;
-select public.cek((select count(*) from public.usaha) + (select count(*) from public.kejadian) = 0, 'menghapus akun ikut menghapus usahanya');
+
+-- Rina pernah mencatat di usaha orang lain, lalu menghapus akunnya.
+set role authenticated;
+select set_config('tes.saya', :asing, false);
+select public.cek(public.kejadian_kirim(:V, jsonb_build_array(k(24, 'setelan'))) = 2, 'setelan ikut dicadangkan');
+select public.undangan_buat(:V, :C9, 'Rina', repeat('t', 40)) > now() as undangan;
+select set_config('tes.saya', :rina, false);
+select public.cek(public.undangan_terima(repeat('t', 40)) = :V, 'undangan usaha lain diterima');
+select public.cek(public.kejadian_kirim(:V, jsonb_build_array(k(25, 'terbuang', '9'))) = 3, 'kepala cabang mencatat di usaha lain');
+select public.akun_hapus();
+reset role;
+select public.cek((select count(*) from auth.users) = 2 and (select count(*) from public.anggota) = 0, 'akun kepala cabang terhapus');
+select public.cek((select oleh is null from public.kejadian where urut = 3), 'catatannya di usaha orang lain tetap ada tanpa namanya');
+set role authenticated;
+select set_config('tes.saya', '', false);
+select public.tolak('select public.akun_hapus()', 'belum masuk', 'hapus akun harus masuk dulu');
+select set_config('tes.saya', :asing, false);
+select public.akun_hapus();
+reset role;
+select public.cek((select count(*) from auth.users) = 1 and (select count(*) from public.usaha) + (select count(*) from public.kejadian) = 0, 'menghapus akun ikut menghapus usahanya');
 set role anon;
 select public.tolak('select * from public.kejadian', 'permission denied', 'tanpa akun tidak bisa membaca');
 select public.tolak('select public.undangan_lihat(''x'')', 'permission denied', 'tanpa akun tidak bisa melihat undangan');

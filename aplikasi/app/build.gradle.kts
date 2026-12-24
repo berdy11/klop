@@ -17,6 +17,12 @@ android {
         targetSdk = 36 // kebijakan/google_play.md TEK-1
         versionCode = 1
         versionName = "0.1"
+
+        // Kunci publik server tidak ditulis di repo: diisi dari rahasia GitHub Actions. Tanpa itu, akun tidak ditampilkan.
+        val kunci = providers.environmentVariable("KLOPLY_SERVER_KUNCI").getOrElse("").trim()
+        require(kunci.isEmpty() || kunci.startsWith("sb_publishable_")) { "KLOPLY_SERVER_KUNCI harus kunci publik (publishable)" }
+        buildConfigField("String", "SERVER_ALAMAT", "\"https://ytzikkbojejdflclkdvk.supabase.co\"")
+        buildConfigField("String", "SERVER_KUNCI", "\"$kunci\"")
     }
 
     buildTypes {
@@ -33,7 +39,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     lint {
         abortOnError = true

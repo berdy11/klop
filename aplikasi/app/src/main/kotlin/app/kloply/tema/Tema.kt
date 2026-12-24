@@ -93,7 +93,7 @@ private object TanpaGetar : HapticFeedback {
  */
 @OptIn(ExperimentalTextApi::class)
 private fun inter(ukuranOptik: Float) = FontFamily(
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).map { bobot ->
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.ExtraBold).map { bobot ->
         Font(
             R.font.inter, bobot,
             variationSettings = FontVariation.Settings(
@@ -123,6 +123,8 @@ object HurufKloply {
     val namaKepala = gaya(17, 22, FontWeight.SemiBold)
     val namaHitung = gaya(24, 32, FontWeight.SemiBold, -0.01f)
     val angkaIsian = gaya(28, 36, FontWeight.Medium)
+    /** Angka di enam kotak kode masuk (permintaan pemilik, butir 60). */
+    val angkaKode = gaya(28, 36, FontWeight.ExtraBold)
     val angkaBesar = gaya(24, 32, FontWeight.Medium)
     val layar = gaya(20, 28, FontWeight.Medium)
     val kartu = gaya(15, 22, FontWeight.Medium)

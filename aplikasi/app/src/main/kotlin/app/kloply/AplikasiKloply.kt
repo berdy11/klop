@@ -26,7 +26,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +58,7 @@ import app.kloply.layar.LayarHitung
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarLainnya
+import app.kloply.layar.LayarMasuk
 import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
@@ -86,22 +89,44 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { SETUP, TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR }
+private enum class Halaman { SETUP, TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR, MASUK }
 
 @Composable
-fun AplikasiKloply(setelan: Setelan) {
+fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }) {
+    val konteks = LocalContext.current.applicationContext
+    val basis = remember { BasisData(konteks) }
+    val cadangan = remember {
+        sambungan?.let {
+            Cadangan(
+                Akun(it, DrafHp(konteks, "akun")), DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
+                kosongkanDraf = { SimpananHp(konteks).kosongkan(); DrafHp(konteks).tulis(emptyMap()) },
+            )
+        }
+    }
+    // Isi HP diganti cadangan: semua layar dibangun ulang dari isi yang baru.
+    key(cadangan?.dikembalikan) { IsiAplikasi(basis, setelan, cadangan) }
+}
+
+@Composable
+private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?) {
     val konteks = LocalContext.current.applicationContext
     val usaha = remember {
-        val basis = BasisData(konteks)
         val buku = BukuCatatan(basis)
         val jual = BukuPenjualan(basis, DrafHp(konteks))
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan)
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan)
             .also(setup::sesuaikan)
     }
-    if (usaha.setup.kenal) AlurUtama(usaha) else LayarPerkenalan(onMulai = { usaha.setup.kenal = true })
+    if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
+    var masuk by rememberSaveable { mutableStateOf(false) }
+    when {
+        usaha.setup.kenal -> AlurUtama(usaha)
+        // Yang ganti HP bisa mengambil catatannya sebelum persiapan.
+        cadangan != null && masuk -> LayarMasuk(cadangan, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
+        else -> LayarPerkenalan(onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }))
+    }
 }
 
 @Composable
@@ -249,6 +274,15 @@ fun AlurUtama(usaha: Usaha) {
         halaman = Halaman.TAB
     }
 
+    // Dikabarkan di sini, karena layar masuknya ikut hilang saat isinya diganti.
+    val dikembalikan = usaha.cadangan?.kabar
+    LaunchedEffect(dikembalikan) {
+        if (dikembalikan != null) {
+            usaha.cadangan?.kabar = null
+            kabari(teks.getString(R.string.masuk_kembali, dikembalikan))
+        }
+    }
+
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA || lihatContoh) {
         when (halaman) {
@@ -262,6 +296,7 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.JUAL -> tutupJual()
             Halaman.RINCIAN -> tutupRincian()
             Halaman.RAPOR -> tutupRapor()
+            Halaman.MASUK -> halaman = Halaman.TAB
         }
     }
 
@@ -285,6 +320,10 @@ fun AlurUtama(usaha: Usaha) {
                     halaman = Halaman.RAPOR
                 },
                 onLanjutkan = ::lanjutkanSetup, lihatContoh = lihatContoh, onContoh = ::tampilkanContoh,
+                onMasuk = {
+                    pesan.currentSnackbarData?.dismiss()
+                    halaman = Halaman.MASUK
+                },
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -323,6 +362,20 @@ fun AlurUtama(usaha: Usaha) {
                     AksiRapor(::tutupRapor, { bukaJual(jual.mulai()) }) { id -> bukaMenu = id; tutupRapor() },
                 )
             }
+            Halaman.MASUK -> usaha.cadangan?.let { c ->
+                LayarMasuk(c, usaha::untukCadangan, onTutup = { halaman = Halaman.TAB }) {
+                    halaman = Halaman.TAB
+                    kabari(
+                        teks.getString(
+                            when (c.keadaan) {
+                                KeadaanCadangan.MEMILIH -> R.string.masuk_memilih
+                                KeadaanCadangan.MENUNGGU, KeadaanCadangan.MASALAH -> R.string.masuk_menyusul
+                                else -> R.string.masuk_beres
+                            },
+                        ),
+                    )
+                }
+            }
             Halaman.JUAL -> isianJual?.let { i ->
                 LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
                     if (isianJual === i) {
@@ -356,6 +409,7 @@ fun KerangkaTab(
     onLanjutkan: () -> Unit = {},
     lihatContoh: Boolean = false,
     onContoh: (Boolean) -> Unit = {},
+    onMasuk: () -> Unit = {},
     onUlang: () -> Unit,
 ) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
@@ -378,7 +432,7 @@ fun KerangkaTab(
             Tab.MENU -> simpan.SaveableStateProvider(Tab.MENU) {
                 LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
             }
-            Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang)
+            Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
         Box(

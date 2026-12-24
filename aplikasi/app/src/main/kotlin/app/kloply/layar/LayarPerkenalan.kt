@@ -37,10 +37,15 @@ import androidx.compose.ui.unit.dp
 import app.kloply.R
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
+import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 
 @Composable
-fun LayarPerkenalan(onMulai: () -> Unit) {
+fun LayarPerkenalan(
+    onMulai: () -> Unit,
+    /** Null bila akunnya belum tersedia. */
+    onMasuk: (() -> Unit)? = null,
+) {
     val w = Kloply.warna
     Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
@@ -70,12 +75,13 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                 )
             }
             TombolUtama(stringResource(R.string.kenal_mulai), Modifier.fillMaxWidth(), onClick = onMulai)
+            if (onMasuk != null) TombolTeks(stringResource(R.string.kenal_masuk), Modifier.padding(top = 4.dp).align(Alignment.CenterHorizontally), onMasuk)
         }
     }
 }
 
-/** Cahaya jingga kecil di tepi, hanya untuk layar pembuka (aturan pemilik butir 35). Diam, tanpa blur. */
-private fun DrawScope.cahayaTepi(gelap: Boolean) {
+/** Cahaya jingga kecil di tepi, hanya untuk layar pembuka dan masuk (aturan pemilik butir 35). Diam, tanpa blur. */
+internal fun DrawScope.cahayaTepi(gelap: Boolean) {
     fun titik(x: Float, y: Float, jari: Float, warna: Color) {
         val pusat = Offset(size.width * x, size.height * y)
         val r = size.width * jari

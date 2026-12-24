@@ -11,9 +11,9 @@ import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 4),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 5),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -26,6 +26,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         buatMenu(db)
         buatPenjualan(db)
         buatHitungan(db)
+        buatCadangan(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
@@ -37,6 +38,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama < 3) buatPenjualan(db)
         if (lama in 2..3) db.execSQL("ALTER TABLE menu ADD COLUMN arsip INTEGER NOT NULL DEFAULT 0")
         if (lama < 4) buatHitungan(db)
+        if (lama < 5) buatCadangan(db)
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -80,6 +82,10 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 harga REAL, saat INTEGER NOT NULL, urutan INTEGER NOT NULL, PRIMARY KEY(hitungan_id, bahan_id))""",
         )
     }
+
+    /** Yang sudah diterima server: sidik kosong berarti kabar penghapusannya sudah terkirim. */
+    private fun buatCadangan(db: SQLiteDatabase) =
+        db.execSQL("CREATE TABLE cadangan(kunci TEXT PRIMARY KEY, sidik TEXT NOT NULL, versi INTEGER NOT NULL)")
 
     private fun <T> baca(sql: String, vararg nilai: String, ubah: (Cursor) -> T?): List<T> =
         readableDatabase.rawQuery(sql, nilai).use { k -> buildList { while (k.moveToNext()) ubah(k)?.let(::add) } }
@@ -271,6 +277,37 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
 
     override fun hapusHitungan(id: String) {
         writableDatabase.delete("hitungan", "id = ?", arrayOf(id))
+    }
+
+    fun bacaTanda(): Map<String, Tanda> =
+        baca("SELECT kunci, sidik, versi FROM cadangan") { k -> k.getString(0) to Tanda(k.getString(1), k.getInt(2)) }.toMap()
+
+    fun simpanTanda(isi: Map<String, Tanda>) = sekaligus { db -> tulisTanda(db, isi) }
+
+    private fun tulisTanda(db: SQLiteDatabase, isi: Map<String, Tanda>) = isi.forEach { (kunci, t) ->
+        db.replaceOrThrow(
+            "cadangan", null,
+            ContentValues().apply {
+                put("kunci", kunci)
+                put("sidik", t.sidik)
+                put("versi", t.versi)
+            },
+        )
+    }
+
+    fun kosongkanTanda() {
+        writableDatabase.delete("cadangan", null, null)
+    }
+
+    /** Mengganti seluruh isi HP dengan isi cadangan: semuanya berganti, atau tidak sama sekali. */
+    fun gantiSemua(isi: IsiCadangan, tanda: Map<String, Tanda>) = sekaligus { db ->
+        listOf("catatan", "penjualan", "hitungan", "menu", "bahan", "cadangan").forEach { db.delete(it, null, null) }
+        isi.bahan.forEach(::simpanBahan)
+        isi.menu.forEach { tulis(db, it) }
+        isi.catatan.forEach(::simpan)
+        gantiPenjualan(emptyList(), isi.penjualan)
+        isi.hitungan.forEach(::simpanHitungan)
+        tulisTanda(db, tanda)
     }
 
     private fun sekaligus(kerja: (SQLiteDatabase) -> Unit) {

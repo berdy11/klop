@@ -476,7 +476,16 @@ class LayarTest {
         assertEquals(d.menu.toList(), dua.bacaMenu())
         assertEquals(d.bahan.toList(), dua.bacaBahan())
         assertEquals(2, dua.bacaMenu().single().resep.size)
+        // Versi 4 belum mengenal tanda cadangan.
+        dua.writableDatabase.run {
+            execSQL("DROP TABLE cadangan")
+            version = 4
+        }
         dua.close()
+        val tiga = BasisData(konteks)
+        assertEquals(0, tiga.bacaTanda().size)
+        assertEquals(d.menu.toList(), tiga.bacaMenu())
+        tiga.close()
     }
 
     private val seratus = List(100) { i -> Menu("m$i", "Menu nomor ${i + 1}", Kelompok.KOPI, 15_000, emptyList(), i) }
