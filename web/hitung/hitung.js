@@ -285,7 +285,8 @@ function layarIsi() {
   langkah(kurang, -1);
   langkah(tambah, 1);
 
-  isian.addEventListener('focus', () => requestAnimationFrame(() => isian.select()));
+  // Isi lama terpilih supaya langsung tergantikan, kecuali sudah ada yang diketik.
+  isian.addEventListener('focus', () => { const v = isian.value; requestAnimationFrame(() => { if (isian.value === v) isian.select(); }); });
   isian.addEventListener('blur', () => segar(salah));
   // Bukan angka berarti belum dihitung, bukan angka yang lama (butir 72).
   isian.addEventListener('input', () => atur(bacaAngka(isian.value), true));
@@ -319,8 +320,10 @@ function layarIsi() {
     }, true);
     const periksa = () => { const siap = !!bacaAngka(banyak.value); pakai.classList.toggle('belum', !siap); kurangnya.hidden = siap; };
     banyak.addEventListener('input', periksa);
-    di.addEventListener('keydown', e => { if (e.key === 'Enter') banyak.focus(); });
-    banyak.addEventListener('keydown', e => { if (e.key === 'Enter') pakai.click(); });
+    // Dicegah lebih dulu: kalau tidak, Enter yang sama ikut menekan tombol yang mendapat fokus setelah lembarnya tertutup.
+    const enter = aksi => e => { if (e.key === 'Enter') { e.preventDefault(); aksi(); } };
+    di.addEventListener('keydown', enter(() => banyak.focus()));
+    banyak.addEventListener('keydown', enter(() => pakai.click()));
     periksa();
     bukaLembar('Ada di tempat lain', `${b.nama} di sini: ${sebut(sini, b)}`,
       h('div', null, h('label', { for: 'lainDi' }, 'Tempatnya'), di),

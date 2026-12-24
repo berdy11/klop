@@ -34,3 +34,5 @@ riset/
 
 # Hasil web/rakit.sh, berisi kunci publik server
 web/keluar/
+web/uji/node_modules/
+web/uji/potret/

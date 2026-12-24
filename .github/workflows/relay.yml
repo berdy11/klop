@@ -1,9 +1,14 @@
-name: Relay link hitung
+name: Link hitung
 
 on:
   push:
     branches: [main]
-    paths: ["server/relay/**", ".github/workflows/relay.yml"]
+    paths:
+      - "server/relay/**"
+      - "web/**"
+      - ".github/workflows/relay.yml"
+      - "aplikasi/app/src/main/kotlin/app/kloply/LinkHitung.kt"
+      - "aplikasi/app/src/main/kotlin/app/kloply/Sambungan.kt"
   workflow_dispatch:
 
 permissions:
@@ -11,8 +16,13 @@ permissions:
 
 jobs:
   tes:
+    name: ${{ matrix.nama }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        nama: [server dan halaman, aplikasi]
     services:
       postgres:
         image: postgres:17
@@ -20,6 +30,53 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust # basis data sementara, hilang setelah tes
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    env:
+      KLOPLY_UJI_SERVER: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
       - run: psql -h localhost -U postgres -f server/relay/tes.sql
+      - name: Nyalakan PostgREST
+        # Server HTTP yang dipakai Supabase (lisensi MIT), hanya untuk pengujian ini.
+        run: |
+          createdb -h localhost -U postgres uji
+          psql -q -h localhost -U postgres -d uji -v ON_ERROR_STOP=1 -f server/relay/001_relay.sql
+          cd "$RUNNER_TEMP"
+          curl -sSfLO https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-linux-static-x86-64.tar.xz
+          echo "b71a3d14938c9539d04080d14ecfb21bf2ee010feb8f20261abd38eabcaf2fac  postgrest-v16.8-linux-static-x86-64.tar.xz" | sha256sum -c
+          tar xJf postgrest-v16.8-linux-static-x86-64.tar.xz
+          nohup ./postgrest > postgrest.log 2>&1 &
+          curl -sSf --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:3000/
+        env:
+          PGRST_DB_URI: postgres://postgres@localhost:5432/uji
+          PGRST_DB_SCHEMAS: public
+          PGRST_DB_ANON_ROLE: anon
+      - name: Halaman karyawan di Chrome
+        if: matrix.nama != 'aplikasi'
+        working-directory: web/uji
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+          node --test halaman.test.mjs
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.nama != 'aplikasi'
+        with:
+          name: potret-halaman
+          path: web/uji/potret
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/setup-java@v6
+        if: matrix.nama == 'aplikasi'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        if: matrix.nama == 'aplikasi'
+        with:
+          gradle-version: 9.9.4
+      - name: Link dari aplikasi, diisi dengan kode halaman, lalu diambil aplikasi
+        if: matrix.nama == 'aplikasi'
+        working-directory: aplikasi
+        run: |
+          gradle :app:testDebugUnitTest --tests '*LinkHitungTest' --console=plain
+          grep -q '<testsuite [^>]*skipped="0"' app/build/test-results/testDebugUnitTest/*LinkHitungTest.xml
+      - if: failure()
+        run: tail -n 40 "$RUNNER_TEMP/postgrest.log"
