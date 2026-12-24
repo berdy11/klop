@@ -1,0 +1,19 @@
+# Dirakit dengan XcodeGen (MIT), hanya di GitHub Actions. Tidak ada aplikasi yang diuji: yang dijalankan Safari bawaan iPhone.
+name: Halaman
+options:
+  deploymentTarget: { iOS: "18.0" }
+targets:
+  Halaman:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Halaman.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.kloply.uji.halaman
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  Halaman:
+    build: { targets: { Halaman: [test] } }
+    test: { targets: [Halaman] }

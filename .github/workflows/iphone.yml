@@ -4,7 +4,7 @@ name: Halaman hitung di iPhone
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/iphone.yml", "web/uji/iphone.py", "web/uji/ponsel.mjs"]
+    paths: [".github/workflows/iphone.yml", "web/uji/iphone/**", "web/uji/ponsel.mjs"]
 
 permissions:
   contents: read
@@ -18,18 +18,39 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mesin: [macos-15, macos-15-intel] # yang Apple silicon lebih cepat, tetapi kadang antreannya penuh
-    name: ${{ matrix.mesin }}
-    runs-on: ${{ matrix.mesin }}
-    timeout-minutes: 40
+        include:
+          # Layar terkecil dengan iOS 18, yang masih banyak dipakai, dan iPhone berponi dengan iOS terbaru.
+          - { nama: layar-kecil, pilih: 'map(select(.v[0] == 18 and (.name | test("SE")))) | max_by(.v)' }
+          - { nama: ios-terbaru, pilih: 'map(select(.name | test("SE|Air|Max|Plus|e$") | not)) | max_by([.v, .name])' }
+    name: ${{ matrix.nama }}
+    runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          sudo safaridriver --enable
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+      - name: Siapkan Xcode dan iPhone
+        env: { PILIH: "${{ matrix.pilih }}" }
+        run: |
+          x=/Applications/Xcode_26.2.app; [ -d "$x" ] || x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$x"; xcodebuild -version
+          brew install --quiet xcodegen
+          xcrun simctl list devices available -j | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)]) as $v | .value[] | select(.name | startswith("iPhone")) | {v: $v, name, udid}]' >hp.json
+          jq -c 'map([.v, .name])' hp.json
+          jq -c "$PILIH" hp.json | tee pilihan.json
+          udid=$(jq -r .udid pilihan.json); echo "UDID=$udid" >>"$GITHUB_ENV"
+          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+          # Perkenalan papan ketik iOS menutupi hurufnya saat pertama dibuka.
+          xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+      - name: Mengisi hitungan
+        run: |
           nohup node web/uji/ponsel.mjs >alamat.txt 2>&1 &
-          sleep 3; cat alamat.txt
-          python3 web/uji/iphone.py hasil "$(head -1 alamat.txt)"
+          sleep 3; mkdir -p hasil; cat alamat.txt
+          (cd web/uji/iphone && xcodegen --quiet)
+          export TEST_RUNNER_ALAMAT="$(head -1 alamat.txt)" TEST_RUNNER_HASIL="$PWD/hasil"
+          xcodebuild test -project web/uji/iphone/Halaman.xcodeproj -scheme Halaman -destination "id=$UDID" -resultBundlePath uji.xcresult >xcode.txt 2>&1 || kode=$?
+          grep -E "^(LOLOS|GAGAL|CATATAN)|error:|\*\* TEST|Test Case" xcode.txt || true
+          echo "Yang diterima server uji:"; cat alamat.txt | tail -n +2
+          grep -q '^{"versi":1,"nama":"Rani","jumlah":\[12,3\]' alamat.txt || { echo "GAGAL kiriman tidak sama"; kode=1; }
+          exit ${kode:-0}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "iphone-${{ matrix.mesin }}", path: hasil, retention-days: 14 }
+        with: { name: "iphone-${{ matrix.nama }}", path: "hasil\nxcode.txt", retention-days: 14 }
