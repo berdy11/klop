@@ -1,8 +1,8 @@
 # Data usaha bersama
 
-> Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru; jangan mengubah file yang sudah terpasang.
+> Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`, dan `002_akun_cadangan` sejak 24 Des 2026. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru; jangan mengubah file yang sudah terpasang.
 >
-> **`002_akun_cadangan.sql` belum terpasang**, menunggu persetujuan pemilik. Isinya: ganti nama usaha, hapus akun, jenis catatan `setelan`, dan indeks `kejadian.oleh`. Aplikasi yang memakai cadangan memerlukannya.
+> `002_akun_cadangan.sql` berisi ganti nama usaha, hapus akun, jenis catatan `setelan`, dan indeks `kejadian.oleh`. Disetujui pemilik dan dipasang 24 Des 2026.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -64,12 +64,18 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 - `inti.undangan` tanpa aturan baca juga disengaja: tidak boleh dibaca siapa pun.
 - Indeks pada `kejadian.oleh`, supaya hapus akun tetap cepat, ada di `002_akun_cadangan.sql`.
 
+## Hasil periksa di Supabase, 24 Des 2026 (setelah 002)
+
+- Isi ketiga fungsi di server sama dengan file di repo. Tanpa akun, tidak satu pun bisa dijalankan.
+- Dicoba dengan akun buatan di dalam transaksi yang dibatalkan: membuat usaha, mengirim `setelan` dan `belanja`, mengganti nama, lalu menghapus akun. Tidak ada sisa di tabel mana pun, dan akun lain tidak tersentuh.
+- Peringatan "SECURITY DEFINER" menjadi 12 fungsi; alasannya sama seperti di atas. Peringatan kata sandi bocor tidak berlaku, karena masuknya tanpa kata sandi.
+
 ## Sebelum dipakai pengguna
 
 - [x] Pemilik menyetujui rancangan ini (23 Des 2026).
 - [x] Terpasang di proyek Kloply.
 - [x] Cara masuk dipilih pemilik, 23 Des 2026: Google dan email. Pengaturannya di bawah.
-- [ ] `002_akun_cadangan.sql` disetujui pemilik, lalu dipasang.
+- [x] `002_akun_cadangan.sql` disetujui pemilik dan dipasang (24 Des 2026).
 - [ ] Kunci server untuk aplikasi, lihat di bawah.
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6).
