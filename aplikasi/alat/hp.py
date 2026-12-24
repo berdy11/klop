@@ -21,11 +21,13 @@ def tulis(s):
 
 def pohon():
     for _ in range(4):
-        adb("shell", "uiautomator", "dump", "/sdcard/p.xml", cek=False)
+        # Yang lama dibuang dulu: kalau layarnya tidak pernah diam, dump gagal dan isi lama terbaca seolah-olah baru.
+        adb("shell", "rm", "-f", "/sdcard/p.xml", cek=False)
+        kata = adb("shell", "uiautomator", "dump", "/sdcard/p.xml", cek=False)
         s = adb("exec-out", "cat", "/sdcard/p.xml", cek=False)
         if "<hierarchy" in s:
             return ET.fromstring(s[s.index("<?xml"):])
-        time.sleep(1)
+        print("uiautomator:", kata.strip()[:200], flush=True); time.sleep(1)
     raise RuntimeError("uiautomator gagal")
 
 

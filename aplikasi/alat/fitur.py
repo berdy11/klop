@@ -73,13 +73,20 @@ def lanjut():
         ketuk("Tutup", wajib=False, kali=1)
 
 
-def siapkan():
+def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
-    ketuk("Mulai"); time.sleep(1); ketuk("Kedai kopi"); time.sleep(1); geser(1500, 500); time.sleep(1)
-    isian(0); ketik("Kedai Uji"); tutup_papan()
+    ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
+    isian(0); ketik(nama); tutup_papan()
     geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
+
+
+def pulih():
+    """Kegagalan satu bagian tidak ikut menggagalkan bagian sesudahnya."""
+    bersih()
+    if not cari("Beranda", persis=True):
+        coba("siapkan lagi", siapkan)
 
 
 def umpan():
@@ -128,16 +135,17 @@ def pasangUlang():
 def pindahHp():
     """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
     tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
-    isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja"); ketuk("Simpan, Rp85.000"); time.sleep(2)
+    # Letak tombolnya dibaca sebelum mengetik: di Android 9 isi layar tidak terbaca selama kursornya berkedip.
+    tombol = cari("Simpan", persis=True)
+    isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja")
+    adb("shell", "input", "tap", str((tombol[0] + tombol[2]) // 2), str((tombol[1] + tombol[3]) // 2)); time.sleep(3)
     periksa("belanja tersimpan", cari("85.000") is not None)
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1); potret("pindah_lainnya")
     ketuk("Ekspor data"); time.sleep(1); ketuk("Simpan di HP ini"); time.sleep(4); potret("pindah_simpan")
     ketuk("SAVE", wajib=False, kali=1) or ketuk("Save"); time.sleep(3); potret("pindah_tersimpan")
     ada = adb("shell", "ls", "/sdcard/Download", cek=False)
     periksa("file ekspor tersimpan", ".xlsx" in ada, ada.strip())
-    adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
-    ketuk("Mulai"); time.sleep(1); ketuk("Kafe dan makanan"); time.sleep(1); geser(1500, 500); time.sleep(1)
-    isian(0); ketik("Lain"); tutup_papan(); lanjut(); ketuk("Nanti", persis=True); time.sleep(2)
+    siapkan("Kafe dan makanan", "Lain")
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1)
     ketuk("Masukkan file ekspor"); time.sleep(4); potret("pindah_pilih")
     ketuk(".xlsx"); time.sleep(3); potret("pindah_cek")
@@ -150,7 +158,8 @@ def pindahHp():
 
 def fotoLaporan():
     """Pembaca foto yang sebenarnya, dengan tangkapan layar tiruan dari foto_uji.py."""
-    adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png"); time.sleep(3)
+    adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png")
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Download/laporan.png", cek=False); time.sleep(4)
     tab("Beranda"); ketuk("Penjualan"); time.sleep(1); potret("foto_pintu")
     ketuk("Dari foto"); time.sleep(1); potret("foto_pilihan"); ketuk("Pilih foto"); time.sleep(4); potret("foto_pemilih")
     (ketuk("laporan.png", wajib=False, kali=2) or ketuk("Photo taken", wajib=False, kali=2) or ketuk("laporan"))
@@ -203,7 +212,7 @@ bagian("umpan", umpan)
 bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
 bersih(); bagian("pindah HP", pindahHp)
-bersih(); bagian("foto laporan", fotoLaporan)
-bagian("TalkBack", talkback)
+pulih(); bagian("foto laporan", fotoLaporan)
+pulih(); bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)
