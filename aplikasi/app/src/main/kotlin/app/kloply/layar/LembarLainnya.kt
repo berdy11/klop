@@ -243,10 +243,13 @@ private enum class Lisensi(val nama: String, val jenis: String, val berkas: Stri
 
 /** Teks lisensi dipotong per 70-an huruf; barisnya disambung supaya mengikuti lebar layar. Kata-katanya tidak berubah. */
 internal fun sambungBaris(baris: Sequence<String>): String = buildString {
-    baris.map { it.trim() }.filterNot { it.length > 3 && it.all { c -> c == '-' } }.forEach { b ->
-        append(b)
-        // Baris pendek adalah judul atau akhir paragraf.
-        append(if (b.length < 50) '\n' else ' ')
+    baris.map { it.trim() }.forEach { b ->
+        when {
+            b.all { it == '-' } -> append("\n\n")
+            // Baris pendek adalah judul atau akhir paragraf.
+            b.length < 50 -> append(b).append('\n')
+            else -> append(b).append(' ')
+        }
     }
 }.replace(Regex(" ?\n{2,}"), "\n\n").trim()
 

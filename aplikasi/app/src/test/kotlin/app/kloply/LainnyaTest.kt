@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
@@ -107,6 +108,9 @@ class LainnyaTest {
     private fun ketuk(teks: String) = aturan.onNodeWithText(teks).performClick()
 
     private fun gulir(teks: String) = aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(teks))
+
+    /** Sampai habis, supaya baris bawah tidak tertutup bilah menu saat diketuk. */
+    private fun gulirHabis() = aturan.onNode(hasScrollToIndexAction()).performScrollToIndex(8)
 
     private fun tampak(teks: String) {
         gulir(teks)
@@ -255,7 +259,7 @@ class LainnyaTest {
     @Test fun eksporDibagikanSebagaiFileExcel() {
         val u = siap("Kedai \"Teduh\" / Dago").berisi()
         buka(u)
-        gulir("Ekspor data")
+        gulirHabis()
         ketuk("Ekspor data")
         ketuk("Bagikan file")
         var dibuka: Intent? = null
@@ -281,7 +285,7 @@ class LainnyaTest {
 
     @Test fun lisensiBisaDibaca() {
         buka(siap())
-        gulir("Tentang Kloply")
+        gulirHabis()
         ketuk("Tentang Kloply")
         ketuk("Phosphor Icons")
         aturan.onNodeWithText("Copyright (c) 2023 Phosphor Icons", substring = true).assertIsDisplayed()
@@ -291,9 +295,14 @@ class LainnyaTest {
 
     @Test fun barisLisensiDisambungTanpaMengubahKata() {
         val teks = sequenceOf(
-            "-----------", "LISENSI", "-----------", "", "PEMBUKA", "Kalimat ini dipotong di tengah karena lebarnya hanya", "tujuh puluh huruf.", "", "", "Akhir",
+            "-----------", "LISENSI", "-----------", "PEMBUKA", "Kalimat ini dipotong di tengah karena lebarnya hanya", "tujuh puluh huruf.", "",
+            "Baris terakhir paragraf ini lebih panjang dari lima puluh huruf.", "", "", "Akhir",
         )
-        assertEquals("LISENSI\n\nPEMBUKA\nKalimat ini dipotong di tengah karena lebarnya hanya tujuh puluh huruf.\n\nAkhir", sambungBaris(teks))
+        assertEquals(
+            "LISENSI\n\nPEMBUKA\nKalimat ini dipotong di tengah karena lebarnya hanya tujuh puluh huruf.\n\n" +
+                "Baris terakhir paragraf ini lebih panjang dari lima puluh huruf.\n\nAkhir",
+            sambungBaris(teks),
+        )
     }
 
     @Test fun penggunaLamaTanpaPersiapanTetapBisaMengisi() {
@@ -317,10 +326,10 @@ class LainnyaTest {
 
     private fun potretLembar(nama: String, u: Usaha, baris: String, lanjut: () -> Unit = {}) {
         buka(u)
-        gulir(baris)
+        if (baris == "Ekspor data" || baris == "Tentang Kloply") gulirHabis()
         ketuk(baris)
         lanjut()
-        aturan.waitForIdle()
+        aturan.onNodeWithContentDescription("Tutup").assertExists()
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
