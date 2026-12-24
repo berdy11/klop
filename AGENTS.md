@@ -116,6 +116,7 @@ Perbedaan yang sudah diketahui dan keputusannya:
 | Masa kalibrasi ("2 minggu" di `ilmu/01` §9; "4 periode pertama" di `01_mekanisme.md` §3) | **4 periode pertama** [D] | `01_mekanisme.md` v0.2 |
 | Kapan blur sungguhan dipakai (`01_visual_warna.md` §3.3 vs `02_motion_interaksi.md` §5.2) | Ikuti tabel tingkat perangkat di `02_motion_interaksi.md` §5.2 | `desain/00_desain_sistem.md` |
 | Nama dan target pasar | **Kloply**, satu aplikasi universal. Keputusan pemilik, 23 Des 2026; menggantikan nama "Klop" dan rencana aplikasi global terpisah. ID paket `app.kloply`. Folder `G:\Klop`, repo `berdy11/klop`, dan catatan lama tetap memakai nama lama | Instruksi pemilik |
+| Alamat web dan nama yang tampil sama di semua negara (domain, link yang dibagikan, ID toko) | Netral bahasa: bukan kata Indonesia, dan bahasa halamannya tidak ditulis di alamat. Teks di dalam halaman yang diterjemahkan | Instruksi pemilik, 25 Des 2026 (target Kloply global) |
 | Kosakata domain (`00_konsep.md` §6) vs kata umum UI (`bahasa/01_glosarium_ui.md`) | Istilah domain (Selisih, Bocor, Hitung stok, Rapor Menu, dll.) mengikuti `00_konsep.md` §6. Kata umum UI (Masuk, Simpan, Batal, dll.) mengikuti `bahasa/`. Bila keduanya menyebut kata yang sama secara berbeda: [D] (perlu disetujui pemilik) | Aturan ini |
 
 ## 3. Peta Skill
