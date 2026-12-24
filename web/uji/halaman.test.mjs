@@ -1,10 +1,11 @@
 // Halaman karyawan di Chrome sungguhan, dengan SQL relay sungguhan di belakang PostgREST.
 // playwright-core (Apache-2.0) hanya dipakai di sini, untuk menjalankan Chrome yang sudah ada di GitHub Actions; tidak ikut ke halaman.
+// Dengan KLOPLY_UJI_MESIN=webkit, pengujian yang sama memakai WebKit, mesin yang juga dipakai Safari iPhone.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { acak, bukaRapat, kunciRapat } from '../hitung/relay.js';
 import { angka, bacaAngka, pecahan } from '../hitung/angka.js';
 import { sajikan } from './sajian.mjs';
@@ -15,6 +16,7 @@ const BAHAN = [
   { nama: 'Gula <b>aren</b> cair', kemasan: 'botol', isi: '1 liter', tempat: null, wajar: 21 },
   { nama: 'Es krim vanila', kemasan: 'bak', isi: '5 liter', tempat: 'Freezer', wajar: null },
 ];
+const SAFARI = process.env.KLOPLY_UJI_MESIN === 'webkit';
 let browser, situs;
 
 const minta = async (nama, isi) => (await fetch(server.alamat + '/rpc/' + nama, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) })).json();
@@ -41,7 +43,7 @@ async function buka(link, orang) {
 
 before(async () => {
   situs = await sajikan(server);
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = SAFARI ? await webkit.launch() : await chromium.launch({ channel: 'chrome' });
 });
 after(async () => {
   await browser?.close();

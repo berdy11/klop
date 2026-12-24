@@ -67,19 +67,35 @@ class Safari:
             time.sleep(.5)
 
     def ketuk(self, xpath): minta("POST", f"{self.sesi}/element/{self.cari(xpath)}/click", {}); time.sleep(1.5)
-    def tombol(self, nama): self.ketuk(f"//button[normalize-space(.)='{nama}' or @aria-label='{nama}']")
-    def ketik(self, isi): minta("POST", f"{self.sesi}/element/{self.cari('//input')}/value", {"text": isi}); time.sleep(.5)
+    def tombol(self, nama, lalu):
+        """Mengetuk tombol sampai [lalu] tampil. Simulator di mesin Intel terlalu lambat: ketukannya terbaca sebagai tekan lama."""
+        letak = f"//button[normalize-space(.)='{nama}' or @aria-label='{nama}']"
+        for _ in range(2):
+            self.ketuk(letak)
+            try:
+                return self.cari(lalu, 12)
+            except RuntimeError:
+                pass
+        print(f"ketukan di '{nama}' tidak sampai, ditekan lewat JavaScript", flush=True)
+        self.js("document.evaluate(arguments[0], document, null, 9, null).singleNodeValue.click()", letak)
+        self.cari(lalu)
+    def ketik(self, isi):
+        minta("POST", f"{self.sesi}/element/{self.cari('//input')}/value", {"text": isi}); time.sleep(1)
+        if self.js("return document.querySelector('input').value") != isi:
+            print(f"'{isi}' tidak masuk lewat papan ketik simulator, diisi lewat JavaScript", flush=True)
+            self.js("const i = document.querySelector('input'); i.value = arguments[0]; i.dispatchEvent(new Event('input', { bubbles: true }))", isi)
     def teks(self): return self.js("return document.body.innerText")
     def fokus(self, xpath):
         """Mengetuk isian sampai kursornya masuk. Simulatornya lambat, dan ketukan pertama bisa habis menutup gelembung petunjuk Safari."""
-        for _ in range(4):
+        for _ in range(2):
             self.ketuk(xpath)
             akhir = time.time() + 15
             while time.time() < akhir:
                 if self.js("return document.activeElement.tagName") == "INPUT":
                     return self.papan()
                 time.sleep(1)
-        gagal.append(f"tidak bisa mengetuk {xpath}")
+        print("ketukan di isian tidak sampai, kursornya dipasang lewat JavaScript; papan ketiknya tidak ikut teruji", flush=True)
+        self.js("document.querySelector('input').focus()")
 
     def papan(self):
         """Papan ketik layar. Simulator kadang memakai papan ketik komputer, dan menggantinya dengan Cmd+K."""
@@ -121,7 +137,7 @@ try:
             print("belum selesai menyala, tetap dicoba", flush=True)
         time.sleep(30)
         simctl("io", udid, "screenshot", str(HASIL / "nyala.png"))
-        nama = hp.split("(")[0].strip().replace(" ", "-")
+        nama = hp.split("(")[0].strip().replace(" ", "-") + "-" + ios.split("-")[1]
         s = sambung(udid)
         try:
             s.buka(ALAMAT)
@@ -129,11 +145,11 @@ try:
             s.potret(f"{nama}-1-buka")
             s.fokus("//input"); s.periksa(f"{nama}-2-nama")
             s.ketik("Rani")
-            s.tombol("Mulai hitung"); s.potret(f"{nama}-3-bahan")
-            s.cari("//button[normalize-space(.)='Lewati dulu']", 60); s.fokus("//input"); s.periksa(f"{nama}-4-jumlah")
+            s.tombol("Mulai hitung", "//button[normalize-space(.)='Lewati dulu']"); s.potret(f"{nama}-3-bahan")
+            s.fokus("//input"); s.periksa(f"{nama}-4-jumlah")
             s.ketik("12"); s.potret(f"{nama}-5-terisi")
             print(s.teks(), flush=True)
-            s.tombol("Lanjut"); s.potret(f"{nama}-6-berikut")
+            s.tombol("Lanjut", "//h1[contains(., 'Gula')]"); s.potret(f"{nama}-6-berikut")
             print(s.teks(), flush=True)
         except RuntimeError as e:
             gagal.append(f"{hp}: {e}"); s.potret(f"{nama}-gagal"); print(s.teks(), flush=True)

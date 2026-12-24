@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nama: [server dan halaman, aplikasi]
+        nama: [server dan halaman, halaman di mesin Safari, aplikasi]
     services:
       postgres:
         image: postgres:17
@@ -51,15 +51,23 @@ jobs:
           PGRST_DB_SCHEMAS: public
           PGRST_DB_ANON_ROLE: anon
       - name: Halaman karyawan di Chrome
-        if: matrix.nama != 'aplikasi'
+        if: matrix.nama == 'server dan halaman'
         working-directory: web/uji
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
           node --test halaman.test.mjs
+      - name: Halaman karyawan di WebKit
+        if: matrix.nama == 'halaman di mesin Safari'
+        working-directory: web/uji
+        env: { KLOPLY_UJI_MESIN: webkit }
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+          npx playwright-core install --with-deps webkit >/dev/null
+          node --test halaman.test.mjs
       - uses: actions/upload-artifact@v7
         if: always() && matrix.nama != 'aplikasi'
         with:
-          name: potret-halaman
+          name: ${{ matrix.nama == 'server dan halaman' && 'potret-halaman' || 'potret-halaman-safari' }}
           path: web/uji/potret
           if-no-files-found: ignore
           retention-days: 14
