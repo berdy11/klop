@@ -17,6 +17,9 @@ const BAHAN = [
   { nama: 'Es krim vanila', kemasan: 'bak', isi: '5 liter', tempat: 'Freezer', wajar: null },
 ];
 const SAFARI = process.env.KLOPLY_UJI_MESIN === 'webkit';
+// Dua pesan WebKit yang bukan kesalahan halaman: Safari melewati pengaturan papan ketik milik Android, dan gaya yang ditolak
+// dipasang Playwright setiap kali memotret. Gaya halaman yang melanggar aturan tetap ketahuan di Chrome.
+const WAJAR = SAFARI ? /interactive-widget|Refused to apply a stylesheet/ : null;
 let browser, situs;
 
 const minta = async (nama, isi) => (await fetch(server.alamat + '/rpc/' + nama, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) })).json();
@@ -34,7 +37,7 @@ async function buka(link, orang) {
   const h = await konteks.newPage();
   h.galat = [];
   h.on('pageerror', e => h.galat.push(String(e)));
-  h.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) h.galat.push(m.text()); });
+  h.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !WAJAR?.test(m.text())) h.galat.push(m.text()); });
   await h.goto(link);
   h.tekan = nama => h.getByRole('button', { name: nama, exact: true }).click();
   h.judul = teks => h.getByRole('heading', { level: 1, name: teks }).waitFor({ timeout: 8000 });

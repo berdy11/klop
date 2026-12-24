@@ -1044,7 +1044,8 @@ class LayarTest {
         val u = usahaBanyak()
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         pilihPeriode("Laporan sebelumnya")
-        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Kirim ke WA"))
+        // Digulir sampai habis: berhenti tepat di tombolnya bisa menaruhnya di balik bilah menu.
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Selisih adalah petunjuk", substring = true))
         aturan.onNodeWithText("Kirim ke WA").performClick()
         tungguKartu("Bahan hilang")
         // Kartunya mengikuti periode yang sedang dilihat, bukan laporan terbaru.
