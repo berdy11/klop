@@ -206,9 +206,16 @@ fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -
  * Yang ditulis dibakukan pemakainya lewat satuanBaku.
  */
 @Composable
-fun PilihanSatuan(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PilihanSatuan(
+    pilihan: List<String>,
+    terpilih: String?,
+    onPilih: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    lain: String = stringResource(R.string.satuan_lain),
+    namaLain: String = stringResource(R.string.satuan_nama),
+    contohLain: String = stringResource(R.string.satuan_contoh),
+) {
     var menulis by rememberSaveable { mutableStateOf(terpilih != null && terpilih !in pilihan) }
-    val lain = stringResource(R.string.satuan_lain)
     val fokus = remember { FocusRequester() }
     var baruDibuka by remember { mutableStateOf(false) }
     Column(modifier) {
@@ -218,7 +225,7 @@ fun PilihanSatuan(pilihan: List<String>, terpilih: String?, onPilih: (String) ->
         if (menulis) {
             LaunchedEffect(Unit) { if (baruDibuka) fokus.requestFocus() }
             IsianTeks(
-                stringResource(R.string.satuan_nama), stringResource(R.string.satuan_contoh), terpilih.orEmpty(), { onPilih(it.take(PANJANG_SATUAN)) },
+                namaLain, contohLain, terpilih.orEmpty(), { onPilih(it.take(PANJANG_SATUAN)) },
                 KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 Modifier.padding(top = 12.dp).focusRequester(fokus),
             )

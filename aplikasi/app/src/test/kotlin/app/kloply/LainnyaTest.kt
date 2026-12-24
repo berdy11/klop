@@ -237,7 +237,8 @@ class LainnyaTest {
     @Test fun modeDanSakelarTersimpan() {
         val u = siap()
         buka(u)
-        gulir("Efek kaca")
+        // Judul bagiannya di atas, supaya sakelar terakhirnya tidak tertutup bilah menu.
+        aturan.onNode(hasScrollToIndexAction()).performScrollToIndex(2)
         sakelar("Mode gelap").assertIsOff().performClick().assertIsOn()
         aturan.onNodeWithText("tampilan gelap", substring = true).assertIsDisplayed()
         sakelar("Suara").assertIsOn().performClick().assertIsOff()

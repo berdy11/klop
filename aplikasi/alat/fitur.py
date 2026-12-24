@@ -9,6 +9,7 @@ from hp import HASIL, PAKET, catatan
 APK = sys.argv[2]
 VERSI = int(adb("shell", "getprop", "ro.build.version.sdk"))
 gagal = []
+MOTOR = True
 
 
 def periksa(judul, benar, rinci=""):
@@ -45,7 +46,11 @@ def terasa(judul, aksi, bersuara=True):
     g, b = getaran(), bunyi()
     aksi(); time.sleep(.8)
     g, b = getaran() - g, bunyi() - b
-    periksa(f"{judul}: getar", g > 0, f"{g}")
+    if MOTOR:
+        periksa(f"{judul}: getar", g > 0, f"{g}")
+    else:
+        # Emulator Android 9 tidak punya motor getar; Kloply menyembunyikan sakelarnya di HP seperti itu.
+        tulis(f"DILEWATI {judul}: getar, perangkatnya tanpa motor getar")
     if bersuara:
         periksa(f"{judul}: bunyi", b > 0, f"{b}")
 
@@ -68,14 +73,34 @@ def siapkan():
 
 
 def umpan():
+    global MOTOR
     for k in ("haptic_feedback_enabled", "vibrate_on"):
         adb("shell", "settings", "put", "system", k, "1", cek=False)
     tab("Lainnya"); geser(1700, 700); time.sleep(1); potret("lainnya")
+    MOTOR = cari("Getaran") is not None
     terasa("sakelar Efek kaca", lambda: ketuk("Efek kaca"))
     ketuk("Efek kaca")
     tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); potret("belanja")
     terasa("tombol tambah", lambda: ketuk("Tambah 1", wajib=False, kali=1) or ketuk("Tambah"), bersuara=False)
     ketuk("Tutup", persis=True, wajib=False)
+
+
+def pengingat():
+    """Izin baru diminta saat dinyalakan, jadwalnya dititipkan ke sistem, dan notifikasinya membuka tab Hitung."""
+    tab("Lainnya"); geser(700, 1700); time.sleep(1); ketuk("Pengingat hitung stok"); time.sleep(2); potret("pengingat_izin")
+    if VERSI >= 33:
+        periksa("pengingat meminta izin", cari("Allow") is not None)
+        ketuk("Allow", persis=True); time.sleep(1)
+    alarm = adb("shell", "dumpsys", "alarm", cek=False)
+    periksa("pengingat terjadwal", "app.kloply.PENGINGAT" in alarm)
+    # Hanya sistem yang boleh memanggil penerimanya, jadi dipanggil sebagai root.
+    adb("root", cek=False); time.sleep(4); adb("wait-for-device"); time.sleep(1)
+    adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(1)
+    adb("shell", "am", "broadcast", "-a", "app.kloply.PENGINGAT", "-n", f"{PAKET}/app.kloply.PenerimaPengingat"); time.sleep(3)
+    periksa("pengingat tampil", f"pkg={PAKET}" in adb("shell", "dumpsys", "notification", "--noredact", cek=False))
+    adb("shell", "cmd", "statusbar", "expand-notifications"); time.sleep(2); potret("pengingat")
+    ketuk("Waktunya hitung stok"); time.sleep(3); potret("pengingat_dibuka")
+    periksa("pengingat membuka tab Hitung", cari("Hitung stok") is not None and cari("Mulai hitung", persis=False) is not None)
 
 
 def pasangUlang():
@@ -88,6 +113,7 @@ def pasangUlang():
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
 bagian("siapkan", siapkan)
 bagian("umpan", umpan)
+bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

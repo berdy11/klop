@@ -1240,7 +1240,7 @@ class LayarTest {
 
     @Composable
     private fun Rincian(nama: String, u: Usaha = usahaRincian()) =
-        LayarRincian(nama, u.laporan ?: Contoh.laporan, u.buku, u.daftar, u.riwayat.zona, SnackbarHostState(), aksiUji)
+        LayarRincian(nama, u.laporan ?: Contoh.laporan, u.buku, u.daftar, u.riwayat.zona, SnackbarHostState(), aksiUji, u.tambahan)
 
     @Test fun rincianDibukaLaluCatatanDibetulkan() {
         val b = buku(catatanMinggu)

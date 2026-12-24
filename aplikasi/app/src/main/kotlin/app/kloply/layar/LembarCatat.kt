@@ -46,6 +46,7 @@ import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.goyang
+import java.time.LocalDate
 import kotlin.math.roundToLong
 
 internal val satuanUmum = listOf("pak", "kg", "liter", "botol", "butir", "ikat")
@@ -62,6 +63,10 @@ fun LembarCatat(
     /** Dibuka dari rincian satu bahan: bahannya sudah pasti, dan tertulis ke mana catatannya masuk. */
     untuk: String? = null,
     onHapus: (() -> Unit)? = null,
+    /** Tanggal catatannya sebelum diubah, dan hari ini. Null: tanggalnya tidak bisa dipilih. */
+    tanggal: Pair<LocalDate, LocalDate>? = null,
+    /** Bahan ini sudah ada di belanja rutin. Null: tidak ditawarkan. */
+    sudahRutin: ((String, String) -> Boolean)? = null,
 ) {
     val w = Kloply.warna
     val kurang = b.kurang
@@ -129,6 +134,10 @@ fun LembarCatat(
             Column(Modifier.bringIntoViewRequester(lihat)) {
                 TanyaHarga(b, lihat)
             }
+        }
+        if (tanggal != null) PilihTanggal(b.tanggal ?: tanggal.first, tanggal.second) { b.tanggal = it }
+        if (sudahRutin != null && b.belanja && b.ubahId == null && b.namaAkhir.isNotEmpty() && b.satuan.isNotEmpty() && !sudahRutin(b.namaAkhir, b.satuan)) {
+            BarisCentang(stringResource(R.string.rutin_ikut), stringResource(R.string.rutin_ikut_ket), b.rutin, Modifier.padding(top = 12.dp)) { b.rutin = it }
         }
         if (onHapus != null) {
             TombolTeks(stringResource(R.string.rincian_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)

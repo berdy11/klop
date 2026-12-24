@@ -100,6 +100,7 @@ fun LayarHitung(
     var cari by rememberSaveable { mutableStateOf("") }
     var banyakBahan by rememberSaveable { mutableIntStateOf(BANYAK_CARI) }
     var menambah by rememberSaveable(stateSaver = IsianBahanHitung.Penyimpan) { mutableStateOf<IsianBahanHitung?>(null) }
+    var menempatkan by rememberSaveable(stateSaver = IsianTempat.Penyimpan) { mutableStateOf<IsianTempat?>(null) }
     var membatalkan by rememberSaveable { mutableStateOf(false) }
     val kiriman = link?.kiriman.orEmpty()
     val linkBerlaku = link?.berlaku == true
@@ -118,6 +119,13 @@ fun LayarHitung(
     /** Mengurungkan mengembalikan pilihan lamanya, bukan perubahan lain pada bahannya. */
     fun urungkan(b: Bahan) {
         daftar.bahan(b.id)?.let { daftar.taruh(it.copy(dihitung = b.dihitung)) }
+    }
+
+    fun hapusBahan(b: BahanHitung) {
+        val lama = daftar.bahan(b.id) ?: return
+        daftar.hitungBahan(lama, false)
+        umpan(Bunyi.HAPUS)
+        kabari(teks.getString(R.string.hitung_tidak_lagi, b.nama), R.string.umum_urungkan) { urungkan(lama) }
     }
 
     LazyColumn(contentPadding = ruang) {
@@ -197,17 +205,11 @@ fun LayarHitung(
                 Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     if (cocok.isEmpty()) TidakKetemu(Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
                     val (tersebar, berkelompok) = cocok.partition { it.tempat == null }
-                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi) }
+                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi, kunci.isNotEmpty(), ::hapusBahan) }
                     // Hasil cari langsung berganti; gerakan masuk dan keluar hanya untuk bahan yang ditambah atau dihapus.
                     key(kunci) {
                         BarisBergerak(tersebar.take(banyakBahan), { it.id }) { b, _ ->
-                            BarisBahanHitung(b) {
-                                daftar.bahan(b.id)?.let { lama ->
-                                    daftar.hitungBahan(lama, false)
-                                    umpan(Bunyi.HAPUS)
-                                    kabari(teks.getString(R.string.hitung_tidak_lagi, b.nama), R.string.umum_urungkan) { urungkan(lama) }
-                                }
-                            }
+                            BarisBahanHitung(b) { hapusBahan(b) }
                         }
                     }
                     if (tersebar.size > banyakBahan) {
@@ -222,6 +224,10 @@ fun LayarHitung(
                     // Yang dicari tetapi tidak ada tidak perlu diketik lagi.
                     val dicari = cari.trim().takeIf { c -> hitungan.total > BANYAK_CARI && hitungan.bahan.none { it.nama.contains(c, ignoreCase = true) } }
                     bukaTambah(IsianBahanHitung(dicari.orEmpty()))
+                }
+                if (hitungan.total > 1) TombolKedua(stringResource(R.string.tempat_atur), tepi.padding(top = 8.dp).fillMaxWidth()) {
+                    pesan.currentSnackbarData?.dismiss()
+                    menempatkan = IsianTempat.dari(daftar.bahanDihitung)
                 }
             }
             if (daftar.bahanDihitung.any { it.contoh }) {
@@ -309,6 +315,33 @@ fun LayarHitung(
         )
     }
 
+    LembarUntuk(menempatkan) { i ->
+        val bahan = remember(i) { daftar.bahanDihitung }
+        val dipakai = remember(i) { daftar.tempatDipakai }
+        val berubah = { bahan.filter { it.tempat != i.isi[it.id] } }
+        LembarTempat(
+            i, bahan, dipakai,
+            onTutup = {
+                if (menempatkan === i) {
+                    menempatkan = null
+                    if (berubah().isNotEmpty()) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { menempatkan = i }
+                }
+            },
+        ) {
+            if (menempatkan === i) {
+                menempatkan = null
+                val lama = berubah()
+                if (lama.isNotEmpty()) {
+                    lama.forEach { daftar.taruh(it.copy(tempat = i.isi[it.id])) }
+                    umpan(Bunyi.SIMPAN)
+                    kabari(teks.getString(R.string.tempat_tersimpan), R.string.umum_urungkan) {
+                        lama.forEach { b -> daftar.bahan(b.id)?.let { daftar.taruh(it.copy(tempat = b.tempat)) } }
+                    }
+                }
+            }
+        }
+    }
+
     LembarUntuk(dibuka) { i ->
         val h = remember(i) { riwayat.isi.find { it.id == i.id } } ?: return@LembarUntuk
         LembarHitungan(
@@ -367,16 +400,18 @@ private fun BarisBahanHitung(b: BahanHitung, onHapus: () -> Unit) {
 }
 
 @Composable
-private fun Kelompok(tempat: String, bahan: List<BahanHitung>) {
+private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean, onHapus: (BahanHitung) -> Unit) {
     val w = Kloply.warna
-    var buka by rememberSaveable(tempat) { mutableStateOf(false) }
+    var dibuka by rememberSaveable(tempat) { mutableStateOf(false) }
+    // Yang dicari selalu terlihat, juga bila kelompoknya sedang tertutup.
+    val buka = dibuka || mencari
     val putar by animateFloatAsState(if (buka) 90f else 0f, label = "panah")
     val keadaan = stringResource(if (buka) R.string.umum_terbuka else R.string.umum_tertutup)
     Column {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button) { buka = !buka }
+                .clickable(role = Role.Button) { dibuka = !dibuka }
                 .semantics { stateDescription = keadaan }
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 20.dp, vertical = 8.dp),
@@ -390,9 +425,7 @@ private fun Kelompok(tempat: String, bahan: List<BahanHitung>) {
             Panah(putar = putar)
         }
         AnimatedVisibility(buka) {
-            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp)) {
-                bahan.forEach { Text(it.nama, Modifier.padding(vertical = 10.dp), style = HurufKloply.isi, color = w.teks2) }
-            }
+            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { bahan.forEach { b -> BarisBahanHitung(b) { onHapus(b) } } }
         }
     }
 }

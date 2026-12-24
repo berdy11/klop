@@ -125,9 +125,11 @@ class BukuHitungan(
 /** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
 fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan): List<BahanHitung> {
     val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
-    return daftar.bahanDihitung.map { b ->
+    // Yang disimpan di tempat yang sama dihitung berurutan; yang belum ditentukan paling akhir (01_mekanisme.md §7).
+    val tempat = daftar.tempatDipakai
+    return daftar.bahanDihitung.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
         BahanHitung(
-            b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, null,
+            b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, b.tempat,
             lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),
         )
     }

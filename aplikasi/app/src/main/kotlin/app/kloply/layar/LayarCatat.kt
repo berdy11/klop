@@ -54,7 +54,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kloply.BelanjaRutin
 import app.kloply.BukuCatatan
+import app.kloply.BukuTambahan
 import app.kloply.BukuPenjualan
 import app.kloply.Catatan
 import app.kloply.DaftarMenu
@@ -89,6 +91,7 @@ import app.kloply.tema.tanya
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 private enum class Saring(val nama: Int) {
@@ -115,6 +118,7 @@ fun LayarCatat(
     /** Setiap ada catatan baru, untuk gerakan terbang ke tab Catat. */
     onTercatat: () -> Unit = {},
     onCocok: () -> Unit = {},
+    tambahan: BukuTambahan = remember { BukuTambahan() },
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -126,6 +130,9 @@ fun LayarCatat(
     var banyak by rememberSaveable(saring) { mutableIntStateOf(20) }
     var dilihat by remember { mutableStateOf<List<Penjualan>?>(null) }
     var disorot by remember { mutableStateOf<String?>(null) }
+    var isianRutin by rememberSaveable(stateSaver = IsianRutin.Penyimpan) { mutableStateOf<IsianRutin?>(null) }
+    val zona = ZoneId.systemDefault()
+    val hariIni = buku.sekarang().atZone(zona).toLocalDate()
     // Catatan dari "Simpan, lalu catat lagi" selama lembarnya masih terbuka.
     val beruntun = remember { mutableStateListOf<Catatan>() }
 
@@ -146,12 +153,19 @@ fun LayarCatat(
         borang = b
     }
 
-    fun simpanBaru(b: Borang): Catatan =
-        buku.tambah(b.jenis, b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir())
+    fun saat(tanggal: LocalDate?, lama: Instant? = null) = saatCatatan(tanggal, lama, buku.sekarang().atZone(zona))
 
-    fun kabariBaru(semua: List<Catatan>) {
+    fun simpanBaru(b: Borang): Catatan =
+        buku.tambah(b.jenis, b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir(), saat(b.tanggal))
+
+    fun kabariBaru(semua: List<Catatan>, batalkan: () -> Unit = {}) {
         val c = semua.last()
-        saring = Saring.HARI
+        // Yang tanggalnya bukan hari ini tidak ada di daftar "Hari ini".
+        saring = when {
+            c.saat.atZone(zona).toLocalDate() == hariIni -> Saring.HARI
+            c.jenis == JenisCatatan.BELANJA -> Saring.BELANJA
+            else -> Saring.TERBUANG
+        }
         disorot = c.id
         umpan(Bunyi.TAMBAH)
         onTercatat()
@@ -160,7 +174,7 @@ fun LayarCatat(
             c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, rupiah(c.nilaiRp ?: 0))
             else -> teks.getString(R.string.catat_tersimpan, c.nama, jumlahSatuan(c))
         }
-        kabari(isi, R.string.umum_urungkan) { semua.forEach(buku::hapus) }
+        kabari(isi, R.string.umum_urungkan) { semua.forEach(buku::hapus); batalkan() }
     }
 
     fun simpan(b: Borang) {
@@ -169,14 +183,16 @@ fun LayarCatat(
         borang = null
         val lama = buku.isi.find { it.id == b.ubahId }
         if (lama != null) {
-            buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir()))
+            buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saat(b.tanggal, lama.saat)))
             disorot = lama.id
             umpan(Bunyi.SIMPAN)
             kabari(teks.getString(R.string.catat_diperbarui), R.string.umum_urungkan) { buku.simpan(lama) }
         } else {
             val semua = beruntun.toList() + simpanBaru(b)
             beruntun.clear()
-            kabariBaru(semua)
+            val rutin = if (!b.rutin || !b.belanja || tambahan.rutin(b.namaAkhir, b.satuan) != null) null
+            else BelanjaRutin(tambahan.idBaru(), tambahan.sekarang(), b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir() ?: 0).also(tambahan::simpan)
+            kabariBaru(semua) { rutin?.let(tambahan::hapus) }
         }
     }
 
@@ -190,8 +206,6 @@ fun LayarCatat(
         }
     }
 
-    val zona = ZoneId.systemDefault()
-    val hariIni = buku.sekarang().atZone(zona).toLocalDate()
     val catatan = buku.isi.map { Entri(it.id, it.saat, it, emptyList()) }
     val penjualan = jual.isi.groupBy { it.saat }.map { (saat, l) -> l.sortedBy { it.rentang.dari }.let { Entri(it.first().id, saat, null, it) } }
     fun saringan(s: Saring) = when (s) {
@@ -212,6 +226,13 @@ fun LayarCatat(
             Column(tepi.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                 BarisAksi(R.drawable.ic_nota, stringResource(R.string.belanja_judul), stringResource(R.string.belanja_ket)) {
                     buka(Borang(JenisCatatan.BELANJA))
+                }
+                val rutin = tambahan.rutin
+                if (rutin.isNotEmpty()) {
+                    BarisAksi(R.drawable.ic_kotak, stringResource(R.string.rutin_judul), stringResource(R.string.rutin_baris, rutin.size)) {
+                        pesan.currentSnackbarData?.dismiss()
+                        isianRutin = IsianRutin()
+                    }
                 }
                 val terisi = jual.terisiDraf { daftar.menu(it) != null }
                 BarisAksi(
@@ -289,7 +310,35 @@ fun LayarCatat(
         if (l.size > 1) LembarRombongan(l, { dilihat = null }) { p -> dilihat = listOf(p) }
         else LembarPenjualan(l.single(), { dilihat = null }) { if (dilihat === l) { dilihat = null; onJual(l.single()) } }
     }
+    LembarUntuk(isianRutin) { i ->
+        // Daftarnya menyusut saat ada yang dikeluarkan, tetapi jumlahnya tidak berubah di tengah jalan.
+        val semua = remember(i) { siapkanRutin(tambahan.rutin, buku) }
+        val siap = semua.filter { r -> tambahan.rutin.any { it.id == r.rutin.id } }
+        LembarRutin(
+            i, siap, hariIni,
+            onTutup = {
+                if (isianRutin === i) {
+                    isianRutin = null
+                    if (i.berubah && siap.isNotEmpty()) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { isianRutin = i }
+                }
+            },
+            onKeluarkan = { r ->
+                if (isianRutin === i) {
+                    tambahan.hapus(r.rutin)
+                    umpan(Bunyi.HAPUS)
+                    if (siap.size == 1) isianRutin = null
+                    kabari(teks.getString(R.string.rutin_dikeluarkan, r.rutin.nama), R.string.umum_urungkan) { tambahan.simpan(r.rutin) }
+                }
+            },
+        ) {
+            if (isianRutin === i) {
+                isianRutin = null
+                kabariBaru(siap.filter(i::dibeli).map { r -> buku.tambah(JenisCatatan.BELANJA, r.rutin.nama, i.nilai(r)!!, r.rutin.satuan, i.total(r), saat(i.tanggal)) })
+            }
+        }
+    }
     LembarUntuk(borang) { b ->
+        val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
         LembarCatat(
             b, remember(b) { buku.pilihan(b.belanja, daftar.pilihanCatat(b.belanja)) },
             beruntun.map { "${it.nama} ${jumlahSatuan(it)}" },
@@ -298,9 +347,11 @@ fun LayarCatat(
                 if (borang === b && b.kurang == null) {
                     beruntun.add(simpanBaru(b))
                     umpan(Bunyi.TAMBAH)
-                    borang = Borang(b.jenis)
+                    borang = Borang(b.jenis).apply { tanggal = b.tanggal }
                 }
             },
+            tanggal = (lama?.saat?.atZone(zona)?.toLocalDate() ?: hariIni) to hariIni,
+            sudahRutin = { nama, satuan -> tambahan.rutin(nama, satuan) != null },
         )
     }
 }

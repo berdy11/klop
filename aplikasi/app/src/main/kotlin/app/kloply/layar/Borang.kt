@@ -14,6 +14,7 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
 import app.kloply.nilai
+import java.time.LocalDate
 
 /** Satu hal yang masih kurang, untuk kalimat di atas tombol simpan (butir 62). */
 enum class Kurang { BAHAN, NAMA, SATUAN, JUMLAH, TOTAL }
@@ -38,6 +39,10 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
         private set
     var totalDiketik by mutableStateOf(false)
         private set
+    /** Null: hari ini, atau tanggal aslinya bila membetulkan catatan lama. */
+    var tanggal by mutableStateOf<LocalDate?>(null)
+    /** Simpan juga ke belanja rutin. */
+    var rutin by mutableStateOf(false)
 
     val belanja get() = jenis == JenisCatatan.BELANJA
     val namaAkhir get() = if (lainnya) nama.trim() else pilihan?.nama.orEmpty()
@@ -46,7 +51,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
     val nilaiTotal get() = bacaRupiah(total)
 
     /** Ada isian yang akan hilang bila lembarnya ditutup. */
-    val berubah get() = !jumlahBaru || totalDiketik || ubahId == null && (pilihan != null || lainnya)
+    val berubah get() = !jumlahBaru || totalDiketik || tanggal != null || ubahId == null && (pilihan != null || lainnya)
 
     val kurang: Kurang?
         get() = when {
@@ -97,6 +102,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
                 if (b == null) emptyList() else listOf(
                     b.jenis.kode, b.ubahId, b.pilihan?.nama, b.pilihan?.satuan, b.pilihan?.harga?.toString(),
                     b.lainnya.toString(), b.nama, b.satuanLain, b.jumlah, b.jumlahBaru.toString(), b.total, b.totalDiketik.toString(),
+                    b.tanggal?.toString(), b.rutin.toString(),
                 )
             },
             restore = { l ->
@@ -109,6 +115,8 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
                     jumlahBaru = l[9].toBoolean()
                     total = l[10].orEmpty()
                     totalDiketik = l[11].toBoolean()
+                    tanggal = l[12]?.let(LocalDate::parse)
+                    rutin = l[13].toBoolean()
                 }
             },
         )

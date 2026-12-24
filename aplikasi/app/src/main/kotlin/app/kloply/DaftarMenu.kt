@@ -121,6 +121,8 @@ class DaftarMenu(
 
     /** Satuan buatan sendiri yang sudah pernah dipakai, supaya cukup ditulis sekali. */
     val kemasanDipakai: List<String> get() = daftarBahan.map { it.kemasan }.distinct()
+    /** Tempat simpan menurut bahan pertamanya di daftar. */
+    val tempatDipakai: List<String> get() = bahanDihitung.mapNotNull { it.tempat }.distinct()
     val takarDipakai: List<String> get() = daftarBahan.map { it.takar }.distinct()
 
     fun tambahMenu(nama: String, kelompok: Kelompok, hargaJual: Long?): Menu =

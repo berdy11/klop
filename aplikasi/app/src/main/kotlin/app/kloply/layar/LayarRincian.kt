@@ -204,6 +204,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
         val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
         LembarCatat(
             b, emptyList(), emptyList(), untuk = stringResource(R.string.rincian_masuk, laporan.rentang),
+            tanggal = lama?.let { it.saat.atZone(zona).toLocalDate() to buku.sekarang().atZone(zona).toLocalDate() },
             onTutup = {
                 if (borang === b) {
                     borang = null
@@ -214,7 +215,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 if (borang === b && b.kurang == null) {
                     borang = null
                     if (lama != null) {
-                        buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir()))
+                        buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saatCatatan(b.tanggal, lama.saat, buku.sekarang().atZone(zona))))
                         umpan(Bunyi.SIMPAN)
                         kabari(teks.getString(R.string.catat_diperbarui)) { buku.simpan(lama) }
                     } else {

@@ -673,6 +673,7 @@ fun KerangkaTab(
                 )
                 Tab.CATAT -> LayarCatat(
                     usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ }, onCocok = onCocok,
+                    tambahan = usaha.tambahan,
                 )
                 Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
                 Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)

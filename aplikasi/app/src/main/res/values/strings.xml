@@ -82,6 +82,21 @@
     <string name="hitung_sudah_ada">Bahan itu sudah ada di daftar</string>
     <string name="hitung_per_apa">Dihitung per</string>
     <string name="hitung_isi_kemasan">Isi satu %1$s</string>
+    <string name="tempat_atur">Atur tempat simpan</string>
+    <string name="tempat_judul">Tempat simpan</string>
+    <string name="tempat_ket">Bahan di tempat yang sama dihitung berurutan, jadi kamu tidak bolak-balik.</string>
+    <string name="tempat_mana">Tempat mana?</string>
+    <string name="tempat_nama">Nama tempatnya</string>
+    <string name="tempat_isi">Apa saja yang ada di %1$s?</string>
+    <string name="tempat_sekarang">Sekarang di %1$s</string>
+    <string name="tempat_sisa">Yang tidak dicentang tetap dihitung, urutannya paling akhir.</string>
+    <string name="tempat_kurang">Pilih tempatnya dulu</string>
+    <string name="tempat_tersimpan">Tempat simpan diperbarui</string>
+    <string-array name="tempat_bawaan">
+        <item>Kulkas bar</item>
+        <item>Rak kering</item>
+        <item>Freezer</item>
+    </string-array>
     <string name="hitung_ikut">%1$s ikut dihitung</string>
     <string name="hitung_tidak_lagi">%1$s tidak dihitung lagi</string>
     <string name="hitung_hapus_bahan">Jangan hitung %1$s lagi</string>
@@ -389,6 +404,18 @@
 
     <string name="belanja_judul">Belanja cepat</string>
     <string name="belanja_ket">Pakai harga terakhir</string>
+    <string name="rutin_judul">Belanja rutin</string>
+    <string name="rutin_baris">%1$d bahan yang sering dibeli</string>
+    <string name="rutin_ket">Lepas centang yang tidak dibeli, lalu sesuaikan jumlahnya.</string>
+    <string name="rutin_harga">Memakai harga belanja terakhir. Kalau ada yang berubah, betulkan dari daftar di Catat.</string>
+    <string name="rutin_lewati">Tidak dibeli kali ini</string>
+    <string name="rutin_kurang">Centang minimal satu</string>
+    <string name="rutin_keluarkan">Keluarkan %1$s dari belanja rutin</string>
+    <string name="rutin_dikeluarkan">%1$s dikeluarkan dari belanja rutin</string>
+    <string name="rutin_ikut">Tambahkan ke belanja rutin</string>
+    <string name="rutin_ikut_ket">Lain kali tinggal centang</string>
+    <string name="tanggal_judul">Tanggal</string>
+    <string name="tanggal_lain">Tanggal lain</string>
     <string name="belanja_bahan">Bahan</string>
     <string name="belanja_jumlah">Jumlah kemasan</string>
     <string name="belanja_total">Total di nota</string>
@@ -886,9 +913,9 @@
     <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
     <string name="lain_jam_belum">Belum dipilih</string>
     <string name="lain_ingat">Pengingat hitung stok</string>
-    <string name="lain_ingat_aktif">Sekali pada jamnya, sekali lagi besoknya kalau belum dihitung</string>
-    <string name="lain_ingat_mati">Mati</string>
-    <string name="lain_ingat_tertahan">Notifikasi Kloply dimatikan di HP. Ketuk untuk membuka pengaturannya.</string>
+    <string name="lain_ingat_aktif">sekali pada jamnya, sekali lagi besoknya kalau belum</string>
+    <string name="lain_ingat_mati">tidak ada notifikasi</string>
+    <string name="lain_ingat_tertahan">notifikasi Kloply dimatikan di HP. Ketuk untuk membuka pengaturannya.</string>
     <string name="ingat_judul">Waktunya hitung stok</string>
     <string name="ingat_isi">Ada %1$d bahan yang perlu dihitung.</string>
     <string name="lain_nama_ket">Tampil di Beranda dan di nama file ekspor.</string>
