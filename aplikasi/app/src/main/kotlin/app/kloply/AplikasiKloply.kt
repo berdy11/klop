@@ -143,24 +143,26 @@ private enum class Pintu { KENAL, MASUK, UTAMA }
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
+    val kosongkanDraf = {
+        SimpananHp(konteks).kosongkan()
+        DrafHp(konteks).tulis(emptyMap())
+        LinkHitung.lupakan(DrafHp(konteks, "link"))
+    }
+    val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf) }
     val cadangan = remember {
         sambungan?.let {
             Cadangan(
                 Akun(it, DrafHp(konteks, "akun")), DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
-                kosongkanDraf = {
-                    SimpananHp(konteks).kosongkan()
-                    DrafHp(konteks).tulis(emptyMap())
-                    LinkHitung.lupakan(DrafHp(konteks, "link"))
-                },
+                kosongkanDraf = kosongkanDraf,
             )
         }
     }
-    // Isi HP diganti cadangan: semua layar dibangun ulang dari isi yang baru.
-    key(cadangan?.dikembalikan) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan) }
+    // Isi HP diganti cadangan atau file ekspor: semua layar dibangun ulang dari isi yang baru.
+    key(cadangan?.dikembalikan, isiHp.diganti) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan, isiHp) }
 }
 
 @Composable
-private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor) {
+private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor, isiHp: IsiHp) {
     val konteks = LocalContext.current.applicationContext
     val link = remember { linkHitung(sambungan, DrafHp(konteks, "link")) }
     val usaha = remember {
@@ -169,7 +171,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis))
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis), isiHp)
             .also(setup::sesuaikan)
     }
     LaunchedEffect(Unit) {
@@ -444,6 +446,14 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         if (dikembalikan != null) {
             usaha.cadangan?.kabar = null
             kabari(teks.getString(R.string.masuk_kembali, dikembalikan))
+        }
+    }
+
+    val sebelum = usaha.isiHp?.sebelum
+    LaunchedEffect(sebelum) {
+        if (sebelum != null) {
+            usaha.isiHp?.sebelum = null
+            kabari(teks.getString(R.string.masukkan_jadi)) { lingkup.launch { usaha.isiHp?.ganti(sebelum, null) } }
         }
     }
 

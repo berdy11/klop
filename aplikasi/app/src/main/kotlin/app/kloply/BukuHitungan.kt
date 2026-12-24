@@ -149,6 +149,8 @@ class Usaha(
     /** Null bila halaman hitungnya belum terpasang. */
     val link: LinkHitung? = null,
     val tambahan: BukuTambahan = BukuTambahan(),
+    /** Null di contoh layar: isinya tidak bisa diganti. */
+    val isiHp: IsiHp? = null,
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }

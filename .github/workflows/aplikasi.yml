@@ -56,6 +56,8 @@ jobs:
         env:
           KLOPLY_UJI_SANDI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_UJI_SANDI || '' }}
           KLOPLY_NOMOR: ${{ github.run_number }}
+          # Bukan rahasia, tetapi tidak ditulis di repo: variabel GitHub Actions.
+          KLOPLY_BANTUAN_WA: ${{ vars.KLOPLY_BANTUAN_WA }}
           # Hanya untuk APK. Pengujian selalu memakai server tiruan.
           KLOPLY_SERVER_KUNCI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_SERVER_KUNCI || '' }}
       - name: Periksa tanda tangan APK

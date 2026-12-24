@@ -8,6 +8,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.SideEffect
@@ -33,8 +34,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.WindowCompat
+import app.kloply.layar.LayarLainnya
+import app.kloply.layar.LembarMasukkan
 import app.kloply.layar.sambungBaris
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.tulisExcel
 import app.kloply.tema.Kloply
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
@@ -47,6 +51,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -60,6 +65,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
 private val konteks get() = RuntimeEnvironment.getApplication()
 private val zona = ZoneId.of("Asia/Makassar")
@@ -76,7 +83,8 @@ private fun usaha(): Usaha {
     val daftar = DaftarMenu(basis, buku, jual::pernah)
     val setup = SetupAwal(DrafHp(konteks, "setup"))
     val riwayat = BukuHitungan(basis, zona, { setup.jam }) { saat }
-    return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan())
+    return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan(), tambahan = BukuTambahan(basis),
+        isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan(), { SimpananHp(konteks).kosongkan() }, Dispatchers.Unconfined))
 }
 
 private fun siap(nama: String = "Kedai Teduh") = usaha().apply {
@@ -324,6 +332,53 @@ class LainnyaTest {
             val susu = lembar(5).split("<row ").single { ">Susu UHT full cream<" in it }
             assertTrue("<v>18500</v>" in susu && "Contoh dari Kloply" !in susu, susu)
         }
+    }
+
+    @Test fun eksporMengembalikanSemuaIsiHp() = runBlocking {
+        val u = siap().berisi()
+        val asal = u.untukCadangan()
+        val file = ByteArrayOutputStream().also { tulisExcel(Ekspor(u).tabel(konteks.resources), it) }.toByteArray()
+        // HP lain dengan catatan lain.
+        u.buku.tambah(JenisCatatan.BELANJA, "Es krim", 1.0, "ember", 50_000, saat)
+        u.setup.nama = "Warung lain"
+        val lain = u.untukCadangan()
+        val dibuka = (bukaEkspor(file.inputStream()) as HasilBuka.Siap).file
+        assertEquals(saat, dibuka.dibuat)
+        assertEquals(asal.butir().map { it.sidik }.toSet(), dibuka.isi.butir().map { it.sidik }.toSet())
+        u.isiHp!!.ganti(dibuka.isi, lain)
+        assertEquals(1, u.isiHp!!.diganti)
+        val kini = usaha()
+        assertEquals("Kedai Teduh", kini.setup.nama)
+        assertEquals(asal.butir().map { it.sidik }.toSet(), kini.untukCadangan().butir().map { it.sidik }.toSet())
+        // Diurungkan: isi yang tadi kembali.
+        kini.isiHp!!.ganti(lain, null)
+        assertEquals(lain.butir().map { it.sidik }.toSet(), usaha().untukCadangan().butir().map { it.sidik }.toSet())
+        assertTrue(bukaEkspor("nama,harga".byteInputStream()) is HasilBuka.Gagal)
+    }
+
+    private fun potretMasukkan(nama: String, u: Usaha, hasil: (Usaha) -> HasilBuka?) {
+        aturan.setContent { TemaKloply(false) { LembarMasukkan(u, hasil(u), {}) {} } }
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/$nama.png")
+    }
+
+    @Test fun potretMasukkanFile() = potretMasukkan("lainnya-masukkan", siap().berisi()) { HasilBuka.Siap(IsiFile(saat.minusSeconds(400_000), it.untukCadangan())) }
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi", fontScale = 2f)
+    fun potretMasukkanFileHurufBesar() =
+        potretMasukkan("lainnya-masukkan-320-huruf-200", siap().berisi()) { HasilBuka.Siap(IsiFile(saat.minusSeconds(400_000), it.untukCadangan())) }
+
+    @Test fun potretMasukkanBukan() = potretMasukkan("lainnya-masukkan-gagal", siap().berisi()) { HasilBuka.Gagal(R.string.masukkan_bukan) }
+
+    @Test @Config(qualifiers = "w360dp-h2200dp-xhdpi")
+    fun masalahDikirimLewatWhatsAppTanpaCatatan() {
+        val u = siap().berisi()
+        aturan.setContent { TemaKloply(false) { LayarLainnya(u, SnackbarHostState(), PaddingValues(), {}, bantuan = "628000000000") } }
+        ketuk("Kirim masalah")
+        val alamat = shadowOf(konteks).nextStartedActivity.data!!
+        assertEquals("wa.me/628000000000", alamat.host + alamat.path)
+        assertTrue(alamat.getQueryParameter("text")!!.startsWith("Halo Kloply, saya mau lapor masalah:"))
+        assertFalse("Kedai Teduh" in alamat.toString())
     }
 
     @Test fun lisensiBisaDibaca() {

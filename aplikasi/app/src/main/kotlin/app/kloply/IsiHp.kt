@@ -1,0 +1,78 @@
+package app.kloply
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.kloply.mesin.GagalBaca
+import app.kloply.mesin.Salinan
+import app.kloply.mesin.bacaBerkas
+import app.kloply.mesin.bacaSemua
+import app.kloply.mesin.bukaSalinan
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
+import java.io.InputStream
+import java.time.Instant
+
+/** Isi file ekspor yang siap dimasukkan lagi. */
+class IsiFile(val dibuat: Instant, val isi: IsiCadangan)
+
+sealed interface HasilBuka {
+    class Siap(val file: IsiFile) : HasilBuka
+    data class Gagal(val sebab: Int) : HasilBuka
+}
+
+fun IsiCadangan.jadiTeks(dibuat: Instant): String =
+    JSONObject().put("dibuat", dibuat.toEpochMilli()).put("isi", JSONObject().also { o -> butir().forEach { o.put(it.kunci, it.data) } }).toString()
+
+fun bukaEkspor(dari: InputStream): HasilBuka = try {
+    when (val s = bukaSalinan(bacaBerkas(dari.use(::bacaSemua)))) {
+        is Salinan.Ada -> JSONObject(s.isi).let { o ->
+            val isi = o.getJSONObject("isi")
+            HasilBuka.Siap(IsiFile(Instant.ofEpochMilli(o.getLong("dibuat")), IsiCadangan.dari(isi.keys().asSequence().associateWith(isi::getJSONObject))))
+        }
+        Salinan.LebihBaru -> HasilBuka.Gagal(R.string.masukkan_lebih_baru)
+        Salinan.TidakAda -> HasilBuka.Gagal(R.string.masukkan_bukan)
+    }
+} catch (_: GagalBaca) {
+    HasilBuka.Gagal(R.string.masukkan_bukan)
+} catch (_: IOException) {
+    HasilBuka.Gagal(R.string.masukkan_gagal)
+} catch (_: SecurityException) {
+    HasilBuka.Gagal(R.string.masukkan_gagal)
+} catch (_: JSONException) {
+    HasilBuka.Gagal(R.string.masukkan_bukan)
+}
+
+/**
+ * Mengganti seluruh isi HP dengan isi file ekspor, dan mengembalikannya bila diurungkan. Bila akunnya tersambung, yang berubah
+ * dikirim sebagai perubahan biasa: tanda kirimannya tidak disentuh.
+ */
+class IsiHp(
+    private val basis: BasisData,
+    private val setup: SimpananDraf,
+    private val setelan: Setelan,
+    private val kosongkanDraf: () -> Unit,
+    private val latar: CoroutineDispatcher = Dispatchers.IO,
+) {
+    /** Bertambah setiap isinya diganti, supaya semua layar membaca ulang. */
+    var diganti by mutableIntStateOf(0)
+        private set
+
+    /** Isi sebelum diganti, sampai dikabarkan satu kali. */
+    var sebelum by mutableStateOf<IsiCadangan?>(null)
+
+    suspend fun ganti(baru: IsiCadangan, lama: IsiCadangan?) = withContext(NonCancellable) {
+        withContext(latar) { basis.gantiSemua(baru, basis.bacaTanda()) }
+        kosongkanDraf()
+        setup.tulis(baru.setup + ("kenal" to "1"))
+        setelan.batasRp = baru.batasRp
+        sebelum = lama
+        diganti++
+    }
+}

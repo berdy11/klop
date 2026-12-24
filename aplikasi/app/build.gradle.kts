@@ -25,6 +25,10 @@ android {
         buildConfigField("String", "SERVER_ALAMAT", "\"https://ytzikkbojejdflclkdvk.supabase.co\"")
         buildConfigField("String", "SERVER_KUNCI", "\"$kunci\"")
         // Halaman hitung untuk karyawan (web/hitung). Bila kosong, link hitung tidak ditampilkan.
+        // Nomor WhatsApp bantuan dengan kode negara, angka saja. Kosong: baris "Kirim masalah" tidak tampil.
+        val bantuan = providers.environmentVariable("KLOPLY_BANTUAN_WA").getOrElse("").trim()
+        require(bantuan.isEmpty() || bantuan.matches(Regex("[1-9][0-9]{7,14}"))) { "KLOPLY_BANTUAN_WA harus angka saja, diawali kode negara" }
+        buildConfigField("String", "BANTUAN_WA", "\"$bantuan\"")
         buildConfigField("String", "HITUNG_ALAMAT", "\"https://go.kloply.cloud\"")
     }
 

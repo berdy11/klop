@@ -2,6 +2,7 @@ package app.kloply.layar
 
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.database.SQLException
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,12 +33,15 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kloply.Ekspor
+import app.kloply.HasilBuka
+import app.kloply.IsiCadangan
 import app.kloply.JENIS_EXCEL
 import app.kloply.JenisUsaha
 import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
+import app.kloply.mesin.waktu
 import app.kloply.bagikan
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.ribuan
@@ -220,17 +224,76 @@ internal fun LembarEkspor(usaha: Usaha, onTutup: () -> Unit, onTersimpan: (Strin
     }
 }
 
+/** Isi file di samping isi HP ini, supaya jelas apa yang akan diganti. [hasil] null selama filenya dibaca. */
+@Composable
+internal fun LembarMasukkan(usaha: Usaha, hasil: HasilBuka?, onTutup: () -> Unit, onPilih: () -> Unit) {
+    val w = Kloply.warna
+    val lingkup = rememberCoroutineScope()
+    var proses by remember { mutableStateOf(false) }
+    var gagal by remember { mutableStateOf(false) }
+    val file = (hasil as? HasilBuka.Siap)?.file
+    val kini = remember { usaha.untukCadangan() }
+    Lembar(
+        stringResource(R.string.lain_masukkan),
+        when {
+            file == null -> if (hasil == null) stringResource(R.string.masukkan_membaca) else ""
+            file.isi.namaUsaha.isEmpty() -> stringResource(R.string.masukkan_dibuat, waktu(file.dibuat.atZone(usaha.riwayat.zona)))
+            else -> "${file.isi.namaUsaha}, ${stringResource(R.string.masukkan_dibuat, waktu(file.dibuat.atZone(usaha.riwayat.zona)))}"
+        },
+        onTutup,
+        kaki = {
+            Kurangnya(if (gagal) stringResource(R.string.masukkan_penuh) else null, true)
+            if (file != null) {
+                TombolUtama(stringResource(if (kini.milikSendiri) R.string.masukkan_ganti else R.string.masukkan_pakai), Modifier.fillMaxWidth(), proses = proses) {
+                    if (!proses) {
+                        proses = true
+                        gagal = false
+                        lingkup.launch {
+                            try {
+                                usaha.isiHp?.ganti(file.isi, kini)
+                            } catch (_: SQLException) {
+                                gagal = true
+                            }
+                            proses = false
+                        }
+                    }
+                }
+            } else if (hasil != null) {
+                TombolUtama(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = onPilih)
+            }
+            TombolKedua(stringResource(R.string.umum_batal), Modifier.fillMaxWidth(), onClick = onTutup)
+        },
+    ) {
+        if (hasil is HasilBuka.Gagal) Text(stringResource(hasil.sebab), Modifier.padding(top = 20.dp), style = HurufKloply.isi, color = w.teks)
+        if (file != null) {
+            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                fun IsiCadangan.banyak() = listOf(hitungan.size, catatan.size, penjualan.size, menu.count { !it.arsip }, bahan.size)
+                val hp = kini.banyak()
+                listOf(R.string.ekspor_hitungan, R.string.ekspor_catatan, R.string.ekspor_penjualan, R.string.ekspor_menu, R.string.masukkan_bahan)
+                    .zip(file.isi.banyak()).forEachIndexed { i, (nama, n) -> BarisIsiFile(nama, n, if (kini.milikSendiri) hp[i] else null) }
+            }
+            Text(
+                stringResource(if (kini.milikSendiri) R.string.masukkan_akibat else R.string.masukkan_foto), Modifier.padding(top = 20.dp),
+                style = HurufKloply.kecil, color = w.teks2,
+            )
+        }
+    }
+}
+
 private fun Ekspor.tulisKe(konteks: Context, alamat: Uri) {
     val keluar = konteks.contentResolver.openOutputStream(alamat, "wt") ?: throw IOException("Tempatnya tidak bisa dibuka")
     keluar.buffered().use { tulisExcel(tabel(konteks.resources), it) }
 }
 
 @Composable
-private fun BarisIsiFile(nama: Int, banyak: Int) {
+private fun BarisIsiFile(nama: Int, banyak: Int, diHp: Int? = null) {
     val w = Kloply.warna
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(nama), Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
-        Text(ribuan(banyak.toLong()), style = HurufKloply.kecil, color = w.teks2)
+        Text(
+            if (diHp == null) ribuan(banyak.toLong()) else stringResource(R.string.masukkan_banding, ribuan(banyak.toLong()), ribuan(diHp.toLong())),
+            style = HurufKloply.kecil, color = w.teks2,
+        )
     }
 }
 

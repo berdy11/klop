@@ -1030,6 +1030,23 @@
     <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
     <string name="lain_ekspor">Ekspor data</string>
     <string name="lain_ekspor_isi">Simpan catatan ke file Excel</string>
+    <string name="lain_masukkan">Masukkan file ekspor</string>
+    <string name="lain_masukkan_isi">Kembalikan catatan dari file Excel Kloply</string>
+    <string name="masukkan_membaca">Membaca file…</string>
+    <string name="masukkan_dibuat">dibuat %1$s</string>
+    <string name="masukkan_banding">%1$s di file, %2$s di HP</string>
+    <string name="masukkan_bahan">Bahan</string>
+    <string name="masukkan_ganti">Ganti isi HP ini</string>
+    <string name="masukkan_pakai">Masukkan</string>
+    <string name="masukkan_akibat">Semua catatan di HP ini diganti isi file, termasuk hitungan yang belum selesai. Foto tidak ada di dalam file.</string>
+    <string name="masukkan_foto">Foto tidak ada di dalam file, jadi tidak ikut kembali.</string>
+    <string name="masukkan_jadi">Isi file sudah dimasukkan</string>
+    <string name="masukkan_bukan">Isi file ini tidak dikenali. Pilih file Excel yang dibuat dari Ekspor data di Kloply.</string>
+    <string name="masukkan_lebih_baru">File ini dibuat Kloply yang lebih baru. Perbarui dulu Kloply di HP ini lewat Play Store.</string>
+    <string name="masukkan_gagal">Filenya tidak bisa dibuka. Simpan dulu filenya di HP ini, lalu pilih lagi.</string>
+    <string name="masukkan_penuh">Isi file belum masuk. Catatan di HP ini tidak berubah. Kosongkan sedikit ruang di HP, lalu coba lagi.</string>
+    <string name="ekspor_salinan">Salinan Kloply</string>
+    <string name="ekspor_salinan_ket">Salinan lengkap catatanmu untuk dimasukkan lagi ke Kloply. Jangan diubah. Hapus lembar ini kalau filenya untuk orang lain.</string>
     <string name="kartu_judul">Kartu WA</string>
     <string name="kartu_ket">Laporan %1$s. Penerimanya kamu pilih setelah ini.</string>
     <string name="kartu_kirim">Kirim ke WA</string>
@@ -1051,7 +1068,7 @@
     <string name="kartu_merek">Dicek dengan Kloply</string>
 
     <string name="ekspor_ket">Satu file Excel berisi catatanmu, bisa dibuka di HP atau laptop.</string>
-    <string name="ekspor_catatan_file">Filenya untuk dibaca atau disimpan. Belum bisa dimasukkan lagi ke Kloply.</string>
+    <string name="ekspor_catatan_file">Filenya bisa dimasukkan lagi ke Kloply, misalnya di HP baru. Yang kamu ubah di Excel tidak ikut masuk.</string>
     <string name="ekspor_bagikan">Bagikan file</string>
     <string name="ekspor_simpan">Simpan di HP ini</string>
     <string name="ekspor_proses">Membuat file…</string>
@@ -1186,6 +1203,10 @@
     <string name="hapus_akun_jadi">Akun dihapus. Catatan di HP ini tetap ada.</string>
 
     <string name="lain_tentang">Tentang</string>
+    <string name="lain_masalah">Kirim masalah</string>
+    <string name="lain_masalah_isi">Lewat WhatsApp. Catatan usahamu tidak ikut terkirim.</string>
+    <string name="masalah_teks">Halo Kloply, saya mau lapor masalah:\n\n\n\nKloply %1$s, HP %2$s, Android %3$s</string>
+    <string name="masalah_gagal">WhatsApp belum bisa dibuka di HP ini</string>
     <string name="tentang_judul">Tentang Kloply</string>
     <string name="tentang_versi">Versi %1$s</string>
     <string name="tentang_isi">Kloply membandingkan bahan yang seharusnya terpakai dengan yang sebenarnya terpakai, lalu menunjukkan selisihnya dalam rupiah.</string>

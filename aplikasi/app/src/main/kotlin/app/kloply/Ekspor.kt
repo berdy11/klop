@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import app.kloply.mesin.Sel
 import app.kloply.mesin.Tabel
+import app.kloply.mesin.lembarSalinan
 import app.kloply.mesin.tulisExcel
 import java.io.File
 import java.time.LocalDate
@@ -33,6 +34,9 @@ class Ekspor(u: Usaha) {
     val banyakPenjualan = penjualan.size
     val banyakMenu = menu.size
     val banyakHarga = bahan.count { (_, harga) -> harga != null }
+
+    private val salinan = u.untukCadangan()
+    private val dibuat = u.riwayat.sekarang().toInstant()
 
     val namaBerkas: String get() = namaBerkas(usaha, hari, "xlsx")
 
@@ -86,6 +90,7 @@ class Ekspor(u: Usaha) {
                     listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), angka(b.bersih?.let { (it * 1000).roundToLong() / 10.0 }), ket)
                 },
             ),
+            lembarSalinan(r.getString(R.string.ekspor_salinan), r.getString(R.string.ekspor_salinan_ket), salinan.jadiTeks(dibuat)),
         )
     }
 }

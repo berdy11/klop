@@ -1,6 +1,12 @@
 package app.kloply.layar
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +35,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.kloply.BuildConfig
+import app.kloply.HasilBuka
 import app.kloply.JenisUsaha
 import app.kloply.KeadaanCadangan
 import app.kloply.ModeTampilan
@@ -37,6 +45,7 @@ import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
+import app.kloply.bukaEkspor
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.jam
 import app.kloply.mesin.namaHari
@@ -58,16 +67,19 @@ import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import app.kloply.tema.skalaGerakHp
 import app.kloply.tema.tanya
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, PERUBAHAN, TENTANG, KELUAR, HAPUS }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, KELUAR, HAPUS }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, bantuan,
  * dan kebijakan privasi menyusul bersama fiturnya.
  */
 @Composable
-fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit) {
+fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
     val setup = usaha.setup
@@ -76,11 +88,33 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
     val akun = cadangan?.akun
     val zona = usaha.riwayat.zona
     val teks = LocalResources.current
+    val konteks = LocalContext.current
     val lingkup = rememberCoroutineScope()
     val umpan = Kloply.umpan
+    val versiAplikasi = versiAplikasi()
     var terbuka by rememberSaveable { mutableStateOf<LembarLain?>(null) }
     // Ketikan nama atau batas. Tetap ada setelah lembarnya tertutup, supaya bisa dibuka lagi (butir 86).
     var ketikan by rememberSaveable { mutableStateOf("") }
+
+    // Null selama filenya dibaca.
+    var dibaca by remember { mutableStateOf<HasilBuka?>(null) }
+    val pilihEkspor = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { alamat ->
+        if (alamat != null) {
+            dibaca = null
+            terbuka = LembarLain.MASUKKAN
+            lingkup.launch {
+                dibaca = withContext(Dispatchers.IO) {
+                    try {
+                        konteks.contentResolver.openInputStream(alamat)?.let(::bukaEkspor)
+                    } catch (_: IOException) {
+                        null
+                    } catch (_: SecurityException) {
+                        null
+                    } ?: HasilBuka.Gagal(R.string.masukkan_gagal)
+                }
+            }
+        }
+    }
 
     fun kabari(isi: String, tombol: Int = R.string.umum_urungkan, aksi: () -> Unit) {
         lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
@@ -189,6 +223,9 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     }
                 }
                 BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
+                if (usaha.isiHp != null) {
+                    BarisBuka(stringResource(R.string.lain_masukkan), stringResource(R.string.lain_masukkan_isi)) { pilihEkspor.launch(arrayOf("*/*")) }
+                }
                 if (usaha.tambahan.perubahan.isNotEmpty()) {
                     BarisBuka(stringResource(R.string.ubah_judul), stringResource(R.string.ubah_ket)) { buka(LembarLain.PERUBAHAN) }
                 }
@@ -200,7 +237,17 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
         item { JudulBagian(stringResource(R.string.lain_tentang), tepi) }
         item {
             Wadah(tepi) {
-                BarisBuka(stringResource(R.string.tentang_judul), stringResource(R.string.tentang_versi, versiAplikasi())) { buka(LembarLain.TENTANG) }
+                if (bantuan.isNotEmpty()) {
+                    BarisBuka(stringResource(R.string.lain_masalah), stringResource(R.string.lain_masalah_isi)) {
+                        val isi = teks.getString(R.string.masalah_teks, versiAplikasi, "${Build.MANUFACTURER} ${Build.MODEL}", Build.VERSION.RELEASE)
+                        try {
+                            konteks.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$bantuan?text=${Uri.encode(isi)}")))
+                        } catch (_: ActivityNotFoundException) {
+                            lingkup.launch { pesan.showSnackbar(teks.getString(R.string.masalah_gagal)) }
+                        }
+                    }
+                }
+                BarisBuka(stringResource(R.string.tentang_judul), stringResource(R.string.tentang_versi, versiAplikasi)) { buka(LembarLain.TENTANG) }
             }
         }
         if (akun?.masuk == true) {
@@ -282,6 +329,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
             terbuka = null
             lingkup.launch { pesan.showSnackbar(isi) }
         }
+        LembarLain.MASUKKAN -> LembarMasukkan(usaha, dibaca, { terbuka = null }) { pilihEkspor.launch(arrayOf("*/*")) }
         LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
     } }
