@@ -340,7 +340,7 @@ private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: Aks
                     Sebab.TERBUANG_BELUM_DICATAT -> JenisCatatan.entries.filter { it.terbuang }.forEach { j ->
                         Langkah(stringResource(j.nama)) { onCatat(j) }
                     }
-                    Sebab.BELANJA_BELUM_DICATAT -> Langkah(stringResource(R.string.belanja_judul)) { onCatat(JenisCatatan.BELANJA) }
+                    Sebab.BELANJA_BELUM_DICATAT -> Langkah(stringResource(R.string.kepala_catat)) { onCatat(JenisCatatan.BELANJA) }
                     Sebab.SALAH_HITUNG -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
                     Sebab.BELANJA_DOBEL, Sebab.LONJAKAN, Sebab.PENJUALAN_TIDAK_TERCATAT -> Unit
                 }
@@ -395,7 +395,7 @@ private fun BelumDibandingkan(b: BelumBisa, aksi: AksiRincian, onCatat: (JenisCa
         Box(Modifier.offset(x = (-12).dp)) {
             when (b.alasan) {
                 Alasan.BELUM_DUA_KALI -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
-                Alasan.BERTAMBAH -> Langkah(stringResource(R.string.belanja_judul)) { onCatat(JenisCatatan.BELANJA) }
+                Alasan.BERTAMBAH -> Langkah(stringResource(R.string.kepala_catat)) { onCatat(JenisCatatan.BELANJA) }
                 Alasan.TANPA_PENJUALAN -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
                 Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
             }

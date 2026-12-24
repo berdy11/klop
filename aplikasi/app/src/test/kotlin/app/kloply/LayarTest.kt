@@ -929,7 +929,7 @@ class LayarTest {
         aturan.onNodeWithText("Data contoh, bukan data usahamu.", substring = true).assertIsDisplayed()
         aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()
         aturan.onNodeWithText("Lihat cara menghitungnya").performScrollTo().performClick()
-        aturan.onNodeWithText("Cara menghitungnya").assertIsDisplayed()
+        aturan.onNodeWithText("Cara hitungnya").assertIsDisplayed()
     }
 
     @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")

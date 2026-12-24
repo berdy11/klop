@@ -226,6 +226,7 @@ fun ButirWaktu(
     onBuka: (() -> Unit)?,
 ) {
     val w = Kloply.warna
+    val besar = hurufBesar()
     Row(
         Modifier
             .fillMaxWidth()
@@ -241,8 +242,10 @@ fun ButirWaktu(
         Column(Modifier.weight(1f)) {
             Text(judul, style = HurufKloply.kecil, color = w.teks)
             Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+            // Huruf besar: turun ke bawah, supaya tidak menghimpit judulnya.
+            if (besar && kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks2)
         }
-        if (kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks3)
+        if (!besar && kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks3)
         if (onBuka != null) Panah()
     }
 }
