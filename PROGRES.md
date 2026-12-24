@@ -97,7 +97,7 @@ Permintaan pemilik ("Ya, lanjut Menu"). Dasar: `prototipe/index.html` bagian Men
 - **Modal tidak ditampilkan bila ada harga yang kosong,** supaya tidak terlihat lebih murah dari sebenarnya.
 - **Terhubung dengan Catat:** belanja baru memperbarui modal, dan pilihan bahan atau menu di Catat memakai daftar milik pengguna.
 - **Penyimpanan:** basis data HP naik ke versi 2 (`BasisData.kt`) tanpa menghapus catatan lama; ada tesnya.
-- **Diuji:** menu baru sampai modalnya muncul, urungkan, hapus, hapus contoh, kenaikan basis data, dan hitungan modal. Potret layar dilihat di 320 dan 360 dp, terang dan gelap, huruf sampai 200%. Daftar 100 menu, HP sungguhan, TalkBack, dan papan ketik asli belum.
+- **Diuji:** menu baru sampai modalnya muncul, urungkan, hapus, hapus contoh, kenaikan basis data, dan hitungan modal. Potret layar dilihat di 320 dan 360 dp, terang dan gelap, huruf sampai 200%. Daftar 100 menu bisa dicari. HP sungguhan, TalkBack, dan papan ketik asli belum.
 - **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3):
   1. Pemilik; mengisi sekali di awal, lalu sesekali saat harga atau menu berubah.
   2. Duduk dengan nota atau di depan bar; bisa tanpa sinyal.

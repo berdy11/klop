@@ -438,6 +438,20 @@ class LayarTest {
         dua.close()
     }
 
+    private val seratus = List(100) { i -> Menu("m$i", "Menu nomor ${i + 1}", Kelompok.KOPI, 15_000, emptyList(), i) }
+
+    @Test fun seratusMenuBisaDicari() {
+        val d = daftar(menu = seratus)
+        bukaMenu(d)
+        aturan.onNodeWithContentDescription("Cari menu").performTextReplacement("nomor 87")
+        aturan.onNodeWithText("Menu nomor 87").performScrollTo().assertIsDisplayed()
+        aturan.onNodeWithText("Menu nomor 1").assertDoesNotExist()
+    }
+
+    @Test fun potretSeratusMenu() = potret("menu-100") {
+        KerangkaTab(Tab.MENU, hitungan(), buku(), daftar(menu = seratus), SnackbarHostState(), {}, {}, {}) {}
+    }
+
     @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi")
     fun potretMenu() = potret("menu") { IsiTab(Tab.MENU) }
 
