@@ -36,6 +36,8 @@ android {
         // (https://developer.android.com/develop/ui/compose/performance), jadi tidak dipakai menilai kelancaran.
         create("uji") {
             initWith(getByName("release"))
+            // Nama kode tetap terbaca di laporan galat dan profil.
+            proguardFile("uji.pro")
             applicationIdSuffix = ".uji"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"

@@ -32,6 +32,7 @@ jobs:
           - { nama: baru, varian: uji, kode: "" }
           # Sama dengan "baru", setelah Android mengolah kodenya (biasanya semalam setelah dipasang).
           - { nama: terolah, varian: uji, kode: "" }
+          - { nama: profil, varian: uji, kode: "" }
     steps:
       - uses: actions/checkout@v7
       - if: matrix.kode

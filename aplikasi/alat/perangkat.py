@@ -197,6 +197,35 @@ def jalankan(n, apk):
         rekam(f"{n}_ganti_tab", lambda: [tab(t, .3) for t in ("Catat", "Menu")], 8)
     coba(f"{n} beranda", beranda)
 
+    def profil(nama, aksi, detik):
+        """Kode mana yang memakan waktu utas utama. Daftarnya dari yang paling berat, termasuk yang dipanggilnya."""
+        p = subprocess.Popen(["adb", "shell", "simpleperf", "record", "--app", PAKET, "-e", "cpu-clock", "-f", "2000", "-g",
+                              "--duration", str(detik), "-o", "/data/local/tmp/p.data"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        time.sleep(2)
+        aksi()
+        (HASIL / f"profil_{nama}_catatan.txt").write_bytes(p.communicate(timeout=120)[0])
+        for jenis, tambahan in (("jumlah", ["--children"]), ("sendiri", [])):
+            s = adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--comms", PAKET[:15], *tambahan,
+                    "--sort", "symbol", "--percent-limit", "0.4", cek=False)
+            (HASIL / f"profil_{nama}_{jenis}.txt").write_text(s, encoding="utf-8")
+        pohonnya = adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--comms", PAKET[:15], "--children",
+                       "-g", "caller", "--sort", "comm", "--percent-limit", "2", "--max-stack", "90", cek=False)
+        (HASIL / f"profil_{nama}_pohon.txt").write_text(pohonnya[:3_000_000], encoding="utf-8")
+
+    if n == "profil":
+        def buka():
+            adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity")
+        adb("root", cek=False); time.sleep(3); adb("wait-for-device")
+        adb("shell", "am", "force-stop", PAKET); time.sleep(1)
+        coba("profil buka", lambda: profil("buka", buka, 9))
+        time.sleep(3)
+        def lembar():
+            tab("Catat"); ketuk("Belanja cepat"); time.sleep(1); geser(1700, 900); time.sleep(1)
+            x = isian(1); tutup_papan()
+            profil("lembar", lambda: [isian(1) or time.sleep(.6) or tutup_papan() for _ in range(3)], 16)
+        coba("profil lembar", lembar)
+        return
+
     def catat():
         tab("Catat"); potret(f"{n}_catat")
         ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); potret(f"{n}_lembar_belanja")
