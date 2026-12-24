@@ -234,8 +234,7 @@ test('papan ketik iPhone: hanya bidang pandangnya yang mengecil', async () => {
 
 test('papan ketik yang tidak memberi tahu: isiannya naik ke paruh atas', async () => {
   const l = await buatLink();
-  const h = await buka(l.alamat);
-  await h.setViewportSize({ width: 360, height: 560 });
+  const h = await buka(l.alamat, await browser.newContext({ viewport: { width: 360, height: 560 }, hasTouch: true, isMobile: true }));
   await h.judul('Yuk, hitung 3 bahan');
   const nama = h.getByLabel('Nama panggilanmu');
   await nama.tap();
