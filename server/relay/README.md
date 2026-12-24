@@ -70,7 +70,7 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
      4. Environment variable `KLOPLY_SERVER_KUNCI` berisi kunci publishable Supabase. Jangan memakai kunci rahasia; perakitnya menolak kunci yang bukan publishable.
      5. Setelah jadi: Settings, Build, Build watch paths, isi Include paths `web/*`, supaya perubahan aplikasi tidak ikut merakit halaman (https://developers.cloudflare.com/pages/configuration/build-watch-paths/, dibuka 25 Des 2026).
      6. Custom domains, Set up a custom domain, `go.kloply.cloud`. **Setelah itu baru** tambahkan CNAME-nya ke alamat `.pages.dev` proyeknya di Hostinger; urutan sebaliknya bisa gagal.
-   - Domain `go.kloply.cloud` ([D], menunggu pilihan pemilik; netral bahasa menurut `AGENTS.md` §2) lewat CNAME di Hostinger, tanpa memindahkan domainnya (https://developers.cloudflare.com/pages/configuration/custom-domains/, dibuka 24 Des 2026).
+   - Domain `go.kloply.cloud` (pilihan pemilik, 25 Des 2026; netral bahasa menurut `AGENTS.md` §2) lewat CNAME `go` di Hostinger, tanpa memindahkan domainnya (https://developers.cloudflare.com/pages/configuration/custom-domains/, dibuka 24 Des 2026).
    - Bukan GitHub Pages: tidak boleh dipakai untuk menjalankan usaha daring (https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits, dibuka 24 Des 2026).
    - Bukan Edge Functions: HTML hanya disajikan dengan domain khusus berbayar (https://supabase.com/docs/guides/functions/limits, dibuka 24 Des 2026).
 3. **Aplikasi:** isi `HITUNG_ALAMAT` di `aplikasi/app/build.gradle.kts` dengan `https://go.kloply.cloud`. Selama kosong, link hitung tidak ditampilkan.
