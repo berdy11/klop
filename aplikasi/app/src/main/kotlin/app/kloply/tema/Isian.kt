@@ -207,7 +207,7 @@ fun IsianTeks(
             cursorBrush = SolidColor(w.aksen),
             keyboardOptions = papanKetik,
             decorationBox = { isi ->
-                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
                     if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)
                     isi()
                 }

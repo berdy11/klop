@@ -100,7 +100,8 @@ fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu
                 p.adaStokAwal -> stringResource(R.string.siap_porsi_kosong)
                 else -> stringResource(R.string.siap_belum)
             },
-            p.porsi > 0, onJual,
+            // Penjualan sebelum stok awal tidak masuk selisih, jadi belum diberi centang.
+            p.porsi > 0 && p.adaStokAwal, onJual,
         )
         BarisSiap(
             stringResource(R.string.siap_resep),

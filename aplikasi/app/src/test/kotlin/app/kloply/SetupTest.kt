@@ -126,7 +126,7 @@ class SetupTest {
         ketuk("Lihat hasil")
 
         aturan.onNodeWithText("Kopi susu gula aren seharusnya memakai 5,62\u00A0kg espresso blend dan 46,8\u00A0liter susu UHT full cream.").assertIsDisplayed()
-        tampak("Belum lengkap")
+        tampak("3 harga belum diisi")
         gulirKetuk("Ke Beranda")
         aturan.onNodeWithText("Kedai Teduh").assertIsDisplayed()
         aturan.onNodeWithText("Lanjutkan persiapan").assertDoesNotExist()

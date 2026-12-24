@@ -82,7 +82,7 @@
     <string name="siap_ket">Sampai saat itu, catat belanja dan jumlah yang terjual.</string>
     <string name="siap_judul">Yang dibutuhkan untuk menghitung selisih</string>
     <string name="siap_porsi">%1$s porsi sejak hitungan pertama</string>
-    <string name="siap_porsi_awal">%1$s porsi sudah tercatat</string>
+    <string name="siap_porsi_awal">%1$s porsi tercatat. Untuk selisih, catat lagi setelah hitungan pertama.</string>
     <string name="siap_porsi_kosong">Belum ada sejak hitungan pertama</string>
     <string name="siap_belum">Belum ada</string>
     <string name="siap_resep">Resep</string>
@@ -608,11 +608,10 @@
     <string name="hasil_tanpa_jual_ket">Selisihnya bisa dihitung setelah jumlah yang terjual ikut dicatat.</string>
     <string name="hasil_modal">Modal per porsi</string>
     <string name="hasil_dari_harga">%1$s dari harga jual</string>
-    <string name="hasil_harga_kurang">Rupiahnya muncul setelah harga ini diisi: %1$s</string>
-    <string name="hasil_belum_lengkap">Belum lengkap</string>
+    <string name="hasil_harga_kurang">%1$d harga belum diisi</string>
     <string name="hasil_belum_resep">Belum ada resep</string>
     <string name="hasil_berikutnya">Hitungan pertamamu</string>
-    <string name="hasil_ajakan">%1$s, hitung %2$d bahan, sekitar %3$d menit. Hitung lagi %4$s, lalu selisih pertamamu muncul.</string>
+    <string name="hasil_ajakan">%1$s, hitung %2$d bahan, sekitar %3$d menit. Catat yang terjual sampai %4$s, lalu hitung lagi. Setelah itu selisih pertamamu muncul.</string>
     <string name="hasil_tanpa_bahan">Tulis bahan yang paling mahal di resep satu menu, lalu hitung stoknya. Seminggu kemudian hitung lagi, dan selisih pertamamu muncul.</string>
     <string name="hasil_kapan_saja">Kapan saja</string>
     <string name="hasil_beranda">Ke Beranda</string>

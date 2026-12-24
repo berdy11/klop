@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -128,7 +129,11 @@ fun KepalaBeranda(
             val usaha = isi.usaha ?: stringResource(R.string.kepala_usaha)
             val namaProfil = stringResource(R.string.kepala_profil)
             Bulatan(namaProfil, onProfil) {
-                Text(inisial(usaha), Modifier.clearAndSetSemantics {}, style = HurufKloply.namaKepala, color = w.kepalaTeks, maxLines = 1)
+                // Hiasan di lingkaran yang ukurannya tetap, jadi tidak ikut membesar bersama huruf HP. Namanya tertulis di sebelahnya.
+                Text(
+                    inisial(usaha), Modifier.clearAndSetSemantics {}, color = w.kepalaTeks, maxLines = 1,
+                    style = with(LocalDensity.current) { HurufKloply.namaKepala.copy(fontSize = 17.dp.toSp(), lineHeight = 22.dp.toSp()) },
+                )
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 DuaBaris(stringResource(sapaan(jam)), usaha, Modifier.graphicsLayer {

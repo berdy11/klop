@@ -49,7 +49,8 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
     val utama = usaha.setup.menu(usaha)
     val adaTakaran = { m: Menu -> daftar.modal(m) != Modal.BelumAda }
     val dihitung = utama?.takeIf { it in laku && adaTakaran(it) } ?: laku.firstOrNull(adaTakaran)
-    val modalnya = laku.take(5).ifEmpty { listOfNotNull(utama?.takeIf(adaTakaran)) }
+    // Daftar yang semuanya belum ada resepnya tidak memberi tahu apa-apa.
+    val modalnya = laku.take(5).takeIf { it.any(adaTakaran) } ?: listOfNotNull(utama?.takeIf(adaTakaran))
 
     JudulLangkah(
         when {
@@ -102,7 +103,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
     val tumpuk = hurufBesar()
     val nilai = when (modal) {
         is Modal.Ada -> rupiah(modal.rp)
-        is Modal.HargaKurang -> stringResource(R.string.hasil_belum_lengkap)
+        is Modal.HargaKurang -> stringResource(R.string.hasil_harga_kurang, modal.bahan.size)
         Modal.BelumAda -> stringResource(R.string.hasil_belum_resep)
     }
     val tulis: @Composable () -> Unit = {
@@ -118,9 +119,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
         Column(Modifier.weight(1f)) {
             Text(m.nama, style = HurufKloply.isi, color = w.teks)
             val harga = m.hargaJual
-            if (modal is Modal.HargaKurang) {
-                Text(stringResource(R.string.hasil_harga_kurang, sebut(modal.bahan)), style = HurufKloply.keterangan, color = w.teks3)
-            } else if (modal is Modal.Ada && harga != null && harga > 0) {
+            if (modal is Modal.Ada && harga != null && harga > 0) {
                 Text(stringResource(R.string.hasil_dari_harga, persen(modal.rp / harga.toDouble(), 0)), style = HurufKloply.keterangan, color = w.teks3)
             }
             if (tumpuk) tulis()
