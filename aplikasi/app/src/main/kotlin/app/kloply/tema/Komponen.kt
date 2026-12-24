@@ -45,8 +45,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -77,6 +79,10 @@ fun sisi(): Dp {
         else -> 24.dp
     }
 }
+
+/** Huruf diperbesar sampai dua kolom tidak muat lagi: susunannya pindah menjadi bertumpuk (butir 66 dan 80). Batas 1,5 [D]. */
+@Composable
+fun hurufBesar(): Boolean = LocalDensity.current.fontScale >= 1.5f
 
 /** Tombol mengecil sedikit saat ditekan. Kurangi animasi di pengaturan HP membuatnya diam dengan sendirinya. */
 @Composable
@@ -219,19 +225,16 @@ fun KakiLayar(modifier: Modifier = Modifier, isi: @Composable ColumnScope.() -> 
     )
 }
 
-/** Isi yang tergulir memudar di atas tombol bawah. */
-@Composable
-fun Modifier.pudarBawah(): Modifier {
-    val latar = Kloply.warna.latar
-    return drawWithContent {
+/** Isi yang tergulir memudar di atas tombol bawah. Isinya yang ditipiskan, jadi cahaya latar tidak tertutup. */
+fun Modifier.pudarBawah(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
         drawContent()
         val t = 24.dp.toPx()
         drawRect(
-            Brush.verticalGradient(listOf(latar.copy(alpha = 0f), latar), size.height - t, size.height),
-            Offset(0f, size.height - t), Size(size.width, t),
+            Brush.verticalGradient(listOf(Color.Black, Color.Transparent), size.height - t, size.height),
+            Offset(0f, size.height - t), Size(size.width, t), blendMode = BlendMode.DstIn,
         )
     }
-}
 
 /** Pesan singkat dengan satu tombol, misalnya "Urungkan". Diletakkan di atas tombol, tidak pernah menutupinya. */
 @Composable

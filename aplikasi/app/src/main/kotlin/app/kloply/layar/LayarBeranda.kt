@@ -59,6 +59,7 @@ import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import java.time.LocalTime
@@ -150,6 +151,7 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
             Modifier.padding(top = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
+            maxItemsInEachRow = if (hurufBesar()) 1 else 2,
         ) {
             AngkaPendukung(stringResource(R.string.beranda_belum), l.belumJelasRp, Modifier.weight(1f))
             AngkaPendukung(stringResource(R.string.beranda_jelas), l.sudahJelasRp, Modifier.weight(1f))
@@ -283,13 +285,15 @@ private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
 private fun BarisLain(b: BarisBahan) {
     val w = Kloply.warna
     val rp = b.hasil.hilangRp ?: 0
-    Row(
+    val tumpuk = hurufBesar()
+    FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
+        maxItemsInEachRow = if (tumpuk) 1 else 2,
     ) {
         Text(b.nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks2)
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(horizontalAlignment = if (tumpuk) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
                 style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil, color = if (rp > 0) w.teks else w.teks3,

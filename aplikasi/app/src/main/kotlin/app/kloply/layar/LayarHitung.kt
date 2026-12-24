@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import app.kloply.BahanHitung
 import app.kloply.HitunganStok
@@ -87,7 +88,7 @@ fun LayarHitung(
                             hitungan.bahan.map { it.tempat }.distinct().joinToString(", "),
                         )
                     },
-                    Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2,
+                    Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
                 )
                 TombolUtama(
                     stringResource(if (hitungan.terisi > 0) R.string.hitung_lanjutkan else R.string.hitung_mulai),

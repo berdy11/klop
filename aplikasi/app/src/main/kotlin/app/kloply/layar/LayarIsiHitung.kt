@@ -94,6 +94,7 @@ import app.kloply.tema.PesanBawah
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolPilihan
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.sisi
 import kotlinx.coroutines.launch
 
@@ -245,8 +246,11 @@ fun LayarIsiHitung(
             PesanBawah(pesan, Modifier.align(Alignment.BottomCenter).padding(horizontal = samping))
         }
         KakiLayar {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!membetulkan) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Huruf besar: "Sebelumnya" menjadi panah supaya katanya tidak terpotong.
+                if (!membetulkan && hurufBesar()) {
+                    TombolBulat(R.drawable.ic_kembali, stringResource(R.string.isi_sebelumnya), posisi > 0) { onPindah(posisi - 1) }
+                } else if (!membetulkan) {
                     TombolKedua(stringResource(R.string.isi_sebelumnya), Modifier.weight(1f), aktif = posisi > 0) { onPindah(posisi - 1) }
                 }
                 TombolUtama(
@@ -311,7 +315,7 @@ private fun NamaBahan(hitungan: HitunganStok, posisi: Int) {
             )
             Text(
                 stringResource(R.string.isi_dalam, b.kemasanLengkap),
-                Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2,
+                Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
             )
         }
     }
