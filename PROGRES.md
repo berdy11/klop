@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan data contoh yang diberi tulisan. Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -69,19 +69,21 @@ Cara memperbarui:
 - Laporan ([D], perlu disetujui pemilik): (1) hitungan dari jam 15.00 dianggap setelah tutup toko, sebelumnya dianggap sebelum buka, dan bisa diganti sebelum dikirim; (2) resep yang dibetulkan ikut mengubah laporan lama; (3) total penjualan yang melewati tanggal hitung dibagi rata per hari dan ditandai perkiraan; (4) hitungan berikutnya seminggu setelah yang terakhir; (5) laporan sebelumnya hanya dibandingkan bila lama harinya beda paling banyak satu hari.
 - Rincian bahan ([D], perlu disetujui pemilik): (1) urutan sebab: yang ada petunjuknya di data lebih dulu, paling banyak tiga; (2) "Mungkin" berarti ada petunjuk di data, selain itu "Cek dulu"; (3) belanja dianggap mungkin dobel bila jumlah dan totalnya sama dalam 24 jam; (4) lonjakan berarti 2 kali biasanya; takaran dicurigai bila dua laporan sebelumnya juga lebih; (5) sebab tidak dicari bila selisihnya masih dalam batas biasanya.
 - Rapor Menu ([D], perlu disetujui pemilik): (1) 14 hari dihitung dari hari yang ada catatan penjualannya, bukan hari kalender; (2) minimal 3 menu yang terjual; (3) menu yang tidak pernah ditulis jumlahnya di rentang itu tidak ikut dibandingkan dan disebut namanya, yang ditulis 0 tetap ikut; (4) "nyaris" berarti kurang dari 25% di bawah batas laku atau 5% di bawah batas untung; (5) satu baris "Yang biasa dicoba" ditambahkan di lembar simulasi, isinya dari `ilmu/02_menu_engineering.md` §3; (6) paling banyak 10 gelembung, sisanya "+N lagi".
+- Persiapan pengguna baru ([D], perlu disetujui pemilik): (1) nama usaha dan jam hitung wajib diisi menurut butir 62, sedangkan `desain/04_perilaku_pengguna.md` §4 no. 6 dan §5 menyarankan boleh dilewati; aplikasi mengikuti butir 62; (2) harga contoh tidak dipasang, supaya angka contoh tidak terbaca sebagai hasil usaha pengguna; (3) menu contoh warung, kafe, dan bakeri tanpa takaran, karena belum ada sumbernya; (4) "Lihat contoh laporan" menggantikan laporan contoh yang dulu langsung tampil di Beranda; (5) roda jam mulai dari 22.00 dengan menit per 5; (6) hitungan berikutnya memakai jam yang dipilih, dan jam sebelum 15.00 jatuh sehari sesudah penjualan terakhirnya; (7) menu contoh yang sudah ada penjualannya tidak ikut terhapus saat contohnya dihapus.
 - **Harga berubah di tengah rentang:** `01_mekanisme.md` §10 mensyaratkan harga tidak berubah, sedangkan `ilmu/02_menu_engineering.md` §4 membolehkan harga jual rata-rata. Aplikasi mengikuti mekanisme: untungnya tetap tampil sebagai rata-rata, tetapi menunya tidak dibandingkan. Pemilik boleh memilih yang lebih longgar.
 - **Perbedaan di `01_mekanisme.md` §8:** "belanja tercatat dua kali" ditulis sebagai sebab selisih negatif. Menurut rumus §2, belanja dobel menambah jumlah terpakai, jadi selisihnya positif; yang membuat negatif adalah belanja yang belum dicatat. Sumber [EG] hlm. 257 dan 264 hanya menyebut stok akhir terhitung lebih dan porsi kecil. Aplikasi sudah memakai arah yang benar; dokumennya belum diubah, menunggu persetujuan.
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan pemindahan prototipe ke Android: Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Lanjutkan pemindahan prototipe ke Android: Lainnya, masuk, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
-- Yang ditunda dari laporan: laporan periode lama, tempat simpan bahan, tanggal belanja yang bisa diubah dari tab Catat, dan nama usaha di kepala Beranda (menunggu Setup).
+- Yang ditunda dari laporan: laporan periode lama, tempat simpan bahan, dan tanggal belanja yang bisa diubah dari tab Catat.
 - Yang ditunda dari rincian bahan: Uji takar dengan hasil yang disimpan (3 atau 6 sampel, `01_mekanisme.md` §4 dan §8), catatan tim dan foto, jejak revisi (siapa dan kapan), serta peringatan bila bahan terbuang tercatat melonjak (`01_mekanisme.md` §3).
 - Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
+- Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu), serta mengganti nama, jam, dan jenis usaha setelah selesai (menunggu layar Lainnya).
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -94,6 +96,41 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: persiapan pengguna baru (Setup) di aplikasi Android
+
+Permintaan pemilik ("Setup"). Dasar: `prototipe/index.html` (`#s-setup1` sampai `#s-setup6`, `#s-kosong`); `desain/00_aturan_tertinggi_uiux.md` butir 9–11, 35, 49, 56, 57, 61–66, 72, 77, 79, 82, 84, 86, 87; `desain/02_motion_interaksi.md` §3.17; `desain/04_perilaku_pengguna.md` §4 dan §5; `desain/03_audit_bagaimana_jika.md`; `01_mekanisme.md` §7 dan §11. File: `aplikasi/`.
+
+- **Empat langkah, lalu hasil:** jenis usaha, nama, dan jam hitung; jumlah terjual; resep satu menu; harga belanja (boleh kosong). Hasilnya hanya memakai yang benar-benar diisi.
+- **Jam hitung** dipilih lewat roda jam sendiri dan dipakai untuk jadwal hitungan pertama dan berikutnya.
+- **Jumlah terjual** masuk ke catatan Penjualan yang sama dengan tab Catat. Mundur lalu membetulkan tidak mencatat dua kali. Yang belum pernah mencatat bisa memilih "Belum pernah dicatat".
+- **Menu contoh** mengikuti jenis usaha. Mengganti jenis hanya mengganti contoh yang belum disentuh; menu yang sudah diubah atau sudah terjual tetap ada.
+- **"Nanti"** ada di setiap langkah setelah langkah pertama. Semua isian tersimpan, juga saat aplikasi ditutup, dan Beranda menampilkan "Lanjutkan persiapan" dari langkah terakhir.
+- **Beranda sebelum hitungan pertama:** nama usaha, jadwal hitungan pertama, banyaknya bahan, dan daftar yang dibutuhkan untuk menghitung selisih. Penjualan sebelum stok awal tidak diberi centang, karena tidak ikut dihitung.
+- **Pengguna lama** yang sudah punya catatan tidak disuruh mengulang.
+- **Data contoh tidak lagi dipasang otomatis** saat basis data dibuat; sekarang dipasang setelah jenis usahanya dipilih.
+- **Dibetulkan saat melihat potret layar:** daftar harga yang kurang di layar Hasil diringkas menjadi jumlahnya, daftar modal yang semuanya kosong disembunyikan, inisial usaha tidak lagi keluar dari lingkarannya di huruf 200%, isian yang teksnya dua baris diberi jarak, dan "Lewati dulu" dibuat putih supaya tidak tertukar dengan "Simpan resep".
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: pemilik, pertama kali.
+2. Di mana: duduk atau di sela kerja, sering tanpa nota di tangan. Karena itu harga boleh kosong.
+3. Tangan: tombol utama selebar layar di bawah; pilihan jenis berupa kartu lebar; jam digeser, bukan diketik.
+4. Terburu: satu pertanyaan per layar, dan yang kurang disebut di atas tombol.
+5. Ketukan: jalur tercepat sekitar 12 ketukan dan satu kali mengetik nama (perkiraan, dihitung dari alurnya).
+6. Malas: "Belum pernah dicatat", "Lewati dulu", dan harga kosong tetap menghasilkan layar yang jujur, tanpa angka contoh.
+7. Tidak membaca: judul, isian, dan tombol cukup; menekan tombol yang belum siap menggulir ke isian yang kurang.
+8. Mengingat: hari penjualan ditulis tanggalnya, takaran contoh sudah terisi untuk kopi.
+9. Terputus: setiap isian langsung tersimpan; dibuka lagi di langkah yang sama.
+10. Salah: panah kembali di setiap langkah; menghapus bahan bisa diurungkan; harga yang kurang nol ditawari pembetulan.
+11. Kondisi buruk: seluruhnya tanpa internet; dicek di lebar 320 dan huruf 200%, terang dan gelap.
+12. Percaya: tidak meminta akun, izin, atau data pribadi.
+13. Sering dipakai: hanya sekali; sesudahnya memakai tab Catat dan Menu.
+14. Bukti: lihat Dasar di atas; yang masih dugaan ada di "Menunggu keputusan pemilik".
+
+**Belum diperiksa:** HP sungguhan, papan ketik yang menutupi isian, dan pembaca layar TalkBack.
+
+**Status:** digabung ke `main` setelah lolos uji di GitHub Actions.
 
 ### 24 Des 2026: Rapor Menu di aplikasi Android
 

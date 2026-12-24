@@ -56,6 +56,7 @@ import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.TombolIkon
+import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
@@ -214,17 +215,21 @@ fun LayarSetup(
                         color = if (diminta > 0) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
                     )
                 }
-                TombolUtama(
-                    stringResource(
-                        when {
-                            langkah == LangkahSetup.HARGA -> R.string.setup_lihat_hasil
-                            langkah != LangkahSetup.RESEP -> R.string.umum_lanjut
-                            adaTakaran -> R.string.resep_simpan
-                            else -> R.string.setup_lewati
-                        },
-                    ),
-                    Modifier.fillMaxWidth(), siap = kurang == null, onClick = ::lanjut,
-                )
+                // Melewati langkah tidak terlihat sama dengan menyimpan (04_perilaku_pengguna.md §4 no. 3).
+                if (langkah == LangkahSetup.RESEP && !adaTakaran) {
+                    TombolKedua(stringResource(R.string.setup_lewati), Modifier.fillMaxWidth(), onClick = ::lanjut)
+                } else {
+                    TombolUtama(
+                        stringResource(
+                            when (langkah) {
+                                LangkahSetup.HARGA -> R.string.setup_lihat_hasil
+                                LangkahSetup.RESEP -> R.string.resep_simpan
+                                else -> R.string.umum_lanjut
+                            },
+                        ),
+                        Modifier.fillMaxWidth(), siap = kurang == null, onClick = ::lanjut,
+                    )
+                }
             }
         }
     }
