@@ -205,7 +205,7 @@ private fun Angka(b: BarisBahan) {
             if (kurang) jumlah(-h.belumJelas, b.satuan) else rupiah(h.hilangRp ?: 0),
             Modifier.padding(top = 2.dp), style = HurufKloply.angkaKepala, color = w.teks,
         )
-        val s = nilaiStatus(h, b.riwayat)
+        val s = nilaiStatus(h, b.riwayat, b.aturan)
         val rasio = h.rasio
         Text(
             listOfNotNull(

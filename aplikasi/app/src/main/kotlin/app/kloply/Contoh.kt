@@ -1,5 +1,6 @@
 package app.kloply
 
+import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Belanja
 import app.kloply.mesin.HasilSelisih
 import app.kloply.mesin.PeriodeBahan
@@ -15,9 +16,10 @@ data class BarisBahan(
     val riwayat: List<Double>,
     /** Null untuk data contoh. */
     val rincian: RincianBahan? = null,
+    val aturan: AturanStatus = AturanStatus(),
 ) {
     val hasil: HasilSelisih = hitungSelisih(periode)
-    val status: Status = nilaiStatus(hasil, riwayat).status
+    val status: Status = nilaiStatus(hasil, riwayat, aturan).status
 }
 
 data class Laporan(

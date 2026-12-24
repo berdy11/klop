@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -95,10 +96,10 @@ private fun DrawScope.cahaya(x: Float, y: Float, rx: Float, ry: Float, vararg he
     }
 }
 
-/** Kaca bulat: tembus pandang di tengah, memadat ke tepi, tanpa bayangan jatuh. */
-internal fun Modifier.kacaBulat(c: WarnaBalon, b: Gelembung? = null): Modifier = drawWithCache {
+/** Kaca bulat: tembus pandang di tengah, memadat ke tepi, tanpa bayangan jatuh. Tanpa [kaca], warnanya rata (butir 68). */
+internal fun Modifier.kacaBulat(c: WarnaBalon, kaca: Boolean, b: Gelembung? = null): Modifier = drawWithCache {
     val jari = size.minDimension / 2
-    val badan = Brush.radialGradient(
+    val badan = if (!kaca) SolidColor(c.badan.copy(alpha = c.tengah)) else Brush.radialGradient(
         0f to c.badan.copy(alpha = c.tengah), 0.56f to c.badan.copy(alpha = c.tengah),
         0.9f to c.badan.copy(alpha = c.pinggir), 1f to c.tepi.copy(alpha = c.pinggir),
         center = size.center, radius = jari,
@@ -118,7 +119,7 @@ internal fun Modifier.kacaBulat(c: WarnaBalon, b: Gelembung? = null): Modifier =
             }
         }) {
             drawCircle(badan, jari)
-            clipPath(bulat) {
+            if (kaca) clipPath(bulat) {
                 cahaya(0.64f, 0.84f, 0.40f, 0.26f, 0f to c.tembus, 1f to 0f)
                 cahaya(0.38f, 0.17f, 0.46f, 0.26f, 0f to 0.5f, 0.62f to 0.12f, 1f to 0f)
                 cahaya(0.31f, 0.14f, 0.13f, 0.08f, 0f to 0.95f, 0.45f to 0.7f, 1f to 0f)
@@ -190,6 +191,7 @@ fun BalonRapor(isi: List<IsiBalon>, bergerak: Boolean, onPilih: (IsiBalon) -> Un
 @Composable
 private fun Satu(b: Gelembung, jari: Float, isi: IsiBalon, warna: WarnaBalon, muncul: () -> Float, onKetuk: () -> Unit) {
     val kepadatan = LocalDensity.current
+    val kaca = Kloply.kaca
     val ukur = rememberTextMeasurer()
     val gaya = HurufKloply.keterangan.copy(fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
     // Huruf di dalam gelembung ikut membesar sampai 1,3 kali; nama lengkapnya ada di daftar.
@@ -212,7 +214,7 @@ private fun Satu(b: Gelembung, jari: Float, isi: IsiBalon, warna: WarnaBalon, mu
                 scaleX = s
                 scaleY = s
             }
-            .kacaBulat(warna, b)
+            .kacaBulat(warna, kaca, b)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onKetuk)
             .semantics { contentDescription = isi.sebutan },

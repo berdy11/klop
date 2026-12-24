@@ -1,6 +1,5 @@
 package app.kloply.layar
 
-import android.animation.ValueAnimator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -83,6 +82,7 @@ import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.bolehBergerak
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
@@ -127,7 +127,8 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
     var pilihRentang by rememberSaveable { mutableStateOf(false) }
     var cara by rememberSaveable { mutableStateOf(false) }
     var simulasi by rememberSaveable { mutableStateOf<String?>(null) }
-    var bergerak by rememberSaveable { mutableStateOf(ValueAnimator.areAnimatorsEnabled()) }
+    val boleh = bolehBergerak()
+    var bergerak by rememberSaveable { mutableStateOf(boleh) }
     var cari by rememberSaveable(kelompok) { mutableStateOf("") }
     val gulir = rememberLazyListState()
     val lingkup = rememberCoroutineScope()
@@ -482,12 +483,13 @@ private fun kalimatRapor(r: RaporKelompok): String {
 @Composable
 private fun BalonKecil(menu: List<NilaiMenu>, lebar: Dp) {
     val gelap = Kloply.warna.gelap
+    val kaca = Kloply.kaca
     val letak = listOf(Triple(0.50f, 0.36f, 0.50f), Triple(0.04f, 0.08f, 0.44f), Triple(0.56f, 0.02f, 0.28f), Triple(0.22f, 0.64f, 0.24f))
     Box(Modifier.size(lebar, lebar * 0.84f).clearAndSetSemantics {}) {
         menu.zip(letak).forEach { (n, l) ->
             Box(
                 Modifier.offset(lebar * l.first, lebar * 0.84f * l.second).size(lebar * l.third)
-                    .kacaBulat(warnaBalon(n.golongan, gelap)),
+                    .kacaBulat(warnaBalon(n.golongan, gelap), kaca),
             )
         }
     }

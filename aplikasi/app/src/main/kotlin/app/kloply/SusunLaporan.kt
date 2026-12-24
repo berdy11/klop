@@ -1,5 +1,6 @@
 package app.kloply
 
+import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Belanja
 import app.kloply.mesin.PeriodeBahan
 import app.kloply.mesin.Rentang
@@ -73,9 +74,15 @@ private const val BATAS_HITUNGAN = 13
  * Laporan dari dua hitungan terakhir (01_mekanisme.md §2). Resep yang dibetulkan ikut membetulkan laporannya.
  * Null bila belum ada dua hitungan.
  */
-fun susunLaporan(riwayat: List<Hitungan>, catatan: List<Catatan>, penjualan: List<Penjualan>, daftar: DaftarMenu): Laporan? {
+fun susunLaporan(
+    riwayat: List<Hitungan>,
+    catatan: List<Catatan>,
+    penjualan: List<Penjualan>,
+    daftar: DaftarMenu,
+    aturan: AturanStatus = AturanStatus(),
+): Laporan? {
     if (riwayat.size < 2) return null
-    val data = DataPeriode(catatan, penjualan, daftar)
+    val data = DataPeriode(catatan, penjualan, daftar, aturan)
     val rasio = HashMap<String, MutableList<Double>>()
     val lalu = ArrayList<Pair<Rentang, Long>>()
     val dipakai = riwayat.takeLast(BATAS_HITUNGAN)
@@ -115,7 +122,12 @@ private class HasilPeriode(
 )
 
 /** Catatan dikelompokkan per nama sekali saja, supaya riwayat panjang tetap ringan. */
-private class DataPeriode(catatan: List<Catatan>, private val penjualan: List<Penjualan>, private val daftar: DaftarMenu) {
+private class DataPeriode(
+    catatan: List<Catatan>,
+    private val penjualan: List<Penjualan>,
+    private val daftar: DaftarMenu,
+    private val aturan: AturanStatus,
+) {
     private val belanja = catatan.filter { it.jenis == JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
     private val keluar = catatan.filter { it.jenis != JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
     private val menu = daftar.semuaMenu.associateBy { it.id }
@@ -236,7 +248,7 @@ private class DataPeriode(catatan: List<Catatan>, private val penjualan: List<Pe
                 stokAkhir = y.takaran / bagi, seharusnya = seharusnya / bagi,
                 dikeluarkan = dikeluarkan / bagi, terbuang = terbuang / bagi,
             ),
-            riwayat, rincian,
+            riwayat, rincian, aturan,
         )
     }
 }

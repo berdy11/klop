@@ -9,6 +9,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -78,6 +81,11 @@ private val Gelap = WarnaKloply(
 )
 
 private val LokalWarna = staticCompositionLocalOf { Terang }
+private val LokalKaca = staticCompositionLocalOf { true }
+
+private object TanpaGetar : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
+}
 
 /**
  * Inter, satu berkas variabel untuk semua bobot. Lisensi SIL OFL 1.1 ada di assets/lisensi/Inter-OFL.txt.
@@ -127,17 +135,24 @@ object HurufKloply {
 object Kloply {
     val warna: WarnaKloply
         @Composable get() = LokalWarna.current
+
+    /** False bila "Efek kaca" dimatikan di Lainnya: permukaannya menjadi polos. */
+    val kaca: Boolean
+        @Composable get() = LokalKaca.current
 }
 
 @Composable
-fun TemaKloply(gelap: Boolean = isSystemInDarkTheme(), isi: @Composable () -> Unit) {
+fun TemaKloply(gelap: Boolean = isSystemInDarkTheme(), kaca: Boolean = true, getar: Boolean = true, isi: @Composable () -> Unit) {
     val w = if (gelap) Gelap else Terang
     val skema = (if (gelap) darkColorScheme() else lightColorScheme()).copy(
         primary = w.aksen, onPrimary = w.diAtasAksen,
         background = w.latar, onBackground = w.teks,
         surface = w.kartu, onSurface = w.teks,
     )
-    CompositionLocalProvider(LokalWarna provides w) {
+    CompositionLocalProvider(
+        LokalWarna provides w, LokalKaca provides kaca,
+        LocalHapticFeedback provides if (getar) LocalHapticFeedback.current else TanpaGetar,
+    ) {
         MaterialTheme(colorScheme = skema, content = isi)
     }
 }

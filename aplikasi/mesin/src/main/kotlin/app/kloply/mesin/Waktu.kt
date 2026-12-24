@@ -18,11 +18,14 @@ private fun Int.dua() = toString().padStart(2, '0')
 /** "18 Des" */
 fun tanggal(t: LocalDate): String = "${t.dayOfMonth}\u00A0${BULAN[t.monthValue - 1]}"
 
+/** "Jumat" */
+fun namaHari(t: LocalDate): String = HARI[t.dayOfWeek.value - 1]
+
 /** "Jumat, 25 Des" */
-fun hariTanggal(t: LocalDate): String = "${HARI[t.dayOfWeek.value - 1]}, ${tanggal(t)}"
+fun hariTanggal(t: LocalDate): String = "${namaHari(t)}, ${tanggal(t)}"
 
 /** "Jum 18 Des" */
-fun hariTanggalPendek(t: LocalDate): String = "${HARI[t.dayOfWeek.value - 1].take(3)} ${tanggal(t)}"
+fun hariTanggalPendek(t: LocalDate): String = "${namaHari(t).take(3)} ${tanggal(t)}"
 
 /** WIB, WITA, WIT untuk Indonesia; negara lain memakai singkatan dari sistem (aturan pemilik butir 63). */
 fun namaZona(zona: ZoneId): String = when (zona.id) {

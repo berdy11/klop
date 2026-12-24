@@ -50,6 +50,8 @@ class SetupTest {
     private val saat = Instant.parse("2026-12-18T12:00:00Z")
     private val minggu = Rentang(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 12, 18))
 
+    private fun setelan() = Setelan(DrafHp(konteks, "setelan"))
+
     /** Dibuat lagi dari simpanan yang sama, seperti saat aplikasinya dibuka lagi. */
     private fun usaha(): Usaha {
         val basis = BasisData(konteks)
@@ -58,7 +60,8 @@ class SetupTest {
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, zona, { setup.jam }) { saat }
-        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup).also(setup::sesuaikan)
+        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan())
+            .also(setup::sesuaikan)
     }
 
     /** Persiapan sampai langkah tertentu, tanpa mengetuk layarnya. */
@@ -93,7 +96,7 @@ class SetupTest {
     private fun tampak(teks: String) = aturan.onNodeWithText(teks).performScrollTo().assertIsDisplayed()
 
     @Test fun dariPerkenalanSampaiHitunganPertama() {
-        aturan.setContent { TemaKloply(false) { AplikasiKloply() } }
+        aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan()) } }
         ketuk("Mulai")
         // Tombolnya menyebut satu hal yang kurang, dan ikut berganti.
         aturan.onNodeWithText("Pilih jenis usahamu dulu").assertIsDisplayed()

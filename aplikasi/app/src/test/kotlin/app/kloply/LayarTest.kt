@@ -110,7 +110,7 @@ class LayarTest {
         j: BukuPenjualan = jual(),
         r: BukuHitungan = riwayat(),
         h: HitunganStok = HitunganStok(SimpananUji()) { bahanHitung(d, r) },
-    ) = Usaha(h, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1"))))
+    ) = Usaha(h, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1"))), Setelan(DrafUji()))
 
     private val saat = Instant.parse("2026-12-18T14:00:00Z")
 

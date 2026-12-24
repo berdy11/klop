@@ -48,7 +48,7 @@ private val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.
 
 /** Satu hal yang kurang, di atas tombol utamanya (butir 62). */
 @Composable
-private fun Kurangnya(teks: String?, diminta: Boolean) {
+internal fun Kurangnya(teks: String?, diminta: Boolean) {
     val w = Kloply.warna
     if (teks != null) {
         Text(

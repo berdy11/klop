@@ -1,0 +1,398 @@
+package app.kloply
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import app.kloply.mesin.Rentang
+import app.kloply.tema.Kloply
+import app.kloply.tema.TemaKloply
+import app.kloply.tema.latarCahaya
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.zip.ZipFile
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private val konteks get() = RuntimeEnvironment.getApplication()
+private val zona = ZoneId.of("Asia/Makassar")
+// Jumat 18 Des 2026, 21.30 WITA.
+private val saat = Instant.parse("2026-12-18T13:30:00Z")
+
+private fun setelan() = Setelan(DrafHp(konteks, "setelan"))
+
+/** Dibuat lagi dari simpanan yang sama, seperti saat aplikasinya dibuka lagi. */
+private fun usaha(): Usaha {
+    val basis = BasisData(konteks)
+    val buku = BukuCatatan(basis) { saat }
+    val jual = BukuPenjualan(basis, DrafHp(konteks), zona) { saat }
+    val daftar = DaftarMenu(basis, buku, jual::pernah)
+    val setup = SetupAwal(DrafHp(konteks, "setup"))
+    val riwayat = BukuHitungan(basis, zona, { setup.jam }) { saat }
+    return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan())
+}
+
+private fun siap(nama: String = "Kedai Teduh") = usaha().apply {
+    setup.kenal = true
+    setup.jenis = JenisUsaha.KOPI
+    setup.nama = nama
+    setup.jam = LocalTime.of(21, 30)
+    setup.pasangContoh(daftar)
+    setup.selesai = true
+}
+
+/** Satu belanja, satu bahan terbuang, satu penjualan, dan satu hitungan. */
+private fun Usaha.berisi() = apply {
+    buku.tambah(JenisCatatan.BELANJA, "Susu UHT full cream", 6.0, "kotak", 111_000, saat.minusSeconds(7200))
+    buku.tambah(JenisCatatan.BASI, "Susu UHT full cream", 0.5, "kotak", null, saat.minusSeconds(3600))
+    val kopi = daftar.cariMenu("Kopi susu gula aren")!!
+    jual.simpan(jual.baru(Rentang(LocalDate.of(2026, 12, 18)), listOf(Terjual(kopi.id, kopi.nama, 45, 18_000))), emptyList())
+    hitungan[hitungan.bahan.first()] = 2.5
+    riwayat.kirim(hitungan, LocalDate.of(2026, 12, 18))
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+class LainnyaTest {
+    @get:Rule val aturan = createComposeRule()
+
+    private fun buka(u: Usaha) {
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.onNodeWithContentDescription("Lainnya").performClick()
+    }
+
+    private fun ketuk(teks: String) = aturan.onNodeWithText(teks).performClick()
+
+    private fun gulir(teks: String) = aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(teks))
+
+    private fun tampak(teks: String) {
+        gulir(teks)
+        aturan.onNodeWithText(teks).assertIsDisplayed()
+    }
+
+    private fun sakelar(nama: String) = aturan.onNode(hasText(nama) and isToggleable())
+
+    @Test fun namaDigantiLaluDiurungkan() {
+        val u = siap()
+        buka(u)
+        ketuk("Kedai Teduh")
+        val isian = aturan.onNodeWithContentDescription("Nama usaha")
+        isian.performTextReplacement(" ")
+        ketuk("Simpan")
+        // Kosong tidak tersimpan, dan yang kurang disebut.
+        aturan.onNodeWithText("Isi nama usahamu dulu").assertIsDisplayed()
+        isian.performTextReplacement("Kedai Senja ")
+        ketuk("Simpan")
+        assertEquals("Kedai Senja", usaha().setup.nama)
+        aturan.onNodeWithText("Nama usaha jadi Kedai Senja").assertIsDisplayed()
+        ketuk("Urungkan")
+        aturan.waitForIdle()
+        assertEquals("Kedai Teduh", usaha().setup.nama)
+    }
+
+    @Test fun lembarTertutupSebelumDisimpanBisaDibukaLagi() {
+        val u = siap()
+        buka(u)
+        ketuk("Kedai Teduh")
+        aturan.onNodeWithContentDescription("Nama usaha").performTextReplacement("Kedai Senja")
+        aturan.onNodeWithContentDescription("Tutup").performClick()
+        assertEquals("Kedai Teduh", u.setup.nama)
+        ketuk("Buka lagi")
+        aturan.onNodeWithText("Kedai Senja").assertIsDisplayed()
+        ketuk("Simpan")
+        assertEquals("Kedai Senja", u.setup.nama)
+    }
+
+    @Test fun jenisDigantiHanyaMengubahMenuContoh() {
+        val u = siap()
+        val sendiri = u.daftar.tambahMenu("Es jeruk", Kelompok.NON_KOPI, 10_000)
+        val semula = u.daftar.menu
+        val bahanSemula = u.daftar.bahan.toSet()
+        buka(u)
+        ketuk("Kedai kopi")
+        aturan.onNodeWithText("Bakeri").performScrollTo().performClick()
+        aturan.onNodeWithText("Menu contoh yang belum kamu ubah ikut diganti.").performScrollTo().assertIsDisplayed()
+        ketuk("Simpan")
+        aturan.onNodeWithText("Jenis usaha diganti: Bakeri").assertIsDisplayed()
+        assertEquals(JenisUsaha.BAKERI, u.setup.jenis)
+        assertNotNull(u.daftar.cariMenu("Donat gula"))
+        assertNull(u.daftar.cariMenu("Cafe latte"))
+        assertNotNull(u.daftar.menu(sendiri.id))
+
+        ketuk("Urungkan")
+        aturan.waitForIdle()
+        val lagi = usaha()
+        assertEquals(JenisUsaha.KOPI, lagi.setup.jenis)
+        assertEquals("kopi", lagi.setup.terpasang)
+        assertEquals(semula.toSet(), lagi.daftar.menu.toSet())
+        assertEquals(bahanSemula, lagi.daftar.bahan.toSet())
+    }
+
+    @Test fun jenisSendiriHarusDitulisDanTidakMemasangContohLagi() {
+        val u = siap()
+        u.daftar.hapusContoh()
+        u.daftar.tambahMenu("Teh tarik", Kelompok.NON_KOPI, 12_000)
+        buka(u)
+        ketuk("Kedai kopi")
+        aturan.onNodeWithText("Jenis lain").performScrollTo().performClick()
+        ketuk("Simpan")
+        aturan.onNodeWithText("Tulis jenis usahamu dulu").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Jenis usahamu").performScrollTo().performTextReplacement("Kedai teh")
+        ketuk("Simpan")
+        aturan.onNodeWithText("Kedai teh").assertIsDisplayed()
+        assertEquals(listOf("Teh tarik"), u.daftar.menu.map { it.nama })
+        // Contoh yang sudah dihapus pengguna tidak muncul lagi hanya karena jenisnya diganti.
+        u.setup.gantiJenis(JenisUsaha.KAFE, "", u.daftar)
+        assertEquals(listOf("Teh tarik"), u.daftar.menu.map { it.nama })
+        assertEquals("", u.setup.jenisLain)
+    }
+
+    @Test fun jamHitungMengubahJadwalBerikutnya() {
+        val u = siap().berisi()
+        buka(u)
+        aturan.onNodeWithText("Setiap Jumat, 21.30\u00A0WITA").performClick()
+        aturan.onNodeWithContentDescription("Jam").performSemanticsAction(SemanticsActions.SetProgress) { it(8f) }
+        aturan.onNodeWithContentDescription("Menit").performSemanticsAction(SemanticsActions.SetProgress) { it(0f) }
+        aturan.waitForIdle()
+        ketuk("Simpan")
+        // Hitungan pagi mencakup penjualan sampai kemarin, jadi harinya bergeser satu.
+        aturan.onNodeWithText("Setiap Sabtu, 08.00\u00A0WITA").assertIsDisplayed()
+        assertEquals(LocalTime.of(8, 0), usaha().setup.jam)
+        ketuk("Urungkan")
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Setiap Jumat, 21.30\u00A0WITA").assertIsDisplayed()
+    }
+
+    @Test fun batasSelisihBerlakuDiLaporan() {
+        val u = siap()
+        buka(u)
+        ketuk("Rp25.000 per laporan, angka awal dari Kloply")
+        val isian = aturan.onNodeWithContentDescription("Batas per laporan")
+        isian.performTextReplacement("banyak")
+        ketuk("Simpan")
+        aturan.onNodeWithText("Tulis batasnya dengan angka").assertIsDisplayed()
+        isian.performTextReplacement("50")
+        ketuk("Maksudnya Rp50.000?")
+        ketuk("Simpan")
+        aturan.onNodeWithText("Rp50.000 per laporan").assertIsDisplayed()
+        assertEquals(50_000, usaha().setelan.aturan.batasRp)
+        ketuk("Rp50.000 per laporan")
+        ketuk("Pakai angka awal, Rp25.000")
+        ketuk("Simpan")
+        assertEquals(Setelan.BATAS_AWAL, usaha().setelan.batasRp)
+    }
+
+    @Test fun modeDanSakelarTersimpan() {
+        val u = siap()
+        buka(u)
+        gulir("Efek kaca")
+        aturan.onNodeWithText("Ikuti HP").assertIsSelected()
+        ketuk("Gelap")
+        aturan.onNodeWithText("Gelap").assertIsSelected()
+        sakelar("Kurangi animasi").assertIsOff().performClick().assertIsOn()
+        sakelar("Getaran").assertIsOn().performClick().assertIsOff()
+        sakelar("Efek kaca").assertIsOn().performClick().assertIsOff()
+        aturan.onNodeWithText("kartu berwarna polos", substring = true).assertIsDisplayed()
+        setelan().run {
+            assertEquals(ModeTampilan.GELAP, mode)
+            assertTrue(kurangiGerak)
+            assertFalse(getar)
+            assertFalse(kaca)
+        }
+    }
+
+    @Test @Config(sdk = [33])
+    fun getaranTidakDitawarkanBilaHpTidakPunya() {
+        buka(siap())
+        gulir("Efek kaca")
+        aturan.onNodeWithText("Getaran").assertDoesNotExist()
+        aturan.onNodeWithText("Kurangi animasi").assertExists()
+    }
+
+    @Test fun eksporDibagikanSebagaiFileExcel() {
+        val u = siap("Kedai \"Teduh\" / Dago").berisi()
+        buka(u)
+        gulir("Ekspor data")
+        ketuk("Ekspor data")
+        ketuk("Bagikan file")
+        var dibuka: Intent? = null
+        aturan.waitUntil(10_000) { shadowOf(konteks).nextStartedActivity?.also { dibuka = it } != null }
+        val kirim = dibuka!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(Intent.ACTION_SEND, kirim.action)
+        assertEquals(JENIS_EXCEL, kirim.type)
+        assertTrue(kirim.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertEquals("content://${konteks.packageName}.berkas/ekspor/Kloply%20Kedai%20Teduh%20Dago%202026-12-18.xlsx", kirim.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java).toString())
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Bagikan file").assertDoesNotExist()
+
+        val berkas = File(konteks.cacheDir, "ekspor").listFiles()!!.single()
+        berkas.copyTo(File("build/tangkapan/ekspor.xlsx").apply { parentFile!!.mkdirs() }, overwrite = true)
+        ZipFile(berkas).use { z ->
+            fun lembar(n: Int) = z.getInputStream(z.getEntry("xl/worksheets/sheet$n.xml")).reader().readText()
+            assertTrue(">Espresso blend<" in lembar(1) && "<v>2.5</v>" in lembar(1))
+            assertTrue(">Belanja<" in lembar(2) && ">Basi<" in lembar(2) && "<v>111000</v>" in lembar(2))
+            assertTrue(">Kopi susu gula aren<" in lembar(3) && "<v>45</v>" in lembar(3))
+            assertTrue(">Contoh dari Kloply<" in lembar(4) && ">Susu UHT full cream<" in lembar(5))
+        }
+    }
+
+    @Test fun lisensiBisaDibaca() {
+        buka(siap())
+        gulir("Tentang Kloply")
+        ketuk("Tentang Kloply")
+        ketuk("Phosphor Icons")
+        aturan.onNodeWithText("Copyright (c) 2023 Phosphor Icons", substring = true).assertIsDisplayed()
+        ketuk("Kembali")
+        aturan.onNodeWithText("Inter").assertIsDisplayed()
+    }
+
+    @Test fun penggunaLamaTanpaPersiapanTetapBisaMengisi() {
+        val u = usaha().apply { setup.selesai = true }
+        buka(u)
+        tampak("Belum dipilih")
+        aturan.onNodeWithText("Nama usaha").performClick()
+        aturan.onNodeWithContentDescription("Nama usaha").performTextReplacement("Kedai Teduh")
+        ketuk("Simpan")
+        aturan.onNodeWithText("Kedai Teduh").assertIsDisplayed()
+    }
+
+    private fun potret(nama: String, u: Usaha, gelap: Boolean = false, kaca: Boolean = true) {
+        aturan.setContent {
+            TemaKloply(gelap, kaca) {
+                Box(Modifier.fillMaxSize().latarCahaya()) { KerangkaTab(Tab.LAINNYA, u, SnackbarHostState(), {}, {}, {}, {}) {} }
+            }
+        }
+        aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
+    }
+
+    private fun potretLembar(nama: String, u: Usaha, baris: String, lanjut: () -> Unit = {}) {
+        buka(u)
+        gulir(baris)
+        ketuk(baris)
+        lanjut()
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/$nama.png")
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1250dp-xhdpi")
+    fun potretLainnya() = potret("lainnya", siap().berisi())
+
+    @Test @Config(qualifiers = "w360dp-h1250dp-xhdpi")
+    fun potretLainnyaGelap() = potret("lainnya-gelap", siap().berisi().apply { setelan.mode = ModeTampilan.GELAP; setelan.kurangiGerak = true }, gelap = true)
+
+    @Test @Config(qualifiers = "w320dp-h1250dp-xhdpi")
+    fun potretLainnyaPolos() = potret("lainnya-polos-320", siap("Warung Nasi Rendang Bu Hajah Rosmiati Pasar Raya").apply { setelan.kaca = false }, kaca = false)
+
+    @Test @Config(qualifiers = "w320dp-h2300dp-xhdpi", fontScale = 2f)
+    fun potretLainnyaHurufBesar() = potret("lainnya-320-huruf-200", siap())
+
+    @Test @Config(qualifiers = "w800dp-h1100dp-xhdpi")
+    fun potretLainnyaLebar() = potret("lainnya-lebar", siap())
+
+    @Test fun potretJenis() = potretLembar("lainnya-jenis", siap(), "Jenis usaha") { aturan.onNodeWithText("Bakeri").performScrollTo().performClick() }
+
+    @Test fun potretBatas() = potretLembar("lainnya-batas", siap(), "Batas selisih besar") {
+        aturan.onNodeWithContentDescription("Batas per laporan").performTextReplacement("50")
+    }
+
+    @Test fun potretEkspor() = potretLembar("lainnya-ekspor", siap().berisi(), "Ekspor data")
+
+    @Test @Config(qualifiers = "w320dp-h800dp-xhdpi", fontScale = 2f)
+    fun potretEksporHurufBesar() = potretLembar("lainnya-ekspor-huruf-200", siap().berisi(), "Ekspor data")
+
+    @Test fun potretTentang() = potretLembar("lainnya-tentang", siap(), "Tentang Kloply")
+
+    @Test fun potretLisensi() = potretLembar("lainnya-lisensi", siap(), "Tentang Kloply") { ketuk("Inter") }
+
+    @Test fun potretBerandaPolos() {
+        val u = siap()
+        aturan.setContent {
+            TemaKloply(false, kaca = false) {
+                Box(Modifier.fillMaxSize().latarCahaya()) { KerangkaTab(Tab.BERANDA, u, SnackbarHostState(), {}, {}, {}, {}, LocalTime.of(20, 0)) {} }
+            }
+        }
+        aturan.onRoot().captureRoboImage("build/tangkapan/beranda-polos.png")
+    }
+}
+
+/** Setelan yang bekerja di luar isi layar: tema, skala gerak, dan ikon bilah sistem. Tanpa aturan uji Compose, seperti di HP. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+class TampilanTest {
+    private fun tunggu() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+
+    @Test fun modeDanGerakLangsungBerlaku() {
+        val s = setelan().apply { mode = ModeTampilan.GELAP }
+        var gelap: Boolean? = null
+        var gerak: MotionDurationScale? = null
+        Robolectric.buildActivity(ComponentActivity::class.java).use { pengendali ->
+            pengendali.create()
+            pengendali.get().tampilkan(s) {
+                val kini = Kloply.warna.gelap
+                val lingkup = rememberCoroutineScope()
+                SideEffect {
+                    gelap = kini
+                    gerak = lingkup.coroutineContext[MotionDurationScale]
+                }
+            }
+            pengendali.start().resume().visible()
+            tunggu()
+            assertEquals(true, gelap)
+            assertEquals(1f, gerak!!.scaleFactor)
+            s.kurangiGerak = true
+            assertEquals(0f, gerak!!.scaleFactor)
+            s.mode = ModeTampilan.TERANG
+            tunggu()
+            assertEquals(false, gelap)
+        }
+    }
+
+    @Test fun aplikasiTerbukaDariAwal() {
+        Robolectric.buildActivity(MainActivity::class.java).use {
+            it.setup()
+            tunggu()
+            assertFalse(it.get().isFinishing)
+        }
+    }
+}

@@ -1,0 +1,289 @@
+package app.kloply.layar
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.kloply.Ekspor
+import app.kloply.JENIS_EXCEL
+import app.kloply.JenisUsaha
+import app.kloply.R
+import app.kloply.Setelan
+import app.kloply.SetupAwal
+import app.kloply.Usaha
+import app.kloply.bagikan
+import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.ribuan
+import app.kloply.mesin.rupiah
+import app.kloply.mesin.tulisExcel
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianTeks
+import app.kloply.tema.Kloply
+import app.kloply.tema.Lembar
+import app.kloply.tema.Panah
+import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTeks
+import app.kloply.tema.TombolUtama
+import app.kloply.tulisSementara
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+
+@Composable
+internal fun LembarNamaUsaha(nama: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onSimpan: () -> Unit) {
+    var diminta by remember { mutableStateOf(false) }
+    val siap = nama.isNotBlank()
+    Lembar(
+        stringResource(R.string.setup_nama), stringResource(R.string.lain_nama_ket), onTutup,
+        kaki = {
+            Kurangnya(if (siap) null else stringResource(R.string.setup_kurang_nama), diminta)
+            TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap) { if (siap) onSimpan() else diminta = true }
+        },
+    ) {
+        IsianTeks(stringResource(R.string.setup_nama), stringResource(R.string.setup_nama_contoh), nama, onUbah, papanNamaUsaha, Modifier.padding(top = 20.dp))
+    }
+}
+
+/** [adaContoh]: masih ada menu contoh yang belum disentuh, jadi akibatnya ditulis sebelum disimpan. */
+@Composable
+internal fun LembarJenis(setup: SetupAwal, adaContoh: Boolean, onTutup: () -> Unit, onSimpan: (JenisUsaha, String) -> Unit) {
+    val w = Kloply.warna
+    var pilihan by rememberSaveable { mutableStateOf(setup.jenis) }
+    var tulisan by rememberSaveable { mutableStateOf(setup.jenisLain) }
+    var diminta by remember { mutableStateOf(false) }
+    val kurang = when {
+        pilihan == null -> R.string.setup_kurang_jenis
+        pilihan == JenisUsaha.LAIN && tulisan.isBlank() -> R.string.setup_kurang_jenis_lain
+        else -> null
+    }
+    Lembar(
+        stringResource(R.string.lain_jenis), stringResource(R.string.lain_jenis_ket), onTutup,
+        kaki = {
+            Kurangnya(kurang?.let { stringResource(it) }, diminta)
+            TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), kurang == null) {
+                val j = pilihan
+                if (kurang == null && j != null) onSimpan(j, tulisan) else diminta = true
+            }
+        },
+    ) {
+        Column(Modifier.padding(top = 20.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            JenisUsaha.entries.forEach { j -> KartuJenis(j, j == pilihan) { pilihan = j } }
+        }
+        if (pilihan == JenisUsaha.LAIN) {
+            IsianTeks(
+                stringResource(R.string.setup_jenis_lain), stringResource(R.string.setup_jenis_lain_contoh), tulisan, { tulisan = it },
+                papanNamaUsaha, Modifier.padding(top = 20.dp),
+            )
+        }
+        if (adaContoh && pilihan != null && pilihan?.kode != setup.terpasang) {
+            Text(
+                stringResource(if (pilihan == JenisUsaha.LAIN) R.string.lain_jenis_hapus else R.string.lain_jenis_contoh),
+                Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks2,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LembarBatas(batas: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onSimpan: () -> Unit) {
+    var diminta by remember { mutableStateOf(false) }
+    val nilai = bacaRupiah(batas)
+    val kurang = when {
+        batas.isBlank() -> R.string.lain_batas_kurang
+        nilai == null -> R.string.lain_batas_angka
+        else -> null
+    }
+    Lembar(
+        stringResource(R.string.lain_batas), stringResource(R.string.lain_batas_ket), onTutup,
+        kaki = {
+            Kurangnya(kurang?.let { stringResource(it) }, diminta)
+            TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), kurang == null) { if (kurang == null) onSimpan() else diminta = true }
+        },
+    ) {
+        IsianTeks(stringResource(R.string.lain_batas_label), stringResource(R.string.lain_batas_contoh), batas, onUbah, papanUang, Modifier.padding(top = 20.dp))
+        UsulHarga(nilai, onUbah)
+        if (nilai != null && nilai > BATAS_BESAR) {
+            Text(stringResource(R.string.lain_batas_besar), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
+        }
+        if (nilai != Setelan.BATAS_AWAL) {
+            TombolTeks(stringResource(R.string.lain_batas_kembali, rupiah(Setelan.BATAS_AWAL)), Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
+                onUbah(rupiah(Setelan.BATAS_AWAL))
+            }
+        }
+    }
+}
+
+/** Di atas ini hampir tidak ada bahan yang sampai ditandai [D]; angkanya sama dengan prototipe. */
+private const val BATAS_BESAR = 1_000_000L
+
+private enum class Cara { BAGIKAN, SIMPAN }
+
+/** Isi filenya disebut beserta banyaknya, supaya bisa dicocokkan. Lembarnya tertutup setelah filenya jadi. */
+@Composable
+internal fun LembarEkspor(usaha: Usaha, onTutup: () -> Unit, onTersimpan: (String) -> Unit) {
+    val konteks = LocalContext.current
+    val teks = LocalResources.current
+    val lingkup = rememberCoroutineScope()
+    val ekspor = remember { Ekspor(usaha) }
+    var proses by remember { mutableStateOf<Cara?>(null) }
+    var gagal by remember { mutableStateOf<Int?>(null) }
+
+    /** Gagal menulis tidak menutup lembarnya, jadi bisa langsung diulang (butir 61). */
+    fun jalankan(cara: Cara, kerja: suspend () -> Unit) {
+        if (proses != null) return
+        proses = cara
+        gagal = null
+        lingkup.launch {
+            try {
+                kerja()
+            } catch (_: IOException) {
+                gagal = R.string.ekspor_gagal
+            } catch (_: ActivityNotFoundException) {
+                gagal = R.string.ekspor_tanpa_aplikasi
+            } finally {
+                proses = null
+            }
+        }
+    }
+
+    val pilihTempat = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(JENIS_EXCEL)) { alamat ->
+        if (alamat != null) {
+            jalankan(Cara.SIMPAN) {
+                withContext(Dispatchers.IO) { ekspor.tulisKe(konteks, alamat) }
+                onTersimpan(teks.getString(R.string.ekspor_tersimpan))
+            }
+        }
+    }
+
+    Lembar(
+        stringResource(R.string.lain_ekspor), stringResource(R.string.ekspor_ket), onTutup,
+        kaki = {
+            Kurangnya(gagal?.let { stringResource(it) }, true)
+            TombolUtama(
+                stringResource(if (proses == Cara.BAGIKAN) R.string.ekspor_proses else R.string.ekspor_bagikan), Modifier.fillMaxWidth(),
+                proses = proses == Cara.BAGIKAN,
+            ) {
+                jalankan(Cara.BAGIKAN) {
+                    val berkas = withContext(Dispatchers.IO) { ekspor.tulisSementara(konteks) }
+                    bagikan(konteks, berkas, teks.getString(R.string.ekspor_judul))
+                    onTutup()
+                }
+            }
+            TombolKedua(stringResource(if (proses == Cara.SIMPAN) R.string.ekspor_proses else R.string.ekspor_simpan), Modifier.fillMaxWidth()) {
+                if (proses == null) {
+                    try {
+                        pilihTempat.launch(ekspor.namaBerkas)
+                    } catch (_: ActivityNotFoundException) {
+                        gagal = R.string.ekspor_tanpa_aplikasi
+                    }
+                }
+            }
+        },
+    ) {
+        Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BarisIsiFile(R.string.ekspor_hitungan, ekspor.banyakHitungan)
+            BarisIsiFile(R.string.ekspor_catatan, ekspor.banyakCatatan)
+            BarisIsiFile(R.string.ekspor_penjualan, ekspor.banyakPenjualan)
+            BarisIsiFile(R.string.ekspor_menu, ekspor.banyakMenu)
+        }
+        Text(stringResource(R.string.ekspor_catatan_file), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
+    }
+}
+
+private fun Ekspor.tulisKe(konteks: Context, alamat: Uri) {
+    val keluar = konteks.contentResolver.openOutputStream(alamat, "wt") ?: throw IOException("Tempatnya tidak bisa dibuka")
+    keluar.buffered().use { tulisExcel(tabel(konteks.resources), it) }
+}
+
+@Composable
+private fun BarisIsiFile(nama: Int, banyak: Int) {
+    val w = Kloply.warna
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(nama), Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
+        Text(ribuan(banyak.toLong()), style = HurufKloply.kecil, color = w.teks2)
+    }
+}
+
+/** Nama paket tidak diterjemahkan. Teks lisensinya ikut di aplikasi, seperti yang diminta MIT, OFL, dan Apache. */
+private enum class Lisensi(val nama: String, val jenis: String, val berkas: String) {
+    COMPOSE("Jetpack Compose, AndroidX", "Apache License 2.0", "Apache-2.0.txt"),
+    KOTLIN("Kotlin", "Apache License 2.0", "Apache-2.0.txt"),
+    INTER("Inter", "SIL Open Font License 1.1", "Inter-OFL.txt"),
+    PHOSPHOR("Phosphor Icons", "MIT License", "Phosphor-MIT.txt"),
+}
+
+@Composable
+internal fun LembarTentang(onTutup: () -> Unit) {
+    val w = Kloply.warna
+    val konteks = LocalContext.current
+    var dibuka by rememberSaveable { mutableStateOf<Lisensi?>(null) }
+    val l = dibuka
+    if (l != null) {
+        val isi = remember(l) { konteks.assets.open("lisensi/${l.berkas}").bufferedReader().use { it.readText() } }
+        Lembar(
+            l.nama, l.jenis, onTutup,
+            kaki = { TombolKedua(stringResource(R.string.umum_kembali), Modifier.fillMaxWidth()) { dibuka = null } },
+        ) { Text(isi, Modifier.padding(top = 20.dp), style = HurufKloply.keterangan, color = w.teks2) }
+        return
+    }
+    Lembar(
+        stringResource(R.string.tentang_judul), stringResource(R.string.tentang_versi, versiAplikasi()), onTutup,
+        kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
+    ) {
+        Text(stringResource(R.string.tentang_isi), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks2)
+        Text(
+            stringResource(R.string.tentang_lisensi), Modifier.padding(top = 24.dp, bottom = 4.dp).semantics { heading() },
+            style = HurufKloply.kartu, color = w.teks,
+        )
+        Lisensi.entries.forEach { x ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = stringResource(R.string.tentang_buka), role = Role.Button) { dibuka = x }
+                    .heightIn(min = 56.dp)
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(x.nama, style = HurufKloply.isi, color = w.teks)
+                    Text(x.jenis, style = HurufKloply.keterangan, color = w.teks3)
+                }
+                Panah()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun versiAplikasi(): String {
+    val konteks = LocalContext.current
+    return remember { konteks.packageManager.getPackageInfo(konteks.packageName, 0).versionName.orEmpty() }
+}

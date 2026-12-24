@@ -32,7 +32,6 @@
     <string name="status_sedang">Selisih sedang</string>
     <string name="status_besar">Selisih besar</string>
 
-    <string name="segera_isi">Layar ini sedang dibuat.</string>
 
     <string name="sapa_pagi">Selamat pagi</string>
     <string name="sapa_siang">Selamat siang</string>
@@ -428,6 +427,8 @@
     <string name="umum_simpan">Simpan</string>
     <string name="umum_selesai">Selesai</string>
     <string name="umum_urungkan">Urungkan</string>
+    <string name="umum_aktif">Aktif</string>
+    <string name="umum_nonaktif">Nonaktif</string>
     <string name="umum_terbuka">Terbuka</string>
     <string name="umum_tertutup">Tertutup</string>
 
@@ -626,4 +627,116 @@
     <string name="baru_kapan">Selisih pertama muncul setelah dua kali hitung. Grafiknya menyusul setelah tiga laporan.</string>
     <string name="baru_contoh">Lihat contoh laporan</string>
     <string name="baru_tutup_contoh">Tutup contoh</string>
+
+    <!-- Lainnya -->
+    <string name="lain_ket">Usaha, tampilan, dan data</string>
+    <string name="lain_belum">Belum diisi</string>
+    <string name="lain_jam">Jam hitung stok</string>
+    <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
+    <string name="lain_jam_belum">Belum dipilih</string>
+    <string name="lain_nama_ket">Tampil di Beranda dan di nama file ekspor.</string>
+    <string name="lain_nama_jadi">Nama usaha jadi %1$s</string>
+    <string name="lain_jenis">Jenis usaha</string>
+    <string name="lain_jenis_ket">Menu dan resep yang sudah kamu isi tidak berubah.</string>
+    <string name="lain_jenis_contoh">Menu contoh yang belum kamu ubah ikut diganti.</string>
+    <string name="lain_jenis_hapus">Menu contoh yang belum kamu ubah ikut dihapus.</string>
+    <string name="lain_jenis_jadi">Jenis usaha diganti: %1$s</string>
+    <string name="lain_jam_jadi">Jam hitung stok jadi %1$s</string>
+    <string name="lain_batas">Batas selisih besar</string>
+    <string name="lain_batas_isi">%1$s per laporan</string>
+    <string name="lain_batas_awal">%1$s per laporan, angka awal dari Kloply</string>
+    <string name="lain_batas_ket">Bahan baru ditandai Selisih besar kalau selisihnya jauh di atas biasanya dan nilainya minimal sebesar ini. Berlaku setelah empat laporan pertama.</string>
+    <string name="lain_batas_label">Batas per laporan</string>
+    <string name="lain_batas_contoh">Contoh: Rp25.000</string>
+    <string name="lain_batas_kurang">Isi batasnya dulu</string>
+    <string name="lain_batas_angka">Tulis batasnya dengan angka</string>
+    <string name="lain_batas_besar">Batas ini besar sekali, jadi hampir tidak ada bahan yang ditandai.</string>
+    <string name="lain_batas_kembali">Pakai angka awal, %1$s</string>
+    <string name="lain_batas_jadi">Batas selisih besar jadi %1$s</string>
+
+    <string name="lain_tampilan">Tampilan</string>
+    <string name="lain_mode">Mode</string>
+    <string name="mode_terang">Terang</string>
+    <string name="mode_gelap">Gelap</string>
+    <string name="mode_ikut">Ikuti HP</string>
+    <string name="lain_gerak">Kurangi animasi</string>
+    <string name="lain_gerak_aktif">layar berganti tanpa gerakan</string>
+    <string name="lain_gerak_mati">gerakan tampil seperti biasa</string>
+    <string name="lain_gerak_hp">sudah dimatikan dari pengaturan HP</string>
+    <string name="lain_getar">Getaran</string>
+    <string name="lain_getar_aktif">getar halus saat menekan tambah dan kurang</string>
+    <string name="lain_getar_mati">semua tombol tanpa getar</string>
+    <string name="lain_kaca">Efek kaca</string>
+    <string name="lain_kaca_aktif">kartu tembus pandang</string>
+    <string name="lain_kaca_mati">kartu berwarna polos</string>
+
+    <string name="lain_data">Data</string>
+    <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
+    <string name="lain_ekspor">Ekspor data</string>
+    <string name="lain_ekspor_isi">Simpan catatanmu sebagai file Excel</string>
+    <string name="ekspor_ket">Satu file Excel berisi catatanmu, bisa dibuka di HP atau laptop.</string>
+    <string name="ekspor_catatan_file">Filenya untuk dibaca atau disimpan. Belum bisa dimasukkan lagi ke Kloply.</string>
+    <string name="ekspor_bagikan">Bagikan file</string>
+    <string name="ekspor_simpan">Simpan di HP ini</string>
+    <string name="ekspor_proses">Membuat file…</string>
+    <string name="ekspor_judul">Bagikan catatan usaha</string>
+    <string name="ekspor_tersimpan">File tersimpan</string>
+    <string name="ekspor_gagal">Filenya belum bisa dibuat. Coba kosongkan sedikit ruang di HP, lalu ulangi.</string>
+    <string name="ekspor_tanpa_aplikasi">HP ini tidak punya aplikasi untuk membukanya. Coba cara yang satunya.</string>
+    <string name="ekspor_hitungan">Hitungan stok</string>
+    <string name="ekspor_catatan">Belanja dan bahan terbuang</string>
+    <string name="ekspor_penjualan">Penjualan</string>
+    <string name="ekspor_menu">Menu dan resep</string>
+    <string name="ekspor_harga">Harga bahan</string>
+    <string name="ekspor_contoh">Contoh dari Kloply</string>
+    <string-array name="ekspor_kolom_hitungan">
+        <item>Waktu hitung</item>
+        <item>Penjualan sampai</item>
+        <item>Bahan</item>
+        <item>Jumlah</item>
+        <item>Kemasan</item>
+        <item>Isi per kemasan</item>
+        <item>Satuan</item>
+        <item>Harga per kemasan (Rp)</item>
+    </string-array>
+    <string-array name="ekspor_kolom_catatan">
+        <item>Waktu</item>
+        <item>Jenis</item>
+        <item>Nama</item>
+        <item>Jumlah</item>
+        <item>Satuan</item>
+        <item>Nilai (Rp)</item>
+    </string-array>
+    <string-array name="ekspor_kolom_penjualan">
+        <item>Dari tanggal</item>
+        <item>Sampai tanggal</item>
+        <item>Menu</item>
+        <item>Terjual (porsi)</item>
+        <item>Harga jual (Rp)</item>
+    </string-array>
+    <string-array name="ekspor_kolom_menu">
+        <item>Menu</item>
+        <item>Kelompok</item>
+        <item>Harga jual (Rp)</item>
+        <item>Bahan</item>
+        <item>Takaran per porsi</item>
+        <item>Satuan</item>
+        <item>Keterangan</item>
+    </string-array>
+    <string-array name="ekspor_kolom_harga">
+        <item>Bahan</item>
+        <item>Kemasan</item>
+        <item>Isi per kemasan</item>
+        <item>Satuan</item>
+        <item>Harga per kemasan (Rp)</item>
+        <item>Keterangan</item>
+    </string-array>
+
+    <string name="lain_tentang">Tentang</string>
+    <string name="tentang_judul">Tentang Kloply</string>
+    <string name="tentang_versi">Versi %1$s</string>
+    <string name="tentang_isi">Kloply membandingkan bahan yang seharusnya terpakai dengan yang sebenarnya terpakai, lalu menunjukkan selisihnya dalam rupiah.</string>
+    <string name="tentang_lisensi">Dibuat dengan bantuan</string>
+    <string name="tentang_buka">Buka teks lisensinya</string>
 </resources>
+

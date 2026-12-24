@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -104,9 +105,10 @@ private fun Modifier.tekan(sumber: MutableInteractionSource): Modifier {
 
 /**
  * [siap] false: abu, tetap terbaca, dan tetap bisa ditekan supaya layarnya bisa menunjukkan yang kurang (butir 62).
+ * [proses] true: hasilnya sedang ditunggu, jadi tekanan berikutnya diabaikan (butir 61).
  */
 @Composable
-fun TombolUtama(teks: String, modifier: Modifier = Modifier, siap: Boolean = true, onClick: () -> Unit) {
+fun TombolUtama(teks: String, modifier: Modifier = Modifier, siap: Boolean = true, proses: Boolean = false, onClick: () -> Unit) {
     val w = Kloply.warna
     val sumber = remember { MutableInteractionSource() }
     Box(
@@ -118,12 +120,18 @@ fun TombolUtama(teks: String, modifier: Modifier = Modifier, siap: Boolean = tru
             )
             .clip(SudutTombol)
             .background(if (siap) Brush.verticalGradient(listOf(w.aksenAtas, w.aksen)) else Brush.verticalGradient(listOf(w.cekung, w.cekung)))
-            .clickable(sumber, null, role = Role.Button, onClick = onClick)
+            .clickable(sumber, null, role = Role.Button) { if (!proses) onClick() }
             .semantics { if (!siap) disabled() }
             .heightIn(min = 52.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { TeksTombol(teks, if (siap) w.diAtasAksen else w.teks2) }
+    ) {
+        val warna = if (siap) w.diAtasAksen else w.teks2
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (proses) CircularProgressIndicator(Modifier.size(18.dp), warna, 2.dp)
+            TeksTombol(teks, warna)
+        }
+    }
 }
 
 @Composable

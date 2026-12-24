@@ -5,10 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,7 +25,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +55,7 @@ import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
+import app.kloply.layar.LayarLainnya
 import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
@@ -70,7 +68,6 @@ import app.kloply.layar.persiapan
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.GambarTab
-import app.kloply.tema.HurufKloply
 import app.kloply.tema.IkonTab
 import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
@@ -92,7 +89,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
 private enum class Halaman { SETUP, TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR }
 
 @Composable
-fun AplikasiKloply() {
+fun AplikasiKloply(setelan: Setelan) {
     val konteks = LocalContext.current.applicationContext
     val usaha = remember {
         val basis = BasisData(konteks)
@@ -101,7 +98,8 @@ fun AplikasiKloply() {
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup).also(setup::sesuaikan)
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan)
+            .also(setup::sesuaikan)
     }
     if (usaha.setup.kenal) AlurUtama(usaha) else LayarPerkenalan(onMulai = { usaha.setup.kenal = true })
 }
@@ -380,7 +378,7 @@ fun KerangkaTab(
             Tab.MENU -> simpan.SaveableStateProvider(Tab.MENU) {
                 LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
             }
-            else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
+            Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang)
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
         Box(
@@ -392,14 +390,6 @@ fun KerangkaTab(
         )
         PesanBawah(pesan, Modifier.align(Alignment.BottomCenter).padding(start = sisi(), end = sisi(), bottom = bawah + 92.dp))
         BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter))
-    }
-}
-
-@Composable
-private fun LayarSegera(tab: Tab, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(tab.nama), style = HurufKloply.layar, color = Kloply.warna.teks)
-        Text(stringResource(R.string.segera_isi), style = HurufKloply.isi, color = Kloply.warna.teks2)
     }
 }
 

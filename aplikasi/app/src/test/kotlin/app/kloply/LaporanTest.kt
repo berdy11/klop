@@ -1,5 +1,6 @@
 package app.kloply
 
+import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import java.time.Instant
@@ -177,6 +178,10 @@ class LaporanTest {
         assertEquals(Status.AMAN, awal.bahan.single().status)
         val l = laporan(h, j)!!
         assertEquals(Status.BESAR, l.bahan.single().status)
+        // Selisihnya 3 liter = Rp60.000; batas yang diatur pengguna di atas itu membuatnya tidak ditandai besar.
+        fun dengan(batas: Long) = susunLaporan(h, emptyList(), j, daftar(emptyList()), AturanStatus(batasRp = batas))!!.bahan.single().status
+        assertEquals(Status.BESAR, dengan(60_000))
+        assertEquals(Status.SEDANG, dengan(60_001))
         assertEquals(4, l.mingguLalu.size)
         assertEquals(4_000L, l.sendiri!!.sebelumnya)
         assertEquals(5, l.sendiri!!.ke)

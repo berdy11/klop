@@ -125,6 +125,28 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         terpasang = j.kode
     }
 
+    /**
+     * Mengganti jenis usaha dari Lainnya. Menu contoh ikut berganti hanya bila masih ada yang belum disentuh, atau persiapannya
+     * belum selesai dan menunya masih kosong; menu buatan pengguna tidak pernah ikut. Hasilnya mengembalikan semuanya
+     * seperti semula.
+     */
+    fun gantiJenis(baru: JenisUsaha, tulisan: String, daftar: DaftarMenu): () -> Unit {
+        val lama = listOf("jenis", "jenis_lain", "menu_id", "terpasang").associateWith { isi[it] }
+        val pasang = baru.kode != terpasang && (daftar.menuContoh.isNotEmpty() || !selesai && daftar.menu.isEmpty())
+        val contohLama = if (pasang) daftar.hapusContoh() else null
+        jenis = baru
+        jenisLain = if (baru == JenisUsaha.LAIN) tulisan.trim() else ""
+        terpasang = if (pasang) null else baru.kode
+        if (pasang) pasangContoh(daftar)
+        return {
+            if (contohLama != null) {
+                daftar.hapusContoh()
+                contohLama()
+            }
+            lama.forEach { (k, v) -> tulis(k, v) }
+        }
+    }
+
     /** Melanjutkan yang ditunda. Penjualan yang sementara itu dicatat dari tab Catat ikut dipakai, tidak diminta lagi. */
     fun lanjutkan(u: Usaha) {
         ditunda = false

@@ -1,0 +1,232 @@
+package app.kloply.layar
+
+import android.os.Build
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.kloply.JenisUsaha
+import app.kloply.ModeTampilan
+import app.kloply.R
+import app.kloply.Setelan
+import app.kloply.SetupAwal
+import app.kloply.Usaha
+import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.jam
+import app.kloply.mesin.namaHari
+import app.kloply.mesin.rupiah
+import app.kloply.tema.BarisSakelar
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.JudulBagian
+import app.kloply.tema.Kloply
+import app.kloply.tema.Panah
+import app.kloply.tema.Segmen
+import app.kloply.tema.SudutKartu
+import app.kloply.tema.kaca
+import app.kloply.tema.sisi
+import app.kloply.tema.skalaGerakHp
+import app.kloply.tema.tanya
+import kotlinx.coroutines.launch
+
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, EKSPOR, TENTANG }
+
+/**
+ * Usaha, tampilan, dan data. Hanya berisi yang benar-benar berjalan (butir 86): akun, cabang, langganan, suara, bantuan,
+ * dan kebijakan privasi menyusul bersama fiturnya.
+ */
+@Composable
+fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues) {
+    val w = Kloply.warna
+    val tepi = Modifier.padding(horizontal = sisi())
+    val setup = usaha.setup
+    val setelan = usaha.setelan
+    val zona = usaha.riwayat.zona
+    val teks = LocalResources.current
+    val lingkup = rememberCoroutineScope()
+    var terbuka by rememberSaveable { mutableStateOf<LembarLain?>(null) }
+    // Ketikan nama atau batas. Tetap ada setelah lembarnya tertutup, supaya bisa dibuka lagi (butir 86).
+    var ketikan by rememberSaveable { mutableStateOf("") }
+
+    fun kabari(isi: String, tombol: Int = R.string.umum_urungkan, aksi: () -> Unit) {
+        lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
+    }
+
+    fun buka(l: LembarLain, awal: String = "") {
+        pesan.currentSnackbarData?.dismiss()
+        ketikan = awal
+        terbuka = l
+    }
+
+    fun tutupIsian(l: LembarLain, awal: String) {
+        terbuka = null
+        if (ketikan.trim() != awal) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { terbuka = l }
+    }
+
+    /** Ketukan kedua saat lembarnya sedang menutup diabaikan (butir 86). */
+    fun simpan(l: LembarLain, aksi: () -> Unit) {
+        if (terbuka != l) return
+        terbuka = null
+        aksi()
+    }
+
+    LazyColumn(contentPadding = ruang) {
+        item {
+            Column(tepi) {
+                Text(stringResource(R.string.tab_lainnya), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+                Text(stringResource(R.string.lain_ket), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+            }
+        }
+        item {
+            Wadah(tepi.padding(top = 20.dp)) {
+                BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
+                BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
+                BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
+                BarisBuka(
+                    stringResource(R.string.lain_batas),
+                    stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
+                ) { buka(LembarLain.BATAS, rupiah(setelan.batasRp)) }
+            }
+        }
+        item { JudulBagian(stringResource(R.string.lain_tampilan), tepi) }
+        item {
+            Wadah(tepi) {
+                Text(stringResource(R.string.lain_mode), Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp), style = HurufKloply.isi, color = w.teks)
+                Segmen(
+                    ModeTampilan.entries.map { stringResource(it.nama) }, setelan.mode.ordinal, { setelan.mode = ModeTampilan.entries[it] },
+                    Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 10.dp),
+                )
+                val dariHp = skalaGerakHp(LocalContext.current) == 0f
+                BarisSakelar(
+                    stringResource(R.string.lain_gerak),
+                    stringResource(
+                        when {
+                            dariHp -> R.string.lain_gerak_hp
+                            setelan.kurangiGerak -> R.string.lain_gerak_aktif
+                            else -> R.string.lain_gerak_mati
+                        },
+                    ),
+                    setelan.kurangiGerak || dariHp, { setelan.kurangiGerak = it }, bisaDiubah = !dariHp,
+                )
+                // Di bawah Android 14 tidak ada getar halus, jadi tidak ada yang bisa diatur (02_motion_interaksi.md).
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    BarisSakelar(
+                        stringResource(R.string.lain_getar), stringResource(if (setelan.getar) R.string.lain_getar_aktif else R.string.lain_getar_mati),
+                        setelan.getar, { setelan.getar = it },
+                    )
+                }
+                BarisSakelar(
+                    stringResource(R.string.lain_kaca), stringResource(if (setelan.kaca) R.string.lain_kaca_aktif else R.string.lain_kaca_mati),
+                    setelan.kaca, { setelan.kaca = it },
+                )
+            }
+        }
+        item { JudulBagian(stringResource(R.string.lain_data), tepi) }
+        item { Wadah(tepi) { BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) } } }
+        item { Column(tepi.padding(top = 12.dp)) { CatatanInfo(stringResource(R.string.lain_data_ket), null) {} } }
+        item { JudulBagian(stringResource(R.string.lain_tentang), tepi) }
+        item {
+            Wadah(tepi) {
+                BarisBuka(stringResource(R.string.tentang_judul), stringResource(R.string.tentang_versi, versiAplikasi())) { buka(LembarLain.TENTANG) }
+            }
+        }
+    }
+
+    when (terbuka) {
+        null -> Unit
+        LembarLain.NAMA -> LembarNamaUsaha(ketikan, { ketikan = it }, { tutupIsian(LembarLain.NAMA, setup.nama) }) {
+            simpan(LembarLain.NAMA) {
+                val lama = setup.nama
+                val baru = ketikan.trim()
+                if (baru != lama) {
+                    setup.nama = baru
+                    kabari(teks.getString(R.string.lain_nama_jadi, setup.nama)) { setup.nama = lama }
+                }
+            }
+        }
+        LembarLain.JENIS -> LembarJenis(setup, usaha.daftar.menuContoh.isNotEmpty(), { terbuka = null }) { jenis, tulisan ->
+            simpan(LembarLain.JENIS) {
+                if (jenis != setup.jenis || jenis == JenisUsaha.LAIN && tulisan.trim() != setup.jenisLain) {
+                    val kembalikan = setup.gantiJenis(jenis, tulisan, usaha.daftar)
+                    kabari(teks.getString(R.string.lain_jenis_jadi, setup.jenisLain.ifEmpty { teks.getString(jenis.nama) }), aksi = kembalikan)
+                }
+            }
+        }
+        LembarLain.JAM -> LembarJam(setup.jam ?: AWAL_RODA, { terbuka = null }) { baru ->
+            simpan(LembarLain.JAM) {
+                val lama = setup.jam
+                if (baru != lama) {
+                    setup.jam = baru
+                    kabari(teks.getString(R.string.lain_jam_jadi, jam(baru, zona))) { setup.jam = lama }
+                }
+            }
+        }
+        LembarLain.BATAS -> LembarBatas(ketikan, { ketikan = it }, { tutupIsian(LembarLain.BATAS, rupiah(setelan.batasRp)) }) {
+            simpan(LembarLain.BATAS) {
+                val lama = setelan.batasRp
+                val baru = bacaRupiah(ketikan)
+                if (baru != null && baru != lama) {
+                    setelan.batasRp = baru
+                    kabari(teks.getString(R.string.lain_batas_jadi, rupiah(baru))) { setelan.batasRp = lama }
+                }
+            }
+        }
+        LembarLain.EKSPOR -> LembarEkspor(usaha, { terbuka = null }) { isi ->
+            terbuka = null
+            lingkup.launch { pesan.showSnackbar(isi) }
+        }
+        LembarLain.TENTANG -> LembarTentang { terbuka = null }
+    }
+}
+
+@Composable
+private fun sebutJenis(s: SetupAwal): String? = s.jenis?.let { if (it == JenisUsaha.LAIN && s.jenisLain.isNotBlank()) s.jenisLain else stringResource(it.nama) }
+
+/** Harinya baru diketahui setelah hitungan pertama. */
+@Composable
+private fun sebutJam(u: Usaha): String {
+    val pilihan = u.setup.jam ?: return stringResource(R.string.lain_jam_belum)
+    val pukul = jam(pilihan, u.riwayat.zona)
+    return u.riwayat.berikut?.let { stringResource(R.string.lain_jam_hari, namaHari(it.toLocalDate()), pukul) } ?: pukul
+}
+
+@Composable
+private fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
+    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) { isi() }
+
+@Composable
+private fun BarisBuka(nama: String, isi: String, onClick: () -> Unit) {
+    val w = Kloply.warna
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(nama, style = HurufKloply.isi, color = w.teks)
+            Text(isi, style = HurufKloply.kecil, color = w.teks3)
+        }
+        Panah()
+    }
+}

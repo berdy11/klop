@@ -80,10 +80,10 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
-private val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
+internal val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
 
 // Satu-satunya data jam tutup yang ditemukan menyebut 22.00; rodanya mulai dari sana, tetapi tetap harus dipilih.
-private val AWAL_RODA = LocalTime.of(22, 0)
+internal val AWAL_RODA = LocalTime.of(22, 0)
 
 /** Langkah 1: jenis usaha, nama, dan jam hitung. Tidak ada yang sudah ditandai (butir 62). */
 @Composable
@@ -132,7 +132,7 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
 }
 
 @Composable
-private fun KartuJenis(j: JenisUsaha, aktif: Boolean, onPilih: () -> Unit) {
+internal fun KartuJenis(j: JenisUsaha, aktif: Boolean, onPilih: () -> Unit) {
     val w = Kloply.warna
     Row(
         Modifier
@@ -154,7 +154,7 @@ private fun KartuJenis(j: JenisUsaha, aktif: Boolean, onPilih: () -> Unit) {
 }
 
 @Composable
-private fun LembarJam(awal: LocalTime, onTutup: () -> Unit, onSimpan: (LocalTime) -> Unit) {
+internal fun LembarJam(awal: LocalTime, onTutup: () -> Unit, onSimpan: (LocalTime) -> Unit) {
     var pilihan by rememberSaveable { mutableStateOf(awal) }
     Lembar(
         stringResource(R.string.setup_jam_judul), stringResource(R.string.setup_jam_sheet), onTutup,

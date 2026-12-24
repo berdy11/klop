@@ -65,10 +65,12 @@ fun Modifier.latarCahaya(): Modifier {
 /**
  * Permukaan kaca: isi tembus pandang, garis sorot tipis, bayangan lembut.
  * Tanpa blur langsung: latar di baliknya sudah lembut, jadi hasilnya sama dan ringan di HP lama.
+ * "Efek kaca" dimatikan: kartu polos bergaris tipis, tanpa bayangan.
  */
 @Composable
 fun Modifier.kaca(bentuk: Shape): Modifier {
     val w = Kloply.warna
+    if (!Kloply.kaca) return background(w.kartu, bentuk).border(1.dp, w.garis, bentuk)
     val sorot = Brush.linearGradient(
         if (w.gelap) {
             listOf(Color(0x42FFFFFF), Color(0x12FFFFFF), Color(0x08FFFFFF), Color(0x24FFFFFF))
