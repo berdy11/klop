@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -41,9 +42,12 @@ fun Penggeser(nilai: Float, terbesar: Float, nama: String, bacaan: String, onUba
     val ditarik by sumber.collectIsDraggedAsState()
     val besar by animateFloatAsState(if (ditekan || ditarik) 1.12f else 1f, tween(200), label = "penggeser")
     val isi = Brush.horizontalGradient(listOf(Color(0xFFF6913F), w.aksen))
+    // Nilainya dipegang pemanggil, karena harga yang diketik juga menggerakkan tombol geser ini.
+    val keadaan = remember(terbesar) { SliderState(nilai, 0, 0f..terbesar) }
+    keadaan.value = nilai
     Slider(
-        nilai, onUbah, modifier.fillMaxWidth().semantics { contentDescription = nama; stateDescription = bacaan },
-        valueRange = 0f..terbesar, interactionSource = sumber,
+        keadaan, onUbah, modifier.fillMaxWidth().semantics { contentDescription = nama; stateDescription = bacaan },
+        interactionSource = sumber,
         thumb = {
             Box(
                 Modifier
