@@ -121,7 +121,7 @@ Permintaan pemilik ("Setup"). Dasar: `prototipe/index.html` (`#s-setup1` sampai 
 6. Malas: "Belum pernah dicatat", "Lewati dulu", dan harga kosong tetap menghasilkan layar yang jujur, tanpa angka contoh.
 7. Tidak membaca: judul, isian, dan tombol cukup; menekan tombol yang belum siap menggulir ke isian yang kurang.
 8. Mengingat: hari penjualan ditulis tanggalnya, takaran contoh sudah terisi untuk kopi.
-9. Terputus: setiap isian langsung tersimpan; dibuka lagi di langkah yang sama.
+9. Terputus: isian baru langsung tersimpan dan dibuka lagi di langkah yang sama. Pembetulan angka penjualan yang sudah disimpan baru tercatat saat keluar dari langkahnya.
 10. Salah: panah kembali di setiap langkah; menghapus bahan bisa diurungkan; harga yang kurang nol ditawari pembetulan.
 11. Kondisi buruk: seluruhnya tanpa internet; dicek di lebar 320 dan huruf 200%, terang dan gelap.
 12. Percaya: tidak meminta akun, izin, atau data pribadi.
