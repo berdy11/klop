@@ -76,9 +76,10 @@ label { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--t
 .pilihan { min-height: 48px; padding: 8px 4px; border: 1px solid var(--garis); border-radius: 12px; background: var(--kartu); transition: transform .25s }
 
 .daftar { margin-top: 24px; padding: 8px 0; border-radius: 24px; background: var(--kartu); border: 1px solid var(--garis); list-style: none }
-.baris { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 56px; padding: 8px 20px; text-align: left }
-.baris > span { min-width: 0; overflow-wrap: anywhere }
-.baris > :first-child { flex: 1 1 7em }
+.baris { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 20px; text-align: left }
+.isi-baris { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px }
+.isi-baris > * { min-width: 0; overflow-wrap: anywhere }
+.isi-baris > :first-child { flex: 1 1 7em }
 .baris .angka { text-align: right }
 .belum-isi { font-size: .8125rem; color: var(--sedang); text-align: right }
 .bulatan { width: 72px; height: 72px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%; background: var(--aman-latar); color: var(--aman) }

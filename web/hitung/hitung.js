@@ -358,8 +358,9 @@ function layarIsi() {
 }
 
 const baris = (b, i, aksi, panah) => h('button', { type: 'button', class: 'baris', onclick: aksi },
-  h('span', null, b.nama, b.tempat && !panah ? h('span', { class: 'ket blok' }, b.tempat) : null),
-  S.isi[i] === null ? h('span', { class: 'belum-isi' }, 'Belum dihitung') : h('span', { class: 'angka' }, sebut(S.isi[i], b)),
+  h('span', { class: 'isi-baris' },
+    h('span', null, b.nama, b.tempat && !panah ? h('span', { class: 'ket blok' }, b.tempat) : null),
+    S.isi[i] === null ? h('span', { class: 'belum-isi' }, 'Belum dihitung') : h('span', { class: 'angka' }, sebut(S.isi[i], b))),
   panah ? ikon('kanan', 'panah') : null);
 
 // ---------- Periksa dan kirim ----------
