@@ -432,8 +432,8 @@ class LayarTest {
         d.hapusContoh()
         satu.close()
         val dua = BasisData(konteks)
-        assertEquals(d.menu, dua.bacaMenu())
-        assertEquals(d.bahan, dua.bacaBahan())
+        assertEquals(d.menu.toList(), dua.bacaMenu())
+        assertEquals(d.bahan.toList(), dua.bacaBahan())
         assertEquals(2, dua.bacaMenu().single().resep.size)
         dua.close()
     }

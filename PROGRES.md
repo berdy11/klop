@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, dan Catat (belanja, terbuang, dipakai sendiri) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Menu dan Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi dan semua catatan sudah tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi, catatan, menu, dan resep sudah tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -64,14 +64,16 @@ Cara memperbarui:
 - Angka untuk "jauh di atas normal" (status merah): sementara 2 kali normal ([D], `kaliJauh` di `aplikasi/mesin`).
 - ID paket `app.kloply`: tidak bisa diganti setelah unggahan pertama ke Play Console.
 - Android minimal 8.0 / minSdk 26 ([D]).
-- Catat: pilihan cepat paling banyak 8 bahan, yang terakhir dipakai di depan; daftar menampilkan 20 catatan lalu "Lihat lagi"; total di bawah Rp500 ditanya ulang ([D]).
+- Catat dan resep: 8 pilihan tampil dulu, sisanya lewat kolom cari; yang terakhir dipakai di depan; daftar menampilkan 20 catatan lalu "Lihat lagi"; total di bawah Rp500 ditanya ulang ([D]).
+- Menu: menu contoh terisi di awal dan bisa dihapus sekaligus; yang sudah diubah dianggap milik pengguna. Harga bahan mengikuti yang lebih baru antara belanja di Catat dan harga di resep. Langkah + dan − 1, atau 5 bila takarannya di atas 20 gram/ml ([D]).
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan pemindahan prototipe ke Android: rincian bahan, Menu, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Lanjutkan pemindahan prototipe ke Android: rincian bahan, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
-- Yang ditunda dari Catat: Penjualan, Pindah bahan, Perlu dicocokkan, belanja rutin, kolom cari bahan, dan suara tambah atau hapus. Tombolnya belum dipasang.
-- Hubungkan catatan dan hitungan yang tersimpan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Perlu daftar bahan, resep, dan penjualan milik pengguna.
+- Yang ditunda dari Catat: Penjualan, Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
+- Yang ditunda dari Menu: Rapor Menu, resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
+- Penjualan di Catat (ketik jumlah per menu), lalu hubungkan penjualan, resep, catatan, dan hitungan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Daftar bahan di Hitung stok juga harus memakai bahan milik pengguna; sekarang masih 15 bahan contoh.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -84,6 +86,33 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: layar Menu dan resep di aplikasi Android
+
+Permintaan pemilik ("Ya, lanjut Menu"). Dasar: `prototipe/index.html` bagian Menu dan resep, `01_mekanisme.md` §4 dan bagian Rapor Menu, `desain/00_aturan_tertinggi_uiux.md` butir 61, 62, 65, 66, 72, 79, 86, 87. File: `aplikasi/`.
+
+- **Menu:** daftar per kelompok dengan harga jual, modal, dan persen modal; rincian untung per porsi dan asal modalnya; tambah, ubah nama atau kelompok, dan hapus. Nama yang sama ditolak tanpa membedakan huruf besar.
+- **Resep:** takaran per porsi bisa diketik, langsung tersimpan, dan modalnya langsung terlihat. Bahan yang pernah dipakai cukup diketuk sekali.
+- **Harga bahan:** satu harga untuk semua resep, ditulis seperti di nota. Isi kemasan di bawah 100 gram/ml dan harga di bawah Rp500 dijawab dengan usul.
+- **Modal tidak ditampilkan bila ada harga yang kosong,** supaya tidak terlihat lebih murah dari sebenarnya.
+- **Terhubung dengan Catat:** belanja baru memperbarui modal, dan pilihan bahan atau menu di Catat memakai daftar milik pengguna.
+- **Penyimpanan:** basis data HP naik ke versi 2 (`BasisData.kt`) tanpa menghapus catatan lama; ada tesnya.
+- **Diuji:** menu baru sampai modalnya muncul, urungkan, hapus, hapus contoh, kenaikan basis data, dan hitungan modal. Potret layar dilihat di 320 dan 360 dp, terang dan gelap, huruf sampai 200%. Daftar 100 menu, HP sungguhan, TalkBack, dan papan ketik asli belum.
+- **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3):
+  1. Pemilik; mengisi sekali di awal, lalu sesekali saat harga atau menu berubah.
+  2. Duduk dengan nota atau di depan bar; bisa tanpa sinyal.
+  3. Tombol simpan dan tambah ada di bawah; satu jempol cukup.
+  4. Yang dilihat sekilas: harga jual, modal, persen.
+  5. Ubah harga jual: 2 ketukan dan satu ketikan. Resep 4 bahan yang sudah ada: 2 ketukan dan 1 ketikan per bahan.
+  6. Takaran dan harga boleh kosong; modalnya baru muncul setelah lengkap, jadi hasilnya tetap jujur.
+  7. Tombolnya menyebut akibatnya, dan yang kurang disebut di atasnya.
+  8. Bahan, kemasan, dan harga terakhir diingat aplikasi.
+  9. Setiap takaran langsung tersimpan; lembar yang tertutup bisa dibuka lagi selama pesannya tampil.
+  10. Simpan, ubah, dan hapus bisa diurungkan sekitar 10 detik.
+  11. Tanpa sinyal tetap jalan; pada huruf 200% harga pindah ke bawah nama.
+  12. Tidak meminta akun, izin, atau uang.
+  13. Harga dari belanja masuk sendiri, jadi tidak perlu diketik dua kali.
+  14. Bukti: §2 dokumen itu dan `01_mekanisme.md`. Dugaan: ambang harga dan isi kemasan, langkah + dan −.
 
 ### 24 Des 2026: layar Catat di aplikasi Android
 

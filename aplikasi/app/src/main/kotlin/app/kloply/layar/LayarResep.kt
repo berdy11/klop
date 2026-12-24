@@ -65,6 +65,7 @@ import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
@@ -215,6 +216,7 @@ private fun BarisTakaran(
     val w = Kloply.warna
     var isian by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(jumlah?.let { angka(it) }.orEmpty())) }
     var fokus by remember { mutableStateOf(false) }
+    val tumpuk = hurufBesar()
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     val salah = isian.text.isNotBlank() && bacaAngka(isian.text) == null
     val nama = stringResource(R.string.resep_takaran, b.nama, b.takar)
@@ -270,7 +272,7 @@ private fun BarisTakaran(
                             if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
                             kotak()
                         }
-                        Text(b.takar, Modifier.weight(1f).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                        Text(b.takar, (if (tumpuk) Modifier else Modifier.weight(1f)).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                     }
                 },
             )
