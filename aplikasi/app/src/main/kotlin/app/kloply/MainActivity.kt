@@ -54,15 +54,15 @@ class MainActivity : ComponentActivity() {
 }
 
 /** File atau pesan yang dibagikan dari aplikasi lain. Alamat ke file milik Kloply sendiri tidak pernah dibuka. */
-internal fun kirimanDari(i: Intent, paket: String): Kiriman? {
+internal fun kirimanDari(i: Intent, paket: String): KirimanMasuk? {
     if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
     val alamat = when (i.action) {
         Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
         Intent.ACTION_VIEW -> i.data
         else -> return null
     }?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT && it.authority?.startsWith(paket) == false }
-    if (alamat != null) return Kiriman(alamat, null)
-    return i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() }?.let { Kiriman(null, it) }
+    if (alamat != null) return KirimanMasuk(alamat, null)
+    return i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() }?.let { KirimanMasuk(null, it) }
 }
 
 // Alas bilah navigasi tiga tombol di Android 8 dan 9; nilainya sama dengan bawaan enableEdgeToEdge.

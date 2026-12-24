@@ -31,11 +31,11 @@ import kotlinx.coroutines.withContext
 enum class AsalImpor { FILE, CATATAN }
 
 /** Yang dibagikan aplikasi lain ke Kloply: sebuah file, atau tulisan. */
-class Kiriman(val alamat: Uri?, val teks: String?)
+class KirimanMasuk(val alamat: Uri?, val teks: String?)
 
 /** Tetap ada saat layar diputar, supaya hasil yang sudah dicek tidak hilang. */
 class TitipanImpor : ViewModel() {
-    var kiriman by mutableStateOf<Kiriman?>(null)
+    var kiriman by mutableStateOf<KirimanMasuk?>(null)
     var isian by mutableStateOf<IsianImpor?>(null)
 }
 

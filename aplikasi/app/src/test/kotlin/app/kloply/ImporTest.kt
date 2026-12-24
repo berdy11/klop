@@ -236,7 +236,7 @@ class ImporTest {
 
     @Test fun persiapanLangsungLanjutKeResep() {
         val u = usaha(setup = true)
-        val titipan = TitipanImpor().apply { kiriman = Kiriman(alamat(perTransaksi), null) }
+        val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(alamat(perTransaksi), null) }
         aturan.setContent { TemaKloply(false) { AlurUtama(u, titipan) } }
         tunggu("Sudah benar?")
         ketuk("Simpan")
@@ -248,7 +248,7 @@ class ImporTest {
 
     @Test fun kembaliTidakMembuangHasilBaca() {
         val u = usaha()
-        val titipan = TitipanImpor().apply { kiriman = Kiriman(null, "latte 18\namericano 12") }
+        val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(null, "latte 18\namericano 12") }
         aturan.setContent { TemaKloply(false) { AlurUtama(u, titipan) } }
         tunggu("Sudah benar?")
         // Tanpa tanggal tertulis, tanggalnya ditanyakan, bukan ditebak.
@@ -270,7 +270,7 @@ class ImporTest {
         val isi = "Menu;Jumlah;Dine In;Takeaway\nCafe latte;25000;7;3\nAmericano;18000;4;9\nMatcha latte;22000;2;1"
         val laporan = assertNotNull(kenaliLaporan(bacaBerkas(isi.toByteArray())))
         assertEquals(listOf(2, 3), laporan.ragu)
-        val titipan = TitipanImpor().apply { kiriman = Kiriman(alamat(isi), null) }
+        val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(alamat(isi), null) }
         aturan.setContent { TemaKloply(false) { AlurUtama(u, titipan) } }
         tunggu("Yang mana jumlah terjual?")
         aturan.onRoot().captureRoboImage("build/tangkapan/impor-kolom.png")
