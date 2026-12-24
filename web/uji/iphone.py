@@ -130,7 +130,7 @@ try:
             s.fokus("//input"); s.periksa(f"{nama}-2-nama")
             s.ketik("Rani")
             s.tombol("Mulai hitung"); s.potret(f"{nama}-3-bahan")
-            s.cari("//button[normalize-space(.)='Lanjut']", 30); s.fokus("//input"); s.periksa(f"{nama}-4-jumlah")
+            s.cari("//button[normalize-space(.)='Lewati dulu']", 60); s.fokus("//input"); s.periksa(f"{nama}-4-jumlah")
             s.ketik("12"); s.potret(f"{nama}-5-terisi")
             print(s.teks(), flush=True)
             s.tombol("Lanjut"); s.potret(f"{nama}-6-berikut")
