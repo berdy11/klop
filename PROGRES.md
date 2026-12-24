@@ -138,7 +138,17 @@ Perintah pemilik (`/goal`): kunci APK tetap, lalu fitur inti yang belum ada dan 
 | 13 | Bagikan langsung dari aplikasi kasir atau WhatsApp; belanja rutin sekali centang. |
 | 14 | Bentuk file kasir dari riset publik, belum dari file ekspor asli. Ketepatan foto baru diukur pada gambar buatan, bukan foto dari kafe. |
 
-**Sudah diperiksa mesin:** {UJI}
+**Sudah diperiksa mesin** (commit `7702b7f` dan sesudahnya):
+- Tes otomatis aplikasi, mesin hitung, server, dan halaman karyawan lolos semua (rakitan 51669959979 dan 51669982694).
+- **Emulator Android 9, 13, dan 16, ditambah rakitan rilis di Android 16** (51669987088): bunyi, getar (Android 9 dilewati, emulatornya tidak punya motor getar), pengingat dari izin sampai membuka Hitung, catatan tetap ada setelah dipasang ulang, belanja dan nama usaha kembali dari file ekspor, dan 10 menu terbaca dari foto buatan.
+- **TalkBack di Android 16:** 34 ucapan berbeda, tidak ada tombol tanpa nama. Emulator Android 13 tidak bisa digerakkan dan Android 9 tidak memilikinya.
+- **Halaman karyawan** lolos tes yang sama di Chrome dan di WebKit, mesin yang juga dipakai Safari iPhone. Di simulator iPhone tampilannya sudah dilihat rapi, tetapi mengetik di papan ketiknya belum terbukti: ketukan otomatisnya tidak sampai.
+- **Rakitan rilis:** izinnya hanya `INTERNET`, `POST_NOTIFICATIONS`, dan `RECEIVE_BOOT_COMPLETED`; kode bawaannya rata 16 KB; App Bundle 21,7 MB.
+
+**Ditemukan dan diperbaiki karena diuji di emulator:**
+- File ekspor Kloply yang dibuka langsung, misalnya dari WhatsApp, terbaca sebagai laporan penjualan. Sekarang dikenali dan ditawarkan untuk dimasukkan.
+- Angka di foto yang terbaca huruf ("41" menjadi "A1") membuat menunya hilang tanpa pemberitahuan. Sekarang ditebak dan selalu ditanyakan.
+- TalkBack melewatkan kepala Beranda, termasuk tombol Hitung stok. Kepalanya sekarang isi pertama daftar (`KepalaBeranda.kt`); potretnya sama persis dengan sebelumnya. Jangan dikembalikan menjadi lapisan di atas daftar.
 
 **Belum diperiksa:** HP sungguhan (kerasnya suara, rasa getar, papan ketik), iPhone sungguhan, foto dan file ekspor dari kasir asli, dan pemakaian di kafe. Uji mesin tidak menggantikannya.
 
