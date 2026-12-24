@@ -170,7 +170,7 @@ fun LayarBeranda(
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
-                    onKirim = { kartu = true },
+                    onKirim = { kartu = true }, onCocok = onCocok,
                 )
             }
         }
@@ -240,6 +240,7 @@ private fun LazyListScope.isiLaporan(
     /** Null bila hanya ada satu laporan, jadi tidak ada yang bisa dipilih. */
     onPeriode: (() -> Unit)?,
     onKirim: () -> Unit,
+    onCocok: () -> Unit,
 ) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
