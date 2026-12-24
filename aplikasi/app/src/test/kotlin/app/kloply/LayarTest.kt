@@ -1,10 +1,14 @@
 package app.kloply
 
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -15,6 +19,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -47,6 +52,7 @@ import app.kloply.layar.LembarCatat
 import app.kloply.layar.LembarHarga
 import app.kloply.layar.LembarHitungan
 import app.kloply.layar.LayarPenjualan
+import app.kloply.layar.LembarKartu
 import app.kloply.layar.LembarMenu
 import app.kloply.layar.LembarNamaMenu
 import app.kloply.layar.LembarPenjualan
@@ -61,10 +67,13 @@ import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.io.File
+import kotlin.test.assertFalse
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
@@ -1006,6 +1015,72 @@ class LayarTest {
         val periode = usahaBanyak().periode
         potretJendela("lembar-periode-320-huruf-200") { LembarPeriode(periode.last(), periode, {}) {} }
     }
+
+    // ---- Kartu WA ----
+
+    private fun tungguKartu(isi: String) = aturan.waitUntil(20_000) {
+        aturan.onAllNodes(hasContentDescription("Isi kartu: ", substring = true).and(hasContentDescription(isi, substring = true)))
+            .fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun isiKartuTampil() = aturan.onNode(hasContentDescription("Isi kartu: ", substring = true))
+        .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+
+    @Test fun kartuDikirimLewatLembarBagikan() {
+        val konteks = RuntimeEnvironment.getApplication()
+        val u = usahaBanyak()
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        pilihPeriode("Laporan sebelumnya")
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Kirim ke WA"))
+        aturan.onNodeWithText("Kirim ke WA").performClick()
+        tungguKartu("Bahan hilang")
+        // Kartunya mengikuti periode yang sedang dilihat, bukan laporan terbaru.
+        assertTrue("15–16\u00A0Des\u00A02026" in isiKartuTampil(), isiKartuTampil())
+        aturan.onNodeWithText("Versi Tim").performClick()
+        tungguKartu("Yang perlu kita cek bareng")
+        aturan.waitForIdle()
+        assertFalse("Rp" in isiKartuTampil(), isiKartuTampil())
+
+        aturan.onAllNodes(hasText("Kirim ke WA")).onLast().performClick()
+        var dibuka: Intent? = null
+        aturan.waitUntil(10_000) { shadowOf(konteks).nextStartedActivity?.also { dibuka = it } != null }
+        assertEquals(Intent.ACTION_CHOOSER, dibuka!!.action)
+        val kirim = dibuka!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(Intent.ACTION_SEND, kirim.action)
+        assertEquals("image/jpeg", kirim.type)
+        // Penerimanya dipilih pengguna: tidak ada aplikasi atau nomor yang ditentukan.
+        assertNull(kirim.`package`)
+        assertTrue(kirim.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertEquals("content://${konteks.packageName}.berkas/ekspor/Kloply%202026-12-16.jpg", kirim.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java).toString())
+        assertEquals(1080, BitmapFactory.decodeFile(File(konteks.cacheDir, "ekspor").listFiles()!!.single().path).width)
+        // Lembarnya tetap terbuka, supaya versi satunya bisa langsung dikirim.
+        aturan.onNodeWithText("Versi Pemilik").assertIsDisplayed()
+    }
+
+    @Test fun laporanContohTidakBisaDikirim() {
+        aturan.setContent { TemaKloply(false) { IsiTab(Tab.BERANDA) } }
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(hasText("Selisih adalah petunjuk", substring = true))
+        aturan.onNodeWithText("Kirim ke WA").assertDoesNotExist()
+    }
+
+    private fun potretKartu(nama: String, gelap: Boolean = false, tim: Boolean = false) {
+        val l = usahaBanyak().laporan!!
+        aturan.setContent { TemaKloply(gelap) { LembarKartu("Kedai Teduh", l, l.sendiri!!) {} } }
+        tungguKartu("Bahan hilang")
+        if (tim) {
+            aturan.onNodeWithText("Versi Tim").performScrollTo().performClick()
+            tungguKartu("Yang perlu kita cek bareng")
+        }
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/$nama.png")
+    }
+
+    @Test fun potretLembarKartu() = potretKartu("lembar-kartu")
+
+    @Test fun potretLembarKartuTimGelap() = potretKartu("lembar-kartu-tim-gelap", gelap = true, tim = true)
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun potretLembarKartuHurufBesar() = potretKartu("lembar-kartu-320-huruf-200", tim = true)
 
     // ---- Bahan yang dihitung ----
 

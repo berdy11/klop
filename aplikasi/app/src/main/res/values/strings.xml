@@ -706,6 +706,26 @@
     <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
     <string name="lain_ekspor">Ekspor data</string>
     <string name="lain_ekspor_isi">Simpan catatan ke file Excel</string>
+    <string name="kartu_judul">Kartu WA</string>
+    <string name="kartu_ket">Laporan %1$s. Penerimanya kamu pilih setelah ini.</string>
+    <string name="kartu_kirim">Kirim ke WA</string>
+    <string name="kartu_proses">Membuat kartu…</string>
+    <string name="kartu_gagal">Kartunya belum bisa dibuat. Coba kosongkan sedikit ruang di HP, lalu ulangi.</string>
+    <string name="kartu_pemilik">Versi Pemilik</string>
+    <string name="kartu_pemilik_ket">Ada angka rupiahnya. Untuk kamu atau rekan usahamu.</string>
+    <string name="kartu_tim">Versi Tim</string>
+    <string name="kartu_tim_ket">Tanpa rupiah. Untuk grup karyawan.</string>
+    <string name="kartu_isi">Isi kartu: %1$s</string>
+    <string name="kartu_waktu">%1$s\u00A0%2$s</string>
+    <string name="kartu_nomor">%1$d. %2$s</string>
+    <string name="kartu_hilang">Bahan hilang</string>
+    <string name="kartu_cek_bareng">Yang perlu kita cek bareng</string>
+    <string name="kartu_pas">Semua bahan pas</string>
+    <string name="kartu_tidak_lebih">Tidak ada bahan yang lebih dari resep</string>
+    <string name="kartu_terima_kasih">Terima kasih sudah teliti menakar.</string>
+    <string name="kartu_sementara">Angka sementara: catatan penjualan atau resepnya belum lengkap.</string>
+    <string name="kartu_merek">Dicek dengan Kloply</string>
+
     <string name="ekspor_ket">Satu file Excel berisi catatanmu, bisa dibuka di HP atau laptop.</string>
     <string name="ekspor_catatan_file">Filenya untuk dibaca atau disimpan. Belum bisa dimasukkan lagi ke Kloply.</string>
     <string name="ekspor_bagikan">Bagikan file</string>

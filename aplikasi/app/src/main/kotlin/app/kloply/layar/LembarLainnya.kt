@@ -194,7 +194,7 @@ internal fun LembarEkspor(usaha: Usaha, onTutup: () -> Unit, onTersimpan: (Strin
             ) {
                 jalankan(Cara.BAGIKAN) {
                     val berkas = withContext(Dispatchers.IO) { ekspor.tulisSementara(konteks) }
-                    bagikan(konteks, berkas, teks.getString(R.string.ekspor_judul))
+                    bagikan(konteks, berkas, JENIS_EXCEL, teks.getString(R.string.ekspor_judul))
                     onTutup()
                 }
             }

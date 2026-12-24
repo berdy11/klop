@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -75,6 +76,7 @@ import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggal
+import app.kloply.teksBanding
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Ilustrasi
@@ -86,11 +88,11 @@ import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolTeks
+import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import java.time.LocalTime
-import kotlin.math.abs
 
 @Composable
 fun LayarBeranda(
@@ -135,6 +137,7 @@ fun LayarBeranda(
     // Null berarti laporan terbaru. Kepalanya selalu laporan terbaru; hanya bagian laporan yang berganti (butir 81).
     var dipilih by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
     var pilihPeriode by rememberSaveable { mutableStateOf(false) }
+    var kartu by rememberSaveable { mutableStateOf(false) }
     val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
     val dilihat = lama ?: laporan
     Box(Modifier.fillMaxSize()) {
@@ -160,6 +163,7 @@ fun LayarBeranda(
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
+                    onKirim = { kartu = true },
                 )
             }
         }
@@ -169,6 +173,9 @@ fun LayarBeranda(
             dipilih = it.takeIf { p -> p != periode.last() }
             pilihPeriode = false
         }
+    }
+    LembarUntuk(dilihat.takeIf { kartu && lapor }) { l ->
+        l.sendiri?.let { LembarKartu(namaUsaha, l, it) { kartu = false } }
     }
     LembarBila(lonceng) {
         Lembar(stringResource(R.string.kepala_lonceng), null, { lonceng = false }) {
@@ -221,6 +228,7 @@ private fun LazyListScope.isiLaporan(
     onTutupContoh: () -> Unit,
     /** Null bila hanya ada satu laporan, jadi tidak ada yang bisa dipilih. */
     onPeriode: (() -> Unit)?,
+    onKirim: () -> Unit,
 ) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
@@ -241,6 +249,10 @@ private fun LazyListScope.isiLaporan(
         item { JudulBagian(stringResource(R.string.lapor_belum_bisa), tepi) }
         item { DaftarRingkas(sendiri.belumBisa, tepi) { b -> BarisBelumBisa(b) { onBahan(b.nama) } } }
     }
+    // Laporan contoh tidak bisa dikirim, supaya angkanya tidak dikira milik usaha ini.
+    if (sendiri != null && adaHasil) {
+        item { TombolUtama(stringResource(R.string.kartu_kirim), tepi.padding(top = 32.dp).fillMaxWidth(), onClick = onKirim) }
+    }
     if (adaHasil) {
         item {
             val catatan = listOfNotNull(
@@ -249,7 +261,7 @@ private fun LazyListScope.isiLaporan(
                 if (sendiri != null && sendiri.ke <= AturanStatus().periodeKalibrasi) stringResource(R.string.lapor_kalibrasi) else null,
                 if (sendiri != null && sendiri.banyak > 1) stringResource(R.string.periode_gabungan) else null,
             )
-            Column(tepi.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(tepi.padding(top = if (sendiri == null) 32.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 catatan.forEach { Text(it, style = HurufKloply.keterangan, color = Kloply.warna.teks3) }
             }
         }
@@ -303,17 +315,8 @@ private fun TotalPeriode(l: Laporan, s: LaporanSendiri, modifier: Modifier) {
         Text(rupiah(l.hilangRp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks)
         s.sebelumnya?.let { lalu ->
             val beda = l.hilangRp - lalu
-            val rp = rupiah(abs(beda))
             Text(
-                when {
-                    s.banyak == 1 && beda < 0 -> stringResource(R.string.lapor_turun, rp)
-                    s.banyak == 1 && beda > 0 -> stringResource(R.string.lapor_naik, rp)
-                    s.banyak == 1 -> stringResource(R.string.lapor_tetap)
-                    beda < 0 -> stringResource(R.string.periode_turun, rp, s.banyak)
-                    beda > 0 -> stringResource(R.string.periode_naik, rp, s.banyak)
-                    else -> stringResource(R.string.periode_tetap, s.banyak)
-                },
-                Modifier.padding(top = 2.dp), style = HurufKloply.kecil,
+                teksBanding(LocalResources.current, beda, s.banyak), Modifier.padding(top = 2.dp), style = HurufKloply.kecil,
                 // Bahan hilang: turun hijau, naik merah (pilihan pemilik, 24 Des 2026).
                 color = if (beda < 0) w.amanTeks else if (beda > 0) w.besarTeks else w.teks2,
             )

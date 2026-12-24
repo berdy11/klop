@@ -63,7 +63,7 @@ data class WarnaKloply(
     val kepalaKaca: Color,
 )
 
-private val Terang = WarnaKloply(
+internal val Terang = WarnaKloply(
     gelap = false,
     latar = Color(0xFFF8F5EC), kartu = Color(0xFFFFFFFF), kaca = Color(0x80FFFFFF), cekung = Color(0xFFEFECE7), garis = Color(0xFFE4E0DA),
     garisTombol = Color(0xFFD9D3CB), garisIsian = Color(0xFFCFC8BF),

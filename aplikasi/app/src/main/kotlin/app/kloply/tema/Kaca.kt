@@ -144,6 +144,13 @@ fun Modifier.latarMadu(bentuk: Shape, tinggi: () -> Int): Modifier {
     }
 }
 
+/** Latar yang sama untuk kartu WA, yang selalu terang. Cahayanya bisa melewati [bidang]; yang menggambar menutupnya sendiri. */
+internal fun DrawScope.gambarMaduTerang(bidang: Size) {
+    val kuas = KuasMadu(maduTerang).apply { siapkan(bidang) }
+    drawRect(kuas.dasar, size = bidang)
+    maduTerang.cahaya.forEachIndexed { i, c -> gambar(c, kuas.cahaya[i], bidang) }
+}
+
 private class KuasMadu(private val m: Madu) {
     var bidang = Size.Unspecified
         private set
