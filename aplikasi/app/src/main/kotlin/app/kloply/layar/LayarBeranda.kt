@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -106,7 +107,8 @@ fun LayarBeranda(
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
-    val daftar = rememberLazyListState()
+    // Persiapan dan laporan punya gulirannya sendiri: laporan yang baru dibuka selalu mulai dari atas.
+    val daftar = key(persiapan == null) { rememberLazyListState() }
     val kepala = remember(daftar) { KeadaanKepala(daftar) }
     var lonceng by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {

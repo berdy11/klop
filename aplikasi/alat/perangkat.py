@@ -127,10 +127,12 @@ def tutup_papan():
 
 def papan(n, nama, ketukan):
     """Papan ketik muncul lalu hilang tiga kali, diukur; lalu dipotret saat terbuka."""
-    def tiga():
-        for _ in range(3):
-            ketukan(); time.sleep(1.2); tutup_papan()
-    ukur(f"{n} papan ketik {nama}", tiga)
+    def buka():
+        ketukan(); time.sleep(1.2); tutup_papan()
+
+    # Kali pertama ikut menanggung papan ketiknya yang baru dimuat; yang berikutnya murni kerja Kloply.
+    ukur(f"{n} papan ketik {nama}, pertama", buka)
+    ukur(f"{n} papan ketik {nama}, berikutnya", lambda: [buka() for _ in range(3)])
     rekam(f"{n}_{nama}", ketukan, 4)
     potret(f"{n}_{nama}")
 
@@ -171,7 +173,8 @@ def jalankan(n, apk):
         geser(1500, 700); time.sleep(1)
         ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok")
         time.sleep(1); potret(f"{n}_roda")
-        ukur(f"{n} roda jam", lambda: [geser(1900, 1500, 120, 440) or time.sleep(1) for _ in range(4)])
+        ukur(f"{n} roda jam", lambda: [geser(1500, 1900, 120, 400) or time.sleep(1) for _ in range(4)])
+        potret(f"{n}_roda_diputar")
         ketuk("Simpan")
     coba(f"{n} roda", roda)
 
@@ -188,7 +191,7 @@ def jalankan(n, apk):
 
     def catat():
         tab("Catat"); potret(f"{n}_catat")
-        ketuk("Catat belanja"); time.sleep(1); potret(f"{n}_lembar_belanja")
+        ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); potret(f"{n}_lembar_belanja")
         geser(1700, 900); time.sleep(1)
         papan(n, "total_belanja", lambda: isian(1))
         ketik("390000"); potret(f"{n}_total_terisi"); tutup_papan()
@@ -203,13 +206,25 @@ def jalankan(n, apk):
         ketuk("Tutup", persis=True)
     coba(f"{n} menu", menu)
 
+    def buka_lagi(mode):
+        """Aplikasi ditutup lalu dibuka lagi: berapa lama, dan apa yang terlihat selama menunggu."""
+        adb("shell", "am", "force-stop", PAKET); time.sleep(1); adb("logcat", "-c")
+        def buka():
+            adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
+        rekam(f"{n}_buka_{mode}", buka, 6)
+        potret(f"{n}_buka_{mode}")
+        log = adb("shell", "logcat", "-d", "-s", "ActivityTaskManager:I", "Choreographer:I", "AndroidRuntime:E")
+        for b in log.splitlines():
+            if "Displayed" in b or "Skipped" in b or "Relaunch" in b or "FATAL" in b:
+                tulis(f"{n} buka lagi {mode}: {b.split(': ', 1)[-1].strip()}")
+
     def lainnya():
         tab("Lainnya"); geser(1700, 700); time.sleep(1); potret(f"{n}_lainnya")
         if n == "baru":
+            buka_lagi("terang")
+            tab("Lainnya"); geser(1700, 700); time.sleep(1)
             ketuk("Mode gelap"); time.sleep(1); potret(f"{n}_gelap")
-            adb("shell", "am", "force-stop", PAKET)
-            adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(2)
-            potret(f"{n}_gelap_dibuka_lagi")
+            buka_lagi("gelap")
             tab("Lainnya"); geser(1700, 700); time.sleep(1); ketuk("Mode gelap"); time.sleep(1)
     coba(f"{n} lainnya", lainnya)
 

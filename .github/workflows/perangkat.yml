@@ -37,7 +37,7 @@ jobs:
           cp aplikasi/alat/perangkat.py /tmp/perangkat.py
           git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/${{ matrix.kode }} --jq .sha)
           git checkout -q FETCH_HEAD
-          cp /tmp/perangkat.py aplikasi/alat/perangkat.py
+          mkdir -p aplikasi/alat && cp /tmp/perangkat.py aplikasi/alat/perangkat.py
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v6
@@ -67,6 +67,11 @@ jobs:
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
           python3 aplikasi/alat/perangkat.py hasil ${{ matrix.nama }}=$(ls aplikasi/app/build/outputs/apk/${{ matrix.varian }}/*.apk)
+      - name: Pecah rekaman jadi gambar
+        if: always()
+        run: |
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+          for f in hasil/*.mp4; do ffmpeg -loglevel error -y -i "$f" -vf "fps=20,scale=180:-1,tile=12x6" -frames:v 1 "${f%.mp4}_gerak.png" || true; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
