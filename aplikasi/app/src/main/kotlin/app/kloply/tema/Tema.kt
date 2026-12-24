@@ -9,12 +9,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.kloply.R
 
 /** Token warna dari desain/01_visual_warna.md dan prototipe. */
 @Immutable
@@ -75,13 +79,29 @@ private val Gelap = WarnaKloply(
 
 private val LokalWarna = staticCompositionLocalOf { Terang }
 
-/** Font Inter belum disertakan; cukup ganti nilai ini setelah berkasnya masuk ke res/font. */
-private val Huruf: FontFamily = FontFamily.Default
+/**
+ * Inter, satu berkas variabel untuk semua bobot. Lisensi SIL OFL 1.1 ada di assets/lisensi/Inter-OFL.txt.
+ * Android tidak memilih ukuran optik sendiri, jadi huruf 24 sp ke atas memakai potongan besarnya.
+ */
+@OptIn(ExperimentalTextApi::class)
+private fun inter(ukuranOptik: Float) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).map { bobot ->
+        Font(
+            R.font.inter, bobot,
+            variationSettings = FontVariation.Settings(
+                FontVariation.weight(bobot.weight), FontVariation.Setting("opsz", ukuranOptik),
+            ),
+        )
+    },
+)
+
+private val HurufTeks = inter(14f)
+private val HurufBesar = inter(28f)
 
 /** Skala huruf tenang (aturan pemilik butir 46): hanya angka utama yang besar, nama dan angka di kepala Beranda serta nama bahan yang dihitung 600. */
 object HurufKloply {
     private fun gaya(ukuran: Int, tinggi: Int, bobot: FontWeight = FontWeight.Normal, rapat: Float = 0f) = TextStyle(
-        fontFamily = Huruf,
+        fontFamily = if (ukuran >= 24) HurufBesar else HurufTeks,
         fontSize = ukuran.sp,
         lineHeight = tinggi.sp,
         fontWeight = bobot,
