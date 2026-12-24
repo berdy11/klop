@@ -7,7 +7,6 @@ import app.kloply.mesin.Status
 import app.kloply.mesin.hitungSelisih
 import app.kloply.mesin.nilaiStatus
 import java.time.Instant
-import java.time.LocalDateTime
 
 data class BarisBahan(
     val nama: String,
@@ -26,8 +25,10 @@ data class Laporan(
     val bahan: List<BarisBahan>,
     /** Bahan hilang minggu-minggu sebelumnya, dari yang terlama. */
     val mingguLalu: List<Pair<String, Long>>,
-    /** Porsi biaya bahan yang ikut dihitung, 0 sampai 1. */
-    val cakupan: Double,
+    /** Porsi biaya bahan yang ikut dihitung, 0 sampai 1; null bila tidak ada biaya yang tercatat. */
+    val cakupan: Double?,
+    /** Null untuk laporan contoh. */
+    val sendiri: LaporanSendiri? = null,
 ) {
     val sudahJelasRp = bahan.sumOf { it.hasil.sudahJelasRp ?: 0 }
     val belumJelasRp = bahan.sumOf { it.hasil.belumJelasRp ?: 0 }
@@ -38,7 +39,7 @@ data class Laporan(
 }
 
 /**
- * Data contoh, dipakai sampai penyimpanan data selesai. Layar selalu menuliskan "data contoh".
+ * Data contoh, tampil di Beranda sampai stok pertama dihitung. Layar selalu menuliskan "data contoh".
  * Angkanya mengikuti prototipe; semua rupiah dan status dihitung oleh :mesin.
  */
 object Contoh {
@@ -86,34 +87,6 @@ object Contoh {
                 PeriodeBahan(3.0, 95_000.0, stokAkhir = 2.0, seharusnya = 1.0), normal,
             ),
         ),
-    )
-
-    /** Bahan yang wajib dihitung, urut menurut tempatnya. */
-    val hitungan = listOf(
-        BahanHitung("Susu UHT full cream", "kotak", "1 liter", "Kulkas bar", 7.5),
-        BahanHitung("Susu kental manis putih 490\u00A0gram", "kaleng", null, "Kulkas bar", 9.0),
-        BahanHitung("Krimer cair", "kotak", null, "Kulkas bar", 4.0),
-        BahanHitung("Susu oat", "kotak", null, "Kulkas bar", 3.0),
-        BahanHitung("Gula aren cair", "botol", "1 liter", "Rak kering", 7.0),
-        BahanHitung("Espresso blend", "pak", "1 kg", "Rak kering", 4.0),
-        BahanHitung("Sirup karamel", "botol", "750 ml", "Rak kering", 3.0),
-        BahanHitung("Sirup pandan", "botol", null, "Rak kering", 3.0),
-        BahanHitung("Bubuk cokelat", "pak", "1 kg", "Rak kering", 2.0),
-        BahanHitung("Matcha bubuk", "pak", "100 gram", "Rak kering", 5.0),
-        BahanHitung("Gelas plastik 16\u00A0oz", "slop", null, "Rak kering", 14.0),
-        BahanHitung("Roti tawar", "bungkus", null, "Rak kering", 6.0),
-        BahanHitung("Es krim vanila", "bak", "5 liter", "Freezer", 2.0),
-        BahanHitung("Kentang beku", "pak", null, "Freezer", 5.0),
-        BahanHitung("Nugget ayam", "pak", null, "Freezer", 4.0),
-    )
-
-    /** Jam hitung mengikuti zona waktu usaha [D]; contoh ini memakai zona waktu HP. */
-    val hitungBerikut: LocalDateTime = LocalDateTime.of(2026, 12, 25, 21, 30)
-
-    val riwayat = listOf(
-        RiwayatHitung(Instant.parse("2026-12-18T14:34:00Z"), 15, "Rina"),
-        RiwayatHitung(Instant.parse("2026-12-11T14:40:00Z"), 15, "Dimas"),
-        RiwayatHitung(Instant.parse("2026-12-04T14:31:00Z"), 15, "Rina"),
     )
 
     // Takaran dan harga contoh mengikuti prototipe; modalnya selalu dihitung, tidak ditulis tangan.

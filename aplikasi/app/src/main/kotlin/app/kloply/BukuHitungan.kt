@@ -1,0 +1,112 @@
+package app.kloply
+
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.isiPasti
+import app.kloply.mesin.jumlahBaca
+import app.kloply.mesin.tanggalHitung
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
+
+/** Stok satu bahan. [isi] dan [harga] per kemasan disimpan apa adanya saat dihitung. */
+data class IsiHitungan(
+    val bahanId: String,
+    val nama: String,
+    val jumlah: Double,
+    val kemasan: String,
+    val isi: Double,
+    val takar: String,
+    val harga: Double?,
+    /** Belanja sebelum saat ini sudah ada di stoknya. */
+    val saat: Instant,
+) {
+    /** Stok dalam satuan takar. */
+    val takaran get() = jumlah * isi
+}
+
+/** Hitungan yang sudah dikirim. Penjualan sampai [sampai] sudah mengurangi stok ini. */
+data class Hitungan(val id: String, val sampai: LocalDate, val saat: Instant, val isi: List<IsiHitungan>)
+
+interface SimpananRiwayat {
+    fun bacaHitungan(): List<Hitungan>
+    fun simpanHitungan(h: Hitungan)
+    fun hapusHitungan(id: String)
+}
+
+/** Semua hitungan stok, dari yang terlama. Satu batas penjualan hanya punya satu hitungan. */
+class BukuHitungan(
+    private val simpanan: SimpananRiwayat,
+    val zona: ZoneId = ZoneId.systemDefault(),
+    private val jam: () -> Instant = Instant::now,
+) {
+    private val daftar = mutableStateListOf<Hitungan>().apply { addAll(simpanan.bacaHitungan().sortedBy { it.sampai }) }
+    val isi: List<Hitungan> get() = daftar
+    val terakhir: Hitungan? get() = daftar.lastOrNull()
+
+    fun sekarang(): ZonedDateTime = jam().atZone(zona)
+
+    /** Hari dan jam yang sama seminggu lagi (01_mekanisme.md §7). */
+    val berikut: ZonedDateTime? get() = terakhir?.saat?.atZone(zona)?.plusWeeks(1)
+
+    /** Batas penjualan yang mungkin; tidak pernah mundur dari hitungan terakhir. Yang pertama adalah pilihan awal. */
+    fun pilihanSampai(): List<LocalDate> {
+        val kini = sekarang()
+        val awal = tanggalHitung(kini)
+        val hariIni = kini.toLocalDate()
+        val batas = terakhir?.sampai
+        return listOfNotNull(awal, hariIni.takeIf { kini.hour >= 4 }, hariIni.minusDays(1)).distinct()
+            .filter { batas == null || it >= batas }
+            .ifEmpty { listOf(batas ?: awal) }
+    }
+
+    /** Batas yang sama berarti membetulkan: bahan yang diisi sekarang menggantikan angka lamanya, sisanya tetap. */
+    fun kirim(hitungan: HitunganStok, sampai: LocalDate): Hitungan {
+        val kini = Instant.ofEpochMilli(jam().toEpochMilli())
+        val baru = hitungan.bahan.mapNotNull { b ->
+            hitungan[b]?.let { IsiHitungan(b.id, b.nama, it, b.kemasan, b.isiTakar, b.takar, b.harga, kini) }
+        }
+        val ada = baru.map { it.bahanId }.toSet()
+        val lama = daftar.find { it.sampai == sampai }
+        return Hitungan(lama?.id ?: UUID.randomUUID().toString(), sampai, kini, lama?.isi.orEmpty().filter { it.bahanId !in ada } + baru)
+            .also(::taruh)
+    }
+
+    fun taruh(h: Hitungan) {
+        simpanan.simpanHitungan(h)
+        daftar.removeAll { it.id == h.id }
+        daftar.add(h)
+        daftar.sortBy { it.sampai }
+    }
+
+    fun hapus(h: Hitungan) {
+        simpanan.hapusHitungan(h.id)
+        daftar.removeAll { it.id == h.id }
+    }
+}
+
+/** Bahan di resep menjadi daftar yang dihitung. */
+fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan): List<BahanHitung> {
+    val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
+    return daftar.bahanDipakai.map { b ->
+        BahanHitung(
+            b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, null,
+            lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),
+        )
+    }
+}
+
+/** Semua catatan usaha di HP ini, dan laporan yang dihitung darinya. */
+class Usaha(
+    val hitungan: HitunganStok,
+    val buku: BukuCatatan,
+    val daftar: DaftarMenu,
+    val jual: BukuPenjualan,
+    val riwayat: BukuHitungan,
+) {
+    /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
+    val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar) }
+}

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import app.kloply.layar.Borang
 import app.kloply.layar.IsianHarga
+import app.kloply.layar.IsianHitungan
 import app.kloply.layar.IsianMenu
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
@@ -30,6 +31,7 @@ import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.LembarCatat
 import app.kloply.layar.LembarHarga
+import app.kloply.layar.LembarHitungan
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LembarMenu
 import app.kloply.layar.LembarNamaMenu
@@ -59,10 +61,17 @@ import kotlin.test.assertTrue
 private class SimpananUji(awal: Map<String, Double> = emptyMap()) : SimpananHitungan {
     val isi = awal.toMutableMap()
     override fun baca() = isi.toMap()
-    override fun tulis(nama: String, jumlah: Double?) {
-        if (jumlah == null) isi.remove(nama) else isi[nama] = jumlah
+    override fun tulis(id: String, jumlah: Double?) {
+        if (jumlah == null) isi.remove(id) else isi[id] = jumlah
     }
     override fun kosongkan() = isi.clear()
+}
+
+private class RiwayatUji(awal: List<Hitungan> = emptyList()) : SimpananRiwayat {
+    val isi = awal.associateBy { it.id }.toMutableMap()
+    override fun bacaHitungan() = isi.values.toList()
+    override fun simpanHitungan(h: Hitungan) { isi[h.id] = h }
+    override fun hapusHitungan(id: String) { isi.remove(id) }
 }
 
 private class CatatanUji(awal: List<Catatan>) : SimpananCatatan {
@@ -79,7 +88,18 @@ class LayarTest {
 
     private val sebagian = mapOf("Susu UHT full cream" to 7.25, "Krimer cair" to 0.0, "Gula aren cair" to 30.0)
 
-    private fun hitungan(awal: Map<String, Double> = emptyMap()) = HitunganStok(Contoh.hitungan, SimpananUji(awal))
+    private fun hitungan(awal: Map<String, Double> = emptyMap()) = HitunganStok(SimpananUji(awal)) { HitungUji.hitungan }
+
+    private fun riwayat(isi: List<Hitungan> = emptyList(), jam: () -> Instant = { saat }) =
+        BukuHitungan(RiwayatUji(isi), ZoneId.of("Asia/Makassar"), jam)
+
+    private fun usaha(
+        b: BukuCatatan = buku(),
+        d: DaftarMenu = daftar(b),
+        j: BukuPenjualan = jual(),
+        r: BukuHitungan = riwayat(),
+        h: HitunganStok = HitunganStok(SimpananUji()) { bahanHitung(d, r) },
+    ) = Usaha(h, b, d, j, r)
 
     private val saat = Instant.parse("2026-12-18T14:00:00Z")
 
@@ -101,7 +121,10 @@ class LayarTest {
 
     @Composable
     private fun IsiTab(tab: Tab, awal: Map<String, Double> = emptyMap(), catatan: List<Catatan> = emptyList(), jual: BukuPenjualan = jual()) =
-        KerangkaTab(tab, hitungan(awal), buku(catatan), daftar(), SnackbarHostState(), {}, {}, {}, {}, jual, LocalTime.of(13, 0)) {}
+        IsiTab(tab, usaha(buku(catatan), j = jual, h = hitungan(awal)))
+
+    @Composable
+    private fun IsiTab(tab: Tab, u: Usaha) = KerangkaTab(tab, u, SnackbarHostState(), {}, {}, {}, {}, LocalTime.of(13, 0)) {}
 
     @Composable
     private fun Isi(posisi: Int, awal: Map<String, Double> = emptyMap()) =
@@ -126,8 +149,8 @@ class LayarTest {
 
     @Test fun hitungDariBerandaSampaiTerkirim() {
         val simpanan = SimpananUji()
-        val h = HitunganStok(Contoh.hitungan, simpanan)
-        aturan.setContent { TemaKloply(false) { AlurUtama(h, buku(), daftar(), jual()) } }
+        val h = HitunganStok(simpanan) { HitungUji.hitungan }
+        aturan.setContent { TemaKloply(false) { AlurUtama(usaha(h = h)) } }
         aturan.onNodeWithText("Hitung stok").performClick()
 
         // Mengetik memakai koma, lalu "berikutnya" pindah ke bahan kedua dan angkanya sudah tersimpan.
@@ -138,7 +161,7 @@ class LayarTest {
         assertEquals(1.5, simpanan.isi["Susu UHT full cream"])
 
         // Bahan kedua: tambah satu dan seperempat, lalu nyatakan habis.
-        val kedua = Contoh.hitungan[1].nama
+        val kedua = HitungUji.hitungan[1].nama
         aturan.onNodeWithContentDescription("Tambah seperempat").performClick()
         assertEquals(0.25, simpanan.isi[kedua])
         aturan.onNodeWithText("Stoknya habis").performClick()
@@ -157,7 +180,7 @@ class LayarTest {
 
     @Test fun bukanAngkaTidakMelanjutkan() {
         val simpanan = SimpananUji(mapOf("Susu UHT full cream" to 4.0))
-        val h = HitunganStok(Contoh.hitungan, simpanan)
+        val h = HitunganStok(simpanan) { HitungUji.hitungan }
         aturan.setContent { TemaKloply(false) { LayarIsiHitung(h, 0, false, SnackbarHostState(), { error("tidak boleh pindah") }, {}, {}) } }
         aturan.onNodeWithContentDescription("Jumlah Susu UHT full cream dalam kotak").performTextReplacement("1,2,3")
         aturan.onNodeWithText("Lanjut").performClick()
@@ -167,9 +190,9 @@ class LayarTest {
 
     @Test fun hitunganDilanjutkanSetelahDitutup() {
         val simpanan = SimpananUji()
-        HitunganStok(Contoh.hitungan, simpanan)[Contoh.hitungan[0]] = 3.0
-        val lagi = HitunganStok(Contoh.hitungan, simpanan)
-        assertEquals(3.0, lagi[Contoh.hitungan[0]])
+        HitunganStok(simpanan) { HitungUji.hitungan }[HitungUji.hitungan[0]] = 3.0
+        val lagi = HitunganStok(simpanan) { HitungUji.hitungan }
+        assertEquals(3.0, lagi[HitungUji.hitungan[0]])
         assertEquals(1, lagi.lanjutDari())
     }
 
@@ -212,14 +235,14 @@ class LayarTest {
     @Test @Config(qualifiers = "w800dp-h1200dp-xhdpi")
     fun potretIsiTablet() = potret("isi-800") { Isi(0, sebagian) }
 
-    @Test fun potretKirim() = potret("kirim") { LayarKirimHitung(hitungan(sebagian), {}, {}, {}) }
+    @Test fun potretKirim() = potret("kirim") { LayarKirimHitung(hitungan(sebagian), listOf(des(18), des(17)), des(18), null, {}, {}, {}) }
 
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
-    fun potretKirimKosong() = potret("kirim-320-kosong") { LayarKirimHitung(hitungan(), {}, {}, {}) }
+    fun potretKirimKosong() = potret("kirim-320-kosong") { LayarKirimHitung(hitungan(), listOf(des(18), des(17)), des(18), des(18), {}, {}, {}) }
 
-    @Test fun potretTerkirim() = potret("terkirim") { LayarTerkirim(12) {} }
+    @Test fun potretTerkirim() = potret("terkirim") { LayarTerkirim(12, false) {} }
 
-    private fun bukaAlur(b: BukuCatatan) = aturan.setContent { TemaKloply(false) { AlurUtama(hitungan(), b, daftar(b), jual()) } }
+    private fun bukaAlur(b: BukuCatatan) = aturan.setContent { TemaKloply(false) { AlurUtama(usaha(b)) } }
 
     @Test fun belanjaDariBerandaMemakaiHargaTerakhir() {
         val b = buku()
@@ -268,8 +291,8 @@ class LayarTest {
     @Test fun catatanDihapusLaluDiurungkan() {
         val b = buku(catatan)
         val pesan = SnackbarHostState()
-        val h = hitungan()
-        aturan.setContent { TemaKloply(false) { KerangkaTab(Tab.CATAT, h, b, daftar(b), pesan, {}, {}, {}, {}, jual()) {} } }
+        val u = usaha(b)
+        aturan.setContent { TemaKloply(false) { KerangkaTab(Tab.CATAT, u, pesan, {}, {}, {}, {}) {} } }
         aturan.onNode(hasScrollAction()).performScrollToIndex(5)
         aturan.onNodeWithContentDescription("Hapus catatan Susu UHT full cream").performScrollTo().performClick()
         assertEquals(3, b.isi.size)
@@ -336,7 +359,8 @@ class LayarTest {
     private fun daftar(b: BukuCatatan = buku(), menu: List<Menu> = Contoh.menu) = DaftarMenu(MenuUji(Contoh.bahan, menu), b)
 
     private fun bukaMenu(d: DaftarMenu, b: BukuCatatan = buku(), j: BukuPenjualan = jual()) {
-        aturan.setContent { TemaKloply(false) { AlurUtama(hitungan(), b, d, j) } }
+        val u = usaha(b, d, j)
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         aturan.onNodeWithContentDescription("Menu").performClick()
     }
 
@@ -455,7 +479,7 @@ class LayarTest {
     }
 
     @Test fun potretSeratusMenu() = potret("menu-100") {
-        KerangkaTab(Tab.MENU, hitungan(), buku(), daftar(menu = seratus), SnackbarHostState(), {}, {}, {}, {}, jual()) {}
+        IsiTab(Tab.MENU, usaha(d = daftar(menu = seratus)))
     }
 
     @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi")
@@ -463,7 +487,7 @@ class LayarTest {
 
     @Test @Config(qualifiers = "w360dp-h900dp-xhdpi")
     fun potretMenuKosongGelap() = potret("menu-kosong-gelap", gelap = true) {
-        KerangkaTab(Tab.MENU, hitungan(), buku(), daftar(menu = emptyList()), SnackbarHostState(), {}, {}, {}, {}, jual()) {}
+        IsiTab(Tab.MENU, usaha(d = daftar(menu = emptyList())))
     }
 
     @Test @Config(qualifiers = "w320dp-h1900dp-xhdpi", fontScale = 2f)
@@ -614,7 +638,11 @@ class LayarTest {
         val konteks = RuntimeEnvironment.getApplication()
         konteks.deleteDatabase("kloply.db")
         // Versi 2: sudah ada menu, belum ada penjualan.
-        BasisData(konteks).use { it.writableDatabase.apply { execSQL("DROP TABLE terjual"); execSQL("DROP TABLE penjualan"); version = 2 } }
+        BasisData(konteks).use { it.writableDatabase.apply { 
+            listOf("terjual", "penjualan", "hitungan_isi", "hitungan").forEach { t -> execSQL("DROP TABLE $t") }
+            execSQL("ALTER TABLE menu DROP COLUMN arsip")
+            version = 2
+        } }
         val satu = BasisData(konteks)
         val j = BukuPenjualan(satu, DrafHp(konteks), ZoneId.of("Asia/Makassar")) { saat }
         val a = j.baru(Rentang(des(17)), terjual("", Rentang(des(17)), 0 to 20, 7 to 0).isi)
@@ -682,4 +710,148 @@ class LayarTest {
         aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/lembar-bentrok.png")
     }
+
+    // ---- Laporan dari data sendiri ----
+
+    private fun hitunganPada(h: Int, vararg stok: Double) = Hitungan(
+        "h$h", des(h), des(h).atTime(21, 30).atZone(ZoneId.of("Asia/Makassar")).toInstant(),
+        stok.mapIndexed { i, n -> Contoh.bahan[i].let { IsiHitungan(it.id, it.nama, n, it.kemasan, it.isi, it.takar, it.harga?.toDouble(), des(h).atTime(21, 30).atZone(ZoneId.of("Asia/Makassar")).toInstant()) } },
+    )
+
+    private val minggu2 = Rentang(des(12), des(18))
+    private val duaHitungan get() = listOf(hitunganPada(11, 4.0, 20.0, 6.0, 3.0), hitunganPada(18, 1.0, 5.0, 4.5, 2.5))
+
+    /** Empat hitungan: tren, laporan sebelumnya, dan semua jenis keterangan. */
+    private fun usahaBerjalan(): Usaha {
+        val h = listOf(hitunganPada(4, 9.0, 60.0, 14.0, 5.0), hitunganPada(8, 7.0, 45.0, 11.0, 4.0), hitunganPada(12, 5.0, 28.0, 8.0, 3.0), hitunganPada(16, 2.5, 10.0, 5.5, 3.2))
+        val p = listOf(5, 9, 13).map { terjual("p$it", Rentang(des(it), des(it + 3)), 0 to 90, 1 to 20) }
+        return usaha(j = jual(p), r = riwayat(h))
+    }
+
+    @Test fun duaKaliHitungMenjadiLaporan() {
+        var kini = Instant.parse("2026-12-11T14:00:00Z")
+        val b = buku()
+        val d = daftar(b)
+        val r = riwayat { kini }
+        val j = BukuPenjualan(JualUji(), DrafUji(), ZoneId.of("Asia/Makassar")) { kini }
+        val u = usaha(b, d, j, r)
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        fun hitungSemua(jumlah: String) {
+            aturan.onNodeWithText("Hitung stok").performClick()
+            val n = u.hitungan.total
+            u.hitungan.bahan.forEachIndexed { i, x ->
+                aturan.onNodeWithContentDescription("Jumlah ${x.nama} dalam ${x.kemasan}").performTextReplacement(jumlah)
+                aturan.onNodeWithText(if (i == n - 1) "Selesai" else "Lanjut").performClick()
+            }
+            aturan.onNodeWithText("Kirim hitungan").performScrollTo().performClick()
+        }
+        hitungSemua("9")
+        aturan.onNodeWithText("Ini menjadi stok awalmu.", substring = true).assertIsDisplayed()
+        aturan.onNodeWithText("Selesai").performClick()
+        aturan.onNodeWithContentDescription("Beranda").performClick()
+        aturan.onNodeWithText("Laporan pertamamu menunggu hitungan kedua").assertIsDisplayed()
+        assertNull(u.laporan)
+
+        kini = Instant.parse("2026-12-18T14:00:00Z")
+        j.simpan(j.baru(minggu2, terjual("", minggu2, 0 to 20).isi), emptyList())
+        aturan.waitForIdle()
+        hitungSemua("5")
+        aturan.onNodeWithText("Lihat laporan").performClick()
+        aturan.onNodeWithText("Bahan hilang 12–18\u00A0Des").assertIsDisplayed()
+        aturan.runOnIdle {
+            val l = u.laporan!!
+            assertTrue(l.hilangRp > 0)
+            assertTrue(l.bahan.none { it.status == Status.BESAR })
+        }
+    }
+
+    @Test fun hitunganLamaDibetulkanDihapusDanDiurungkan() {
+        val r = riwayat(duaHitungan)
+        val u = usaha(j = jual(listOf(terjual("x", minggu2, 0 to 100))), r = r)
+        val nama = Contoh.bahan[0]
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.onNodeWithContentDescription("Hitung").performClick()
+        val daftarnya = aturan.onNode(hasScrollAction() and hasScrollToIndexAction())
+        fun buka() {
+            daftarnya.performScrollToIndex(6)
+            aturan.onNodeWithText("penjualan sampai 18\u00A0Des", substring = true).performScrollTo().performClick()
+        }
+        buka()
+        aturan.onNodeWithContentDescription("Jumlah ${nama.nama} dalam ${nama.kemasan}").performTextReplacement("2,5")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.runOnIdle { assertEquals(2.5, r.terakhir!!.isi.first { it.bahanId == nama.id }.jumlah) }
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.runOnIdle { assertEquals(1.0, r.terakhir!!.isi.first { it.bahanId == nama.id }.jumlah) }
+        buka()
+        aturan.onNodeWithText("Hapus hitungan ini").performScrollTo().performClick()
+        aturan.runOnIdle { assertEquals(1, r.isi.size); assertNull(u.laporan) }
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.runOnIdle { assertEquals(duaHitungan, r.isi.toList()) }
+    }
+
+    @Test fun hitunganTersimpanDiBasisDataLama() {
+        val konteks = RuntimeEnvironment.getApplication()
+        konteks.deleteDatabase("kloply.db")
+        // Versi 3: sudah ada penjualan, belum ada hitungan.
+        BasisData(konteks).use { it.writableDatabase.apply {
+            listOf("hitungan_isi", "hitungan").forEach { t -> execSQL("DROP TABLE $t") }
+            execSQL("ALTER TABLE menu DROP COLUMN arsip")
+            version = 3
+        } }
+        val satu = BasisData(konteks)
+        assertEquals(Contoh.menu, satu.bacaMenu().sortedBy { it.urutan })
+        val r = BukuHitungan(satu, ZoneId.of("Asia/Makassar")) { saat }
+        duaHitungan.forEach(r::taruh)
+        r.taruh(duaHitungan[1].copy(isi = duaHitungan[1].isi.take(2)))
+        DaftarMenu(satu, BukuCatatan(satu)) { true }.let { it.hapusMenu(it.menu.first()) }
+        satu.close()
+        BasisData(konteks).use {
+            assertEquals(listOf(duaHitungan[0], duaHitungan[1].copy(isi = duaHitungan[1].isi.take(2))), it.bacaHitungan().sortedBy { h -> h.sampai })
+            assertEquals(1, it.bacaMenu().count { m -> m.arsip })
+            it.hapusHitungan("h11")
+            assertEquals("h18", it.bacaHitungan().single().id)
+        }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun potretLaporanSendiri() = potret("lapor") { IsiTab(Tab.BERANDA, usahaBerjalan()) }
+
+    @Test @Config(qualifiers = "w320dp-h2600dp-xhdpi", fontScale = 2f)
+    fun potretLaporanHurufBesar() = potret("lapor-320-huruf-200") { IsiTab(Tab.BERANDA, usahaBerjalan()) }
+
+    @Test @Config(qualifiers = "w360dp-h1500dp-xhdpi")
+    fun potretLaporanPertamaGelap() = potret("lapor-pertama-gelap", gelap = true) {
+        IsiTab(Tab.BERANDA, usaha(j = jual(listOf(terjual("x", Rentang(des(12), des(16)), 0 to 60, 8 to 12))), r = riwayat(duaHitungan)))
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1300dp-xhdpi")
+    fun potretLaporanBelumBisa() = potret("lapor-belum-320") { IsiTab(Tab.BERANDA, usaha(r = riwayat(duaHitungan))) }
+
+    @Test @Config(qualifiers = "w360dp-h900dp-xhdpi")
+    fun potretStokAwal() = potret("lapor-stok-awal") { IsiTab(Tab.BERANDA, usaha(r = riwayat(duaHitungan.take(1)))) }
+
+    @Test @Config(qualifiers = "w320dp-h1500dp-xhdpi", fontScale = 2f)
+    fun potretStokAwalHurufBesar() = potret("lapor-stok-awal-320-huruf-200") { IsiTab(Tab.BERANDA, usaha(r = riwayat(duaHitungan.take(1)))) }
+
+    @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi")
+    fun potretHitungRiwayat() = potret("hitung-riwayat") { IsiTab(Tab.HITUNG, usaha(r = riwayat(duaHitungan))) }
+
+    @Test @Config(qualifiers = "w320dp-h1700dp-xhdpi", fontScale = 2f)
+    fun potretHitungRiwayatHurufBesar() = potret("hitung-riwayat-320-huruf-200") { IsiTab(Tab.HITUNG, usaha(r = riwayat(duaHitungan))) }
+
+    @Test @Config(qualifiers = "w360dp-h700dp-xhdpi")
+    fun potretHitungTanpaBahan() = potret("hitung-tanpa-bahan-gelap", gelap = true) { IsiTab(Tab.HITUNG, usaha(d = daftar(menu = emptyList()))) }
+
+    @Test fun potretLembarHitungan() = potretJendela("lembar-hitungan") {
+        val h = duaHitungan[1]
+        LembarHitungan(h, IsianHitungan.dari(h), "Jumat 18 Des, 21.30", {}, {}, {})
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun potretLembarHitunganHurufBesar() = potretJendela("lembar-hitungan-320-huruf-200", gelap = true) {
+        val h = duaHitungan[1]
+        LembarHitungan(h, IsianHitungan.dari(h), "Jumat 18 Des, 21.30", {}, {}, {})
+    }
+
+    @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true) {} }
 }

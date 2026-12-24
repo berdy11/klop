@@ -1,6 +1,8 @@
 package app.kloply
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import app.kloply.mesin.BahanResep
 import app.kloply.mesin.Modal
@@ -40,6 +42,8 @@ data class Menu(
     val resep: List<IsiResep>,
     val urutan: Int,
     val contoh: Boolean = false,
+    /** Sudah dihapus dari daftar, tetapi resepnya masih dipakai laporan karena pernah terjual atau dicatat. */
+    val arsip: Boolean = false,
 )
 
 interface SimpananMenu {
@@ -54,19 +58,31 @@ interface SimpananMenu {
 /** Huruf besar dan spasi ganda tidak membuat nama menjadi berbeda (butir 87). */
 fun samaNama(a: String, b: String) = kunciNama(a) == kunciNama(b)
 
-private fun kunciNama(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
+internal fun kunciNama(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
 
 /** Menu, resep, dan bahan. Setiap perubahan langsung tersimpan di HP. */
-class DaftarMenu(private val simpanan: SimpananMenu, private val catatan: BukuCatatan) {
+class DaftarMenu(
+    private val simpanan: SimpananMenu,
+    private val catatan: BukuCatatan,
+    private val pernahTerjual: (String) -> Boolean = { false },
+) {
     private val daftarBahan = mutableStateListOf<Bahan>().apply { addAll(simpanan.bacaBahan()) }
+    /** Termasuk yang sudah diarsipkan. */
     private val daftarMenu = mutableStateListOf<Menu>().apply { addAll(simpanan.bacaMenu().sortedBy { it.urutan }) }
     val bahan: List<Bahan> get() = daftarBahan
-    val menu: List<Menu> get() = daftarMenu
+    val menu: List<Menu> by derivedStateOf { daftarMenu.filter { !it.arsip } }
+    val semuaMenu: List<Menu> get() = daftarMenu
+
+    /** Bahan yang ada di resep, jadi perlu dihitung stoknya. */
+    val bahanDipakai: List<Bahan> by derivedStateOf {
+        val dipakai = menu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
+        daftarBahan.filter { it.id in dipakai }
+    }
 
     fun bahan(id: String) = daftarBahan.find { it.id == id }
-    fun menu(id: String) = daftarMenu.find { it.id == id }
+    fun menu(id: String) = menu.find { it.id == id }
     fun cariBahan(nama: String) = daftarBahan.find { samaNama(it.nama, nama) }
-    fun cariMenu(nama: String) = daftarMenu.find { samaNama(it.nama, nama) }
+    fun cariMenu(nama: String) = menu.find { samaNama(it.nama, nama) }
 
     /** Harga per kemasan: dari belanja di Catat bila lebih baru daripada harga yang ditulis di resep. */
     fun hargaKemasan(b: Bahan): Double? {
@@ -97,7 +113,12 @@ class DaftarMenu(private val simpanan: SimpananMenu, private val catatan: BukuCa
         }
     }
 
+    /** Menu yang pernah terjual atau dicatat hanya diarsipkan; tanpa resepnya, bahan yang terpakai tampak hilang. */
     fun hapusMenu(m: Menu) {
+        if (pernahTerjual(m.id) || catatan.isi.any { it.jenis != JenisCatatan.BELANJA && samaNama(it.nama, m.nama) }) {
+            taruh(m.copy(arsip = true))
+            return
+        }
         simpanan.hapusMenu(m.id)
         daftarMenu.removeAll { it.id == m.id }
     }
@@ -120,7 +141,7 @@ class DaftarMenu(private val simpanan: SimpananMenu, private val catatan: BukuCa
 
     /** Menghapus semua contoh yang belum diubah. Bahan contoh yang masih dipakai menu pengguna tetap ada. */
     fun hapusContoh(): () -> Unit {
-        val menuContoh = daftarMenu.filter { it.contoh }
+        val menuContoh = menu.filter { it.contoh }
         menuContoh.forEach(::hapusMenu)
         val dipakai = daftarMenu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
         val bahanContoh = daftarBahan.filter { it.contoh && it.id !in dipakai }
@@ -138,6 +159,6 @@ class DaftarMenu(private val simpanan: SimpananMenu, private val catatan: BukuCa
     fun pilihanCatat(belanja: Boolean): List<PilihanCepat> {
         val bahan = daftarBahan.map { PilihanCepat(it.nama, it.kemasan, hargaKemasan(it)) }
         if (belanja) return bahan
-        return bahan + daftarMenu.map { PilihanCepat(it.nama, "porsi", (modal(it) as? Modal.Ada)?.rp?.toDouble()) }
+        return bahan + menu.map { PilihanCepat(it.nama, "porsi", (modal(it) as? Modal.Ada)?.rp?.toDouble()) }
     }
 }

@@ -5,6 +5,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 private val HARI = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
@@ -54,6 +55,14 @@ data class Rentang(val dari: LocalDate, val sampai: LocalDate = dari) {
 
     /** Tanggal yang sama tidak boleh dihitung dua kali. */
     fun bentrok(lain: Rentang) = dari <= lain.sampai && lain.dari <= sampai
+
+    /** Banyaknya hari, kedua ujungnya ikut. */
+    val lama: Long get() = ChronoUnit.DAYS.between(dari, sampai) + 1
+
+    val hari: List<LocalDate> get() = List(lama.toInt()) { dari.plusDays(it.toLong()) }
+
+    /** Banyaknya hari yang ada di keduanya. */
+    fun irisan(lain: Rentang): Long = if (bentrok(lain)) Rentang(maxOf(dari, lain.dari), minOf(sampai, lain.sampai)).lama else 0
 }
 
 /** "Kam 24 Des", "18–24 Des", atau "29 Nov–5 Des" */
@@ -68,3 +77,9 @@ fun tanggalRentang(r: Rentang): String = when {
  * tengah malam merekap setelah lewat jam 12 [D].
  */
 fun tanggalJual(t: ZonedDateTime): LocalDate = if (t.hour < 4) t.toLocalDate().minusDays(1) else t.toLocalDate()
+
+/**
+ * Hari penjualan terakhir yang sudah tercakup saat stok dihitung (cut-off, 01_mekanisme.md §2). Dari jam 15.00
+ * dianggap dihitung setelah tutup; sebelumnya dianggap dihitung sebelum buka [D]. Pengguna tetap bisa menggantinya.
+ */
+fun tanggalHitung(t: ZonedDateTime): LocalDate = if (t.hour >= 15) t.toLocalDate() else t.toLocalDate().minusDays(1)

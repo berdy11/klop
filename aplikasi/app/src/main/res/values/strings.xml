@@ -13,7 +13,6 @@
     <string name="kenal_mulai">Mulai</string>
 
     <string name="beranda_laporan">Laporan</string>
-    <string name="beranda_contoh">Data contoh, bukan data usahamu</string>
     <string name="beranda_hilang">Bahan hilang minggu ini</string>
     <string name="beranda_turun">Turun %1$s dari minggu lalu</string>
     <string name="beranda_naik">Naik %1$s dari minggu lalu</string>
@@ -42,6 +41,7 @@
     <string name="kepala_profil">Profil dan pengaturan</string>
     <string name="kepala_lonceng">Pemberitahuan</string>
     <string name="kepala_ringkas">Bahan hilang</string>
+    <string name="kepala_usaha">Usahamu</string>
     <string name="kepala_hitung">Hitung stok</string>
     <string name="kepala_catat">Catat belanja</string>
     <string name="lonceng_kosong">Belum ada pemberitahuan.</string>
@@ -49,7 +49,7 @@
     <string name="hitung_judul">Hitung stok</string>
     <string name="hitung_opname">Stok opname, %1$d bahan</string>
     <string name="hitung_berikut">Hitung berikutnya</string>
-    <string name="hitung_perkiraan">%1$d bahan · sekitar %2$d menit\n%3$s</string>
+    <string name="hitung_perkiraan">%1$d bahan · sekitar %2$d menit</string>
     <string name="hitung_tersimpan">%1$d dari %2$d bahan sudah dihitung dan tersimpan.</string>
     <string name="hitung_mulai">Mulai hitung</string>
     <string name="hitung_lanjutkan">Lanjutkan hitungan</string>
@@ -57,8 +57,76 @@
     <string name="hitung_dikosongkan">Hitungan dikosongkan</string>
     <string name="hitung_wajib">Bahan yang wajib dihitung</string>
     <string name="hitung_riwayat">Riwayat</string>
-    <string name="hitung_riwayat_isi">%1$d bahan · %2$s</string>
-    <string name="hitung_disetujui">Disetujui</string>
+    <string name="hitung_riwayat_isi">%1$d bahan · penjualan sampai %2$s</string>
+    <string name="hitung_stok_awal">Stok awal</string>
+    <string name="hitung_lihat">Lihat atau betulkan</string>
+    <string name="hitung_lihat_lagi">Lihat %1$d lagi</string>
+    <string name="hitung_per">Dihitung per %1$s</string>
+    <string name="hitung_contoh">Sebagian bahan ini masih contoh. Daftarnya mengikuti resep di tab Menu.</string>
+    <string name="hitung_pertama_label">Belum pernah dihitung</string>
+    <string name="hitung_pertama">Hitungan pertama</string>
+    <string name="hitung_pertama_ket">Hasilnya menjadi stok awalmu.</string>
+    <string name="hitung_waktunya">Sudah waktunya menghitung</string>
+    <string name="hitung_tanpa_bahan">Hitungan pertama</string>
+    <string name="hitung_tanpa_bahan_judul">Isi resep satu menu dulu</string>
+    <string name="hitung_tanpa_bahan_ket">Bahan di resep otomatis masuk ke daftar hitung.</string>
+    <string name="hitung_diperbarui">Hitungan diperbarui</string>
+    <string name="hitung_dihapus">Hitungan %1$s dihapus</string>
+    <string name="hitung_hapus">Hapus hitungan ini</string>
+    <string name="hitung_betulkan">%1$s. Betulkan angkanya kalau ada yang salah.</string>
+    <string name="hitung_sampai">Hitungan sampai %1$s</string>
+    <string name="hitung_isi_satu">Isi minimal satu bahan</string>
+
+    <string name="siap_label">Stok awal tersimpan</string>
+    <string name="siap_utama">Laporan pertamamu menunggu hitungan kedua</string>
+    <string name="siap_ket">Sampai saat itu, catat belanja dan jumlah yang terjual.</string>
+    <string name="siap_judul">Yang dibutuhkan untuk menghitung selisih</string>
+    <string name="siap_porsi">%1$s porsi sejak hitungan pertama</string>
+    <string name="siap_porsi_kosong">Belum ada yang tercatat</string>
+    <string name="siap_resep">Resep</string>
+    <string name="siap_resep_isi">%1$d menu sudah ada resepnya</string>
+    <string name="siap_resep_kosong">Belum ada resep</string>
+    <string name="siap_harga">Harga bahan</string>
+    <string name="siap_harga_isi">%1$d dari %2$d bahan sudah diisi</string>
+    <string name="siap_kedua">Hitungan kedua</string>
+    <string name="siap_sudah">Sudah ada</string>
+
+    <string name="lapor_contoh">Data contoh, bukan data usahamu. Laporanmu muncul setelah dua kali hitung stok.</string>
+    <string name="lapor_hilang">Bahan hilang %1$s</string>
+    <string name="lapor_turun">Turun %1$s dari laporan sebelumnya</string>
+    <string name="lapor_naik">Naik %1$s dari laporan sebelumnya</string>
+    <string name="lapor_tetap">Sama dengan laporan sebelumnya</string>
+    <string name="lapor_grafik">Bahan hilang per laporan, dari yang terlama: %1$s</string>
+    <string name="lapor_belum_utama">Selisihnya belum bisa dihitung</string>
+    <string name="lapor_belum_ket">Alasan tiap bahan ada di bawah.</string>
+    <string name="lapor_periksa">Pastikan penjualan di antara dua hitungan sudah dicatat.</string>
+    <string name="lapor_hari_kosong">Belum ada penjualan untuk %1$s. Kalau tokonya buka, catat dulu supaya selisihnya tidak terlihat lebih besar.</string>
+    <string name="lapor_hari_kosong_singkat">Belum ada penjualan untuk %1$s.</string>
+    <string name="lapor_tanpa_resep">Terjual, tapi belum ada resepnya: %1$s. Bahannya belum ikut dihitung.</string>
+    <string name="lapor_resep_contoh">Sebagian resepnya masih contoh. Sesuaikan takarannya supaya selisihnya tepat.</string>
+    <string name="lapor_dibagi">Ada total penjualan yang melewati tanggal hitung, jadi dibagi rata per hari (perkiraan).</string>
+    <string name="lapor_dan_lain">%1$s, dan %2$d lainnya</string>
+    <string name="lapor_buka_menu">Buka Menu</string>
+    <string name="lapor_semua">Semua bahan</string>
+    <string name="lapor_kurang">Terpakai %1$s lebih sedikit dari resep. Cek catatan belanja dan hitungannya.</string>
+    <string name="lapor_belum_bisa">Belum bisa dibandingkan</string>
+    <string name="lapor_cakupan">Bahan yang dihitung = %1$s biaya bahan yang tercatat (perkiraan)</string>
+    <string name="lapor_kalibrasi">Kloply masih mengenali kebiasaan usahamu. Sampai empat laporan pertama, batasnya 10%, angka awal dari Kloply dan bukan standar.</string>
+
+    <string name="belum_dua_kali">Belum dihitung di dua hitungan terakhir</string>
+    <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>
+    <string name="belum_penjualan">Terpakai %1$s, tapi belum ada penjualan menu yang memakainya</string>
+    <string name="belum_satuan">Satuan di catatannya berbeda dengan kemasan bahan ini</string>
+    <string name="belum_harga">Lebih %1$s dari resep, tapi harganya belum diisi</string>
+    <string name="belum_harga_pas">Harganya belum diisi</string>
+
+    <string name="batas_judul">Penjualan yang sudah masuk hitungan ini</string>
+    <string name="batas_hari_ini">Sampai hari ini</string>
+    <string name="batas_kemarin">Sampai kemarin</string>
+    <string name="batas_ket_hari_ini">Untuk hitungan setelah tutup toko, %1$s.</string>
+    <string name="batas_ket_kemarin">Untuk hitungan sebelum toko buka lagi. Penjualan terakhir yang ikut: %1$s.</string>
+    <string name="batas_ganti">Hitungan sampai %1$s sudah ada. Bahan yang kamu isi sekarang menggantikan angka lamanya.</string>
+
 
     <string name="isi_tutup">Simpan dan tutup</string>
     <string name="isi_pilih">Pilih bahan</string>
@@ -101,7 +169,9 @@
     <string name="kirim_kurang">Hitung minimal satu bahan dulu</string>
     <string name="kirim_kirim">Kirim hitungan</string>
     <string name="terkirim_judul">Hitungan selesai</string>
-    <string name="terkirim_isi">Ini masih data contoh, jadi laporannya belum berubah.</string>
+    <string name="terkirim_awal">Ini menjadi stok awalmu. Laporan pertamamu muncul setelah hitungan berikutnya.</string>
+    <string name="terkirim_laporan">Laporanmu sudah siap di Beranda.</string>
+    <string name="terkirim_lihat">Lihat laporan</string>
     <string name="terkirim_sisa">%1$d bahan yang belum dihitung tidak ikut dibandingkan.</string>
 
     <string name="jenis_belanja">Belanja</string>

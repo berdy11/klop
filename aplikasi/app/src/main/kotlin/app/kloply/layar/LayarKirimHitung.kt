@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,26 +37,40 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HitunganStok
 import app.kloply.R
+import app.kloply.mesin.hariTanggalPendek
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
+import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
+import java.time.LocalDate
 
 /** Periksa sebelum dikirim: yang belum dihitung di atas, dan tidak pernah dianggap 0. */
 @Composable
-fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: (Int) -> Unit, onKirim: () -> Unit) {
+fun LayarKirimHitung(
+    hitungan: HitunganStok,
+    /** Hari penjualan terakhir yang mungkin sudah mengurangi stok ini; yang pertama pilihan awal. */
+    pilihan: List<LocalDate>,
+    hariIni: LocalDate,
+    /** Batas hitungan terakhir. Memilih batas yang sama berarti membetulkannya. */
+    terakhir: LocalDate?,
+    onKembali: () -> Unit,
+    onBetulkan: (Int) -> Unit,
+    onKirim: (LocalDate) -> Unit,
+) {
     val w = Kloply.warna
     val samping = sisi()
     val kosong = hitungan.total - hitungan.terisi
     val siap = hitungan.terisi > 0
     val tumpuk = hurufBesar()
+    var sampai by rememberSaveable { mutableStateOf(pilihan.first()) }
     var diminta by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
@@ -76,6 +91,7 @@ fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: 
                 if (kosong > 0) stringResource(R.string.kirim_kosong, kosong) else stringResource(R.string.kirim_lengkap),
                 Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
             )
+            BatasPenjualan(pilihan, sampai, hariIni, sampai == terakhir) { sampai = it }
             Column(Modifier.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
                 hitungan.bahan.withIndex().sortedBy { (_, b) -> hitungan[b] != null }.forEach { (i, b) ->
                     Row(
@@ -105,14 +121,40 @@ fun LayarKirimHitung(hitungan: HitunganStok, onKembali: () -> Unit, onBetulkan: 
                 )
             }
             TombolUtama(stringResource(R.string.kirim_kirim), Modifier.fillMaxWidth(), siap = siap) {
-                if (siap) onKirim() else diminta = true
+                if (siap) onKirim(sampai) else diminta = true
             }
         }
     }
 }
 
+/** Batas ini harus sama dengan saat stok dihitung, kalau tidak selisihnya meleset (cut-off, 01_mekanisme.md §2). */
 @Composable
-fun LayarTerkirim(kosong: Int, onSelesai: () -> Unit) {
+private fun BatasPenjualan(pilihan: List<LocalDate>, sampai: LocalDate, hariIni: LocalDate, membetulkan: Boolean, onPilih: (LocalDate) -> Unit) {
+    val w = Kloply.warna
+    Text(stringResource(R.string.batas_judul), Modifier.padding(top = 24.dp, bottom = 8.dp), style = HurufKloply.kecil, color = w.teks)
+    val nama = pilihan.associateWith {
+        when (it) {
+            hariIni -> stringResource(R.string.batas_hari_ini)
+            hariIni.minusDays(1) -> stringResource(R.string.batas_kemarin)
+            else -> hariTanggalPendek(it)
+        }
+    }
+    if (pilihan.size > 1) PilihanTunggal(nama.values.toList(), nama[sampai], { p -> onPilih(nama.entries.first { it.value == p }.key) })
+    Text(
+        stringResource(
+            when {
+                membetulkan -> R.string.batas_ganti
+                sampai == hariIni -> R.string.batas_ket_hari_ini
+                else -> R.string.batas_ket_kemarin
+            },
+            hariTanggalPendek(sampai),
+        ),
+        Modifier.padding(top = if (pilihan.size > 1) 8.dp else 0.dp), style = HurufKloply.keterangan, color = if (membetulkan) w.sedangTeks else w.teks3,
+    )
+}
+
+@Composable
+fun LayarTerkirim(kosong: Int, adaLaporan: Boolean, onSelesai: () -> Unit) {
     val w = Kloply.warna
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(
@@ -128,10 +170,10 @@ fun LayarTerkirim(kosong: Int, onSelesai: () -> Unit) {
                 style = HurufKloply.layar, color = w.teks, textAlign = TextAlign.Center,
             )
             Text(
-                stringResource(R.string.terkirim_isi) + if (kosong > 0) " " + stringResource(R.string.terkirim_sisa, kosong) else "",
+                stringResource(if (adaLaporan) R.string.terkirim_laporan else R.string.terkirim_awal) + if (kosong > 0) " " + stringResource(R.string.terkirim_sisa, kosong) else "",
                 Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
             )
         }
-        KakiLayar { TombolUtama(stringResource(R.string.umum_selesai), Modifier.fillMaxWidth(), onClick = onSelesai) }
+        KakiLayar { TombolUtama(stringResource(if (adaLaporan) R.string.terkirim_lihat else R.string.umum_selesai), Modifier.fillMaxWidth(), onClick = onSelesai) }
     }
 }

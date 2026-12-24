@@ -215,21 +215,31 @@ fun JudulBagian(teks: String, modifier: Modifier = Modifier) {
 
 /** Satu butir urutan waktu dengan garis tegak (butir 78): terbaru di atas dengan titik jingga. */
 @Composable
-fun ButirWaktu(judul: String, keterangan: String, kanan: String, pertama: Boolean, terakhir: Boolean) {
+fun ButirWaktu(
+    judul: String,
+    keterangan: String,
+    kanan: String,
+    pertama: Boolean,
+    terakhir: Boolean,
+    namaBuka: String,
+    onBuka: () -> Unit,
+) {
     val w = Kloply.warna
     Row(
         Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {}
+            .clickable(onClickLabel = namaBuka, role = Role.Button, onClick = onBuka)
             .garisWaktu(pertama, terakhir)
             .padding(start = 48.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(judul, style = HurufKloply.kecil, color = w.teks)
             Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
         }
-        Text(kanan, Modifier.padding(top = 1.dp), style = HurufKloply.keterangan, color = w.teks3)
+        if (kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks3)
+        Panah()
     }
 }
 

@@ -159,7 +159,7 @@ fun LayarIsiHitung(
                     Text(stringResource(R.string.isi_dari, posisi + 1, hitungan.total), style = HurufKloply.angka, color = w.teks)
                     if (!membetulkan) Panah(putar = 90f, warna = w.teks2)
                 }
-                Text(b.tempat, style = HurufKloply.keterangan, color = w.teks3)
+                if (b.tempat != null) Text(b.tempat, style = HurufKloply.keterangan, color = w.teks3)
             }
         }
         Kemajuan((posisi + 1f) / hitungan.total, Modifier.padding(horizontal = samping))
@@ -412,7 +412,7 @@ private fun PilihBahan(hitungan: HitunganStok, onTutup: () -> Unit, onPilih: (In
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(b.nama, style = HurufKloply.isi, color = w.teks)
-                        Text(b.tempat, style = HurufKloply.keterangan, color = w.teks3)
+                        if (b.tempat != null) Text(b.tempat, style = HurufKloply.keterangan, color = w.teks3)
                     }
                     NilaiBahan(b, hitungan[b])
                 }

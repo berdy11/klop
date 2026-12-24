@@ -1,5 +1,6 @@
 package app.kloply.mesin
 
+import kotlin.math.abs
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -27,3 +28,13 @@ fun angka(x: Double, desimal: Int = 2): String {
 fun jumlah(x: Double, satuan: String): String = angka(x) + SPASI_TETAP + satuan
 
 fun persen(rasio: Double, desimal: Int = 1): String = angka(rasio * 100, desimal) + "%"
+
+/** Satuan yang enak dibaca untuk jumlah sebesar [x]: 2.000 ml menjadi liter. Nilai pertama adalah pembaginya. */
+fun satuanBaca(x: Double, takar: String): Pair<Double, String> = when {
+    abs(x) >= 1000 && takar == "gram" -> 1000.0 to "kg"
+    abs(x) >= 1000 && takar == "ml" -> 1000.0 to "liter"
+    else -> 1.0 to takar
+}
+
+/** 1500 ml → "1,5 liter" */
+fun jumlahBaca(x: Double, takar: String): String = satuanBaca(x, takar).let { (bagi, satuan) -> jumlah(x / bagi, satuan) }

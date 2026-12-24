@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.kloply.Laporan
 import app.kloply.R
 import app.kloply.mesin.BagianHari
 import app.kloply.mesin.bagianHari
@@ -78,13 +77,26 @@ fun sapaan(jam: LocalTime): Int = when (bagianHari(jam)) {
 private fun inisial(nama: String) =
     nama.trim().split(Regex("\\s+")).take(2).joinToString("") { it.take(1) }.uppercase()
 
+/** Yang ditulis besar di kepala. [angka] false berarti kalimat pendek, jadi hurufnya lebih kecil. */
+data class IsiKepala(
+    /** Null bila nama usahanya belum diketahui. */
+    val usaha: String?,
+    val label: String,
+    val utama: String,
+    val angka: Boolean = true,
+    val keterangan: String? = null,
+    /** Selisih rupiah dengan laporan sebelumnya. */
+    val beda: Long? = null,
+    val contoh: Boolean = false,
+)
+
 /**
  * Kepala Beranda (butir 76 dan 85): satu bidang jingga penuh. Saat digulir, baris atas tetap di tempatnya
  * dan sapaannya berganti menjadi angka; isi di bawahnya larut dan tidak pernah menimpa.
  */
 @Composable
 fun KepalaBeranda(
-    laporan: Laporan,
+    isi: IsiKepala,
     jam: LocalTime,
     keadaan: KeadaanKepala,
     tepiAtas: Dp,
@@ -113,18 +125,19 @@ fun KepalaBeranda(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val usaha = isi.usaha ?: stringResource(R.string.kepala_usaha)
             val namaProfil = stringResource(R.string.kepala_profil)
             Bulatan(namaProfil, onProfil) {
-                Text(inisial(laporan.usaha), Modifier.clearAndSetSemantics {}, style = HurufKloply.namaKepala, color = w.kepalaTeks, maxLines = 1)
+                Text(inisial(usaha), Modifier.clearAndSetSemantics {}, style = HurufKloply.namaKepala, color = w.kepalaTeks, maxLines = 1)
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                DuaBaris(stringResource(sapaan(jam)), laporan.usaha, Modifier.graphicsLayer {
+                DuaBaris(stringResource(sapaan(jam)), usaha, Modifier.graphicsLayer {
                     alpha = (1f - keadaan.susut * 2.6f).coerceIn(0f, 1f)
                     translationY = -10.dp.toPx() * keadaan.susut
                 })
                 // Angkanya sudah dibacakan di bawah, jadi salinan ringkas ini tidak dibacakan lagi.
                 DuaBaris(
-                    stringResource(R.string.kepala_ringkas), rupiah(laporan.hilangRp),
+                    if (isi.angka) stringResource(R.string.kepala_ringkas) else isi.label, isi.utama,
                     Modifier.clearAndSetSemantics {}.graphicsLayer {
                         alpha = ((keadaan.susut - 0.55f) * 3f).coerceIn(0f, 1f)
                         translationY = 10.dp.toPx() * (1f - keadaan.susut)
@@ -149,12 +162,13 @@ fun KepalaBeranda(
                 .fillMaxWidth()
                 .padding(start = samping, end = samping, top = 12.dp, bottom = 24.dp),
         ) {
-            Text(stringResource(R.string.beranda_hilang), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2)
+            Text(isi.label, style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2)
             Text(
-                rupiah(laporan.hilangRp), Modifier.padding(top = 2.dp),
-                style = HurufKloply.angkaKepala, color = w.kepalaTeks,
+                isi.utama, Modifier.padding(top = 2.dp),
+                style = if (isi.angka) HurufKloply.angkaKepala else HurufKloply.namaHitung, color = w.kepalaTeks,
             )
-            laporan.mingguLalu.lastOrNull()?.let { (_, lalu) -> Banding(laporan.hilangRp - lalu) }
+            isi.keterangan?.let { Text(it, Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2) }
+            isi.beda?.let { Banding(it, isi.contoh) }
             Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Aksi(R.drawable.ic_daftar_centang, stringResource(R.string.kepala_hitung), Modifier.weight(1f), onHitung)
                 Aksi(R.drawable.ic_nota, stringResource(R.string.kepala_catat), Modifier.weight(1f), onCatat)
@@ -164,7 +178,7 @@ fun KepalaBeranda(
 }
 
 @Composable
-private fun Banding(beda: Long) {
+private fun Banding(beda: Long, contoh: Boolean) {
     val w = Kloply.warna
     Row(
         Modifier.padding(top = 2.dp),
@@ -176,9 +190,9 @@ private fun Banding(beda: Long) {
         }
         Text(
             when {
-                beda < 0 -> stringResource(R.string.beranda_turun, rupiah(abs(beda)))
-                beda > 0 -> stringResource(R.string.beranda_naik, rupiah(beda))
-                else -> stringResource(R.string.beranda_tetap)
+                beda < 0 -> stringResource(if (contoh) R.string.beranda_turun else R.string.lapor_turun, rupiah(abs(beda)))
+                beda > 0 -> stringResource(if (contoh) R.string.beranda_naik else R.string.lapor_naik, rupiah(beda))
+                else -> stringResource(if (contoh) R.string.beranda_tetap else R.string.lapor_tetap)
             },
             style = HurufKloply.kecil, color = w.kepalaTeks2,
         )

@@ -59,6 +59,7 @@ import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.persiapan
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.GambarTab
@@ -91,21 +92,28 @@ fun AplikasiKloply() {
         return
     }
     val konteks = LocalContext.current.applicationContext
-    val hitungan = remember { HitunganStok(Contoh.hitungan, SimpananHp(konteks)) }
-    val basis = remember { BasisData(konteks) }
-    val buku = remember { BukuCatatan(basis) }
-    val daftar = remember { DaftarMenu(basis, buku) }
-    val jual = remember { BukuPenjualan(basis, DrafHp(konteks)) }
-    AlurUtama(hitungan, buku, daftar, jual)
+    val usaha = remember {
+        val basis = BasisData(konteks)
+        val buku = BukuCatatan(basis)
+        val jual = BukuPenjualan(basis, DrafHp(konteks))
+        val daftar = DaftarMenu(basis, buku, jual::pernah)
+        val riwayat = BukuHitungan(basis)
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat)
+    }
+    AlurUtama(usaha)
 }
 
 @Composable
-fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jual: BukuPenjualan) {
+fun AlurUtama(usaha: Usaha) {
+    val hitungan = usaha.hitungan
+    val daftar = usaha.daftar
+    val jual = usaha.jual
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
     var halaman by rememberSaveable { mutableStateOf(Halaman.TAB) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
     var membetulkan by rememberSaveable { mutableStateOf(false) }
     var kosong by rememberSaveable { mutableIntStateOf(0) }
+    var adaLaporan by rememberSaveable { mutableStateOf(false) }
     var resepId by rememberSaveable { mutableStateOf("") }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
@@ -128,6 +136,11 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jua
 
     fun mulai() {
         pesan.currentSnackbarData?.dismiss()
+        // Tanpa bahan, tab Hitung menjelaskan apa yang harus diisi dulu.
+        if (hitungan.total == 0) {
+            tab = Tab.HITUNG
+            return
+        }
         posisi = hitungan.lanjutDari()
         membetulkan = false
         halaman = Halaman.ISI
@@ -145,7 +158,7 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jua
     }
 
     fun selesai() {
-        tab = Tab.HITUNG
+        tab = if (adaLaporan) Tab.BERANDA else Tab.HITUNG
         halaman = Halaman.TAB
     }
 
@@ -202,8 +215,8 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jua
     Box(Modifier.fillMaxSize().latarCahaya()) {
         when (halaman) {
             Halaman.TAB -> KerangkaTab(
-                tab, hitungan, buku, daftar, pesan, { tab = it }, ::mulai, ::bukaResep,
-                onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) }, jual = jual,
+                tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
+                onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) },
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -216,16 +229,18 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jua
                 onTutup = ::tutupIsi,
             )
             Halaman.KIRIM -> LayarKirimHitung(
-                hitungan,
+                hitungan, usaha.riwayat.pilihanSampai(), usaha.riwayat.sekarang().toLocalDate(), usaha.riwayat.terakhir?.sampai,
                 onKembali = { membetulkan = false; halaman = Halaman.ISI },
                 onBetulkan = { posisi = it; membetulkan = true; halaman = Halaman.ISI },
-                onKirim = {
+                onKirim = { sampai ->
+                    usaha.riwayat.kirim(hitungan, sampai)
+                    adaLaporan = usaha.riwayat.isi.size > 1
                     kosong = hitungan.total - hitungan.terisi
                     hitungan.kosongkan()
                     halaman = Halaman.TERKIRIM
                 },
             )
-            Halaman.TERKIRIM -> LayarTerkirim(kosong, ::selesai)
+            Halaman.TERKIRIM -> LayarTerkirim(kosong, adaLaporan, ::selesai)
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
             Halaman.JUAL -> isianJual?.let { i ->
                 LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
@@ -243,15 +258,12 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jua
 @Composable
 fun KerangkaTab(
     tab: Tab,
-    hitungan: HitunganStok,
-    buku: BukuCatatan,
-    daftar: DaftarMenu,
+    usaha: Usaha,
     pesan: SnackbarHostState,
     onPilih: (Tab) -> Unit,
     onMulai: () -> Unit,
     onResep: (String) -> Unit,
     onJual: (Penjualan?) -> Unit,
-    jual: BukuPenjualan,
     jam: LocalTime = LocalTime.now(),
     onUlang: () -> Unit,
 ) {
@@ -263,12 +275,15 @@ fun KerangkaTab(
     Box(Modifier.fillMaxSize()) {
         when (tab) {
             Tab.BERANDA -> LayarBeranda(
-                Contoh.laporan, atas, bawah + 120.dp,
-                onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) }, jam = jam,
+                usaha.laporan ?: Contoh.laporan, persiapan(usaha), atas, bawah + 120.dp,
+                onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
+                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, jam = jam,
             )
-            Tab.HITUNG -> LayarHitung(hitungan, Contoh.hitungBerikut, Contoh.riwayat, ruang, onMulai, onUlang)
-            Tab.CATAT -> LayarCatat(buku, daftar, jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual)
-            Tab.MENU -> LayarMenu(daftar, pesan, ruang, onResep)
+            Tab.HITUNG -> LayarHitung(
+                usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
+            )
+            Tab.CATAT -> LayarCatat(usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual)
+            Tab.MENU -> LayarMenu(usaha.daftar, pesan, ruang, onResep)
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.

@@ -115,6 +115,8 @@ class BukuPenjualan(
 
     private var draf by mutableStateOf(simpananDraf.baca())
 
+    fun pernah(menuId: String) = daftar.any { p -> p.isi.any { it.menuId == menuId } }
+
     fun hariIni(): LocalDate = jam().atZone(zona).toLocalDate()
 
     /** Hari penjualan terakhir yang mungkin direkap sekarang. */

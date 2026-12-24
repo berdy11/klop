@@ -32,4 +32,26 @@ class RentangTest {
         assertEquals(des(23), pada("03:59"))
         assertEquals(des(24), pada("04:00"))
     }
+
+    @Test fun hariYangSama() {
+        val minggu = Rentang(des(18), des(24))
+        assertEquals(7, minggu.lama)
+        assertEquals(des(24), minggu.hari.last())
+        assertEquals(3, minggu.irisan(Rentang(des(22), des(28))))
+        assertEquals(1, Rentang(des(18)).irisan(minggu))
+        assertEquals(0, minggu.irisan(Rentang(des(25))))
+    }
+
+    @Test fun batasPenjualanSaatMenghitung() {
+        fun pada(jam: String) = tanggalHitung(ZonedDateTime.parse("2026-12-24T$jam:00+08:00[Asia/Makassar]"))
+        assertEquals(des(24), pada("21:30"))
+        assertEquals(des(23), pada("09:00"))
+        assertEquals(des(23), pada("00:30"))
+    }
+
+    @Test fun satuanYangEnakDibaca() {
+        assertEquals("1,5\u00A0liter", jumlahBaca(1500.0, "ml"))
+        assertEquals("900\u00A0gram", jumlahBaca(900.0, "gram"))
+        assertEquals("2.400\u00A0set", jumlahBaca(2400.0, "set"))
+    }
 }

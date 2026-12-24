@@ -11,9 +11,10 @@ import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 3), SimpananCatatan, SimpananMenu, SimpananPenjualan {
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 4),
+    SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -24,11 +25,14 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         )
         buatMenu(db)
         buatPenjualan(db)
+        buatHitungan(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
         if (lama < 2) buatMenu(db)
         if (lama < 3) buatPenjualan(db)
+        if (lama in 2..3) db.execSQL("ALTER TABLE menu ADD COLUMN arsip INTEGER NOT NULL DEFAULT 0")
+        if (lama < 4) buatHitungan(db)
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -40,7 +44,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         db.execSQL(
             """CREATE TABLE menu(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, kelompok TEXT NOT NULL, harga_jual INTEGER,
-                urutan INTEGER NOT NULL, contoh INTEGER NOT NULL)""",
+                urutan INTEGER NOT NULL, contoh INTEGER NOT NULL, arsip INTEGER NOT NULL DEFAULT 0)""",
         )
         db.execSQL(
             """CREATE TABLE resep(
@@ -61,6 +65,17 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
             """CREATE TABLE terjual(
                 penjualan_id TEXT NOT NULL REFERENCES penjualan(id) ON DELETE CASCADE, menu_id TEXT NOT NULL, nama TEXT NOT NULL,
                 jumlah INTEGER NOT NULL CHECK(jumlah >= 0), harga INTEGER, urutan INTEGER NOT NULL, PRIMARY KEY(penjualan_id, menu_id))""",
+        )
+    }
+
+    /** Isi kemasan dan harganya ikut disimpan, supaya hitungan lama tidak berubah saat kemasannya diganti. */
+    private fun buatHitungan(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE hitungan(id TEXT PRIMARY KEY, sampai TEXT NOT NULL UNIQUE, saat INTEGER NOT NULL)")
+        db.execSQL(
+            """CREATE TABLE hitungan_isi(
+                hitungan_id TEXT NOT NULL REFERENCES hitungan(id) ON DELETE CASCADE, bahan_id TEXT NOT NULL, nama TEXT NOT NULL,
+                jumlah REAL NOT NULL CHECK(jumlah >= 0), kemasan TEXT NOT NULL, isi REAL NOT NULL CHECK(isi > 0), takar TEXT NOT NULL,
+                harga REAL, saat INTEGER NOT NULL, urutan INTEGER NOT NULL, PRIMARY KEY(hitungan_id, bahan_id))""",
         )
     }
 
@@ -130,10 +145,10 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         val resep = baca("SELECT menu_id, bahan_id, jumlah FROM resep ORDER BY urutan") { k ->
             k.getString(0) to IsiResep(k.getString(1), if (k.isNull(2)) null else k.getDouble(2))
         }.groupBy({ it.first }, { it.second })
-        return baca("SELECT id, nama, kelompok, harga_jual, urutan, contoh FROM menu") { k ->
+        return baca("SELECT id, nama, kelompok, harga_jual, urutan, contoh, arsip FROM menu") { k ->
             Menu(
                 k.getString(0), k.getString(1), Kelompok.entries.find { it.kode == k.getString(2) } ?: Kelompok.entries.first(),
-                k.longAtauNull(3), resep[k.getString(0)].orEmpty(), k.getInt(4), k.getInt(5) == 1,
+                k.longAtauNull(3), resep[k.getString(0)].orEmpty(), k.getInt(4), k.getInt(5) == 1, k.getInt(6) == 1,
             )
         }
     }
@@ -150,6 +165,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 put("harga_jual", m.hargaJual)
                 put("urutan", m.urutan)
                 put("contoh", m.contoh)
+                put("arsip", m.arsip)
             },
         )
         db.delete("resep", "menu_id = ?", arrayOf(m.id))
@@ -208,6 +224,51 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 )
             }
         }
+    }
+
+    override fun bacaHitungan(): List<Hitungan> {
+        val isi = baca("SELECT hitungan_id, bahan_id, nama, jumlah, kemasan, isi, takar, harga, saat FROM hitungan_isi ORDER BY urutan") { k ->
+            k.getString(0) to IsiHitungan(
+                k.getString(1), k.getString(2), k.getDouble(3), k.getString(4), k.getDouble(5), k.getString(6),
+                if (k.isNull(7)) null else k.getDouble(7), Instant.ofEpochMilli(k.getLong(8)),
+            )
+        }.groupBy({ it.first }, { it.second })
+        return baca("SELECT id, sampai, saat FROM hitungan") { k ->
+            Hitungan(k.getString(0), LocalDate.parse(k.getString(1)), Instant.ofEpochMilli(k.getLong(2)), isi[k.getString(0)].orEmpty())
+        }
+    }
+
+    override fun simpanHitungan(h: Hitungan) = sekaligus { db ->
+        db.delete("hitungan", "id = ?", arrayOf(h.id))
+        db.insertOrThrow(
+            "hitungan", null,
+            ContentValues().apply {
+                put("id", h.id)
+                put("sampai", h.sampai.toString())
+                put("saat", h.saat.toEpochMilli())
+            },
+        )
+        h.isi.forEachIndexed { i, b ->
+            db.insertOrThrow(
+                "hitungan_isi", null,
+                ContentValues().apply {
+                    put("hitungan_id", h.id)
+                    put("bahan_id", b.bahanId)
+                    put("nama", b.nama)
+                    put("jumlah", b.jumlah)
+                    put("kemasan", b.kemasan)
+                    put("isi", b.isi)
+                    put("takar", b.takar)
+                    put("harga", b.harga)
+                    put("saat", b.saat.toEpochMilli())
+                    put("urutan", i)
+                },
+            )
+        }
+    }
+
+    override fun hapusHitungan(id: String) {
+        writableDatabase.delete("hitungan", "id = ?", arrayOf(id))
     }
 
     private fun sekaligus(kerja: (SQLiteDatabase) -> Unit) {
