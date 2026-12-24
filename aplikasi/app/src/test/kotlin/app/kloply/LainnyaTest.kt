@@ -291,7 +291,10 @@ class LainnyaTest {
             assertTrue(">Espresso blend<" in lembar(1) && "<v>2.5</v>" in lembar(1))
             assertTrue(">Belanja<" in lembar(2) && ">Basi<" in lembar(2) && "<v>111000</v>" in lembar(2))
             assertTrue(">Kopi susu gula aren<" in lembar(3) && "<v>45</v>" in lembar(3))
-            assertTrue(">Contoh dari Kloply<" in lembar(4) && ">Susu UHT full cream<" in lembar(5))
+            assertTrue(">Contoh dari Kloply<" in lembar(4))
+            // Harga susu dari belanja pengguna (Rp111.000 untuk 6 kotak), jadi bukan contoh lagi.
+            val susu = lembar(5).split("<row ").single { ">Susu UHT full cream<" in it }
+            assertTrue("<v>18500</v>" in susu && "Contoh dari Kloply" !in susu, susu)
         }
     }
 

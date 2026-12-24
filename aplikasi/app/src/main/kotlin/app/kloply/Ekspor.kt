@@ -11,6 +11,7 @@ import app.kloply.mesin.tulisExcel
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToLong
 
 const val JENIS_EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -52,7 +53,7 @@ class Ekspor(u: Usaha) {
                     h.isi.map {
                         listOf(
                             Sel.Waktu(it.saat.atZone(zona).toLocalDateTime()), Sel.Tanggal(h.sampai), teks(it.nama), angka(it.jumlah),
-                            teks(it.kemasan), angka(it.isi), teks(it.takar), angka(it.harga),
+                            teks(it.kemasan), angka(it.isi), teks(it.takar), uang(it.harga?.roundToLong()),
                         )
                     }
                 },
@@ -83,7 +84,11 @@ class Ekspor(u: Usaha) {
             ),
             lembar(
                 R.string.ekspor_harga, R.array.ekspor_kolom_harga,
-                bahan.map { (b, harga) -> listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), angka(harga), contoh.takeIf { b.contoh }) },
+                bahan.map { (b, harga) ->
+                    // Yang sudah ada harganya berasal dari catatan pengguna, walau bahannya dulu contoh.
+                    val ket = contoh.takeIf { b.contoh && harga == null }
+                    listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), ket)
+                },
             ),
         )
     }

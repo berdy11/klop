@@ -130,6 +130,8 @@ Permintaan pemilik ("Lanjut Lainnya"). Dasar: `prototipe/index.html` (`#s-pengat
 13. Sering dipakai: jarang, jadi letaknya di tab terakhir.
 14. Bukti: lihat Dasar di atas; yang masih dugaan ada di "Menunggu keputusan pemilik".
 
+File ekspor hasil uji sudah dibuka dengan Excel di komputer dan terbaca benar.
+
 **Belum diperiksa:** HP sungguhan, membuka file ekspor di HP, papan ketik yang menutupi isian, dan pembaca layar TalkBack.
 
 **Status:** digabung ke `main` setelah lolos uji di GitHub Actions.
