@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BelumCocok
 import app.kloply.BukuPenjualan
+import app.kloply.BukuTambahan
 import app.kloply.DaftarMenu
 import app.kloply.IsianJual
 import app.kloply.Kelompok
@@ -103,6 +104,7 @@ fun LayarPenjualan(
     onKembali: () -> Unit,
     onFile: () -> Unit = {},
     onTempel: () -> Unit = {},
+    tambahan: BukuTambahan = remember { BukuTambahan() },
     /** Yang disimpan, dan cara mengurungkannya. */
     onTersimpan: (Penjualan, () -> Unit) -> Unit,
 ) {
@@ -134,10 +136,13 @@ fun LayarPenjualan(
 
     fun simpan(isi: List<Terjual>, buang: List<Penjualan>, belum: List<BelumCocok> = lama?.belum.orEmpty()) {
         val baru = buku.baru(isian.rentang, isi, belum).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
-        val urungkan = buku.simpan(baru, buang + listOfNotNull(lama))
+        val diganti = buang + listOfNotNull(lama)
+        val urungkan = buku.simpan(baru, diganti)
+        val lepasJejak = tambahan.diubah(diganti, listOf(baru))
         if (lama == null) buku.hapusDraf()
         onTersimpan(baru) {
             urungkan()
+            lepasJejak()
             // Angka yang sudah diketik dikembalikan sebagai isian, bukan ikut hilang.
             buku.simpanDraf(isian)
         }

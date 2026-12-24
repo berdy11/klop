@@ -17,6 +17,8 @@ data class BarisBahan(
     /** Null untuk data contoh. */
     val rincian: RincianBahan? = null,
     val aturan: AturanStatus = AturanStatus(),
+    /** Terbuang yang biasanya dicatat selama ini, bila yang sekarang jauh di atasnya (01_mekanisme.md §3). */
+    val terbuangBiasa: Long? = null,
 ) {
     val hasil: HasilSelisih = hitungSelisih(periode)
     val status: Status = nilaiStatus(hasil, riwayat, aturan).status

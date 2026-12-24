@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -155,7 +157,14 @@ private fun BarisModal(nama: String, takaran: String?, nilai: String) {
 
 /** Menu baru, atau mengubah nama dan kelompok menu yang sudah ada. */
 @Composable
-fun LembarNamaMenu(isian: IsianMenu, namaDipakai: Boolean, onTutup: () -> Unit, onSimpan: () -> Unit) {
+fun LembarNamaMenu(
+    isian: IsianMenu,
+    namaDipakai: Boolean,
+    onTutup: () -> Unit,
+    onSimpan: () -> Unit,
+    /** Kelompok sebelum diubah, bila menunya sudah pernah terjual. */
+    kelompokLama: Kelompok? = null,
+) {
     var diminta by remember(isian) { mutableStateOf(false) }
     val baru = isian.id == null
     val kurang = when {
@@ -180,6 +189,13 @@ fun LembarNamaMenu(isian: IsianMenu, namaDipakai: Boolean, onTutup: () -> Unit, 
         JudulIsian(stringResource(R.string.menu_kelompok))
         val nama = Kelompok.entries.associateWith { stringResource(it.nama) }
         PilihanTunggal(nama.values.toList(), nama[isian.kelompok], { p -> isian.kelompok = nama.entries.first { it.value == p }.key })
+        // Hasil menu engineering sangat bergantung pada kelompoknya (01_mekanisme.md §10).
+        if (kelompokLama != null && kelompokLama != isian.kelompok) {
+            Text(
+                stringResource(R.string.menu_pindah, nama.getValue(kelompokLama), nama.getValue(isian.kelompok)),
+                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = HurufKloply.kecil, color = Kloply.warna.sedangTeks,
+            )
+        }
         if (baru) {
             IsianUang(
                 stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_menyusul), isian.harga, { isian.harga = it },

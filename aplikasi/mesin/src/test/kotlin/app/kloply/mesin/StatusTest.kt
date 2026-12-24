@@ -2,6 +2,7 @@ package app.kloply.mesin
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StatusTest {
@@ -31,6 +32,20 @@ class StatusTest {
         assertEquals(Status.AMAN, nilaiStatus(hasil(0.0225, 90_000), stabil).status)
         assertEquals(Status.AMAN, nilaiStatus(hasil(-0.2, 0), stabil).status)
         assertEquals(Status.AMAN, nilaiStatus(hasil(null, 0), stabil).status)
+    }
+
+    @Test fun terbuangMelonjakDibandingBiasanya() {
+        val dulu = listOf(TerbuangTercatat(20_000, 7), TerbuangTercatat(40_000, 7))
+        // Biasanya Rp30.000 per 7 hari.
+        assertEquals(30_000, lonjakanTerbuang(TerbuangTercatat(90_000, 7), dulu, 50_000))
+        // Laporan yang lebih lama dibandingkan dengan lama yang sama.
+        assertEquals(60_000, lonjakanTerbuang(TerbuangTercatat(130_000, 14), dulu, 50_000))
+        assertNull(lonjakanTerbuang(TerbuangTercatat(90_000, 14), dulu, 50_000))
+        // Bedanya kecil dalam rupiah, atau laporan sebelumnya baru satu: tidak ditampilkan.
+        assertNull(lonjakanTerbuang(TerbuangTercatat(70_000, 7), dulu, 50_000))
+        assertNull(lonjakanTerbuang(TerbuangTercatat(900_000, 7), dulu.take(1), 50_000))
+        // Biasanya tidak pernah ada yang terbuang.
+        assertEquals(0, lonjakanTerbuang(TerbuangTercatat(80_000, 7), List(2) { TerbuangTercatat(0, 7) }, 50_000))
     }
 
     @Test fun medianGanjilDanGenap() {

@@ -1,5 +1,7 @@
 package app.kloply.mesin
 
+import kotlin.math.roundToLong
+
 enum class Status { AMAN, SEDANG, BESAR }
 
 /**
@@ -49,3 +51,20 @@ fun median(nilai: List<Double>): Double {
 }
 
 private fun max0(x: Double) = if (x > 0) x else 0.0
+
+private const val LONJAKAN_KALI = 2.0
+private const val LONJAKAN_LAPORAN = 2
+
+/** Bahan terbuang yang dicatat di satu laporan: nilainya dan berapa hari laporannya. */
+data class TerbuangTercatat(val rp: Long, val hari: Long)
+
+/**
+ * Terbuang yang tercatat jauh di atas biasanya (01_mekanisme.md §3): minimal dua kali rata-rata, dengan beda minimal [batasRp].
+ * Rata-ratanya per hari, karena lama laporan tidak selalu sama. Hasilnya nilai yang biasa untuk lama yang sama;
+ * null bila wajar atau laporan sebelumnya belum cukup. Kelipatan dan banyaknya laporan keputusan Kloply [D].
+ */
+fun lonjakanTerbuang(kini: TerbuangTercatat, sebelumnya: List<TerbuangTercatat>, batasRp: Long): Long? {
+    if (sebelumnya.size < LONJAKAN_LAPORAN) return null
+    val biasa = sebelumnya.sumOf { it.rp }.toDouble() / sebelumnya.sumOf { it.hari } * kini.hari
+    return biasa.roundToLong().takeIf { kini.rp >= biasa * LONJAKAN_KALI && kini.rp - biasa >= batasRp }
+}

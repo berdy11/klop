@@ -183,10 +183,12 @@ fun LayarCatat(
         borang = null
         val lama = buku.isi.find { it.id == b.ubahId }
         if (lama != null) {
-            buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saat(b.tanggal, lama.saat)))
+            val baru = lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saat(b.tanggal, lama.saat))
+            buku.simpan(baru)
+            val lepasJejak = tambahan.diubah(lama, baru, zona)
             disorot = lama.id
             umpan(Bunyi.SIMPAN)
-            kabari(teks.getString(R.string.catat_diperbarui), R.string.umum_urungkan) { buku.simpan(lama) }
+            kabari(teks.getString(R.string.catat_diperbarui), R.string.umum_urungkan) { buku.simpan(lama); lepasJejak() }
         } else {
             val semua = beruntun.toList() + simpanBaru(b)
             beruntun.clear()
@@ -276,8 +278,9 @@ fun LayarCatat(
                         e.penjualan.takeIf { it.isNotEmpty() }?.let { p ->
                             BarisPenjualan(p, zona, s == Saring.HARI, i == 0, i == terlihat.lastIndex, onBuka = { dilihat = p }) {
                                 val kembalikan = jual.simpan(emptyList(), p)
+                                val lepasJejak = tambahan.diubah(p, emptyList())
                                 umpan(Bunyi.HAPUS)
-                                kabari(teks.getString(R.string.jual_dihapus, tanggalRentang(p.rentang)), R.string.umum_urungkan, kembalikan)
+                                kabari(teks.getString(R.string.jual_dihapus, tanggalRentang(p.rentang)), R.string.umum_urungkan) { kembalikan(); lepasJejak() }
                             }
                         }
                         e.catatan?.let { c ->
@@ -286,9 +289,11 @@ fun LayarCatat(
                                 onUbah = { buka(Borang.dari(c)) },
                                 onHapus = {
                                     buku.hapus(c)
+                                    val lepasJejak = tambahan.diubah(c, null, zona)
                                     umpan(Bunyi.HAPUS)
                                     kabari(teks.getString(R.string.catat_dihapus, c.nama), R.string.umum_urungkan) {
                                         buku.simpan(c)
+                                        lepasJejak()
                                         disorot = c.id
                                     }
                                 },

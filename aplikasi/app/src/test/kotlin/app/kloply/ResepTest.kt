@@ -22,10 +22,13 @@ import app.kloply.layar.LembarBahanHitung
 import app.kloply.layar.LembarHarga
 import app.kloply.layar.LembarSendok
 import app.kloply.mesin.Modal
+import app.kloply.mesin.PesanAntar
+import app.kloply.mesin.Rentang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -175,11 +178,21 @@ class ResepTest {
         val uji = UjiTakar("u1", Instant.ofEpochMilli(1_798_000_000_000), "roti", "Roti sosis", "bawang", "Bawang merah", "gram", 5.0, listOf(5.5, 6.0, 5.0))
         BukuTambahan(basis).simpan(uji)
         assertEquals(listOf<Tambahan>(uji), BasisData(konteks).bacaTambahan())
-        val isi = IsiCadangan(daftar.bahan.toList(), daftar.semuaMenu.toList(), emptyList(), emptyList(), emptyList(), emptyMap(), 50_000, tambahan = listOf(uji))
+        val hari = LocalDate.of(2026, 12, 14)
+        val lain = listOf(
+            CatatanTim("t", uji.saat, "bawang", "Iris tipis", "a.jpg"), CatatanTim("t2", uji.saat, "bawang", "Iris tipis"),
+            Perubahan("p", uji.saat, JenisCatatan.BELANJA.kode, "Bawang merah", Keadaan(2.0, "kg", 70_000, hari), null),
+            Perubahan("p2", uji.saat, Perubahan.HITUNG, "Bawang merah", Keadaan(2.0, "kg", null, hari), Keadaan(1.5, "kg", null, hari)),
+            Promo("o", uji.saat, "roti", Rentang(hari, hari.plusDays(6)), 30.0, 8_000), SetelanAntar(uji.saat, PesanAntar(0.4, 0.2, 0.1)),
+        )
+        lain.forEach(BukuTambahan(basis)::simpan)
+        assertEquals((lain + uji).toSet(), BasisData(konteks).bacaTambahan().toSet())
+        lain.forEach(BukuTambahan(basis)::hapus)
+        val isi = IsiCadangan(daftar.bahan.toList(), daftar.semuaMenu.toList(), emptyList(), emptyList(), emptyList(), emptyMap(), 50_000, tambahan = listOf(uji) + lain)
         val kembali = IsiCadangan.dari(isi.butir().associate { it.kunci to it.data })
         assertEquals(isi.bahan, kembali.bahan)
         assertEquals(isi.menu, kembali.menu)
-        assertEquals(isi.tambahan, kembali.tambahan)
+        assertEquals(isi.tambahan.toSet(), kembali.tambahan.toSet())
         assertEquals(isi.butir().map { it.sidik }, kembali.butir().map { it.sidik })
         basis.writableDatabase.turunkan(7)
         basis.close()

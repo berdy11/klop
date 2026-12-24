@@ -115,8 +115,10 @@ import app.kloply.tema.sisi
 import app.kloply.tema.tanya
 import java.time.LocalDate
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
@@ -174,6 +176,10 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val pengingat = Pengingat(konteks)
         snapshotFlow { (if (setelan.ingatkan) usaha.riwayat.berikut ?: usaha.riwayat.pertama else null)?.toInstant() to usaha.hitungan.total }
             .collect { (saat, bahan) -> pengingat.atur(saat, bahan) }
+    }
+    LaunchedEffect(Unit) {
+        val dipakai = usaha.tambahan.isi.mapNotNullTo(HashSet()) { (it as? CatatanTim)?.foto }
+        withContext(Dispatchers.IO) { Foto(konteks).bersihkan(dipakai) }
     }
     if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
     if (link != null) {
@@ -411,6 +417,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             val hasil = p.hasil(pilih)
             val lama = usaha.riwayat.untuk(sampai)
             val baru = usaha.riwayat.setujui(hasil, sampai)
+            val lepasJejak = lama?.let { usaha.tambahan.diubah(it, baru) }
             val dilepas = link.lepas()
             lingkup.launch { link.bersihkan() }
             simpan.removeState(Tab.BERANDA)
@@ -419,6 +426,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             umpan(Bunyi.SETUJUI)
             kabari(if (hasil.oleh.isEmpty()) teks.getString(R.string.setuju_jadi_tanpa_nama) else teks.getString(R.string.setuju_jadi, sebutNama(teks, hasil.oleh))) {
                 if (lama == null) usaha.riwayat.hapus(baru) else usaha.riwayat.taruh(lama)
+                lepasJejak?.invoke()
                 dilepas?.let(link::kembalikan)
             }
         }
@@ -515,7 +523,9 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                 onKembali = { membetulkan = false; halaman = Halaman.ISI },
                 onBetulkan = { posisi = it; membetulkan = true; halaman = Halaman.ISI },
                 onKirim = { sampai ->
-                    usaha.riwayat.kirim(hitungan, sampai)
+                    val lama = usaha.riwayat.untuk(sampai)
+                    val baru = usaha.riwayat.kirim(hitungan, sampai)
+                    if (lama != null) usaha.tambahan.diubah(lama, baru)
                     adaLaporan = usaha.riwayat.isi.size > 1
                     kosong = hitungan.total - hitungan.terisi
                     hitungan.kosongkan()
@@ -543,7 +553,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             Halaman.RAPOR -> simpan.SaveableStateProvider(Halaman.RAPOR) {
                 LayarRapor(
                     daftar, jual, kelompok, { kelompokPilihan = it },
-                    AksiRapor(::tutupRapor, { bukaJual(jual.mulai()) }) { id -> bukaMenu = id; tutupRapor() },
+                    AksiRapor(::tutupRapor, { bukaJual(jual.mulai()) }) { id -> bukaMenu = id; tutupRapor() }, usaha.tambahan, pesan,
                 )
             }
             Halaman.MASUK -> usaha.cadangan?.let { c ->
@@ -577,7 +587,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                 }
             }
             Halaman.JUAL -> isianJual?.let { i ->
-                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual, pilihFile, ::tempelCatatan) { p, urungkanJual ->
+                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual, pilihFile, ::tempelCatatan, usaha.tambahan) { p, urungkanJual ->
                     if (isianJual === i) {
                         isianJual = null
                         halaman = kembaliKe
@@ -669,13 +679,13 @@ fun KerangkaTab(
                 )
                 Tab.HITUNG -> LayarHitung(
                     usaha.hitungan, usaha.riwayat, usaha.daftar, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
-                    link = usaha.link, onBagikan = onBagikan, onSetuju = onSetuju,
+                    link = usaha.link, onBagikan = onBagikan, onSetuju = onSetuju, tambahan = usaha.tambahan,
                 )
                 Tab.CATAT -> LayarCatat(
                     usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ }, onCocok = onCocok,
                     tambahan = usaha.tambahan,
                 )
-                Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
+                Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep, usaha.tambahan)
                 Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)
             } } }
         }

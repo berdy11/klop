@@ -309,14 +309,14 @@ fun IsianTeks(
 
 /** Isian beberapa baris, misalnya rekap yang disalin dari WhatsApp. */
 @Composable
-fun IsianCatatan(label: String, contoh: String, teks: String, onUbah: (String) -> Unit, modifier: Modifier) {
+fun IsianCatatan(label: String, contoh: String, teks: String, onUbah: (String) -> Unit, modifier: Modifier, baris: Int = 5) {
     val w = Kloply.warna
     var fokus by remember { mutableStateOf(false) }
     Column(modifier) {
         Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
         BasicTextField(
             teks, onUbah, Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics { contentDescription = label },
-            textStyle = HurufKloply.isi.copy(color = w.teks), cursorBrush = SolidColor(w.aksen), minLines = 5,
+            textStyle = HurufKloply.isi.copy(color = w.teks), cursorBrush = SolidColor(w.aksen), minLines = baris,
             decorationBox = { isi ->
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)

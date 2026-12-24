@@ -60,7 +60,7 @@ import app.kloply.tema.skalaGerakHp
 import app.kloply.tema.tanya
 import kotlinx.coroutines.launch
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, TENTANG, KELUAR, HAPUS }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, PERUBAHAN, TENTANG, KELUAR, HAPUS }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, bantuan,
@@ -189,6 +189,9 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     }
                 }
                 BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
+                if (usaha.tambahan.perubahan.isNotEmpty()) {
+                    BarisBuka(stringResource(R.string.ubah_judul), stringResource(R.string.ubah_ket)) { buka(LembarLain.PERUBAHAN) }
+                }
             }
         }
         if (akun?.masuk != true) {
@@ -279,6 +282,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
             terbuka = null
             lingkup.launch { pesan.showSnackbar(isi) }
         }
+        LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
     } }
 }

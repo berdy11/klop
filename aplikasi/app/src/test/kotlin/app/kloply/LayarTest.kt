@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -48,6 +49,13 @@ import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.IsianUji
 import app.kloply.layar.LembarUji
+import app.kloply.layar.IsianAntar
+import app.kloply.layar.IsianPromo
+import app.kloply.layar.IsianTim
+import app.kloply.layar.LembarAntar
+import app.kloply.layar.LembarPerubahan
+import app.kloply.layar.LembarPromo
+import app.kloply.layar.LembarTim
 import app.kloply.layar.menuUntukUji
 import app.kloply.layar.LembarBahanHitung
 import app.kloply.layar.LembarCara
@@ -65,6 +73,7 @@ import app.kloply.layar.LembarRentang
 import app.kloply.layar.LembarSimulasi
 import app.kloply.layar.LembarTambahBahan
 import app.kloply.mesin.Modal
+import app.kloply.mesin.PesanAntar
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import app.kloply.tema.TemaKloply
@@ -87,6 +96,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.math.roundToLong
 
 private class SimpananUji(awal: Map<String, Double> = emptyMap()) : SimpananHitungan {
     val isi = awal.toMutableMap()
@@ -1240,7 +1250,7 @@ class LayarTest {
 
     @Composable
     private fun Rincian(nama: String, u: Usaha = usahaRincian()) =
-        LayarRincian(nama, u.laporan ?: Contoh.laporan, u.buku, u.daftar, u.riwayat.zona, SnackbarHostState(), aksiUji, u.tambahan)
+        LayarRincian(nama, u.laporan ?: Contoh.laporan, u.buku, u.daftar, u.riwayat.zona, remember { SnackbarHostState() }, aksiUji, u.tambahan)
 
     @Test fun rincianDibukaLaluCatatanDibetulkan() {
         val b = buku(catatanMinggu)
@@ -1340,6 +1350,78 @@ class LayarTest {
     @Test @Config(qualifiers = "w360dp-h2100dp-xhdpi")
     fun potretRincianTeruji() = potret("rincian-teruji") { Rincian("Susu UHT full cream", usahaTeruji()) }
 
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun catatanTimDanJejakPerubahan() {
+        val b = buku(catatanMinggu)
+        val u = usahaRincian(b)
+        val susu = u.daftar.cariBahan("Susu UHT full cream")!!
+        aturan.setContent { TemaKloply(false) { Rincian("Susu UHT full cream", u) } }
+        aturan.onNodeWithText("Tambah catatan").performScrollTo().performClick()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.onNodeWithText("Tulis catatan atau tambah foto dulu").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Catatan").performTextReplacement("Kotak baru dibuka kalau yang lama habis")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        assertEquals("Kotak baru dibuka kalau yang lama habis", u.tambahan.tim(susu.id).single().isi)
+        aturan.onNodeWithText("Kotak baru dibuka kalau yang lama habis").assertExists()
+
+        // Catatan yang dihapus meninggalkan jejak; bila diurungkan, jejaknya ikut hilang.
+        aturan.onNodeWithText("Pernah diubah").assertDoesNotExist()
+        aturan.onNodeWithText("Min 13\u00A0Des, 09.05", substring = true).performScrollTo().performClick()
+        aturan.onNodeWithText("Hapus catatan ini").performScrollTo().performClick()
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Belanja dihapus: 12\u00A0kotak, Rp222.000", substring = true).assertExists()
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Pernah diubah").assertDoesNotExist()
+        assertTrue(u.tambahan.perubahan.isEmpty())
+    }
+
+    @Test fun jejakHanyaMencatatYangBerubah() {
+        val t = BukuTambahan()
+        val zona = ZoneId.of("Asia/Makassar")
+        val c = catatanMinggu.first()
+        t.diubah(c, c, zona)
+        assertTrue(t.perubahan.isEmpty())
+        val lepas = t.diubah(c, c.copy(jumlah = 10.0, nilaiRp = 185_000), zona)
+        assertEquals(12.0 to 10.0, t.perubahan.single().let { it.lama.jumlah to it.baru!!.jumlah })
+        lepas()
+        assertTrue(t.perubahan.isEmpty())
+        val h = duaHitungan.last()
+        val susu = h.isi.first()
+        t.diubah(h, h.copy(isi = h.isi.map { if (it.bahanId == susu.bahanId) it.copy(jumlah = it.jumlah + 1) else it }))
+        assertEquals(listOf(susu.nama), t.perubahan.map { it.nama })
+    }
+
+    private fun usahaBercatatan() = usahaRincian().apply {
+        val susu = daftar.cariBahan("Susu UHT full cream")!!
+        tambahan.simpan(CatatanTim("c1", saat, susu.id, "Kotak baru dibuka kalau yang lama habis. Yang sudah dibuka lebih dari 3 hari jangan dipakai."))
+        tambahan.simpan(CatatanTim("c2", saat.minusSeconds(90_000), susu.id, "Takar pakai gelas ukur, bukan perkiraan."))
+        val b = buku.isi.first { it.id == "b1" }
+        tambahan.diubah(b.copy(jumlah = 10.0, nilaiRp = 185_000), b, riwayat.zona)
+        tambahan.diubah(b.copy(id = "b9"), null, riwayat.zona)
+    }
+
+    @Composable
+    private fun RincianMelonjak() {
+        val u = remember { usahaBercatatan() }
+        val l = u.laporan!!.let { l -> l.copy(bahan = l.bahan.map { if (it.nama == "Susu UHT full cream") it.copy(terbuangBiasa = 6_000) else it }) }
+        LayarRincian("Susu UHT full cream", l, u.buku, u.daftar, u.riwayat.zona, remember { SnackbarHostState() }, aksiUji, u.tambahan)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h2600dp-xhdpi")
+    fun potretRincianBercatatan() = potret("rincian-catatan-tim") { RincianMelonjak() }
+
+    @Test @Config(qualifiers = "w320dp-h5200dp-xhdpi", fontScale = 2f)
+    fun potretRincianBercatatanHurufBesar() = potret("rincian-catatan-tim-320-huruf-200", gelap = true) { RincianMelonjak() }
+
+    @Test fun potretLembarTim() = potretJendela("lembar-tim") { LembarTim(IsianTim("c", "Takar pakai gelas ukur, bukan perkiraan."), "Susu UHT full cream", {}, {}, {}) {} }
+
+    @Test @Config(qualifiers = "w320dp-h1300dp-xhdpi", fontScale = 2f)
+    fun potretLembarTimHurufBesar() = potretJendela("lembar-tim-320-huruf-200", gelap = true) { LembarTim(IsianTim(null), "Susu UHT full cream", {}, {}, null) {} }
+
+    @Test fun potretRiwayatPerubahan() = potretJendela("lembar-perubahan") { val u = remember { usahaBercatatan() }; LembarPerubahan(u.tambahan.perubahan, u.riwayat.zona) {} }
+
     private fun isianUji(d: DaftarMenu) = d.cariBahan("Susu UHT full cream")!!.let { b ->
         b to IsianUji(b.id, menuUntukUji(d, b.id, emptyList()).first().id, listOf("170", "1700", "165"))
     }
@@ -1401,7 +1483,7 @@ class LayarTest {
 
     @Composable
     private fun Rapor(u: Usaha = usahaRapor(), kelompok: Kelompok = Kelompok.KOPI) =
-        LayarRapor(u.daftar, u.jual, kelompok, {}, AksiRapor({}, {}, {}))
+        LayarRapor(u.daftar, u.jual, kelompok, {}, AksiRapor({}, {}, {}), u.tambahan)
 
     private fun bukaRapor(u: Usaha) {
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
@@ -1431,6 +1513,66 @@ class LayarTest {
         aturan.onNodeWithContentDescription("Kembali").performClick()
         aturan.onNodeWithContentDescription("Menu").assertIsSelected()
     }
+
+    @Test fun promoDanPesanAntarMengubahHargaBersih() {
+        val u = usahaRapor()
+        val polos = susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar).hasil.menu.first { it.menu.nama == "Cafe latte" }.menu
+        val promo = Promo("p", saat, polos.id, duaMinggu, 145.0, polos.harga - 4_000)
+        fun latte(antar: PesanAntar?, l: List<Promo>) = susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar, antar, l).hasil.menu.first { it.menu.id == polos.id }.menu
+        // Separuh porsinya promo Rp4.000 lebih murah: rata-ratanya turun Rp2.000.
+        assertEquals(polos.harga - 2_000, latte(null, listOf(promo)).harga)
+        // Separuh pesanan lewat aplikasi yang memotong 20%: yang diterima 90%.
+        assertEquals((polos.harga * 0.9).roundToLong(), latte(PesanAntar(0.5, 0.2), emptyList()).harga)
+        assertEquals(polos.modal, latte(PesanAntar(0.5, 0.2), listOf(promo)).modal)
+
+        bukaRapor(u)
+        aturan.onNodeWithContentDescription("Cafe latte, Andalan, 290 terjual").performClick()
+        aturan.onNodeWithText("Catat promo").performScrollTo().performClick()
+        aturan.waitForIdle()
+        aturan.onNodeWithContentDescription("Berapa porsi terjual dengan harga promo?").performTextReplacement("400")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.onNodeWithText("Yang terjual hanya 290 porsi").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Berapa porsi terjual dengan harga promo?").performTextReplacement("145")
+        aturan.onNodeWithContentDescription("Harga promo per porsi").performTextReplacement("${polos.harga - 4_000}")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        assertEquals(145.0, u.tambahan.promo.single().porsi)
+        aturan.onNodeWithText("Promo tersimpan").assertIsDisplayed()
+
+        gulirKe("Aplikasi pesan antar").performClick()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.onNodeWithText("Isi berapa pesanan yang lewat aplikasi").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Dari 100 pesanan, berapa yang lewat aplikasi?").performTextReplacement("50")
+        aturan.onNodeWithContentDescription("Potongan aplikasi, dalam persen").performTextReplacement("20")
+        aturan.onNodeWithText("rata-rata yang kamu terima Rp9.000", substring = true).assertIsDisplayed()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        assertEquals(PesanAntar(0.5, 0.2), u.tambahan.antar)
+        gulirKe("50% pesanan, dipotong 20%").assertExists()
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.waitForIdle()
+        assertNull(u.tambahan.antar)
+    }
+
+    @Test fun potretAntar() = potretJendela("lembar-antar") { LembarAntar(IsianAntar("40", "20", "15"), {}, {}) {} }
+
+    @Test @Config(qualifiers = "w320dp-h1500dp-xhdpi", fontScale = 2f)
+    fun potretAntarHurufBesar() = potretJendela("lembar-antar-320-huruf-200", gelap = true) { LembarAntar(IsianAntar(), {}, null) {} }
+
+    @Test fun potretPromo() = potretJendela("lembar-promo") { LembarPromo(IsianPromo("m", "p", "100", "15.000"), "Kopi susu gula aren", "7–20 Des", 620.0, 18_000, {}, {}) { _, _ -> } }
+
+    @Test @Config(qualifiers = "w320dp-h1300dp-xhdpi", fontScale = 2f)
+    fun potretPromoHurufBesar() = potretJendela("lembar-promo-320-huruf-200", gelap = true) { LembarPromo(IsianPromo("m", null, "700", ""), "Kopi susu gula aren", "7–20 Des", 620.0, 18_000, {}, null) { _, _ -> } }
+
+    @Test @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun potretSimulasiBersih() {
+        val u = usahaRapor()
+        val r = susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar, PesanAntar(0.4, 0.2, 0.1))
+        val n = r.hasil.menu.first { it.menu.nama == "Kopi susu gula aren" }
+        potretJendela("lembar-simulasi-bersih") { LembarSimulasi(n, r, r.hargaTercatat.getValue(n.menu.id), onPromo = {}) {} }
+    }
+
+    @Test fun potretPindahKelompok() = potretJendela("lembar-menu-pindah") { LembarNamaMenu(IsianMenu("m", true, "Matcha latte", Kelompok.NON_KOPI, "22.000"), false, {}, {}, Kelompok.KOPI) }
 
     @Test fun raporMengikutiKelompokDanMembukaYangKurang() {
         val u = usahaRapor(terjual("x", duaMinggu, *larisKopi, 7 to 30L))

@@ -64,6 +64,21 @@ class RaporTest {
         assertEquals(Golongan.LARIS_TIPIS, rugi.menu[1].golongan)
     }
 
+    @Test fun hargaBersihSetelahPesanAntar() {
+        assertEquals(1.0, PesanAntar(0.0, 0.2).sisa, 1e-9)
+        // 30% pesanan dipotong 20%: 0,7 + 0,3 × 0,8.
+        assertEquals(0.94, PesanAntar(0.3, 0.2).sisa, 1e-9)
+        // Harga di aplikasinya dinaikkan 25%, jadi potongannya tertutup.
+        assertEquals(1.0, PesanAntar(0.3, 0.2, 0.25).sisa, 1e-9)
+    }
+
+    @Test fun hargaRataSaatPromo() {
+        assertEquals(17_000.0, hargaDenganPromo(20_000.0, 100.0, 30.0, 10_000), 1e-9)
+        // Promo yang dicatat lebih banyak dari yang terjual tidak membuat harganya lebih rendah dari harga promo.
+        assertEquals(10_000.0, hargaDenganPromo(20_000.0, 20.0, 30.0, 10_000), 1e-9)
+        assertEquals(20_000.0, hargaDenganPromo(20_000.0, 0.0, 5.0, 10_000), 1e-9)
+    }
+
     @Test fun batasAmanDibulatkanKeAtas() {
         assertEquals(213, batasAman(260.0, 4_500, 5_500))
         // 290 × 16.120 ÷ 17.120 = 273,06

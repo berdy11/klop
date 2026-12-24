@@ -48,6 +48,7 @@ import app.kloply.BukuCatatan
 import app.kloply.BukuTambahan
 import app.kloply.UjiTakar
 import app.kloply.Catatan
+import app.kloply.CatatanTim
 import app.kloply.DaftarMenu
 import app.kloply.JenisCatatan
 import app.kloply.Laporan
@@ -129,6 +130,12 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
         buka(Borang(jenis).apply { pilih(pilihan) })
     }
 
+    var tim by rememberSaveable(stateSaver = IsianTim.Penyimpan) { mutableStateOf<IsianTim?>(null) }
+    fun bukaTim(i: IsianTim) {
+        pesan.currentSnackbarData?.dismiss()
+        tim = i
+    }
+
     val mulaiUji = {
         if (isiBahan != null && menuUji.isNotEmpty()) {
             pesan.currentSnackbarData?.dismiss()
@@ -154,6 +161,12 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 if (bahan != null) {
                     Angka(bahan)
                     Perbandingan(bahan) { cara = true }
+                    // Pencatatan "basi" yang melonjak perlu dilihat, bukan dituduhkan (01_mekanisme.md §3).
+                    bahan.terbuangBiasa?.let {
+                        Column(Modifier.padding(top = 16.dp)) {
+                            CatatanInfo(stringResource(R.string.rincian_lonjakan, rupiah(bahan.hasil.sudahJelasRp ?: 0), rupiah(it)), null) {}
+                        }
+                    }
                     DaftarSebab(bahan, laporan, daftar, aksi, mulaiUji.takeIf { menuUji.isNotEmpty() }, ::catat)
                 } else if (belum != null) {
                     BelumDibandingkan(belum, aksi, ::catat)
@@ -166,7 +179,13 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                         kabari(teks.getString(R.string.uji_dipakai, m.nama, jumlah(u.rata, u.satuan))) { daftar.taruh(m) }
                     }
                 }
+                if (isiBahan != null) BagianTim(tambahan.tim(isiBahan.id), zona, { bukaTim(IsianTim(null)) }) { bukaTim(IsianTim.dari(it)) }
                 if (rincian != null) CatatanDipakai(rincian, zona) { buka(Borang.dari(it)) }
+                val perubahan = tambahan.perubahan.filter { samaNama(it.nama, nama) }
+                if (laporan.sendiri != null && perubahan.isNotEmpty()) {
+                    JudulBagian(stringResource(R.string.ubah_bahan))
+                    Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu)) { DaftarPerubahan(perubahan, zona, false, 3) }
+                }
                 Text(
                     stringResource(R.string.beranda_petunjuk), Modifier.padding(top = 32.dp),
                     style = HurufKloply.keterangan, color = w.teks3,
@@ -200,6 +219,39 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
         }
     }
 
+    LembarUntuk(tim) { i ->
+        if (isiBahan != null) {
+            val lama = remember(i) { tambahan.tim(isiBahan.id).find { it.id == i.lama } }
+            LembarTim(
+                i, nama, onGagal = { lingkup.launch { pesan.tanya(teks.getString(it), teks.getString(R.string.umum_tutup)) } },
+                onTutup = {
+                    if (tim === i) {
+                        tim = null
+                        if (i.isi != lama?.isi.orEmpty() || i.foto != lama?.foto) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { tim = i }
+                    }
+                },
+                onHapus = lama?.let { c ->
+                    {
+                        if (tim === i) {
+                            tim = null
+                            tambahan.hapus(c)
+                            umpan(Bunyi.HAPUS)
+                            kabari(teks.getString(R.string.tim_dihapus)) { tambahan.simpan(c) }
+                        }
+                    }
+                },
+            ) {
+                if (tim === i) {
+                    tim = null
+                    val baru = CatatanTim(lama?.id ?: tambahan.idBaru(), lama?.saat ?: tambahan.sekarang(), isiBahan.id, i.isi.trim(), i.foto)
+                    tambahan.simpan(baru)
+                    umpan(Bunyi.SIMPAN)
+                    kabari(teks.getString(R.string.tim_tersimpan)) { if (lama == null) tambahan.hapus(baru) else tambahan.simpan(lama) }
+                }
+            }
+        }
+    }
+
     LembarUntuk(borang) { b ->
         val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
         LembarCatat(
@@ -215,9 +267,11 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 if (borang === b && b.kurang == null) {
                     borang = null
                     if (lama != null) {
-                        buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saatCatatan(b.tanggal, lama.saat, buku.sekarang().atZone(zona))))
+                        val baru = lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir(), saat = saatCatatan(b.tanggal, lama.saat, buku.sekarang().atZone(zona)))
+                        buku.simpan(baru)
+                        val lepasJejak = tambahan.diubah(lama, baru, zona)
                         umpan(Bunyi.SIMPAN)
-                        kabari(teks.getString(R.string.catat_diperbarui)) { buku.simpan(lama) }
+                        kabari(teks.getString(R.string.catat_diperbarui)) { buku.simpan(lama); lepasJejak() }
                     } else {
                         // Tepat saat stok dihitung: masih masuk laporan ini, bukan laporan berikutnya.
                         val c = buku.tambah(b.jenis, b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir(), rincian?.akhir?.saat ?: buku.sekarang())
@@ -231,8 +285,9 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     if (borang === b) {
                         borang = null
                         buku.hapus(c)
+                        val lepasJejak = tambahan.diubah(c, null, zona)
                         umpan(Bunyi.HAPUS)
-                        kabari(teks.getString(R.string.catat_dihapus, c.nama)) { buku.simpan(c) }
+                        kabari(teks.getString(R.string.catat_dihapus, c.nama)) { buku.simpan(c); lepasJejak() }
                     }
                 }
             },

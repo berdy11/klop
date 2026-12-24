@@ -1,15 +1,20 @@
 package app.kloply
 
 import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.PesanAntar
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.rataTakar
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Keterangan di sekitar angka stok: hasil Uji takar dan belanja rutin.
- * Semuanya satu tabel dan satu jalan cadangan. Tidak ada yang mengubah hitungan laporan.
+ * Keterangan di sekitar angka stok: hasil Uji takar, belanja rutin, catatan tim, jejak perubahan, promo, dan pesan antar.
+ * Semuanya satu tabel dan satu jalan cadangan. Tidak ada yang mengubah hitungan laporan stok; promo dan pesan antar hanya
+ * dipakai Rapor Menu.
  */
 sealed interface Tambahan {
     val id: String
@@ -29,6 +34,20 @@ sealed interface Tambahan {
                 "rutin" -> BelanjaRutin(
                     id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("nama"), o.getDouble("jumlah"), o.getString("satuan"), o.getLong("nilai_rp"),
                 ).takeIf { it.jumlah > 0 }
+                "tim" -> CatatanTim(
+                    id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("bahan_id"), o.getString("isi"), o.kata("foto"),
+                )
+                "ubah" -> Perubahan(
+                    id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("jenis"), o.getString("nama"),
+                    Keadaan.dari(o.getJSONObject("lama")), o.optJSONObject("baru")?.let(Keadaan::dari),
+                )
+                "promo" -> Promo(
+                    id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("menu_id"),
+                    Rentang(LocalDate.parse(o.getString("dari")), LocalDate.parse(o.getString("sampai"))), o.getDouble("porsi"), o.getLong("harga"),
+                ).takeIf { it.porsi > 0 }
+                "antar" -> SetelanAntar(
+                    Instant.ofEpochMilli(o.getLong("saat")), PesanAntar(o.getDouble("bagian"), o.getDouble("potongan"), o.getDouble("naik")),
+                )
                 else -> null
             }
         }
@@ -40,6 +59,10 @@ val Tambahan.kunci: String
     get() = when (this) {
         is UjiTakar -> "uji:$id"
         is BelanjaRutin -> "rutin:$id"
+        is CatatanTim -> "tim:$id"
+        is Perubahan -> "ubah:$id"
+        is Promo -> "promo:$id"
+        is SetelanAntar -> "antar:$id"
     }
 
 /** Hasil timbang satu bahan untuk beberapa porsi. [resep]: takaran per porsi di resep saat diuji. */
@@ -70,6 +93,55 @@ data class BelanjaRutin(
     val nilaiRp: Long,
 ) : Tambahan {
     override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("nama", nama).put("jumlah", jumlah).put("satuan", satuan).put("nilai_rp", nilaiRp)
+}
+
+/** Pesan untuk tim tentang satu bahan. [foto]: nama berkas di HP ini; fotonya sendiri tidak ikut dicadangkan. */
+data class CatatanTim(override val id: String, override val saat: Instant, val bahanId: String, val isi: String, val foto: String? = null) : Tambahan {
+    override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("bahan_id", bahanId).put("isi", isi).put("foto", foto ?: JSONObject.NULL)
+}
+
+/** Angka satu catatan pada satu saat. */
+data class Keadaan(val jumlah: Double, val satuan: String, val nilaiRp: Long?, val tanggal: LocalDate) {
+    fun data(): JSONObject = JSONObject().put("jumlah", jumlah).put("satuan", satuan).put("nilai_rp", nilaiRp ?: JSONObject.NULL).put("tanggal", tanggal.toString())
+
+    companion object {
+        fun dari(o: JSONObject) = Keadaan(
+            o.getDouble("jumlah"), o.getString("satuan"), if (o.isNull("nilai_rp")) null else o.getLong("nilai_rp"), LocalDate.parse(o.getString("tanggal")),
+        )
+    }
+}
+
+/**
+ * Jejak satu catatan yang dibetulkan atau dihapus (01_mekanisme.md §9). [jenis]: kode [JenisCatatan], [HITUNG], atau [JUAL].
+ * [nama] kosong bila yang berubah satu hitungan atau satu catatan penjualan utuh. [baru] null: dihapus.
+ */
+data class Perubahan(
+    override val id: String,
+    override val saat: Instant,
+    val jenis: String,
+    val nama: String,
+    val lama: Keadaan,
+    val baru: Keadaan?,
+) : Tambahan {
+    override fun data(): JSONObject =
+        JSONObject().put("saat", saat.toEpochMilli()).put("jenis", jenis).put("nama", nama).put("lama", lama.data()).put("baru", baru?.data() ?: JSONObject.NULL)
+
+    companion object {
+        const val HITUNG = "hitung"
+        const val JUAL = "jual"
+    }
+}
+
+/** Porsi satu menu yang terjual dengan harga promo di [rentang]. */
+data class Promo(override val id: String, override val saat: Instant, val menuId: String, val rentang: Rentang, val porsi: Double, val harga: Long) : Tambahan {
+    override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("menu_id", menuId)
+        .put("dari", rentang.dari.toString()).put("sampai", rentang.sampai.toString()).put("porsi", porsi).put("harga", harga)
+}
+
+/** Satu untuk seluruh usaha, jadi kuncinya tetap. */
+data class SetelanAntar(override val saat: Instant, val isi: PesanAntar) : Tambahan {
+    override val id get() = "pesan"
+    override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("bagian", isi.bagian).put("potongan", isi.potongan).put("naik", isi.naik)
 }
 
 interface SimpananTambahan {
@@ -103,6 +175,46 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, private val j
     val rutin: List<BelanjaRutin> get() = daftar.filterIsInstance<BelanjaRutin>().asReversed()
 
     fun rutin(nama: String, satuan: String): BelanjaRutin? = rutin.find { samaNama(it.nama, nama) && it.satuan == satuan }
+
+    fun tim(bahanId: String): List<CatatanTim> = daftar.filterIsInstance<CatatanTim>().filter { it.bahanId == bahanId }
+
+    /** Yang terbaru di atas. */
+    val perubahan: List<Perubahan> get() = daftar.filterIsInstance<Perubahan>()
+
+    val antar: PesanAntar? get() = daftar.firstNotNullOfOrNull { (it as? SetelanAntar)?.isi }
+    val promo: List<Promo> get() = daftar.filterIsInstance<Promo>()
+
+    /** Mencatat apa yang berubah. Hasilnya menghapus jejaknya lagi bila perubahannya diurungkan. */
+    private fun jejak(isi: List<Perubahan>): () -> Unit {
+        isi.forEach(::simpan)
+        return { isi.forEach(::hapus) }
+    }
+
+    private fun perubahan(jenis: String, nama: String, lama: Keadaan, baru: Keadaan?) = Perubahan(idBaru(), sekarang(), jenis, nama, lama, baru).takeIf { lama != baru }
+
+    fun diubah(lama: Catatan, baru: Catatan?, zona: ZoneId): () -> Unit {
+        fun Catatan.keadaan() = Keadaan(jumlah, satuan, nilaiRp, saat.atZone(zona).toLocalDate())
+        return jejak(listOfNotNull(perubahan(lama.jenis.kode, lama.nama, lama.keadaan(), baru?.keadaan())))
+    }
+
+    /** Hitungan yang dihapus utuh menjadi satu jejak; yang dibetulkan satu jejak per bahan yang angkanya berubah. */
+    fun diubah(lama: Hitungan, baru: Hitungan?): () -> Unit {
+        if (baru == null) return jejak(listOfNotNull(perubahan(Perubahan.HITUNG, "", Keadaan(lama.isi.size.toDouble(), "bahan", null, lama.sampai), null)))
+        val kini = baru.isi.associateBy { it.bahanId }
+        return jejak(
+            lama.isi.mapNotNull { x ->
+                perubahan(
+                    Perubahan.HITUNG, x.nama, Keadaan(x.jumlah, x.kemasan, null, lama.sampai),
+                    kini[x.bahanId]?.let { Keadaan(it.jumlah, it.kemasan, null, baru.sampai) },
+                )
+            },
+        )
+    }
+
+    fun diubah(lama: List<Penjualan>, baru: List<Penjualan>): () -> Unit {
+        fun Penjualan.keadaan() = Keadaan(porsi.toDouble(), "porsi", rupiah, rentang.dari)
+        return jejak(lama.mapNotNull { l -> perubahan(Perubahan.JUAL, "", l.keadaan(), baru.find { it.rentang.bentrok(l.rentang) }?.keadaan()) })
+    }
 
     /** Uji terakhir untuk tiap menu yang memakai bahan ini. */
     fun uji(bahanId: String): List<UjiTakar> = daftar.filterIsInstance<UjiTakar>().filter { it.bahanId == bahanId }.distinctBy { it.menuId }

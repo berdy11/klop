@@ -87,3 +87,19 @@ fun hitungRapor(menu: List<MenuJual>): HasilRapor {
  */
 fun batasAman(terjual: Double, untungLama: Long, untungBaru: Long): Long? =
     if (untungLama <= 0 || untungBaru <= 0) null else ceil(terjual * untungLama / untungBaru - 1e-9).toLong()
+
+/**
+ * Jualan lewat aplikasi pesan antar, semuanya diisi pengguna. [bagian]: porsi pesanan yang datang dari sana, [potongan]: yang diambil
+ * aplikasinya dari harga di sana, [naik]: seberapa lebih mahal harganya di sana. Semua dari 0 sampai 1.
+ */
+data class PesanAntar(val bagian: Double, val potongan: Double, val naik: Double = 0.0) {
+    /** Uang yang diterima dari tiap rupiah harga jual, dirata-rata dengan pembeli di tempat. */
+    val sisa: Double get() = (1 - bagian) + bagian * (1 + naik) * (1 - potongan)
+}
+
+/** Harga rata-rata bila [promo] porsi di antaranya terjual dengan [hargaPromo]. */
+fun hargaDenganPromo(harga: Double, porsi: Double, promo: Double, hargaPromo: Long): Double {
+    if (porsi <= 0) return harga
+    val kena = promo.coerceIn(0.0, porsi)
+    return (harga * (porsi - kena) + hargaPromo * kena) / porsi
+}

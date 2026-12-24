@@ -277,7 +277,9 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
         // Ketukan kedua saat layarnya sedang berganti diabaikan (butir 86).
         if (disimpan) return
         disimpan = true
-        onTersimpan(cek.simpan(daftar, jual, ganti, lewati, tambahkan))
+        val h = cek.simpan(daftar, jual, ganti, lewati, tambahkan)
+        val lepasJejak = usaha.tambahan.diubah(ganti + listOfNotNull(tambahkan), h.penjualan)
+        onTersimpan(HasilImpor(h.penjualan, h.menunggu) { h.urungkan(); lepasJejak() })
     }
 
     Isi(stringResource(R.string.impor_cek_judul), ringkasBaca(cek)) {

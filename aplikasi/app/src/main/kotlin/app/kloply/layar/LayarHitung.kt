@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import app.kloply.Bahan
 import app.kloply.BahanHitung
 import app.kloply.BukuHitungan
+import app.kloply.BukuTambahan
 import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.LinkHitung
@@ -88,6 +89,7 @@ fun LayarHitung(
     link: LinkHitung? = null,
     onBagikan: () -> Unit = {},
     onSetuju: () -> Unit = {},
+    tambahan: BukuTambahan = remember { BukuTambahan() },
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -356,9 +358,11 @@ fun LayarHitung(
                 if (dibuka === i) {
                     dibuka = null
                     if (i.berubah(h)) {
-                        riwayat.taruh(h.copy(isi = i.hasil(h)))
+                        val baru = h.copy(isi = i.hasil(h))
+                        riwayat.taruh(baru)
+                        val lepasJejak = tambahan.diubah(h, baru)
                         umpan(Bunyi.SIMPAN)
-                        kabari(teks.getString(R.string.hitung_diperbarui), R.string.umum_urungkan) { riwayat.taruh(h) }
+                        kabari(teks.getString(R.string.hitung_diperbarui), R.string.umum_urungkan) { riwayat.taruh(h); lepasJejak() }
                     }
                 }
             },
@@ -366,8 +370,9 @@ fun LayarHitung(
                 if (dibuka === i) {
                     dibuka = null
                     riwayat.hapus(h)
+                    val lepasJejak = tambahan.diubah(h, null)
                     umpan(Bunyi.HAPUS)
-                    kabari(teks.getString(R.string.hitung_dihapus, tanggal(h.sampai)), R.string.umum_urungkan) { riwayat.taruh(h) }
+                    kabari(teks.getString(R.string.hitung_dihapus, tanggal(h.sampai)), R.string.umum_urungkan) { riwayat.taruh(h); lepasJejak() }
                 }
             },
         )

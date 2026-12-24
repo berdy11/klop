@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import app.kloply.tema.Lembar
 import app.kloply.tema.Penggeser
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTeks
 import app.kloply.tema.hurufBesar
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -66,12 +68,15 @@ private val NilaiMenu.arah: Int
 
 /** Bagaimana kalau harganya diganti. Semuanya hitungan; tidak ada tebakan berapa pembeli yang bertahan. */
 @Composable
-fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () -> Unit) {
+fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Boolean = false, onPromo: (() -> Unit)? = null, onTutup: () -> Unit) {
     val w = Kloply.warna
     val m = n.menu
     val rata = r.hasil.rataUntung.roundToLong()
-    val untungKini = hargaKini - m.modal
-    val perlu = if (r.belum == null) maxOf(0L, rata - untungKini) else 0L
+    // Harga yang ditulis di daftar menu, dikurangi potongan pesan antar bila ada.
+    fun bersih(harga: Long) = (harga * r.sisa).roundToLong()
+    val untungKini = bersih(hargaKini) - m.modal
+    val perlu = if (r.belum == null) ceil(maxOf(0L, rata - untungKini) / r.sisa).toLong() else 0L
+    val tercatat = r.hargaTercatat[m.id] ?: m.harga
     val terbesar = maxOf(5_000f, ceil(perlu * 1.2 / 1000).toFloat() * 1000)
     var geser by rememberSaveable { mutableFloatStateOf(if (perlu > 0) ceil(perlu / 500.0).toFloat() * 500 else 1_000f) }
     var ketik by rememberSaveable { mutableStateOf("") }
@@ -87,6 +92,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () 
         kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
     ) {
         Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (m.harga != tercatat) Nilai(stringResource(R.string.simulasi_bersih), rupiah(m.harga), stringResource(R.string.simulasi_bersih_ket, rupiah(tercatat)))
             Nilai(stringResource(if (m.untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(m.untung)))
             if (golongan != null) {
                 Nilai(
@@ -96,9 +102,12 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () 
                 if (perlu > 0) Nilai(stringResource(R.string.simulasi_perlu), rupiah(perlu))
             }
         }
-        if (hargaKini != m.harga) {
+        if (onPromo != null && m.terjual > 0) {
+            TombolTeks(stringResource(if (adaPromo) R.string.promo_ubah else R.string.promo_catat), Modifier.padding(top = 4.dp).offset(x = (-12).dp), onClick = onPromo)
+        }
+        if (hargaKini != tercatat) {
             Text(
-                stringResource(R.string.simulasi_harga_beda, rupiah(hargaKini), rupiah(m.harga)), Modifier.padding(top = 8.dp),
+                stringResource(R.string.simulasi_harga_beda, rupiah(hargaKini), rupiah(tercatat)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.keterangan, color = w.teks2,
             )
         }
@@ -120,7 +129,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () 
             Text(rupiah(terbesar.toLong()), style = HurufKloply.keterangan, color = w.teks3)
         }
         IsianUang(stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, Modifier.padding(top = 16.dp))
-        Hasil(n, harga, harga - m.modal, beda)
+        Hasil(n, harga, bersih(harga) - m.modal, beda)
         Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
     }
 }

@@ -25,7 +25,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -39,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -61,6 +64,7 @@ import app.kloply.hariJualan
 import app.kloply.mesin.Dekat
 import app.kloply.mesin.Golongan
 import app.kloply.mesin.NilaiMenu
+import app.kloply.mesin.PesanAntar
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.angka
 import app.kloply.mesin.persen
@@ -68,7 +72,13 @@ import app.kloply.mesin.rentangHari
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.Promo
+import app.kloply.SetelanAntar
+import app.kloply.BukuTambahan
 import app.kloply.susunRapor
+import app.kloply.tema.Bunyi
+import app.kloply.tema.PesanBawah
+import app.kloply.tema.tanya
 import app.kloply.tema.BilahSub
 import app.kloply.tema.ChipPilihan
 import app.kloply.tema.GambarKosong
@@ -106,14 +116,26 @@ class AksiRapor(val kembali: () -> Unit, val penjualan: () -> Unit, val menu: (S
 
 /** Dihitung ulang hanya bila penjualan, menu, atau harganya berubah. */
 @Composable
-private fun ingatRapor(kelompok: Kelompok, rentang: Rentang?, jual: BukuPenjualan, daftar: DaftarMenu): RaporKelompok =
-    remember(kelompok, rentang, jual, daftar) {
-        derivedStateOf { susunRapor(kelompok, rentang ?: Rentang(jual.terakhir()), jual.isi, daftar) }
+private fun ingatRapor(kelompok: Kelompok, rentang: Rentang?, jual: BukuPenjualan, daftar: DaftarMenu, tambahan: BukuTambahan): RaporKelompok =
+    remember(kelompok, rentang, jual, daftar, tambahan) {
+        derivedStateOf { susunRapor(kelompok, rentang ?: Rentang(jual.terakhir()), jual.isi, daftar, tambahan.antar, tambahan.promo) }
     }.value
 
 /** Seberapa laku dan seberapa untung tiap menu, dibandingkan dengan kelompoknya sendiri (01_mekanisme.md §10). */
 @Composable
-fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKelompok: (Kelompok) -> Unit, aksi: AksiRapor) {
+fun LayarRapor(
+    daftar: DaftarMenu,
+    jual: BukuPenjualan,
+    kelompok: Kelompok,
+    onKelompok: (Kelompok) -> Unit,
+    aksi: AksiRapor,
+    tambahan: BukuTambahan = remember { BukuTambahan() },
+    pesan: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    val umpan = Kloply.umpan
+    val teks = LocalResources.current
+    var antar by rememberSaveable(stateSaver = IsianAntar.Penyimpan) { mutableStateOf<IsianAntar?>(null) }
+    var promo by rememberSaveable(stateSaver = IsianPromo.Penyimpan) { mutableStateOf<IsianPromo?>(null) }
     val w = Kloply.warna
     val s = sisi()
     val tepi = Modifier.padding(horizontal = s)
@@ -121,7 +143,7 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
     // Tanpa dipilih, rentangnya selalu 14 hari jualan terakhir.
     var dipilih by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
     val rentang = dipilih?.takeIf { hari.isNotEmpty() && it.dari >= hari.first() && it.sampai <= hari.last() } ?: rentangHari(hari, HARI_RAPOR)
-    val rapor = ingatRapor(kelompok, rentang, jual, daftar)
+    val rapor = ingatRapor(kelompok, rentang, jual, daftar, tambahan)
     var pilihRentang by rememberSaveable { mutableStateOf(false) }
     var cara by rememberSaveable { mutableStateOf(false) }
     var simulasi by rememberSaveable { mutableStateOf<String?>(null) }
@@ -131,6 +153,10 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
     val gulir = rememberLazyListState()
     val lingkup = rememberCoroutineScope()
     val navigasi = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    fun onKabar(isi: Int, urungkan: () -> Unit) {
+        lingkup.launch { if (pesan.tanya(teks.getString(isi), teks.getString(R.string.umum_urungkan))) urungkan() }
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), aksi.kembali) {
@@ -190,8 +216,10 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
                     if (isi.isNotEmpty()) item(key = g.name) { Bagian(stringResource(g.nama), isi, true, tepi) { simulasi = it } }
                 }
             }
+            if (rapor.hasil.terjual > 0) item { BarisAntar(tambahan.antar, tepi.padding(top = 24.dp)) { antar = IsianAntar.dari(tambahan.antar) } }
             if (rapor.hasil.terjual > 0) item { KakiRapor(rapor, tepi.padding(top = 24.dp)) }
         }
+        PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).navigationBarsPadding().padding(horizontal = s, vertical = 12.dp))
     }
 
     LembarUntuk(rentang.takeIf { pilihRentang }) { r ->
@@ -200,7 +228,73 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
     LembarBila(cara) { LembarCaraRapor(rapor) { cara = false } }
     LembarUntuk(simulasi) { id ->
         val n = rapor.hasil.menu.find { it.menu.id == id }
-        if (n != null) LembarSimulasi(n, rapor, daftar.menu(id)?.hargaJual ?: n.menu.harga) { simulasi = null }
+        fun promoKini() = tambahan.promo.find { it.menuId == id && it.rentang.bentrok(rapor.rentang) }
+        if (n != null) LembarSimulasi(
+            n, rapor, daftar.menu(id)?.hargaJual ?: rapor.hargaTercatat[id] ?: n.menu.harga, promoKini() != null,
+            // Satu lembar pada satu waktu: simulasinya ditutup dulu.
+            onPromo = { if (simulasi == id) { simulasi = null; promo = IsianPromo.dari(id, promoKini()) } },
+        ) { simulasi = null }
+    }
+    LembarUntuk(promo) { i ->
+        val lama = remember(i) { tambahan.promo.find { it.id == i.lama } }
+        val n = remember(i) { rapor.hasil.menu.find { it.menu.id == i.menuId } } ?: return@LembarUntuk
+        // Promo lama tetap di rentangnya sendiri, walau Rapor sedang menampilkan rentang lain.
+        val r = lama?.rentang ?: rapor.rentang
+        LembarPromo(
+            i, n.menu.nama, tanggalRentang(r), n.menu.terjual, rapor.hargaTercatat[i.menuId] ?: n.menu.harga,
+            onTutup = { if (promo === i) { promo = null; simulasi = i.menuId } },
+            onHapus = lama?.let { p ->
+                {
+                    if (promo === i) {
+                        promo = null
+                        tambahan.hapus(p)
+                        umpan(Bunyi.HAPUS)
+                        onKabar(R.string.promo_dihapus) { tambahan.simpan(p) }
+                    }
+                }
+            },
+        ) { porsi, harga ->
+            if (promo === i) {
+                promo = null
+                val baru = Promo(lama?.id ?: tambahan.idBaru(), tambahan.sekarang(), i.menuId, r, porsi, harga)
+                tambahan.simpan(baru)
+                umpan(Bunyi.SIMPAN)
+                onKabar(R.string.promo_tersimpan) { if (lama == null) tambahan.hapus(baru) else tambahan.simpan(lama) }
+            }
+        }
+    }
+    LembarUntuk(antar) { i ->
+        fun ganti(baru: PesanAntar?, kabar: Int) {
+            if (antar !== i) return
+            antar = null
+            val lama = tambahan.antar
+            fun pasang(p: PesanAntar?) = SetelanAntar(tambahan.sekarang(), p ?: PesanAntar(0.0, 0.0)).let { if (p == null) tambahan.hapus(it) else tambahan.simpan(it) }
+            pasang(baru)
+            umpan(if (baru == null) Bunyi.HAPUS else Bunyi.SIMPAN)
+            onKabar(kabar) { pasang(lama) }
+        }
+        LembarAntar(
+            i, { if (antar === i) antar = null }, if (tambahan.antar == null) null else ({ ganti(null, R.string.antar_dihapus) }),
+        ) { ganti(it, R.string.antar_tersimpan) }
+    }
+}
+
+/** Potongan aplikasi pesan antar berlaku untuk semua menu, jadi pengaturannya cukup satu. */
+@Composable
+private fun BarisAntar(isi: PesanAntar?, modifier: Modifier, onClick: () -> Unit) {
+    val w = Kloply.warna
+    Row(
+        modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.antar_judul), style = HurufKloply.isi, color = w.teks)
+            Text(
+                if (isi == null) stringResource(R.string.antar_kosong) else stringResource(R.string.antar_isi, persen(isi.bagian, 0), persen(isi.potongan)),
+                Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+            )
+        }
+        Panah()
     }
 }
 
@@ -440,11 +534,11 @@ fun LembarCaraRapor(r: RaporKelompok, onTutup: () -> Unit) {
 
 /** Pintu ke Rapor Menu di tab Menu, dengan satu kalimat yang paling berguna untuk kelompok yang sedang dibuka. */
 @Composable
-fun KartuRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, modifier: Modifier, onBuka: () -> Unit) {
+fun KartuRapor(daftar: DaftarMenu, jual: BukuPenjualan, tambahan: BukuTambahan, kelompok: Kelompok, modifier: Modifier, onBuka: () -> Unit) {
     val w = Kloply.warna
     val hari = remember(jual) { derivedStateOf { hariJualan(jual.isi) } }.value
     val rentang = rentangHari(hari, HARI_RAPOR)
-    val rapor = ingatRapor(kelompok, rentang, jual, daftar)
+    val rapor = ingatRapor(kelompok, rentang, jual, daftar, tambahan)
     Column(
         modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

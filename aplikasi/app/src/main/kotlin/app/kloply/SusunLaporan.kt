@@ -4,9 +4,11 @@ import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Belanja
 import app.kloply.mesin.PeriodeBahan
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.TerbuangTercatat
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.kunciKasir
+import app.kloply.mesin.lonjakanTerbuang
 import app.kloply.mesin.satuanBaca
 import app.kloply.mesin.tanggalRentang
 import java.time.Duration
@@ -113,17 +115,24 @@ fun susunLaporan(
     // Kebiasaan bahan selalu dari laporan-laporan sebelum periode ini, supaya laporan lama tidak berubah statusnya.
     val biasa = (awal - BATAS_TREN + 1).coerceAtLeast(0) until awal
     val rasio = HashMap<String, MutableList<Double>>()
+    val terbuang = HashMap<String, MutableList<TerbuangTercatat>>()
     val tren = ArrayList<TitikTren>()
     for (i in minOf(trenAwal, biasa.first)..trenAkhir) {
         val p = data.hitung(riwayat[i], riwayat[i + 1], emptyMap())
         if (i >= trenAwal && p.bahan.isNotEmpty()) tren += TitikTren(p.rentang, p.hilangRp)
-        if (i in biasa) p.bahan.forEach { (id, b) -> b.hasil.rasio?.let { rasio.getOrPut(id) { ArrayList() } += it } }
+        if (i in biasa) p.bahan.forEach { (id, b) ->
+            b.hasil.rasio?.let { rasio.getOrPut(id) { ArrayList() } += it }
+            terbuang.getOrPut(id) { ArrayList() } += TerbuangTercatat(b.hasil.sudahJelasRp ?: 0, p.rentang.lama)
+        }
     }
 
     val p = data.hitung(riwayat[awal], riwayat[akhir + 1], rasio, banyak)
     val banding = if (awal < banyak) null else data.hitung(riwayat[awal - banyak], riwayat[awal], emptyMap(), banyak)
     return Laporan(
-        usaha = "", rentang = tanggalRentang(p.rentang), bahan = p.bahan.map { it.second }, mingguLalu = emptyList(), cakupan = p.cakupan,
+        usaha = "", rentang = tanggalRentang(p.rentang), bahan = p.bahan.map { (id, b) ->
+            val biasanya = lonjakanTerbuang(TerbuangTercatat(b.hasil.sudahJelasRp ?: 0, p.rentang.lama), terbuang[id].orEmpty(), b.aturan.batasRp)
+            if (biasanya == null) b else b.copy(terbuangBiasa = biasanya)
+        }, mingguLalu = emptyList(), cakupan = p.cakupan,
         sendiri = LaporanSendiri(
             p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.belumCocok, p.resepContoh, p.dibagiRata,
             banding?.takeIf { it.bahan.isNotEmpty() && abs(it.rentang.lama - p.rentang.lama) <= banyak }?.hilangRp,

@@ -174,7 +174,7 @@ class CatatTest {
         aturan.onNodeWithText("Atur tempat simpan").performClick()
         aturan.onNodeWithText("Simpan").performClick()
         aturan.onNodeWithText("Pilih tempatnya dulu").assertIsDisplayed()
-        aturan.onNodeWithText("Tempat lain").performScrollTo().performClick()
+        aturan.onNodeWithText("Di tempat lain").performScrollTo().performClick()
         aturan.onNodeWithContentDescription("Nama tempatnya").performTextReplacement("gudang")
         centang(terakhir).performScrollTo().performClick().assertIsOn()
         // Nama yang masih diketik ikut memindahkan yang sudah dicentang.

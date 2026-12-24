@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BukuPenjualan
+import app.kloply.BukuTambahan
 import app.kloply.DaftarMenu
 import app.kloply.Kelompok
 import app.kloply.Menu
@@ -78,6 +79,7 @@ fun LayarMenu(
     onTerbuka: () -> Unit,
     onRapor: () -> Unit,
     onResep: (String) -> Unit,
+    tambahan: BukuTambahan = remember { BukuTambahan() },
 ) {
     val w = Kloply.warna
     val s = sisi()
@@ -172,7 +174,7 @@ fun LayarMenu(
                 }
             }
         }
-        item { KartuRapor(daftar, jual, kelompok, tepi.padding(top = 20.dp), onRapor) }
+        item { KartuRapor(daftar, jual, tambahan, kelompok, tepi.padding(top = 20.dp), onRapor) }
         item { JudulBagian(stringResource(R.string.menu_judul), tepi) }
         if (semua.size > 20) {
             item {
@@ -217,7 +219,7 @@ fun LayarMenu(
         if (i.ubahNama) {
             // Setelah disimpan namanya memang sudah ada; lembar yang sedang turun tidak ikut menegur.
             val dipakai = isian === i && daftar.cariMenu(i.nama).let { it != null && it.id != i.id }
-            LembarNamaMenu(i, dipakai, { tutup(i) }, { simpan(i) })
+            LembarNamaMenu(i, dipakai, { tutup(i) }, { simpan(i) }, m?.takeIf { jual.pernah(it.id) }?.kelompok)
         } else if (m != null) {
             LembarMenu(
                 i, daftar.modal(m), onTutup = { tutup(i) }, onSimpan = { simpan(i) },

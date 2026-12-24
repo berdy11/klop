@@ -236,4 +236,6 @@ private fun JSONObject.bulat(kunci: String): Long? = if (isNull(kunci)) null els
 
 internal fun JSONObject.ukuran(): Map<String, Double> = keys().asSequence().associateWith { getDouble(it) }.filterValues { it > 0 }
 
+internal fun JSONObject.kata(kunci: String): String? = if (isNull(kunci)) null else getString(kunci)
+
 internal fun JSONObject.pecahan(kunci: String): Double? = if (isNull(kunci)) null else getDouble(kunci)

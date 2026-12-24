@@ -3,7 +3,9 @@ package app.kloply
 import app.kloply.mesin.HasilRapor
 import app.kloply.mesin.MenuJual
 import app.kloply.mesin.Modal
+import app.kloply.mesin.PesanAntar
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.hargaDenganPromo
 import app.kloply.mesin.hitungRapor
 import java.time.LocalDate
 import kotlin.math.roundToLong
@@ -31,6 +33,10 @@ data class RaporKelompok(
     val resepContoh: Boolean,
     /** Ada total beberapa hari yang melewati ujung rentang, jadi dibagi rata per hari (perkiraan). */
     val dibagiRata: Boolean,
+    /** Harga jual rata-rata yang tercatat, sebelum dikurangi promo dan potongan pesan antar. */
+    val hargaTercatat: Map<String, Long> = emptyMap(),
+    /** Uang yang diterima dari tiap rupiah harga jual; di bawah 1 bila ada potongan pesan antar. */
+    val sisa: Double = 1.0,
 )
 
 /** Syarat tampil Rapor Menu, aturan Kloply [D] (01_mekanisme.md §10): dua akhir pekan ikut terhitung. */
@@ -44,9 +50,16 @@ private class Jumlah(var porsi: Double = 0.0, var rupiah: Double = 0.0, val harg
 
 /**
  * Rapor satu kelompok menu (01_mekanisme.md §10). Yang ikut adalah menu yang masih ada di daftar dan jumlah
- * terjualnya ditulis di rentang ini, termasuk yang ditulis 0.
+ * terjualnya ditulis di rentang ini, termasuk yang ditulis 0. Harganya bersih: sudah dikurangi promo dan potongan pesan antar.
  */
-fun susunRapor(kelompok: Kelompok, rentang: Rentang, penjualan: List<Penjualan>, daftar: DaftarMenu): RaporKelompok {
+fun susunRapor(
+    kelompok: Kelompok,
+    rentang: Rentang,
+    penjualan: List<Penjualan>,
+    daftar: DaftarMenu,
+    antar: PesanAntar? = null,
+    promo: List<Promo> = emptyList(),
+): RaporKelompok {
     val menu = daftar.menu.filter { it.kelompok == kelompok }
     val dariId = menu.associateBy { it.id }
     val jumlah = HashMap<String, Jumlah>()
@@ -78,6 +91,8 @@ fun susunRapor(kelompok: Kelompok, rentang: Rentang, penjualan: List<Penjualan>,
     val lengkap = ArrayList<MenuJual>()
     val belumLengkap = ArrayList<MenuKurang>()
     val berubah = ArrayList<String>()
+    val tercatat = HashMap<String, Long>()
+    val sisa = antar?.sisa ?: 1.0
     var contoh = false
     menu.forEach { m ->
         val j = jumlah[m.id] ?: return@forEach
@@ -88,7 +103,11 @@ fun susunRapor(kelompok: Kelompok, rentang: Rentang, penjualan: List<Penjualan>,
             harga == null -> belumLengkap += MenuKurang(m.id, m.nama, j.porsi, Kurang.HARGA)
             modal is Modal.HargaKurang -> belumLengkap += MenuKurang(m.id, m.nama, j.porsi, Kurang.HARGA_BAHAN)
             modal is Modal.Ada -> {
-                lengkap += MenuJual(m.id, m.nama, j.porsi, harga, modal.rp)
+                val kena = promo.filter { it.menuId == m.id && it.rentang.bentrok(rentang) }
+                val porsiPromo = kena.sumOf { it.porsi * it.rentang.irisan(rentang) / it.rentang.lama }
+                val hargaPromo = if (porsiPromo > 0) kena.sumOf { it.harga * it.porsi * it.rentang.irisan(rentang) / it.rentang.lama } / porsiPromo else 0.0
+                tercatat[m.id] = harga
+                lengkap += MenuJual(m.id, m.nama, j.porsi, (hargaDenganPromo(harga.toDouble(), j.porsi, porsiPromo, hargaPromo.roundToLong()) * sisa).roundToLong(), modal.rp)
                 if (j.harga.size > 1) berubah += m.nama
                 if (m.contoh) contoh = true
             }
@@ -109,6 +128,6 @@ fun susunRapor(kelompok: Kelompok, rentang: Rentang, penjualan: List<Penjualan>,
             hasil.samaSemua -> BelumRapor.SAMA
             else -> null
         },
-        belumLengkap, berubah, menu.filter { it.id !in jumlah }.map { it.nama }, contoh, dibagi,
+        belumLengkap, berubah, menu.filter { it.id !in jumlah }.map { it.nama }, contoh, dibagi, tercatat, sisa,
     )
 }
