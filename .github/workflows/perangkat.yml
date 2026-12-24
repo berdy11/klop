@@ -1,0 +1,63 @@
+# Aplikasi dijalankan di emulator dengan papan ketik sungguhan: potret, rekaman, dan waktu bingkai.
+# Dijalankan dengan sengaja saja, karena lama. Tidak mengirim apa pun ke server.
+name: Uji perangkat
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/perangkat.yml", "aplikasi/alat/perangkat.py"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perangkat-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CITRA: system-images;android-35;google_apis;x86_64
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+      - name: Rakit, sambil memasang emulator
+        env:
+          KLOPLY_SERVER_KUNCI: ${{ secrets.KLOPLY_SERVER_KUNCI }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ALAT=$ANDROID_HOME/cmdline-tools/latest/bin
+          ($ALAT/sdkmanager --install emulator platform-tools "$CITRA" </dev/null >pasang.log 2>&1; echo "pasang: $?" >>pasang.log) &
+          TUGAS=":app:assembleDebug"
+          grep -q 'create("uji")' aplikasi/app/build.gradle.kts && TUGAS="$TUGAS :app:assembleUji"
+          (cd aplikasi && gradle $TUGAS --console=plain)
+          wait; tail -3 pasang.log
+          echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
+      - name: Jalankan
+        run: |
+          export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+          D=aplikasi/app/build/outputs/apk
+          APK="debug=$(ls $D/debug/*.apk)"
+          [ -d $D/uji ] && APK="$APK uji=$(ls $D/uji/*.apk)"
+          python3 aplikasi/alat/perangkat.py hasil $APK
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hasil-perangkat
+          path: |
+            hasil
+            emulator.log
+          retention-days: 14
