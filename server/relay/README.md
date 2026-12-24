@@ -80,6 +80,10 @@ Isian yang sedang diketik tidak boleh tertutup papan ketik atau tombol bawah (te
 
 Sumber, dibuka 25 Des 2026: https://developer.chrome.com/blog/viewport-resize-behavior dan https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets. Dites di `web/uji/halaman.test.mjs` (tiga cara, disimulasikan) dan `.github/workflows/ponsel.yml` (Chrome 124 di emulator dengan papan ketik sungguhan, dijalankan bila perlu). Belum dicoba di iPhone sungguhan.
 
+## Halaman lain di alamat yang sama
+
+`privacy.html`, `terms.html`, dan `delete-account.html` ikut terbit di `go.kloply.cloud`, tetapi hanya setelah pemilik mengisi ketiga baris di `web/identitas.properties`. Selama ada yang kosong, `web/rakit.sh` membuang ketiganya dan aplikasi tidak menampilkan tautannya.
+
 ## Memasang
 
 1. **Supabase: selesai 25 Des 2026** (migrasi `relay_001_relay` dan `relay_002_jadwal`). Sudah diuji di server: link dibuat, dibuka, diisi lewat halaman karyawan, diambil, dan dihapus; tabel dan pembersihnya tertutup dari luar; penjadwalnya berjalan. Data ujinya sudah dihapus. Peringatan Supabase bahwa lima fungsi `relay_*` bisa dipanggil tanpa masuk memang disengaja, karena karyawan tidak punya akun.

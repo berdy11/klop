@@ -107,7 +107,8 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
     if (tepiAngka != null) {
         sisa.toList().forEachIndexed { i, s ->
             val n = s.namaTanpaAngka(tepiAngka)?.takeIf { n -> !BUKAN_MENU.containsMatchIn(n) && baris.none { kunciKasir(it.nama) == kunciKasir(n) } } ?: return@forEachIndexed
-            baris += JualTerbaca(n, 0, ragu = Ragu.TakTerbaca, letak = s.ujung.sekitar(tepiKiri, tepiKanan))
+            val tebakan = angkaDariHuruf(s.ujung.teks)
+            baris += JualTerbaca(n, tebakan ?: 0, ragu = if (tebakan == null) Ragu.TakTerbaca else Ragu.KurangJelas, letak = s.ujung.sekitar(tepiKiri, tepiKanan))
             sisa -= s
             // Omzetnya di baris berikutnya ikut milik menu ini.
             sisa.filter { it.uang && it.kata.minOf { k -> k.atas } - s.ujung.bawah in -s.ujung.tinggi..s.ujung.tinggi * 2 }.forEach { sisa -= it }
@@ -148,6 +149,15 @@ private fun KataFoto.sekitar(tepiKiri: Int, tepiKanan: Int): Letak {
 /** Huruf yang mirip angka di dalam sebuah angka: "4l" menjadi "41". */
 private fun angkaRapi(t: String): String =
     if (t.any { it.isDigit() } && POLA_MIRIP_ANGKA.matches(t)) t.replace('O', '0').replace('o', '0').replace(Regex("[Il|]"), "1") else t
+
+/**
+ * Angka yang bentuknya mirip huruf, hanya untuk kata di kolom angka: "A1" menjadi 41. Hasilnya selalu ditandai samar, jadi
+ * pengguna memastikannya di samping potongan fotonya. Pasangan hurufnya [D]; "4" menjadi "A" terjadi di uji emulator.
+ */
+private fun angkaDariHuruf(t: String): Long? =
+    t.map { c -> HURUF_MIRIP_ANGKA[c] ?: c }.joinToString("").takeIf { s -> s.length <= 4 && s.all { it in '0'..'9' } }?.toLong()?.takeIf { it > 0 }
+
+private val HURUF_MIRIP_ANGKA = mapOf('A' to '4', 'O' to '0', 'o' to '0', 'I' to '1', 'l' to '1', '|' to '1', 'S' to '5', 's' to '5', 'B' to '8', 'G' to '6', 'Z' to '2', 'z' to '2')
 
 /** Tanggal lengkap di mana pun di barisnya, atau tanggal pendek yang berdiri sendiri. "Ayam 1/2 ekor 12" bukan tanggal. */
 private fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {

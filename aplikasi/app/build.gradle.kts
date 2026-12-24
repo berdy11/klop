@@ -1,3 +1,4 @@
+import java.io.IOException
 import java.net.URI
 import java.security.MessageDigest
 
@@ -122,10 +123,23 @@ abstract class AmbilDataBaca : DefaultTask() {
 
     @TaskAction
     fun ambil() = sidik.get().forEach { (nama, benar) ->
-        val isi = URI("${alamat.get()}/$nama").toURL().openStream().use { it.readBytes() }
+        val isi = unduh(URI("${alamat.get()}/$nama").toURL())
         val terbaca = MessageDigest.getInstance("SHA-256").digest(isi).joinToString("") { "%02x".format(it) }
         check(terbaca == benar) { "$nama berubah: $terbaca" }
         folder.file("tessdata/$nama").get().asFile.apply { parentFile.mkdirs() }.writeBytes(isi)
+    }
+
+    /** Server GitHub kadang menjawab 503 sebentar. */
+    private fun unduh(dari: URL): ByteArray {
+        repeat(4) { n ->
+            try {
+                return dari.openStream().use { it.readBytes() }
+            } catch (e: IOException) {
+                logger.lifecycle("${dari.path} belum bisa diunduh: ${e.message}")
+                Thread.sleep(5_000L * (n + 1))
+            }
+        }
+        return dari.openStream().use { it.readBytes() }
     }
 }
 

@@ -82,12 +82,15 @@ class BacaFotoTest {
             Rp 240.000
             Es Teh Manis              37
             Rp 222.000
-            Total 108
+            Roti Bakar                kn
+            Rp 60.000
+            Total 113
         """)
-        assertEquals(listOf("Cafe Latte" to 18L, "Americano" to 12L, "Es Teh Manis" to 37L, "Kopi Susu Gula Aren" to 0L), r.ringkas())
-        assertEquals(Ragu.TakTerbaca, r.baris.last().ragu)
+        assertEquals(listOf("Cafe Latte" to 18L, "Americano" to 12L, "Es Teh Manis" to 37L, "Kopi Susu Gula Aren" to 41L, "Roti Bakar" to 0L), r.ringkas())
+        // Keduanya tetap dipastikan pengguna: yang satu tinggal diiyakan, yang satu diketik.
+        assertEquals(listOf(Ragu.KurangJelas, Ragu.TakTerbaca), r.baris.takeLast(2).map { it.ragu })
         assertEquals(listOf("Nama menu Qty"), r.sisa)
-        assertEquals(108L to 67L, r.bedaTotal)
+        assertEquals(113L to 108L, r.bedaTotal)
     }
 
     @Test fun yangSamarDitandaiDanFotoBuramDitolak() {

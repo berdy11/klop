@@ -45,6 +45,13 @@ Keputusan Kloply: screenshot potret **1080 × 1920 px**, PNG [D].
 - **Uji thumbnail [D]:** perkecil setiap screenshot ke lebar 200 px dan ke grayscale. Headline dan angka utama harus tetap terbaca dan status tetap bisa dibedakan.
 - **Feature graphic:** satu pesan (tagline atau janji), logo Kloply, tanpa layar penuh yang padat teks.
 
+## Cara merakit
+
+1. Layarnya dari aplikasi yang sebenarnya: tes `toko*` di `aplikasi/app/src/test/kotlin/app/kloply/LayarTest.kt`, dirakit GitHub Actions. Hasil unduhannya disimpan di `desain/toko/layar/`.
+2. Susunan gambar, judul, grafis fitur, dan ikon: `desain/toko/gambar.html`, `grafis-fitur.html`, dan `ikon.html`.
+3. `bash desain/toko/rakit.sh` menulis semuanya ke `desain/toko/hasil/` dengan ukuran resmi.
+4. Lihat setiap gambar pada ukuran penuh, lebar 200 px, dan abu-abu sebelum dipakai. Jawaban isian Play Console ada di `kebijakan/isian_play_console.md`.
+
 ## Checklist selesai
 
 - [ ] Ukuran, format, dan jumlah sesuai tabel di atas, dicek ulang di halaman resmi pada hari pengerjaan.
