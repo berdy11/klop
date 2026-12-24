@@ -45,7 +45,7 @@ import app.kloply.tema.TombolUtama
 import app.kloply.tema.goyang
 import app.kloply.tema.hurufBesar
 
-private val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
+internal val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
 
 /** Satu hal yang kurang, di atas tombol utamanya (butir 62). */
 @Composable
@@ -60,7 +60,7 @@ internal fun Kurangnya(teks: String?, diminta: Boolean) {
 }
 
 @Composable
-private fun JudulIsian(teks: String) =
+internal fun JudulIsian(teks: String) =
     Text(teks, Modifier.padding(top = 20.dp, bottom = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
 
 /** Harga di bawah Rp500 hampir pasti kurang tiga nol (butir 87) [D]; tetap boleh disimpan. */
@@ -187,7 +187,7 @@ fun LembarNamaMenu(isian: IsianMenu, namaDipakai: Boolean, onTutup: () -> Unit, 
     }
 }
 
-private val satuanTakar = listOf("gram", "ml", "butir", "potong", "lembar", "ikat", "set")
+internal val satuanTakar = listOf("gram", "ml", "butir", "potong", "lembar", "ikat", "set")
 
 /** Mengetik nama sekaligus mencari: bahan yang sudah ada cukup diketuk sekali. */
 @Composable

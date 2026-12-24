@@ -1,5 +1,6 @@
 package app.kloply.layar
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -30,7 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -61,8 +65,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.kloply.BarisBahan
 import app.kloply.Laporan
+import app.kloply.LaporanSendiri
 import app.kloply.R
 import app.kloply.mesin.AturanStatus
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
@@ -75,6 +81,7 @@ import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.LembarBila
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolTeks
@@ -82,6 +89,7 @@ import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import java.time.LocalTime
+import kotlin.math.abs
 
 @Composable
 fun LayarBeranda(
@@ -98,12 +106,15 @@ fun LayarBeranda(
     onCatat: () -> Unit,
     onJual: () -> Unit,
     onMenu: () -> Unit,
-    /** Membuka rincian bahan dengan nama ini. */
-    onBahan: (String) -> Unit,
+    /** Membuka rincian bahan dengan nama ini, di laporan terbaru (null) atau di periode yang sedang dilihat. */
+    onBahan: (String, Rentang?) -> Unit,
     onLanjutkan: () -> Unit,
     /** Membuka atau menutup laporan contoh. */
     onContoh: (Boolean) -> Unit,
     jam: LocalTime = LocalTime.now(),
+    /** Periode yang ada laporannya, dari yang terlama. */
+    periode: List<Rentang> = emptyList(),
+    laporanUntuk: (Rentang) -> Laporan? = { null },
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -120,6 +131,11 @@ fun LayarBeranda(
         }
     }
     var lonceng by rememberSaveable { mutableStateOf(false) }
+    // Null berarti laporan terbaru. Kepalanya selalu laporan terbaru; hanya bagian laporan yang berganti (butir 81).
+    var dipilih by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
+    var pilihPeriode by rememberSaveable { mutableStateOf(false) }
+    val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
+    val dilihat = lama ?: laporan
     Box(Modifier.fillMaxSize()) {
         // Diukur lebih dulu supaya daftar tahu tinggi kepalanya, tetapi digambar di atas daftar.
         KepalaBeranda(
@@ -140,8 +156,17 @@ fun LayarBeranda(
                 if (persiapan.langkah != null) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
                 item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) { onContoh(true) } } }
             } else {
-                isiLaporan(laporan, tepi, onJual, onMenu, onBahan) { onContoh(false) }
+                isiLaporan(
+                    dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
+                    onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
+                )
             }
+        }
+    }
+    LembarUntuk(dilihat.sendiri?.rentang.takeIf { pilihPeriode }) { r ->
+        LembarPeriode(r, periode, onTutup = { pilihPeriode = false }) {
+            dipilih = it.takeIf { p -> p != periode.last() }
+            pilihPeriode = false
         }
     }
     LembarBila(lonceng) {
@@ -193,27 +218,27 @@ private fun LazyListScope.isiLaporan(
     onMenu: () -> Unit,
     onBahan: (String) -> Unit,
     onTutupContoh: () -> Unit,
+    /** Null bila hanya ada satu laporan, jadi tidak ada yang bisa dipilih. */
+    onPeriode: (() -> Unit)?,
 ) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
-    item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onTutupContoh) }
+    item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onPeriode, onTutupContoh) }
+    if (sendiri != null && !sendiri.terbaru) item { TotalPeriode(laporan, sendiri, tepi.padding(top = 4.dp)) }
     if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu) }
     if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
     if (laporan.terbesar.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }
-        item { KartuGeser(laporan.terbesar, onBahan) }
+        // Periode lain mulai lagi dari kartu pertamanya.
+        item { key(laporan.rentang) { KartuGeser(laporan.terbesar, onBahan) } }
     }
     if (laporan.lainnya.isNotEmpty()) {
         item { JudulBagian(stringResource(if (laporan.terbesar.isEmpty()) R.string.lapor_semua else R.string.beranda_lainnya), tepi) }
-        item {
-            Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-                laporan.lainnya.forEach { b -> BarisLain(b) { onBahan(b.nama) } }
-            }
-        }
+        item { DaftarRingkas(laporan.lainnya, tepi) { b -> BarisLain(b) { onBahan(b.nama) } } }
     }
     if (sendiri != null && sendiri.belumBisa.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.lapor_belum_bisa), tepi) }
-        item { DaftarBelumBisa(sendiri.belumBisa, tepi, onBahan) }
+        item { DaftarRingkas(sendiri.belumBisa, tepi) { b -> BarisBelumBisa(b) { onBahan(b.nama) } } }
     }
     if (adaHasil) {
         item {
@@ -221,6 +246,7 @@ private fun LazyListScope.isiLaporan(
                 stringResource(R.string.beranda_petunjuk),
                 laporan.cakupan?.let { stringResource(if (sendiri == null) R.string.beranda_cakupan else R.string.lapor_cakupan, persen(it, 0)) },
                 if (sendiri != null && sendiri.ke <= AturanStatus().periodeKalibrasi) stringResource(R.string.lapor_kalibrasi) else null,
+                if (sendiri != null && sendiri.banyak > 1) stringResource(R.string.periode_gabungan) else null,
             )
             Column(tepi.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 catatan.forEach { Text(it, style = HurufKloply.keterangan, color = Kloply.warna.teks3) }
@@ -231,7 +257,7 @@ private fun LazyListScope.isiLaporan(
 
 /** Rentangnya hanya teks sampai ada lebih dari satu laporan yang bisa dipilih (butir 81 dan 86). */
 @Composable
-private fun JudulLaporan(l: Laporan, modifier: Modifier, onTutupContoh: () -> Unit) {
+private fun JudulLaporan(l: Laporan, modifier: Modifier, onPeriode: (() -> Unit)?, onTutupContoh: () -> Unit) {
     val w = Kloply.warna
     Column(modifier.fillMaxWidth()) {
         FlowRow(
@@ -240,7 +266,21 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier, onTutupContoh: () -> Un
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.beranda_laporan), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
-            Text(l.rentang, style = HurufKloply.kecil, color = w.teks2)
+            if (onPeriode == null) {
+                Text(l.rentang, style = HurufKloply.kecil, color = w.teks2)
+            } else {
+                val nama = stringResource(R.string.periode_nama, l.rentang)
+                val ubah = stringResource(R.string.periode_ubah)
+                Row(
+                    // Bidang sentuhnya melebar ke tepi; tulisannya tetap sejajar dengan isi.
+                    Modifier.offset(x = 12.dp).clip(CircleShape).clickable(onClickLabel = ubah, role = Role.Button, onClick = onPeriode)
+                        .semantics { contentDescription = nama }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(l.rentang, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)
+                    Panah(putar = 90f, warna = w.teks2)
+                }
+            }
         }
         if (l.sendiri == null) {
             Text(stringResource(R.string.lapor_contoh), style = HurufKloply.keterangan, color = w.teks3)
@@ -249,12 +289,59 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier, onTutupContoh: () -> Un
     }
 }
 
+/** Total periode lama. Kepala Beranda tetap menampilkan laporan terbaru, jadi angkanya ditulis di sini (butir 81). */
+@Composable
+private fun TotalPeriode(l: Laporan, s: LaporanSendiri, modifier: Modifier) {
+    val w = Kloply.warna
+    if (l.bahan.isEmpty()) {
+        Text(stringResource(R.string.lapor_belum_utama), modifier, style = HurufKloply.isi, color = w.teks)
+        return
+    }
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(stringResource(R.string.lapor_hilang, l.rentang), style = HurufKloply.kecil, color = w.teks2)
+        Text(rupiah(l.hilangRp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks)
+        s.sebelumnya?.let { lalu ->
+            val beda = l.hilangRp - lalu
+            val rp = rupiah(abs(beda))
+            Text(
+                when {
+                    s.banyak == 1 && beda < 0 -> stringResource(R.string.lapor_turun, rp)
+                    s.banyak == 1 && beda > 0 -> stringResource(R.string.lapor_naik, rp)
+                    s.banyak == 1 -> stringResource(R.string.lapor_tetap)
+                    beda < 0 -> stringResource(R.string.periode_turun, rp, s.banyak)
+                    beda > 0 -> stringResource(R.string.periode_naik, rp, s.banyak)
+                    else -> stringResource(R.string.periode_tetap, s.banyak)
+                },
+                Modifier.padding(top = 2.dp), style = HurufKloply.kecil,
+                // Bahan hilang: turun hijau, naik merah (pilihan pemilik, 24 Des 2026).
+                color = if (beda < 0) w.amanTeks else if (beda > 0) w.besarTeks else w.teks2,
+            )
+        }
+    }
+}
+
+/** Beranda hanya menampilkan lima baris; sisanya lewat "Lihat semua" (butir 34). */
+@Composable
+private fun <T> DaftarRingkas(isi: List<T>, modifier: Modifier, baris: @Composable (T) -> Unit) {
+    var semua by rememberSaveable { mutableStateOf(false) }
+    val ringkas = !semua && isi.size > BARIS_RINGKAS
+    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+        isi.take(BARIS_RINGKAS).forEach { baris(it) }
+        if (ringkas) {
+            TombolTeks(stringResource(R.string.lapor_lihat_semua, isi.size), Modifier.padding(horizontal = 8.dp)) { semua = true }
+        }
+        AnimatedVisibility(semua && isi.size > BARIS_RINGKAS) { Column { isi.drop(BARIS_RINGKAS).forEach { baris(it) } } }
+    }
+}
+
+private const val BARIS_RINGKAS = 5
+
 /** Langsung di atas latar, tanpa kartu. Angka utamanya ada di kepala dan tidak ditulis dua kali (butir 76). */
 @Composable
 private fun Ringkasan(l: Laporan, modifier: Modifier) {
     Column(modifier) {
         // Dua titik belum menjadi tren; grafiknya menyusul setelah tiga laporan.
-        val tren = l.mingguLalu.size >= 2
+        val tren = (l.sendiri?.tren?.size ?: (l.mingguLalu.size + 1)) >= 3
         if (tren) Tren(l, Modifier)
         FlowRow(
             Modifier.padding(top = if (tren) 24.dp else 0.dp),
@@ -268,12 +355,19 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
     }
 }
 
-/** Tren mingguan: satu garis halus, bayangan lembut, dan titik di minggu ini (aturan butir 42 dan 47). */
+/**
+ * Tren mingguan: satu garis halus, bayangan lembut, dan titik di minggu ini (aturan butir 42 dan 47). Periode lama ditandai
+ * pita di belakang garisnya, dan titiknya pindah ke laporan terakhir di periode itu (butir 81).
+ */
 @Composable
 private fun Tren(l: Laporan, modifier: Modifier) {
     val w = Kloply.warna
-    val ini = l.sendiri?.let { tanggal(it.rentang.sampai) } ?: stringResource(R.string.beranda_ini)
-    val data = l.mingguLalu + (ini to l.hilangRp)
+    val sendiri = l.sendiri
+    val data = sendiri?.tren?.map { tanggal(it.rentang.sampai) to it.rp }
+        ?: (l.mingguLalu + (stringResource(R.string.beranda_ini) to l.hilangRp))
+    val terpilih = sendiri?.let { s -> s.tren.indices.filter { i -> s.tren[i].rentang.let { it.dari >= s.rentang.dari && it.sampai <= s.rentang.sampai } } }.orEmpty()
+    val pita = if (terpilih.isEmpty() || sendiri?.terbaru != false || terpilih.size == data.size) null else terpilih.first()..terpilih.last()
+    val titikPilih = terpilih.lastOrNull() ?: data.lastIndex
     val uraian = stringResource(if (l.sendiri == null) R.string.beranda_grafik else R.string.lapor_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
     // Tergambar dari kiri satu kali; setelah itu diam, juga saat kembali dari tab lain (butir 17).
     var sudah by rememberSaveable { mutableStateOf(false) }
@@ -286,6 +380,8 @@ private fun Tren(l: Laporan, modifier: Modifier) {
         Spacer(
             Modifier.fillMaxWidth().height(104.dp).drawWithCache {
                 val titik = titikTren(data.map { it.second }, size, 6.dp.toPx())
+                val tuju = titik[titikPilih]
+                val separuh = (titik.last().x - titik.first().x) / (titik.size - 1).coerceAtLeast(1) / 2
                 val garis = garisHalus(titik)
                 val bidang = Path().apply {
                     addPath(garis)
@@ -297,20 +393,27 @@ private fun Tren(l: Laporan, modifier: Modifier) {
                 val tebal = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
                 onDrawBehind {
                     val k = terbuka.value
+                    if (pita != null) {
+                        val kiri = (titik[pita.first].x - separuh).coerceAtLeast(0f)
+                        val kanan = (titik[pita.last].x + separuh).coerceAtMost(size.width)
+                        drawRoundRect(w.aksenPucat, Offset(kiri, 0f), Size(kanan - kiri, size.height), CornerRadius(10.dp.toPx()), alpha = 0.5f * k)
+                    }
                     clipRect(-tebal.width, -tebal.width, (size.width + 2 * tebal.width) * k, size.height + tebal.width) {
                         drawPath(bidang, bayangan)
                         drawPath(garis, w.aksen, style = tebal)
                     }
                     // Titik minggu ini muncul setelah garisnya sampai.
                     val muncul = ((k - 0.8f) / 0.2f).coerceIn(0f, 1f)
-                    drawCircle(w.latar, 6.5.dp.toPx() * muncul, titik.last())
-                    drawCircle(w.aksen, 4.dp.toPx() * muncul, titik.last())
+                    drawCircle(w.latar, 6.5.dp.toPx() * muncul, tuju)
+                    drawCircle(w.aksen, 4.dp.toPx() * muncul, tuju)
                 }
             },
         )
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(data.first().first, style = HurufKloply.keterangan, color = w.teks3)
-            if (data.size > 1) Text(ini, style = HurufKloply.keterangan, color = w.teksAksen)
+            if (data.size > 1) {
+                Text(data.last().first, style = HurufKloply.keterangan, color = if (titikPilih == data.lastIndex) w.teksAksen else w.teks3)
+            }
         }
     }
 }

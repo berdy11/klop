@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.swipeUp
 import app.kloply.layar.AksiRapor
 import app.kloply.layar.AksiRincian
 import app.kloply.layar.Borang
+import app.kloply.layar.IsianBahanHitung
 import app.kloply.layar.IsianHarga
 import app.kloply.layar.IsianHitungan
 import app.kloply.layar.IsianMenu
@@ -36,6 +38,7 @@ import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.LembarBahanHitung
 import app.kloply.layar.LembarCara
 import app.kloply.layar.LembarCaraRapor
 import app.kloply.layar.LembarCatat
@@ -45,6 +48,7 @@ import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LembarMenu
 import app.kloply.layar.LembarNamaMenu
 import app.kloply.layar.LembarPenjualan
+import app.kloply.layar.LembarPeriode
 import app.kloply.layar.LembarRentang
 import app.kloply.layar.LembarSimulasi
 import app.kloply.layar.LembarTambahBahan
@@ -479,13 +483,28 @@ class LayarTest {
         // Versi 4 belum mengenal tanda cadangan.
         dua.writableDatabase.run {
             execSQL("DROP TABLE cadangan")
+            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
             version = 4
         }
         dua.close()
         val tiga = BasisData(konteks)
         assertEquals(0, tiga.bacaTanda().size)
         assertEquals(d.menu.toList(), tiga.bacaMenu())
+        assertEquals(d.bahan.toList(), tiga.bacaBahan())
+        // Versi 5 belum mengenal bahan yang dipilih sendiri untuk dihitung.
+        tiga.writableDatabase.run {
+            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
+            version = 5
+        }
         tiga.close()
+        val empat = BasisData(konteks)
+        assertEquals(d.bahan.toList(), empat.bacaBahan())
+        val e = DaftarMenu(empat, BukuCatatan(empat))
+        e.hitungBahan(e.bahan.first(), false)
+        e.tambahBahanHitung("Tisu", "lembar", "pak", 250.0)
+        empat.close()
+        BasisData(konteks).use { assertEquals(e.bahan.toList(), it.bacaBahan()) }
+        assertEquals(listOf(false, true), listOf(e.bahan.first(), e.bahan.last()).map { it.dihitung })
     }
 
     private val seratus = List(100) { i -> Menu("m$i", "Menu nomor ${i + 1}", Kelompok.KOPI, 15_000, emptyList(), i) }
@@ -661,6 +680,7 @@ class LayarTest {
         BasisData(konteks).use { it.writableDatabase.apply { 
             listOf("terjual", "penjualan", "hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
             execSQL("ALTER TABLE menu DROP COLUMN arsip")
+            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
             version = 2
         } }
         val satu = BasisData(konteks)
@@ -822,6 +842,7 @@ class LayarTest {
         BasisData(konteks).use { it.writableDatabase.apply {
             listOf("hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
             execSQL("ALTER TABLE menu DROP COLUMN arsip")
+            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
             version = 3
         } }
         val satu = BasisData(konteks)
@@ -881,6 +902,246 @@ class LayarTest {
     }
 
     @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true) {} }
+
+    // ---- Periode laporan ----
+
+    /** Sembilan hitungan, jadi delapan laporan. Laporan 10–11 Des sengaja paling banyak hilangnya. */
+    private fun usahaBanyak(): Usaha {
+        val stok = listOf(
+            listOf(9.0, 60.0, 14.0, 6.0), listOf(8.2, 54.0, 12.9, 5.9), listOf(7.3, 48.5, 11.9, 5.7), listOf(6.5, 42.0, 10.8, 5.6),
+            listOf(5.7, 36.5, 9.7, 5.4), listOf(4.6, 28.0, 8.6, 5.3), listOf(3.8, 22.0, 7.5, 5.1), listOf(3.0, 16.5, 6.5, 5.0), listOf(2.1, 10.0, 5.4, 4.8),
+        )
+        val h = stok.mapIndexed { i, s -> hitunganPada(2 + 2 * i, *s.toDoubleArray()) }
+        val p = List(8) { i -> terjual("p$i", Rentang(des(3 + 2 * i), des(4 + 2 * i)), 0 to 32, 1 to 4, 4 to 4) }
+        return usaha(j = jual(p), r = riwayat(h))
+    }
+
+    private fun pilihPeriode(nama: String) {
+        aturan.onNodeWithContentDescription("Periode laporan", substring = true).performClick()
+        aturan.onNodeWithText(nama).performScrollTo().performClick()
+        aturan.waitForIdle()
+    }
+
+    @Test fun periodeLamaDipilihLaluRinciannyaDibuka() {
+        val u = usahaBerjalan()
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        pilihPeriode("Laporan sebelumnya")
+        aturan.onNodeWithContentDescription("Periode laporan 9–12\u00A0Des").assertExists()
+        aturan.onNodeWithText("Bahan hilang 9–12\u00A0Des").assertExists()
+        // Kepalanya tetap laporan terbaru.
+        aturan.onNodeWithText("Bahan hilang 13–16\u00A0Des").assertIsDisplayed()
+        val lama = u.laporanUntuk(Rentang(des(9), des(12)))!!
+        val nama = lama.bahan.maxBy { it.hasil.hilangRp ?: 0 }.nama
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(6)
+        aturan.onAllNodes(hasText(nama))[0].performScrollTo().performClick()
+        aturan.onNodeWithText("9–12\u00A0Des").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Kembali").performClick()
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(0)
+        aturan.onNodeWithContentDescription("Periode laporan 9–12\u00A0Des").assertExists()
+        pilihPeriode("Laporan terbaru")
+        aturan.onNodeWithContentDescription("Periode laporan 13–16\u00A0Des").assertExists()
+        aturan.onNodeWithText("Bahan hilang 9–12\u00A0Des").assertDoesNotExist()
+    }
+
+    @Test fun kalenderMemilihSatuPeriodePenuh() {
+        var hasil: Rentang? = null
+        val periode = usahaBerjalan().periode
+        aturan.setContent { TemaKloply(false) { LembarPeriode(periode.last(), periode, {}) { hasil = it } } }
+        aturan.onNodeWithText("Semua, 3 laporan").assertExists()
+        aturan.onNodeWithText("4 laporan terakhir").assertDoesNotExist()
+        aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("4 Desember").assertIsNotEnabled()
+        aturan.onNodeWithContentDescription("6 Desember").performClick()
+        aturan.onNodeWithText("5–8\u00A0Des, 1 laporan").assertExists()
+        aturan.onNodeWithText("Ketuk tanggal lain untuk memperpanjang.").assertExists()
+        aturan.onNodeWithContentDescription("10 Desember").performClick()
+        aturan.onNodeWithText("5–12\u00A0Des, 2 laporan").assertExists()
+        aturan.onNodeWithText("Tampilkan").performClick()
+        assertEquals(Rentang(des(5), des(12)), hasil)
+    }
+
+    private fun potretPeriode(nama: String, gelap: Boolean = false, u: Usaha = usahaBanyak(), pilih: () -> Unit) {
+        aturan.setContent { TemaKloply(gelap) { Box(Modifier.fillMaxSize().latarCahaya()) { IsiTab(Tab.BERANDA, u) } } }
+        pilih()
+        aturan.mainClock.advanceTimeBy(1_000)
+        aturan.waitForIdle()
+        aturan.onAllNodes(isRoot())[0].captureRoboImage("build/tangkapan/$nama.png")
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun potretPeriodeTerbaru() = potret("periode-terbaru") { IsiTab(Tab.BERANDA, usahaBanyak()) }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun potretPeriodeLama() = potretPeriode("periode-lama") {
+        aturan.onNodeWithContentDescription("Periode laporan", substring = true).performClick()
+        aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("11 Desember").performClick()
+        aturan.onNodeWithText("Tampilkan").performClick()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun potretPeriodeGabunganGelap() = potretPeriode("periode-gabungan-gelap", gelap = true) { pilihPeriode("4 laporan terakhir") }
+
+    @Test @Config(qualifiers = "w320dp-h2800dp-xhdpi", fontScale = 2f)
+    fun potretPeriodeHurufBesar() = potretPeriode("periode-320-huruf-200") { pilihPeriode("2 laporan terakhir") }
+
+    @Test fun potretLembarPeriode() {
+        val periode = usahaBanyak().periode
+        potretJendela("lembar-periode") { LembarPeriode(periode[4], periode, {}) {} }
+    }
+
+    @Test fun potretLembarPeriodeKalender() {
+        val periode = usahaBanyak().periode
+        aturan.setContent { TemaKloply(true) { LembarPeriode(periode.last(), periode, {}) {} } }
+        aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("6 Desember").performClick()
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/lembar-periode-kalender-gelap.png")
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun potretLembarPeriodeHurufBesar() {
+        val periode = usahaBanyak().periode
+        potretJendela("lembar-periode-320-huruf-200") { LembarPeriode(periode.last(), periode, {}) {} }
+    }
+
+    // ---- Bahan yang dihitung ----
+
+    /** Seratus bahan di satu resep. */
+    private fun usahaSeratusBahan(): Usaha {
+        val b = buku()
+        val bahan = List(100) { i -> Contoh.bahan[1].copy(id = "b$i", nama = "Bahan nomor ${i + 1}", contoh = false) }
+        val menu = Contoh.menu[0].copy(resep = bahan.map { IsiResep(it.id, 1.0) }, contoh = false)
+        return usaha(b, DaftarMenu(MenuUji(bahan, listOf(menu)), b))
+    }
+
+    private fun bukaHitung(u: Usaha) {
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.onNodeWithContentDescription("Hitung").performClick()
+    }
+
+    private fun bukaTambahBahan() {
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToNode(hasText("Tambah bahan"))
+        aturan.onNodeWithText("Tambah bahan").performScrollTo().performClick()
+    }
+
+    @Test fun bahanBaruIkutDihitungLaluDiurungkan() {
+        val u = usaha()
+        bukaHitung(u)
+        bukaTambahBahan()
+        aturan.onNodeWithContentDescription("Nama bahan").performTextReplacement("susu uht full cream")
+        aturan.onNodeWithText("Bahan itu sudah ada di daftar").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Nama bahan").performTextReplacement("Tisu")
+        aturan.onNodeWithText("pak").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("Isi satu pak").performTextReplacement("250")
+        aturan.onNodeWithText("Pilih satuan isinya dulu").assertIsDisplayed()
+        aturan.onNodeWithText("lembar").performScrollTo().performClick()
+        // Tertutup sebelum disimpan: isinya bisa dibuka lagi.
+        aturan.onNodeWithContentDescription("Tutup").performClick()
+        aturan.onNodeWithText("Buka lagi").performClick()
+        aturan.onNodeWithText("Tambah").performClick()
+        aturan.runOnIdle {
+            assertEquals(listOf<Any?>("lembar", "pak", 250.0, true), u.daftar.cariBahan("Tisu")!!.let { listOf(it.takar, it.kemasan, it.isi, it.dihitung) })
+            assertEquals("Tisu", u.hitungan.bahan.last().nama)
+        }
+        aturan.onNodeWithText("Tisu ikut dihitung").assertIsDisplayed()
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.runOnIdle { assertNull(u.daftar.cariBahan("Tisu")) }
+    }
+
+    @Test fun bahanTidakDihitungLagiLaluDikembalikan() {
+        val u = usaha()
+        val susu = "Susu UHT full cream"
+        fun dihitung() = u.hitungan.bahan.any { it.nama == susu }
+        bukaHitung(u)
+        val hapus = "Jangan hitung $susu lagi"
+        fun buang() {
+            aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(3)
+            aturan.onNodeWithContentDescription(hapus).performScrollTo().performClick()
+        }
+        buang()
+        aturan.runOnIdle { assertTrue(!dihitung()) }
+        aturan.onNodeWithText("$susu tidak dihitung lagi").assertIsDisplayed()
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.runOnIdle { assertTrue(dihitung()) }
+        buang()
+        // Resepnya tidak berubah, dan bahannya bisa dipilih lagi dari daftar yang pernah dipakai.
+        aturan.runOnIdle { assertEquals(Contoh.menu.map { it.resep }, u.daftar.menu.map { it.resep }) }
+        bukaTambahBahan()
+        aturan.onNodeWithText(susu).performScrollTo().performClick()
+        aturan.runOnIdle { assertTrue(dihitung()); assertNull(u.daftar.cariBahan(susu)!!.dihitung) }
+    }
+
+    @Test fun seratusBahanBisaDicari() {
+        bukaHitung(usahaSeratusBahan())
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(3)
+        aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("nomor 87")
+        aturan.onNodeWithText("Bahan nomor 87").assertExists()
+        aturan.onNodeWithText("Bahan nomor 1").assertDoesNotExist()
+        aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("tidak ada")
+        aturan.onNodeWithText("Tidak ada nama itu di daftar").assertExists()
+        aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("")
+        aturan.onNodeWithText("Bahan nomor 20").assertExists()
+        aturan.onNodeWithText("Bahan nomor 21").assertDoesNotExist()
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToNode(hasText("Tambah bahan"))
+        aturan.onNodeWithText("Lihat 20 lagi").performScrollTo().performClick()
+        aturan.onNodeWithText("Bahan nomor 40").assertExists()
+    }
+
+    @Test fun pilihBahanSaatMenghitungBisaDicari() {
+        var tuju = -1
+        val u = usahaSeratusBahan()
+        aturan.setContent { TemaKloply(false) { LayarIsiHitung(u.hitungan, 0, false, SnackbarHostState(), { tuju = it }, {}, {}) } }
+        aturan.onNodeWithContentDescription("Pilih bahan").performClick()
+        aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("nomor 87")
+        aturan.onNodeWithText("Bahan nomor 87").performClick()
+        aturan.runOnIdle { assertEquals(86, tuju) }
+    }
+
+    @Test fun tombolTambahDitahanMakinCepat() {
+        val u = usaha()
+        val b = u.hitungan.bahan.first()
+        aturan.setContent { TemaKloply(false) { LayarIsiHitung(u.hitungan, 0, false, SnackbarHostState(), {}, {}, {}) } }
+        val tambah = aturan.onNodeWithContentDescription("Tambah satu")
+        repeat(5) { tambah.performClick() }
+        aturan.runOnIdle { assertEquals(5.0, u.hitungan[b]) }
+        aturan.onNodeWithText("Tahan tombolnya supaya lebih cepat").assertExists()
+        tambah.performTouchInput { down(center) }
+        aturan.mainClock.advanceTimeBy(3_000)
+        aturan.runOnIdle { assertTrue(u.hitungan[b]!! > 18) }
+        val ditahan = u.hitungan[b]!!
+        tambah.performTouchInput { up() }
+        aturan.mainClock.advanceTimeBy(1_000)
+        // Mengangkat jari tidak menambah satu lagi, dan ketukan berikutnya normal.
+        aturan.runOnIdle { assertEquals(ditahan, u.hitungan[b]) }
+        tambah.performClick()
+        aturan.runOnIdle { assertEquals(ditahan + 1, u.hitungan[b]) }
+
+        // − berhenti sendiri di 0, bukan di bawahnya.
+        val kurang = aturan.onNodeWithContentDescription("Kurangi satu")
+        kurang.performTouchInput { down(center) }
+        aturan.mainClock.advanceTimeBy(10_000)
+        aturan.runOnIdle { assertEquals(0.0, u.hitungan[b]) }
+        kurang.performTouchInput { up() }
+        tambah.performClick()
+        aturan.runOnIdle { assertEquals(1.0, u.hitungan[b]) }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi")
+    fun potretHitungSeratusBahan() = potret("hitung-100") { IsiTab(Tab.HITUNG, usahaSeratusBahan()) }
+
+    @Test fun potretTambahBahanHitung() = potretJendela("lembar-bahan-hitung") {
+        LembarBahanHitung(IsianBahanHitung("Tisu", "pak", "250", "lembar"), listOf("Es krim vanila", "Sirup pandan"), false, {}, {}, {})
+    }
+
+    @Test fun potretTambahBahanHitungKosongGelap() = potretJendela("lembar-bahan-hitung-gelap", gelap = true) {
+        LembarBahanHitung(IsianBahanHitung(), listOf("Es krim vanila", "Sirup pandan"), false, {}, {}, {})
+    }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun potretTambahBahanHitungHurufBesar() = potretJendela("lembar-bahan-hitung-320-huruf-200") {
+        LembarBahanHitung(IsianBahanHitung("Telur", "kg"), emptyList(), false, {}, {}, {})
+    }
 
     // ---- Rincian satu bahan ----
 

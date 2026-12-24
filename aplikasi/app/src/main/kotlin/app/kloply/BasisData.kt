@@ -11,9 +11,9 @@ import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 5),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 6),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -39,13 +39,14 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama in 2..3) db.execSQL("ALTER TABLE menu ADD COLUMN arsip INTEGER NOT NULL DEFAULT 0")
         if (lama < 4) buatHitungan(db)
         if (lama < 5) buatCadangan(db)
+        if (lama in 2..5) db.execSQL("ALTER TABLE bahan ADD COLUMN dihitung INTEGER")
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE bahan(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, takar TEXT NOT NULL, kemasan TEXT NOT NULL,
-                isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL)""",
+                isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL, dihitung INTEGER)""",
         )
         db.execSQL(
             """CREATE TABLE menu(
@@ -125,10 +126,10 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     }
 
     override fun bacaBahan(): List<Bahan> =
-        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh FROM bahan ORDER BY rowid") { k ->
+        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung FROM bahan ORDER BY rowid") { k ->
             Bahan(
                 k.getString(0), k.getString(1), k.getString(2), k.getString(3), k.getDouble(4), k.longAtauNull(5),
-                Instant.ofEpochMilli(k.getLong(6)), k.getInt(7) == 1,
+                Instant.ofEpochMilli(k.getLong(6)), k.getInt(7) == 1, if (k.isNull(8)) null else k.getInt(8) == 1,
             )
         }
 
@@ -143,6 +144,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         put("harga", b.harga)
         put("harga_saat", b.hargaSaat.toEpochMilli())
         put("contoh", b.contoh)
+        put("dihitung", b.dihitung)
     }
 
     override fun hapusBahan(id: String) {

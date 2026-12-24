@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,27 +32,36 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kloply.Bahan
 import app.kloply.BahanHitung
 import app.kloply.BukuHitungan
+import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.R
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.waktu
+import app.kloply.samaNama
+import app.kloply.tema.BarisBergerak
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ButirWaktu
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Ilustrasi
+import app.kloply.tema.IsianTeks
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
@@ -65,8 +76,7 @@ internal fun menit(jumlahBahan: Int) = ceil(jumlahBahan * 7 / 15.0).toInt().coer
 fun LayarHitung(
     hitungan: HitunganStok,
     riwayat: BukuHitungan,
-    /** Bahannya masih dari menu contoh. */
-    contoh: Boolean,
+    daftar: DaftarMenu,
     pesan: SnackbarHostState,
     ruang: PaddingValues,
     onMulai: () -> Unit,
@@ -81,11 +91,24 @@ fun LayarHitung(
     val umpan = Kloply.umpan
     var banyak by rememberSaveable { mutableIntStateOf(20) }
     var dibuka by rememberSaveable(stateSaver = IsianHitungan.Penyimpan) { mutableStateOf<IsianHitungan?>(null) }
+    var cari by rememberSaveable { mutableStateOf("") }
+    var banyakBahan by rememberSaveable { mutableIntStateOf(BANYAK_CARI) }
+    var menambah by rememberSaveable(stateSaver = IsianBahanHitung.Penyimpan) { mutableStateOf<IsianBahanHitung?>(null) }
     val berikut = riwayat.berikut
     val terlewat = berikut != null && berikut < riwayat.sekarang()
 
     fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
         lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
+    }
+
+    fun bukaTambah(i: IsianBahanHitung) {
+        pesan.currentSnackbarData?.dismiss()
+        menambah = i
+    }
+
+    /** Mengurungkan mengembalikan pilihan lamanya, bukan perubahan lain pada bahannya. */
+    fun urungkan(b: Bahan) {
+        daftar.bahan(b.id)?.let { daftar.taruh(it.copy(dihitung = b.dihitung)) }
     }
 
     LazyColumn(contentPadding = ruang) {
@@ -134,6 +157,7 @@ fun LayarHitung(
                 if (hitungan.total == 0) {
                     GambarKosong(Ilustrasi.BAHAN, Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 4.dp))
                     TombolUtama(stringResource(R.string.lapor_buka_menu), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onMenu)
+                    TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 8.dp).fillMaxWidth()) { bukaTambah(IsianBahanHitung()) }
                     return@Column
                 }
                 TombolUtama(
@@ -147,14 +171,37 @@ fun LayarHitung(
         }
         if (hitungan.total > 0) {
             item { JudulBagian(stringResource(R.string.hitung_wajib), tepi) }
+            if (hitungan.total > BANYAK_CARI) item { CariBahan(cari, { cari = it }, tepi.padding(bottom = 12.dp)) }
             item {
-                Column(tepi.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
-                    hitungan.bahan.groupBy { it.tempat }.forEach { (tempat, isi) ->
-                        if (tempat != null) Kelompok(tempat, isi) else isi.forEach { BarisBahanHitung(it) }
+                val kunci = if (hitungan.total > BANYAK_CARI) cari.trim() else ""
+                val cocok = hitungan.bahan.filter { it.nama.contains(kunci, ignoreCase = true) }
+                Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                    if (cocok.isEmpty()) TidakKetemu(Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+                    val (tersebar, berkelompok) = cocok.partition { it.tempat == null }
+                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi) }
+                    // Hasil cari langsung berganti; gerakan masuk dan keluar hanya untuk bahan yang ditambah atau dihapus.
+                    key(kunci) {
+                        BarisBergerak(tersebar.take(banyakBahan), { it.id }) { b, _ ->
+                            BarisBahanHitung(b) {
+                                daftar.bahan(b.id)?.let { lama ->
+                                    daftar.hitungBahan(lama, false)
+                                    umpan(Bunyi.HAPUS)
+                                    kabari(teks.getString(R.string.hitung_tidak_lagi, b.nama), R.string.umum_urungkan) { urungkan(lama) }
+                                }
+                            }
+                        }
+                    }
+                    if (tersebar.size > banyakBahan) {
+                        TombolTeks(
+                            stringResource(R.string.hitung_lihat_lagi, minOf(BANYAK_CARI, tersebar.size - banyakBahan)), Modifier.padding(horizontal = 8.dp),
+                        ) { banyakBahan += BANYAK_CARI }
                     }
                 }
             }
-            if (contoh) {
+            item {
+                TombolKedua(stringResource(R.string.resep_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) { bukaTambah(IsianBahanHitung()) }
+            }
+            if (daftar.bahanDihitung.any { it.contoh }) {
                 item {
                     Text(
                         stringResource(R.string.hitung_contoh), tepi.padding(top = 12.dp),
@@ -191,6 +238,41 @@ fun LayarHitung(
         }
     }
 
+    LembarUntuk(menambah) { i ->
+        // Diingat sejak lembarnya dibuka, supaya pilihannya tidak berubah saat lembarnya turun.
+        val sudah = remember(i) { hitungan.bahan.map { it.nama } }
+        val tersedia = remember(i) { daftar.bahan.map { it.nama }.filter { n -> sudah.none { samaNama(it, n) } } }
+
+        fun jadi(b: Bahan, batalkan: () -> Unit) {
+            menambah = null
+            umpan(Bunyi.TAMBAH)
+            kabari(teks.getString(R.string.hitung_ikut, b.nama), R.string.umum_urungkan, batalkan)
+        }
+        LembarBahanHitung(
+            i, tersedia, sudahAda = sudah.any { samaNama(it, i.nama) },
+            onTutup = {
+                if (menambah === i) {
+                    menambah = null
+                    if (i.terisi) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { menambah = i }
+                }
+            },
+            onPakai = { nama ->
+                if (menambah === i) daftar.cariBahan(nama)?.let { b ->
+                    daftar.hitungBahan(b, true)
+                    jadi(b) { urungkan(b) }
+                }
+            },
+            onBaru = {
+                val kemasan = i.kemasan
+                val takar = i.takarAkhir
+                val isi = i.isiAkhir
+                if (menambah === i && kemasan != null && takar != null && isi != null) {
+                    daftar.tambahBahanHitung(i.nama.trim(), takar, kemasan, isi).let { b -> jadi(b) { daftar.batalTambah(b) } }
+                }
+            },
+        )
+    }
+
     LembarUntuk(dibuka) { i ->
         val h = remember(i) { riwayat.isi.find { it.id == i.id } } ?: return@LembarUntuk
         LembarHitungan(
@@ -223,12 +305,28 @@ fun LayarHitung(
     }
 }
 
+/** Kolom cari muncul bila daftarnya lebih dari ini, dan sebanyak ini juga yang tampil sekaligus (butir 34). */
+internal const val BANYAK_CARI = 20
+
 @Composable
-private fun BarisBahanHitung(b: BahanHitung) {
+internal fun CariBahan(cari: String, onCari: (String) -> Unit, modifier: Modifier) = IsianTeks(
+    stringResource(R.string.bahan_cari), stringResource(R.string.umum_cari_contoh), cari, onCari, KeyboardOptions(imeAction = ImeAction.Search), modifier,
+)
+
+@Composable
+internal fun TidakKetemu(modifier: Modifier) = Text(
+    stringResource(R.string.menu_tidak_ketemu), modifier.fillMaxWidth(), style = HurufKloply.kecil, color = Kloply.warna.teks2, textAlign = TextAlign.Center,
+)
+
+@Composable
+private fun BarisBahanHitung(b: BahanHitung, onHapus: () -> Unit) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-        Text(b.nama, style = HurufKloply.isi, color = w.teks)
-        Text(stringResource(R.string.hitung_per, b.kemasanLengkap), style = HurufKloply.keterangan, color = w.teks3)
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(b.nama, style = HurufKloply.isi, color = w.teks)
+            Text(stringResource(R.string.hitung_per, b.kemasanLengkap), style = HurufKloply.keterangan, color = w.teks3)
+        }
+        TombolIkon(R.drawable.ic_hapus, stringResource(R.string.hitung_hapus_bahan, b.nama), onClick = onHapus)
     }
 }
 

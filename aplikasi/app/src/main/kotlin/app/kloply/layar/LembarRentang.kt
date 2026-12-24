@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +58,11 @@ import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolUtama
 import java.time.LocalDate
 import java.time.YearMonth
+
+internal val PenyimpanRentang = Saver<Rentang?, String>(
+    save = { r -> r?.let { "${it.dari}/${it.sampai}" }.orEmpty() },
+    restore = { s -> if (s.isEmpty()) null else s.split('/').let { Rentang(LocalDate.parse(it[0]), LocalDate.parse(it[1])) } },
+)
 
 /** Banyaknya hari penjualan di dalam rentang. */
 fun List<LocalDate>.didalam(r: Rentang) = count { it in r.dari..r.sampai }
@@ -142,43 +148,65 @@ fun LembarRentang(kini: Rentang, hari: List<LocalDate>, hariIni: LocalDate, onTu
                 }
             },
         ) {
-            Kalender(dari, sampai, hari) { t ->
-                if (sampai != null || t < dari) { awal = t.toString(); akhir = "" } else akhir = t.toString()
+            Kalender(
+                dari, sampai, hari.first()..hari.last(),
+                onPilih = { t -> if (sampai != null || t < dari) { awal = t.toString(); akhir = "" } else akhir = t.toString() },
+            ) {
+                val n = sampai?.let { hari.didalam(Rentang(dari, it)) }
+                KakiKalender(
+                    if (n == null) stringResource(R.string.rentang_mulai, tanggalRentang(Rentang(dari)))
+                    else stringResource(R.string.rentang_ringkas, tanggalRentang(Rentang(dari, sampai)), n),
+                    when {
+                        n == null -> stringResource(R.string.rentang_ketuk_akhir)
+                        n < HARI_RAPOR -> stringResource(R.string.rentang_pendek, HARI_RAPOR)
+                        else -> null
+                    },
+                )
             }
         }
         return
     }
-    val w = Kloply.warna
     val pilihan = pilihanRentang(hari, hariIni)
     Lembar(
         stringResource(R.string.rentang_judul),
         stringResource(R.string.rentang_data, tanggalRentang(Rentang(hari.first(), hari.last()))), onTutup, kaki = {},
     ) {
         Column(Modifier.padding(top = 12.dp).selectableGroup()) {
-            pilihan.forEach { (nama, r) ->
-                val aktif = r == kini
-                Row(
-                    Modifier.fillMaxWidth().selectable(aktif, role = Role.RadioButton) { onPilih(r) }.heightIn(min = 60.dp).padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(nama, style = HurufKloply.isi, color = w.teks)
-                        Text(tanggalRentang(r), style = HurufKloply.keterangan, color = w.teks3)
-                    }
-                    Bulatan(aktif)
-                }
-            }
+            pilihan.forEach { (nama, r) -> BarisRentang(nama, r, r == kini) { onPilih(r) } }
         }
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button) { kalender = true }.heightIn(min = 60.dp).padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.rentang_sendiri), style = HurufKloply.isi, color = w.teks)
-                if (pilihan.none { it.second == kini }) Text(tanggalRentang(kini), style = HurufKloply.keterangan, color = w.teks3)
-            }
-            Panah()
+        BarisTanggalSendiri(kini.takeIf { r -> pilihan.none { it.second == r } }) { kalender = true }
+    }
+}
+
+/** Satu pilihan siap pakai: namanya, lalu tanggalnya. */
+@Composable
+internal fun BarisRentang(nama: String, r: Rentang, aktif: Boolean, onPilih: () -> Unit) {
+    val w = Kloply.warna
+    Row(
+        Modifier.fillMaxWidth().selectable(aktif, role = Role.RadioButton, onClick = onPilih).heightIn(min = 60.dp).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(nama, style = HurufKloply.isi, color = w.teks)
+            Text(tanggalRentang(r), style = HurufKloply.keterangan, color = w.teks3)
         }
+        Bulatan(aktif)
+    }
+}
+
+/** Membuka kalender. [terpilih] terisi bila rentang sekarang bukan salah satu pilihan siap pakai. */
+@Composable
+internal fun BarisTanggalSendiri(terpilih: Rentang?, onBuka: () -> Unit) {
+    val w = Kloply.warna
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBuka).heightIn(min = 60.dp).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.rentang_sendiri), style = HurufKloply.isi, color = w.teks)
+            if (terpilih != null) Text(tanggalRentang(terpilih), style = HurufKloply.keterangan, color = w.teks3)
+        }
+        Panah()
     }
 }
 
@@ -191,12 +219,18 @@ private fun Bulatan(aktif: Boolean) {
     }
 }
 
-/** Kalender satu bulan (butir 82). Tanggal di luar data tidak bisa dipilih. [sampai] null: menunggu tanggal akhirnya. */
+/** Kalender satu bulan (butir 82). Tanggal di luar [data] tidak bisa dipilih. [sampai] null: menunggu tanggal akhirnya. */
 @Composable
-private fun ColumnScope.Kalender(dari: LocalDate, sampai: LocalDate?, hari: List<LocalDate>, onPilih: (LocalDate) -> Unit) {
+internal fun ColumnScope.Kalender(
+    dari: LocalDate,
+    sampai: LocalDate?,
+    data: ClosedRange<LocalDate>,
+    onPilih: (LocalDate) -> Unit,
+    kaki: @Composable ColumnScope.() -> Unit,
+) {
     val w = Kloply.warna
-    val terlama = hari.first()
-    val terbaru = hari.last()
+    val terlama = data.start
+    val terbaru = data.endInclusive
     var bulan by rememberSaveable { mutableStateOf(YearMonth.from(sampai ?: dari).toString()) }
     val b = YearMonth.parse(bulan)
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -222,24 +256,22 @@ private fun ColumnScope.Kalender(dari: LocalDate, sampai: LocalDate?, hari: List
     val kotak = List(kosong) { null } + List(b.lengthOfMonth()) { b.atDay(it + 1) }
     kotak.chunked(7).forEach { minggu ->
         Row(Modifier.fillMaxWidth()) {
-            minggu.forEach { t -> Box(Modifier.weight(1f)) { if (t != null) Tanggal(t, dari, sampai, t in terlama..terbaru) { onPilih(t) } } }
+            minggu.forEach { t -> Box(Modifier.weight(1f)) { if (t != null) Tanggal(t, dari, sampai, t in data) { onPilih(t) } } }
             repeat(7 - minggu.size) { Box(Modifier.weight(1f)) }
         }
     }
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
-        val n = sampai?.let { hari.didalam(Rentang(dari, it)) }
-        Text(
-            if (sampai == null) stringResource(R.string.rentang_mulai, tanggalRentang(Rentang(dari)))
-            else stringResource(R.string.rentang_ringkas, tanggalRentang(Rentang(dari, sampai)), n!!),
-            style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center,
-        )
-        if (n == null || n < HARI_RAPOR) {
-            Text(
-                if (n == null) stringResource(R.string.rentang_ketuk_akhir) else stringResource(R.string.rentang_pendek, HARI_RAPOR),
-                Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks2, textAlign = TextAlign.Center,
-            )
-        }
-    }
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally, content = kaki,
+    )
+}
+
+/** Yang sedang terpilih, dan satu petunjuk bila perlu. */
+@Composable
+internal fun KakiKalender(terpilih: String, petunjuk: String?) {
+    val w = Kloply.warna
+    Text(terpilih, style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
+    if (petunjuk != null) Text(petunjuk, Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks2, textAlign = TextAlign.Center)
 }
 
 @Composable

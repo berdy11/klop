@@ -26,7 +26,7 @@ data class Laporan(
     val usaha: String,
     val rentang: String,
     val bahan: List<BarisBahan>,
-    /** Bahan hilang minggu-minggu sebelumnya, dari yang terlama. */
+    /** Bahan hilang minggu-minggu sebelumnya, dari yang terlama. Hanya untuk contoh; laporan sendiri memakai [LaporanSendiri.tren]. */
     val mingguLalu: List<Pair<String, Long>>,
     /** Porsi biaya bahan yang ikut dihitung, 0 sampai 1; null bila tidak ada biaya yang tercatat. */
     val cakupan: Double?,

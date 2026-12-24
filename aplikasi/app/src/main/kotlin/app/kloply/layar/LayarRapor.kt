@@ -34,7 +34,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -104,11 +103,6 @@ private const val BARIS_GOLONGAN = 6
 
 /** Ke mana tombol di Rapor membawa pengguna. */
 class AksiRapor(val kembali: () -> Unit, val penjualan: () -> Unit, val menu: (String?) -> Unit)
-
-private val PenyimpanRentang = Saver<Rentang?, String>(
-    save = { r -> r?.let { "${it.dari}/${it.sampai}" }.orEmpty() },
-    restore = { s -> if (s.isEmpty()) null else s.split('/').let { Rentang(LocalDate.parse(it[0]), LocalDate.parse(it[1])) } },
-)
 
 /** Dihitung ulang hanya bila penjualan, menu, atau harganya berubah. */
 @Composable

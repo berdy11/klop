@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -97,6 +97,9 @@ import kotlinx.coroutines.launch
 
 private fun jumlahKemasan(x: Double, b: BahanHitung) = "${angka(x)}\u00A0${b.kemasan}"
 
+/** Ketukan + sebelum diberi tahu bahwa tombolnya bisa ditahan [D]. */
+private const val KETUKAN_BANYAK = 5
+
 /**
  * Satu bahan per layar. Nama di atas, alat hitungnya di bawah dekat tombol Lanjut supaya selesai dengan satu jempol
  * (butir 86). Setiap angka langsung tersimpan.
@@ -127,6 +130,9 @@ fun LayarIsiHitung(
     var catatan by remember(posisi) { mutableStateOf<String?>(null) }
     var daftar by rememberSaveable { mutableStateOf(false) }
     var tempatLain by rememberSaveable { mutableStateOf(false) }
+    // Mengetuk + berkali-kali: diberi tahu sekali bahwa tombolnya bisa ditahan (desain/04_perilaku_pengguna.md).
+    var ketukan by remember(posisi) { mutableIntStateOf(0) }
+    var pernahDitahan by rememberSaveable { mutableStateOf(false) }
 
     fun ubah(bahan: BahanHitung, x: Double?) {
         hitungan[bahan] = x
@@ -176,15 +182,17 @@ fun LayarIsiHitung(
                 ) {
                     NamaBahan(hitungan, posisi)
                     Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
-                        Petunjuk(b, nilai, salah, catatan)
+                        val tahan = ketukan >= KETUKAN_BANYAK && !pernahDitahan && nilai != null && nilai % 1 == 0.0
+                        Petunjuk(b, nilai, salah, catatan ?: if (tahan) stringResource(R.string.isi_tahan) else null)
                         Row(
                             Modifier.fillMaxWidth().padding(top = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TombolBulat(R.drawable.ic_kurang, stringResource(R.string.isi_kurang), nilai != null && nilai > 0) {
-                                ubah(b, (hitungan[b] ?: 0.0) - 1)
-                            }
+                            TombolBulat(
+                                R.drawable.ic_kurang, stringResource(R.string.isi_kurang), nilai != null && nilai > 0,
+                                ulang = true, onDitahan = { pernahDitahan = true },
+                            ) { ubah(b, (hitungan[b] ?: 0.0) - 1) }
                             IsianJumlah(
                                 b, nilai, isian,
                                 onUbah = {
@@ -200,8 +208,11 @@ fun LayarIsiHitung(
                                 onAksi = ::lanjut,
                                 Modifier.weight(1f),
                             )
-                            TombolBulat(R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true) {
+                            TombolBulat(
+                                R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true, ulang = true, onDitahan = { pernahDitahan = true },
+                            ) {
                                 ubah(b, (hitungan[b] ?: 0.0) + 1)
+                                ketukan++
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -400,9 +411,13 @@ private fun IsianJumlah(
 @Composable
 private fun PilihBahan(hitungan: HitunganStok, onTutup: () -> Unit, onPilih: (Int) -> Unit) {
     val w = Kloply.warna
+    var cari by rememberSaveable { mutableStateOf("") }
+    val cocok = hitungan.bahan.withIndex().filter { (_, b) -> b.nama.contains(cari.trim(), ignoreCase = true) }
     Lembar(stringResource(R.string.isi_pilih), stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), onTutup) {
+        if (hitungan.total > BANYAK_CARI) CariBahan(cari, { cari = it }, Modifier.padding(top = 16.dp, bottom = 4.dp))
+        if (cocok.isEmpty()) TidakKetemu(Modifier.padding(vertical = 24.dp))
         LazyColumn(Modifier.padding(top = 8.dp)) {
-            itemsIndexed(hitungan.bahan) { i, b ->
+            items(cocok, { (_, b) -> b.id }) { (i, b) ->
                 Row(
                     Modifier
                         .fillMaxWidth()

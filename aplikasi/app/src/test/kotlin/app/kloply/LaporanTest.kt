@@ -182,9 +182,75 @@ class LaporanTest {
         fun dengan(batas: Long) = susunLaporan(h, emptyList(), j, daftar(emptyList()), AturanStatus(batasRp = batas))!!.bahan.single().status
         assertEquals(Status.BESAR, dengan(60_000))
         assertEquals(Status.SEDANG, dengan(60_001))
-        assertEquals(4, l.mingguLalu.size)
+        assertEquals(5, l.sendiri!!.tren.size)
         assertEquals(4_000L, l.sendiri!!.sebelumnya)
         assertEquals(5, l.sendiri!!.ke)
+    }
+
+    @Test fun periodeLamaDanGabungannya() {
+        // Lebihnya 0,2 liter = Rp4.000 per laporan, lalu 3 liter = Rp60.000 di laporan terakhir.
+        val h = listOf(1 to 60.0, 5 to 49.8, 9 to 39.6, 13 to 29.4, 17 to 19.2, 21 to 6.2).map { (t, n) -> hitungan(t, susu to n) }
+        val j = listOf(2, 6, 10, 14, 18).map { jual(Rentang(des(it), des(it + 3)), latte to 50L) }
+        fun lihat(dari: Int, sampai: Int) = susunLaporan(h, emptyList(), j, daftar(emptyList()), pilihan = Rentang(des(dari), des(sampai)))
+        assertEquals(listOf(2, 6, 10, 14, 18).map { Rentang(des(it), des(it + 3)) }, periodeLaporan(h))
+
+        val lama = assertNotNull(lihat(10, 13))
+        assertEquals("10–13\u00A0Des", lama.rentang)
+        assertEquals(4_000L, lama.hilangRp)
+        assertEquals(listOf(4_000L, 4_000L, 4_000L, 4_000L, 60_000L), lama.sendiri!!.tren.map { it.rp })
+        assertEquals(listOf(1, 3, 4_000L, false), lama.sendiri!!.run { listOf(banyak, ke, sebelumnya, terbaru) })
+
+        // 14–21: terpakai 29,4 − 6,2 = 23,2 liter untuk 20 liter. 6–13: 20,4 liter untuk 20 liter.
+        val gabung = assertNotNull(lihat(14, 21))
+        assertEquals(64_000L, gabung.hilangRp)
+        assertEquals(listOf(2, 4, 8_000L, false), gabung.sendiri!!.run { listOf(banyak, ke, sebelumnya, terbaru) })
+        assertNull(lihat(2, 21)!!.sendiri!!.sebelumnya)
+
+        // Yang terbaru sama persis dengan laporan biasa, dan periode yang sudah tidak ada tidak dikarang.
+        val baru = laporan(h, j)!!
+        assertEquals(baru.sendiri, lihat(18, 21)!!.sendiri)
+        assertEquals(baru.bahan.map { it.status }, lihat(18, 21)!!.bahan.map { it.status })
+        assertTrue(baru.sendiri!!.terbaru)
+        assertNull(lihat(3, 9))
+        assertNull(lihat(14, 13))
+    }
+
+    @Test fun riwayatPanjangMenggeserGrafiknya() {
+        val h = List(20) { i -> Hitungan("p$i", des(1).plusDays(i * 4L), saat(1).plusSeconds(i * 345_600L), hitungan(1, susu to 100.0 - i * 5).isi) }
+        val j = List(19) { i -> jual(Rentang(des(2).plusDays(i * 4L), des(5).plusDays(i * 4L)), latte to 20L) }
+        fun tren(p: Rentang?) = susunLaporan(h, emptyList(), j, daftar(emptyList()), pilihan = p)!!.sendiri!!.tren.map { it.rentang }
+        val semua = periodeLaporan(h)
+        assertEquals(semua.takeLast(12), tren(null))
+        assertEquals(semua.takeLast(12), tren(semua[7]))
+        assertEquals(semua.take(7), tren(semua[6]))
+        assertEquals(semua, tren(Rentang(semua.first().dari, semua.last().sampai)))
+    }
+
+    @Test fun bahanDipilihSendiriUntukDihitung() {
+        val d = daftar(emptyList())
+        fun nama() = d.bahanDihitung.map { it.nama }
+        assertEquals(listOf("Susu", "Kopi"), nama())
+        val tisu = d.tambahBahanHitung("Tisu", "lembar", "pak", 250.0)
+        assertEquals(listOf("Susu", "Kopi", "Tisu"), nama())
+
+        // Tidak dihitung lagi, lalu dikembalikan: pilihannya kosong lagi karena sudah sama dengan resepnya.
+        d.hitungBahan(d.bahan("susu")!!, false)
+        assertEquals(listOf("Kopi", "Tisu"), nama())
+        d.hitungBahan(d.bahan("susu")!!, true)
+        assertNull(d.bahan("susu")!!.dihitung)
+
+        // Tisu terhitung stoknya, tetapi belum ada di resep: pemakaiannya disebut, selisihnya tidak dikarang.
+        val h = listOf(hitungan(17, susu to 10.0, tisu to 3.0), hitungan(24, susu to 0.0, tisu to 1.0))
+        val l = laporan(h, listOf(jual(minggu, latte to 50L)), daftar = d)!!
+        assertEquals(listOf(Alasan.TANPA_RESEP to 500.0), l.sendiri!!.belumBisa.filter { it.nama == "Tisu" }.map { it.alasan to it.jumlah })
+
+        // Mengurungkan bahan yang keburu dipakai resep tidak merusak resepnya.
+        d.taruh(latte.copy(resep = latte.resep + IsiResep(tisu.id, 1.0)))
+        d.batalTambah(tisu)
+        assertEquals(false, d.bahan(tisu.id)!!.dihitung)
+        d.taruh(latte)
+        d.batalTambah(d.bahan(tisu.id)!!)
+        assertNull(d.bahan(tisu.id))
     }
 
     @Test fun batasPenjualanTidakMundurDanYangSamaDibetulkan() {

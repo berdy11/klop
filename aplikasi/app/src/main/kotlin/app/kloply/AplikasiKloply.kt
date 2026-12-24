@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -79,7 +80,9 @@ import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.PenyimpanRentang
 import app.kloply.layar.persiapan
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.Bunyi
@@ -176,6 +179,8 @@ fun AlurUtama(usaha: Usaha) {
     var kosong by rememberSaveable { mutableIntStateOf(0) }
     var adaLaporan by rememberSaveable { mutableStateOf(false) }
     var rincianNama by rememberSaveable { mutableStateOf("") }
+    // Null: laporan terbaru.
+    var rincianPeriode by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
     // Resep dan penjualan yang dibuka dari rincian bahan kembali ke rincian itu.
     var kembaliKe by rememberSaveable { mutableStateOf(Halaman.TAB) }
     // Beranda tetap di posisi gulirnya setelah rincian ditutup.
@@ -347,9 +352,10 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.TAB -> KerangkaTab(
                 tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
                 onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) },
-                onBahan = { nama ->
+                onBahan = { nama, periode ->
                     pesan.currentSnackbarData?.dismiss()
                     rincianNama = nama
+                    rincianPeriode = periode
                     halaman = Halaman.RINCIAN
                 },
                 simpan = simpan, kelompok = kelompok, onKelompok = { kelompokPilihan = it },
@@ -390,13 +396,17 @@ fun AlurUtama(usaha: Usaha) {
             )
             Halaman.TERKIRIM -> LayarTerkirim(kosong, adaLaporan, ::selesai)
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
-            Halaman.RINCIAN -> LayarRincian(
-                rincianNama, usaha.laporan ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
-                AksiRincian(
-                    kembali = ::tutupRincian, penjualan = { bukaJual(jual.mulai()) }, resep = ::bukaResep,
-                    menu = { pindahTab(Tab.MENU) }, hitung = { pindahTab(Tab.HITUNG) },
-                ),
-            )
+            Halaman.RINCIAN -> {
+                // Catatan yang dibetulkan di rincian langsung mengubah laporan periode itu juga.
+                val lama = remember(rincianPeriode) { derivedStateOf { rincianPeriode?.let(usaha::laporanUntuk) } }.value
+                LayarRincian(
+                    rincianNama, lama ?: usaha.laporan ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
+                    AksiRincian(
+                        kembali = ::tutupRincian, penjualan = { bukaJual(jual.mulai()) }, resep = ::bukaResep,
+                        menu = { pindahTab(Tab.MENU) }, hitung = { pindahTab(Tab.HITUNG) },
+                    ),
+                )
+            }
             Halaman.RAPOR -> simpan.SaveableStateProvider(Halaman.RAPOR) {
                 LayarRapor(
                     daftar, jual, kelompok, { kelompokPilihan = it },
@@ -441,7 +451,7 @@ fun KerangkaTab(
     onResep: (String) -> Unit,
     onJual: (Penjualan?) -> Unit,
     jam: LocalTime = LocalTime.now(),
-    onBahan: (String) -> Unit = {},
+    onBahan: (String, Rentang?) -> Unit = { _, _ -> },
     simpan: SaveableStateHolder = rememberSaveableStateHolder(),
     kelompok: Kelompok = Kelompok.KOPI,
     onKelompok: (Kelompok) -> Unit = {},
@@ -471,10 +481,10 @@ fun KerangkaTab(
                     usaha.laporan ?: Contoh.laporan, if (lihatContoh) null else persiapan(usaha), usaha.setup.nama, atas, bawah + 120.dp,
                     onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
                     onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
-                    onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam,
+                    onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam, periode = usaha.periode, laporanUntuk = usaha::laporanUntuk,
                 )
                 Tab.HITUNG -> LayarHitung(
-                    usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
+                    usaha.hitungan, usaha.riwayat, usaha.daftar, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
                 )
                 Tab.CATAT -> LayarCatat(
                     usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ },

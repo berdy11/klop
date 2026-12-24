@@ -257,15 +257,18 @@ fun TombolIkon(
     nama: String,
     modifier: Modifier = Modifier,
     aktif: Boolean = true,
+    /** Tekan lama mengulang, untuk + dan −. */
+    ulang: Boolean = false,
     onClick: () -> Unit,
 ) {
     val sumber = remember { MutableInteractionSource() }
+    val aksi = if (ulang) tekanLama(sumber, aktif, aksi = onClick) else onClick
     Box(
         modifier
             .tekan(sumber)
             .size(48.dp)
             .clip(CircleShape)
-            .clickable(sumber, null, enabled = aktif, role = Role.Button, onClick = onClick),
+            .clickable(sumber, null, enabled = aktif, role = Role.Button, onClick = aksi),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), tint = Kloply.warna.teks) }
 }

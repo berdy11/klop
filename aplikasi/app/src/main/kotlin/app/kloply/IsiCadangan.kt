@@ -43,6 +43,8 @@ data class IsiCadangan(
                     json(
                         "id" to b.id, "nama" to b.nama, "takar" to b.takar, "kemasan" to b.kemasan, "isi" to b.isi, "harga" to b.harga,
                         "harga_saat" to b.hargaSaat.toEpochMilli(), "contoh" to b.contoh,
+                        // Hanya ditulis bila dipilih, supaya cadangan bahan lain tidak ikut berubah.
+                        *listOfNotNull(b.dihitung?.let { "dihitung" to it }).toTypedArray(),
                     ),
                 ),
             )
@@ -137,6 +139,7 @@ data class IsiCadangan(
                 Bahan(
                     o.getString("id"), o.getString("nama"), o.getString("takar"), o.getString("kemasan"), o.getDouble("isi"), o.bulat("harga"),
                     Instant.ofEpochMilli(o.getLong("harga_saat")), o.getBoolean("contoh"),
+                    if (o.isNull("dihitung")) null else o.getBoolean("dihitung"),
                 ).takeIf { it.isi > 0 }
             }
             val adaBahan = bahan.map { it.id }.toSet()

@@ -29,6 +29,8 @@ data class Bahan(
     val harga: Long?,
     val hargaSaat: Instant,
     val contoh: Boolean = false,
+    /** Pilihan pengguna di tab Hitung. Null: mengikuti resep, jadi dihitung bila ada menu yang memakainya. */
+    val dihitung: Boolean? = null,
 )
 
 data class IsiResep(val bahanId: String, val jumlah: Double?)
@@ -73,11 +75,10 @@ class DaftarMenu(
     val menu: List<Menu> by derivedStateOf { daftarMenu.filter { !it.arsip } }
     val semuaMenu: List<Menu> get() = daftarMenu
 
-    /** Bahan yang ada di resep, jadi perlu dihitung stoknya. */
-    val bahanDipakai: List<Bahan> by derivedStateOf {
-        val dipakai = menu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
-        daftarBahan.filter { it.id in dipakai }
-    }
+    private val diResep: Set<String> by derivedStateOf { menu.flatMapTo(HashSet()) { m -> m.resep.map { it.bahanId } } }
+
+    /** Yang perlu dihitung stoknya: bahan di resep, ditambah atau dikurangi pilihan pengguna. */
+    val bahanDihitung: List<Bahan> by derivedStateOf { daftarBahan.filter { it.dihitung ?: (it.id in diResep) } }
 
     fun bahan(id: String) = daftarBahan.find { it.id == id }
     fun menu(id: String) = menu.find { it.id == id }
@@ -126,8 +127,25 @@ class DaftarMenu(
     /** Yang ditakar gram dianggap dibeli per kg, ml per liter; bisa diganti saat mengisi harganya. */
     fun tambahBahan(nama: String, takar: String): Bahan {
         val kemasan = when (takar) { "gram" -> "kg"; "ml" -> "liter"; else -> takar }
-        return Bahan(UUID.randomUUID().toString(), nama, takar, kemasan, isiPasti(kemasan, takar) ?: 1.0, null, Instant.EPOCH).also(::taruh)
+        return bahanBaru(nama, takar, kemasan, isiPasti(kemasan, takar) ?: 1.0).also(::taruh)
     }
+
+    /** Bahan yang ditulis di tab Hitung: langsung ikut dihitung walau belum ada di resep. */
+    fun tambahBahanHitung(nama: String, takar: String, kemasan: String, isi: Double): Bahan =
+        bahanBaru(nama, takar, kemasan, isi).copy(dihitung = true).also(::taruh)
+
+    private fun bahanBaru(nama: String, takar: String, kemasan: String, isi: Double) =
+        Bahan(UUID.randomUUID().toString(), nama, takar, kemasan, isi, null, Instant.EPOCH)
+
+    /** Mengurungkan bahan yang baru ditulis. Yang keburu dipakai resep tetap ada, hanya tidak ikut dihitung. */
+    fun batalTambah(b: Bahan) {
+        if (daftarMenu.any { m -> m.resep.any { it.bahanId == b.id } }) return hitungBahan(b, false)
+        simpanan.hapusBahan(b.id)
+        daftarBahan.removeAll { it.id == b.id }
+    }
+
+    /** Pilihan yang sama dengan resepnya tidak disimpan, supaya daftarnya tetap mengikuti resep. */
+    fun hitungBahan(b: Bahan, ya: Boolean) = taruh(b.copy(dihitung = ya.takeIf { it != (b.id in diResep) }))
 
     fun ubahHarga(b: Bahan, kemasan: String, isi: Double, harga: Long?) = taruh(
         b.copy(kemasan = kemasan, isi = isi, harga = harga, hargaSaat = Instant.ofEpochMilli(catatan.sekarang().toEpochMilli()), contoh = false),
@@ -147,7 +165,7 @@ class DaftarMenu(
         val menuContoh = menuContoh
         menuContoh.forEach(::hapusMenu)
         val dipakai = daftarMenu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
-        val bahanContoh = daftarBahan.filter { it.contoh && it.id !in dipakai }
+        val bahanContoh = daftarBahan.filter { it.contoh && it.id !in dipakai && it.dihitung != true }
         bahanContoh.forEach { b ->
             simpanan.hapusBahan(b.id)
             daftarBahan.removeAll { it.id == b.id }

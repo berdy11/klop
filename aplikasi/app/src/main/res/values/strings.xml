@@ -76,6 +76,13 @@
     <string name="hitung_betulkan">%1$s. Betulkan angkanya kalau ada yang salah.</string>
     <string name="hitung_sampai">Hitungan sampai %1$s</string>
     <string name="hitung_isi_satu">Isi minimal satu bahan</string>
+    <string name="hitung_tambah_ket">Stoknya ikut dihitung. Selisihnya muncul setelah bahan ini ada di resep.</string>
+    <string name="hitung_sudah_ada">Bahan itu sudah ada di daftar</string>
+    <string name="hitung_per_apa">Dihitung per</string>
+    <string name="hitung_isi_kemasan">Isi satu %1$s</string>
+    <string name="hitung_ikut">%1$s ikut dihitung</string>
+    <string name="hitung_tidak_lagi">%1$s tidak dihitung lagi</string>
+    <string name="hitung_hapus_bahan">Jangan hitung %1$s lagi</string>
 
     <string name="siap_label">Stok awal tersimpan</string>
     <string name="siap_utama">Laporan pertamamu menunggu hitungan kedua</string>
@@ -110,6 +117,22 @@
     <string name="lapor_dan_lain">%1$s, dan %2$d lainnya</string>
     <string name="lapor_buka_menu">Buka Menu</string>
     <string name="lapor_semua">Semua bahan</string>
+    <string name="lapor_lihat_semua">Lihat semua %1$d bahan</string>
+    <string name="periode_judul">Periode laporan</string>
+    <string name="periode_ket">Dihitung dari hitung stok ke hitung stok berikutnya.</string>
+    <string name="periode_nama">Periode laporan %1$s</string>
+    <string name="periode_ubah">Ubah periode</string>
+    <string name="periode_terbaru">Laporan terbaru</string>
+    <string name="periode_sebelumnya">Laporan sebelumnya</string>
+    <string name="periode_terakhir">%1$d laporan terakhir</string>
+    <string name="periode_semua">Semua, %1$d laporan</string>
+    <string name="periode_kalender_ket">Ketuk satu tanggal, seluruh periodenya ikut terpilih.</string>
+    <string name="periode_ringkas">%1$s, %2$d laporan</string>
+    <string name="periode_perpanjang">Ketuk tanggal lain untuk memperpanjang.</string>
+    <string name="periode_turun">Turun %1$s dari %2$d laporan sebelumnya</string>
+    <string name="periode_naik">Naik %1$s dari %2$d laporan sebelumnya</string>
+    <string name="periode_tetap">Sama dengan %1$d laporan sebelumnya</string>
+    <string name="periode_gabungan">Periode ini menggabungkan beberapa laporan, dari stok awal yang pertama sampai stok akhir yang terakhir. Totalnya bisa sedikit berbeda dari jumlah tiap laporan.</string>
     <string name="lapor_kurang">Terpakai %1$s lebih sedikit dari resep. Cek catatan belanja dan hitungannya.</string>
     <string name="lapor_belum_bisa">Belum bisa dibandingkan</string>
     <string name="lapor_cakupan">Bahan yang dihitung = %1$s biaya bahan yang tercatat (perkiraan)</string>
@@ -178,7 +201,8 @@
     <string name="sebab_buka_resep">Buka resep %1$s</string>
     <string name="sebab_buka_hitung">Buka Hitung stok</string>
 
-    <string name="belum_dua_kali">Belum dihitung di dua hitungan terakhir</string>
+    <string name="belum_dua_kali">Stok awal atau stok akhirnya belum dihitung</string>
+    <string name="belum_resep">Terpakai %1$s. Belum ada di resep, jadi belum bisa dibandingkan</string>
     <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>
     <string name="belum_penjualan">Terpakai %1$s, tapi belum ada penjualan menu yang memakainya</string>
     <string name="belum_satuan">Satuan di catatannya berbeda dengan kemasan bahan ini</string>
@@ -216,6 +240,7 @@
     <string name="isi_tempat_bawaan">tempat lain</string>
     <string name="isi_gabungan">%1$s di sini + %2$s di %3$s = %4$s</string>
     <string name="isi_sebelumnya">Sebelumnya</string>
+    <string name="isi_tahan">Tahan tombolnya supaya lebih cepat</string>
     <string name="isi_lewati">Lewati dulu</string>
     <string name="isi_belum">Belum dihitung</string>
 
@@ -364,6 +389,7 @@
     <string name="resep_nanti">Isi nanti</string>
     <string name="resep_tersimpan">Resep %1$s tersimpan</string>
 
+    <string name="bahan_cari">Cari bahan</string>
     <string name="bahan_nama">Nama bahan</string>
     <string name="bahan_nama_contoh">Contoh: susu bubuk</string>
     <string name="bahan_tersedia">Pernah dipakai, ketuk untuk menambah</string>
@@ -381,6 +407,7 @@
     <string name="kurang_harga">Isi harganya dulu</string>
     <string name="kurang_harga_angka">Harganya belum boleh Rp0</string>
     <string name="kurang_isi">Isi kemasannya dulu, dengan angka</string>
+    <string name="kurang_satuan_isi">Pilih satuan isinya dulu</string>
 
     <string name="jual_judul">Catat penjualan</string>
     <string name="jual_judul_ket">Jumlah porsi per menu</string>

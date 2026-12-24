@@ -404,7 +404,7 @@ private fun BelumDibandingkan(b: BelumBisa, aksi: AksiRincian, onCatat: (JenisCa
                 Alasan.BELUM_DUA_KALI -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
                 Alasan.BERTAMBAH -> Langkah(stringResource(R.string.kepala_catat)) { onCatat(JenisCatatan.BELANJA) }
                 Alasan.TANPA_PENJUALAN -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
-                Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
+                Alasan.TANPA_RESEP, Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
             }
         }
     }

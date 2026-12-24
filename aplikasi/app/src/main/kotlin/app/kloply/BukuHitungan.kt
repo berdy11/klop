@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jadwalBerikut
 import app.kloply.mesin.jadwalPertama
@@ -97,10 +98,10 @@ class BukuHitungan(
     }
 }
 
-/** Bahan di resep menjadi daftar yang dihitung. */
+/** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
 fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan): List<BahanHitung> {
     val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
-    return daftar.bahanDipakai.map { b ->
+    return daftar.bahanDihitung.map { b ->
         BahanHitung(
             b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, null,
             lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),
@@ -122,6 +123,12 @@ class Usaha(
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan) }
+
+    /** Periode yang bisa dipilih di Beranda, dari yang terlama. */
+    val periode: List<Rentang> by derivedStateOf { periodeLaporan(riwayat.isi) }
+
+    /** Satu periode lama, atau beberapa periode digabung. Null bila hitungannya sudah dihapus. */
+    fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r)
 
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(

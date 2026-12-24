@@ -1,9 +1,13 @@
 package app.kloply.tema
 
 import android.os.Build
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,8 +40,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -61,13 +68,68 @@ import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.gantiPecahan
 import app.kloply.mesin.rupiah
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 private val SudutIsian = RoundedCornerShape(16.dp)
 
+/**
+ * Tekan lama mengulang [aksi], makin lama makin cepat: jeda 400 sampai 80 ms (02_motion_interaksi.md) [D]. Hasilnya dipakai sebagai
+ * onClick di tombol yang memakai [sumber] yang sama, supaya jari yang diangkat setelah menahan tidak menambah satu langkah lagi.
+ */
 @Composable
-fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, onClick: () -> Unit) {
+internal fun tekanLama(sumber: InteractionSource, aktif: Boolean, onDitahan: () -> Unit = {}, aksi: () -> Unit): () -> Unit {
+    val kini by rememberUpdatedState(aksi)
+    val bisa by rememberUpdatedState(aktif)
+    val ditahan by rememberUpdatedState(onDitahan)
+    val getar = LocalHapticFeedback.current
+    // Mengikuti setelan "lama menyentuh" di HP, untuk yang tangannya kurang stabil.
+    val tunggu = LocalViewConfiguration.current.longPressTimeoutMillis
+    val mengulang = remember { booleanArrayOf(false) }
+    LaunchedEffect(sumber, tunggu) {
+        sumber.interactions.collectLatest { sentuh ->
+            // Batal berarti jarinya keluar atau tombolnya mati, jadi tidak ada ketukan akhir yang perlu diabaikan.
+            if (sentuh is PressInteraction.Cancel) mengulang[0] = false
+            if (sentuh !is PressInteraction.Press) return@collectLatest
+            mengulang[0] = false
+            delay(tunggu)
+            var jeda = JEDA_AWAL
+            while (bisa) {
+                if (!mengulang[0]) ditahan()
+                mengulang[0] = true
+                kini()
+                getar.detik(sering = true)
+                delay(jeda.toLong())
+                jeda = maxOf(JEDA_AKHIR, jeda * 0.75f)
+            }
+        }
+    }
+    return {
+        if (!mengulang[0]) {
+            getar.detik(sering = false)
+            kini()
+        }
+        mengulang[0] = false
+    }
+}
+
+/** Getar halus hanya ada mulai Android 14; di bawahnya lebih baik tanpa getar (02_motion_interaksi.md). */
+private fun HapticFeedback.detik(sering: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        performHapticFeedback(if (sering) HapticFeedbackType.SegmentFrequentTick else HapticFeedbackType.SegmentTick)
+    }
+}
+
+private const val JEDA_AWAL = 400f
+private const val JEDA_AKHIR = 80f
+
+/** [ulang]: tekan lama mengulang, untuk + dan −. [onDitahan] dipanggil sekali saat pengulangannya mulai. */
+@Composable
+fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, ulang: Boolean = false, onDitahan: () -> Unit = {}, onClick: () -> Unit) {
     val w = Kloply.warna
     val getar = LocalHapticFeedback.current
+    val sumber = remember { MutableInteractionSource() }
+    val aksi = if (ulang) tekanLama(sumber, aktif, onDitahan, onClick) else ({ getar.detik(sering = false); onClick() })
     Box(
         Modifier
             .size(56.dp)
@@ -75,11 +137,7 @@ fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, onClick: () -> Unit) {
             .clip(CircleShape)
             .background(w.kartu)
             .border(1.dp, w.garisIsian, CircleShape)
-            .clickable(enabled = aktif, role = Role.Button) {
-                // Getar halus hanya ada mulai Android 14; di bawahnya lebih baik tanpa getar (02_motion_interaksi.md).
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) getar.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                onClick()
-            },
+            .clickable(sumber, LocalIndication.current, enabled = aktif, role = Role.Button, onClick = aksi),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), tint = w.teks) }
 }
@@ -99,7 +157,9 @@ fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String)
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TombolBulat(R.drawable.ic_kurang, stringResource(R.string.isi_kurang), nilai != null && nilai > 1) { onUbah(angka(nilai!! - 1)) }
+            TombolBulat(R.drawable.ic_kurang, stringResource(R.string.isi_kurang), nilai != null && nilai > 1, ulang = true) {
+                if (nilai != null) onUbah(angka(nilai - 1))
+            }
             BasicTextField(
                 isian, { isian = it; if (it.text != teks) onUbah(it.text) },
                 Modifier.weight(1f).onFocusChanged { fokus = it.isFocused }.semantics { contentDescription = nama }
@@ -120,7 +180,7 @@ fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String)
                     }
                 },
             )
-            TombolBulat(R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true) { onUbah(angka((nilai ?: 0.0) + 1)) }
+            TombolBulat(R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true, ulang = true) { onUbah(angka((nilai ?: 0.0) + 1)) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("¼" to 0.25, "½" to 0.5, "¾" to 0.75, stringResource(R.string.isi_utuh) to 0.0).forEach { (tulisan, bagian) ->
@@ -339,7 +399,7 @@ fun IsianLangkah(
     val tumpuk = hurufBesar()
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (satuan == null) 0.dp else 4.dp)) {
-        TombolIkon(R.drawable.ic_kurang, kurangi, aktif = bisaKurang) { onGeser(-1) }
+        TombolIkon(R.drawable.ic_kurang, kurangi, aktif = bisaKurang, ulang = true) { onGeser(-1) }
         BasicTextField(
             isian,
             {
@@ -371,7 +431,7 @@ fun IsianLangkah(
                 }
             },
         )
-        TombolIkon(R.drawable.ic_tambah, tambahkan) { onGeser(1) }
+        TombolIkon(R.drawable.ic_tambah, tambahkan, ulang = true) { onGeser(1) }
     }
 }
 

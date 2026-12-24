@@ -71,7 +71,7 @@ fun persiapan(u: Usaha): Persiapan? {
         // Untuk selisih, yang dihitung hanya penjualan setelah stok awal.
         porsi = u.jual.isi.filter { awal == null || it.rentang.sampai > awal.sampai }.sumOf { it.porsi },
         menuResep = u.daftar.menu.count { u.daftar.modal(it) != Modal.BelumAda },
-        bahanBerharga = u.daftar.bahanDipakai.count { u.daftar.hargaKemasan(it) != null },
+        bahanBerharga = u.daftar.bahanDihitung.count { u.daftar.hargaKemasan(it) != null },
         bahan = u.hitungan.total,
         terisi = u.hitungan.terisi,
         berikut = if (awal == null) kapanPertama(u.riwayat)
@@ -186,23 +186,19 @@ internal fun CatatanInfo(teks: String, tombol: Int?, onClick: () -> Unit) {
     }
 }
 
-/** Bahan yang belum bisa dibandingkan, masing-masing dengan alasannya. */
+/** Bahan yang belum bisa dibandingkan, dengan alasannya. */
 @Composable
-fun DaftarBelumBisa(isi: List<BelumBisa>, modifier: Modifier, onBuka: (String) -> Unit) {
+fun BarisBelumBisa(b: BelumBisa, onBuka: () -> Unit) {
     val w = Kloply.warna
-    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-        isi.forEach { b ->
-            Row(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) { onBuka(b.nama) }.padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(b.nama, style = HurufKloply.isi, color = w.teks2)
-                    Text(alasanBelum(b), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
-                }
-                Panah()
-            }
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBuka).padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(b.nama, style = HurufKloply.isi, color = w.teks2)
+            Text(alasanBelum(b), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
         }
+        Panah()
     }
 }
 
@@ -212,6 +208,7 @@ fun alasanBelum(b: BelumBisa): String {
     return when (b.alasan) {
         Alasan.BELUM_DUA_KALI -> stringResource(R.string.belum_dua_kali)
         Alasan.BERTAMBAH -> stringResource(R.string.belum_bertambah, jumlah)
+        Alasan.TANPA_RESEP -> stringResource(R.string.belum_resep, jumlah)
         Alasan.TANPA_PENJUALAN -> stringResource(R.string.belum_penjualan, jumlah)
         Alasan.SATUAN_BEDA -> stringResource(R.string.belum_satuan)
         Alasan.TANPA_HARGA ->
