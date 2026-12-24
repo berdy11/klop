@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -117,7 +118,7 @@ fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJ
 }
 
 @Composable
-private fun sebutHari(hari: List<LocalDate>) = sebut(hari.map(::hariTanggalPendek))
+fun sebutHari(hari: List<LocalDate>) = sebut(hari.map(::hariTanggalPendek))
 
 /** Tiga pertama saja, sisanya disebut jumlahnya. */
 @Composable
@@ -138,25 +139,33 @@ private fun Catatan(teks: String, tombol: Int?, onClick: () -> Unit) {
 
 /** Bahan yang belum bisa dibandingkan, masing-masing dengan alasannya. */
 @Composable
-fun DaftarBelumBisa(isi: List<BelumBisa>, modifier: Modifier) {
+fun DaftarBelumBisa(isi: List<BelumBisa>, modifier: Modifier, onBuka: (String) -> Unit) {
     val w = Kloply.warna
-    Column(modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
+    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
         isi.forEach { b ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-                Text(b.nama, style = HurufKloply.isi, color = w.teks2)
-                val jumlah = jumlahBaca(b.jumlah, b.takar)
-                Text(
-                    when (b.alasan) {
-                        Alasan.BELUM_DUA_KALI -> stringResource(R.string.belum_dua_kali)
-                        Alasan.BERTAMBAH -> stringResource(R.string.belum_bertambah, jumlah)
-                        Alasan.TANPA_PENJUALAN -> stringResource(R.string.belum_penjualan, jumlah)
-                        Alasan.SATUAN_BEDA -> stringResource(R.string.belum_satuan)
-                        Alasan.TANPA_HARGA ->
-                            if (b.jumlah > 0) stringResource(R.string.belum_harga, jumlah) else stringResource(R.string.belum_harga_pas)
-                    },
-                    Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
-                )
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onBuka(b.nama) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(b.nama, style = HurufKloply.isi, color = w.teks2)
+                    Text(alasanBelum(b), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+                }
+                Panah()
             }
         }
+    }
+}
+
+@Composable
+fun alasanBelum(b: BelumBisa): String {
+    val jumlah = jumlahBaca(b.jumlah, b.takar)
+    return when (b.alasan) {
+        Alasan.BELUM_DUA_KALI -> stringResource(R.string.belum_dua_kali)
+        Alasan.BERTAMBAH -> stringResource(R.string.belum_bertambah, jumlah)
+        Alasan.TANPA_PENJUALAN -> stringResource(R.string.belum_penjualan, jumlah)
+        Alasan.SATUAN_BEDA -> stringResource(R.string.belum_satuan)
+        Alasan.TANPA_HARGA ->
+            if (b.jumlah > 0) stringResource(R.string.belum_harga, jumlah) else stringResource(R.string.belum_harga_pas)
     }
 }

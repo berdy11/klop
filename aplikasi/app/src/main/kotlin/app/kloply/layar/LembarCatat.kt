@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -41,6 +42,7 @@ import app.kloply.tema.PengaturJumlah
 import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import kotlin.math.roundToLong
 
@@ -54,7 +56,10 @@ fun LembarCatat(
     tercatat: List<String>,
     onTutup: () -> Unit,
     onSimpan: () -> Unit,
-    onLagi: () -> Unit,
+    onLagi: () -> Unit = {},
+    /** Dibuka dari rincian satu bahan: bahannya sudah pasti, dan tertulis ke mana catatannya masuk. */
+    untuk: String? = null,
+    onHapus: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
     val kurang = b.kurang
@@ -62,12 +67,13 @@ fun LembarCatat(
     val jenis = stringResource(b.jenis.nama)
     Lembar(
         when {
-            b.ubahId != null -> b.namaAkhir
+            b.ubahId != null || untuk != null -> b.namaAkhir
             b.belanja -> stringResource(R.string.belanja_judul)
             b.jenis.terbuang -> stringResource(R.string.terbuang_judul, jenis.lowercase())
             else -> stringResource(R.string.dipakai_judul, jenis.lowercase())
         },
         when {
+            untuk != null -> "$jenis. $untuk"
             b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.lowercase()) else jenis
             b.belanja -> null
             b.jenis.terbuang -> stringResource(R.string.catat_terbuang_ket)
@@ -95,7 +101,7 @@ fun LembarCatat(
                 if (total != null) stringResource(R.string.catat_simpan_total, rupiah(total)) else stringResource(R.string.umum_simpan),
                 Modifier.fillMaxWidth(), siap = kurang == null,
             ) { if (kurang == null) onSimpan() else diminta = true }
-            if (!b.belanja && b.ubahId == null) {
+            if (!b.belanja && b.ubahId == null && untuk == null) {
                 TombolKedua(stringResource(R.string.catat_lagi), Modifier.fillMaxWidth()) {
                     if (kurang == null) onLagi() else diminta = true
                 }
@@ -109,7 +115,7 @@ fun LembarCatat(
                 style = HurufKloply.kecil, color = w.amanTeks,
             )
         }
-        if (b.ubahId == null) PilihNama(b, pilihan)
+        if (b.ubahId == null && untuk == null) PilihNama(b, pilihan)
         Label(stringResource(if (b.belanja) R.string.belanja_jumlah else R.string.catat_jumlah))
         PengaturJumlah(b.jumlah, b.satuan, b.jumlahBaru, b::ubahJumlah)
         if (b.belanja) {
@@ -121,6 +127,9 @@ fun LembarCatat(
             Column(Modifier.bringIntoViewRequester(lihat)) {
                 TanyaHarga(b, lihat)
             }
+        }
+        if (onHapus != null) {
+            TombolTeks(stringResource(R.string.rincian_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
         }
     }
 }

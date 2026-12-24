@@ -50,8 +50,8 @@ class BukuCatatan(private val simpanan: SimpananCatatan, private val jam: () -> 
 
     fun sekarang(): Instant = jam()
 
-    fun tambah(jenis: JenisCatatan, nama: String, jumlah: Double, satuan: String, nilaiRp: Long?): Catatan =
-        Catatan(UUID.randomUUID().toString(), Instant.ofEpochMilli(jam().toEpochMilli()), jenis, nama, jumlah, satuan, nilaiRp).also(::simpan)
+    fun tambah(jenis: JenisCatatan, nama: String, jumlah: Double, satuan: String, nilaiRp: Long?, saat: Instant = jam()): Catatan =
+        Catatan(UUID.randomUUID().toString(), Instant.ofEpochMilli(saat.toEpochMilli()), jenis, nama, jumlah, satuan, nilaiRp).also(::simpan)
 
     /** Menyimpan catatan baru, mengganti yang id-nya sama, atau mengembalikan yang baru dihapus. */
     fun simpan(c: Catatan) {

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import app.kloply.layar.AksiRincian
 import app.kloply.layar.Borang
 import app.kloply.layar.IsianHarga
 import app.kloply.layar.IsianHitungan
@@ -28,7 +29,9 @@ import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarResep
+import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.LembarCara
 import app.kloply.layar.LembarCatat
 import app.kloply.layar.LembarHarga
 import app.kloply.layar.LembarHitungan
@@ -854,4 +857,110 @@ class LayarTest {
     }
 
     @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true) {} }
+
+    // ---- Rincian satu bahan ----
+
+    private val catatanMinggu get() = listOf(
+        Catatan("b1", des(13).atTime(9, 0).atZone(ZoneId.of("Asia/Makassar")).toInstant(), JenisCatatan.BELANJA, "Susu UHT full cream", 12.0, "kotak", 222_000),
+        Catatan("b2", des(13).atTime(9, 5).atZone(ZoneId.of("Asia/Makassar")).toInstant(), JenisCatatan.BELANJA, "Susu UHT full cream", 12.0, "kotak", 222_000),
+        Catatan("t1", des(14).atTime(20, 0).atZone(ZoneId.of("Asia/Makassar")).toInstant(), JenisCatatan.BASI, "Susu UHT full cream", 1.0, "kotak", 18_500),
+        Catatan("m1", des(15).atTime(13, 0).atZone(ZoneId.of("Asia/Makassar")).toInstant(), JenisCatatan.MAKAN, "Cafe latte", 3.0, "porsi", 26_000),
+    )
+
+    /** Susu: 20 + 24 − 5 = 39 liter; seharusnya 100 × 150 ml + 40 × 200 ml = 23 liter. */
+    private fun usahaRincian(b: BukuCatatan = buku(catatanMinggu)) =
+        usaha(b, j = jual(listOf(terjual("x", minggu2, 0 to 100, 1 to 40))), r = riwayat(duaHitungan))
+
+    private val aksiUji = AksiRincian({}, {}, {}, {}, {})
+
+    @Composable
+    private fun Rincian(nama: String, u: Usaha = usahaRincian()) =
+        LayarRincian(nama, u.laporan ?: Contoh.laporan, u.buku, u.daftar, u.riwayat.zona, SnackbarHostState(), aksiUji)
+
+    @Test fun rincianDibukaLaluCatatanDibetulkan() {
+        val b = buku(catatanMinggu)
+        val u = usahaRincian(b)
+        fun susu() = u.laporan!!.bahan.first { it.nama == "Susu UHT full cream" }.hasil
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        val awal = susu().belumJelas
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(5)
+        aturan.onNodeWithText("Susu UHT full cream").performScrollTo().performClick()
+        aturan.onNodeWithText("Belanja tercatat dua kali").performScrollTo().assertIsDisplayed()
+
+        // Belanja yang dobel dihapus dari sini, dan angkanya langsung ikut berubah.
+        aturan.onNodeWithText("Min 13\u00A0Des, 09.05", substring = true).performScrollTo().performClick()
+        aturan.onNodeWithText("Hapus catatan ini").performScrollTo().performClick()
+        aturan.runOnIdle { assertEquals(awal - 12.0, susu().belumJelas, 1e-6) }
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.runOnIdle { assertEquals(awal, susu().belumJelas, 1e-6) }
+
+        // Gestur atau tombol kembali: ke Beranda lagi.
+        aturan.onNodeWithContentDescription("Kembali").performClick()
+        aturan.onNodeWithContentDescription("Beranda").assertIsSelected()
+    }
+
+    @Test fun terbuangYangTerlupaMasukLaporanYangSama() {
+        val b = buku()
+        val u = usahaRincian(b)
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(4)
+        aturan.onNodeWithText("Espresso blend").performScrollTo().performClick()
+        val lama = u.laporan!!.bahan.first { it.nama == "Espresso blend" }.hasil
+        assertEquals(0L, lama.sudahJelasRp)
+        aturan.onNodeWithText("Tumpah").performScrollTo().performClick()
+        aturan.onNodeWithText("Tumpah. Masuk ke laporan 12–18\u00A0Des").assertIsDisplayed()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.runOnIdle {
+            val baru = u.laporan!!.bahan.first { it.nama == "Espresso blend" }.hasil
+            assertTrue(baru.sudahJelasRp!! > 0)
+            assertEquals(lama.hilangRp, baru.hilangRp)
+            assertEquals(duaHitungan[1].saat, b.isi.single().saat)
+        }
+
+        // Resep yang dibuka dari rincian kembali ke rincian.
+        aturan.onNodeWithText("Buka resep Kopi susu gula aren").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("Kembali").performClick()
+        aturan.onNodeWithText("Kemungkinan sebabnya").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun rincianContohHanyaDibaca() {
+        aturan.setContent { TemaKloply(false) { AlurUtama(usaha()) } }
+        aturan.onNodeWithText("Susu UHT full cream").performScrollTo().performClick()
+        aturan.onNodeWithText("Data contoh, bukan data usahamu.", substring = true).assertIsDisplayed()
+        aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()
+        aturan.onNodeWithText("Lihat cara menghitungnya").performScrollTo().performClick()
+        aturan.onNodeWithText("Rp194.250", useUnmergedTree = false).assertExists()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun potretRincian() = potret("rincian") { Rincian("Susu UHT full cream") }
+
+    @Test @Config(qualifiers = "w320dp-h1500dp-xhdpi")
+    fun potretRincianSempitGelap() = potret("rincian-320-gelap", gelap = true) { Rincian("Espresso blend") }
+
+    @Test @Config(qualifiers = "w320dp-h3200dp-xhdpi", fontScale = 2f)
+    fun potretRincianHurufBesar() = potret("rincian-320-huruf-200") { Rincian("Susu UHT full cream") }
+
+    @Test @Config(qualifiers = "w360dp-h1200dp-xhdpi")
+    fun potretRincianKurang() = potret("rincian-kurang") {
+        Rincian("Gula aren cair", usaha(j = jual(listOf(terjual("x", minggu2, 0 to 90))), r = riwayat(duaHitungan)))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun potretRincianBelumBisa() = potret("rincian-belum") { Rincian("Sirup pandan") }
+
+    @Test @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun potretRincianContoh() = potret("rincian-contoh") { Rincian("Susu UHT full cream", usaha()) }
+
+    @Test @Config(qualifiers = "w360dp-h1400dp-xhdpi")
+    fun potretCara() {
+        val l = usahaRincian().laporan!!
+        potretJendela("lembar-cara") { LembarCara(l.bahan.first { it.nama == "Susu UHT full cream" }, l.rentang, ZoneId.of("Asia/Makassar")) {} }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1900dp-xhdpi", fontScale = 2f)
+    fun potretCaraHurufBesar() {
+        val l = usahaRincian().laporan!!
+        potretJendela("lembar-cara-320-huruf-200", gelap = true) { LembarCara(l.bahan.first { it.nama == "Susu UHT full cream" }, l.rentang, ZoneId.of("Asia/Makassar")) {} }
+    }
 }

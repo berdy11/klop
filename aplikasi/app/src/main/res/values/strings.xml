@@ -113,6 +113,69 @@
     <string name="lapor_cakupan">Bahan yang dihitung = %1$s biaya bahan yang tercatat (perkiraan)</string>
     <string name="lapor_kalibrasi" formatted="false">Kloply masih mengenali kebiasaan usahamu. Sampai empat laporan pertama, batasnya 10%, angka awal dari Kloply dan bukan standar.</string>
 
+    <string name="rincian_hilang">Bahan hilang</string>
+    <string name="rincian_kurang_label">Lebih sedikit dari resep</string>
+    <string name="rincian_kurang">Kurang dari seharusnya, jadi tidak dihitung hilang. Biasanya karena catatan.</string>
+    <string name="rincian_lebih">Lebih %1$s dari seharusnya.</string>
+    <string name="rincian_pas">Pas dengan penjualan dan resepnya.</string>
+    <string name="rincian_biasanya">Yang belum jelas %1$s dari seharusnya. Biasanya di usahamu %2$s.</string>
+    <string name="rincian_batas_awal">Yang belum jelas %1$s dari seharusnya. Batas awalnya %2$s, angka dari Kloply dan bukan standar.</string>
+    <string name="rincian_terbuang">Terbuang dan sudah dicatat, %1$s</string>
+    <string name="rincian_dipakai">Dipakai sendiri</string>
+    <string name="rincian_bukan_hilang">Bukan bahan hilang</string>
+    <string name="rincian_jejak">Catatan yang dihitung</string>
+    <string name="rincian_masuk">Masuk ke laporan %1$s</string>
+    <string name="rincian_hapus">Hapus catatan ini</string>
+
+    <string name="cara_buka">Lihat cara menghitungnya</string>
+    <string name="cara_judul">Cara menghitungnya</string>
+    <string name="cara_sebenarnya">Sebenarnya terpakai</string>
+    <string name="cara_sebenarnya_ket">Dari hitungan stok dan catatan belanja</string>
+    <string name="cara_seharusnya">Seharusnya terpakai</string>
+    <string name="cara_seharusnya_ket">Dari menu terjual dan takaran resep</string>
+    <string name="cara_awal">Stok awal</string>
+    <string name="cara_akhir">Stok akhir</string>
+    <string name="cara_kali">%1$d kali belanja</string>
+    <string name="cara_terpakai">Terpakai</string>
+    <string name="cara_jumlah">Seharusnya</string>
+    <string name="cara_porsi">%1$s porsi × %2$s</string>
+    <string name="cara_menu_lain">%1$d menu lainnya</string>
+    <string name="cara_selisih">Selisihnya</string>
+    <string name="cara_terbuang">Terbuang, sudah dicatat</string>
+    <string name="cara_kurang">Kurang</string>
+    <string name="cara_kurang_ket">Kurang dari seharusnya tidak dihitung hilang</string>
+    <string name="cara_rupiah">Dalam rupiah</string>
+    <string name="cara_rupiah_ket">Harga rata-rata stok awal dan belanja, %1$s</string>
+    <string name="cara_harga">%1$s per %2$s</string>
+    <string name="cara_kali_harga">%1$s × %2$s</string>
+
+    <string name="sebab_judul">Kemungkinan sebabnya</string>
+    <string name="sebab_wajar">Masih dalam batas biasanya, jadi belum perlu dicari sebabnya.</string>
+    <string name="sebab_mungkin">Mungkin</string>
+    <string name="sebab_cek">Cek dulu</string>
+    <string name="sebab_dobel">Belanja tercatat dua kali</string>
+    <string name="sebab_dobel_isi">Ada dua belanja yang sama persis dalam sehari. Kalau memang dobel, hapus salah satunya di daftar catatan di bawah.</string>
+    <string name="sebab_kosong">Penjualannya belum lengkap</string>
+    <string name="sebab_contoh">Resepnya masih contoh</string>
+    <string name="sebab_contoh_isi">Sesuaikan takarannya dengan yang biasa dipakai di tempatmu.</string>
+    <string name="sebab_takaran">Takaran lebih besar dari resep</string>
+    <string name="sebab_takaran_isi">Timbang bahan ini untuk 3 porsi seperti biasa, lalu bandingkan dengan resepnya.</string>
+    <string name="sebab_takaran_stabil">Lebihnya mirip dengan laporan sebelumnya. Timbang bahan ini untuk 3 porsi seperti biasa, lalu bandingkan dengan resepnya.</string>
+    <string name="sebab_lonjakan">Ada yang berbeda kali ini</string>
+    <string name="sebab_lonjakan_isi">Lebihnya jauh di atas biasanya. Cek apakah ada acara, menu baru, atau bahan yang rusak.</string>
+    <string name="sebab_terbuang">Yang terbuang belum dicatat</string>
+    <string name="sebab_terbuang_isi">Belum ada bahan terbuang di laporan ini. Kalau ada, pilih sebabnya:</string>
+    <string name="sebab_penjualan">Ada yang terjual tapi tidak tercatat</string>
+    <string name="sebab_penjualan_isi">Misalnya minuman yang dibatalkan setelah dibuat.</string>
+    <string name="sebab_belanja">Belanja belum dicatat</string>
+    <string name="sebab_belanja_isi">Bahan yang dibeli tanpa dicatat membuat pemakaiannya tampak lebih sedikit.</string>
+    <string name="sebab_hitung">Hitungan stoknya keliru</string>
+    <string name="sebab_hitung_isi">Stok awal terlalu kecil, atau stok akhir terlalu besar. Hitungan lama bisa dibetulkan.</string>
+    <string name="sebab_porsi">Porsinya lebih kecil dari resep</string>
+    <string name="sebab_porsi_isi">Timbang bahan ini untuk 3 porsi seperti biasa, lalu bandingkan dengan resepnya.</string>
+    <string name="sebab_buka_resep">Buka resep %1$s</string>
+    <string name="sebab_buka_hitung">Buka Hitung stok</string>
+
     <string name="belum_dua_kali">Belum dihitung di dua hitungan terakhir</string>
     <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>
     <string name="belum_penjualan">Terpakai %1$s, tapi belum ada penjualan menu yang memakainya</string>

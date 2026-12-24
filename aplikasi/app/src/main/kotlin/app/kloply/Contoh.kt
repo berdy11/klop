@@ -13,7 +13,8 @@ data class BarisBahan(
     val satuan: String,
     val periode: PeriodeBahan,
     val riwayat: List<Double>,
-    val petunjuk: String? = null,
+    /** Null untuk data contoh. */
+    val rincian: RincianBahan? = null,
 ) {
     val hasil: HasilSelisih = hitungSelisih(periode)
     val status: Status = nilaiStatus(hasil, riwayat).status
@@ -57,17 +58,17 @@ object Contoh {
             BarisBahan(
                 "Susu UHT full cream", "liter",
                 PeriodeBahan(18.0, 18_500.0, listOf(Belanja(96.0, 1_776_000)), stokAkhir = 7.5, seharusnya = 96.0, terbuang = 2.0),
-                normal, "Mungkin takaran lebih dari resep, atau ada yang basi belum dicatat.",
+                normal,
             ),
             BarisBahan(
                 "Gula aren cair", "liter",
                 PeriodeBahan(4.0, 58_000.0, listOf(Belanja(12.0, 696_000)), stokAkhir = 7.0, seharusnya = 7.8),
-                listOf(0.08, 0.09, 0.10, 0.08), "Coba cek takaran gula di resep dengan Uji takar.",
+                listOf(0.08, 0.09, 0.10, 0.08),
             ),
             BarisBahan(
                 "Espresso blend", "kg",
                 PeriodeBahan(2.6, 210_000.0, listOf(Belanja(8.0, 1_680_000)), stokAkhir = 4.0, seharusnya = 6.3),
-                listOf(0.03, 0.04, 0.03, 0.04), "Mungkin ada espresso yang dibuang saat kalibrasi gilingan.",
+                listOf(0.03, 0.04, 0.03, 0.04),
             ),
             BarisBahan(
                 "Susu kental manis putih 490\u00A0gram", "kaleng",

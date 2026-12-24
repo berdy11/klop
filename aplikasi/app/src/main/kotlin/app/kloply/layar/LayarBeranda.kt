@@ -1,6 +1,7 @@
 package app.kloply.layar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -61,6 +64,7 @@ import app.kloply.tema.HurufKloply
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
@@ -80,6 +84,8 @@ fun LayarBeranda(
     onCatat: () -> Unit,
     onJual: () -> Unit,
     onMenu: () -> Unit,
+    /** Membuka rincian bahan dengan nama ini. */
+    onBahan: (String) -> Unit,
     jam: LocalTime = LocalTime.now(),
 ) {
     val w = Kloply.warna
@@ -106,7 +112,7 @@ fun LayarBeranda(
             if (persiapan != null) {
                 item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) } }
             } else {
-                isiLaporan(laporan, tepi, onJual, onMenu)
+                isiLaporan(laporan, tepi, onJual, onMenu, onBahan)
             }
         }
     }
@@ -133,7 +139,7 @@ private fun isiKepala(l: Laporan, persiapan: Persiapan?): IsiKepala = when {
     )
 }
 
-private fun LazyListScope.isiLaporan(laporan: Laporan, tepi: Modifier, onJual: () -> Unit, onMenu: () -> Unit) {
+private fun LazyListScope.isiLaporan(laporan: Laporan, tepi: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onBahan: (String) -> Unit) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
     item { JudulLaporan(laporan, tepi.padding(top = 24.dp)) }
@@ -141,19 +147,19 @@ private fun LazyListScope.isiLaporan(laporan: Laporan, tepi: Modifier, onJual: (
     if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
     if (laporan.terbesar.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }
-        item { KartuGeser(laporan.terbesar) }
+        item { KartuGeser(laporan.terbesar, onBahan) }
     }
     if (laporan.lainnya.isNotEmpty()) {
         item { JudulBagian(stringResource(if (laporan.terbesar.isEmpty()) R.string.lapor_semua else R.string.beranda_lainnya), tepi) }
         item {
-            Column(tepi.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
-                laporan.lainnya.forEach { BarisLain(it) }
+            Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                laporan.lainnya.forEach { b -> BarisLain(b) { onBahan(b.nama) } }
             }
         }
     }
     if (sendiri != null && sendiri.belumBisa.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.lapor_belum_bisa), tepi) }
-        item { DaftarBelumBisa(sendiri.belumBisa, tepi) }
+        item { DaftarBelumBisa(sendiri.belumBisa, tepi, onBahan) }
     }
     if (adaHasil) {
         item {
@@ -277,7 +283,7 @@ private fun AngkaPendukung(label: String, rp: Long, modifier: Modifier) {
 }
 
 @Composable
-private fun KartuGeser(bahan: List<BarisBahan>) {
+private fun KartuGeser(bahan: List<BarisBahan>, onBahan: (String) -> Unit) {
     val besarHuruf = LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
     HorizontalPager(
         rememberPagerState { bahan.size },
@@ -286,14 +292,14 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
         verticalAlignment = Alignment.Top,
         pageSpacing = 12.dp,
         beyondViewportPageCount = bahan.size,
-    ) { i -> KartuBahan(bahan[i]) }
+    ) { i -> KartuBahan(bahan[i]) { onBahan(bahan[i].nama) } }
 }
 
 /** Empat unsur saja (aturan butir 48): nama, satu angka, bilah takar, lalu satu baris kaki. Sebabnya ada di rincian. */
 @Composable
-private fun KartuBahan(b: BarisBahan) {
+private fun KartuBahan(b: BarisBahan, onBuka: () -> Unit) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+    Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka).padding(20.dp)) {
         Text(b.nama, style = HurufKloply.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             b.hasil.hilangRp?.let(::rupiah).orEmpty(),
@@ -328,40 +334,45 @@ private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
 
 /** Status hanya ditulis bila tidak aman, supaya yang perlu dilihat langsung menonjol. */
 @Composable
-private fun BarisLain(b: BarisBahan) {
+private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
     val w = Kloply.warna
     val rp = b.hasil.hilangRp ?: 0
     val tumpuk = hurufBesar()
-    FlowRow(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        maxItemsInEachRow = if (tumpuk) 1 else 2,
+    val kurang = b.hasil.belumJelas < 0
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBuka).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val kurang = b.hasil.belumJelas < 0
-        Column(Modifier.weight(1f)) {
-            Text(b.nama, style = HurufKloply.isi, color = w.teks2)
-            // Lebih sedikit dari resep juga selisih: biasanya ada catatan yang kurang atau dobel (01_mekanisme.md §8).
-            if (kurang) {
-                Text(
-                    stringResource(R.string.lapor_kurang, jumlah(-b.hasil.belumJelas, b.satuan)),
-                    Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+        FlowRow(
+            Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp), maxItemsInEachRow = if (tumpuk) 1 else 2,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(b.nama, style = HurufKloply.isi, color = w.teks2)
+                // Lebih sedikit dari resep juga selisih: biasanya ada catatan yang kurang (01_mekanisme.md §8).
+                if (kurang) {
+                    Text(
+                        stringResource(R.string.lapor_kurang, jumlah(-b.hasil.belumJelas, b.satuan)),
+                        Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+                    )
+                }
+            }
+            Column(horizontalAlignment = if (tumpuk) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (rp > 0 || !kurang) Text(
+                    if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
+                    style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil, color = if (rp > 0) w.teks else w.teks3,
                 )
+                if (b.status != Status.AMAN) Pil(b.status)
             }
         }
-        Column(horizontalAlignment = if (tumpuk) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (rp > 0 || !kurang) Text(
-                if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
-                style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil, color = if (rp > 0) w.teks else w.teks3,
-            )
-            if (b.status != Status.AMAN) Pil(b.status)
-        }
+        Panah()
     }
 }
 
 /** Pil status hanya berisi kata, tanpa ikon (aturan pemilik butir 29). */
 @Composable
-private fun Pil(status: Status) {
+internal fun Pil(status: Status) {
     val w = Kloply.warna
     val (teks, warna, latar) = when (status) {
         Status.AMAN -> Triple(R.string.status_aman, w.amanTeks, w.amanLatar)

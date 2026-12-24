@@ -222,13 +222,17 @@ fun ButirWaktu(
     pertama: Boolean,
     terakhir: Boolean,
     namaBuka: String,
-    onBuka: () -> Unit,
+    /** Null bila butirnya hanya untuk dibaca. */
+    onBuka: (() -> Unit)?,
 ) {
     val w = Kloply.warna
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = namaBuka, role = Role.Button, onClick = onBuka)
+            .then(
+                if (onBuka != null) Modifier.clickable(onClickLabel = namaBuka, role = Role.Button, onClick = onBuka)
+                else Modifier.semantics(mergeDescendants = true) {},
+            )
             .garisWaktu(pertama, terakhir)
             .padding(start = 48.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -239,7 +243,7 @@ fun ButirWaktu(
             Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
         }
         if (kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks3)
-        Panah()
+        if (onBuka != null) Panah()
     }
 }
 

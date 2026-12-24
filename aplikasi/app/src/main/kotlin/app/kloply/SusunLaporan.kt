@@ -4,9 +4,11 @@ import app.kloply.mesin.Belanja
 import app.kloply.mesin.PeriodeBahan
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
+import app.kloply.mesin.jumlah
 import app.kloply.mesin.satuanBaca
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.tanggalRentang
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.math.abs
@@ -16,7 +18,35 @@ import kotlin.math.roundToLong
 enum class Alasan { BELUM_DUA_KALI, BERTAMBAH, TANPA_PENJUALAN, SATUAN_BEDA, TANPA_HARGA }
 
 /** [jumlah] dalam satuan takar: yang terpakai, atau selisihnya untuk [Alasan.TANPA_HARGA]. */
-data class BelumBisa(val nama: String, val alasan: Alasan, val jumlah: Double, val takar: String)
+data class BelumBisa(val nama: String, val alasan: Alasan, val jumlah: Double, val takar: String, val rincian: RincianBahan? = null)
+
+/** Bahan yang terpakai menurut satu menu. [porsi] bisa pecahan bila total penjualannya dibagi rata. */
+data class PakaiMenu(val menuId: String, val nama: String, val porsi: Double, val takaran: Double) {
+    val jumlah get() = porsi * takaran
+}
+
+/** Catatan terbuang atau dipakai sendiri; [jumlah] sudah dalam satuan takar, juga bila yang dicatat adalah menu. */
+data class KeluarBahan(val catatan: Catatan, val jumlah: Double)
+
+/** Asal angka satu bahan (01_mekanisme.md §9). Semua jumlah dalam satuan takar; [tulis] membuatnya enak dibaca. */
+data class RincianBahan(
+    val awal: IsiHitungan,
+    val akhir: IsiHitungan,
+    val belanja: List<Catatan>,
+    val keluar: List<KeluarBahan>,
+    val menu: List<PakaiMenu>,
+    val takar: String,
+    private val bagi: Double,
+    val satuan: String,
+    /** Ada menu terjual yang resepnya masih contoh. */
+    val resepContoh: Boolean,
+) {
+    fun tulis(x: Double) = jumlah(x / bagi, satuan)
+
+    /** Dua belanja dengan jumlah dan total yang sama dalam 24 jam [D]. */
+    val belanjaKembar: Boolean = belanja.sortedBy { it.saat }.groupBy { Triple(it.jumlah, it.satuan, it.nilaiRp) }.values
+        .any { l -> l.zipWithNext().any { (a, b) -> Duration.between(a.saat, b.saat) <= Duration.ofHours(24) } }
+}
 
 /** Keterangan yang hanya ada di laporan dari data pengguna. */
 data class LaporanSendiri(
@@ -171,25 +201,30 @@ private class DataPeriode(catatan: List<Catatan>, private val penjualan: List<Pe
         val langsung = keluar[kunci].masa()
         if ((beli + langsung).any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
 
-        var terbuang = 0.0
-        var dikeluarkan = 0.0
-        fun keluarkan(c: Catatan, jumlah: Double) = if (c.jenis.terbuang) terbuang += jumlah else dikeluarkan += jumlah
-        langsung.forEach { keluarkan(it, it.jumlah * isiSatuan(it.satuan)!!) }
-        keluarMenu.forEach { (id, l) -> takaran[id]?.get(y.bahanId)?.let { t -> l.masa().forEach { keluarkan(it, it.jumlah * t) } } }
+        val dipakaiKeluar = langsung.map { KeluarBahan(it, it.jumlah * isiSatuan(it.satuan)!!) } +
+            keluarMenu.flatMap { (id, l) -> takaran[id]?.get(y.bahanId)?.let { t -> l.masa().map { KeluarBahan(it, it.jumlah * t) } }.orEmpty() }
+        val (buang, sendiri) = dipakaiKeluar.partition { it.catatan.jenis.terbuang }
+        val terbuang = buang.sumOf { it.jumlah }
+        val dikeluarkan = sendiri.sumOf { it.jumlah }
 
         val dibeli = beli.sumOf { it.jumlah * isiSatuan(it.satuan)!! }
         val terpakai = x.takaran + dibeli - y.takaran
         // Menu yang jumlahnya kosong berarti tidak tahu, bukan nol: tanpa catatan apa pun, bahannya tidak dibandingkan.
-        val resep = porsi.mapNotNull { (id, n) -> takaran[id]?.get(y.bahanId)?.let { it * n } }
-        if (terpakai < 0) return BelumBisa(namaIni, Alasan.BERTAMBAH, -terpakai, y.takar)
-        if (resep.isEmpty()) return BelumBisa(namaIni, Alasan.TANPA_PENJUALAN, terpakai, y.takar)
+        val resep = porsi.mapNotNull { (id, n) -> takaran[id]?.get(y.bahanId)?.let { PakaiMenu(id, menu.getValue(id).nama, n, it) } }
+            .sortedByDescending { it.jumlah }
+        val seharusnya = resep.sumOf { it.jumlah }
+        val (bagi, satuan) = satuanBaca(maxOf(terpakai, seharusnya), y.takar)
+        val rincian = RincianBahan(
+            x, y, beli, dipakaiKeluar, resep, y.takar, bagi, satuan, resep.any { it.porsi > 0 && menu.getValue(it.menuId).contoh },
+        )
+        if (terpakai < 0) return BelumBisa(namaIni, Alasan.BERTAMBAH, -terpakai, y.takar, rincian)
+        if (resep.isEmpty()) return BelumBisa(namaIni, Alasan.TANPA_PENJUALAN, terpakai, y.takar, rincian)
 
         val rpBeli = beli.sumOf { it.nilaiRp ?: 0 }
         val harga = x.harga?.div(x.isi)
             ?: (rpBeli / dibeli).takeIf { dibeli > 0 && rpBeli > 0 }
             ?: b?.let { daftar.hargaKemasan(it)?.div(it.isi) }
-            ?: return BelumBisa(namaIni, Alasan.TANPA_HARGA, terpakai - resep.sum() - dikeluarkan, y.takar)
-        val (bagi, satuan) = satuanBaca(maxOf(terpakai, resep.sum()), y.takar)
+            ?: return BelumBisa(namaIni, Alasan.TANPA_HARGA, terpakai - seharusnya - dikeluarkan, y.takar, rincian)
         return BarisBahan(
             namaIni, satuan,
             PeriodeBahan(
@@ -198,10 +233,10 @@ private class DataPeriode(catatan: List<Catatan>, private val penjualan: List<Pe
                     val jumlah = c.jumlah * isiSatuan(c.satuan)!!
                     Belanja(jumlah / bagi, c.nilaiRp ?: (jumlah * harga).roundToLong())
                 },
-                stokAkhir = y.takaran / bagi, seharusnya = resep.sum() / bagi,
+                stokAkhir = y.takaran / bagi, seharusnya = seharusnya / bagi,
                 dikeluarkan = dikeluarkan / bagi, terbuang = terbuang / bagi,
             ),
-            riwayat,
+            riwayat, rincian,
         )
     }
 }

@@ -34,7 +34,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import app.kloply.layar.AksiRincian
 import app.kloply.layar.LayarBeranda
 import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
@@ -58,6 +61,7 @@ import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarResep
+import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.persiapan
 import app.kloply.mesin.ribuan
@@ -82,7 +86,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL }
+private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN }
 
 @Composable
 fun AplikasiKloply() {
@@ -114,6 +118,11 @@ fun AlurUtama(usaha: Usaha) {
     var membetulkan by rememberSaveable { mutableStateOf(false) }
     var kosong by rememberSaveable { mutableIntStateOf(0) }
     var adaLaporan by rememberSaveable { mutableStateOf(false) }
+    var rincianNama by rememberSaveable { mutableStateOf("") }
+    // Resep dan penjualan yang dibuka dari rincian bahan kembali ke rincian itu.
+    var kembaliKe by rememberSaveable { mutableStateOf(Halaman.TAB) }
+    // Beranda tetap di posisi gulirnya setelah rincian ditutup.
+    val simpan = rememberSaveableStateHolder()
     var resepId by rememberSaveable { mutableStateOf("") }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
@@ -158,6 +167,7 @@ fun AlurUtama(usaha: Usaha) {
     }
 
     fun selesai() {
+        simpan.removeState(Tab.BERANDA)
         tab = if (adaLaporan) Tab.BERANDA else Tab.HITUNG
         halaman = Halaman.TAB
     }
@@ -165,12 +175,13 @@ fun AlurUtama(usaha: Usaha) {
     fun bukaResep(id: String) {
         pesan.currentSnackbarData?.dismiss()
         resepId = id
+        kembaliKe = halaman
         sebelumResep = daftar.menu(id)
         halaman = Halaman.RESEP
     }
 
     fun tutupResep() {
-        halaman = Halaman.TAB
+        halaman = kembaliKe
         val lama = sebelumResep
         val kini = daftar.menu(resepId) ?: return
         if (lama == null || lama.resep == kini.resep) return
@@ -182,13 +193,14 @@ fun AlurUtama(usaha: Usaha) {
     fun bukaJual(i: IsianJual) {
         pesan.currentSnackbarData?.dismiss()
         isianJual = i
+        if (halaman != Halaman.JUAL) kembaliKe = halaman
         halaman = Halaman.JUAL
     }
 
     fun tutupJual() {
         val i = isianJual
         isianJual = null
-        halaman = Halaman.TAB
+        halaman = kembaliKe
         val lama = i?.ubahId?.let { id -> jual.isi.find { it.id == id } }
         if (i == null) return
         if (lama != null) {
@@ -200,6 +212,16 @@ fun AlurUtama(usaha: Usaha) {
         }
     }
 
+    fun pindahTab(t: Tab) {
+        pesan.currentSnackbarData?.dismiss()
+        tab = t
+        halaman = Halaman.TAB
+    }
+
+    fun tutupRincian() {
+        halaman = Halaman.TAB
+    }
+
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA) {
         when (halaman) {
@@ -209,6 +231,7 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.TERKIRIM -> selesai()
             Halaman.RESEP -> tutupResep()
             Halaman.JUAL -> tutupJual()
+            Halaman.RINCIAN -> tutupRincian()
         }
     }
 
@@ -217,6 +240,12 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.TAB -> KerangkaTab(
                 tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
                 onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) },
+                onBahan = { nama ->
+                    pesan.currentSnackbarData?.dismiss()
+                    rincianNama = nama
+                    halaman = Halaman.RINCIAN
+                },
+                simpan = simpan,
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -242,11 +271,18 @@ fun AlurUtama(usaha: Usaha) {
             )
             Halaman.TERKIRIM -> LayarTerkirim(kosong, adaLaporan, ::selesai)
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
+            Halaman.RINCIAN -> LayarRincian(
+                rincianNama, usaha.laporan ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
+                AksiRincian(
+                    kembali = ::tutupRincian, penjualan = { bukaJual(jual.mulai()) }, resep = ::bukaResep,
+                    menu = { pindahTab(Tab.MENU) }, hitung = { pindahTab(Tab.HITUNG) },
+                ),
+            )
             Halaman.JUAL -> isianJual?.let { i ->
                 LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
                     if (isianJual === i) {
                         isianJual = null
-                        halaman = Halaman.TAB
+                        halaman = kembaliKe
                         kabari(teks.getString(R.string.jual_tersimpan, tanggalRentang(p.rentang), ribuan(p.porsi)), urungkanJual)
                     }
                 }
@@ -265,6 +301,8 @@ fun KerangkaTab(
     onResep: (String) -> Unit,
     onJual: (Penjualan?) -> Unit,
     jam: LocalTime = LocalTime.now(),
+    onBahan: (String) -> Unit = {},
+    simpan: SaveableStateHolder = rememberSaveableStateHolder(),
     onUlang: () -> Unit,
 ) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
@@ -274,11 +312,11 @@ fun KerangkaTab(
     var bukaBelanja by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            Tab.BERANDA -> LayarBeranda(
+            Tab.BERANDA -> simpan.SaveableStateProvider(Tab.BERANDA) { LayarBeranda(
                 usaha.laporan ?: Contoh.laporan, persiapan(usaha), atas, bawah + 120.dp,
                 onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
-                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, jam = jam,
-            )
+                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan, jam = jam,
+            ) }
             Tab.HITUNG -> LayarHitung(
                 usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
             )

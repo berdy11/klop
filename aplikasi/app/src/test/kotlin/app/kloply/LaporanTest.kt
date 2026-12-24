@@ -93,6 +93,12 @@ class LaporanTest {
         assertEquals(62_000L, l.hilangRp)
         // Biaya susu 273.000 + kopi 218.000, dan gula 57.000 yang tidak dihitung stoknya.
         assertEquals(491_000.0 / 548_000.0, l.cakupan!!, 1e-9)
+        val r = s.rincian!!
+        assertEquals(listOf("Latte" to 50.0), r.menu.map { it.nama to it.porsi })
+        assertEquals("10\u00A0liter", r.tulis(r.menu.sumOf { it.jumlah }))
+        assertEquals(1, r.belanja.size)
+        // Basi 500 ml, dan 5 porsi latte untuk karyawan = 1.000 ml susu.
+        assertEquals(mapOf("Susu" to 500.0, "Latte" to 1000.0), r.keluar.associate { it.catatan.nama to it.jumlah })
         assertEquals("18–24\u00A0Des", l.rentang)
         assertEquals(emptyList(), l.sendiri!!.hariKosong)
         assertNull(l.sendiri!!.sebelumnya)
@@ -121,6 +127,17 @@ class LaporanTest {
         // Susu 10 kotak = 200.000. Kopi tidak dihitung stoknya, menurut resep 900 gram = 180.000.
         val l = laporan(listOf(hitungan(17, susu to 10.0), hitungan(24, susu to 0.0)), listOf(jual(minggu, latte to 50L)))!!
         assertEquals(200_000.0 / 380_000.0, l.cakupan!!, 1e-9)
+    }
+
+    @Test fun belanjaKembarDikenali() {
+        val h = listOf(hitungan(17, susu to 10.0), hitungan(24, susu to 10.0))
+        fun kembar(jamKedua: Int, jumlah: Double) = laporan(
+            h, listOf(jual(minggu, latte to 50L)),
+            listOf(catat(JenisCatatan.BELANJA, "Susu", 5.0, "kotak", 100_000, saat(20, 9)), catat(JenisCatatan.BELANJA, "Susu", jumlah, "kotak", 100_000, saat(21, jamKedua))),
+        )!!.bahan.first { it.nama == "Susu" }.rincian!!.belanjaKembar
+        assertTrue(kembar(8, 5.0))
+        assertTrue(!kembar(11, 5.0))
+        assertTrue(!kembar(8, 6.0))
     }
 
     @Test fun nolBerbedaDariKosong() {
