@@ -1704,4 +1704,71 @@ class LayarTest {
         val u = usahaRapor()
         potretJendela("lembar-cara-rapor-320-huruf-200") { LembarCaraRapor(susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar)) {} }
     }
+
+    // ---- Gambar toko (desain/toko): layar asli dengan satu usaha contoh yang angkanya cocok antar layar ----
+
+    /** Lima minggu di satu kedai rekaan. Selisihnya tidak ditulis: keluar dari stok, belanja, dan penjualan di bawah. */
+    private fun usahaToko(): Usaha {
+        val zona = ZoneId.of("Asia/Makassar")
+        val hari = List(6) { des(18).minusWeeks(5L - it) }
+        // Urutannya mengikuti Contoh.bahan: espresso, susu, gula aren, pandan, es krim, gelas.
+        val stok = listOf(
+            listOf(4.0, 14.0, 3.0, 2.0, 1.5, 120.0), listOf(4.0, 4.5, 2.75, 2.0, 1.0, 114.0), listOf(3.25, 8.5, 3.25, 2.0, 1.5, 114.0),
+            listOf(3.45, 12.0, 3.25, 2.0, 1.0, 109.0), listOf(3.8, 2.5, 3.0, 2.0, 1.5, 107.0), listOf(3.25, 7.25, 3.0, 2.0, 1.0, 104.0),
+        )
+        val beli = listOf(
+            listOf(14, 96, 9, 1, 0, 750), listOf(13, 108, 10, 1, 1, 750), listOf(14, 108, 9, 1, 0, 750), listOf(14, 96, 9, 1, 1, 750), listOf(13, 108, 10, 1, 0, 750),
+        )
+        val h = hari.mapIndexed { i, t ->
+            val saat = t.atTime(21, 30).atZone(zona).toInstant()
+            Hitungan("t$i", t, saat, stok[i].mapIndexed { n, s -> Contoh.bahan[n].let { IsiHitungan(it.id, it.nama, s, it.kemasan, it.isi, it.takar, it.harga?.toDouble(), saat) } })
+        }
+        val c = beli.flatMapIndexed { i, b ->
+            b.mapIndexedNotNull { n, banyak ->
+                Contoh.bahan[n].takeIf { banyak > 0 }?.let {
+                    Catatan("t$i-$n", hari[i].plusDays(3).atTime(9, 0).atZone(zona).toInstant(), JenisCatatan.BELANJA, it.nama, banyak.toDouble(), it.kemasan, banyak * it.harga!!)
+                }
+            }
+        } + Catatan("basi", des(16).atTime(20, 15).atZone(zona).toInstant(), JenisCatatan.BASI, "Susu UHT full cream", 1.0, "kotak", 18_500)
+        val p = List(5) { i -> terjual("t$i", Rentang(hari[i].plusDays(1), hari[i + 1]), *larisKopi.map { (m, n) -> m to n / 2 }.toTypedArray()) }
+        val b = buku(c)
+        val d = daftar(b, milikku)
+        val j = jual(p)
+        val r = riwayat(h)
+        return Usaha(HitunganStok(SimpananUji()) { bahanHitung(d, r) }, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1", "nama" to "Kedai Teduh"))), Setelan(DrafUji()))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    fun tokoBeranda() = potret("toko-beranda") { IsiTab(Tab.BERANDA, usahaToko()) }
+
+    @Test @Config(qualifiers = "w360dp-h1500dp-xxhdpi")
+    fun tokoBerandaPanjang() = potret("toko-beranda-panjang") { IsiTab(Tab.BERANDA, usahaToko()) }
+
+    @Test @Config(qualifiers = "w360dp-h2000dp-xxhdpi")
+    fun tokoRincian() = potret("toko-rincian") { Rincian("Gula aren cair", usahaToko()) }
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    fun tokoHitung() = potret("toko-hitung") { Isi(0, sebagian) }
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    fun tokoPenjualan() = potret("toko-penjualan") {
+        Jual(IsianJual(null, minggu2, larisKopi.associate { (m, n) -> "contoh-menu-${m + 1}" to "${n / 2}" }))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    fun tokoKartu() {
+        val l = usahaToko().laporan!!
+        aturan.setContent { TemaKloply(false) { LembarKartu("Kedai Teduh", l, l.sendiri!!) {} } }
+        tungguKartu("Bahan hilang")
+        captureScreenRoboImage("build/tangkapan/toko-kartu.png")
+    }
+
+    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    fun tokoCara() {
+        val l = usahaToko().laporan!!
+        potretJendela("toko-cara") { LembarCara(l.bahan.first { it.nama == "Gula aren cair" }, l.rentang, ZoneId.of("Asia/Makassar")) {} }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xxhdpi")
+    fun tokoRapor() = potret("toko-rapor") { val u = remember { usahaToko() }; Rapor(u) }
 }

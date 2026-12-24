@@ -42,7 +42,8 @@ class BacaFotoTest {
         assertEquals(Rentang(hari), r.rentang)
         assertEquals(listOf("Penjualan Produk"), r.sisa)
         assertNull(r.bedaTotal)
-        assertEquals(Letak(0, 220, 26 * 24 + 44, 250), r.baris[0].letak)
+        // Potongannya di sekitar angkanya, tidak melewati tepi tulisan.
+        assertEquals(Letak(668 - 270, 220, 668, 250), r.baris[0].letak)
     }
 
     @Test fun tabelDanStruk() {
@@ -82,6 +83,8 @@ class BacaFotoTest {
         assertEquals(listOf("Kopi Susu" to 41L, "Latte" to 18L, "Mocha" to 0L, "Es Teh" to 7L), r.ringkas())
         // Menunya dikenal tetapi angkanya tidak terbaca: tetap tampil, supaya bisa diisi.
         assertEquals(Ragu.TakTerbaca, r.baris[2].ragu)
+        // Angkanya entah di mana, jadi yang ditunjukkan selebar tulisannya.
+        assertEquals(Letak(0, 460, 238, 490), r.baris[2].letak)
         assertEquals(emptyList(), r.sisa)
     }
 

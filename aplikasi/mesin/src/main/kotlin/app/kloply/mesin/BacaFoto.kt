@@ -10,7 +10,7 @@ class KataFoto(val teks: String, val yakin: Float, val kiri: Int, val atas: Int,
     internal val tinggi get() = bawah - atas
 }
 
-/** Letak satu baris di foto, untuk menunjukkan potongan fotonya di samping angka yang terbaca. */
+/** Bagian foto yang ditunjukkan di samping angka yang terbaca: sekitar angkanya, atau selebar tulisannya bila angkanya tidak ditemukan. */
 data class Letak(val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int)
 
 /**
@@ -43,18 +43,23 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
     // Sebagian aplikasi kasir menulis jumlahnya di bawah nama menu.
     var nama: Pair<String, List<KataFoto>>? = null
     var setelahMenu = false
+    val tepiKiri = isi.minOf { it.kiri }
+    val tepiKanan = isi.maxOf { it.kanan }
+
+    fun selebar(b: List<KataFoto>) = Letak(tepiKiri, b.minOf { it.atas }, tepiKanan, b.maxOf { it.bawah })
 
     fun lepas() {
         val (teks, letak) = nama ?: return
         nama = null
-        if (adaMenu(teks) && baris.none { kunciKasir(it.nama) == kunciKasir(teks) }) baris += JualTerbaca(teks, 0, ragu = Ragu.TakTerbaca, letak = letak.letak())
+        if (adaMenu(teks) && baris.none { kunciKasir(it.nama) == kunciKasir(teks) }) baris += JualTerbaca(teks, 0, ragu = Ragu.TakTerbaca, letak = selebar(letak))
         else sisa += teks
     }
 
     fun tambah(j: JualTerbaca, b: List<KataFoto>) {
-        val angka = b.lastOrNull { k -> k.teks.filter { it.isDigit() } == j.jumlah.toString() }
-        val ragu = if (j.ragu !is Ragu.Dibulatkan && (angka == null || angka.yakin < YAKIN_ANGKA)) Ragu.KurangJelas else j.ragu
-        val baru = j.copy(ragu = ragu, letak = b.letak())
+        val angka = b.lastOrNull { k -> angkaRapi(k.teks).filter { it.isDigit() } == j.jumlah.toString() }
+        val samar = angka == null || angka.yakin < YAKIN_ANGKA || angkaRapi(angka.teks) != angka.teks
+        val ragu = if (samar && j.ragu !is Ragu.Dibulatkan) Ragu.KurangJelas else j.ragu
+        val baru = j.copy(ragu = ragu, letak = angka?.sekitar(tepiKiri, tepiKanan) ?: selebar(b))
         val ada = baris.indexOfFirst { kunciKasir(it.nama) == kunciKasir(j.nama) }
         if (ada < 0) baris += baru else baris[ada] = baris[ada].let { it.copy(jumlah = it.jumlah + j.jumlah, ragu = Ragu.Dijumlahkan) }
         setelahMenu = true
@@ -100,7 +105,16 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
     )
 }
 
-private fun List<KataFoto>.letak() = Letak(minOf { it.kiri }, minOf { it.atas }, maxOf { it.kanan }, maxOf { it.bawah })
+/** Cukup lebar supaya barisnya dikenali, cukup sempit supaya angkanya terlihat besar di layar HP [D]. */
+private fun KataFoto.sekitar(tepiKiri: Int, tepiKanan: Int): Letak {
+    val lebar = maxOf(tinggi * 9, kanan - kiri)
+    val awal = (kanan - lebar * 2 / 3).coerceAtMost(tepiKanan - lebar).coerceAtLeast(tepiKiri)
+    return Letak(awal, atas, maxOf(kanan, awal + lebar), bawah)
+}
+
+/** Huruf yang mirip angka di dalam sebuah angka: "4l" menjadi "41". */
+private fun angkaRapi(t: String): String =
+    if (t.any { it.isDigit() } && POLA_MIRIP_ANGKA.matches(t)) t.replace('O', '0').replace('o', '0').replace(Regex("[Il|]"), "1") else t
 
 /** Tanggal lengkap di mana pun di barisnya, atau tanggal pendek yang berdiri sendiri. "Ayam 1/2 ekor 12" bukan tanggal. */
 private fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
@@ -110,9 +124,7 @@ private fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
 }
 
 /** Jam dan persen baterai di bilah atas HP tidak ikut, huruf yang mirip angka dibetulkan, dan rupiahnya disamakan menjadi 738.000. */
-private fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { t ->
-    if (t.any { it.isDigit() } && POLA_MIRIP_ANGKA.matches(t)) t.replace('O', '0').replace('o', '0').replace(Regex("[Il|]"), "1") else t.replace('|', ' ')
-}.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
+private fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { angkaRapi(it).replace('|', ' ') }.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
     .replace(Regex("\\s+"), " ").trim()
 
 private class Lereng(val y: Double, val miring: Double, val lebar: Double)

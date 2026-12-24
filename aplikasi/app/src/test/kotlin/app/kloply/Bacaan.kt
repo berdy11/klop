@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.isRoot
-import java.io.File
 
 /**
  * Yang dibaca TalkBack di layar yang sedang tampil: semua yang bisa ditekan atau diketik punya nama, dan bidang sentuhnya
@@ -34,5 +33,5 @@ fun SemanticsNodeInteractionsProvider.terbaca(layar: String) {
         n.children.forEach(::telusur)
     }
     onAllNodes(isRoot()).fetchSemanticsNodes().forEach(::telusur)
-    if (salah.isNotEmpty()) File("build/tangkapan/bacaan.txt").apply { parentFile!!.mkdirs() }.appendText(salah.joinToString("\n", postfix = "\n"))
+    if (salah.isNotEmpty()) throw AssertionError(salah.joinToString("\n", "Tidak ramah TalkBack atau terlalu kecil untuk jari:\n"))
 }

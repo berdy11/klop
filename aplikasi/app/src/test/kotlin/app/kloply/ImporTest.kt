@@ -187,9 +187,11 @@ class ImporTest {
         val u = usaha()
         fun gagal(isi: String) = runBlocking { (bacaImpor(IsianImpor(AsalImpor.FILE, alamat(isi)), konteks.contentResolver, u.daftar, u.jual) { null } as TahapImpor.Gagal).sebab }
         assertEquals(GagalImpor.PDF, gagal("%PDF-1.4"))
+        // Fotonya hanya bisa dibuka lagi dengan memilih yang lain, bukan dengan mengunduh ulang laporannya.
+        assertEquals(GagalImpor.FOTO, GagalImpor.dari(app.kloply.mesin.SebabGagal.FOTO))
         assertEquals(GagalImpor.KOSONG, gagal(""))
         assertEquals(GagalImpor.TANPA_MENU, gagal("Halo apa kabar\nBesok libur ya"))
-        assertEquals(GagalImpor.entries.size - 2, app.kloply.mesin.SebabGagal.entries.map(GagalImpor::dari).distinct().size)
+        assertEquals(GagalImpor.entries.size - 3, app.kloply.mesin.SebabGagal.entries.map(GagalImpor::dari).distinct().size)
     }
 
     @Test fun kirimanDariAplikasiLain() {
@@ -382,7 +384,8 @@ class ImporTest {
     @Test fun potretPilihFoto() {
         val u = usaha()
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
-        gulirKetuk("Penjualan")
+        aturan.onNodeWithContentDescription("Catat").performClick()
+        ketuk("Catat penjualan")
         aturan.waitForIdle()
         aturan.terbaca("impor-pintu")
         captureScreenRoboImage("build/tangkapan/impor-pintu.png")

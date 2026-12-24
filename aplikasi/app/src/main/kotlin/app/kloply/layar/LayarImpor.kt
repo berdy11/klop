@@ -542,6 +542,14 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
     val umpan = Kloply.umpan
     val menu = b.menuId?.let(daftar::menu)
     val belum = b.putusan == Putusan.BELUM
+    // Dengan huruf besar, porsinya pindah ke bawah supaya nama menunya tidak terputus di tengah kata.
+    val bertumpuk = hurufBesar()
+    val porsi: @Composable () -> Unit = {
+        Text(
+            if (b.tanpaAngka) "–" else stringResource(R.string.jual_porsi, ribuan(b.porsi(cek.kembaliDibuat))), style = HurufKloply.angka,
+            color = if (belum || b.putusan == Putusan.ABAIKAN) w.teks3 else w.teks,
+        )
+    }
     Column(Modifier.fillMaxWidth().animateContentSize()) {
         Row(
             Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.impor_betulkan), role = Role.Button, onClick = onBuka)
@@ -561,8 +569,9 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
                 b.isi.firstOrNull { it.catatan.isNotEmpty() }?.takeIf { b.betul == null }?.let {
                     Text(stringResource(R.string.impor_kurung, it.catatan), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
                 }
+                if (bertumpuk) porsi()
             }
-            Text(if (b.tanpaAngka) "–" else stringResource(R.string.jual_porsi, ribuan(b.porsi(cek.kembaliDibuat))), style = HurufKloply.angka, color = if (belum || b.putusan == Putusan.ABAIKAN) w.teks3 else w.teks)
+            if (!bertumpuk) porsi()
         }
         if (b.angkaRagu && b.putusan != Putusan.ABAIKAN) PotonganFoto(cek.foto, b, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
         if (belum) {
