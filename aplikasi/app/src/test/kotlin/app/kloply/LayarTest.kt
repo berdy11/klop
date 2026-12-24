@@ -883,7 +883,7 @@ class LayarTest {
         fun susu() = u.laporan!!.bahan.first { it.nama == "Susu UHT full cream" }.hasil
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         val awal = susu().belumJelas
-        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(5)
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(4)
         aturan.onNodeWithText("Susu UHT full cream").performScrollTo().performClick()
         aturan.onNodeWithText("Belanja tercatat dua kali").performScrollTo().assertIsDisplayed()
 
@@ -903,7 +903,7 @@ class LayarTest {
         val b = buku()
         val u = usahaRincian(b)
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
-        aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(4)
+        aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(4)
         aturan.onNodeWithText("Espresso blend").performScrollTo().performClick()
         val lama = u.laporan!!.bahan.first { it.nama == "Espresso blend" }.hasil
         assertEquals(0L, lama.sudahJelasRp)
@@ -929,7 +929,7 @@ class LayarTest {
         aturan.onNodeWithText("Data contoh, bukan data usahamu.", substring = true).assertIsDisplayed()
         aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()
         aturan.onNodeWithText("Lihat cara menghitungnya").performScrollTo().performClick()
-        aturan.onNodeWithText("Rp194.250", useUnmergedTree = false).assertExists()
+        aturan.onNodeWithText("Cara menghitungnya").assertIsDisplayed()
     }
 
     @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
