@@ -37,7 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,6 +117,8 @@ fun KepalaBeranda(
     Column(
         modifier
             .fillMaxWidth()
+            // Daftarnya mulai dari tepi atas di belakang kepala, jadi tanpa ini TalkBack membacakan daftarnya lebih dulu.
+            .semantics { isTraversalGroup = true; traversalIndex = -1f }
             .latarMadu(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)) { keadaan.tinggiPenuh }
             // Daftar tetap bisa digulir walau jarinya mulai dari kepala.
             .scrollable(keadaan.daftar, Orientation.Vertical, reverseDirection = true)

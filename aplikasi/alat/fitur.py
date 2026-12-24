@@ -246,6 +246,10 @@ def talkback():
         tulis(f"DILEWATI TalkBack: sorotannya tidak bisa digerakkan di emulator ini ({len(set(kata))} ucapan)")
     else:
         tanpa = [k for k in kata if "unlabel" in k.lower() or "unlabelled" in k.lower()]
+        # Kepala Beranda digambar di atas daftarnya, tetapi harus dibacakan lebih dulu.
+        semuanya = ucapan()
+        urut = [semuanya.index(k) if k in semuanya else None for k in ("Hitung stok", "Lanjutkan persiapan")]
+        periksa("TalkBack mulai dari kepala Beranda", None not in urut and urut[0] < urut[1], str(urut))
         periksa("TalkBack mengucapkan setiap butir", not tanpa, f"{len(set(kata))} ucapan berbeda, {len(tanpa)} tanpa nama")
     s = adb("logcat", "-d", cek=False)
     (HASIL / "talkback.txt").write_text("\n".join(b for b in s.splitlines() if "alkback" in b.lower() or "Speech" in b), encoding="utf-8")
