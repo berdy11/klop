@@ -2,15 +2,21 @@ package app.kloply.layar
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -110,7 +116,10 @@ fun LembarCatat(
                 stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh), b.total, b::ubahTotal,
                 KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
             )
-            TanyaHarga(b)
+            val lihat = remember { BringIntoViewRequester() }
+            Column(Modifier.bringIntoViewRequester(lihat)) {
+                TanyaHarga(b, lihat)
+            }
         }
     }
 }
@@ -142,7 +151,7 @@ private fun Label(teks: String) =
 
 /** Hanya bertanya; pengguna tetap boleh menyimpan angkanya. */
 @Composable
-private fun TanyaHarga(b: Borang) {
+private fun TanyaHarga(b: Borang, lihat: BringIntoViewRequester) {
     val w = Kloply.warna
     val total = b.nilaiTotal ?: return
     val jumlah = b.nilaiJumlah ?: return
@@ -150,6 +159,8 @@ private fun TanyaHarga(b: Borang) {
     val lama = b.pilihan?.harga
     val hargaLama = lama?.let { rupiah(it.roundToLong()) }.orEmpty()
     val hasil = nilaiHarga(total, jumlah, lama)
+    // Pertanyaannya tidak boleh tersembunyi di bawah tombol simpan atau papan ketik.
+    if (hasil != NilaiHarga.Wajar) LaunchedEffect(hasil) { withFrameNanos {}; lihat.bringIntoView() }
     Text(
         when (hasil) {
             NilaiHarga.Wajar -> stringResource(R.string.harga_per, rupiah((total / jumlah).roundToLong()), b.satuan)
@@ -164,4 +175,5 @@ private fun TanyaHarga(b: Borang) {
     (hasil as? NilaiHarga.Jauh)?.usul?.let { usul ->
         TombolKedua(stringResource(R.string.harga_usul, rupiah(usul)), Modifier.padding(top = 8.dp)) { b.ubahTotal(rupiah(usul)) }
     }
+    if (hasil != NilaiHarga.Wajar) Spacer(Modifier.height(24.dp))
 }

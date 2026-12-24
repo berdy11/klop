@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -249,20 +252,28 @@ fun LayarCatat(
 private fun Kelompok(judul: String, jenis: List<JenisCatatan>, modifier: Modifier = Modifier, onPilih: (JenisCatatan) -> Unit) {
     Column(modifier) {
         Text(judul, style = HurufKloply.keterangan.copy(lineBreak = LineBreak.Heading), color = Kloply.warna.teks3)
-        FlowRow(
-            Modifier.padding(top = 8.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) { jenis.forEach { j -> TombolPilihan(stringResource(j.nama), Modifier.weight(1f), HurufKloply.kecil) { onPilih(j) } } }
+        if (hurufBesar()) {
+            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                jenis.forEach { j -> TombolPilihan(stringResource(j.nama), Modifier.fillMaxWidth(), HurufKloply.kecil) { onPilih(j) } }
+            }
+        } else {
+            // Tingginya disamakan dengan yang tulisannya dua baris.
+            Row(Modifier.padding(top = 8.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                jenis.forEach { j ->
+                    TombolPilihan(stringResource(j.nama), Modifier.weight(1f).fillMaxHeight(), HurufKloply.kecil) { onPilih(j) }
+                }
+            }
+        }
     }
 }
 
-/** Pilihan aktif berlatar jingga muda; lebar tiap pilihan sama. */
+/** Pilihan aktif berlatar jingga muda; lebar tiap pilihan sama, dan bertumpuk saat hurufnya besar. */
 @Composable
 private fun PilihSaring(terpilih: Saring, onPilih: (Saring) -> Unit, modifier: Modifier) {
     val w = Kloply.warna
-    Row(
+    FlowRow(
         modifier.fillMaxWidth().background(w.cekung, RoundedCornerShape(16.dp)).padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 3,
     ) {
         Saring.entries.forEach { s ->
             val aktif = s == terpilih
@@ -318,20 +329,20 @@ private fun BarisCatatan(
     val harga = c.nilaiRp?.let(::rupiah) ?: stringResource(R.string.catat_tanpa_harga)
     val tumpuk = hurufBesar()
     Row(Modifier.fillMaxWidth().background(sorot).garisWaktu(pertama, terakhir).padding(start = 40.dp, end = 8.dp)) {
-        Row(
+        Column(
             Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.catat_ubah), role = Role.Button, onClick = onUbah)
                 .heightIn(min = 56.dp).padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(c.nama, style = HurufKloply.kecil, color = w.teks)
-                Text(
-                    "${if (hariIni) jam(saat.toLocalTime(), zona) else waktu(saat)} · $sebab · ${jumlahSatuan(c)}",
-                    style = HurufKloply.keterangan.copy(lineBreak = LineBreak.Heading), color = w.teks3,
-                )
-                if (tumpuk) Harga(harga, c.nilaiRp != null)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(c.nama, Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
+                if (!tumpuk) Harga(harga, c.nilaiRp != null)
             }
-            if (!tumpuk) Harga(harga, c.nilaiRp != null)
+            // Titik pemisah menempel pada kata sebelumnya, supaya tidak jatuh di awal baris.
+            Text(
+                "${if (hariIni) jam(saat.toLocalTime(), zona) else waktu(saat)}\u00A0· $sebab\u00A0· ${jumlahSatuan(c)}",
+                Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+            )
+            if (tumpuk) Harga(harga, c.nilaiRp != null)
         }
         TombolIkon(R.drawable.ic_hapus, stringResource(R.string.catat_hapus, c.nama), onClick = onHapus)
     }

@@ -296,20 +296,32 @@ fun Lembar(
         contentColor = w.teks,
     ) {
         Column(Modifier.imePadding().padding(PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp))) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(judul, Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
-                TombolIkon(R.drawable.ic_tutup, stringResource(R.string.umum_tutup), Modifier.offset(x = 12.dp), onClick = onTutup)
-            }
-            if (keterangan != null) {
-                Text(keterangan, Modifier.padding(end = 40.dp), style = HurufKloply.kecil, color = w.teks2)
-            }
             if (kaki == null) {
+                KepalaLembar(judul, keterangan, onTutup)
                 isi()
             } else {
-                Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = isi)
+                // Huruf besar: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
+                val besar = hurufBesar()
+                if (!besar) KepalaLembar(judul, keterangan, onTutup)
+                Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                    if (besar) KepalaLembar(judul, keterangan, onTutup)
+                    isi()
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
             }
         }
+    }
+}
+
+@Composable
+private fun KepalaLembar(judul: String, keterangan: String?, onTutup: () -> Unit) {
+    val w = Kloply.warna
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(judul, Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+        TombolIkon(R.drawable.ic_tutup, stringResource(R.string.umum_tutup), Modifier.offset(x = 12.dp), onClick = onTutup)
+    }
+    if (keterangan != null) {
+        Text(keterangan, Modifier.padding(end = 40.dp), style = HurufKloply.kecil, color = w.teks2)
     }
 }
 
