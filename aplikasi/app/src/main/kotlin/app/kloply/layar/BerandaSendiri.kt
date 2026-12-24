@@ -151,8 +151,9 @@ private fun BarisSiap(nama: String, keterangan: String, sudah: Boolean, onClick:
 
 /** Yang membuat angkanya kurang tepat, ditulis sebelum angkanya dibaca, dengan jalan membetulkannya. */
 @Composable
-fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit) {
+fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onCocok: () -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (l.belumCocok.isNotEmpty()) CatatanInfo(stringResource(R.string.lapor_belum_cocok, sebut(l.belumCocok)), R.string.impor_tertinggal, onCocok)
         if (l.hariKosong.isNotEmpty()) {
             CatatanInfo(stringResource(if (adaHasil) R.string.lapor_hari_kosong else R.string.lapor_hari_kosong_singkat, sebutHari(l.hariKosong)), R.string.jual_judul, onJual)
         } else if (!adaHasil) {

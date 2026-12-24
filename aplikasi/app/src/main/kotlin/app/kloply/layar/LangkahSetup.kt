@@ -84,7 +84,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
 
-internal val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done)
+internal val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Done)
 
 // Satu-satunya data jam tutup yang ditemukan menyebut 22.00; rodanya mulai dari sana, tetapi tetap harus dipilih.
 internal val AWAL_RODA = LocalTime.of(22, 0)
@@ -168,7 +168,7 @@ internal fun LembarJam(awal: LocalTime, onTutup: () -> Unit, onSimpan: (LocalTim
 
 /** Langkah 2: yang terjual, dari catatan apa pun. Isiannya sama dengan tab Catat, jadi bisa dilanjutkan dari sana. */
 @Composable
-internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir: ScrollState, diminta: Int) {
+internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir: ScrollState, diminta: Int, onFile: () -> Unit, onTempel: () -> Unit) {
     val w = Kloply.warna
     val jual = usaha.jual
     val setup = usaha.setup
@@ -181,6 +181,7 @@ internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir
     }
 
     JudulLangkah(stringResource(R.string.jual_tanya), stringResource(R.string.jual_ket))
+    if (lama == null) CaraCepatJual(onFile, onTempel, Modifier.padding(top = 20.dp))
     val hariIni = jual.hariIni()
     val akhir = jual.terakhir()
     val belum = stringResource(R.string.setup_belum_dicatat)

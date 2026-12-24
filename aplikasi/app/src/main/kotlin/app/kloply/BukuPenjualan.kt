@@ -229,6 +229,9 @@ class BukuPenjualan(
             .map { (_, l) -> PerluCocok(l.first().nama, l.sumOf { it.jumlah }) }.sortedByDescending { it.jumlah }
     }
 
+    /** Harga per porsi yang tertulis di laporan untuk nama yang belum cocok. */
+    fun hargaKasir(nama: String): Long? = kunciKasir(nama).let { k -> daftar.firstNotNullOfOrNull { p -> p.belum.firstOrNull { it.harga != null && kunciKasir(it.nama) == k }?.harga } }
+
     /** Penjualan yang tadinya ditahan ikut dihitung sebagai [menu]; null berarti nama itu diabaikan. */
     fun cocokkan(nama: String, menu: Menu?): () -> Unit {
         val lupa = ingat(Padanan(nama, menu?.id))

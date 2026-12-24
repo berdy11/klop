@@ -149,7 +149,7 @@ private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
         Column {
             IsianTeks(
                 stringResource(R.string.catat_nama), stringResource(R.string.catat_nama_contoh), b.nama, { b.nama = it },
-                KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
+                KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = false, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
             )
             Label(stringResource(R.string.catat_satuan))
             PilihanTunggal(satuanUmum, b.satuanLain, { b.satuanLain = it })

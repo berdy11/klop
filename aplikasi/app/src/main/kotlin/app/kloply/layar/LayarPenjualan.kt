@@ -1,5 +1,6 @@
 package app.kloply.layar
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -63,6 +65,7 @@ import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.LembarUntuk
+import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
@@ -98,6 +101,8 @@ fun LayarPenjualan(
     isian: IsianJual,
     pesan: SnackbarHostState,
     onKembali: () -> Unit,
+    onFile: () -> Unit = {},
+    onTempel: () -> Unit = {},
     /** Yang disimpan, dan cara mengurungkannya. */
     onTersimpan: (Penjualan, () -> Unit) -> Unit,
 ) {
@@ -150,6 +155,7 @@ fun LayarPenjualan(
             )
             Text(stringResource(R.string.jual_ket), tepi.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
             if (lama == null) {
+                CaraCepatJual(onFile, onTempel, tepi.padding(top = 20.dp))
                 PilihTanggal(buku, isian.rentang) { r -> ubah { isian.rentang = r } }
                 val ada = buku.bentrok(isian.rentang, null)
                 Text(
@@ -356,11 +362,37 @@ fun LembarPenjualan(p: Penjualan, onTutup: () -> Unit, onUbah: () -> Unit) {
         Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             p.isi.forEach { BarisPorsi(it.nama, it.jumlah) }
         }
+        if (p.belum.isNotEmpty()) {
+            Text(stringResource(R.string.impor_sisa), Modifier.padding(top = 24.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { p.belum.forEach { BarisPorsi(it.nama, it.jumlah) } }
+        }
+    }
+}
+
+/** Semua tanggal dari satu laporan kasir. */
+@Composable
+fun LembarRombongan(isi: List<Penjualan>, onTutup: () -> Unit, onLihat: (Penjualan) -> Unit) {
+    val w = Kloply.warna
+    Lembar(
+        stringResource(R.string.jual_ubah_judul, tanggalRentang(Rentang(isi.first().rentang.dari, isi.maxOf { it.rentang.sampai }))), stringResource(R.string.impor_lihat_hari), onTutup, kaki = {},
+    ) {
+        Column(Modifier.padding(top = 12.dp)) {
+            isi.forEach { p ->
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onLihat(p) }.heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(tanggalRentang(p.rentang), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
+                    Text(stringResource(R.string.jual_porsi, ribuan(p.porsi)), style = HurufKloply.angka, color = w.teks)
+                    Panah()
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun BarisPorsi(nama: String, porsi: Long) {
+internal fun BarisPorsi(nama: String, porsi: Long) {
     val w = Kloply.warna
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)

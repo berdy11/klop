@@ -9,6 +9,7 @@ import app.kloply.mesin.jadwalBerikut
 import app.kloply.mesin.jadwalPertama
 import app.kloply.mesin.jumlahBaca
 import app.kloply.mesin.tanggalHitung
+import app.kloply.mesin.tebakMenu
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -154,6 +155,21 @@ class Usaha(
 
     /** Satu periode lama, atau beberapa periode digabung. Null bila hitungannya sudah dihapus. */
     fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan)
+
+    /** Menu yang mungkin dimaksud nama di laporan kasir. */
+    fun tebakan(nama: String): Menu? = tebakMenu(nama, daftar.menu.map { it.nama to it })?.isi
+
+    /** Menjawab nama yang tertinggal; penjualannya langsung ikut dihitung. Hasilnya mengembalikan keadaan semula. */
+    fun cocokkan(nama: String, putusan: Putusan, menu: Menu?): () -> Unit = when (putusan) {
+        Putusan.COCOK -> if (menu == null) ({}) else jual.cocokkan(nama, menu)
+        Putusan.ABAIKAN -> jual.cocokkan(nama, null)
+        Putusan.BELUM -> ({})
+        Putusan.BARU -> {
+            val baru = daftar.tambahMenu(nama.replaceFirstChar { it.uppercase() }, tebakKelompok(nama, null), jual.hargaKasir(nama))
+            val lepas = jual.cocokkan(nama, baru);
+            { lepas(); daftar.menu(baru.id)?.let(daftar::hapusMenu) }
+        }
+    }
 
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(

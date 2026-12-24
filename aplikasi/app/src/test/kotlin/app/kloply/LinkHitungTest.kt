@@ -320,6 +320,7 @@ class LinkHitungTest {
         val basis = BasisData(konteks)
         // HP yang memakai versi sebelum link hitung.
         basis.writableDatabase.run {
+            listOf("belum_cocok", "padanan").forEach { t -> execSQL("DROP TABLE $t") }
             execSQL("ALTER TABLE hitungan DROP COLUMN oleh")
             execSQL("INSERT INTO hitungan VALUES('lama', '2026-12-11', 1)")
             version = 6

@@ -1,16 +1,21 @@
 package app.kloply
 
 import android.app.UiModeManager
+import android.content.ContentResolver
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
+import androidx.core.content.IntentCompat
 import androidx.core.graphics.drawable.toDrawable
 import app.kloply.tema.Bunyi
 import app.kloply.tema.PemutarBunyi
@@ -20,19 +25,44 @@ import app.kloply.tema.skalaGerakHp
 
 class MainActivity : ComponentActivity() {
     private lateinit var pemutar: PemutarBunyi
+    private val titipan: TitipanImpor by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Diputar atau dibuka lagi: kirimannya sudah pernah diterima.
+        if (savedInstanceState == null) terima(intent)
         val setelan = Setelan(DrafHp(applicationContext, "setelan"))
         pemutar = PemutarBunyi(applicationContext) { setelan.suara }
-        tampilkan(setelan, pemutar::putar) { AplikasiKloply(setelan) }
+        tampilkan(setelan, pemutar::putar) { AplikasiKloply(setelan, titipan = titipan) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        terima(intent)
+    }
+
+    private fun terima(i: Intent) {
+        kirimanDari(i, packageName)?.let { titipan.kiriman = it }
     }
 
     override fun onDestroy() {
         pemutar.lepas()
         super.onDestroy()
     }
+}
+
+/** File atau pesan yang dibagikan dari aplikasi lain. Alamat ke file milik Kloply sendiri tidak pernah dibuka. */
+internal fun kirimanDari(i: Intent, paket: String): Kiriman? {
+    if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+    val alamat = when (i.action) {
+        Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
+        Intent.ACTION_VIEW -> i.data
+        else -> return null
+    }?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT && it.authority?.startsWith(paket) == false }
+    if (alamat != null) return Kiriman(alamat, null)
+    return i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() }?.let { Kiriman(null, it) }
 }
 
 // Alas bilah navigasi tiga tombol di Android 8 dan 9; nilainya sama dengan bawaan enableEdgeToEdge.

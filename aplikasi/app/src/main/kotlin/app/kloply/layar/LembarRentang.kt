@@ -212,7 +212,7 @@ internal fun BarisTanggalSendiri(terpilih: Rentang?, onBuka: () -> Unit) {
 
 /** Tanda pilihan tunggal di kanan baris. */
 @Composable
-private fun Bulatan(aktif: Boolean) {
+internal fun Bulatan(aktif: Boolean) {
     val w = Kloply.warna
     Box(Modifier.size(20.dp).border(1.5.dp, if (aktif) w.aksen else w.teks3, CircleShape), contentAlignment = Alignment.Center) {
         if (aktif) Box(Modifier.size(10.dp).background(w.aksen, CircleShape))

@@ -1,0 +1,301 @@
+package app.kloply
+
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import app.kloply.mesin.GagalBaca
+import app.kloply.mesin.JualTerbaca
+import app.kloply.mesin.Kotak
+import app.kloply.mesin.LaporanKasir
+import app.kloply.mesin.Lembaran
+import app.kloply.mesin.Rentang
+import app.kloply.mesin.SebabGagal
+import app.kloply.mesin.bacaBerkas
+import app.kloply.mesin.bacaRekap
+import app.kloply.mesin.bacaSemua
+import app.kloply.mesin.kenaliLaporan
+import app.kloply.mesin.kunciKasir
+import app.kloply.mesin.tebakMenu
+import java.io.IOException
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+enum class AsalImpor { FILE, CATATAN }
+
+/** Yang dibagikan aplikasi lain ke Kloply: sebuah file, atau tulisan. */
+class Kiriman(val alamat: Uri?, val teks: String?)
+
+/** Tetap ada saat layar diputar, supaya hasil yang sudah dicek tidak hilang. */
+class TitipanImpor : ViewModel() {
+    var kiriman by mutableStateOf<Kiriman?>(null)
+    var isian by mutableStateOf<IsianImpor?>(null)
+}
+
+/** Selalu menyebut jalan keluarnya, bukan hanya masalahnya. */
+enum class GagalImpor(@param:StringRes val judul: Int, @param:StringRes val keterangan: Int) {
+    PDF(R.string.impor_gagal_pdf, R.string.impor_gagal_pdf_ket),
+    FOTO(R.string.impor_gagal_foto, R.string.impor_gagal_foto_ket),
+    TERLALU_BESAR(R.string.impor_gagal_besar, R.string.impor_gagal_besar_ket),
+    TIDAK_DIKENAL(R.string.impor_gagal_jenis, R.string.impor_gagal_jenis_ket),
+    RUSAK(R.string.impor_gagal_rusak, R.string.impor_gagal_rusak_ket),
+    TERKUNCI(R.string.impor_gagal_kunci, R.string.impor_gagal_kunci_ket),
+    KOSONG(R.string.impor_gagal_kosong, R.string.impor_gagal_kosong_ket),
+    TANPA_MENU(R.string.impor_gagal_menu, R.string.impor_gagal_menu_ket),
+    TIDAK_TERBUKA(R.string.impor_gagal_buka, R.string.impor_gagal_buka_ket);
+
+    companion object {
+        fun dari(s: SebabGagal) = entries.first { it.name == s.name }
+    }
+}
+
+sealed interface TahapImpor {
+    data object Tempel : TahapImpor
+    data object Membaca : TahapImpor
+    data class Gagal(val sebab: GagalImpor) : TahapImpor
+    /** Lebih dari satu kolom mungkin berisi jumlah terjual. */
+    class PilihKolom(val laporan: LaporanKasir) : TahapImpor
+    class Cek(val isi: CekImpor) : TahapImpor
+}
+
+/** Satu kali memasukkan penjualan, dari memilih file atau menempel catatan sampai hasilnya dicek. */
+class IsianImpor(val asal: AsalImpor, val alamat: Uri? = null, teks: String = "") {
+    var teks by mutableStateOf(teks)
+    var nama by mutableStateOf("")
+    var tahap by mutableStateOf<TahapImpor>(if (asal == AsalImpor.FILE) TahapImpor.Membaca else TahapImpor.Tempel)
+}
+
+enum class Putusan { COCOK, BARU, ABAIKAN, BELUM }
+
+/** Satu nama di laporan, dengan keputusan mau masuk ke menu mana. */
+class BarisImpor(isi: List<JualTerbaca>, /** Menu yang mungkin dimaksud; belum dihitung sebelum diiyakan (butir 87). */ val tebakan: Menu?, putusan: Putusan, menuId: String?) {
+    val isi = isi.sortedByDescending { it.tanggal }
+    val nama: String = isi.first().nama
+    val kunci: String = kunciKasir(nama)
+    var putusan by mutableStateOf(putusan)
+        private set
+    var menuId by mutableStateOf(menuId)
+        private set
+
+    /** Jumlah yang dibetulkan pengguna. */
+    var betul by mutableStateOf<Long?>(null)
+
+    /** Yang datang dari beberapa tanggal dibetulkan setelah tersimpan, tanggal per tanggal. */
+    val bisaDibetulkan get() = isi.size == 1
+    val harga: Long? = isi.firstNotNullOfOrNull { it.harga }
+    val ragu = isi.firstNotNullOfOrNull { it.ragu }
+    val kembali = isi.sumOf { it.kembali }
+
+    fun cocok(m: Menu) { putusan = Putusan.COCOK; menuId = m.id }
+    fun baru() { putusan = Putusan.BARU; menuId = null }
+    fun abaikan() { putusan = Putusan.ABAIKAN; menuId = null }
+
+    /** Porsi yang uangnya dikembalikan dikurangkan dari tanggalnya; kalau tidak cukup, dari tanggal sebelumnya. */
+    fun perTanggal(kembaliDibuat: Boolean): List<Pair<LocalDate?, Long>> {
+        betul?.let { return listOf(isi.first().tanggal to it) }
+        var kurangi = 0L
+        return isi.map { j ->
+            if (!kembaliDibuat) kurangi += j.kembali
+            val pakai = (j.jumlah - kurangi).coerceAtLeast(0)
+            kurangi -= j.jumlah - pakai
+            j.tanggal to pakai
+        }
+    }
+
+    fun porsi(kembaliDibuat: Boolean) = perTanggal(kembaliDibuat).sumOf { it.second }
+}
+
+/** Hasil baca yang menunggu dicek. Hanya nama yang sudah diputuskan yang ikut dihitung. */
+class CekImpor(
+    val asal: AsalImpor,
+    baris: List<BarisImpor>,
+    sisa: List<String>,
+    rentang: Rentang?,
+    /** Total di file dan jumlah yang terbaca, hanya bila berbeda. */
+    val bedaTotal: Pair<Long, Long>? = null,
+    /** Terisi bila kolom jumlahnya dipilih pengguna, supaya bisa diganti. */
+    val laporan: LaporanKasir? = null,
+) {
+    val baris = mutableStateListOf<BarisImpor>().apply { addAll(baris) }
+
+    /** Baris yang tidak dibaca sebagai penjualan; selalu terlihat. */
+    val sisa = mutableStateListOf<String>().apply { addAll(sisa) }
+
+    /** Tanggal untuk baris yang tidak menulis tanggalnya sendiri. */
+    var rentang by mutableStateOf(rentang)
+    var kembaliDibuat by mutableStateOf(false)
+
+    val kembali get() = baris.filter { it.betul == null }.sumOf { it.kembali }
+    val tanpaTanggal get() = baris.any { b -> b.isi.any { it.tanggal == null } }
+    val bertanggal get() = baris.any { b -> b.isi.any { it.tanggal != null } }
+
+    fun porsi(vararg p: Putusan) = baris.filter { it.putusan in p }.sumOf { it.porsi(kembaliDibuat) }
+
+    /** Tanggal yang akan disimpan. Yang tertulis di laporan disimpan sehari-sehari. */
+    fun semuaRentang(): List<Rentang> =
+        (baris.flatMap { b -> b.isi.mapNotNull { it.tanggal } }.distinct().sorted().map { Rentang(it) } + listOfNotNull(rentang.takeIf { tanpaTanggal })).distinct()
+
+    /**
+     * Menyimpan semuanya sekaligus: menu baru, penjualan per tanggal, dan jawaban supaya nama yang sama tidak ditanya lagi.
+     * [ganti]: catatan lama yang digantikan. [lewati]: tanggal yang sudah tercatat tidak disentuh. [tambahkan]: digabung ke catatan itu.
+     */
+    fun simpan(daftar: DaftarMenu, jual: BukuPenjualan, ganti: List<Penjualan> = emptyList(), lewati: List<Penjualan> = emptyList(), tambahkan: Penjualan? = null): HasilImpor {
+        val menuBaru = baris.filter { it.putusan == Putusan.BARU }.associate { b ->
+            b.kunci to daftar.tambahMenu(b.nama.replaceFirstChar { it.uppercase() }, tebakKelompok(b.nama, b.isi.first().kelompok), b.harga)
+        }
+        val cocok = HashMap<Rentang, LinkedHashMap<String, Terjual>>()
+        val belum = HashMap<Rentang, ArrayList<BelumCocok>>()
+        baris.forEach { b ->
+            val menu = menuBaru[b.kunci] ?: b.menuId?.let(daftar::menu)
+            b.perTanggal(kembaliDibuat).forEach { (t, n) ->
+                val r = t?.let { Rentang(it) } ?: rentang
+                if (n <= 0 || r == null) return@forEach
+                if (menu == null) {
+                    belum.getOrPut(r) { ArrayList() } += BelumCocok(b.nama, n, b.harga)
+                } else {
+                    cocok.getOrPut(r) { LinkedHashMap() }.merge(menu.id, Terjual(menu.id, menu.nama, n, menu.hargaJual ?: b.harga)) { a, c -> a.copy(jumlah = a.jumlah + c.jumlah) }
+                }
+            }
+        }
+        val saat = jual.saatIni()
+        val baru = semuaRentang().filter { r -> lewati.none { it.rentang.bentrok(r) } && (r in cocok || r in belum) }.map { r ->
+            val isi = cocok[r]?.values?.toList().orEmpty()
+            jual.baru(r, tambahkan?.let { gabungkan(it.isi, isi) } ?: isi, tambahkan?.belum.orEmpty() + belum[r].orEmpty(), saat)
+        }
+        val urungkanJual = jual.simpan(baru, ganti + listOfNotNull(tambahkan))
+        // Nama yang memang sama dengan menunya tidak perlu diingat.
+        val lupakan = baris.filter { it.putusan != Putusan.BELUM }.mapNotNull { b ->
+            val id = menuBaru[b.kunci]?.id ?: b.menuId
+            if (b.putusan == Putusan.COCOK && id?.let(daftar::menu)?.let { kunciKasir(it.nama) == b.kunci } == true) null else jual.ingat(Padanan(b.nama, id))
+        }
+        val ditahan = baris.filter { it.putusan == Putusan.BELUM }.map { it.nama }.toSet()
+        return HasilImpor(baru, baru.sumOf { p -> p.belum.filter { it.nama in ditahan }.sumOf { it.jumlah } }) {
+            urungkanJual()
+            lupakan.forEach { it() }
+            menuBaru.values.forEach { m -> daftar.menu(m.id)?.let(daftar::hapusMenu) }
+        }
+    }
+}
+
+/** [menunggu]: porsi yang tersimpan tetapi belum dihitung karena namanya belum dicocokkan. */
+class HasilImpor(val penjualan: List<Penjualan>, val menunggu: Long, val urungkan: () -> Unit) {
+    val porsi get() = penjualan.sumOf { it.porsi }
+}
+
+/** Memasangkan setiap nama dengan menu: yang sama atau pernah dijawab langsung cocok, selebihnya hanya tebakan. */
+fun susunCek(
+    asal: AsalImpor,
+    terbaca: List<JualTerbaca>,
+    sisa: List<String>,
+    rentang: Rentang?,
+    daftar: DaftarMenu,
+    jual: BukuPenjualan,
+    bedaTotal: Pair<Long, Long>? = null,
+    laporan: LaporanKasir? = null,
+): CekImpor {
+    val calon = daftar.menu.map { it.nama to it }
+    val baris = terbaca.groupBy { kunciKasir(it.nama) }.values.map { l ->
+        val nama = l.first().nama
+        val dulu = jual.padanan(nama)
+        val menuDulu = dulu?.menuId?.let(daftar::menu)
+        val tebakan = tebakMenu(nama, calon)
+        when {
+            dulu != null && dulu.menuId == null -> BarisImpor(l, null, Putusan.ABAIKAN, null)
+            menuDulu != null -> BarisImpor(l, menuDulu, Putusan.COCOK, menuDulu.id)
+            tebakan?.pasti == true -> BarisImpor(l, tebakan.isi, Putusan.COCOK, tebakan.isi.id)
+            else -> BarisImpor(l, tebakan?.isi, Putusan.BELUM, null)
+        }
+    }
+    // Yang perlu dicek di atas, dari yang paling laris. Urutannya tetap walau nanti sudah dijawab.
+    return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan)
+}
+
+/** Membaca file atau catatan sampai tahap berikutnya. [kolomDulu]: kolom yang pernah dipilih untuk laporan yang sama. */
+suspend fun bacaImpor(isian: IsianImpor, isi: ContentResolver, daftar: DaftarMenu, jual: BukuPenjualan, kolomDulu: (String) -> Int?): TahapImpor {
+    if (isian.asal == AsalImpor.CATATAN) {
+        val hasil = withContext(Dispatchers.Default) { bacaRekap(isian.teks, jual.hariIni()) }
+        if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
+        return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
+    }
+    val alamat = isian.alamat ?: return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
+    val lembar: List<Lembaran> = try {
+        withContext(Dispatchers.IO) {
+            isian.nama = namaBerkas(isi, alamat)
+            val b = isi.openInputStream(alamat)?.use(::bacaSemua) ?: throw IOException("kosong")
+            bacaBerkas(b, isian.nama)
+        }
+    } catch (e: GagalBaca) {
+        return TahapImpor.Gagal(GagalImpor.dari(e.sebab))
+    } catch (_: IOException) {
+        return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
+    } catch (_: SecurityException) {
+        return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
+    }
+    val laporan = withContext(Dispatchers.Default) { kenaliLaporan(lembar) }
+    if (laporan == null) {
+        // Rekap yang disimpan sebagai file teks tetap bisa dibaca baris per baris.
+        val teks = lembar.singleOrNull()?.baris?.joinToString("\n") { b -> b.filterNotNull().joinToString(" ") { if (it is Kotak.Teks) it.isi else "" } }
+        val hasil = teks?.let { withContext(Dispatchers.Default) { bacaRekap(it, jual.hariIni()) } }
+        if (hasil == null || hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
+        return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
+    }
+    if (laporan.ragu.size > 1) {
+        val dulu = kolomDulu(laporan.sidik)?.takeIf { it in laporan.ragu } ?: return TahapImpor.PilihKolom(laporan)
+        return cekLaporan(laporan, dulu, daftar, jual)
+    }
+    return cekLaporan(laporan, null, daftar, jual)
+}
+
+/** [kolom] terisi bila kolom jumlahnya dipilih pengguna. */
+suspend fun cekLaporan(laporan: LaporanKasir, kolom: Int?, daftar: DaftarMenu, jual: BukuPenjualan): TahapImpor {
+    val hasil = withContext(Dispatchers.Default) { (if (kolom == null) laporan else laporan.pilihJumlah(kolom)).baca(jual.hariIni()) }
+    if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.KOSONG)
+    // Rekap untuk tanggal yang belum terjadi pasti salah baca.
+    val rentang = hasil.rentang?.takeIf { !hasil.perHari && it.sampai <= jual.hariIni() }
+    return TahapImpor.Cek(susunCek(AsalImpor.FILE, hasil.baris, hasil.sisa, rentang, daftar, jual, hasil.bedaTotal, laporan.takeIf { kolom != null }))
+}
+
+private fun namaBerkas(isi: ContentResolver, alamat: Uri): String = try {
+    isi.query(alamat, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { k -> if (k.moveToFirst()) k.getString(0) else null }
+} catch (_: RuntimeException) {
+    // Sebagian aplikasi tidak memberi tahu nama filenya.
+    null
+} ?: alamat.lastPathSegment?.substringAfterLast('/').orEmpty()
+
+/** Kolom jumlah yang pernah dipilih, menurut susunan kolom laporannya. */
+class KolomKasir(konteks: Context) {
+    private val simpanan = DrafHp(konteks, "kolom_kasir")
+    private var isi = simpanan.baca()
+
+    operator fun get(sidik: String): Int? = isi[sidik]?.toIntOrNull()
+
+    operator fun set(sidik: String, kolom: Int) {
+        isi = isi + (sidik to kolom.toString())
+        simpanan.tulis(isi)
+    }
+}
+
+private val KATA_KELOMPOK = listOf(
+    Kelompok.KOPI to "kopi|coffee|coffe|kopsu|espresso|americano|cappuc+ino|mocha|macchiato|affogato|v60|vietnam",
+    Kelompok.NON_KOPI to "teh|tea|matcha|taro|cokelat|coklat|chocolate|jus|juice|jeruk|lemon|susu|milk|red velvet|squash|soda|air mineral|smoothie|wedang|minuman|drink|beverage|non coffee|non kopi",
+    Kelompok.KOPI to "latte",
+    Kelompok.CAMILAN to "roti|toast|kentang|fries|pisang|donat|croissant|cake|kue|brownies|cookies|tahu|tempe|cireng|risol|dimsum|snack|camilan|cemilan|dessert|pastry|waffle|pancake",
+    Kelompok.MAKANAN to "nasi|mie|mi|ayam|bebek|ikan|sapi|sate|soto|bakso|rice|noodle|pasta|spaghetti|burger|steak|sup|sop|makanan|food|telur|sambal|lauk",
+).map { (k, p) -> k to Regex("\\b(?:$p)\\b", RegexOption.IGNORE_CASE) }
+
+/** Dari nama menunya, lalu dari kategori di laporan [D]. Bisa diganti di tab Menu. */
+fun tebakKelompok(nama: String, kelompokKasir: String?): Kelompok {
+    fun dari(t: String) = KATA_KELOMPOK.firstOrNull { (_, p) -> p.containsMatchIn(t) }?.first
+    val tanpaKopi = Regex("\\bnon[ -]?(?:kopi|coffee)\\b", RegexOption.IGNORE_CASE)
+    return when {
+        kelompokKasir != null && tanpaKopi.containsMatchIn(kelompokKasir) -> Kelompok.NON_KOPI
+        else -> dari(nama) ?: kelompokKasir?.let(::dari) ?: Kelompok.MAKANAN
+    }
+}

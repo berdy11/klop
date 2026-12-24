@@ -158,6 +158,16 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         if (jualId != null) tanpaPenjualan = false
     }
 
+    /** Penjualan dari file atau catatan menggantikan langkah mengetik; lanjutnya ke resep menu yang paling laris. */
+    fun pakaiJual(u: Usaha, baru: List<Penjualan>) {
+        tanpaPenjualan = false
+        jualId = baru.maxByOrNull { it.porsi }?.id
+        if (!berjalan) return
+        menuId = null
+        menuId = menu(u)?.id
+        langkah = LangkahSetup.RESEP
+    }
+
     fun penjualan(u: Usaha): Penjualan? = jualId?.let { id -> u.jual.isi.find { it.id == id } }
 
     /** Menu untuk langkah resep: yang dipilih, lalu yang paling laris dan sudah ada bahannya, lalu yang paling laris. */

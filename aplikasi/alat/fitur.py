@@ -37,7 +37,8 @@ def bunyi():
     (HASIL / "bunyi.txt").write_text(s, encoding="utf-8")
     uid = re.search(r"userId=(\d+)", adb("shell", "dumpsys", "package", PAKET, cek=False)) or re.search(r"uid=(\d+)", adb("shell", "dumpsys", "package", PAKET))
     milik = set(re.findall(rf"new player piid:(\d+) uid/pid:{uid.group(1)}/", s))
-    return len([1 for p in re.findall(r"player piid:(\d+) event:started", s) if p in milik])
+    # Android 14 menulis "event:started", yang sebelumnya "state:started".
+    return len([1 for p in re.findall(r"player piid:(\d+) (?:event|state):started", s) if p in milik])
 
 
 def terasa(judul, aksi, bersuara=True):
@@ -59,9 +60,8 @@ def buka():
 
 def siapkan():
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
-    ketuk("Mulai"); time.sleep(1); geser(1500, 500); time.sleep(1)
+    ketuk("Mulai"); time.sleep(1); ketuk("Kedai kopi"); time.sleep(1); geser(1500, 500); time.sleep(1)
     isian(0); ketik("Kedai Uji"); tutup_papan()
-    geser(700, 1700); time.sleep(1); ketuk("Kedai kopi"); time.sleep(1)
     geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
     ketuk("Lanjut", persis=True); time.sleep(1); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")

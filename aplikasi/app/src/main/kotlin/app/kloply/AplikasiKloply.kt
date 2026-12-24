@@ -71,6 +71,7 @@ import app.kloply.layar.AksiRincian
 import app.kloply.layar.LayarBeranda
 import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
+import app.kloply.layar.LayarImpor
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarLainnya
@@ -85,7 +86,9 @@ import app.kloply.layar.LayarSetuju
 import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.LembarLink
+import app.kloply.layar.LembarPerluCocok
 import app.kloply.layar.PenyimpanRentang
+import app.kloply.layar.pemilihBerkas
 import app.kloply.layar.persiapan
 import app.kloply.layar.sebutNama
 import app.kloply.mesin.Rentang
@@ -122,7 +125,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
 
 /** [dalam] menentukan arah gerakannya: lebih dalam berarti maju. */
 private enum class Halaman(val dalam: Int) {
-    TAB(0), SETUP(1), ISI(1), KIRIM(2), TERKIRIM(3), RINCIAN(1), RAPOR(1), MASUK(1), SETUJU(1), RESEP(2), JUAL(2)
+    TAB(0), SETUP(1), ISI(1), KIRIM(2), TERKIRIM(3), RINCIAN(1), RAPOR(1), MASUK(1), SETUJU(1), RESEP(2), JUAL(2), IMPOR(3)
 }
 
 /** Paling lama menunggu kiriman terbaru sebelum hitungan karyawan disetujui [D]. */
@@ -131,7 +134,7 @@ private const val TUNGGU_KIRIMAN = 4_000L
 private enum class Pintu { KENAL, MASUK, UTAMA }
 
 @Composable
-fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }) {
+fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
     val cadangan = remember {
@@ -147,11 +150,11 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
         }
     }
     // Isi HP diganti cadangan: semua layar dibangun ulang dari isi yang baru.
-    key(cadangan?.dikembalikan) { IsiAplikasi(basis, setelan, cadangan, sambungan) }
+    key(cadangan?.dikembalikan) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan) }
 }
 
 @Composable
-private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?) {
+private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor) {
     val konteks = LocalContext.current.applicationContext
     val link = remember { linkHitung(sambungan, DrafHp(konteks, "link")) }
     val usaha = remember {
@@ -178,7 +181,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
     val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
     AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
         when (p) {
-            Pintu.UTAMA -> AlurUtama(usaha)
+            Pintu.UTAMA -> AlurUtama(usaha, titipan)
             Pintu.MASUK -> cadangan?.let { c ->
                 LayarMasuk(c, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
             }
@@ -188,7 +191,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
 }
 
 @Composable
-fun AlurUtama(usaha: Usaha) {
+fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val hitungan = usaha.hitungan
     val daftar = usaha.daftar
     val jual = usaha.jual
@@ -215,6 +218,9 @@ fun AlurUtama(usaha: Usaha) {
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
     var isianJual by rememberSaveable(stateSaver = IsianJual.Penyimpan) { mutableStateOf<IsianJual?>(null) }
+    // Layar yang dibuka lagi bila memasukkan penjualan dibatalkan.
+    var imporDari by rememberSaveable { mutableStateOf(Halaman.TAB) }
+    var mencocokkan by rememberSaveable { mutableStateOf(false) }
     // Lembar link hitung: false untuk membagikan, true untuk minta hitung ulang.
     var membagikan by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var menyetujui by remember { mutableStateOf(false) }
@@ -305,6 +311,49 @@ fun AlurUtama(usaha: Usaha) {
         }
     }
 
+    fun bukaImpor(i: IsianImpor) {
+        pesan.currentSnackbarData?.dismiss()
+        titipan.isian = i
+        if (halaman != Halaman.IMPOR) imporDari = halaman
+        halaman = Halaman.IMPOR
+    }
+
+    val pilihFile = pemilihBerkas(::bukaImpor)
+
+    /** Catatan yang sudah ditempel tetapi belum disimpan dibuka lagi, bukan diganti kolom kosong. */
+    fun tempelCatatan() = bukaImpor(titipan.isian?.takeIf { it.asal == AsalImpor.CATATAN && it.teks.isNotBlank() } ?: IsianImpor(AsalImpor.CATATAN))
+
+    fun tutupImpor() {
+        val i = titipan.isian
+        halaman = imporDari
+        if (i?.tahap is TahapImpor.Cek) {
+            lingkup.launch { if (pesan.tanya(teks.getString(R.string.impor_belum_disimpan), teks.getString(R.string.catat_buka_lagi))) bukaImpor(i) }
+        }
+    }
+
+    fun imporTersimpan(h: HasilImpor) {
+        titipan.isian = null
+        when (imporDari) {
+            Halaman.SETUP -> { jual.hapusDraf(); setup.pakaiJual(usaha, h.penjualan); halaman = Halaman.SETUP }
+            Halaman.JUAL -> { isianJual = null; halaman = kembaliKe }
+            else -> halaman = imporDari
+        }
+        umpan(Bunyi.SIMPAN)
+        if (h.penjualan.isEmpty()) return
+        val r = tanggalRentang(Rentang(h.penjualan.minOf { it.rentang.dari }, h.penjualan.maxOf { it.rentang.sampai }))
+        kabari(
+            if (h.menunggu > 0) teks.getString(R.string.impor_tersimpan_tahan, r, ribuan(h.menunggu)) else teks.getString(R.string.impor_tersimpan, r, ribuan(h.porsi)),
+            h.urungkan,
+        )
+    }
+
+    // File atau pesan yang dibagikan dari aplikasi lain, misalnya WhatsApp.
+    LaunchedEffect(titipan.kiriman) {
+        val k = titipan.kiriman ?: return@LaunchedEffect
+        titipan.kiriman = null
+        bukaImpor(if (k.alamat != null) IsianImpor(AsalImpor.FILE, k.alamat) else IsianImpor(AsalImpor.CATATAN, teks = k.teks.orEmpty()).also { it.tahap = TahapImpor.Membaca })
+    }
+
     fun pindahTab(t: Tab) {
         pesan.currentSnackbarData?.dismiss()
         tab = t
@@ -386,6 +435,7 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.JUAL -> tutupJual()
             Halaman.RINCIAN -> tutupRincian()
             Halaman.RAPOR -> tutupRapor()
+            Halaman.IMPOR -> tutupImpor()
             Halaman.MASUK, Halaman.SETUJU -> halaman = Halaman.TAB
         }
     }
@@ -397,6 +447,7 @@ fun AlurUtama(usaha: Usaha) {
         Box(Modifier.fillMaxSize().diamSaatKeluar(h != halaman)) { when (h) {
             Halaman.SETUP -> LayarSetup(
                 usaha, pesan, onPerkenalan = { setup.kenal = false }, onNanti = { keluarSetup(false) }, onSelesai = { keluarSetup(true) },
+                onFile = pilihFile, onTempel = ::tempelCatatan,
             )
             Halaman.TAB -> KerangkaTab(
                 tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
@@ -425,6 +476,10 @@ fun AlurUtama(usaha: Usaha) {
                 onSetuju = {
                     pesan.currentSnackbarData?.dismiss()
                     halaman = Halaman.SETUJU
+                },
+                onCocok = {
+                    pesan.currentSnackbarData?.dismiss()
+                    mencocokkan = true
                 },
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
@@ -501,7 +556,7 @@ fun AlurUtama(usaha: Usaha) {
                 }
             }
             Halaman.JUAL -> isianJual?.let { i ->
-                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
+                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual, pilihFile, ::tempelCatatan) { p, urungkanJual ->
                     if (isianJual === i) {
                         isianJual = null
                         halaman = kembaliKe
@@ -510,7 +565,28 @@ fun AlurUtama(usaha: Usaha) {
                     }
                 }
             }
+            Halaman.IMPOR -> {
+                // Setelah disimpan, isinya tetap terlihat sampai layarnya selesai bergeser.
+                val tampil = remember { arrayOfNulls<IsianImpor>(1) }
+                titipan.isian?.let { tampil[0] = it }
+                LaunchedEffect(Unit) { if (titipan.isian == null && halaman == Halaman.IMPOR) halaman = Halaman.TAB }
+                tampil[0]?.let { i ->
+                    LayarImpor(
+                        i, pilihFile, usaha, pesan, ::tutupImpor,
+                        onKetik = { if (imporDari == Halaman.TAB) { halaman = Halaman.TAB; bukaJual(jual.mulai()) } else halaman = imporDari },
+                    ) { h -> if (halaman == Halaman.IMPOR) imporTersimpan(h) }
+                }
+            }
         } }
+    }
+
+    LembarUntuk(Unit.takeIf { mencocokkan }) {
+        LembarPerluCocok(usaha) { dijawab ->
+            if (mencocokkan) {
+                mencocokkan = false
+                if (dijawab.isNotEmpty()) kabari(teks.getString(R.string.impor_nama_beres, dijawab.size)) { dijawab.reversed().forEach { it() } }
+            }
+        }
     }
 
     LembarUntuk(membagikan) { ulang ->
@@ -547,6 +623,7 @@ fun KerangkaTab(
     onMasuk: () -> Unit = {},
     onBagikan: () -> Unit = {},
     onSetuju: () -> Unit = {},
+    onCocok: () -> Unit = {},
     onUlang: () -> Unit,
 ) {
     // Tanpa papan ketik: bilah tab dan pita pudarnya diam di tempatnya, di belakang papan ketik.
@@ -567,14 +644,14 @@ fun KerangkaTab(
                     onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
                     onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
                     onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam, periode = usaha.periode, laporanUntuk = usaha::laporanUntuk,
-                    kiriman = usaha.link?.kiriman.orEmpty(), onSetuju = onSetuju,
+                    kiriman = usaha.link?.kiriman.orEmpty(), onSetuju = onSetuju, onCocok = onCocok,
                 )
                 Tab.HITUNG -> LayarHitung(
                     usaha.hitungan, usaha.riwayat, usaha.daftar, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
                     link = usaha.link, onBagikan = onBagikan, onSetuju = onSetuju,
                 )
                 Tab.CATAT -> LayarCatat(
-                    usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ },
+                    usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ }, onCocok = onCocok,
                 )
                 Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
                 Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)

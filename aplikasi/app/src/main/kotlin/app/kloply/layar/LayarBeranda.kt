@@ -122,6 +122,8 @@ fun LayarBeranda(
     /** Hitungan karyawan yang menunggu disetujui. */
     kiriman: List<KirimanLink> = emptyList(),
     onSetuju: () -> Unit = {},
+    /** Mencocokkan nama di laporan kasir yang tertinggal. */
+    onCocok: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -243,7 +245,7 @@ private fun LazyListScope.isiLaporan(
     val adaHasil = laporan.bahan.isNotEmpty()
     item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onPeriode, onTutupContoh) }
     if (sendiri != null && !sendiri.terbaru) item { TotalPeriode(laporan, sendiri, tepi.padding(top = 4.dp)) }
-    if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu) }
+    if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu, onCocok) }
     if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
     if (laporan.terbesar.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }

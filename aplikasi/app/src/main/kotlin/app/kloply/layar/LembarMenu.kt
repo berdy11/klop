@@ -45,7 +45,8 @@ import app.kloply.tema.TombolUtama
 import app.kloply.tema.goyang
 import app.kloply.tema.hurufBesar
 
-internal val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
+/** Koreksi otomatis dimatikan: "Kedai" pernah berubah sendiri menjadi "Jessi". */
+internal val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = false, imeAction = ImeAction.Done)
 
 /** Satu hal yang kurang, di atas tombol utamanya (butir 62). */
 @Composable

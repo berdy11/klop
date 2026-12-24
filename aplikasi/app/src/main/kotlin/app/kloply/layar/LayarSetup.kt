@@ -76,6 +76,8 @@ fun LayarSetup(
     onPerkenalan: () -> Unit,
     onNanti: () -> Unit,
     onSelesai: () -> Unit,
+    onFile: () -> Unit = {},
+    onTempel: () -> Unit = {},
 ) {
     val setup = usaha.setup
     val jual = usaha.jual
@@ -200,7 +202,7 @@ fun LayarSetup(
             Column(Modifier.fillMaxSize().pudarBawah().verticalScroll(gulir).padding(horizontal = sisi()).padding(top = 12.dp, bottom = 32.dp)) {
                 when (l) {
                     LangkahSetup.USAHA -> LangkahUsaha(setup, jual.zona, gulir, diminta)
-                    LangkahSetup.JUAL -> LangkahJual(usaha, isian, lama, gulir, diminta)
+                    LangkahSetup.JUAL -> LangkahJual(usaha, isian, lama, gulir, diminta, onFile, onTempel)
                     LangkahSetup.RESEP -> LangkahResep(usaha, menu, pesan)
                     LangkahSetup.HARGA -> if (menu != null) LangkahHarga(usaha.daftar, menu, pesan)
                     LangkahSetup.HASIL -> LangkahHasil(usaha, { pindah(LangkahSetup.RESEP) }, onSelesai)

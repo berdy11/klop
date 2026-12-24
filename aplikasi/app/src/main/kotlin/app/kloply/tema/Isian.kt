@@ -270,6 +270,26 @@ fun IsianTeks(
     }
 }
 
+/** Isian beberapa baris, misalnya rekap yang disalin dari WhatsApp. */
+@Composable
+fun IsianCatatan(label: String, contoh: String, teks: String, onUbah: (String) -> Unit, modifier: Modifier) {
+    val w = Kloply.warna
+    var fokus by remember { mutableStateOf(false) }
+    Column(modifier) {
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        BasicTextField(
+            teks, onUbah, Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics { contentDescription = label },
+            textStyle = HurufKloply.isi.copy(color = w.teks), cursorBrush = SolidColor(w.aksen), minLines = 5,
+            decorationBox = { isi ->
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)
+                    isi()
+                }
+            },
+        )
+    }
+}
+
 /**
  * Isian harga: mengetik 3000 langsung tertulis "Rp3.000" (keputusan pemilik, 24 Des 2026). Yang dikirim ke [onUbah] hanya
  * angkanya. "38rb" atau "Rp38.000" yang ditempel ikut dibaca.

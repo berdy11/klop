@@ -61,6 +61,7 @@ import app.kloply.DaftarMenu
 import app.kloply.JenisCatatan
 import app.kloply.Penjualan
 import app.kloply.R
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.angka
 import app.kloply.mesin.jam
 import app.kloply.mesin.ribuan
@@ -94,8 +95,8 @@ private enum class Saring(val nama: Int) {
     HARI(R.string.catat_hari), BELANJA(R.string.catat_belanja), TERBUANG(R.string.catat_terbuang), TERJUAL(R.string.catat_terjual)
 }
 
-/** Satu baris di daftar: catatan bahan, atau penjualan satu tanggal. */
-private class Entri(val id: String, val saat: Instant, val catatan: Catatan?, val penjualan: Penjualan?)
+/** Satu baris di daftar: catatan bahan, atau penjualan. Semua tanggal dari satu laporan kasir menjadi satu baris. */
+private class Entri(val id: String, val saat: Instant, val catatan: Catatan?, val penjualan: List<Penjualan>)
 
 private fun jumlahSatuan(c: Catatan) = "${angka(c.jumlah)}\u00A0${c.satuan}"
 
@@ -113,6 +114,7 @@ fun LayarCatat(
     onJual: (Penjualan?) -> Unit = {},
     /** Setiap ada catatan baru, untuk gerakan terbang ke tab Catat. */
     onTercatat: () -> Unit = {},
+    onCocok: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -122,7 +124,7 @@ fun LayarCatat(
     var borang by rememberSaveable(stateSaver = Borang.Penyimpan) { mutableStateOf<Borang?>(null) }
     var saring by rememberSaveable { mutableStateOf(Saring.HARI) }
     var banyak by rememberSaveable(saring) { mutableIntStateOf(20) }
-    var dilihat by remember { mutableStateOf<Penjualan?>(null) }
+    var dilihat by remember { mutableStateOf<List<Penjualan>?>(null) }
     var disorot by remember { mutableStateOf<String?>(null) }
     // Catatan dari "Simpan, lalu catat lagi" selama lembarnya masih terbuka.
     val beruntun = remember { mutableStateListOf<Catatan>() }
@@ -190,8 +192,8 @@ fun LayarCatat(
 
     val zona = ZoneId.systemDefault()
     val hariIni = buku.sekarang().atZone(zona).toLocalDate()
-    val catatan = buku.isi.map { Entri(it.id, it.saat, it, null) }
-    val penjualan = jual.isi.map { Entri(it.id, it.saat, null, it) }
+    val catatan = buku.isi.map { Entri(it.id, it.saat, it, emptyList()) }
+    val penjualan = jual.isi.groupBy { it.saat }.map { (saat, l) -> l.sortedBy { it.rentang.dari }.let { Entri(it.first().id, saat, null, it) } }
     fun saringan(s: Saring) = when (s) {
         Saring.HARI -> (catatan + penjualan).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
         Saring.BELANJA -> catatan.filter { it.catatan?.jenis == JenisCatatan.BELANJA }
@@ -219,6 +221,13 @@ fun LayarCatat(
                     pesan.currentSnackbarData?.dismiss()
                     onJual(null)
                 }
+                val perlu = jual.perluCocok
+                if (perlu.isNotEmpty()) {
+                    BarisAksi(
+                        R.drawable.ic_daftar_centang, stringResource(R.string.impor_tertinggal),
+                        stringResource(R.string.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })), onCocok,
+                    )
+                }
             }
         }
         item { JudulBagian(stringResource(R.string.catat_terbuang_judul), tepi) }
@@ -243,9 +252,9 @@ fun LayarCatat(
                 Column {
                     AnimatedVisibility(tampil.isEmpty(), exit = fadeOut(tween(100)) + shrinkVertically(tween(180))) { Kosong(s) }
                     BarisBergerak(terlihat, { it.id }) { e, i ->
-                        e.penjualan?.let { p ->
+                        e.penjualan.takeIf { it.isNotEmpty() }?.let { p ->
                             BarisPenjualan(p, zona, s == Saring.HARI, i == 0, i == terlihat.lastIndex, onBuka = { dilihat = p }) {
-                                val kembalikan = jual.hapus(p)
+                                val kembalikan = jual.simpan(emptyList(), p)
                                 umpan(Bunyi.HAPUS)
                                 kabari(teks.getString(R.string.jual_dihapus, tanggalRentang(p.rentang)), R.string.umum_urungkan, kembalikan)
                             }
@@ -276,7 +285,10 @@ fun LayarCatat(
         }
     }
 
-    LembarUntuk(dilihat) { p -> LembarPenjualan(p, { dilihat = null }) { if (dilihat === p) { dilihat = null; onJual(p) } } }
+    LembarUntuk(dilihat) { l ->
+        if (l.size > 1) LembarRombongan(l, { dilihat = null }) { p -> dilihat = listOf(p) }
+        else LembarPenjualan(l.single(), { dilihat = null }) { if (dilihat === l) { dilihat = null; onJual(l.single()) } }
+    }
     LembarUntuk(borang) { b ->
         LembarCatat(
             b, remember(b) { buku.pilihan(b.belanja, daftar.pilihanCatat(b.belanja)) },
@@ -403,12 +415,14 @@ private fun BarisCatatan(
     )
 }
 
+private val List<Penjualan>.rentang get() = Rentang(first().rentang.dari, maxOf { it.rentang.sampai })
+
 private fun waktuCatat(saat: Instant, zona: ZoneId, hariIni: Boolean) =
     saat.atZone(zona).let { if (hariIni) jam(it.toLocalTime(), zona) else waktu(it) }
 
 @Composable
 private fun BarisPenjualan(
-    p: Penjualan,
+    p: List<Penjualan>,
     zona: ZoneId,
     hariIni: Boolean,
     pertama: Boolean,
@@ -418,8 +432,9 @@ private fun BarisPenjualan(
 ) {
     val tanggal = tanggalRentang(p.rentang)
     BarisLog(
-        stringResource(R.string.jual_bilah), stringResource(R.string.jual_porsi, ribuan(p.porsi)), true,
-        "${waktuCatat(p.saat, zona, hariIni)}\u00A0· ${tanggal.replace(' ', '\u00A0')}\u00A0· ${stringResource(R.string.jual_menu, p.isi.count { it.jumlah > 0 })}",
+        stringResource(R.string.jual_bilah), stringResource(R.string.jual_porsi, ribuan(p.sumOf { it.porsi })), true,
+        "${waktuCatat(p.first().saat, zona, hariIni)}\u00A0· ${tanggal.replace(' ', '\u00A0')}\u00A0· " +
+            if (p.size > 1) stringResource(R.string.impor_banyak_hari, p.size) else stringResource(R.string.jual_menu, p.single().isi.count { it.jumlah > 0 }),
         pertama, terakhir, Color.Transparent, stringResource(R.string.jual_lihat), stringResource(R.string.catat_hapus, stringResource(R.string.jual_ubah_judul, tanggal)),
         onBuka, onHapus,
     )
