@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi, catatan, penjualan, menu, dan resep sudah tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; sebelum stok pertama dihitung, Beranda menampilkan data contoh yang diberi tulisan. Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -66,15 +66,16 @@ Cara memperbarui:
 - Android minimal 8.0 / minSdk 26 ([D]).
 - Catat dan resep: 8 pilihan tampil dulu, sisanya lewat kolom cari; yang terakhir dipakai di depan; daftar menampilkan 20 catatan lalu "Lihat lagi"; total di bawah Rp500 ditanya ulang ([D]).
 - Menu: menu contoh terisi di awal dan bisa dihapus sekaligus; yang sudah diubah dianggap milik pengguna. Harga bahan mengikuti yang lebih baru antara belanja di Catat dan harga di resep. Langkah + dan − 1, atau 5 bila takarannya di atas 20 gram/ml ([D]).
+- Laporan ([D], perlu disetujui pemilik): (1) hitungan dari jam 15.00 dianggap setelah tutup toko, sebelumnya dianggap sebelum buka, dan bisa diganti sebelum dikirim; (2) resep yang dibetulkan ikut mengubah laporan lama; (3) total penjualan yang melewati tanggal hitung dibagi rata per hari dan ditandai perkiraan; (4) hitungan berikutnya seminggu setelah yang terakhir; (5) laporan sebelumnya hanya dibandingkan bila lama harinya beda paling banyak satu hari.
 
 ## Langkah berikutnya (usulan)
 
 - Lanjutkan pemindahan prototipe ke Android: rincian bahan, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
-- Yang ditunda dari Catat: Penjualan, Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
+- Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: Rapor Menu, resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
-- Hubungkan penjualan, resep, catatan, dan hitungan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Daftar bahan di Hitung stok juga harus memakai bahan milik pengguna; sekarang masih 15 bahan contoh.
+- Yang ditunda dari laporan: rincian per bahan (cara menghitungnya, kemungkinan sebab), laporan periode lama, tempat simpan bahan, tanggal belanja yang bisa diubah, dan nama usaha di kepala Beranda (menunggu Setup).
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -87,6 +88,24 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: laporan dihitung dari data pengguna
+
+Permintaan pemilik ("Ya, hubungkan"). Dasar: `01_mekanisme.md` §2 (rumus, cut-off, cakupan), §3 (kalibrasi 4 periode), §7, §8; `prototipe/index.html` (`hasilBaru`, `laporanBaru`, `kosongRender`); `desain/00_aturan_tertinggi_uiux.md` butir 76, 78, 84–87. File: `aplikasi/`.
+
+- **Hitung stok:** daftarnya mengikuti bahan di resep pengguna. Hitungan yang dikirim disimpan bersama isi kemasan dan harganya, supaya hitungan lama tidak berubah saat kemasannya diganti. Yang kosong tidak dianggap 0. Riwayatnya bisa dibuka, dibetulkan, dihapus, dan diurungkan.
+- **Batas penjualan:** sebelum dikirim, pengguna memastikan penjualan sampai hari mana yang sudah mengurangi stok. Batas yang sama dengan hitungan terakhir berarti membetulkan hitungan itu.
+- **Laporan:** dibandingkan dari hitungan ke hitungan. Belanja, makan karyawan, promo, dan bahan terbuang ikut dihitung; menu yang terbuang diurai lewat resepnya. Bahan yang belum bisa dibandingkan tetap tampil dengan alasannya (belum dihitung dua kali, stok bertambah, belum ada penjualannya, satuan beda, harga kosong).
+- **Keterangan sebelum angka dibaca:** hari tanpa catatan penjualan, menu terjual tanpa resep, resep yang masih contoh, dan total yang dibagi rata (perkiraan). Masing-masing punya tombol untuk membetulkannya, kecuali yang dibagi rata.
+- **Kalibrasi:** tidak ada status "Selisih besar" pada empat laporan pertama. Cakupan ikut menghitung bahan yang tidak dibandingkan, dinilai dari belanja atau resepnya, mana yang lebih besar (perkiraan).
+- **Menu yang dihapus** tetapi pernah terjual hanya diarsipkan, supaya laporannya tetap benar.
+- **Basis data versi 4:** tabel `hitungan`, `hitungan_isi`, dan kolom `menu.arsip`. Kenaikan dari versi 1, 2, dan 3 diuji.
+
+**Keterbatasan:** belanja dan bahan terbuang masuk periode menurut jam dicatat, bukan jam kejadian. Belanja yang dicatat setelah stok dihitung akan terbaca sebagai belanja periode berikutnya.
+
+**Kartu periksa** (`desain/04_perilaku_pengguna.md` §3): (1) pemilik; pertama kali dan rutin mingguan. (2) Di dapur atau dekat kulkas, tanpa sinyal. (3) Tombol utama di bawah, satu jempol. (4) Angka hilang dan rentang tanggalnya terbaca sekali lirik. (5) Mengirim hitungan tetap satu ketukan; batas penjualan sudah terpilih. (6) Kalau semua bawaan diterima, hasilnya jujur: yang kosong tidak menjadi 0 dan yang belum bisa dihitung disebut. (7) Judul dan angka cukup; data contoh diberi tulisan. (8) Bahan, kemasan, dan jadwal berikutnya ditampilkan. (9) Isian hitungan tersimpan per bahan. (10) Hitungan lama bisa dibetulkan, dihapus, dan diurungkan. (11) Tanpa server; dilihat di 320 dp dan huruf 200%. (12) Tidak meminta akun atau izin. (13) Tombol Hitung stok di Beranda membuka bahan yang belum terisi. (14) Bukti di §2 dokumen itu; angka [D] ada di "Menunggu keputusan pemilik".
+
+**Belum diperiksa:** HP sungguhan, TalkBack, dan papan ketik asli.
 
 ### 24 Des 2026: Penjualan di aplikasi Android
 

@@ -117,6 +117,12 @@ class LaporanTest {
         assertEquals(0, l.bahan.size)
     }
 
+    @Test fun cakupanMenghitungBahanYangBelumDibandingkan() {
+        // Susu 10 kotak = 200.000. Kopi tidak dihitung stoknya, menurut resep 900 gram = 180.000.
+        val l = laporan(listOf(hitungan(17, susu to 10.0), hitungan(24, susu to 0.0)), listOf(jual(minggu, latte to 50L)))!!
+        assertEquals(200_000.0 / 380_000.0, l.cakupan!!, 1e-9)
+    }
+
     @Test fun nolBerbedaDariKosong() {
         val r = listOf(hitungan(17, susu to 5.0), hitungan(24, susu to 4.0))
         // Latte ditulis 0: susunya memang tidak terpakai menurut penjualan, jadi selisihnya nyata.

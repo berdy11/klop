@@ -133,10 +133,16 @@ private class DataPeriode(catatan: List<Catatan>, private val penjualan: List<Pe
             }
         }
 
-        val dibandingkan = siap.map { kunciNama(it.second.nama) }.toSet()
         val biaya = siap.sumOf { (_, s) -> s.hasil.sebenarnya * (s.hasil.hargaRata ?: 0.0) }
-        val lain = belanja.filterKeys { it !in dibandingkan }.values
-            .sumOf { l -> l.filter { di(it.saat, a.saat, b.saat) }.sumOf { it.nilaiRp ?: 0 } }
+        // Bahan yang tidak dibandingkan dinilai dari belanjanya atau dari resep menu terjual, mana yang lebih besar.
+        val dibandingkan = siap.map { kunciNama(it.second.nama) }.toSet()
+        val dibeli = belanja.filterKeys { it !in dibandingkan }
+            .mapValues { (_, l) -> l.filter { di(it.saat, a.saat, b.saat) }.sumOf { it.nilaiRp ?: 0 }.toDouble() }
+        val menurutResep = daftar.bahan.filter { kunciNama(it.nama) !in dibandingkan }.associate { x ->
+            val terpakai = porsi.entries.sumOf { (id, n) -> (takaran[id]?.get(x.id) ?: 0.0) * n }
+            kunciNama(x.nama) to terpakai * (daftar.hargaKemasan(x) ?: 0.0) / x.isi
+        }
+        val lain = (dibeli.keys + menurutResep.keys).sumOf { maxOf(dibeli[it] ?: 0.0, menurutResep[it] ?: 0.0) }
         return HasilPeriode(
             rentang, siap, belum,
             if (porsi.isEmpty()) emptyList() else rentang.hari.filter { it !in tercatat },

@@ -63,7 +63,7 @@ fun LembarHitungan(h: Hitungan, isian: IsianHitungan, waktu: String, onTutup: ()
         else -> null
     }
     Lembar(
-        stringResource(R.string.hitung_sampai, hariTanggalPendek(h.sampai)), stringResource(R.string.hitung_betulkan, waktu), onTutup,
+        stringResource(R.string.hitung_sampai, hariTanggalPendek(h.sampai).replace(' ', '\u00A0')), stringResource(R.string.hitung_betulkan, waktu), onTutup,
         kaki = {
             if (kurang != null) {
                 Text(stringResource(kurang), Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.sedangTeks, textAlign = TextAlign.Center)
