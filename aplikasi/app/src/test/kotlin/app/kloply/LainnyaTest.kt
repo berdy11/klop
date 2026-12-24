@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.view.WindowCompat
 import app.kloply.mesin.Rentang
 import app.kloply.tema.Kloply
 import app.kloply.tema.TemaKloply
@@ -356,13 +357,17 @@ class LainnyaTest {
     }
 }
 
-/** Setelan yang bekerja di luar isi layar: tema, skala gerak, dan ikon bilah sistem. Tanpa aturan uji Compose, seperti di HP. */
+/**
+ * Setelan yang bekerja di luar isi layar: tema, skala gerak, dan ikon bilah sistem. Tanpa aturan uji Compose, seperti di HP.
+ * instrumentedPackages memberinya ruang uji sendiri: antrean gambar Compose disimpan statis, dan yang tertinggal dari uji lain
+ * di ruang yang sama membuat layarnya tidak pernah digambar ulang.
+ */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi", instrumentedPackages = ["app.kloply.ruang_sendiri"])
 class TampilanTest {
     private fun tunggu() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
 
-    @Test fun modeDanGerakLangsungBerlaku() {
+    @Test fun modeDanGerakLangsungBerlakuDiLayarSungguhan() {
         val s = setelan().apply { mode = ModeTampilan.GELAP }
         var gelap: Boolean? = null
         var gerak: MotionDurationScale? = null
@@ -378,17 +383,20 @@ class TampilanTest {
             }
             pengendali.start().resume().visible()
             tunggu()
+            val jendela = pengendali.get().window
+            val bilah = WindowCompat.getInsetsController(jendela, jendela.decorView)
             assertEquals(true, gelap)
+            assertFalse(bilah.isAppearanceLightStatusBars)
             assertEquals(1f, gerak!!.scaleFactor)
             s.kurangiGerak = true
             assertEquals(0f, gerak!!.scaleFactor)
             s.mode = ModeTampilan.TERANG
             tunggu()
             assertEquals(false, gelap)
+            // Latar terang memakai ikon bilah sistem yang gelap.
+            assertTrue(bilah.isAppearanceLightStatusBars)
         }
-    }
-
-    @Test fun aplikasiTerbukaDariAwal() {
+        // Di uji yang sama, supaya tidak mewarisi antrean uji lain.
         Robolectric.buildActivity(MainActivity::class.java).use {
             it.setup()
             tunggu()
