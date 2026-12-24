@@ -398,6 +398,17 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Isian hanya boleh mengubah datanya sendiri, walau pengguna sudah pindah ke isian berikutnya.
     - Di Android: gestur kembali menutup lembar dulu, dan isi mengikuti tinggi papan ketik (`imePadding`).
 
+87. **Angka dan isian pengguna tidak boleh salah atau hilang diam-diam** (simulasi pengguna, 24 Des 2026; ambang angka di sini [D], perlu disetujui pemilik).
+    - Resep disimpan per menu. Mengganti menu tidak memindahkan takaran.
+    - Rekap yang ditempel: baris total, omzet, dan rupiah tidak menjadi menu. Baris yang meragukan ditandai dengan alasannya, dan baris yang tidak ikut selalu terlihat serta bisa dijadikan menu.
+    - Tebakan nama menu yang belum dicek tidak ikut dihitung; masuk "Perlu dicocokkan".
+    - Angka yang janggal dijawab dengan usul yang bisa diketuk ("Maksudnya 25 kg?"), tidak diubah sendiri. Ambang: isi kemasan di bawah 100 gram/ml, harga di bawah Rp500, stok mulai 100 kg/liter.
+    - Penjualan disimpan per tanggal. Tanggal yang sama ditanya: ganti atau tambahkan.
+    - Pilihan bahan dan menu selalu milik pengguna sendiri. Nama yang sama ditolak tanpa membedakan huruf besar.
+    - Ketukan kedua yang jatuh di layar baru diabaikan sebentar.
+    - Daftar pilihan panjang punya kolom cari; pilihan di lembar menampilkan beberapa dulu.
+    - Penghapusan tetap terjadi walau animasinya terputus.
+
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
 
@@ -424,6 +435,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Kartu periksa perilaku pengguna (`04_perilaku_pengguna.md` §3) sudah dijawab tertulis.
 - [ ] Tidak ada rumus atau penjelasan panjang yang terpajang, dan catatan informasi tidak dibungkus kartu (butir 77–79).
 - [ ] Tidak ada elemen bawaan lama; semua riwayat bergaris tegak; jarak tombol seragam; tidak ada tombol mati (butir 82–86).
+- [ ] Isian janggal ditanyakan, tebakan tidak dihitung diam-diam, dan resep tersimpan per menu (butir 87).
 - [ ] Jam memakai zona waktu HP, tanpa izin lokasi (butir 63).
 - [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
 - [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.

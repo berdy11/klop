@@ -67,8 +67,9 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
+- Pemilik memilih templat paywall (lima contoh sudah dikirim), lalu pasang di prototipe.
+- Setelah itu pindahkan butir 81–87 dan perbaikan simulasi ke aplikasi Android.
 - Pindahkan butir 60–80 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
-- Rancang pilihan rentang untuk laporan bahan hilang, dari hitungan ke hitungan.
 - Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
@@ -83,6 +84,19 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: temuan simulasi A, B, dan C diperbaiki di prototipe
+
+Pemilik: "Ya, perbaiki". File: `prototipe/index.html`, aturan butir 87. Dasar: `riset/simulasi_a.md`, `simulasi_b.md`, `simulasi_c.md` (lokal).
+
+- **Angka yang salah atau hilang:** resep per menu; pembacaan rekap tempel; tebakan menu yang belum dicek ditahan; "Ganti kolom" setelah impor; usul untuk isi kemasan dan harga; penjualan per tanggal; kartu WA mengikuti periode; ketukan ganda antar layar; laporan pertama setelah hitungan kedua; stok awal bisa dibetulkan.
+- **Yang tadinya belum ada:** harga jual di lembar menu, ubah nama dan hapus menu, bahan sesuai usaha sendiri, satuan "ikat" dan tulis sendiri, kolom cari dan loncat bahan saat menghitung, Rapor Menu per kelompok, Versi Tim tanpa rupiah, ekspor data, ubah nama usaha, status di halaman link hitung, pilihan per bahan saat ada dua hitungan, dan cabang yang ditutup tetap punya laporan.
+- **Bug lain yang ditemukan saat uji:** catatan yang dihapus bisa tidak jadi terhapus bila layar berganti di tengah animasi; lembar yang dibuka tepat setelah lembar lain ditutup bisa hilang. Keduanya sudah dibetulkan.
+- **Uji:** 15 uji lama dan 4 uji baru di Edge tanpa layar, tanpa galat. Tangkapan layar yang disentuh dilihat di 320 dan 360 (terang) serta 360 (gelap). Lebar 390, 412, dan 430 tidak dilihat ulang untuk layar baru; HP sungguhan dan huruf 200% juga belum.
+- **Belum selesai:** empat temuan simulasi B menunggu keputusan pemilik (lihat di atas); isi kemasan memakai usul, bukan pilihan satuan; telur per kg belum bisa; lima jenis roti sisa masih dicatat satu per satu, hanya tanpa menutup lembar.
+- **[D] (perlu disetujui pemilik):** ambang di butir 87, isi Versi Tim, dan isi file Ekspor data.
+
+Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3), ringkas: (1) pemilik baru, pemilik lama, kepala cabang, karyawan; (2) berdiri di dapur dan gudang; (3) usul angka dan tombol simpan tetap di jangkauan jempol; (4) satu pesan pendek per isian; (5) membetulkan angka janggal 1 ketukan, loncat ke bahan 2 ketukan, catat terbuang berikutnya 2 ketukan lebih sedikit; (6) melewati cek menu tidak lagi menghasilkan angka palsu; (7) alasan ditulis di baris yang bermasalah; (8) angka Jumat lalu tampil saat memilih hitungan; (9) isian karyawan tersimpan dan halaman link menyebut kemajuannya; (10) hapus, ubah nama, ganti jenis usaha, dan tutup cabang bisa diurungkan; (11) tanpa sinyal: diminta membiarkan halaman terbuka, perilaku setelah ditutup belum ada bukti; (12) tidak ada permintaan akun baru; (13) "Simpan, lalu catat lagi" dan kolom cari; (14) bukti dari tiga simulasi, belum dari pengguna sungguhan.
 
 ### 24 Des 2026: simulasi toko roti, resto, dan pemilik yang ragu (35 temuan, belum diperbaiki)
 
