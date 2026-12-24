@@ -35,8 +35,8 @@ button, .tombol { font: inherit; color: inherit; border: 0; background: none; cu
 @keyframes putar { to { transform: rotate(1turn) } }
 
 .kaki { position: sticky; bottom: 0; margin: auto calc(-1 * var(--sisi)) 0; padding: 24px var(--sisi) calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; background: linear-gradient(transparent, var(--latar) 24px) }
-.dua { display: flex; gap: 8px }
-.dua > * { flex: 1 1 0; min-width: 0 }
+.dua { display: flex; flex-wrap: wrap; gap: 8px }
+.dua > * { flex: 1 1 0; min-width: min-content }
 
 .bilah { display: flex; align-items: center; gap: 4px; min-height: 56px; margin: 0 -12px; padding-top: 8px }
 .ikon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50% }

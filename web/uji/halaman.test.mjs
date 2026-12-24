@@ -143,22 +143,24 @@ test('belum pernah dibuka dan tidak ada sinyal: coba lagi sendiri', async () => 
   await h.judul('Yuk, hitung 3 bahan');
 });
 
-test('tidak ada yang keluar layar di 320 dan 800 piksel', async () => {
+test('tidak ada yang keluar layar di 320 dan 800 piksel, juga dengan huruf 200%', async () => {
   const l = await buatLink();
-  for (const width of [320, 800]) {
+  for (const [nama, width, huruf] of [["320", 320, 100], ["800", 800, 100], ["320-huruf-200", 320, 200]]) {
     const h = await buka(l.alamat, await browser.newContext({ viewport: { width, height: 640 } }));
-    const muat = async layar => assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${layar} di ${width}`);
+    await h.addStyleTag({ content: `html { font-size: ${huruf}% }` });
+    const muat = async layar => assert.deepEqual(await h.evaluate(() => [...document.querySelectorAll("body, main *:not(input):not(.tampil):not(.tampil *)")]
+      .filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map(e => e.className || e.tagName)), [], `${layar} di ${nama}`);
     await h.judul('Yuk, hitung 3 bahan');
     await muat('mulai');
-    await h.screenshot({ path: `potret/mulai-${width}.png` });
+    await h.screenshot({ path: `potret/mulai-${nama}.png` });
     await h.tekan('Mulai hitung');
     await h.getByLabel('Jumlah Susu').fill('1.234.567,25');
     await muat('isi');
-    await h.screenshot({ path: `potret/isi-${width}.png` });
+    await h.screenshot({ path: `potret/isi-${nama}.png` });
     await h.tekan('Lanjut');
     await h.tekan('Lewati dulu');
     await h.tekan('Selesai');
     await muat('kirim');
-    await h.screenshot({ path: `potret/kirim-${width}.png` });
+    await h.screenshot({ path: `potret/kirim-${nama}.png` });
   }
 });

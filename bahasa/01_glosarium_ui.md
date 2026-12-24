@@ -221,6 +221,11 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 181 | Start / stop counting an ingredient | **{bahan} ikut dihitung** / **{bahan} tidak dihitung lagi** | Counting / no longer counted | "dihapus" (bahannya tetap ada di resep) | [D] 24 Des 2026 |
 | 182 | Team card heading | **Yang perlu kita cek bareng** (kartu WA Versi Tim) | Let's check these together | "Bahan bocor", nama orang, rupiah | [D] 24 Des 2026, dari prototipe |
 | 183 | Provisional figures | **Angka sementara** (kartu WA, bila catatan penjualan atau resepnya belum lengkap) | Provisional | "estimasi", "draf" | [D] 24 Des 2026 |
+| 184 | Copy link | **Salin link** · **Link disalin** | Copy link | "tautan", "copy" | [D] 24 Des 2026, dari prototipe |
+| 185 | Request a recount | **Minta hitung ulang** | Ask for a recount | "tolak hitungan" (menuduh) | [D] 24 Des 2026, dari prototipe |
+| 186 | Two counts on one link | **Ada {n} hitungan** · **Pilih yang dipakai** · **Yang berbeda** | {n} counts · Choose which to use | "konflik", "bentrok" | Pemilik memilih (24 Des 2026); katanya [D] |
+| 187 | Unlikely count | **Jauh dari hitungan lalu, {angka}. Mungkin salah ketik.** | Far from the last count. Possibly a typo. | "salah", nama orang | [D] 24 Des 2026, dari prototipe |
+| 188 | Nicknames | **Nama panggilan karyawan** · **Dihitung {nama}** | Staff nicknames | "akun karyawan", "pelaku" | [D] 24 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

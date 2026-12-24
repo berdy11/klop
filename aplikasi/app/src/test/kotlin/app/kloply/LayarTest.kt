@@ -495,6 +495,7 @@ class LayarTest {
         dua.writableDatabase.run {
             execSQL("DROP TABLE cadangan")
             execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
+            execSQL("ALTER TABLE hitungan DROP COLUMN oleh")
             version = 4
         }
         dua.close()
@@ -505,6 +506,7 @@ class LayarTest {
         // Versi 5 belum mengenal bahan yang dipilih sendiri untuk dihitung.
         tiga.writableDatabase.run {
             execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
+            execSQL("ALTER TABLE hitungan DROP COLUMN oleh")
             version = 5
         }
         tiga.close()
