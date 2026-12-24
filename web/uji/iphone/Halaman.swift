@@ -7,6 +7,17 @@ final class Halaman: XCTestCase {
     private let hasil = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HASIL"]!)
     private var nomor = 0
 
+    /// Safari iOS 26 terus beranimasi selama papan ketik terbuka, dan XCTest menunggu diamnya satu menit di setiap langkah.
+    /// Penungguannya dilewati; sebagai gantinya setiap ketukan diberi jeda sendiri.
+    private static let tanpaMenunggu: Void = {
+        guard let kelas = NSClassFromString("XCUIApplicationProcess") else { return }
+        let satu: @convention(block) (AnyObject, Bool) -> Void = { _, _ in }
+        let dua: @convention(block) (AnyObject, Bool, Bool) -> Void = { _, _, _ in }
+        for (nama, ganti) in [("waitForQuiescenceIncludingAnimationsIdle:", satu as Any), ("waitForQuiescenceIncludingAnimationsIdle:isPreEvent:", dua as Any)] {
+            if let cara = class_getInstanceMethod(kelas, NSSelectorFromString(nama)) { method_setImplementation(cara, imp_implementationWithBlock(ganti)) }
+        }
+    }()
+
     private var web: XCUIElement { safari.webViews.firstMatch }
     private var papan: XCUIElement { safari.keyboards.firstMatch }
 
@@ -21,6 +32,16 @@ final class Halaman: XCTestCase {
     }
 
     private func tombol(_ nama: String) -> XCUIElement { web.buttons[nama].firstMatch }
+
+    private func ketuk(_ e: XCUIElement) {
+        e.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+
+    private func ketik(_ isi: String) {
+        safari.typeText(isi)
+        Thread.sleep(forTimeInterval: 1.5)
+    }
 
     private func tampil(_ judul: String, _ tunggu: TimeInterval = 15) -> Bool {
         web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", judul)).firstMatch.waitForExistence(timeout: tunggu)
@@ -51,24 +72,32 @@ final class Halaman: XCTestCase {
 
     func testMenghitungDiSafari() throws {
         continueAfterFailure = true
+        Self.tanpaMenunggu
         addTeardownBlock { [self] in potret("akhir"); print(web.debugDescription.prefix(6000)) }
         safari.launch()
+        Thread.sleep(forTimeInterval: 5)
         safari.open(URL(string: ProcessInfo.processInfo.environment["ALAMAT"]!)!)
         guard tombol("Mulai hitung").waitForExistence(timeout: 120) else { return periksa("halaman terbuka", false) }
         let petunjuk = safari.buttons["Close"].firstMatch
-        if petunjuk.waitForExistence(timeout: 15) && petunjuk.isHittable { petunjuk.tap() }
+        if petunjuk.waitForExistence(timeout: 15) && petunjuk.isHittable { ketuk(petunjuk) }
         potret("buka")
 
         ketuk(web.textFields.firstMatch, "nama")
-        safari.typeText("Rani")
+        ketik("Rani")
         periksa("nama terketik", isi(web.textFields.firstMatch) == "Rani", isi(web.textFields.firstMatch))
         potret("nama-terisi")
         print("CATATAN tombol utama terlihat saat papan ketik terbuka: \(tombol("Mulai hitung").isHittable)")
-        tombol("Mulai hitung").tap()
-        periksa("sekali ketuk pindah ke bahan pertama", tampil("Susu UHT"))
+        ketuk(tombol("Mulai hitung"))
+        let pindah = tampil("Susu UHT")
+        periksa("sekali ketuk pindah ke bahan pertama", pindah)
+        if !pindah {
+            potret("tidak-pindah")
+            ketuk(tombol("Mulai hitung"))
+            print("CATATAN pindah setelah ketukan kedua: \(tampil("Susu UHT"))")
+        }
 
         let jumlah = web.textFields.firstMatch
-        tombol("Tambah satu").tap()
+        ketuk(tombol("Tambah satu"))
         periksa("tambah satu", isi(jumlah) == "1", isi(jumlah))
         tombol("Tambah satu").press(forDuration: 2)
         Thread.sleep(forTimeInterval: 1)
@@ -80,29 +109,28 @@ final class Halaman: XCTestCase {
         periksa("berhenti setelah dilepas", isi(jumlah) == "\(ditahan)", isi(jumlah))
 
         ketuk(jumlah, "jumlah")
-        safari.typeText("12")
+        ketik("12")
         periksa("angka lama langsung tergantikan", isi(jumlah) == "12", isi(jumlah))
         potret("jumlah-terisi")
-        tombol("Lanjut").tap()
+        ketuk(tombol("Lanjut"))
         periksa("sekali ketuk pindah ke bahan berikutnya", tampil("Gula aren"))
         potret("berikutnya")
 
-        tombol("Di tempat lain").tap()
+        ketuk(tombol("Di tempat lain"))
         periksa("lembar Di tempat lain terbuka", tampil("Ada di tempat lain"))
         ketuk(web.textFields.element(boundBy: 0), "tempatnya")
-        safari.typeText("gudang")
+        ketik("gudang")
         ketuk(web.textFields.element(boundBy: 1), "jumlah-di-sana")
-        safari.typeText("3")
+        ketik("3")
         potret("tempat-lain-terisi")
-        tombol("Tambahkan").tap()
-        Thread.sleep(forTimeInterval: 2)
+        ketuk(tombol("Tambahkan"))
         potret("setelah-ditambah")
         periksa("jumlah di tempat lain ikut", isi(jumlah) == "3", isi(jumlah))
 
-        tombol("Selesai").tap()
+        ketuk(tombol("Selesai"))
         periksa("layar kirim", tampil("Hitungan siap dikirim"))
         potret("siap-kirim")
-        tombol("Kirim hitungan").tap()
+        ketuk(tombol("Kirim hitungan"))
         periksa("terkirim", tampil("Terkirim, terima kasih", 30))
     }
 }
