@@ -334,7 +334,7 @@ function layarIsi() {
   const pilih = () => bukaLembar('Pilih bahan', `${terisi()} dari ${bahan.length} bahan sudah dihitung`,
     h('div', null, bahan.map((b, i) => baris(b, i, () => { lembar.close(); pindah(i); }))));
 
-  const cepat = [['¼', .25, 'Tambah seperempat'], ['½', .5, 'Tambah setengah'], ['¾', .75, 'Tambah tiga perempat'], ['Utuh', 1, 'Tambah satu']];
+  const cepat = [['¼', .25, 'Tambah seperempat'], ['½', .5, 'Tambah setengah'], ['¾', .75, 'Tambah tiga perempat'], ['Utuh', 1, 'Utuh, tambah satu']];
   const hasil = [
     h('div', { class: 'bilah' },
       h('button', { type: 'button', class: 'ikon', 'aria-label': 'Simpan dan tutup', onclick: () => history.back() }, ikon(membetulkan ? 'kembali' : 'tutup')),
