@@ -136,7 +136,9 @@ Permintaan pemilik ("Ya, Kirim ke WA"). Dasar: `prototipe/index.html` (lembar "K
 13. Sering dipakai: tidak ada langkah tambahan pada pemakaian berikutnya.
 14. Bukti: kebiasaan pemilik kafe mengirim laporan stok lewat WA belum ada buktinya; dugaan [D].
 
-**Belum diperiksa:** kirim sungguhan ke WhatsApp dari HP, dan TalkBack.
+**Belum diperiksa:** kirim sungguhan ke WhatsApp dari HP, dan TalkBack. Uji emulator tidak dijalankan untuk perubahan ini, karena skripnya belum membuat laporan sendiri.
+
+**Status:** di `main`, lolos semua tes, lint, dan pemeriksaan kunci (diuji di `08fa8ea`). APK-nya `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik); APK lama harus dihapus dulu sebelum memasangnya.
 
 ### 24 Des 2026: periode laporan di Beranda, serta cari dan tambah bahan di Hitung
 
