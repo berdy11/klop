@@ -49,6 +49,7 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 
 - Paling banyak 60 link dan 300 kiriman per alamat per jam. Satu alamat operator seluler bisa dipakai banyak HP, jadi batasnya longgar.
 - Relay berhenti menerima link baru kalau isinya sudah 200 MB, supaya data usaha di database yang sama tetap punya tempat.
+- Batas paket gratis Supabase dicek ulang 24 Des 2026 (https://supabase.com/pricing): database 500 MB, lalu lintas keluar 5 GB, dan proyek dijeda setelah satu minggu sepi. Selama dijeda, link hitung tidak jalan; paket berbayar perlu sebelum ada pelanggan (`server/usaha/README.md`).
 
 ## Keadaan gagal
 
