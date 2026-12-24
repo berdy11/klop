@@ -113,8 +113,9 @@ fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu
             p.bahan > 0 && p.bahanBerharga == p.bahan, onMenu,
         )
         BarisSiap(
-            stringResource(if (p.adaStokAwal) R.string.siap_kedua else R.string.hitung_pertama), p.berikut ?: stringResource(R.string.hitung_pertama_label),
-            false, onHitung,
+            stringResource(if (p.adaStokAwal) R.string.siap_kedua else R.string.hitung_pertama),
+            // Jam hitungan pertama sudah tertulis di kepala.
+            p.berikut.takeIf { p.adaStokAwal } ?: stringResource(R.string.hitung_pertama_label), false, onHitung,
         )
     }
     if (!p.adaStokAwal) {

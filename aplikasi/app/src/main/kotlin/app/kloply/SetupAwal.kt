@@ -125,6 +125,14 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         terpasang = j.kode
     }
 
+    /** Melanjutkan yang ditunda. Penjualan yang sementara itu dicatat dari tab Catat ikut dipakai, tidak diminta lagi. */
+    fun lanjutkan(u: Usaha) {
+        ditunda = false
+        if (penjualan(u) != null) return
+        jualId = u.jual.isi.firstOrNull()?.id
+        if (jualId != null) tanpaPenjualan = false
+    }
+
     fun penjualan(u: Usaha): Penjualan? = jualId?.let { id -> u.jual.isi.find { it.id == id } }
 
     /** Menu untuk langkah resep: yang dipilih, lalu yang paling laris dan sudah ada bahannya, lalu yang paling laris. */

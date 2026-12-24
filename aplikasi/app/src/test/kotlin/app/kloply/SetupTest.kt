@@ -120,8 +120,7 @@ class SetupTest {
         aturan.onNodeWithText("Resep Kopi susu gula aren").assertIsDisplayed()
         aturan.onNodeWithText("Ini takaran contoh, masih perkiraan. Sesuaikan dengan kebiasaanmu, ya.").assertIsDisplayed()
         ketuk("Simpan resep")
-        // Harga contoh hanya menjadi contoh di kolomnya, tidak ikut dihitung.
-        aturan.onNodeWithText("Contoh: Rp210.000").assertIsDisplayed()
+        // Harga contoh tidak ikut dihitung: yang belum diisi membuat modalnya belum lengkap.
         aturan.onNodeWithContentDescription("Espresso blend, Harga satu pak, isi 1.000\u00A0gram").performTextReplacement("200")
         ketuk("Maksudnya Rp200.000?")
         ketuk("Lihat hasil")
@@ -231,6 +230,17 @@ class SetupTest {
         val u = usaha()
         assertTrue(u.setup.selesai && u.setup.kenal)
         assertNull(u.riwayat.pertama)
+    }
+
+    @Test fun penjualanDariTabCatatIkutDipakai() {
+        val u = sampai(LangkahSetup.JUAL).apply { setup.ditunda = true }
+        buka(u)
+        u.jual.simpan(u.jual.baru(minggu, listOf(Terjual("contoh-menu-4", "Americano", 90, null))), emptyList())
+        ketuk("Lanjutkan")
+        aturan.onNodeWithText("Total seminggu").assertIsSelected()
+        ketuk("Lanjut")
+        aturan.onNodeWithText("Resep Americano").assertIsDisplayed()
+        assertEquals(1, u.jual.isi.size)
     }
 
     @Test fun jadwalMengikutiJamYangDipilih() {

@@ -237,7 +237,7 @@ fun AlurUtama(usaha: Usaha) {
 
     fun lanjutkanSetup() {
         pesan.currentSnackbarData?.dismiss()
-        setup.ditunda = false
+        setup.lanjutkan(usaha)
         halaman = Halaman.SETUP
     }
 
