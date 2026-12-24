@@ -212,3 +212,63 @@ fun IsianTeks(
         )
     }
 }
+
+/** Kolom angka yang bisa diketik, dengan − dan + untuk koreksi kecil. Tanpa [satuan] ukurannya dipadatkan. */
+@Composable
+fun IsianLangkah(
+    teks: String,
+    onUbah: (String) -> Unit,
+    nama: String,
+    satuan: String?,
+    kurangi: String,
+    tambahkan: String,
+    onGeser: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    bisaKurang: Boolean = true,
+    papan: KeyboardType = KeyboardType.Decimal,
+    terakhir: Boolean = false,
+) {
+    val w = Kloply.warna
+    var isian by remember { mutableStateOf(TextFieldValue(teks)) }
+    if (isian.text != teks) isian = TextFieldValue(teks, TextRange(teks.length))
+    var fokus by remember { mutableStateOf(false) }
+    val tumpuk = hurufBesar()
+    LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (satuan == null) 0.dp else 4.dp)) {
+        TombolIkon(R.drawable.ic_kurang, kurangi, aktif = bisaKurang) { onGeser(-1) }
+        BasicTextField(
+            isian,
+            {
+                val berubah = it.text != isian.text
+                isian = it
+                if (berubah) onUbah(it.text)
+            },
+            Modifier.weight(1f).onFocusChanged { fokus = it.isFocused }.semantics { contentDescription = nama }
+                .background(w.kartu, SudutLangkah)
+                .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, SudutLangkah),
+            textStyle = HurufKloply.angka.copy(color = w.teks, textAlign = if (satuan == null) TextAlign.Center else TextAlign.End),
+            singleLine = true, cursorBrush = SolidColor(w.aksen),
+            keyboardOptions = KeyboardOptions(keyboardType = papan, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
+            decorationBox = { kotak ->
+                Row(
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = if (satuan == null) 6.dp else 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = if (satuan == null) Alignment.Center else Alignment.CenterEnd) {
+                        if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
+                        kotak()
+                    }
+                    if (satuan != null) {
+                        Text(
+                            satuan, (if (tumpuk) Modifier else Modifier.weight(1f)).clearAndSetSemantics {},
+                            style = HurufKloply.kecil, color = w.teks2, maxLines = 1,
+                        )
+                    }
+                }
+            },
+        )
+        TombolIkon(R.drawable.ic_tambah, tambahkan) { onGeser(1) }
+    }
+}
+
+private val SudutLangkah = RoundedCornerShape(12.dp)

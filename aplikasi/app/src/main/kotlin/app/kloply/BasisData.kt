@@ -5,13 +5,15 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import app.kloply.mesin.Rentang
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 2), SimpananCatatan, SimpananMenu {
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 3), SimpananCatatan, SimpananMenu, SimpananPenjualan {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -21,10 +23,12 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 jumlah REAL NOT NULL CHECK(jumlah > 0), satuan TEXT NOT NULL, nilai_rp INTEGER)""",
         )
         buatMenu(db)
+        buatPenjualan(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
         if (lama < 2) buatMenu(db)
+        if (lama < 3) buatPenjualan(db)
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -45,6 +49,19 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         )
         Contoh.bahan.forEach { tulis(db, "bahan", isi(it)) }
         Contoh.menu.forEach { tulis(db, it) }
+    }
+
+    /** menu_id tanpa REFERENCES: penjualan lama tetap ada walau menunya dihapus. Tanggal ditulis "2026-12-24". */
+    private fun buatPenjualan(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE penjualan(
+                id TEXT PRIMARY KEY, dari TEXT NOT NULL, sampai TEXT NOT NULL, saat INTEGER NOT NULL, CHECK(dari <= sampai))""",
+        )
+        db.execSQL(
+            """CREATE TABLE terjual(
+                penjualan_id TEXT NOT NULL REFERENCES penjualan(id) ON DELETE CASCADE, menu_id TEXT NOT NULL, nama TEXT NOT NULL,
+                jumlah INTEGER NOT NULL CHECK(jumlah >= 0), harga INTEGER, urutan INTEGER NOT NULL, PRIMARY KEY(penjualan_id, menu_id))""",
+        )
     }
 
     private fun <T> baca(sql: String, vararg nilai: String, ubah: (Cursor) -> T?): List<T> =
@@ -121,16 +138,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         }
     }
 
-    override fun simpanMenu(m: Menu) {
-        val db = writableDatabase
-        db.beginTransaction()
-        try {
-            tulis(db, m)
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
-        }
-    }
+    override fun simpanMenu(m: Menu) = sekaligus { db -> tulis(db, m) }
 
     private fun tulis(db: SQLiteDatabase, m: Menu) {
         tulis(
@@ -160,5 +168,56 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
 
     override fun hapusMenu(id: String) {
         writableDatabase.delete("menu", "id = ?", arrayOf(id))
+    }
+
+    override fun bacaPenjualan(): List<Penjualan> {
+        val isi = baca("SELECT penjualan_id, menu_id, nama, jumlah, harga FROM terjual ORDER BY urutan") { k ->
+            k.getString(0) to Terjual(k.getString(1), k.getString(2), k.getLong(3), k.longAtauNull(4))
+        }.groupBy({ it.first }, { it.second })
+        return baca("SELECT id, dari, sampai, saat FROM penjualan") { k ->
+            Penjualan(
+                k.getString(0), Rentang(LocalDate.parse(k.getString(1)), LocalDate.parse(k.getString(2))),
+                Instant.ofEpochMilli(k.getLong(3)), isi[k.getString(0)].orEmpty(),
+            )
+        }
+    }
+
+    override fun gantiPenjualan(buang: List<Penjualan>, baru: List<Penjualan>) = sekaligus { db ->
+        buang.forEach { db.delete("penjualan", "id = ?", arrayOf(it.id)) }
+        baru.forEach { p ->
+            db.insertOrThrow(
+                "penjualan", null,
+                ContentValues().apply {
+                    put("id", p.id)
+                    put("dari", p.rentang.dari.toString())
+                    put("sampai", p.rentang.sampai.toString())
+                    put("saat", p.saat.toEpochMilli())
+                },
+            )
+            p.isi.forEachIndexed { i, t ->
+                db.insertOrThrow(
+                    "terjual", null,
+                    ContentValues().apply {
+                        put("penjualan_id", p.id)
+                        put("menu_id", t.menuId)
+                        put("nama", t.nama)
+                        put("jumlah", t.jumlah)
+                        put("harga", t.harga)
+                        put("urutan", i)
+                    },
+                )
+            }
+        }
+    }
+
+    private fun sekaligus(kerja: (SQLiteDatabase) -> Unit) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            kerja(db)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 }

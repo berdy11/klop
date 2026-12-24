@@ -55,9 +55,12 @@ import app.kloply.layar.LayarHitung
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarMenu
+import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarTerkirim
+import app.kloply.mesin.ribuan
+import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.GambarTab
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IkonTab
@@ -78,7 +81,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP }
+private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL }
 
 @Composable
 fun AplikasiKloply() {
@@ -92,11 +95,12 @@ fun AplikasiKloply() {
     val basis = remember { BasisData(konteks) }
     val buku = remember { BukuCatatan(basis) }
     val daftar = remember { DaftarMenu(basis, buku) }
-    AlurUtama(hitungan, buku, daftar)
+    val jual = remember { BukuPenjualan(basis, DrafHp(konteks)) }
+    AlurUtama(hitungan, buku, daftar, jual)
 }
 
 @Composable
-fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
+fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu, jual: BukuPenjualan) {
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
     var halaman by rememberSaveable { mutableStateOf(Halaman.TAB) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
@@ -105,6 +109,7 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
     var resepId by rememberSaveable { mutableStateOf("") }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
+    var isianJual by rememberSaveable(stateSaver = IsianJual.Penyimpan) { mutableStateOf<IsianJual?>(null) }
     val pesan = remember { SnackbarHostState() }
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
@@ -161,6 +166,27 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
         }
     }
 
+    fun bukaJual(i: IsianJual) {
+        pesan.currentSnackbarData?.dismiss()
+        isianJual = i
+        halaman = Halaman.JUAL
+    }
+
+    fun tutupJual() {
+        val i = isianJual
+        isianJual = null
+        halaman = Halaman.TAB
+        val lama = i?.ubahId?.let { id -> jual.isi.find { it.id == id } }
+        if (i == null) return
+        if (lama != null) {
+            if (IsianJual.dari(lama).teks == i.teks) return
+            lingkup.launch { if (pesan.tanya(teks.getString(R.string.catat_belum_disimpan), teks.getString(R.string.catat_buka_lagi))) bukaJual(i) }
+        } else {
+            val terisi = jual.terisiDraf { daftar.menu(it) != null }
+            if (terisi > 0) kabari(teks.getString(R.string.jual_tertunda, terisi))
+        }
+    }
+
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA) {
         when (halaman) {
@@ -169,12 +195,16 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
             Halaman.KIRIM -> { membetulkan = false; halaman = Halaman.ISI }
             Halaman.TERKIRIM -> selesai()
             Halaman.RESEP -> tutupResep()
+            Halaman.JUAL -> tutupJual()
         }
     }
 
     Box(Modifier.fillMaxSize().latarCahaya()) {
         when (halaman) {
-            Halaman.TAB -> KerangkaTab(tab, hitungan, buku, daftar, pesan, { tab = it }, ::mulai, ::bukaResep) {
+            Halaman.TAB -> KerangkaTab(
+                tab, hitungan, buku, daftar, pesan, { tab = it }, ::mulai, ::bukaResep,
+                onJual = { p -> bukaJual(if (p == null) jual.mulai() else IsianJual.dari(p)) }, jual = jual,
+            ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
                 kabari(dikosongkan) { lama.forEach { (b, n) -> hitungan[b] = n } }
@@ -197,6 +227,15 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
             )
             Halaman.TERKIRIM -> LayarTerkirim(kosong, ::selesai)
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
+            Halaman.JUAL -> isianJual?.let { i ->
+                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
+                    if (isianJual === i) {
+                        isianJual = null
+                        halaman = Halaman.TAB
+                        kabari(teks.getString(R.string.jual_tersimpan, tanggalRentang(p.rentang), ribuan(p.porsi)), urungkanJual)
+                    }
+                }
+            }
         }
     }
 }
@@ -211,6 +250,8 @@ fun KerangkaTab(
     onPilih: (Tab) -> Unit,
     onMulai: () -> Unit,
     onResep: (String) -> Unit,
+    onJual: (Penjualan?) -> Unit,
+    jual: BukuPenjualan,
     jam: LocalTime = LocalTime.now(),
     onUlang: () -> Unit,
 ) {
@@ -226,7 +267,7 @@ fun KerangkaTab(
                 onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) }, jam = jam,
             )
             Tab.HITUNG -> LayarHitung(hitungan, Contoh.hitungBerikut, Contoh.riwayat, ruang, onMulai, onUlang)
-            Tab.CATAT -> LayarCatat(buku, daftar, pesan, ruang, bukaBelanja) { bukaBelanja = false }
+            Tab.CATAT -> LayarCatat(buku, daftar, jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual)
             Tab.MENU -> LayarMenu(daftar, pesan, ruang, onResep)
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
         }

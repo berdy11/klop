@@ -1,10 +1,7 @@
 package app.kloply.layar
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,36 +10,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.Bahan
@@ -57,15 +41,14 @@ import app.kloply.mesin.rupiah
 import app.kloply.samaNama
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianLangkah
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
-import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
-import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
@@ -214,19 +197,14 @@ private fun BarisTakaran(
     onUbah: (Double?) -> Unit,
 ) {
     val w = Kloply.warna
-    var isian by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(jumlah?.let { angka(it) }.orEmpty())) }
-    var fokus by remember { mutableStateOf(false) }
-    val tumpuk = hurufBesar()
-    LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
-    val salah = isian.text.isNotBlank() && bacaAngka(isian.text) == null
-    val nama = stringResource(R.string.resep_takaran, b.nama, b.takar)
+    var isian by rememberSaveable { mutableStateOf(jumlah?.let { angka(it) }.orEmpty()) }
+    val salah = isian.isNotBlank() && bacaAngka(isian) == null
     // Langkah kecil untuk takaran kecil, supaya + dan − cukup untuk koreksi [D].
     val langkah = if ((b.takar == "gram" || b.takar == "ml") && (jumlah ?: 0.0) > 20) 5.0 else 1.0
 
     fun geser(arah: Int) {
         val v = maxOf(0.0, (jumlah ?: 0.0) + langkah * arah)
-        val t = if (v > 0) angka(v) else ""
-        isian = TextFieldValue(t, TextRange(t.length))
+        isian = if (v > 0) angka(v) else ""
         onUbah(v.takeIf { it > 0 })
     }
     Column(Modifier.padding(vertical = 8.dp)) {
@@ -245,39 +223,11 @@ private fun BarisTakaran(
             }
             Panah()
         }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            TombolIkon(R.drawable.ic_kurang, stringResource(R.string.resep_kurangi, b.nama), aktif = jumlah != null) { geser(-1) }
-            BasicTextField(
-                isian,
-                {
-                    val berubah = it.text != isian.text
-                    isian = it
-                    if (berubah) onUbah(bacaAngka(it.text)?.takeIf { v -> v > 0 })
-                },
-                Modifier.weight(1f).onFocusChanged { fokus = it.isFocused }.semantics { contentDescription = nama }
-                    .background(w.kartu, SudutTakaran)
-                    .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, SudutTakaran),
-                textStyle = HurufKloply.angka.copy(color = w.teks, textAlign = TextAlign.End),
-                singleLine = true, cursorBrush = SolidColor(w.aksen),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
-                decorationBox = { kotak ->
-                    Row(
-                        Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                            if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
-                            kotak()
-                        }
-                        Text(b.takar, (if (tumpuk) Modifier else Modifier.weight(1f)).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
-                    }
-                },
-            )
-            TombolIkon(R.drawable.ic_tambah, stringResource(R.string.resep_tambahkan, b.nama)) { geser(1) }
-        }
+        IsianLangkah(
+            isian, { isian = it; onUbah(bacaAngka(it)?.takeIf { v -> v > 0 }) }, stringResource(R.string.resep_takaran, b.nama, b.takar), b.takar,
+            stringResource(R.string.resep_kurangi, b.nama), stringResource(R.string.resep_tambahkan, b.nama), ::geser,
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp), bisaKurang = jumlah != null, terakhir = terakhir,
+        )
         if (salah) {
             Text(
                 stringResource(R.string.isi_salah), Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp),
@@ -286,5 +236,3 @@ private fun BarisTakaran(
         }
     }
 }
-
-private val SudutTakaran = RoundedCornerShape(12.dp)

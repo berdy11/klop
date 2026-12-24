@@ -47,3 +47,24 @@ fun bagianHari(t: LocalTime): BagianHari {
         else -> BagianHari.SORE
     }
 }
+
+/** Penjualan bisa untuk satu hari atau total beberapa hari; kedua ujungnya ikut dihitung. */
+data class Rentang(val dari: LocalDate, val sampai: LocalDate = dari) {
+    init { require(dari <= sampai) { "Rentang terbalik" } }
+
+    /** Tanggal yang sama tidak boleh dihitung dua kali. */
+    fun bentrok(lain: Rentang) = dari <= lain.sampai && lain.dari <= sampai
+}
+
+/** "Kam 24 Des", "18–24 Des", atau "29 Nov–5 Des" */
+fun tanggalRentang(r: Rentang): String = when {
+    r.dari == r.sampai -> hariTanggalPendek(r.dari)
+    r.dari.year == r.sampai.year && r.dari.month == r.sampai.month -> "${r.dari.dayOfMonth}–${tanggal(r.sampai)}"
+    else -> "${tanggal(r.dari)}–${tanggal(r.sampai)}"
+}
+
+/**
+ * Tanggal penjualan yang paling mungkin dimaksud: sebelum jam 04.00 masih kemarin, karena kafe yang tutup
+ * tengah malam merekap setelah lewat jam 12 [D].
+ */
+fun tanggalJual(t: ZonedDateTime): LocalDate = if (t.hour < 4) t.toLocalDate().minusDays(1) else t.toLocalDate()

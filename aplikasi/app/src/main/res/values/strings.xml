@@ -112,7 +112,7 @@
     <string name="jenis_promo">Promo</string>
     <string name="jenis_tester">Tester</string>
 
-    <string name="catat_ket">Belanja, terbuang, dipakai sendiri</string>
+    <string name="catat_ket">Belanja, penjualan, dan bahan terbuang</string>
     <string name="catat_terbuang_judul">Terbuang atau dipakai sendiri</string>
     <string name="catat_terbuang_ket">Tetap dihitung hilang, tapi sudah jelas sebabnya</string>
     <string name="catat_dipakai_ket">Dipakai sendiri, bukan bahan hilang</string>
@@ -122,7 +122,9 @@
     <string name="catat_terbuang">Terbuang</string>
     <string name="catat_kosong_hari">Belum ada catatan hari ini</string>
     <string name="catat_kosong">Belum ada catatan</string>
-    <string name="catat_kosong_ket">Belanja dan bahan terbuang yang kamu catat muncul di sini.</string>
+    <string name="catat_kosong_ket">Belanja, penjualan, dan bahan terbuang yang kamu catat muncul di sini.</string>
+    <string name="catat_kosong_terjual">Isi jumlah porsi per menu setelah tutup toko.</string>
+    <string name="catat_terjual">Terjual</string>
     <string name="catat_kosong_terbuang">Basi, tumpah, atau gagal? Pilih sebabnya di atas.</string>
     <string name="catat_tanpa_harga">Harga belum ada</string>
     <string name="catat_ubah">Ubah catatan</string>
@@ -243,6 +245,41 @@
     <string name="kurang_harga">Isi harganya dulu</string>
     <string name="kurang_harga_angka">Tulis harganya dengan angka</string>
     <string name="kurang_isi">Isi kemasannya dulu, dengan angka</string>
+
+    <string name="jual_judul">Catat penjualan</string>
+    <string name="jual_judul_ket">Jumlah porsi per menu</string>
+    <string name="jual_lanjutkan">Lanjutkan, %1$d menu sudah terisi</string>
+    <string name="jual_bilah">Penjualan</string>
+    <string name="jual_tanya">Berapa yang terjual?</string>
+    <string name="jual_ket">Cukup menu yang kamu tahu jumlahnya. Kalau tidak yakin, lebih baik kosongkan daripada menebak.</string>
+    <string name="jual_kemarin">Kemarin</string>
+    <string name="jual_seminggu">Total seminggu</string>
+    <string name="jual_untuk">Untuk %1$s</string>
+    <string name="jual_sudah_ada">%1$s sudah tercatat %2$s porsi. Saat menyimpan, kamu bisa mengganti atau menambahkan.</string>
+    <string name="jual_sebagian_ada">Sebagian tanggalnya sudah tercatat: %1$s</string>
+    <string name="jual_terjual">Terjual %1$s</string>
+    <string name="jual_isi_bulat">Isi dengan angka bulat, contoh: 12</string>
+    <string name="jual_banyak_sekali">%1$s porsi untuk satu menu, sudah benar?</string>
+    <string name="jual_kurang_isi">Isi jumlah satu menu dulu</string>
+    <string name="jual_kurang_angka">Betulkan jumlah %1$s dulu</string>
+    <string name="jual_porsi">%1$s porsi</string>
+    <string name="jual_porsi_nilai">%1$s porsi, sekitar %2$s tanpa pajak</string>
+    <string name="jual_menu">%1$d menu</string>
+    <string name="jual_kosongkan">Kosongkan semua</string>
+    <string name="jual_dikosongkan">Semua jumlah dikosongkan</string>
+    <string name="jual_tanpa_menu">Belum ada menu</string>
+    <string name="jual_tanpa_menu_ket">Tambah menu paling larismu dulu.</string>
+    <string name="jual_ubah_judul">Penjualan %1$s</string>
+    <string name="jual_ubah">Ubah jumlahnya</string>
+    <string name="jual_lihat">Lihat isinya</string>
+    <string name="jual_bentrok_judul">%1$s sudah tercatat</string>
+    <string name="jual_bentrok_sama">Yang tersimpan %1$s porsi. Yang baru %2$s porsi.</string>
+    <string name="jual_bentrok_sebagian">Catatan ini diganti, supaya tanggal yang sama tidak terhitung dua kali.</string>
+    <string name="jual_ganti">Ganti yang lama</string>
+    <string name="jual_tambahkan">Tambahkan ke yang lama</string>
+    <string name="jual_tersimpan">Penjualan %1$s tersimpan, %2$s porsi</string>
+    <string name="jual_tertunda">%1$d menu terisi, belum disimpan. Lanjutkan kapan saja.</string>
+    <string name="jual_dihapus">Penjualan %1$s dihapus</string>
 
     <string name="umum_tambah">Tambah</string>
     <string name="umum_cari">Cari</string>
