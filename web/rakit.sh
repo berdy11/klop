@@ -3,13 +3,19 @@
 # Pakai: KLOPLY_SERVER_KUNCI=... sh web/rakit.sh   → hasilnya di web/keluar
 set -eu
 cd "$(dirname "$0")"
-case "${KLOPLY_SERVER_KUNCI:-}" in
-  sb_publishable_*) ;;
-  *) echo "KLOPLY_SERVER_KUNCI harus kunci publik (sb_publishable_...)" >&2; exit 1 ;;
+# Spasi, baris baru, dan tanda kutip yang ikut tersalin dibuang. Isi kuncinya tidak pernah ditulis di catatan rakitan.
+kunci=$(printf %s "${KLOPLY_SERVER_KUNCI:-}" | tr -d "[:space:]\"'")
+tolak() { echo "KLOPLY_SERVER_KUNCI $1" >&2; exit 1; }
+case "$kunci" in
+  sb_publishable_?*) ;;
+  "") tolak "kosong. Tambahkan variabel dengan nama persis itu, untuk Production." ;;
+  sb_secret_*) tolak "berisi kunci RAHASIA. Hapus dari sini, ganti kunci itu di Supabase, lalu pakai yang berawalan sb_publishable_." ;;
+  eyJ*) tolak "berisi kunci model lama. Hapus dari sini, lalu pakai yang berawalan sb_publishable_." ;;
+  *) tolak "bukan kunci publik. Awalannya harus sb_publishable_." ;;
 esac
 rm -rf keluar
 cp -R hitung keluar
 versi=$(cat hitung/* | sha256sum | cut -c1-12)
-sed -i "s|__KLOPLY_SERVER_KUNCI__|$KLOPLY_SERVER_KUNCI|" keluar/setelan.js
+sed -i "s|__KLOPLY_SERVER_KUNCI__|$kunci|" keluar/setelan.js
 sed -i "s|__VERSI__|$versi|" keluar/sw.js
 echo "web/keluar siap, versi $versi"
