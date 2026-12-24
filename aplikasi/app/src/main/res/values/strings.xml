@@ -443,6 +443,49 @@
     <string name="resep_simpan">Simpan resep</string>
     <string name="resep_nanti">Isi nanti</string>
     <string name="resep_tersimpan">Resep %1$s tersimpan</string>
+    <string name="resep_judul_banyak">Resep sekali buat</string>
+    <string name="resep_satu_porsi">Satu porsi</string>
+    <string name="resep_sekali_buat">Sekali buat</string>
+    <string name="resep_banyak_buka">Sekali buat banyak</string>
+    <string name="resep_hasil">Sekali buat jadi berapa porsi?</string>
+    <string name="resep_hasil_contoh">Contoh: 40</string>
+    <string name="resep_hasil_ket">Kalau hasilnya berubah-ubah, pakai yang paling sering.</string>
+    <string name="resep_hasil_kurang">Isi dulu, sekali buat jadi berapa porsi</string>
+    <string name="resep_per_porsi">%1$s per porsi</string>
+    <string name="sendok_buka">Takaran sendok</string>
+    <string name="sendok_judul">Hitung takaran sendok</string>
+    <string name="sendok_ket">Taruh wadah di timbangan, nolkan, lalu masukkan beberapa sendok sekaligus biar hasilnya lebih rata.</string>
+    <string name="sendok_bahan">Untuk bahan apa?</string>
+    <string name="sendok_alat">Ditakar pakai apa?</string>
+    <string name="sendok_banyak">Berapa %1$s</string>
+    <string name="sendok_banyak_contoh">Contoh: 5</string>
+    <string name="sendok_berat_semua">Berat semua, gram</string>
+    <string name="sendok_isi_semua">Isi semua, ml</string>
+    <string name="sendok_berat_contoh">Contoh: 60</string>
+    <string name="sendok_satu">Satu %1$s = %2$s</string>
+    <string name="sendok_ulang">Timbang lagi</string>
+    <string name="sendok_pakai_porsi">Satu porsi pakai berapa %1$s?</string>
+    <string name="sendok_pakai_banyak">Sekali buat pakai berapa %1$s?</string>
+    <string name="sendok_pakai">Pakai %1$s</string>
+    <string name="sendok_pakai_saja">Pakai</string>
+    <string name="sendok_jadi">Takaran %1$s jadi %2$s</string>
+    <string name="sendok_kurang_alat">Pilih alat takarnya dulu</string>
+    <string name="sendok_kurang_berat">Isi jumlah dan hasil timbangnya dulu</string>
+    <string name="sendok_kurang_pakai">Isi berapa yang dipakai dulu</string>
+    <string name="bersih_buka">Ada yang terbuang saat dikupas?</string>
+    <string name="bersih_judul">Timbang sekali</string>
+    <string name="bersih_ket">Timbang sebelum dan sesudah dikupas atau dibersihkan. Takaran di resep jadi untuk yang sudah bersih.</string>
+    <string name="bersih_sebelum">Sebelum, gram</string>
+    <string name="bersih_sebelum_contoh">Contoh: 1.000</string>
+    <string name="bersih_sesudah">Sesudah, gram</string>
+    <string name="bersih_sesudah_contoh">Contoh: 850</string>
+    <string name="bersih_hasil">Hasil bersih %1$d%%</string>
+    <string name="bersih_ada">Hasil bersih %1$d%%. Takaran di resep untuk yang sudah bersih.</string>
+    <string name="bersih_pendek">bersih %1$d%%</string>
+    <string name="bersih_hapus">Semuanya terpakai</string>
+    <string name="satuan_lain">Satuan lain</string>
+    <string name="satuan_nama">Nama satuannya</string>
+    <string name="satuan_contoh">Contoh: jeriken</string>
 
     <string name="bahan_cari">Cari bahan</string>
     <string name="bahan_nama">Nama bahan</string>
@@ -462,6 +505,8 @@
     <string name="kurang_harga">Isi harganya dulu</string>
     <string name="kurang_harga_angka">Harganya belum boleh Rp0</string>
     <string name="kurang_isi">Isi kemasannya dulu, dengan angka</string>
+    <string name="kurang_satuan_nama">Tulis nama satuannya dulu</string>
+    <string name="kurang_timbang">Cek beratnya: sesudah tidak bisa lebih besar dari sebelum</string>
     <string name="kurang_satuan_isi">Pilih satuan isinya dulu</string>
 
     <string name="jual_judul">Catat penjualan</string>
@@ -917,20 +962,23 @@
         <item>Satuan</item>
         <item>Nilai (Rp)</item>
     </string-array>
+    <string name="ekspor_belum_cocok">Belum dicocokkan ke menu</string>
     <string-array name="ekspor_kolom_penjualan">
         <item>Dari tanggal</item>
         <item>Sampai tanggal</item>
         <item>Menu</item>
         <item>Terjual (porsi)</item>
         <item>Harga jual (Rp)</item>
+        <item>Keterangan</item>
     </string-array>
     <string-array name="ekspor_kolom_menu">
         <item>Menu</item>
         <item>Kelompok</item>
         <item>Harga jual (Rp)</item>
         <item>Bahan</item>
-        <item>Takaran per porsi</item>
+        <item>Takaran</item>
         <item>Satuan</item>
+        <item>Untuk berapa porsi</item>
         <item>Keterangan</item>
     </string-array>
     <string-array name="ekspor_kolom_harga">
@@ -939,6 +987,7 @@
         <item>Isi per kemasan</item>
         <item>Satuan</item>
         <item>Harga per kemasan (Rp)</item>
+        <item>Hasil bersih (%)</item>
         <item>Keterangan</item>
     </string-array>
 

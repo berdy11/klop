@@ -11,6 +11,8 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanBaku
+import app.kloply.mesin.satuanSah
 import app.kloply.nilai
 
 /** Satu hal yang masih kurang, untuk kalimat di atas tombol simpan (butir 62). */
@@ -39,7 +41,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
 
     val belanja get() = jenis == JenisCatatan.BELANJA
     val namaAkhir get() = if (lainnya) nama.trim() else pilihan?.nama.orEmpty()
-    val satuan get() = if (lainnya) satuanLain.orEmpty() else pilihan?.satuan.orEmpty()
+    val satuan get() = if (lainnya) satuanLain?.let(::satuanBaku)?.takeIf(::satuanSah).orEmpty() else pilihan?.satuan.orEmpty()
     val nilaiJumlah get() = bacaAngka(jumlah)?.takeIf { it > 0 }
     val nilaiTotal get() = bacaRupiah(total)
 

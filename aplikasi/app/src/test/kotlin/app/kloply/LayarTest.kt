@@ -493,10 +493,7 @@ class LayarTest {
         assertEquals(2, dua.bacaMenu().single().resep.size)
         // Versi 4 belum mengenal tanda cadangan.
         dua.writableDatabase.run {
-            listOf("cadangan", "belum_cocok", "padanan").forEach { t -> execSQL("DROP TABLE $t") }
-            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
-            execSQL("ALTER TABLE hitungan DROP COLUMN oleh")
-            version = 4
+            turunkan(4)
         }
         dua.close()
         val tiga = BasisData(konteks)
@@ -505,10 +502,7 @@ class LayarTest {
         assertEquals(d.bahan.toList(), tiga.bacaBahan())
         // Versi 5 belum mengenal bahan yang dipilih sendiri untuk dihitung.
         tiga.writableDatabase.run {
-            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
-            execSQL("ALTER TABLE hitungan DROP COLUMN oleh")
-            listOf("belum_cocok", "padanan").forEach { t -> execSQL("DROP TABLE $t") }
-            version = 5
+            turunkan(5)
         }
         tiga.close()
         val empat = BasisData(konteks)
@@ -692,10 +686,7 @@ class LayarTest {
         konteks.deleteDatabase("kloply.db")
         // Versi 2: sudah ada menu, belum ada penjualan.
         BasisData(konteks).use { it.writableDatabase.apply { 
-            listOf("belum_cocok", "padanan", "terjual", "penjualan", "hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
-            execSQL("ALTER TABLE menu DROP COLUMN arsip")
-            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
-            version = 2
+            turunkan(2)
         } }
         val satu = BasisData(konteks)
         isiContoh(satu)
@@ -854,10 +845,7 @@ class LayarTest {
         konteks.deleteDatabase("kloply.db")
         // Versi 3: sudah ada penjualan, belum ada hitungan.
         BasisData(konteks).use { it.writableDatabase.apply {
-            listOf("belum_cocok", "padanan", "hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
-            execSQL("ALTER TABLE menu DROP COLUMN arsip")
-            execSQL("ALTER TABLE bahan DROP COLUMN dihitung")
-            version = 3
+            turunkan(3)
         } }
         val satu = BasisData(konteks)
         isiContoh(satu)

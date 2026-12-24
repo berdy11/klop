@@ -19,12 +19,14 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.satuanBaku
+import app.kloply.mesin.satuanSah
 import app.kloply.mesin.usulIsiKemasan
 import app.kloply.samaNama
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.Lembar
 import app.kloply.tema.PilihanCari
-import app.kloply.tema.PilihanTunggal
+import app.kloply.tema.PilihanSatuan
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
 
@@ -37,14 +39,15 @@ class IsianBahanHitung(nama: String = "", kemasan: String? = null, isi: String =
 
     /** Kg selalu berisi gram, liter berisi ml, butir dan ikat dihitung apa adanya. Null: isi kemasannya harus ditulis. */
     val takarPasti
-        get() = when (val k = kemasan) {
+        get() = when (val k = satuan) {
             "kg" -> "gram"
             "liter" -> "ml"
             in satuanTakar -> k
             else -> null
         }
-    val takarAkhir get() = takarPasti ?: takar
-    val isiAkhir get() = kemasan?.let { k -> takarAkhir?.let { isiPasti(k, it) } ?: bacaAngka(isi)?.takeIf { it > 0 } }
+    val satuan get() = kemasan?.let(::satuanBaku)
+    val takarAkhir get() = takarPasti ?: takar?.let(::satuanBaku)?.takeIf(::satuanSah)
+    val isiAkhir get() = satuan?.takeIf(::satuanSah)?.let { k -> takarAkhir?.let { isiPasti(k, it) } ?: bacaAngka(isi)?.takeIf { it > 0 } }
     val terisi get() = nama.isNotBlank()
 
     companion object {
@@ -68,16 +71,19 @@ fun LembarBahanHitung(
     onTutup: () -> Unit,
     onPakai: (String) -> Unit,
     onBaru: () -> Unit,
+    kemasanLain: List<String> = emptyList(),
+    takarLain: List<String> = emptyList(),
 ) {
     var diminta by remember(i) { mutableStateOf(false) }
     val cocok = tersedia.filter { it.contains(i.nama.trim(), ignoreCase = true) }
     val sama = tersedia.find { samaNama(it, i.nama) }
-    val kemasan = i.kemasan
+    val kemasan = i.satuan
     val kurang = when {
         i.nama.isBlank() -> if (tersedia.isEmpty()) R.string.kurang_nama else R.string.bahan_pilih
         sudahAda -> R.string.hitung_sudah_ada
         sama != null -> null
         kemasan == null -> R.string.kurang_satuan
+        !satuanSah(kemasan) -> R.string.kurang_satuan_nama
         i.isiAkhir == null -> R.string.kurang_isi
         i.takarAkhir == null -> R.string.kurang_satuan_isi
         else -> null
@@ -101,14 +107,14 @@ fun LembarBahanHitung(
         }
         if (i.nama.isBlank() || sama != null || sudahAda) return@Lembar
         JudulIsian(stringResource(R.string.hitung_per_apa))
-        PilihanTunggal(satuanUmum, kemasan, { i.kemasan = it })
-        if (kemasan == null || i.takarPasti != null) return@Lembar
+        PilihanSatuan((satuanUmum + kemasanLain).distinct(), i.kemasan, { i.kemasan = it })
+        if (kemasan == null || !satuanSah(kemasan) || i.takarPasti != null) return@Lembar
         IsianTeks(
             stringResource(R.string.hitung_isi_kemasan, kemasan), stringResource(R.string.bahan_isi_contoh), i.isi, { i.isi = it },
             KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
         )
-        PilihanTunggal(satuanTakar, i.takar, { i.takar = it }, Modifier.padding(top = 12.dp))
-        val takar = i.takar
+        PilihanSatuan((satuanTakar + takarLain).distinct(), i.takar, { i.takar = it }, Modifier.padding(top = 12.dp))
+        val takar = i.takarAkhir
         if (takar != null) i.isiAkhir?.let { usulIsiKemasan(it, takar) }?.let { usul ->
             TombolKedua(stringResource(R.string.harga_usul, jumlah(usul, takar)), Modifier.padding(top = 8.dp)) { i.isi = angka(usul) }
         }

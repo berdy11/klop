@@ -46,7 +46,9 @@ data class IsiCadangan(
                         "id" to b.id, "nama" to b.nama, "takar" to b.takar, "kemasan" to b.kemasan, "isi" to b.isi, "harga" to b.harga,
                         "harga_saat" to b.hargaSaat.toEpochMilli(), "contoh" to b.contoh,
                         // Hanya ditulis bila dipilih, supaya cadangan bahan lain tidak ikut berubah.
-                        *listOfNotNull(b.dihitung?.let { "dihitung" to it }).toTypedArray(),
+                        *listOfNotNull(
+                            b.dihitung?.let { "dihitung" to it }, b.bersih?.let { "bersih" to it }, b.ukuran.takeIf { it.isNotEmpty() }?.let { "ukuran" to json(*it.toSortedMap().toList().toTypedArray()) },
+                        ).toTypedArray(),
                     ),
                 ),
             )
@@ -55,7 +57,10 @@ data class IsiCadangan(
             add(
                 Butir(
                     "menu", m.id, null,
-                    json("id" to m.id, "nama" to m.nama, "kelompok" to m.kelompok.kode, "urutan" to m.urutan, "contoh" to m.contoh, "arsip" to m.arsip),
+                    json(
+                        "id" to m.id, "nama" to m.nama, "kelompok" to m.kelompok.kode, "urutan" to m.urutan, "contoh" to m.contoh, "arsip" to m.arsip,
+                        *listOfNotNull(m.hasil?.let { "hasil" to it }).toTypedArray(),
+                    ),
                 ),
             )
             if (m.resep.isNotEmpty()) {
@@ -152,6 +157,7 @@ data class IsiCadangan(
                     o.getString("id"), o.getString("nama"), o.getString("takar"), o.getString("kemasan"), o.getDouble("isi"), o.bulat("harga"),
                     Instant.ofEpochMilli(o.getLong("harga_saat")), o.getBoolean("contoh"),
                     if (o.isNull("dihitung")) null else o.getBoolean("dihitung"),
+                    o.pecahan("bersih")?.takeIf { it > 0 && it <= 1 }, o.optJSONObject("ukuran")?.ukuran().orEmpty(),
                 ).takeIf { it.isi > 0 }
             }
             val adaBahan = bahan.map { it.id }.toSet()
@@ -163,7 +169,7 @@ data class IsiCadangan(
                     data["resep:$id"]?.optJSONArray("isi").semua { r ->
                         IsiResep(r.getString("bahan_id"), r.pecahan("jumlah")).takeIf { it.bahanId in adaBahan }
                     },
-                    o.getInt("urutan"), o.getBoolean("contoh"), o.getBoolean("arsip"),
+                    o.getInt("urutan"), o.getBoolean("contoh"), o.getBoolean("arsip"), o.pecahan("hasil")?.takeIf { it >= 0 },
                 )
             }
             val catatan = semua("belanja", "terbuang", "dikeluarkan") { o ->
@@ -216,5 +222,7 @@ internal fun <T> JSONArray?.semua(ubah: (JSONObject) -> T?): List<T> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { ubah(getJSONObject(it)) }
 
 private fun JSONObject.bulat(kunci: String): Long? = if (isNull(kunci)) null else getLong(kunci)
+
+internal fun JSONObject.ukuran(): Map<String, Double> = keys().asSequence().associateWith { getDouble(it) }.filterValues { it > 0 }
 
 internal fun JSONObject.pecahan(kunci: String): Double? = if (isNull(kunci)) null else getDouble(kunci)

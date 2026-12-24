@@ -64,7 +64,9 @@ class Ekspor(u: Usaha) {
             lembar(
                 R.string.ekspor_penjualan, R.array.ekspor_kolom_penjualan,
                 penjualan.flatMap { p ->
-                    p.isi.map { listOf(Sel.Tanggal(p.rentang.dari), Sel.Tanggal(p.rentang.sampai), teks(it.nama), Sel.Uang(it.jumlah), uang(it.harga)) }
+                    val tanggal = listOf(Sel.Tanggal(p.rentang.dari), Sel.Tanggal(p.rentang.sampai))
+                    p.isi.map { tanggal + listOf(teks(it.nama), Sel.Uang(it.jumlah), uang(it.harga), null) } +
+                        p.belum.map { tanggal + listOf(teks(it.nama), Sel.Uang(it.jumlah), uang(it.harga), teks(r.getString(R.string.ekspor_belum_cocok))) }
                 },
             ),
             lembar(
@@ -72,8 +74,8 @@ class Ekspor(u: Usaha) {
                 menu.flatMap { m ->
                     val awal: List<Sel?> = listOf(teks(m.nama), teks(r.getString(m.kelompok.nama)), uang(m.hargaJual))
                     val akhir = contoh.takeIf { m.contoh }
-                    if (m.resep.isEmpty()) listOf(awal + listOf(null, null, null, akhir))
-                    else m.resep.map { i -> perBahan[i.bahanId].let { b -> awal + listOf(teks(b?.nama), angka(i.jumlah), teks(b?.takar), akhir) } }
+                    if (m.resep.isEmpty()) listOf(awal + listOf(null, null, null, null, akhir))
+                    else m.resep.map { i -> perBahan[i.bahanId].let { b -> awal + listOf(teks(b?.nama), angka(i.jumlah), teks(b?.takar), angka((m.hasil ?: 1.0).takeIf { it > 0 }), akhir) } }
                 },
             ),
             lembar(
@@ -81,7 +83,7 @@ class Ekspor(u: Usaha) {
                 bahan.map { (b, harga) ->
                     // Yang sudah ada harganya berasal dari catatan pengguna, walau bahannya dulu contoh.
                     val ket = contoh.takeIf { b.contoh && harga == null }
-                    listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), ket)
+                    listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), angka(b.bersih?.let { (it * 1000).roundToLong() / 10.0 }), ket)
                 },
             ),
         )

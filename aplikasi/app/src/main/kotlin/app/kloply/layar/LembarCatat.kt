@@ -41,7 +41,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.PengaturJumlah
 import app.kloply.tema.PilihanCari
-import app.kloply.tema.PilihanTunggal
+import app.kloply.tema.PilihanSatuan
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
@@ -152,7 +152,7 @@ private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
                 KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = false, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
             )
             Label(stringResource(R.string.catat_satuan))
-            PilihanTunggal(satuanUmum, b.satuanLain, { b.satuanLain = it })
+            PilihanSatuan(remember { (satuanUmum + pilihan.map { it.satuan }.filter { it != "porsi" }).distinct() }, b.satuanLain, { b.satuanLain = it })
         }
     }
 }

@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -54,6 +56,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
@@ -197,6 +200,33 @@ fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -
         pilihan.forEach { p -> ChipPilihan(p, p == terpilih) { onPilih(p) } }
     }
 }
+
+/**
+ * Pilihan satuan, dengan "Satuan lain" untuk menulis sendiri. [terpilih] "" berarti sedang menulis dan belum ada isinya.
+ * Yang ditulis dibakukan pemakainya lewat satuanBaku.
+ */
+@Composable
+fun PilihanSatuan(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
+    var menulis by rememberSaveable { mutableStateOf(terpilih != null && terpilih !in pilihan) }
+    val lain = stringResource(R.string.satuan_lain)
+    val fokus = remember { FocusRequester() }
+    var baruDibuka by remember { mutableStateOf(false) }
+    Column(modifier) {
+        PilihanTunggal(pilihan + lain, if (menulis) lain else terpilih, { p ->
+            if (p == lain) { if (!menulis) { menulis = true; baruDibuka = true; onPilih("") } } else { menulis = false; onPilih(p) }
+        })
+        if (menulis) {
+            LaunchedEffect(Unit) { if (baruDibuka) fokus.requestFocus() }
+            IsianTeks(
+                stringResource(R.string.satuan_nama), stringResource(R.string.satuan_contoh), terpilih.orEmpty(), { onPilih(it.take(PANJANG_SATUAN)) },
+                KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                Modifier.padding(top = 12.dp).focusRequester(fokus),
+            )
+        }
+    }
+}
+
+private const val PANJANG_SATUAN = 16
 
 @Composable
 fun ChipPilihan(teks: String, aktif: Boolean, onPilih: () -> Unit) {

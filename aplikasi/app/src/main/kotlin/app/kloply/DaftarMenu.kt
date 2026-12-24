@@ -8,6 +8,7 @@ import app.kloply.mesin.BahanResep
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungModal
 import app.kloply.mesin.isiPasti
+import app.kloply.mesin.takaranBeli
 import java.time.Instant
 import java.util.UUID
 
@@ -31,6 +32,10 @@ data class Bahan(
     val contoh: Boolean = false,
     /** Pilihan pengguna di tab Hitung. Null: mengikuti resep, jadi dihitung bila ada menu yang memakainya. */
     val dihitung: Boolean? = null,
+    /** Bagian yang terpakai setelah dikupas atau dibersihkan, 0 sampai 1, dari sekali timbang. Null: semuanya terpakai. */
+    val bersih: Double? = null,
+    /** Satuan lain untuk bahan ini dan isinya dalam [takar]: sendok yang sudah ditimbang, atau kemasan yang dulu dipakai. */
+    val ukuran: Map<String, Double> = emptyMap(),
 )
 
 data class IsiResep(val bahanId: String, val jumlah: Double?)
@@ -46,7 +51,19 @@ data class Menu(
     val contoh: Boolean = false,
     /** Sudah dihapus dari daftar, tetapi resepnya masih dipakai laporan karena pernah terjual atau dicatat. */
     val arsip: Boolean = false,
-)
+    /** Takaran di [resep] untuk sekali buat, yang jadinya sekian porsi. Null: untuk satu porsi. 0: jumlah jadinya belum diisi. */
+    val hasil: Double? = null,
+) {
+    /** Takaran bersih satu porsi. Null bila takaran atau jumlah jadinya belum diisi. */
+    fun perPorsi(i: IsiResep): Double? = when {
+        i.jumlah == null -> null
+        hasil == null -> i.jumlah
+        hasil > 0 -> i.jumlah / hasil
+        else -> null
+    }
+
+    val hasilKosong get() = hasil == 0.0
+}
 
 interface SimpananMenu {
     fun bacaBahan(): List<Bahan>
@@ -91,9 +108,18 @@ class DaftarMenu(
         return if (beli != null && (b.harga == null || beli.saat > b.hargaSaat)) beli.nilaiRp!! / beli.jumlah else b.harga?.toDouble()
     }
 
+    /** Yang ikut terbuang saat dibersihkan masuk ke harganya, supaya takaran di layar tetap sama dengan resepnya. */
     fun modal(m: Menu): Modal = hitungModal(
-        m.resep.mapNotNull { i -> bahan(i.bahanId)?.let { b -> BahanResep(b.nama, i.jumlah, b.takar, hargaKemasan(b)?.div(b.isi)) } },
+        m.resep.mapNotNull { i -> bahan(i.bahanId)?.let { b -> BahanResep(b.nama, m.perPorsi(i), b.takar, hargaKemasan(b)?.div(b.isi * (b.bersih ?: 1.0))) } },
     )
+
+    /** Bahan yang diambil dari stok untuk satu porsi: takaran bersih dibagi hasil bersihnya (01_mekanisme.md §4). */
+    fun takaran(m: Menu): Map<String, Double> =
+        m.resep.mapNotNull { i -> m.perPorsi(i)?.let { i.bahanId to takaranBeli(it, bahan(i.bahanId)?.bersih ?: 1.0) } }.toMap()
+
+    /** Satuan buatan sendiri yang sudah pernah dipakai, supaya cukup ditulis sekali. */
+    val kemasanDipakai: List<String> get() = daftarBahan.map { it.kemasan }.distinct()
+    val takarDipakai: List<String> get() = daftarBahan.map { it.takar }.distinct()
 
     fun tambahMenu(nama: String, kelompok: Kelompok, hargaJual: Long?): Menu =
         Menu(UUID.randomUUID().toString(), nama, kelompok, hargaJual, emptyList(), (daftarMenu.maxOfOrNull { it.urutan } ?: 0) + 1)
@@ -147,8 +173,12 @@ class DaftarMenu(
     /** Pilihan yang sama dengan resepnya tidak disimpan, supaya daftarnya tetap mengikuti resep. */
     fun hitungBahan(b: Bahan, ya: Boolean) = taruh(b.copy(dihitung = ya.takeIf { it != (b.id in diResep) }))
 
-    fun ubahHarga(b: Bahan, kemasan: String, isi: Double, harga: Long?) = taruh(
-        b.copy(kemasan = kemasan, isi = isi, harga = harga, hargaSaat = Instant.ofEpochMilli(catatan.sekarang().toEpochMilli()), contoh = false),
+    /** Kemasan yang diganti tetap diingat isinya, supaya belanja lama dengan kemasan itu masih bisa dihitung. */
+    fun ubahHarga(b: Bahan, kemasan: String, isi: Double, harga: Long?, bersih: Double? = b.bersih) = taruh(
+        b.copy(
+            kemasan = kemasan, isi = isi, harga = harga, hargaSaat = Instant.ofEpochMilli(catatan.sekarang().toEpochMilli()), contoh = false, bersih = bersih,
+            ukuran = if (kemasan == b.kemasan || b.contoh || isiPasti(b.kemasan, b.takar) != null) b.ukuran - kemasan else b.ukuran - kemasan + (b.kemasan to b.isi),
+        ),
     )
 
     fun taruh(b: Bahan) {

@@ -34,3 +34,18 @@ class ModalTest {
         assertNull(isiPasti("kg", "butir"))
     }
 }
+
+class SatuanTest {
+    @Test fun satuanYangSamaTidakDianggapBaru() {
+        assertEquals(listOf("kg", "gram", "liter", "ml", "pak", "jeriken besar"), listOf("KG", " gr", "Ltr", "cc", "bungkus", " Jeriken  besar ").map(::satuanBaku))
+        assertEquals(listOf(true, false, false), listOf("toples", "12", " ").map(::satuanSah))
+    }
+
+    @Test fun hasilBersihDariSekaliTimbang() {
+        assertEquals(0.85, hasilBersih(1000.0, 850.0))
+        assertEquals(1.0, hasilBersih(500.0, 500.0))
+        assertEquals(null, hasilBersih(500.0, 600.0))
+        assertEquals(null, hasilBersih(null, 600.0))
+        assertEquals(null, hasilBersih(0.0, 0.0))
+    }
+}

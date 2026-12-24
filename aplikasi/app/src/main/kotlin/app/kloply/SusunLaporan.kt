@@ -158,8 +158,8 @@ private class DataPeriode(
     private val keluar = catatan.filter { it.jenis != JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
     private val menu = daftar.semuaMenu.associateBy { it.id }
 
-    /** Takaran per porsi: id menu → id bahan → jumlah. */
-    private val takaran = menu.mapValues { (_, m) -> m.resep.mapNotNull { r -> r.jumlah?.let { r.bahanId to it } }.toMap() }
+    /** Yang diambil dari stok per porsi: id menu → id bahan → jumlah. */
+    private val takaran = menu.mapValues { (_, m) -> daftar.takaran(m) }
     private val namaBahan = daftar.bahan.mapTo(HashSet()) { kunciNama(it.nama) }
     private val adaResep = daftar.semuaMenu.flatMapTo(HashSet()) { m -> m.resep.map { it.bahanId } }
 
@@ -237,6 +237,7 @@ private class DataPeriode(
             y.kemasan -> y.isi
             x.kemasan -> x.isi
             b?.kemasan -> b?.isi
+            in b?.ukuran.orEmpty() -> b?.ukuran?.get(satuan)
             else -> isiPasti(satuan, y.takar)
         }
         fun List<Catatan>?.masa() = orEmpty().filter { di(it.saat, x.saat, y.saat) }

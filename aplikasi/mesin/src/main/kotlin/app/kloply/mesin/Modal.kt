@@ -43,6 +43,21 @@ fun hitungUntung(hargaJual: Long, modal: Long): Untung =
 fun usulIsiKemasan(isi: Double, takar: String): Double? =
     if ((takar == "gram" || takar == "ml") && isi > 0 && isi < 100) isi * 1000 else null
 
+/** Tulisan lain untuk satuan yang sudah dikenal, supaya "KG" dan "kilo" tidak dianggap satuan baru. */
+private val SATUAN_BAKU = mapOf(
+    "g" to "gram", "gr" to "gram", "grm" to "gram", "kilo" to "kg", "kilogram" to "kg", "l" to "liter", "ltr" to "liter", "lt" to "liter",
+    "mililiter" to "ml", "cc" to "ml", "pack" to "pak", "bungkus" to "pak",
+)
+
+fun satuanBaku(teks: String): String = teks.trim().lowercase().replace(Regex("\\s+"), " ").let { SATUAN_BAKU[it] ?: it }
+
+/** Nama satuan buatan sendiri harus punya huruf; "12" hampir pasti isi kemasan yang salah kolom. */
+fun satuanSah(teks: String): Boolean = teks.any { it.isLetter() }
+
+/** Bagian yang terpakai dari satu kali timbang [S] (yield test, ilmu/01_food_cost_control.md). Null bila beratnya tidak masuk akal. */
+fun hasilBersih(sebelum: Double?, sesudah: Double?): Double? =
+    if (sebelum == null || sesudah == null || sebelum <= 0 || sesudah <= 0 || sesudah > sebelum) null else sesudah / sebelum
+
 /** Isi kemasan yang sudah pasti; null bila perlu diisi pengguna. */
 fun isiPasti(kemasan: String, takar: String): Double? = when {
     kemasan == takar -> 1.0

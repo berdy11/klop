@@ -93,7 +93,7 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
 
 /** Dua bahan pertama di resep, tanpa gelas dan kemasan sekali pakai. */
 private fun seharusnya(daftar: DaftarMenu, m: Menu, porsi: Long): List<String> =
-    m.resep.filter { it.jumlah != null }.mapNotNull { r -> daftar.bahan(r.bahanId)?.let { it to r.jumlah!! * porsi } }
+    daftar.takaran(m).mapNotNull { (id, n) -> daftar.bahan(id)?.let { it to n * porsi } }
         .let { semua -> semua.filter { it.first.takar != "set" }.ifEmpty { semua } }.take(2)
         .map { (b, n) -> "${jumlahBaca(n, b.takar)} ${b.nama.replaceFirstChar { it.lowercase() }}" }
 

@@ -31,6 +31,7 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.hitungUntung
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanSah
 import app.kloply.mesin.usulIsiKemasan
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
@@ -38,6 +39,7 @@ import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.PilihanCari
+import app.kloply.tema.PilihanSatuan
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
@@ -203,6 +205,7 @@ fun LembarTambahBahan(
     onTutup: () -> Unit,
     onPakai: (String) -> Unit,
     onBaru: () -> Unit,
+    takarLain: List<String> = emptyList(),
 ) {
     var diminta by remember { mutableStateOf(false) }
     val cocok = tersedia.filter { it.contains(nama.trim(), ignoreCase = true) }
@@ -211,6 +214,7 @@ fun LembarTambahBahan(
         nama.isBlank() -> if (tersedia.isEmpty()) R.string.kurang_nama else R.string.bahan_pilih
         sudahAda -> R.string.bahan_sudah_ada
         sama == null && takar == null -> R.string.kurang_satuan
+        sama == null && !satuanSah(takar.orEmpty()) -> R.string.kurang_satuan_nama
         else -> null
     }
     Lembar(
@@ -232,7 +236,7 @@ fun LembarTambahBahan(
         }
         if (nama.isNotBlank() && sama == null && !sudahAda) {
             JudulIsian(stringResource(R.string.bahan_takar))
-            PilihanTunggal(satuanTakar, takar, onTakar)
+            PilihanSatuan((satuanTakar + takarLain).distinct(), takar, onTakar)
         }
     }
 }
@@ -246,14 +250,19 @@ fun LembarHarga(
     onSimpan: () -> Unit,
     /** Null bila lembarnya dibuka dari luar resep. */
     onHapus: (() -> Unit)?,
+    /** Kemasan yang pernah dipakai di bahan lain. */
+    kemasanLain: List<String> = emptyList(),
 ) {
     val w = Kloply.warna
     var diminta by remember(isian) { mutableStateOf(false) }
-    val pasti = isiPasti(isian.kemasan, isian.takar) != null
+    val pasti = isiPasti(isian.satuan, isian.takar) != null
+    val pilihan = remember(isian) { (listOf(isian.kemasan).filter(::satuanSah) + satuanUmum + kemasanLain).distinct().sorted() }
     val kurang = when {
         isian.harga.isBlank() -> R.string.kurang_harga
         isian.hargaRp == null -> R.string.kurang_harga_angka
+        !satuanSah(isian.satuan) -> R.string.kurang_satuan_nama
         isian.isiKemasan == null -> R.string.kurang_isi
+        isian.ditimbang && isian.hasilTimbang == null -> R.string.kurang_timbang
         else -> null
     }
     Lembar(
@@ -271,10 +280,10 @@ fun LembarHarga(
         )
         UsulHarga(isian.hargaRp) { isian.harga = it }
         JudulIsian(stringResource(R.string.bahan_kemasan))
-        PilihanTunggal((listOf(isian.kemasan) + satuanUmum).distinct().sorted(), isian.kemasan, { isian.kemasan = it })
-        if (!pasti) {
+        PilihanSatuan(pilihan, isian.kemasan, { isian.kemasan = it })
+        if (!pasti && satuanSah(isian.satuan)) {
             IsianTeks(
-                stringResource(R.string.bahan_isi, isian.kemasan, isian.takar), stringResource(R.string.bahan_isi_contoh), isian.isi,
+                stringResource(R.string.bahan_isi, isian.satuan, isian.takar), stringResource(R.string.bahan_isi_contoh), isian.isi,
                 { isian.isi = it }, KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
             )
             isian.isiKemasan?.let { usulIsiKemasan(it, isian.takar) }?.let { usul ->
@@ -287,6 +296,8 @@ fun LembarHarga(
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }
+        // Hanya bahan yang ditimbang yang punya sisa potongan; ayam dihitung per potong (01_mekanisme.md §4).
+        if (isian.takar == "gram") HasilBersih(isian)
         if (onHapus != null) TombolTeks(stringResource(R.string.resep_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
     }
 }

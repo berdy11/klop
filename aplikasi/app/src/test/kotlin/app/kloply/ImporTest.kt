@@ -168,10 +168,10 @@ class ImporTest {
     @Test fun ikutDicadangkan() {
         val u = usaha()
         cekFile(u, perTransaksi).also { it.baris("Biaya bungkus").abaikan() }.simpan(u.daftar, u.jual)
-        val kembali = IsiCadangan.dari(u.untukCadangan().butir())
+        val kembali = IsiCadangan.dari(u.untukCadangan().butir().associate { it.kunci to it.data })
         assertEquals(u.jual.semuaPadanan, kembali.padanan)
         assertEquals(u.jual.isi.associate { it.rentang to it.belum }, kembali.penjualan.associate { it.rentang to it.belum })
-        BasisData(konteks).use { it.gantiSemua(kembali) }
+        BasisData(konteks).use { it.gantiSemua(kembali, emptyMap()) }
         assertTrue(usaha().jual.diabaikan("Biaya bungkus"))
         assertEquals(2, usaha().jual.perluCocok.size)
     }

@@ -347,11 +347,11 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
                 val isi = i.isiKemasan
                 if (kemasan === i && rp != null && isi != null) {
                     kemasan = null
-                    daftar.ubahHarga(b, i.kemasan, isi, rp)
+                    daftar.ubahHarga(b, i.satuan, isi, rp, i.bersihAkhir)
                     tulisan = rupiah(rp)
                 }
             },
-            onHapus = null,
+            onHapus = null, kemasanLain = daftar.kemasanDipakai,
         )
     }
 }

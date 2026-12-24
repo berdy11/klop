@@ -298,13 +298,14 @@ fun LayarHitung(
                 }
             },
             onBaru = {
-                val kemasan = i.kemasan
+                val kemasan = i.satuan
                 val takar = i.takarAkhir
                 val isi = i.isiAkhir
                 if (menambah === i && kemasan != null && takar != null && isi != null) {
                     daftar.tambahBahanHitung(i.nama.trim(), takar, kemasan, isi).let { b -> jadi(b) { daftar.batalTambah(b) } }
                 }
             },
+            kemasanLain = daftar.kemasanDipakai, takarLain = daftar.takarDipakai,
         )
     }
 

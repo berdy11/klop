@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import app.kloply.mesin.Rentang
 import java.time.Instant
 import java.time.LocalDate
+import org.json.JSONObject
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
@@ -44,18 +45,24 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama in 2..5) db.execSQL("ALTER TABLE bahan ADD COLUMN dihitung INTEGER")
         if (lama in 4..6) db.execSQL("ALTER TABLE hitungan ADD COLUMN oleh TEXT")
         if (lama < 8) buatPadanan(db)
+        if (lama in 2..7) {
+            db.execSQL("ALTER TABLE menu ADD COLUMN hasil REAL")
+            // ukuran: {"sendok": 12.5}, isinya dalam satuan takar bahan itu.
+            listOf("bersih REAL", "ukuran TEXT").forEach { db.execSQL("ALTER TABLE bahan ADD COLUMN $it") }
+        }
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE bahan(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, takar TEXT NOT NULL, kemasan TEXT NOT NULL,
-                isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL, dihitung INTEGER)""",
+                isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL, dihitung INTEGER,
+                bersih REAL, ukuran TEXT)""",
         )
         db.execSQL(
             """CREATE TABLE menu(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, kelompok TEXT NOT NULL, harga_jual INTEGER,
-                urutan INTEGER NOT NULL, contoh INTEGER NOT NULL, arsip INTEGER NOT NULL DEFAULT 0)""",
+                urutan INTEGER NOT NULL, contoh INTEGER NOT NULL, arsip INTEGER NOT NULL DEFAULT 0, hasil REAL)""",
         )
         db.execSQL(
             """CREATE TABLE resep(
@@ -141,10 +148,11 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     }
 
     override fun bacaBahan(): List<Bahan> =
-        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung FROM bahan ORDER BY rowid") { k ->
+        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung, bersih, ukuran FROM bahan ORDER BY rowid") { k ->
             Bahan(
                 k.getString(0), k.getString(1), k.getString(2), k.getString(3), k.getDouble(4), k.longAtauNull(5),
                 Instant.ofEpochMilli(k.getLong(6)), k.getInt(7) == 1, if (k.isNull(8)) null else k.getInt(8) == 1,
+                if (k.isNull(9)) null else k.getDouble(9), if (k.isNull(10)) emptyMap() else JSONObject(k.getString(10)).ukuran(),
             )
         }
 
@@ -160,6 +168,8 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         put("harga_saat", b.hargaSaat.toEpochMilli())
         put("contoh", b.contoh)
         put("dihitung", b.dihitung)
+        put("bersih", b.bersih)
+        put("ukuran", b.ukuran.takeIf { it.isNotEmpty() }?.let { JSONObject(it).toString() })
     }
 
     override fun hapusBahan(id: String) {
@@ -170,10 +180,11 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         val resep = baca("SELECT menu_id, bahan_id, jumlah FROM resep ORDER BY urutan") { k ->
             k.getString(0) to IsiResep(k.getString(1), if (k.isNull(2)) null else k.getDouble(2))
         }.groupBy({ it.first }, { it.second })
-        return baca("SELECT id, nama, kelompok, harga_jual, urutan, contoh, arsip FROM menu") { k ->
+        return baca("SELECT id, nama, kelompok, harga_jual, urutan, contoh, arsip, hasil FROM menu") { k ->
             Menu(
                 k.getString(0), k.getString(1), Kelompok.entries.find { it.kode == k.getString(2) } ?: Kelompok.entries.first(),
                 k.longAtauNull(3), resep[k.getString(0)].orEmpty(), k.getInt(4), k.getInt(5) == 1, k.getInt(6) == 1,
+                if (k.isNull(7)) null else k.getDouble(7),
             )
         }
     }
@@ -191,6 +202,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 put("urutan", m.urutan)
                 put("contoh", m.contoh)
                 put("arsip", m.arsip)
+                put("hasil", m.hasil)
             },
         )
         db.delete("resep", "menu_id = ?", arrayOf(m.id))
