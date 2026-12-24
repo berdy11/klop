@@ -9,18 +9,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -30,106 +36,121 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import app.kloply.BarisBahan
 import app.kloply.Laporan
 import app.kloply.R
-import app.kloply.tema.HurufKloply
-import app.kloply.tema.Kloply
-import app.kloply.tema.kaca
 import app.kloply.mesin.Status
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
-import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
-import kotlin.math.abs
-
-/** Jarak tepi layar per bagian, bukan pada daftar, supaya kartu geser bisa sampai ke tepi layar. */
-private val tepi = Modifier.padding(horizontal = 24.dp)
-
-/** Ruang antar kelompok (aturan pemilik butir 46). */
-private val antarKelompok = 40.dp
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.JudulBagian
+import app.kloply.tema.Kloply
+import app.kloply.tema.Lembar
+import app.kloply.tema.SudutKartu
+import app.kloply.tema.kaca
+import app.kloply.tema.sisi
+import java.time.LocalTime
 
 @Composable
-fun LayarBeranda(laporan: Laporan, ruang: PaddingValues) {
+fun LayarBeranda(
+    laporan: Laporan,
+    ruangAtas: Dp,
+    ruangBawah: Dp,
+    onProfil: () -> Unit,
+    onHitung: () -> Unit,
+    onCatat: () -> Unit,
+    jam: LocalTime = LocalTime.now(),
+) {
     val w = Kloply.warna
-    LazyColumn(contentPadding = ruang) {
-        item {
-            Column(tepi) {
-                Text(
-                    stringResource(R.string.beranda_laporan, laporan.rentang),
-                    Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks,
-                )
-                Text(stringResource(R.string.beranda_contoh, laporan.usaha), style = HurufKloply.keterangan, color = w.teks3)
-            }
-        }
-        item { Ringkasan(laporan, tepi.padding(top = 32.dp)) }
-        if (laporan.terbesar.isNotEmpty()) {
-            item { JudulBagian(stringResource(R.string.beranda_terbesar)) }
-            item { KartuGeser(laporan.terbesar) }
-        }
-        if (laporan.lainnya.isNotEmpty()) {
-            item { JudulBagian(stringResource(R.string.beranda_lainnya)) }
+    val tepi = Modifier.padding(horizontal = sisi())
+    val daftar = rememberLazyListState()
+    val kepala = remember(daftar) { KeadaanKepala(daftar) }
+    var lonceng by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        // Diukur lebih dulu supaya daftar tahu tinggi kepalanya, tetapi digambar di atas daftar.
+        KepalaBeranda(
+            laporan, jam, kepala, ruangAtas,
+            onProfil = onProfil, onLonceng = { lonceng = true }, onHitung = onHitung, onCatat = onCatat,
+            modifier = Modifier.zIndex(1f),
+        )
+        LazyColumn(Modifier.fillMaxSize(), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
             item {
-                Column(
-                    tepi.fillMaxWidth().kaca(RoundedCornerShape(24.dp)).padding(vertical = 12.dp),
-                ) { laporan.lainnya.forEach { BarisLain(it) } }
+                Spacer(
+                    Modifier.fillMaxWidth().layout { bisaDiukur, batas ->
+                        val isi = bisaDiukur.measure(batas)
+                        layout(isi.width, kepala.tinggiPenuh) { isi.place(0, 0) }
+                    },
+                )
             }
-        }
-        item {
-            Column(tepi.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    stringResource(R.string.beranda_petunjuk),
-                    style = HurufKloply.keterangan, color = w.teks3,
-                )
-                Text(
-                    stringResource(R.string.beranda_cakupan, persen(laporan.cakupan)),
-                    style = HurufKloply.keterangan, color = w.teks3,
-                )
+            item { JudulLaporan(laporan, tepi.padding(top = 24.dp)) }
+            item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
+            if (laporan.terbesar.isNotEmpty()) {
+                item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }
+                item { KartuGeser(laporan.terbesar) }
+            }
+            if (laporan.lainnya.isNotEmpty()) {
+                item { JudulBagian(stringResource(R.string.beranda_lainnya), tepi) }
+                item {
+                    Column(tepi.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
+                        laporan.lainnya.forEach { BarisLain(it) }
+                    }
+                }
+            }
+            item {
+                Column(tepi.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.beranda_petunjuk), style = HurufKloply.keterangan, color = w.teks3)
+                    Text(
+                        stringResource(R.string.beranda_cakupan, persen(laporan.cakupan)),
+                        style = HurufKloply.keterangan, color = w.teks3,
+                    )
+                }
             }
         }
     }
+    if (lonceng) {
+        Lembar(stringResource(R.string.kepala_lonceng), stringResource(R.string.lonceng_kosong), { lonceng = false }) {}
+    }
 }
 
-/** Langsung di atas latar, tanpa kartu: satu angka utama, tren, lalu dua angka pendukung. */
+/** Rentangnya hanya teks sampai ada lebih dari satu laporan yang bisa dipilih (butir 81 dan 86). */
+@Composable
+private fun JudulLaporan(l: Laporan, modifier: Modifier) {
+    val w = Kloply.warna
+    Column(modifier.fillMaxWidth()) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.beranda_laporan), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+            Text(l.rentang, style = HurufKloply.kecil, color = w.teks2)
+        }
+        Text(stringResource(R.string.beranda_contoh), style = HurufKloply.keterangan, color = w.teks3)
+    }
+}
+
+/** Langsung di atas latar, tanpa kartu. Angka utamanya ada di kepala dan tidak ditulis dua kali (butir 76). */
 @Composable
 private fun Ringkasan(l: Laporan, modifier: Modifier) {
-    val w = Kloply.warna
     Column(modifier) {
-        Text(stringResource(R.string.beranda_hilang), style = HurufKloply.kecil, color = w.teks2)
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontSize = 18.sp, color = w.teks3)) { append("Rp\u2009") }
-                append(ribuan(l.hilangRp))
-            },
-            Modifier.padding(top = 4.dp).clearAndSetSemantics { contentDescription = rupiah(l.hilangRp) },
-            style = HurufKloply.angkaUtama, color = w.teks,
-        )
-        l.mingguLalu.lastOrNull()?.let { (_, lalu) ->
-            val beda = l.hilangRp - lalu
-            val teks = when {
-                beda < 0 -> stringResource(R.string.beranda_turun, rupiah(abs(beda)))
-                beda > 0 -> stringResource(R.string.beranda_naik, rupiah(beda))
-                else -> stringResource(R.string.beranda_tetap)
-            }
-            Text(
-                teks, Modifier.padding(top = 4.dp),
-                style = HurufKloply.kecil, color = if (beda < 0) w.amanTeks else w.teks2,
-            )
-        }
-        Tren(l, Modifier.padding(top = 32.dp))
-        Row(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Tren(l, Modifier)
+        FlowRow(
+            Modifier.padding(top = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             AngkaPendukung(stringResource(R.string.beranda_belum), l.belumJelasRp, Modifier.weight(1f))
             AngkaPendukung(stringResource(R.string.beranda_jelas), l.sudahJelasRp, Modifier.weight(1f))
         }
@@ -212,7 +233,7 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
     val besarHuruf = LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
     HorizontalPager(
         rememberPagerState { bahan.size },
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        contentPadding = PaddingValues(horizontal = sisi()),
         pageSize = PageSize.Fixed(248.dp * besarHuruf),
         verticalAlignment = Alignment.Top,
         pageSpacing = 12.dp,
@@ -224,7 +245,7 @@ private fun KartuGeser(bahan: List<BarisBahan>) {
 @Composable
 private fun KartuBahan(b: BarisBahan) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().kaca(RoundedCornerShape(24.dp)).padding(20.dp)) {
+    Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
         Text(b.nama, style = HurufKloply.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
             b.hasil.hilangRp?.let(::rupiah).orEmpty(),
@@ -256,7 +277,6 @@ private fun BilahTakar(seharusnya: Double, lebih: Double, modifier: Modifier) {
         Box(Modifier.weight(bagian.coerceIn(0.03f, 0.97f)).fillMaxHeight().background(w.aksen, CircleShape))
     }
 }
-
 
 /** Status hanya ditulis bila tidak aman, supaya yang perlu dilihat langsung menonjol. */
 @Composable
@@ -292,14 +312,5 @@ private fun Pil(status: Status) {
         stringResource(teks),
         Modifier.background(latar, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
         style = HurufKloply.keterangan, color = warna, maxLines = 1,
-    )
-}
-
-@Composable
-private fun JudulBagian(teks: String) {
-    Text(
-        teks,
-        tepi.padding(top = antarKelompok, bottom = 16.dp).semantics { heading() },
-        style = HurufKloply.kartu, color = Kloply.warna.teks,
     )
 }

@@ -12,8 +12,8 @@
     <string name="kenal_isi">Kloply membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
     <string name="kenal_mulai">Mulai</string>
 
-    <string name="beranda_laporan">Laporan %1$s</string>
-    <string name="beranda_contoh">%1$s · data contoh</string>
+    <string name="beranda_laporan">Laporan</string>
+    <string name="beranda_contoh">Data contoh, bukan data usahamu</string>
     <string name="beranda_hilang">Bahan hilang minggu ini</string>
     <string name="beranda_turun">Turun %1$s dari minggu lalu</string>
     <string name="beranda_naik">Naik %1$s dari minggu lalu</string>
@@ -34,4 +34,82 @@
     <string name="status_besar">Selisih besar</string>
 
     <string name="segera_isi">Layar ini sedang dibuat.</string>
+
+    <string name="sapa_pagi">Selamat pagi</string>
+    <string name="sapa_siang">Selamat siang</string>
+    <string name="sapa_sore">Selamat sore</string>
+    <string name="sapa_malam">Selamat malam</string>
+    <string name="kepala_profil">Profil dan pengaturan</string>
+    <string name="kepala_lonceng">Pemberitahuan</string>
+    <string name="kepala_ringkas">Bahan hilang</string>
+    <string name="kepala_hitung">Hitung stok</string>
+    <string name="kepala_catat">Catat belanja</string>
+    <string name="lonceng_kosong">Belum ada pemberitahuan.</string>
+
+    <string name="hitung_judul">Hitung stok</string>
+    <string name="hitung_opname">Stok opname, %1$d bahan</string>
+    <string name="hitung_berikut">Hitung berikutnya</string>
+    <string name="hitung_perkiraan">%1$d bahan · sekitar %2$d menit\n%3$s</string>
+    <string name="hitung_tersimpan">%1$d dari %2$d bahan sudah dihitung dan tersimpan.</string>
+    <string name="hitung_mulai">Mulai hitung</string>
+    <string name="hitung_lanjutkan">Lanjutkan hitungan</string>
+    <string name="hitung_ulang">Mulai dari awal</string>
+    <string name="hitung_dikosongkan">Hitungan dikosongkan</string>
+    <string name="hitung_wajib">Bahan yang wajib dihitung</string>
+    <string name="hitung_riwayat">Riwayat</string>
+    <string name="hitung_riwayat_isi">%1$d bahan · %2$s</string>
+    <string name="hitung_disetujui">Disetujui</string>
+
+    <string name="isi_tutup">Simpan dan tutup</string>
+    <string name="isi_pilih">Pilih bahan</string>
+    <string name="isi_dari">%1$d dari %2$d</string>
+    <string name="isi_sudah">%1$d dari %2$d bahan sudah dihitung</string>
+    <string name="isi_tersimpan">%1$d bahan tersimpan. Lanjutkan kapan saja.</string>
+    <string name="isi_dalam">dalam %1$s · hitung yang ada di semua tempat</string>
+    <string name="isi_ketuk">Ketuk angka untuk mengetik</string>
+    <string name="isi_nol">Habis, 0 %1$s</string>
+    <string name="isi_yakin">Yakin %1$s? Hitungan lalu %2$s.</string>
+    <string name="isi_salah">Isi dengan angka, contoh: 1,5</string>
+    <string name="isi_jumlah">Jumlah %1$s dalam %2$s</string>
+    <string name="isi_kurang">Kurangi satu</string>
+    <string name="isi_tambah">Tambah satu</string>
+    <string name="isi_seperempat">Tambah seperempat</string>
+    <string name="isi_setengah">Tambah setengah</string>
+    <string name="isi_tigaperempat">Tambah tiga perempat</string>
+    <string name="isi_utuh">Utuh</string>
+    <string name="isi_habis">Stoknya habis</string>
+    <string name="isi_jadi_nol">%1$s jadi 0</string>
+    <string name="isi_tempat_lain">Di tempat lain</string>
+    <string name="isi_tempat_bawaan">tempat lain</string>
+    <string name="isi_gabungan">%1$s di sini + %2$s di %3$s = %4$s</string>
+    <string name="isi_sebelumnya">Sebelumnya</string>
+    <string name="isi_lewati">Lewati dulu</string>
+    <string name="isi_belum">Belum dihitung</string>
+
+    <string name="lain_judul">Ada di tempat lain</string>
+    <string name="lain_isi">%1$s di sini: %2$s</string>
+    <string name="lain_tempat">Tempatnya (boleh kosong)</string>
+    <string name="lain_tempat_contoh">Contoh: gudang</string>
+    <string name="lain_jumlah">Jumlah di sana (%1$s)</string>
+    <string name="lain_jumlah_contoh">Contoh: 1,5</string>
+    <string name="lain_kurang">Isi jumlahnya dulu</string>
+    <string name="lain_tambahkan">Tambahkan</string>
+
+    <string name="kirim_judul">Hitungan siap dikirim</string>
+    <string name="kirim_kosong">%1$d bahan belum dihitung. Ketuk untuk mengisi, atau kirim dulu. Yang kosong tidak dianggap 0.</string>
+    <string name="kirim_lengkap">Ketuk bahan kalau ada yang mau dibetulkan.</string>
+    <string name="kirim_kurang">Hitung minimal satu bahan dulu</string>
+    <string name="kirim_kirim">Kirim hitungan</string>
+    <string name="terkirim_judul">Hitungan selesai</string>
+    <string name="terkirim_isi">Ini masih data contoh, jadi laporannya belum berubah.</string>
+    <string name="terkirim_sisa">%1$d bahan yang belum dihitung tidak ikut dibandingkan.</string>
+
+    <string name="umum_bahan">%1$d bahan</string>
+    <string name="umum_kembali">Kembali</string>
+    <string name="umum_lanjut">Lanjut</string>
+    <string name="umum_simpan">Simpan</string>
+    <string name="umum_selesai">Selesai</string>
+    <string name="umum_urungkan">Urungkan</string>
+    <string name="umum_terbuka">Terbuka</string>
+    <string name="umum_tertutup">Tertutup</string>
 </resources>

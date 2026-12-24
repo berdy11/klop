@@ -9,15 +9,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -41,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.kloply.R
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
+import app.kloply.tema.TombolUtama
 
 @Composable
 fun LayarPerkenalan(onMulai: () -> Unit) {
@@ -72,12 +69,7 @@ fun LayarPerkenalan(onMulai: () -> Unit) {
                     style = HurufKloply.isi.copy(lineBreak = LineBreak.Heading), color = w.teks2, textAlign = TextAlign.Center,
                 )
             }
-            Button(
-                onClick = onMulai,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = w.aksen, contentColor = w.diAtasAksen),
-            ) { Text(stringResource(R.string.kenal_mulai), style = HurufKloply.angka) }
+            TombolUtama(stringResource(R.string.kenal_mulai), Modifier.fillMaxWidth(), onClick = onMulai)
         }
     }
 }

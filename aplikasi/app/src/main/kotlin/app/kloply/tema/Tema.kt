@@ -25,6 +25,8 @@ data class WarnaKloply(
     val kaca: Color,
     val cekung: Color,
     val garis: Color,
+    val garisTombol: Color,
+    val garisIsian: Color,
     val teks: Color,
     val teks2: Color,
     val teks3: Color,
@@ -38,26 +40,37 @@ data class WarnaKloply(
     val sedangLatar: Color,
     val besarTeks: Color,
     val besarLatar: Color,
+    /** Ujung atas gradasi tombol utama. */
+    val aksenAtas: Color,
+    val kepalaTeks: Color,
+    val kepalaTeks2: Color,
+    val kepalaKaca: Color,
 )
 
 private val Terang = WarnaKloply(
     gelap = false,
     latar = Color(0xFFF8F5EC), kartu = Color(0xFFFFFFFF), kaca = Color(0x80FFFFFF), cekung = Color(0xFFEFECE7), garis = Color(0xFFE4E0DA),
+    garisTombol = Color(0xFFD9D3CB), garisIsian = Color(0xFFCFC8BF),
     teks = Color(0xFF332E29), teks2 = Color(0xFF514A42), teks3 = Color(0xFF5F574E),
     aksen = Color(0xFFE8650F), diAtasAksen = Color(0xFF1C1916), aksenPucat = Color(0xFFFCE3D2), teksAksen = Color(0xFF9A3D06),
     amanTeks = Color(0xFF16704D), amanLatar = Color(0xFFDDF1E7),
     sedangTeks = Color(0xFF7A4F00), sedangLatar = Color(0xFFFBEBC4),
     besarTeks = Color(0xFFA3253C), besarLatar = Color(0xFFFADDE2),
+    aksenAtas = Color(0xFFF27A28),
+    kepalaTeks = Color(0xFF1C1916), kepalaTeks2 = Color(0xD61C1916), kepalaKaca = Color(0x6BFFFFFF),
 )
 
 private val Gelap = WarnaKloply(
     gelap = true,
     latar = Color(0xFF14110E), kartu = Color(0xFF201D1A), kaca = Color(0x733E3731), cekung = Color(0xFF2C2723), garis = Color(0xFF3A342E),
+    garisTombol = Color(0xFF4A433C), garisIsian = Color(0xFF554D45),
     teks = Color(0xFFEDE8E1), teks2 = Color(0xFFBDB5AB), teks3 = Color(0xFFA89F94),
     aksen = Color(0xFFFF8A3D), diAtasAksen = Color(0xFF1A1410), aksenPucat = Color(0xFF4A2A16), teksAksen = Color(0xFFFF8A3D),
     amanTeks = Color(0xFF7FDCAE), amanLatar = Color(0xFF173A2C),
     sedangTeks = Color(0xFFF4CF6E), sedangLatar = Color(0xFF3D3115),
     besarTeks = Color(0xFFFF9EAB), besarLatar = Color(0xFF45202A),
+    aksenAtas = Color(0xFFFF9A57),
+    kepalaTeks = Color(0xFFFFF3E6), kepalaTeks2 = Color(0xDBFFF3E6), kepalaKaca = Color(0x21FFF3E6),
 )
 
 private val LokalWarna = staticCompositionLocalOf { Terang }
@@ -65,7 +78,7 @@ private val LokalWarna = staticCompositionLocalOf { Terang }
 /** Font Inter belum disertakan; cukup ganti nilai ini setelah berkasnya masuk ke res/font. */
 private val Huruf: FontFamily = FontFamily.Default
 
-/** Skala huruf tenang (aturan pemilik butir 46): hanya angka utama yang besar, bobot paling tebal 500. */
+/** Skala huruf tenang (aturan pemilik butir 46): hanya angka utama yang besar, nama dan angka di kepala Beranda serta nama bahan yang dihitung 600. */
 object HurufKloply {
     private fun gaya(ukuran: Int, tinggi: Int, bobot: FontWeight = FontWeight.Normal, rapat: Float = 0f) = TextStyle(
         fontFamily = Huruf,
@@ -78,7 +91,10 @@ object HurufKloply {
     )
 
     val pembuka = gaya(24, 32, FontWeight.Medium)
-    val angkaUtama = gaya(36, 44, FontWeight.Medium, -0.02f)
+    val angkaKepala = gaya(36, 44, FontWeight.SemiBold, -0.02f)
+    val namaKepala = gaya(17, 22, FontWeight.SemiBold)
+    val namaHitung = gaya(24, 32, FontWeight.SemiBold, -0.01f)
+    val angkaIsian = gaya(28, 36, FontWeight.Medium)
     val angkaBesar = gaya(24, 32, FontWeight.Medium)
     val layar = gaya(20, 28, FontWeight.Medium)
     val kartu = gaya(15, 22, FontWeight.Medium)

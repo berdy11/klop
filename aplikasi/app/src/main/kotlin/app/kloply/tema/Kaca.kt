@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -94,3 +95,53 @@ private fun Modifier.bayanganLuar(bentuk: Shape, warna: Color) =
             }
         }
     }
+
+/** Turunnya cahaya mengikuti kurva lonceng supaya tidak ada tepi yang terlihat (aturan pemilik butir 85). */
+private val lonceng = floatArrayOf(1f, 0.94f, 0.78f, 0.57f, 0.36f, 0.19f, 0.08f, 0.02f, 0f)
+
+private class Madu(val atas: Color, val bawah: Color, val cahaya: List<Cahaya>)
+
+/** Urutan dari yang paling belakang. Nilainya sama dengan #kep di prototipe. */
+private val maduTerang = Madu(
+    Color(0xFFFFDDB4), Color(0xFFFFCF9F),
+    listOf(
+        Cahaya(0.50f, 1.04f, 0.60f, 0.45f, Color(0xD9FFD696)),
+        Cahaya(1.04f, 0.88f, 0.75f, 0.60f, Color(0xB8FF9254)),
+        Cahaya(0.08f, -0.04f, 0.70f, 0.60f, Color(0xF2FFF1D6)),
+        Cahaya(-0.04f, 0.62f, 0.80f, 0.75f, Color(0xCCFF9E68)),
+        Cahaya(1.02f, 0.08f, 0.75f, 0.70f, Color(0xD9FFB05C)),
+    ),
+)
+private val maduGelap = Madu(
+    Color(0xFF4A2712), Color(0xFF3E200F),
+    listOf(
+        Cahaya(0.50f, 1.04f, 0.60f, 0.45f, Color(0xB36E3E18)),
+        Cahaya(1.04f, 0.88f, 0.75f, 0.60f, Color(0x99B04E1A)),
+        Cahaya(0.08f, -0.04f, 0.70f, 0.60f, Color(0xCC7A4A26)),
+        Cahaya(-0.04f, 0.62f, 0.80f, 0.75f, Color(0xB3963E18)),
+        Cahaya(1.02f, 0.08f, 0.75f, 0.70f, Color(0xB3A4581E)),
+    ),
+)
+
+/**
+ * Latar kepala Beranda "Madu", pilihan pemilik. [tinggi] adalah tinggi kepala saat terbuka penuh:
+ * bidang yang mengecil memakai gradasi yang sama, bukan gradasi baru (butir 76).
+ */
+@Composable
+fun Modifier.latarMadu(bentuk: Shape, tinggi: () -> Int): Modifier {
+    val m = if (Kloply.warna.gelap) maduGelap else maduTerang
+    return clip(bentuk).drawBehind {
+        val t = tinggi().toFloat().coerceAtLeast(size.height)
+        drawRect(Brush.verticalGradient(listOf(m.atas, m.bawah), endY = t))
+        m.cahaya.forEach { c ->
+            val jari = c.rx * size.width
+            val pusat = Offset(c.x * size.width, c.y * t)
+            val henti = Array(lonceng.size) { i ->
+                i / (lonceng.size - 1f) to c.warna.copy(alpha = c.warna.alpha * lonceng[i])
+            }
+            scale(1f, c.ry * t / jari, pusat) {
+                drawCircle(Brush.radialGradient(*henti, center = pusat, radius = jari), jari, pusat)
+            }
+        }
+    }
+}
