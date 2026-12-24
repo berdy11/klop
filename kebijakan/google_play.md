@@ -78,7 +78,7 @@ Analitik dari server sendiri tetap termasuk pengumpulan. Dasar hukum per negara 
 |---|---|---|---|---|
 | IZN-1 | MUTU | Izin diminta saat fiturnya dipakai, bukan saat aplikasi dibuka | Pasang baru; tidak ada dialog izin di awal | [M1][I1] |
 | IZN-2 | MUTU | Penolakan tidak memblokir aplikasi. Sebut fitur mana yang tidak jalan. Setelah dua kali ditolak, dialog sistem tidak muncul lagi | Tolak dua kali | [I1] |
-| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti | Baca manifest **gabungan** versi rilis | [I2] |
+| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti. Kloply memakai `INTERNET`, `POST_NOTIFICATIONS`, dan `RECEIVE_BOOT_COMPLETED`; alasannya di `AndroidManifest.xml` | Baca manifest **gabungan** versi rilis (`rilis.txt` di hasil "Uji di beberapa Android") | [I2] |
 | IZN-4 | WAJIB | Berkas umum: pakai pemilih berkas sistem. `MANAGE_EXTERNAL_STORAGE` hanya bila pemilih sistem tidak cukup, dengan deklarasi | Izin itu tidak ada di manifest | [I2][I3] |
 | IZN-5 | WAJIB | Foto sesekali: pakai pemilih foto. `READ_MEDIA_IMAGES/VIDEO` hanya untuk akses luas yang jadi fungsi inti, dengan deklarasi | Izin itu tidak ada di manifest | [I2] |
 | IZN-6 | MUTU | Ambil foto lewat aplikasi kamera bawaan (`ACTION_IMAGE_CAPTURE`) tanpa izin CAMERA. Bila izin CAMERA ditulis di manifest, izinnya harus diminta | Uji foto tanpa izin | [I4] |

@@ -47,12 +47,24 @@ android {
         keyPassword = storePassword
     }
 
+    // Kunci unggah untuk Google Play, berbeda dari kunci uji. Belum dibuat: menunggu akun pengembang. Tanpa itu, rakitan
+    // rilisnya tidak bertanda tangan dan tidak bisa diunggah.
+    val kunciRilis = providers.environmentVariable("KLOPLY_RILIS_BERKAS").getOrElse("").trim()
+    if (kunciRilis.isNotEmpty()) signingConfigs.create("rilis") {
+        storeFile = file(kunciRilis)
+        storeType = "pkcs12"
+        storePassword = providers.environmentVariable("KLOPLY_RILIS_SANDI").get()
+        keyAlias = "unggah"
+        keyPassword = storePassword
+    }
+
     buildTypes {
         debug { applicationIdSuffix = ".uji" }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("rilis")
         }
         // Untuk dicoba pemilik: seringan rilis. Versi debug memang lambat
         // (https://developer.android.com/develop/ui/compose/performance), jadi tidak dipakai menilai kelancaran.

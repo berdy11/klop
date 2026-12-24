@@ -10,6 +10,7 @@ Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa d
 |---|---|
 | `agen-riset-dasar` | Aturan bersama: cara menulis tugas, batas aman, label bukti, pemeriksaan ulang |
 | `riset-format-data` | Format file dan nama kolom aplikasi lain |
+| `riset-ai-untuk-impor-data` | Perlu tidaknya AI untuk membaca file pengguna: ketepatan, biaya, privasi, dan jalur cadangannya |
 | `riset-satuan-dan-lokal` | Satuan, uang, pajak, dan kebiasaan yang berbeda antarnegara |
 | `riset-operasional-usaha` | Kebenaran angka contoh dan kebiasaan kerja usaha |
 | `riset-pengguna-perangkat` | Asumsi pengguna, perangkat, jaringan, cara bayar |

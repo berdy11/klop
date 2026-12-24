@@ -332,7 +332,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Garis tepi 1 dp memakai warna gelembungnya sendiri yang dilemahkan. Jangan garis gelap atau hitam. **Tanpa bayangan jatuh.**
     - "Efek kaca" dimatikan: warna rata, tepi tetap halus.
     - Teks di dalamnya minimal 4,5:1 di titik terburuk sepanjang teks, bukan hanya di tengah.
-69. **Aksi punya gerak, bunyi, dan getar yang singkat** (permintaan pemilik, 24 Des 2026). Resep, dasar, dan angkanya di `03_gerak_aksi_dan_suara.md`.
+69. **Aksi punya gerak, bunyi, dan getar yang singkat** (permintaan pemilik, 24 Des 2026). Resep, dasar, dan angkanya di `03_gerak_aksi_dan_suara.md`. Berlaku di semua Android yang didukung; bila HP-nya diam, Lainnya menyebut sebabnya (25 Des 2026).
     - Hapus: isi baris tersedot ke tombol sampahnya, daftar merapat, bunyi desis pendek, dan "Urungkan" langsung tersedia.
     - Tambah belanja atau bahan terbuang: catatan kecil terbang ke tab Catat, tabnya berdenyut, barisnya disorot sebentar. Terbang hanya dipakai bila tujuannya terlihat di layar.
     - Data berubah saat ditekan dan tidak menunggu gerak. Ketukan kedua pada baris yang sedang dihapus diabaikan.

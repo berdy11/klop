@@ -227,6 +227,21 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 187 | Unlikely count | **Jauh dari hitungan lalu, {angka}. Mungkin salah ketik.** | Far from the last count. Possibly a typo. | "salah", nama orang | [D] 24 Des 2026, dari prototipe |
 | 188 | Nicknames | **Nama panggilan karyawan** · **Dihitung {nama}** | Staff nicknames | "akun karyawan", "pelaku" | [D] 24 Des 2026 |
 | 189 | Tap to start counting (judul kartu link di WhatsApp) | **Ketuk untuk mulai hitung** · **Cukup dari HP-mu, tanpa akun dan tanpa aplikasi.** | Tap to start counting | "Klik di sini" | [D] 25 Des 2026 |
+| 190 | Import sales | **Dari file kasir** · **Tempel catatan** | From a POS file · Paste notes | "Impor", "Upload" | [D] 25 Des 2026 |
+| 191 | Match menu names | **Cocokkan nama menu** · **Perlu dicocokkan** · **Bukan menu** | Match menu names | "Mapping", "Unmatched" | [D] 25 Des 2026 |
+| 192 | Batch recipe | **Sekali buat** · **Sekali buat jadi berapa porsi?** | Per batch | "Batch", "Adonan" untuk minuman | [D] 25 Des 2026 |
+| 193 | Yield | **Hasil bersih** · **Ada yang terbuang saat dikupas?** | Usable yield | "Yield", "Rendemen" | [D] 25 Des 2026 |
+| 194 | Spoon measure | **Takaran sendok** | Spoon measure | "Konversi volume" | [D] 25 Des 2026 |
+| 195 | Portion test | **Uji takar** · **Rata-rata** | Portion check | "Sampling" | [umum], disimpan sejak 25 Des 2026 |
+| 196 | Count reminder | **Pengingat hitung stok** · **Waktunya hitung stok** | Count reminder | "Alarm", "Jangan lupa!" | [D] 25 Des 2026 |
+| 197 | Regular purchases | **Belanja rutin** | Regular purchases | "Template belanja" | [D] 25 Des 2026 |
+| 198 | Storage area | **Tempat simpan** | Storage area | "Lokasi", "Gudang" | [D] 25 Des 2026 |
+| 199 | Team note | **Catatan tim** | Team note | "Memo", nama orang | [D] 25 Des 2026 |
+| 200 | Change history | **Riwayat perubahan** · **{lama} menjadi {baru}** | Change history | "Audit log", "Log aktivitas" | [D] 25 Des 2026 |
+| 201 | Delivery commission | **Potongan aplikasi** · **Harga yang kamu terima** | Delivery app fee | "Komisi", "Net price" | [D] 25 Des 2026 |
+| 202 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
+| 203 | Report a problem | **Kirim masalah** | Report a problem | "Tiket", "Feedback" | [D] 25 Des 2026 |
+| 204 | Terms of use | **Syarat pemakaian** | Terms of use | "Ketentuan layanan", "T&C" | [D] 25 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

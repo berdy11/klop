@@ -102,7 +102,7 @@ Konstanta haptic memakai nama `HapticFeedbackConstants` Android [S]. Padanan di 
 
 **Aturan umum haptic [D], berdasarkan prinsip Android [S]:**
 - Haptic hanya untuk **konfirmasi perubahan status** dan **ambang gestur**. Tidak untuk setiap ketukan.
-- Untuk event yang sering, efeknya harus sangat halus. Android: *"Given the choice of buzzy haptics or no haptics for touch feedback, choose no haptics."* [S] Jadi di perangkat tanpa dukungan konstanta API 30+/34+, **fallback-nya tanpa haptic**, bukan getaran `vibrate(ms)`.
+- Untuk event yang sering, efeknya harus sangat halus. Android: *"Given the choice of buzzy haptics or no haptics for touch feedback, choose no haptics."* [S] Jadi jangan memakai getaran `vibrate(ms)`. **Diganti 25 Des 2026:** di perangkat tanpa konstanta API 30+/34+ dipakai konstanta lama yang sepadan, bukan tanpa haptic, karena pemilik meminta getarnya terasa. Daftarnya di `03_gerak_aksi_dan_suara.md` §10, yang mendahului "di bawah API 34: tanpa haptic" di bagian lain dokumen ini.
 - Selalu hormati setelan sentuhan pengguna. Jangan pakai `FLAG_IGNORE_GLOBAL_SETTING`; flag ini memang sudah tidak berlaku untuk aplikasi biasa sejak API 33. [S]
 - **Tidak ada haptic yang terikat pada angka kerugian.** Getaran saat "Rp hilang" muncul terasa seperti alarm atau hukuman.
 

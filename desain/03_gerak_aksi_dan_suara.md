@@ -76,7 +76,7 @@ Melengkapi `02_motion_interaksi.md` (token, larangan, tingkat perangkat). Bila b
 - Pakai konstanta sesuai arti aksinya; hindari getaran panjang; bila hanya bisa getar kasar, lebih baik tanpa getar [S9].
 - Aksi penting boleh lebih kuat daripada aksi sering, dan aksi yang sama selalu bergetar sama [S9].
 - Getar harus bisa dimatikan dan selaras dengan gerak serta suara [S3].
-- `CONFIRM` dan `REJECT` butuh API 30; `GESTURE_THRESHOLD_ACTIVATE` dan `SEGMENT_TICK` butuh API 34 [S10]. Kloply mendukung mulai API 26, jadi di bawahnya **tanpa getar**.
+- `CONFIRM` dan `REJECT` butuh API 30; `GESTURE_THRESHOLD_ACTIVATE` dan `SEGMENT_TICK` butuh API 34 [S10]. Kloply mendukung mulai API 26; di bawahnya dipakai konstanta lama yang sepadan (§10, keputusan 25 Des 2026).
 - Compose menyediakan `HapticFeedbackType.Confirm`, `Reject`, dan `GestureThresholdActivate` sejak ui 1.8.0 [S29].
 
 ### 2.5 Aksesibilitas
@@ -267,7 +267,7 @@ Di Lainnya → Pengaturan → Tampilan. Tiga sakelar terpisah:
 - [ ] Mode senyap, getar, Jangan Ganggu, musik berjalan, dan earphone.
 - [ ] Hapus 10 item cepat: tidak ada gerak yang menumpuk atau bunyi beruntun.
 - [ ] Urungkan saat gerak hapus belum selesai.
-- [ ] "Kurangi animasi", TalkBack, dan HP API 26–29 tanpa getar.
+- [ ] "Kurangi animasi", TalkBack, dan HP tanpa motor getar.
 - [ ] HP murah: tidak lebih dari 5% bingkai lewat 16 ms (`02` §5.2).
 
 ## 8. Dugaan dan yang belum ada bukti
@@ -365,6 +365,18 @@ Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditamb
 
 **Perbedaan dengan bukti:** S11 dan S14 menyarankan kejadian yang sering tidak diberi bunyi secara bawaan. Pemilik memintanya, jadi dipasang dengan volume rendah dan bisa dimatikan. Tinjau lagi bila pengguna uji lapangan terganggu.
 
-**Getar** mengikuti aksi yang sama dan hanya di Android 11 ke atas [S10]. Di bawahnya sakelarnya tidak ditawarkan.
+**Getar** (diperbarui 25 Des 2026, setelah pemilik melaporkan getarnya tidak ada): setiap aksi yang berbunyi juga bergetar, di semua Android yang didukung. Dipasang di `tema/Getar.kt`, lewat getar sentuhan bawaan sistem, jadi tanpa izin `VIBRATE` dan tetap ikut pengaturan HP.
+
+| Aksi | Konstanta | Penggantinya di Android lama |
+|---|---|---|
+| Hapus, tambah, simpan, setujui, kirim | `CONFIRM` (API 30) | `VIRTUAL_KEY` |
+| Salah isi | `REJECT` (API 30) | `LONG_PRESS` |
+| Urungkan, roda jam, tombol + dan −, pilihan | `SEGMENT_TICK` (API 34) | `CONTEXT_CLICK` |
+| Sakelar nyala / mati | `TOGGLE_ON` / `TOGGLE_OFF` (API 34) | `VIRTUAL_KEY` / `CONTEXT_CLICK` |
+
+- Pasangan penggantinya [D]: dipilih yang kekuatannya paling dekat di kode Android.
+- **Yang berubah dari §3:** hapus, tambah, dan simpan di tabel itu ditulis "Tidak ada" getar. Permintaan pemilik mendahului tabel itu. Angka rupiah dan selisih tetap tidak pernah digetarkan.
+- **HP yang diam disebut sebabnya** di Lainnya: mode senyap, mode getar, volume nada nol, getar sentuhan dimatikan di HP, atau hemat baterai. HP tanpa motor getar tidak menampilkan sakelar Getaran.
+- **Diperiksa di emulator** Android 9, 13, dan 16 (`aplikasi/alat/fitur.py`): sistem mencatat bunyi dan getarnya benar-benar diputar. Emulator Android 9 tidak punya motor getar, jadi di sana hanya bunyinya. Rasa getar dan kerasnya bunyi hanya bisa dinilai di HP sungguhan.
 
 **Gerak yang dipasang:** pindah halaman dan tab memudar sambil bergeser sedikit, baris daftar masuk dan keluar halus, lembar naik dan turun, catatan terbang ke tab Catat, grafik Beranda tergambar satu kali, dan kalimat "yang kurang" bergoyang 4 dp. Semuanya diam saat "Kurangi animasi" aktif.

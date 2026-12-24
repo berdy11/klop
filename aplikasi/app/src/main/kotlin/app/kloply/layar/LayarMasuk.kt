@@ -85,7 +85,7 @@ private const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan b
  * tombol yang belum berfungsi tidak ditampilkan (butir 86).
  */
 @Composable
-fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, onSelesai: () -> Unit, kebijakan: Boolean = BuildConfig.KEBIJAKAN) {
+fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, kebijakan: Boolean = BuildConfig.KEBIJAKAN, onSelesai: () -> Unit) {
     val w = Kloply.warna
     val konteks = LocalContext.current
     val akun = cadangan.akun
