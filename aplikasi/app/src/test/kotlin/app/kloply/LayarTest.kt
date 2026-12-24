@@ -659,7 +659,7 @@ class LayarTest {
         konteks.deleteDatabase("kloply.db")
         // Versi 2: sudah ada menu, belum ada penjualan.
         BasisData(konteks).use { it.writableDatabase.apply { 
-            listOf("terjual", "penjualan", "hitungan_isi", "hitungan").forEach { t -> execSQL("DROP TABLE $t") }
+            listOf("terjual", "penjualan", "hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
             execSQL("ALTER TABLE menu DROP COLUMN arsip")
             version = 2
         } }
@@ -820,7 +820,7 @@ class LayarTest {
         konteks.deleteDatabase("kloply.db")
         // Versi 3: sudah ada penjualan, belum ada hitungan.
         BasisData(konteks).use { it.writableDatabase.apply {
-            listOf("hitungan_isi", "hitungan").forEach { t -> execSQL("DROP TABLE $t") }
+            listOf("hitungan_isi", "hitungan", "cadangan").forEach { t -> execSQL("DROP TABLE $t") }
             execSQL("ALTER TABLE menu DROP COLUMN arsip")
             version = 3
         } }

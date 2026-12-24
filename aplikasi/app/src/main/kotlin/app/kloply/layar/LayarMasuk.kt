@@ -232,6 +232,7 @@ private fun LembarKode(
     val lingkup = rememberCoroutineScope()
     val fokus = remember { FocusRequester() }
     var tanpaKode by remember { mutableStateOf(false) }
+    var diminta by remember { mutableStateOf(false) }
     var sekarang by remember { mutableLongStateOf(kini()) }
     val sisa = ((bolehUlang - sekarang + 999) / 1000).coerceAtLeast(0)
     val siap = kode.length == 6 || cocok
@@ -245,11 +246,20 @@ private fun LembarKode(
     Lembar(
         stringResource(R.string.kode_judul), stringResource(R.string.kode_ket, tujuan), onTutup,
         kaki = {
-            Kabar(gangguan ?: R.string.kode_tidak_ada.takeIf { tanpaKode }, proses)
+            val kabar = gangguan ?: R.string.kode_tidak_ada.takeIf { tanpaKode }
+            Kabar(kabar, proses)
+            if (kabar == null) Kurangnya(if (siap) null else stringResource(R.string.kode_kurang), diminta)
             TombolUtama(
                 stringResource(proses?.takeIf { it != Proses.ULANG }?.teks ?: if (cocok) R.string.umum_coba_lagi else R.string.masuk_tombol),
                 Modifier.fillMaxWidth(), siap, proses != null && proses != Proses.ULANG,
-            ) { if (siap) onMasuk() else fokus.requestFocus() }
+            ) {
+                if (siap) {
+                    onMasuk()
+                } else {
+                    diminta = true
+                    fokus.requestFocus()
+                }
+            }
             if (!cocok) {
                 TombolKedua(
                     when {

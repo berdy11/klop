@@ -1,6 +1,8 @@
 # Data usaha bersama
 
-> Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru `002_...sql`; jangan mengubah `001_usaha.sql`.
+> Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru; jangan mengubah file yang sudah terpasang.
+>
+> **`002_akun_cadangan.sql` belum terpasang**, menunggu persetujuan pemilik. Isinya: ganti nama usaha, hapus akun, jenis catatan `setelan`, dan indeks `kejadian.oleh`. Aplikasi yang memakai cadangan memerlukannya.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -24,6 +26,17 @@ Pembatasan ada di database (RLS dan fungsi), bukan hanya di tampilan.
 4. Kepala cabang masuk dengan akunnya, melihat undangan, lalu menerima.
 5. Tiap HP meminta catatan "setelah nomor sekian". Nomor urut dibuat server per usaha.
 
+## Cadangan dari HP
+
+Dikerjakan `aplikasi/app/src/main/kotlin/app/kloply/` (`Sambungan.kt`, `Akun.kt`, `IsiCadangan.kt`, `Cadangan.kt`).
+
+- Setiap bahan, menu, resep, harga jual, penjualan, belanja, hitungan, dan setelan punya kunci sendiri. Yang berubah dikirim sebagai kejadian baru dengan kunci yang sama; yang dihapus dikirim sebagai `batal`, atau dengan tanda `hapus` untuk menu dan bahan.
+- Id kejadian dihitung dari HP, kunci, versi, dan isinya, jadi kiriman yang diulang tidak tercatat dua kali.
+- Harga jual selalu dikirim terpisah (`harga_jual`), supaya nanti tidak terbaca kepala cabang.
+- Dikirim 3 detik setelah ada perubahan [D] dan dicoba lagi tiap 60 detik bila tidak tersambung [D], selama aplikasinya terbuka.
+- Isi HP hanya diganti cadangan bila HP itu masih kosong, atau bila pengguna memilihnya sendiri.
+- **Batas sekarang:** dua HP dengan akun yang sama sama-sama mengirim, tetapi belum saling mengambil catatan. Itu dikerjakan bersama fitur cabang.
+
 ## Keadaan khusus
 
 | Keadaan | Yang terjadi |
@@ -34,11 +47,13 @@ Pembatasan ada di database (RLS dan fungsi), bukan hanya di tampilan.
 | Kepala cabang dikeluarkan | Akses server langsung hilang; aplikasinya wajib menghapus salinan di HP itu saat tersambung |
 | Kepala cabang pindah cabang | HP mengambil ulang dari nomor 0 |
 | Cabang ditutup | Tidak menerima catatan baru; catatan lama tetap ada |
-| Akun pemilik dihapus | Semua datanya di server ikut terhapus |
+| Akun pemilik dihapus | Semua datanya di server ikut terhapus; catatan di HP tetap ada |
+| Server dijeda atau rusak | Aplikasi tetap berjalan; catatan menunggu di HP dan keadaannya tertulis di Lainnya |
+| Sesi berakhir | Cadangan berhenti, pengguna diminta masuk lagi, catatan di HP tetap ada |
 
 ## Data yang disimpan
 
-Nama usaha, cabang, dan panggilan; email di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok. Tidak ada data pembeli.
+Nama usaha, cabang, dan panggilan; email di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok; jenis usaha, jam hitung, dan batas selisih. Tidak ada data pembeli. Semuanya baru dikirim setelah pengguna masuk.
 
 Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang. Ini wajib ditulis di kebijakan privasi dan formulir Data safety.
 
@@ -47,17 +62,33 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 - Tanpa akun: tidak bisa membaca, menulis, atau menjalankan fungsi apa pun. Dengan akun: tidak bisa menulis langsung ke tabel.
 - Peringatan "SECURITY DEFINER" pada 10 fungsi memang disengaja: fungsi itu satu-satunya jalan menulis dan masing-masing memeriksa hak pemanggil.
 - `inti.undangan` tanpa aturan baca juga disengaja: tidak boleh dibaca siapa pun.
-- Saran untuk migrasi berikutnya: indeks pada `kejadian.oleh`, supaya hapus akun tetap cepat.
+- Indeks pada `kejadian.oleh`, supaya hapus akun tetap cepat, ada di `002_akun_cadangan.sql`.
 
 ## Sebelum dipakai pengguna
 
 - [x] Pemilik menyetujui rancangan ini (23 Des 2026).
 - [x] Terpasang di proyek Kloply.
 - [x] Cara masuk dipilih pemilik, 23 Des 2026: Google dan email. Pengaturannya di bawah.
+- [ ] `002_akun_cadangan.sql` disetujui pemilik, lalu dipasang.
+- [ ] Kunci server untuk aplikasi, lihat di bawah.
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6).
 - [ ] `batas_cabang` diisi oleh verifikasi langganan.
 - [ ] Pembatas jumlah permintaan per akun.
+
+## Kunci server untuk aplikasi
+
+Aplikasi memakai kunci **publik** (publishable, berawalan `sb_publishable_`). Kunci itu tetap tidak ditulis di repo. Rakitan mengambilnya dari rahasia GitHub Actions; tanpa kunci, baris akun dan cadangan tidak ditampilkan.
+
+1. Pemilik menyalin kunci publishable dari Supabase: Project Settings, lalu API Keys.
+2. Pemilik menempelkannya di GitHub: Settings, Secrets and variables, Actions, New repository secret, dengan nama `KLOPLY_SERVER_KUNCI`.
+3. Jalankan ulang alur "Aplikasi Kloply". APK berikutnya sudah bisa masuk.
+
+Jangan memakai kunci `sb_secret_` atau `service_role`; rakitannya akan menolak.
+
+## Pengujian
+
+`.github/workflows/usaha.yml` menjalankan `tes.sql` (hak akses), lalu menjalankan kode cadangan aplikasi yang sebenarnya lewat PostgREST dan Postgres sementara (`uji_postgrest.sql`). Supabase Auth ditiru di sana.
 
 ## Pengaturan masuk
 
@@ -74,4 +105,5 @@ Sumber: dokumentasi Supabase [Login with Google](https://supabase.com/docs/guide
 - [ ] Data Access: tambahkan `openid` (email dan profil sudah bawaan). Lengkapi Branding; peninjauan merek bisa beberapa hari kerja.
 - [ ] Supabase: isi semua client ID di penyedia Google, yang Web paling depan.
 - Aplikasi memakai client ID **Web** dan mengirim nonce. "Skip Nonce Check" tetap mati.
+- Tombol Google belum ditampilkan di aplikasi sampai langkah di atas selesai.
 - Client secret diisi pemilik langsung di dasbor Supabase bila diminta; jangan masuk ke repo atau chat.

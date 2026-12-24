@@ -97,7 +97,9 @@ class MasukTest {
         assertEquals(0, jumlahKode())
         email("nama@contoh.id ")
         ketuk("Kirim kode masuk")
-        tampak("6 angka yang dikirim ke nama@contoh.id")
+        tampak("6 angka yang dikirim ke\nnama@contoh.id")
+        ketuk("Masuk")
+        tampak("Isi 6 angka dari emailmu")
         kode("000000")
         ketuk("Masuk")
         tampak("Kodenya salah atau sudah lewat 10 menit. Cek lagi, atau kirim ulang.")
@@ -232,7 +234,7 @@ class MasukTest {
         runBlocking { hp.masuk(); hp.kirim(u) }
         buka(hp, u)
         gulir("Cadangan otomatis")
-        tampak("Semua catatan sudah terkirim, Jumat 18 Des, 21.30")
+        tampak("Semua sudah terkirim. Terakhir 18 Des, 21.30 WITA")
         server.putus = true
         u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
         runBlocking { hp.kirim(u) }
@@ -242,7 +244,7 @@ class MasukTest {
         ketuk("Coba lagi")
         aturan.onNodeWithText("Coba lagi").assertDoesNotExist()
         aturan.onNodeWithContentDescription("Tutup").performClick()
-        tampak("Semua catatan sudah terkirim, Jumat 18 Des, 21.30")
+        tampak("Semua sudah terkirim. Terakhir 18 Des, 21.30 WITA")
         server.sesiMati = true
         hp.kini = hp.kini.plusSeconds(7200)
         u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
