@@ -103,6 +103,7 @@ fun LayarPenjualan(
     pesan: SnackbarHostState,
     onKembali: () -> Unit,
     onFile: () -> Unit = {},
+    onFoto: () -> Unit = {},
     onTempel: () -> Unit = {},
     tambahan: BukuTambahan = remember { BukuTambahan() },
     /** Yang disimpan, dan cara mengurungkannya. */
@@ -160,7 +161,7 @@ fun LayarPenjualan(
             )
             Text(stringResource(R.string.jual_ket), tepi.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
             if (lama == null) {
-                CaraCepatJual(onFile, onTempel, tepi.padding(top = 20.dp))
+                CaraCepatJual(onFile, onFoto, onTempel, tepi.padding(top = 20.dp))
                 PilihTanggal(buku, isian.rentang) { r -> ubah { isian.rentang = r } }
                 val ada = buku.bentrok(isian.rentang, null)
                 Text(

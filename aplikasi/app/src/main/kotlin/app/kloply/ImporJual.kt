@@ -15,20 +15,23 @@ import app.kloply.mesin.JualTerbaca
 import app.kloply.mesin.Kotak
 import app.kloply.mesin.LaporanKasir
 import app.kloply.mesin.Lembaran
+import app.kloply.mesin.Ragu
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.SebabGagal
 import app.kloply.mesin.bacaBerkas
+import app.kloply.mesin.bacaFoto
 import app.kloply.mesin.bacaRekap
 import app.kloply.mesin.bacaSemua
 import app.kloply.mesin.kenaliLaporan
 import app.kloply.mesin.kunciKasir
 import app.kloply.mesin.tebakMenu
+import java.io.File
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class AsalImpor { FILE, CATATAN }
+enum class AsalImpor { FILE, CATATAN, FOTO }
 
 /** Yang dibagikan aplikasi lain ke Kloply: sebuah file, atau tulisan. */
 class KirimanMasuk(val alamat: Uri?, val teks: String?)
@@ -45,6 +48,7 @@ class TitipanImpor : ViewModel() {
 enum class GagalImpor(@param:StringRes val judul: Int, @param:StringRes val keterangan: Int) {
     PDF(R.string.impor_gagal_pdf, R.string.impor_gagal_pdf_ket),
     FOTO(R.string.impor_gagal_foto, R.string.impor_gagal_foto_ket),
+    FOTO_RUSAK(R.string.impor_gagal_foto_buka, R.string.impor_gagal_foto_buka_ket),
     TERLALU_BESAR(R.string.impor_gagal_besar, R.string.impor_gagal_besar_ket),
     TIDAK_DIKENAL(R.string.impor_gagal_jenis, R.string.impor_gagal_jenis_ket),
     RUSAK(R.string.impor_gagal_rusak, R.string.impor_gagal_rusak_ket),
@@ -68,10 +72,12 @@ sealed interface TahapImpor {
 }
 
 /** Satu kali memasukkan penjualan, dari memilih file atau menempel catatan sampai hasilnya dicek. */
-class IsianImpor(val asal: AsalImpor, val alamat: Uri? = null, teks: String = "") {
+class IsianImpor(asal: AsalImpor, val alamat: Uri? = null, teks: String = "") {
+    /** Menjadi FOTO bila file yang dipilih atau dibagikan ternyata foto. */
+    var asal by mutableStateOf(asal)
     var teks by mutableStateOf(teks)
     var nama by mutableStateOf("")
-    var tahap by mutableStateOf<TahapImpor>(if (asal == AsalImpor.FILE) TahapImpor.Membaca else TahapImpor.Tempel)
+    var tahap by mutableStateOf<TahapImpor>(if (asal == AsalImpor.CATATAN) TahapImpor.Tempel else TahapImpor.Membaca)
 }
 
 enum class Putusan { COCOK, BARU, ABAIKAN, BELUM }
@@ -94,6 +100,11 @@ class BarisImpor(isi: List<JualTerbaca>, /** Menu yang mungkin dimaksud; belum d
     val harga: Long? = isi.firstNotNullOfOrNull { it.harga }
     val ragu = isi.firstNotNullOfOrNull { it.ragu }
     val kembali = isi.sumOf { it.kembali }
+    val letak = isi.firstNotNullOfOrNull { it.letak }
+
+    /** Angkanya samar atau tidak terbaca di foto, dan belum dipastikan pengguna. */
+    val angkaRagu get() = betul == null && (ragu == Ragu.KurangJelas || ragu == Ragu.TakTerbaca)
+    val tanpaAngka get() = betul == null && ragu == Ragu.TakTerbaca
 
     fun cocok(m: Menu) { putusan = Putusan.COCOK; menuId = m.id }
     fun baru() { putusan = Putusan.BARU; menuId = null }
@@ -124,6 +135,7 @@ class CekImpor(
     val bedaTotal: Pair<Long, Long>? = null,
     /** Terisi bila kolom jumlahnya dipilih pengguna, supaya bisa diganti. */
     val laporan: LaporanKasir? = null,
+    val foto: FotoBaca? = null,
 ) {
     val baris = mutableStateListOf<BarisImpor>().apply { addAll(baris) }
 
@@ -201,6 +213,7 @@ fun susunCek(
     jual: BukuPenjualan,
     bedaTotal: Pair<Long, Long>? = null,
     laporan: LaporanKasir? = null,
+    foto: FotoBaca? = null,
 ): CekImpor {
     val calon = daftar.menu.map { it.nama to it }
     val baris = terbaca.groupBy { kunciKasir(it.nama) }.values.map { l ->
@@ -216,17 +229,25 @@ fun susunCek(
         }
     }
     // Yang perlu dicek di atas, dari yang paling laris. Urutannya tetap walau nanti sudah dijawab.
-    return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan)
+    return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan, foto)
 }
 
-/** Membaca file atau catatan sampai tahap berikutnya. [kolomDulu]: kolom yang pernah dipilih untuk laporan yang sama. */
-suspend fun bacaImpor(isian: IsianImpor, isi: ContentResolver, daftar: DaftarMenu, jual: BukuPenjualan, kolomDulu: (String) -> Int?): TahapImpor {
+/** Membaca file, catatan, atau foto sampai tahap berikutnya. [kolomDulu]: kolom yang pernah dipilih untuk laporan yang sama. */
+suspend fun bacaImpor(
+    isian: IsianImpor,
+    isi: ContentResolver,
+    daftar: DaftarMenu,
+    jual: BukuPenjualan,
+    pembaca: PembacaFoto = PembacaFoto { emptyList() },
+    kolomDulu: (String) -> Int?,
+): TahapImpor {
     if (isian.asal == AsalImpor.CATATAN) {
         val hasil = withContext(Dispatchers.Default) { bacaRekap(isian.teks, jual.hariIni()) }
         if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
         return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
     }
     val alamat = isian.alamat ?: return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
+    if (isian.asal == AsalImpor.FOTO || jenisIsi(isi, alamat).startsWith("image/")) return bacaDariFoto(isian, alamat, isi, daftar, jual, pembaca)
     val lembar: List<Lembaran> = try {
         withContext(Dispatchers.IO) {
             isian.nama = namaBerkas(isi, alamat)
@@ -234,6 +255,8 @@ suspend fun bacaImpor(isian: IsianImpor, isi: ContentResolver, daftar: DaftarMen
             bacaBerkas(b, isian.nama)
         }
     } catch (e: GagalBaca) {
+        // Aplikasi pengirimnya tidak menyebut bahwa ini foto.
+        if (e.sebab == SebabGagal.FOTO) return bacaDariFoto(isian, alamat, isi, daftar, jual, pembaca)
         return TahapImpor.Gagal(GagalImpor.dari(e.sebab))
     } catch (_: IOException) {
         return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
@@ -253,6 +276,28 @@ suspend fun bacaImpor(isian: IsianImpor, isi: ContentResolver, daftar: DaftarMen
         return cekLaporan(laporan, dulu, daftar, jual)
     }
     return cekLaporan(laporan, null, daftar, jual)
+}
+
+private suspend fun bacaDariFoto(isian: IsianImpor, alamat: Uri, isi: ContentResolver, daftar: DaftarMenu, jual: BukuPenjualan, pembaca: PembacaFoto): TahapImpor {
+    isian.asal = AsalImpor.FOTO
+    val calon = daftar.menu.map { it.nama to it }
+    val (abu, foto) = withContext(Dispatchers.IO) { siapkanFoto(isi, alamat) } ?: return TahapImpor.Gagal(GagalImpor.FOTO_RUSAK)
+    val hasil = try {
+        withContext(Dispatchers.Default) { bacaFoto(pembaca.baca(abu), jual.hariIni()) { tebakMenu(it, calon) != null } }
+    } catch (_: IOException) {
+        return TahapImpor.Gagal(GagalImpor.FOTO_RUSAK)
+    }
+    // Hasil jepretan hanya dipakai sekali ini, jadi tidak ditinggal di HP.
+    if (alamat.scheme == ContentResolver.SCHEME_FILE) alamat.path?.let { File(it).delete() }
+    if (hasil == null) return TahapImpor.Gagal(GagalImpor.FOTO)
+    if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
+    return TahapImpor.Cek(susunCek(AsalImpor.FOTO, hasil.baris, hasil.sisa, hasil.rentang, daftar, jual, hasil.bedaTotal, foto = foto))
+}
+
+private fun jenisIsi(isi: ContentResolver, alamat: Uri): String = try {
+    isi.getType(alamat).orEmpty()
+} catch (_: RuntimeException) {
+    ""
 }
 
 /** [kolom] terisi bila kolom jumlahnya dipilih pengguna. */

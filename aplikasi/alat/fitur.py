@@ -5,6 +5,7 @@ Pakai: python3 fitur.py <folder hasil> <apk>
 import re, sys, time
 from hp import *
 from hp import HASIL, PAKET, catatan
+from foto_uji import ISI
 
 APK = sys.argv[2]
 VERSI = int(adb("shell", "getprop", "ro.build.version.sdk"))
@@ -63,12 +64,21 @@ def buka():
     adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
 
 
+def lanjut():
+    """Ketukan pertama bisa mengenai isi di belakang papan ketik yang sedang menutup."""
+    for _ in range(3):
+        time.sleep(1); ketuk("Lanjut", persis=True); time.sleep(1)
+        if cari("Nanti"):
+            return
+        ketuk("Tutup", wajib=False, kali=1)
+
+
 def siapkan():
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk("Kedai kopi"); time.sleep(1); geser(1500, 500); time.sleep(1)
     isian(0); ketik("Kedai Uji"); tutup_papan()
     geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
-    ketuk("Lanjut", persis=True); time.sleep(1); potret("setup")
+    lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
 
 
@@ -118,7 +128,7 @@ def pasangUlang():
 def pindahHp():
     """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
     tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
-    isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja"); ketuk("Simpan", persis=True); time.sleep(2)
+    isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja"); ketuk("Simpan, Rp85.000"); time.sleep(2)
     periksa("belanja tersimpan", cari("85.000") is not None)
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1); potret("pindah_lainnya")
     ketuk("Ekspor data"); time.sleep(1); ketuk("Simpan di HP ini"); time.sleep(4); potret("pindah_simpan")
@@ -127,7 +137,7 @@ def pindahHp():
     periksa("file ekspor tersimpan", ".xlsx" in ada, ada.strip())
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk("Kafe dan makanan"); time.sleep(1); geser(1500, 500); time.sleep(1)
-    isian(0); ketik("Lain"); tutup_papan(); ketuk("Lanjut", persis=True); time.sleep(1); ketuk("Nanti", persis=True); time.sleep(2)
+    isian(0); ketik("Lain"); tutup_papan(); lanjut(); ketuk("Nanti", persis=True); time.sleep(2)
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1)
     ketuk("Masukkan file ekspor"); time.sleep(4); potret("pindah_pilih")
     ketuk(".xlsx"); time.sleep(3); potret("pindah_cek")
@@ -138,17 +148,49 @@ def pindahHp():
     periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
 
 
+def fotoLaporan():
+    """Pembaca foto yang sebenarnya, dengan tangkapan layar tiruan dari foto_uji.py."""
+    adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png"); time.sleep(3)
+    tab("Beranda"); ketuk("Penjualan"); time.sleep(1); potret("foto_pintu")
+    ketuk("Dari foto"); time.sleep(1); potret("foto_pilihan"); ketuk("Pilih foto"); time.sleep(4); potret("foto_pemilih")
+    (ketuk("laporan.png", wajib=False, kali=2) or ketuk("Photo taken", wajib=False, kali=2) or ketuk("laporan"))
+    mulai = time.time()
+    while time.time() - mulai < 120 and not cari("Sudah benar?") and not cari("Pakai foto lain"):
+        time.sleep(.5)
+    tulis(f"foto terbaca dalam {time.time() - mulai:.0f} detik, termasuk jeda alat uji"); potret("foto_cek")
+    semua = set()
+    for i in range(7):
+        for n in pohon().iter("node"):
+            semua.add(n.get("text") or "")
+        geser(1700, 700); time.sleep(1); potret(f"foto_cek_{i}")
+    kurang = [f"{n} {q}" for n, q, _ in ISI if n not in semua or f"{q} porsi" not in semua]
+    periksa("foto laporan terbaca", not kurang, "kurang " + ", ".join(kurang) if kurang else f"{len(ISI)} menu")
+    ketuk("Kembali"); time.sleep(1); ketuk("Kembali", wajib=False, kali=1)
+
+
+def siapkanTalkback():
+    """Ucapannya ditulis di layar, supaya yang didengar pengguna tunanetra bisa dibaca di potretnya."""
+    folder = "/data/user_de/0/com.google.android.marvin.talkback"
+    isi = "<map><boolean name=\"pref_tts_overlay\" value=\"true\" /><string name=\"pref_log_level\">2</string></map>"
+    adb("root", cek=False); time.sleep(4); adb("wait-for-device")
+    adb("shell", f"mkdir -p {folder}/shared_prefs && echo '{isi}' > {folder}/shared_prefs/com.google.android.marvin.talkback_preferences.xml "
+        f"&& chown -R $(stat -c %U:%G {folder}) {folder}/shared_prefs && chmod 771 {folder}/shared_prefs && chmod 660 {folder}/shared_prefs/* && restorecon -R {folder}", cek=False)
+
+
 def talkback():
     """TalkBack sungguhan bila ada di HP uji: yang disorot dan yang diucapkan, satu usap satu butir."""
     if "marvin.talkback" not in adb("shell", "pm", "list", "packages", cek=False):
         return tulis("TalkBack tidak ada di sistem ini, dilewati")
     layanan = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
-    bersih(); tab("Beranda"); adb("logcat", "-c", cek=False)
+    siapkanTalkback(); bersih(); tab("Beranda"); adb("logcat", "-c", cek=False)
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", layanan)
     adb("shell", "settings", "put", "secure", "accessibility_enabled", "1"); time.sleep(8); potret("talkback_0")
     adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
+    for i in range(1, 4):
+        adb("shell", "input", "swipe", "150", "1500", "950", "1500", "80"); time.sleep(2); potret(f"talkback_usap_{i}")
+    # Alt dan panah kanan: pintasan papan ketik TalkBack untuk butir berikutnya.
     for i in range(1, 11):
-        adb("shell", "input", "swipe", "200", "1200", "900", "1200", "120"); time.sleep(1.5); potret(f"talkback_{i}")
+        adb("shell", "input", "keycombination", "57", "22", cek=False); time.sleep(2); potret(f"talkback_{i}")
     s = adb("logcat", "-d", cek=False)
     (HASIL / "talkback.txt").write_text("\n".join(b for b in s.splitlines() if "alkback" in b.lower() or "Speech" in b), encoding="utf-8")
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", "''", cek=False)
@@ -161,6 +203,7 @@ bagian("umpan", umpan)
 bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
 bersih(); bagian("pindah HP", pindahHp)
+bersih(); bagian("foto laporan", fotoLaporan)
 bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

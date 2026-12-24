@@ -5,7 +5,7 @@ name: Uji di beberapa Android
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/fitur.yml", "aplikasi/alat/fitur.py", "aplikasi/alat/hp.py"]
+    paths: [".github/workflows/fitur.yml", "aplikasi/alat/fitur.py", "aplikasi/alat/hp.py", "aplikasi/alat/foto_uji.py"]
 
 permissions:
   contents: read
@@ -62,7 +62,7 @@ jobs:
     needs: apk
     name: Android ${{ matrix.api }} ${{ matrix.rakitan }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -93,6 +93,7 @@ jobs:
       - name: Coba
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools
+          mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
           python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk
       - uses: actions/upload-artifact@v7
         if: always()

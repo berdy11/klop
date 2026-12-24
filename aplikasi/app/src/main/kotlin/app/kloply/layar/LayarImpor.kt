@@ -1,8 +1,11 @@
 package app.kloply.layar
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,8 +38,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -50,14 +57,18 @@ import app.kloply.AsalImpor
 import app.kloply.BarisImpor
 import app.kloply.CekImpor
 import app.kloply.DaftarMenu
+import app.kloply.Foto
+import app.kloply.FotoBaca
 import app.kloply.HasilImpor
 import app.kloply.IsianImpor
 import app.kloply.KolomKasir
 import app.kloply.Menu
+import app.kloply.PembacaFoto
 import app.kloply.Penjualan
 import app.kloply.Putusan
 import app.kloply.R
 import app.kloply.TahapImpor
+import app.kloply.TesseractFoto
 import app.kloply.Usaha
 import app.kloply.bacaImpor
 import app.kloply.cekLaporan
@@ -84,6 +95,7 @@ import app.kloply.tema.PesanBawah
 import app.kloply.tema.PilihanCari
 import app.kloply.tema.Segmen
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.SudutPilihan
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolPilihan
 import app.kloply.tema.TombolTeks
@@ -108,33 +120,73 @@ fun pemilihBerkas(onDipilih: (IsianImpor) -> Unit): () -> Unit {
     return { buka.launch(arrayOf("*/*")) }
 }
 
-/** Dua jalan yang lebih cepat daripada mengetik per menu. */
+/**
+ * Foto laporan dari galeri atau kamera, keduanya lewat aplikasi milik Android dan tanpa izin (kebijakan IZN-5, IZN-6).
+ * Tangkapan layar didahulukan, karena angkanya jauh lebih mudah terbaca daripada foto layar atau struk.
+ */
 @Composable
-fun CaraCepatJual(onFile: () -> Unit, onTempel: () -> Unit, modifier: Modifier = Modifier) {
+fun pemilihFoto(pesan: SnackbarHostState, onDipilih: (IsianImpor) -> Unit): () -> Unit {
+    val konteks = LocalContext.current
+    val teks = LocalResources.current
+    val lingkup = rememberCoroutineScope()
+    val foto = remember(konteks) { Foto(konteks) }
+    var terbuka by rememberSaveable { mutableStateOf(false) }
+    val galeri = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { dari -> if (dari != null) onDipilih(IsianImpor(AsalImpor.FOTO, dari)) }
+    val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { jadi -> if (jadi) onDipilih(IsianImpor(AsalImpor.FOTO, foto.hasilKamera())) }
+    LembarUntuk(Unit.takeIf { terbuka }) {
+        Lembar(
+            stringResource(R.string.impor_foto_judul), stringResource(R.string.impor_foto_ket), { terbuka = false },
+            kaki = {
+                TombolUtama(stringResource(R.string.tim_foto_pilih), Modifier.fillMaxWidth()) {
+                    terbuka = false
+                    galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+                TombolKedua(stringResource(R.string.tim_foto_ambil), Modifier.fillMaxWidth()) {
+                    terbuka = false
+                    try {
+                        kamera.launch(foto.untukKamera())
+                    } catch (_: ActivityNotFoundException) {
+                        lingkup.launch { pesan.showSnackbar(teks.getString(R.string.tim_tanpa_kamera)) }
+                    }
+                }
+            },
+        ) {
+            Text(stringResource(R.string.impor_foto_saran), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
+        }
+    }
+    return { terbuka = true }
+}
+
+/** Tiga jalan yang lebih cepat daripada mengetik per menu. */
+@Composable
+fun CaraCepatJual(onFile: () -> Unit, onFoto: () -> Unit, onTempel: () -> Unit, modifier: Modifier = Modifier) {
     val file = stringResource(R.string.impor_dari_file)
-    val tempel = stringResource(R.string.impor_dari_catatan)
-    if (hurufBesar()) {
-        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val foto = stringResource(R.string.impor_dari_foto)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (hurufBesar()) {
             TombolPilihan(file, Modifier.fillMaxWidth(), HurufKloply.kecil, onFile)
-            TombolPilihan(tempel, Modifier.fillMaxWidth(), HurufKloply.kecil, onTempel)
+            TombolPilihan(foto, Modifier.fillMaxWidth(), HurufKloply.kecil, onFoto)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TombolPilihan(file, Modifier.weight(1f), HurufKloply.kecil, onFile)
+                TombolPilihan(foto, Modifier.weight(1f), HurufKloply.kecil, onFoto)
+            }
         }
-    } else {
-        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TombolPilihan(file, Modifier.weight(1f), HurufKloply.kecil, onFile)
-            TombolPilihan(tempel, Modifier.weight(1f), HurufKloply.kecil, onTempel)
-        }
+        TombolPilihan(stringResource(R.string.impor_dari_catatan), Modifier.fillMaxWidth(), HurufKloply.kecil, onTempel)
     }
 }
 
-/** Memasukkan penjualan dari file kasir atau catatan yang ditempel. Tidak ada yang tersimpan sebelum dicek. */
+/** Memasukkan penjualan dari file kasir, foto, atau catatan yang ditempel. Tidak ada yang tersimpan sebelum dicek. */
 @Composable
 fun LayarImpor(
     isian: IsianImpor,
     pilihFile: () -> Unit,
+    pilihFoto: () -> Unit,
     usaha: Usaha,
     pesan: SnackbarHostState,
     onKembali: () -> Unit,
     onKetik: () -> Unit,
+    pembaca: PembacaFoto? = null,
     onTersimpan: (HasilImpor) -> Unit,
 ) {
     val konteks = LocalContext.current
@@ -149,7 +201,7 @@ fun LayarImpor(
 
     val tahap = isian.tahap
     LaunchedEffect(isian, tahap == TahapImpor.Membaca) {
-        if (isian.tahap == TahapImpor.Membaca) isian.tahap = bacaImpor(isian, konteks.contentResolver, daftar, jual) { kolom[it] }
+        if (isian.tahap == TahapImpor.Membaca) isian.tahap = bacaImpor(isian, konteks.contentResolver, daftar, jual, pembaca ?: TesseractFoto(konteks.applicationContext)) { kolom[it] }
     }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -159,7 +211,16 @@ fun LayarImpor(
         key(tahap) {
             when (tahap) {
                 TahapImpor.Tempel -> TahapTempel(isian, pesan, ::baca)
-                TahapImpor.Membaca -> Isi(stringResource(if (isian.asal == AsalImpor.FILE) R.string.impor_membaca else R.string.impor_membaca_catatan), null) {
+                TahapImpor.Membaca -> Isi(
+                    stringResource(
+                        when (isian.asal) {
+                            AsalImpor.FILE -> R.string.impor_membaca
+                            AsalImpor.CATATAN -> R.string.impor_membaca_catatan
+                            AsalImpor.FOTO -> R.string.impor_membaca_foto
+                        },
+                    ),
+                    if (isian.asal == AsalImpor.FOTO) stringResource(R.string.impor_membaca_foto_ket) else null,
+                ) {
                     Row(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalArrangement = Arrangement.Center) {
                         CircularProgressIndicator(Modifier.size(32.dp), color = Kloply.warna.aksen, trackColor = Kloply.warna.cekung)
                     }
@@ -169,8 +230,11 @@ fun LayarImpor(
                         if (isian.nama.isNotEmpty()) Text(isian.nama, Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
                     }
                     KakiLayar {
-                        if (isian.asal == AsalImpor.FILE) TombolUtama(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = pilihFile)
-                        else TombolUtama(stringResource(R.string.impor_betulkan), Modifier.fillMaxWidth()) { isian.tahap = TahapImpor.Tempel }
+                        when (isian.asal) {
+                            AsalImpor.FILE -> TombolUtama(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = pilihFile)
+                            AsalImpor.FOTO -> TombolUtama(stringResource(R.string.impor_foto_lain), Modifier.fillMaxWidth(), onClick = pilihFoto)
+                            AsalImpor.CATATAN -> TombolUtama(stringResource(R.string.impor_betulkan), Modifier.fillMaxWidth()) { isian.tahap = TahapImpor.Tempel }
+                        }
                         TombolKedua(stringResource(R.string.impor_ketik), Modifier.fillMaxWidth(), onClick = onKetik)
                     }
                 }
@@ -263,7 +327,9 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
     var bentrok by remember { mutableStateOf<List<Penjualan>>(emptyList()) }
     // Bagian atas tetap berisi nama yang tadinya belum cocok, supaya barisnya tidak melompat saat dijawab.
     val perlu = remember(cek) { cek.baris.filter { it.putusan == Putusan.BELUM } }
-    val sudah = remember(cek, cek.baris.size) { cek.baris.filter { it !in perlu } }
+    val samar = remember(cek) { cek.baris.filter { it !in perlu && it.angkaRagu } }
+    val sudah = remember(cek, cek.baris.size) { cek.baris.filter { it !in perlu && it !in samar } }
+    val tanpaAngka = cek.baris.count { it.tanpaAngka && it.putusan != Putusan.ABAIKAN }
     val menunggu = perlu.count { it.putusan == Putusan.BELUM }
     val porsi = cek.porsi(Putusan.COCOK, Putusan.BARU)
     val ditahan = cek.porsi(Putusan.BELUM)
@@ -282,7 +348,12 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
         onTersimpan(HasilImpor(h.penjualan, h.menunggu) { h.urungkan(); lepasJejak() })
     }
 
+    var melihatFoto by rememberSaveable { mutableStateOf(false) }
     Isi(stringResource(R.string.impor_cek_judul), ringkasBaca(cek)) {
+        if (cek.foto != null) {
+            Text(stringResource(R.string.impor_foto_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
+            TombolTeks(stringResource(R.string.impor_foto_lihat), Modifier.offset(x = (-12).dp)) { melihatFoto = true }
+        }
         cek.laporan?.let { l -> TombolTeks(stringResource(R.string.impor_ganti_kolom), Modifier.offset(x = (-12).dp)) { onGantiKolom(l) } }
         cek.bedaTotal?.let { (total, terbaca) ->
             Text(stringResource(R.string.impor_beda_total, ribuan(total), ribuan(terbaca)), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.sedangTeks)
@@ -314,6 +385,17 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
                 TombolKedua(stringResource(R.string.impor_semua_baru, asing.size), Modifier.padding(top = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
             }
         }
+        if (samar.isNotEmpty()) {
+            JudulBagian(stringResource(R.string.impor_samar))
+            Text(
+                stringResource(if (samar.none { it.angkaRagu }) R.string.impor_samar_beres else R.string.impor_samar_ket), Modifier.padding(bottom = 12.dp),
+                style = HurufKloply.kecil, color = w.teks2,
+            )
+            Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
+                samar.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
+                LihatLagi(samar.size, banyak) { banyak += SEKALI_TAMPIL }
+            }
+        }
         if (sudah.isNotEmpty()) {
             JudulBagian(stringResource(R.string.impor_cocok))
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
@@ -332,7 +414,11 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
     PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
     KakiLayar {
         Text(
-            kurang ?: if (ditahan > 0) stringResource(R.string.impor_ringkas_tahan, ribuan(porsi), ribuan(ditahan)) else stringResource(R.string.impor_ringkas, ribuan(porsi)),
+            kurang ?: when {
+                ditahan > 0 -> stringResource(R.string.impor_ringkas_tahan, ribuan(porsi), ribuan(ditahan))
+                tanpaAngka > 0 -> stringResource(R.string.impor_ringkas_kosong, ribuan(porsi), tanpaAngka)
+                else -> stringResource(R.string.impor_ringkas, ribuan(porsi))
+            },
             Modifier.fillMaxWidth().goyang(kurang != null && diminta), style = HurufKloply.kecil,
             color = if (kurang != null && diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
         )
@@ -346,6 +432,14 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
         }
     }
 
+    LembarUntuk(cek.foto.takeIf { melihatFoto }) { f ->
+        Lembar(stringResource(R.string.impor_foto_laporan), null, { melihatFoto = false }) {
+            Image(
+                remember(f) { f.gambar.asImageBitmap() }, stringResource(R.string.impor_foto_laporan), Modifier.padding(top = 16.dp).fillMaxWidth().clip(SudutPilihan),
+                contentScale = ContentScale.FillWidth,
+            )
+        }
+    }
     LembarUntuk(dibuka) { b ->
         LembarBarisImpor(b, cek, daftar, onTutup = { dibuka = null })
     }
@@ -468,8 +562,9 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
                     Text(stringResource(R.string.impor_kurung, it.catatan), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
                 }
             }
-            Text(stringResource(R.string.jual_porsi, ribuan(b.porsi(cek.kembaliDibuat))), style = HurufKloply.angka, color = if (belum || b.putusan == Putusan.ABAIKAN) w.teks3 else w.teks)
+            Text(if (b.tanpaAngka) "–" else stringResource(R.string.jual_porsi, ribuan(b.porsi(cek.kembaliDibuat))), style = HurufKloply.angka, color = if (belum || b.putusan == Putusan.ABAIKAN) w.teks3 else w.teks)
         }
+        if (b.angkaRagu && b.putusan != Putusan.ABAIKAN) PotonganFoto(cek.foto, b, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp))
         if (belum) {
             // Mengubah di kiri, mengiyakan di kanan (butir 86).
             val kiri = stringResource(if (b.tebakan == null) R.string.impor_pilih_menu else R.string.impor_pilih_lain)
@@ -481,8 +576,27 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
                     b.tebakan?.let(b::cocok) ?: b.baru()
                 }
             }
+        } else if (b.angkaRagu && b.putusan != Putusan.ABAIKAN) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TombolPilihan(stringResource(if (b.tanpaAngka) R.string.impor_isi_angka else R.string.impor_betulkan), Modifier.weight(1f), HurufKloply.kecil, onBuka)
+                if (!b.tanpaAngka) TombolPilihan(stringResource(R.string.impor_sudah_benar), Modifier.weight(1f), HurufKloply.kecil) {
+                    umpan(Bunyi.SIMPAN)
+                    b.betul = b.porsi(cek.kembaliDibuat)
+                }
+            }
         }
     }
+}
+
+/** Potongan foto dari baris ini, supaya angkanya bisa dibandingkan tanpa membuka fotonya. */
+@Composable
+private fun PotonganFoto(foto: FotoBaca?, b: BarisImpor, modifier: Modifier = Modifier) {
+    val letak = b.letak
+    if (foto == null || letak == null) return
+    Image(
+        remember(foto, letak) { foto.potongan(letak).asImageBitmap() }, stringResource(R.string.impor_foto_potongan, b.nama), modifier.fillMaxWidth().clip(SudutPilihan),
+        contentScale = ContentScale.FillWidth,
+    )
 }
 
 @Composable
@@ -492,19 +606,22 @@ internal fun alasanRagu(r: Ragu, dipakai: Long): String = when (r) {
     is Ragu.DuaAngka -> stringResource(R.string.impor_ragu_dua, ribuan(r.dipakai))
     is Ragu.Dibulatkan -> stringResource(R.string.impor_ragu_bulat, angka(r.tertulis), ribuan(dipakai))
     Ragu.Dijumlahkan -> stringResource(R.string.impor_ragu_jumlah, ribuan(dipakai))
+    Ragu.KurangJelas -> stringResource(R.string.impor_ragu_samar)
+    Ragu.TakTerbaca -> stringResource(R.string.impor_ragu_kosong)
 }
 
 /** Semua pilihan untuk satu nama: menu yang mana, menu baru, atau bukan menu; dan jumlahnya bila bisa dibetulkan. */
 @Composable
 private fun LembarBarisImpor(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onTutup: () -> Unit) {
     val porsi = b.porsi(cek.kembaliDibuat)
-    var teks by remember(b) { mutableStateOf(ribuan(porsi)) }
+    var teks by remember(b) { mutableStateOf(if (b.tanpaAngka) "" else ribuan(porsi)) }
     val jumlah = bacaAngka(teks)?.takeIf { it >= 0 && it % 1 == 0.0 && it < 1e9 }?.toLong()
     LembarPilihMenu(
-        b.nama, stringResource(R.string.impor_di_laporan, ribuan(porsi)), b.menuId?.let(daftar::menu) ?: b.tebakan.takeIf { b.putusan == Putusan.BELUM },
+        b.nama, if (b.tanpaAngka) stringResource(R.string.impor_ragu_kosong) else stringResource(R.string.impor_di_laporan, ribuan(porsi)), b.menuId?.let(daftar::menu) ?: b.tebakan.takeIf { b.putusan == Putusan.BELUM },
         b.putusan, daftar, onTutup,
         kurang = if (jumlah == null) stringResource(R.string.jual_isi_bulat) else null,
         atas = {
+            PotonganFoto(cek.foto, b, Modifier.padding(top = 16.dp))
             if (b.bisaDibetulkan) {
                 Text(stringResource(R.string.impor_jumlah), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
                 IsianLangkah(
@@ -516,7 +633,7 @@ private fun LembarBarisImpor(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, o
             }
         },
     ) { putusan, menu ->
-        if (b.bisaDibetulkan && jumlah != null && jumlah != porsi) b.betul = jumlah
+        if (b.bisaDibetulkan && jumlah != null && (jumlah != porsi || b.angkaRagu)) b.betul = jumlah
         when (putusan) {
             Putusan.COCOK -> menu?.let(b::cocok)
             Putusan.BARU -> b.baru()

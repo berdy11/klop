@@ -853,9 +853,25 @@
     <string name="hasil_tanpa_jual">Hitungan pertamamu menjadi stok awal.</string>
     <!-- Memasukkan penjualan dari file kasir atau catatan -->
     <string name="impor_dari_file">Dari file kasir</string>
-    <string name="impor_dari_catatan">Tempel catatan</string>
+    <string name="impor_dari_foto">Dari foto</string>
+    <string name="impor_dari_catatan">Tempel catatan WhatsApp</string>
     <string name="impor_membaca">Membaca file kasirmu</string>
     <string name="impor_membaca_catatan">Membaca catatanmu</string>
+    <string name="impor_membaca_foto">Membaca fotomu</string>
+    <string name="impor_membaca_foto_ket">Dibaca di HP ini. Fotonya tidak dikirim ke mana pun.</string>
+    <string name="impor_foto_judul">Baca dari foto</string>
+    <string name="impor_foto_ket">Foto laporan yang menulis nama menu dan jumlah terjualnya.</string>
+    <string name="impor_foto_saran">Tangkapan layar dari aplikasi kasir paling mudah terbaca. Kalau memotret layar atau struk, ambil dari dekat, lurus, dan terang.</string>
+    <string name="impor_foto_lain">Pakai foto lain</string>
+    <string name="impor_foto_banding">Bandingkan dulu dengan fotonya. Angka di foto bisa salah terbaca.</string>
+    <string name="impor_foto_lihat">Lihat fotonya</string>
+    <string name="impor_foto_laporan">Foto laporanmu</string>
+    <string name="impor_foto_potongan">Potongan foto %1$s</string>
+    <string name="impor_samar">Cek angkanya</string>
+    <string name="impor_samar_ket">Angkanya kurang jelas di foto. Bandingkan dengan potongan fotonya.</string>
+    <string name="impor_samar_beres">Semua angka sudah dicek.</string>
+    <string name="impor_isi_angka">Isi angkanya</string>
+    <string name="impor_sudah_benar">Sudah benar</string>
     <string name="impor_file_lain">Pilih file lain</string>
     <string name="impor_ketik">Ketik jumlah per menu</string>
     <string name="impor_betulkan">Betulkan</string>
@@ -888,6 +904,7 @@
     <string name="impor_sisa_lagi">dan %1$d baris lagi</string>
     <string name="impor_ringkas">%1$s porsi ikut dihitung</string>
     <string name="impor_ringkas_tahan">%1$s porsi ikut dihitung, %2$s menunggu dicocokkan</string>
+    <string name="impor_ringkas_kosong">%1$s porsi ikut dihitung, %2$d menu belum ada angkanya</string>
     <string name="impor_kurang_isi">Belum ada porsi yang bisa disimpan</string>
     <string name="impor_kurang_tanggal">Pilih tanggal penjualannya dulu</string>
     <string name="impor_kurang_menu">Pilih salah satu dulu</string>
@@ -919,6 +936,8 @@
     <string name="impor_ragu_dua">Ada dua angka di baris ini. Yang dipakai %1$s.</string>
     <string name="impor_ragu_bulat">Tertulis %1$s, dibulatkan jadi %2$s</string>
     <string name="impor_ragu_jumlah">Tertulis lebih dari sekali, dijumlahkan jadi %1$s</string>
+    <string name="impor_ragu_samar">Angkanya kurang jelas di foto</string>
+    <string name="impor_ragu_kosong">Angkanya tidak terbaca di foto</string>
     <string name="impor_bentrok_ket">Catatan yang diganti dihapus, supaya tanggal yang sama tidak terhitung dua kali.</string>
     <string name="impor_lewati">Lewati tanggal itu</string>
     <string name="impor_tersimpan">Penjualan %1$s tersimpan, %2$s porsi</string>
@@ -932,8 +951,10 @@
     <string name="impor_lihat_hari">Ketuk satu tanggal untuk melihat atau mengubahnya.</string>
     <string name="impor_gagal_pdf">File PDF belum bisa dibaca</string>
     <string name="impor_gagal_pdf_ket">Buka lagi laporannya di aplikasi kasir, lalu unduh sebagai Excel atau CSV.</string>
-    <string name="impor_gagal_foto">Ini foto, bukan file laporan</string>
-    <string name="impor_gagal_foto_ket">Unduh laporannya dari aplikasi kasir sebagai Excel atau CSV.</string>
+    <string name="impor_gagal_foto">Fotonya kurang jelas untuk dibaca</string>
+    <string name="impor_gagal_foto_ket">Ambil lagi dari dekat, lurus, dan terang. Tangkapan layar dari aplikasi kasir paling mudah terbaca.</string>
+    <string name="impor_gagal_foto_buka">Foto ini tidak bisa dibuka</string>
+    <string name="impor_gagal_foto_buka_ket">Coba foto lain. Kalau masih sama, kosongkan sedikit ruang di HP-mu.</string>
     <string name="impor_gagal_besar">File ini terlalu besar</string>
     <string name="impor_gagal_besar_ket">Unduh laporan untuk tanggal yang lebih pendek, misalnya seminggu.</string>
     <string name="impor_gagal_jenis">Jenis file ini belum bisa dibaca</string>

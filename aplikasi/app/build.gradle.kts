@@ -1,3 +1,6 @@
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -34,6 +37,8 @@ android {
         val naskah = providers.fileContents(rootProject.layout.projectDirectory.file("../web/identitas.properties")).asText.getOrElse("")
             .lines().count { it.matches(Regex("(pengembang|kontak|berlaku)=\\s*\\S.*")) } == 3
         buildConfigField("boolean", "KEBIJAKAN", "$naskah")
+        // Pembaca foto berisi kode native. APK untuk pemilik cukup untuk HP (arm); emulator dan App Bundle memakai semuanya.
+        providers.environmentVariable("KLOPLY_ABI").getOrElse("").split(',').filter { it.isNotBlank() }.let { ndk.abiFilters += it }
     }
 
     // Kunci APK uji yang tetap, supaya APK baru bisa dipasang di atas yang lama tanpa menghapus catatan. Kuncinya di rahasia
@@ -63,7 +68,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "baca-foto.pro")
             signingConfig = signingConfigs.findByName("rilis")
         }
         // Untuk dicoba pemilik: seringan rilis. Versi debug memang lambat
@@ -106,8 +111,59 @@ android {
     }
 }
 
+fun File.sidik(): String = MessageDigest.getInstance("SHA-256").digest(readBytes()).joinToString("") { "%02x".format(it) }
+
+/** Mengambil data bahasa untuk pembaca foto. Tidak disimpan di repo karena besar; sidiknya yang menjamin isinya. */
+@CacheableTask
+abstract class AmbilDataBaca : DefaultTask() {
+    @get:Input abstract val alamat: Property<String>
+    @get:Input abstract val sidik: MapProperty<String, String>
+    @get:OutputDirectory abstract val folder: DirectoryProperty
+
+    @TaskAction
+    fun ambil() = sidik.get().forEach { (nama, benar) ->
+        val isi = URI("${alamat.get()}/$nama").toURL().openStream().use { it.readBytes() }
+        val terbaca = MessageDigest.getInstance("SHA-256").digest(isi).joinToString("") { "%02x".format(it) }
+        check(terbaca == benar) { "$nama berubah: $terbaca" }
+        folder.file("tessdata/$nama").get().asFile.apply { parentFile.mkdirs() }.writeBytes(isi)
+    }
+}
+
+/** JitPack merakit sendiri dari kode sumbernya, jadi berkas yang diterima dicocokkan dengan yang pernah diperiksa. */
+abstract class PeriksaPustaka : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val berkas: ConfigurableFileCollection
+    @get:Input abstract val sidik: Property<String>
+    @get:OutputFile abstract val tanda: RegularFileProperty
+
+    @TaskAction
+    fun periksa() {
+        val terbaca = MessageDigest.getInstance("SHA-256").digest(berkas.singleFile.readBytes()).joinToString("") { "%02x".format(it) }
+        check(terbaca == sidik.get()) { "${berkas.singleFile.name} berubah: $terbaca" }
+        tanda.get().asFile.writeText(terbaca)
+    }
+}
+
+// Data bahasa versi cepat dari proyek Tesseract, Apache-2.0: https://github.com/tesseract-ocr/tessdata_fast
+val dataBaca = tasks.register<AmbilDataBaca>("ambilDataBaca") {
+    alamat = "https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0"
+    sidik = mapOf(
+        "ind.traineddata" to "69786901da87ab8766c1ea7fbb10b28f2110c14da3f6c8f2735df131fba95d88",
+        "eng.traineddata" to "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    )
+    folder = layout.buildDirectory.dir("data-baca")
+}
+val pustakaBaca = tasks.register<PeriksaPustaka>("periksaPustakaBaca") {
+    berkas.from(configurations.detachedConfiguration(dependencies.create("${libs.tesseract.get()}@aar")))
+    sidik = "bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a"
+    tanda = layout.buildDirectory.file("pustaka-baca.txt")
+}
+tasks.named("preBuild") { dependsOn(pustakaBaca) }
+androidComponents { onVariants { v -> v.sources.assets?.addGeneratedSourceDirectory(dataBaca, AmbilDataBaca::folder) } }
+
 dependencies {
     implementation(project(":mesin"))
+    // Membaca laporan penjualan dari foto, seluruhnya di HP. Apache-2.0. Alasannya di aplikasi/catatan_pustaka.md.
+    implementation(libs.tesseract)
     implementation(libs.androidx.core)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))

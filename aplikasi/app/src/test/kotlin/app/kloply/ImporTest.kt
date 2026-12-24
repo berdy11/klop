@@ -3,6 +3,10 @@ package app.kloply
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import app.kloply.layar.LayarImpor
+import app.kloply.mesin.KataFoto
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.bacaBerkas
 import app.kloply.mesin.kenaliLaporan
@@ -29,6 +34,8 @@ import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -210,7 +217,7 @@ class ImporTest {
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         aturan.onNodeWithContentDescription("Catat").performClick()
         ketuk("Catat penjualan")
-        ketuk("Tempel catatan")
+        ketuk("Tempel catatan WhatsApp")
         ketuk("Tempel dan baca")
         tunggu("Sudah benar?")
         aturan.onNodeWithText("Mungkin Cafe latte?").performScrollTo().assertIsDisplayed()
@@ -283,7 +290,7 @@ class ImporTest {
     private fun potret(nama: String, isian: IsianImpor, u: Usaha = usaha(), gelap: Boolean = false, siapkan: () -> Unit = {}) {
         aturan.setContent {
             TemaKloply(gelap) {
-                Box(Modifier.fillMaxSize().latarCahaya()) { LayarImpor(isian, {}, u, SnackbarHostState(), {}, {}) {} }
+                Box(Modifier.fillMaxSize().latarCahaya()) { LayarImpor(isian, {}, {}, u, SnackbarHostState(), {}, {}, pembaca = kataFoto) {} }
             }
         }
         aturan.waitUntil(5_000) { isian.tahap != TahapImpor.Membaca }
@@ -294,6 +301,96 @@ class ImporTest {
     }
 
     private fun catatan(teks: String = rekap) = IsianImpor(AsalImpor.CATATAN, teks = teks).also { it.tahap = TahapImpor.Membaca }
+
+    /** Laporan yang digambar di foto, beserta letak setiap katanya. Kata yang diawali "?" samar, "#" tidak terbaca sama sekali. */
+    private fun fotoLaporan(): Uri {
+        val b = Bitmap.createBitmap(1600, 1500, Bitmap.Config.ARGB_8888)
+        val k = Canvas(b).apply { drawColor(Color.WHITE) }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 56f; color = Color.rgb(40, 40, 40) }
+        val kata = ArrayList<KataFoto>()
+        listOf("Penjualan Produk", "17 Des 2026", "Kopi susu gula aren|41", "Caffe Latte|?18", "Americano|?12", "Matcha latte|#9", "Es teh leci|37", "Total 117").forEachIndexed { i, l ->
+            val y = 140f + i * 170
+            l.split('|').forEachIndexed { sisi, bagian ->
+                var x = if (sisi == 0) 80f else 1400f
+                bagian.split(' ').forEach { t ->
+                    val asli = t.trimStart('?', '#')
+                    p.alpha = if (t == asli) 255 else 70
+                    k.drawText(asli, x, y, p)
+                    if (!t.startsWith('#')) kata += KataFoto(asli, if (t == asli) 95f else 60f, x.toInt(), (y - 42).toInt(), (x + p.measureText(asli)).toInt(), y.toInt(), i)
+                    x += p.measureText("$asli ")
+                }
+            }
+        }
+        kataFoto = PembacaFoto { g -> assertEquals(1600 to 1500, g.lebar to g.tinggi); kata }
+        val isi = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        return Uri.parse("content://galeri/1").also { a -> shadowOf(konteks.contentResolver).registerInputStreamSupplier(a) { ByteArrayInputStream(isi) } }
+    }
+
+    private var kataFoto = PembacaFoto { emptyList() }
+
+    /** File yang ternyata foto dibaca sebagai foto; angka yang samar menunggu dipastikan. */
+    @Test fun fotoLaporanDicekDulu() {
+        val u = usaha()
+        val isian = IsianImpor(AsalImpor.FILE, fotoLaporan())
+        val cek = runBlocking { (bacaImpor(isian, konteks.contentResolver, u.daftar, u.jual, kataFoto) { null } as TahapImpor.Cek).isi }
+        assertEquals(AsalImpor.FOTO, isian.asal)
+        assertEquals(Rentang(des(17)), cek.rentang)
+        assertEquals(117L to 108L, cek.bedaTotal)
+        assertEquals(listOf("Penjualan Produk"), cek.sisa.toList())
+        assertTrue(cek.baris("Americano").angkaRagu && !cek.baris("Americano").tanpaAngka && !cek.baris("Kopi susu gula aren").angkaRagu)
+        val matcha = cek.baris("Matcha latte")
+        assertTrue(matcha.tanpaAngka)
+        matcha.betul = 9
+        assertTrue(!matcha.angkaRagu)
+        val potongan = assertNotNull(cek.foto).potongan(assertNotNull(matcha.letak))
+        assertTrue(potongan.width > potongan.height * 3, "${potongan.width} x ${potongan.height}")
+        cek.simpan(u.daftar, u.jual)
+        assertEquals(9L, u.ringkas().single().second["Matcha latte"])
+    }
+
+    @Test fun fotoYangTidakTerbaca() {
+        val u = usaha()
+        fun gagal(alamat: Uri, pembaca: PembacaFoto) =
+            runBlocking { (bacaImpor(IsianImpor(AsalImpor.FOTO, alamat), konteks.contentResolver, u.daftar, u.jual, pembaca) { null } as TahapImpor.Gagal).sebab }
+        val foto = fotoLaporan()
+        assertEquals(GagalImpor.FOTO, gagal(foto) { emptyList() })
+        assertEquals(GagalImpor.TANPA_MENU, gagal(foto) { listOf(KataFoto("Selamat", 95f, 0, 0, 90, 20, 0)) })
+        assertEquals(GagalImpor.FOTO_RUSAK, gagal(foto) { throw IOException("penuh") })
+        assertEquals(GagalImpor.FOTO_RUSAK, gagal(alamat("bukan foto", "a.jpg"), kataFoto))
+    }
+
+    /** Foto yang redup diregangkan supaya tulisannya hitam di atas putih. */
+    @Test fun fotoRedupDiregangkan() {
+        val b = Bitmap.createBitmap(100, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(150, 150, 150)) }
+        for (x in 0 until 20) for (y in 0 until 10) b.setPixel(x, y, Color.rgb(100, 100, 100))
+        val g = abukan(b)
+        assertEquals(listOf(0, 255), listOf(g.titik[0], g.titik[99]).map { it.toInt() and 255 })
+    }
+
+    @Test fun potretCekFoto() = potret("impor-cek-foto", IsianImpor(AsalImpor.FOTO, fotoLaporan()))
+
+    @Test @Config(qualifiers = "w360dp-h2400dp-xhdpi")
+    fun potretCekFotoPanjang() = potret("impor-cek-foto-panjang", IsianImpor(AsalImpor.FOTO, fotoLaporan()))
+
+    @Test @Config(qualifiers = "w320dp-h2400dp-xhdpi", fontScale = 2f)
+    fun potretCekFotoHurufBesar() = potret("impor-cek-foto-320-huruf-200", IsianImpor(AsalImpor.FOTO, fotoLaporan()), gelap = true)
+
+    @Test fun potretIsiAngkaFoto() = potret("impor-foto-isi", IsianImpor(AsalImpor.FOTO, fotoLaporan())) { gulirKetuk("Isi angkanya") }
+
+    @Test fun potretFotoGagal() = potret("impor-foto-gagal", IsianImpor(AsalImpor.FOTO, alamat("rusak", "b.jpg")))
+
+    @Test fun potretPilihFoto() {
+        val u = usaha()
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        gulirKetuk("Penjualan")
+        aturan.waitForIdle()
+        aturan.terbaca("impor-pintu")
+        captureScreenRoboImage("build/tangkapan/impor-pintu.png")
+        ketuk("Dari foto")
+        aturan.waitForIdle()
+        aturan.terbaca("impor-foto-pilih")
+        captureScreenRoboImage("build/tangkapan/impor-foto-pilih.png")
+    }
 
     @Test fun potretTempel() = potret("impor-tempel", IsianImpor(AsalImpor.CATATAN))
 

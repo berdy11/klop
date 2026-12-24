@@ -168,7 +168,7 @@ internal fun LembarJam(awal: LocalTime, onTutup: () -> Unit, onSimpan: (LocalTim
 
 /** Langkah 2: yang terjual, dari catatan apa pun. Isiannya sama dengan tab Catat, jadi bisa dilanjutkan dari sana. */
 @Composable
-internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir: ScrollState, diminta: Int, onFile: () -> Unit, onTempel: () -> Unit) {
+internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir: ScrollState, diminta: Int, onFile: () -> Unit, onFoto: () -> Unit, onTempel: () -> Unit) {
     val w = Kloply.warna
     val jual = usaha.jual
     val setup = usaha.setup
@@ -181,7 +181,7 @@ internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir
     }
 
     JudulLangkah(stringResource(R.string.jual_tanya), stringResource(R.string.jual_ket))
-    if (lama == null) CaraCepatJual(onFile, onTempel, Modifier.padding(top = 20.dp))
+    if (lama == null) CaraCepatJual(onFile, onFoto, onTempel, Modifier.padding(top = 20.dp))
     val hariIni = jual.hariIni()
     val akhir = jual.terakhir()
     val belum = stringResource(R.string.setup_belum_dicatat)

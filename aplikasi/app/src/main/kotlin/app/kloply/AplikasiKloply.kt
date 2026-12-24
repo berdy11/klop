@@ -90,6 +90,7 @@ import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarPerluCocok
 import app.kloply.layar.PenyimpanRentang
 import app.kloply.layar.pemilihBerkas
+import app.kloply.layar.pemilihFoto
 import app.kloply.layar.pengaturPengingat
 import app.kloply.layar.persiapan
 import app.kloply.layar.sebutNama
@@ -336,6 +337,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
     }
 
     val pilihFile = pemilihBerkas(::bukaImpor)
+    val pilihFoto = pemilihFoto(pesan, ::bukaImpor)
 
     /** Catatan yang sudah ditempel tetapi belum disimpan dibuka lagi, bukan diganti kolom kosong. */
     fun tempelCatatan() = bukaImpor(titipan.isian?.takeIf { it.asal == AsalImpor.CATATAN && it.teks.isNotBlank() } ?: IsianImpor(AsalImpor.CATATAN))
@@ -482,7 +484,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         Box(Modifier.fillMaxSize().diamSaatKeluar(h != halaman)) { when (h) {
             Halaman.SETUP -> LayarSetup(
                 usaha, pesan, onPerkenalan = { setup.kenal = false }, onNanti = { keluarSetup(false) }, onSelesai = { keluarSetup(true) },
-                onFile = pilihFile, onTempel = ::tempelCatatan,
+                onFile = pilihFile, onFoto = pilihFoto, onTempel = ::tempelCatatan,
             )
             Halaman.TAB -> KerangkaTab(
                 tab, usaha, pesan, { tab = it }, ::mulai, ::bukaResep,
@@ -597,7 +599,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                 }
             }
             Halaman.JUAL -> isianJual?.let { i ->
-                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual, pilihFile, ::tempelCatatan, usaha.tambahan) { p, urungkanJual ->
+                LayarPenjualan(jual, daftar, i, pesan, ::tutupJual, pilihFile, pilihFoto, ::tempelCatatan, usaha.tambahan) { p, urungkanJual ->
                     if (isianJual === i) {
                         isianJual = null
                         halaman = kembaliKe
@@ -613,7 +615,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                 LaunchedEffect(Unit) { if (titipan.isian == null && halaman == Halaman.IMPOR) halaman = Halaman.TAB }
                 tampil[0]?.let { i ->
                     LayarImpor(
-                        i, pilihFile, usaha, pesan, ::tutupImpor,
+                        i, pilihFile, pilihFoto, usaha, pesan, ::tutupImpor,
                         onKetik = { if (imporDari == Halaman.TAB) { halaman = Halaman.TAB; bukaJual(jual.mulai()) } else halaman = imporDari },
                     ) { h -> if (halaman == Halaman.IMPOR) imporTersimpan(h) }
                 }

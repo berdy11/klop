@@ -122,7 +122,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
         }
         Penggeser(
             if (ketik.isBlank()) geser else beda.toFloat().coerceIn(0f, terbesar), terbesar, judulHarga, bedaTeks,
-            { geser = it; ketik = "" }, Modifier.padding(top = 4.dp),
+            { geser = it; ketik = "" },
         )
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(rupiah(0), style = HurufKloply.keterangan, color = w.teks3)

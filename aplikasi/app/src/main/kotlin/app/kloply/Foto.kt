@@ -1,5 +1,6 @@
 package app.kloply
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,6 +10,7 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.time.Duration
 import java.util.UUID
 
@@ -32,21 +34,15 @@ class Foto(private val konteks: Context) {
     /** Tempat aplikasi kamera menaruh hasilnya. */
     fun untukKamera(): Uri = FileProvider.getUriForFile(konteks, "${konteks.packageName}.berkas", sementara.apply { delete(); createNewFile() })
 
-    fun dariKamera(): String? = simpan(Uri.fromFile(sementara)).also { sementara.delete() }
+    fun dariKamera(): String? = simpan(hasilKamera()).also { sementara.delete() }
+
+    fun hasilKamera(): Uri = Uri.fromFile(sementara)
 
     /** Dikecilkan dan ditegakkan sebelum disimpan. Letak dan data kamera lain tidak ikut tersimpan. Null bila bukan foto yang terbaca. */
     fun simpan(dari: Uri): String? = try {
-        val batas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        buka(dari) { BitmapFactory.decodeStream(it, null, batas) }
-        val sisi = maxOf(batas.outWidth, batas.outHeight)
-        val putar = buka(dari) { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
-        val isi = if (sisi <= 0) null else buka(dari) {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = generateSequence(1) { n -> n * 2 }.first { n -> sisi / (n * 2) < SISI_FOTO } })
-        }
-        isi?.let { b ->
+        bukaGambar(konteks.contentResolver, dari) { l, t -> minOf(1f, SISI_FOTO.toFloat() / maxOf(l, t)) }?.let { b ->
             val nama = "${UUID.randomUUID()}.jpg"
-            val rapi = tegakkan(b, putar)
-            File(folder, nama).outputStream().use { rapi.compress(Bitmap.CompressFormat.JPEG, MUTU_FOTO, it) }
+            File(folder, nama).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, MUTU_FOTO, it) }
             nama
         }
     } catch (_: IOException) {
@@ -55,23 +51,29 @@ class Foto(private val konteks: Context) {
         null
     }
 
-    private fun <T> buka(dari: Uri, isi: (java.io.InputStream) -> T): T = (konteks.contentResolver.openInputStream(dari) ?: throw IOException("Foto tidak bisa dibuka")).use(isi)
-
-    private fun tegakkan(b: Bitmap, putar: Int): Bitmap {
-        val skala = minOf(1f, SISI_FOTO.toFloat() / maxOf(b.width, b.height))
-        val m = Matrix().apply {
-            postScale(skala, skala)
-            when (putar) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
-                ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
-                ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
-            }
-        }
-        return if (m.isIdentity) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)
-    }
-
     /** Membuang foto yang sudah lama tidak dipakai catatan mana pun. */
     fun bersihkan(dipakai: Set<String>, kini: Long = System.currentTimeMillis()) {
         folder.listFiles().orEmpty().filter { it.name !in dipakai && kini - it.lastModified() > UMUR_LEPAS.toMillis() }.forEach { it.delete() }
     }
+}
+
+/** Foto yang sudah tegak, dengan ukuran asli dikali [skala] (lebar dan tinggi setelah tegak). Null bila bukan foto yang terbaca. */
+internal fun bukaGambar(isi: ContentResolver, dari: Uri, skala: (lebar: Int, tinggi: Int) -> Float): Bitmap? {
+    fun <T> buka(baca: (InputStream) -> T): T = (isi.openInputStream(dari) ?: throw IOException("Foto tidak bisa dibuka")).use(baca)
+    val batas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    buka { BitmapFactory.decodeStream(it, null, batas) }
+    if (batas.outWidth <= 0 || batas.outHeight <= 0) return null
+    val putar = when (buka { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }) {
+        ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+        ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+        ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+        else -> 0f
+    }
+    val s = if (putar % 180 == 0f) skala(batas.outWidth, batas.outHeight) else skala(batas.outHeight, batas.outWidth)
+    // Dibuka sekecil mungkin tanpa lebih kecil dari yang diminta.
+    val pilihan = BitmapFactory.Options().apply { inSampleSize = generateSequence(1) { it * 2 }.first { s * (it * 2) > 1 } }
+    val b = buka { BitmapFactory.decodeStream(it, null, pilihan) } ?: return null
+    val akhir = s * batas.outWidth / b.width
+    val m = Matrix().apply { postScale(akhir, akhir); postRotate(putar) }
+    return if (m.isIdentity) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, m, true)
 }

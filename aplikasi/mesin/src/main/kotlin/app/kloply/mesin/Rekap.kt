@@ -12,6 +12,10 @@ sealed interface Ragu {
     data class Dibulatkan(val tertulis: Double) : Ragu
     /** Tertulis lebih dari sekali, jadi dijumlahkan. */
     data object Dijumlahkan : Ragu
+    /** Angkanya samar di foto. */
+    data object KurangJelas : Ragu
+    /** Nama menunya terbaca, angkanya tidak. Jumlahnya 0 sampai diisi. */
+    data object TakTerbaca : Ragu
 }
 
 /** Satu menu yang terbaca. [tanggal] null bila tidak tertulis. [kembali]: porsi yang dibatalkan atau uangnya dikembalikan. */
@@ -27,19 +31,27 @@ data class JualTerbaca(
     val ragu: Ragu? = null,
     /** Tulisan di dalam kurung, misalnya "1 buat anak2". */
     val catatan: String = "",
+    /** Letak barisnya di foto. */
+    val letak: Letak? = null,
 )
 
 /** [sisa]: baris yang tidak dibaca sebagai penjualan. Selalu ditampilkan, tidak pernah dibuang diam-diam. */
-class HasilBaca(val baris: List<JualTerbaca>, val sisa: List<String>, val rentang: Rentang? = null)
+class HasilBaca(
+    val baris: List<JualTerbaca>,
+    val sisa: List<String>,
+    val rentang: Rentang? = null,
+    /** Total yang tertulis dan jumlah yang terbaca, hanya bila berbeda. */
+    val bedaTotal: Pair<Long, Long>? = null,
+)
 
 private const val HARI_BACA = "senin|selasa|rabu|kamis|jum.?at|sabtu|minggu|ahad"
 private val POLA_JUDUL_HARI = Regex("^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari|shift|pagi|siang|sore|malam)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b)?[ ,.:-]*$", RegexOption.IGNORE_CASE)
-private val POLA_AWAL_TANGGAL = Regex(
+internal val POLA_AWAL_TANGGAL = Regex(
     "^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b[ ,]*)?" +
         "(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[-/]\\d{1,2}(?:[-/]\\d{2,4})?(?=\\s|$|[,:;])|\\d{1,2} (?:jan|feb|mar|apr|mei|jun|jul|agu|agt|ags|sep|okt|nov|des)[a-z]*\\b(?: \\d{4})?)[ ,:;-]*",
     RegexOption.IGNORE_CASE,
 )
-private val BUKAN_MENU = Regex(
+internal val BUKAN_MENU = Regex(
     "^(?:grand\\s*total|sub\\s?total|total|jumlah|jml|om[sz]et|setoran|pendapatan|pemasukan|kas|tunai|cash|qris|transfer|tf|gofood|grabfood|" +
         "shopeefood|diskon|pajak|uang|modal|kembalian|struk|bill)\\b",
     RegexOption.IGNORE_CASE,
@@ -55,7 +67,7 @@ private val POLA_KURUNG_AKHIR = Regex("(?<=\\d)\\s*\\(([^)]*)\\)\\s*$")
 private val POLA_BUTIR = Regex("^[-•*]\\s*|^\\d+[.)]\\s+")
 
 /**
- * Membaca rekap yang ditulis tangan, disalin dari WhatsApp, atau dibaca dari foto: satu "nama jumlah" per baris atau dipisah koma.
+ * Membaca rekap yang ditulis tangan, atau disalin dari WhatsApp: satu "nama jumlah" per baris atau dipisah koma.
  * Rekap beberapa hari sekaligus dibaca menurut tanggal di atasnya.
  */
 fun bacaRekap(teks: String, hariIni: LocalDate): HasilBaca {
@@ -111,7 +123,7 @@ private fun tanpaPemisahTabel(l: String): String {
 private class AngkaTertulis(val tempat: IntRange, val nilai: Double, val bersatuan: Boolean, var uang: Boolean, val polos: Boolean)
 
 /** Yang meragukan ditandai dengan alasannya; yang bukan menu menghasilkan null. */
-private fun satuMenu(p: String): JualTerbaca? {
+internal fun satuMenu(p: String): JualTerbaca? {
     if (BUKAN_MENU.containsMatchIn(p) || Regex("(^|\\s)-\\s?\\d").containsMatchIn(p) || Regex("\\d\\s*\\+\\s*\\d").containsMatchIn(p)) return null
     val semua = POLA_JUMLAH.findAll(p).mapNotNull { m ->
         val (at, rp, n, kali, strip, satuan) = m.destructured

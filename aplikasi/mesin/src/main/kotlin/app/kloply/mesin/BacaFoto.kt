@@ -1,0 +1,157 @@
+package app.kloply.mesin
+
+import java.time.LocalDate
+import kotlin.math.abs
+
+/** Satu kata yang terbaca di foto. [yakin] 0–100 dan [baris] menurut pembacanya; letaknya dalam titik gambar. */
+class KataFoto(val teks: String, val yakin: Float, val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int, val baris: Int) {
+    internal val x get() = (kiri + kanan) / 2.0
+    internal val y get() = (atas + bawah) / 2.0
+    internal val tinggi get() = bawah - atas
+}
+
+/** Letak satu baris di foto, untuk menunjukkan potongan fotonya di samping angka yang terbaca. */
+data class Letak(val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int)
+
+/**
+ * Di bawah ini fotonya ditolak, dan di bawah [YAKIN_ANGKA] angkanya ditandai supaya dicek [D]. Diukur 25 Des 2026 dengan
+ * gambar tiruan, bukan foto kasir sungguhan: foto yang angkanya salah tanpa tanda selalu di bawah 75, dan angka yang salah
+ * di foto yang lebih jelas paling tinggi 82. Perlu diukur ulang dengan foto dari kafe.
+ */
+private const val YAKIN_FOTO = 75.0
+private const val YAKIN_ANGKA = 85f
+
+private val POLA_UANG = Regex("(?:\\brp\\.?\\s*)?(?<![\\d.])\\d{1,3}(?:\\.\\d{3})+(?!\\d)(?:,-)?|\\brp\\.?\\s*\\d[\\d.]*", RegexOption.IGNORE_CASE)
+private val POLA_ANGKA_SENDIRI = Regex("(?:(?:qty|jumlah|terjual)\\b[\\s:]*)?x?\\s*(\\d{1,4})\\s*(?:x|terjual|porsi|pcs|item|produk|cup|gelas)?", RegexOption.IGNORE_CASE)
+private val POLA_TOTAL = Regex("^(?:grand\\s*)?total(?:\\s+(?:item|porsi|qty|produk|terjual|menu|jumlah))*[\\s:=]+(\\d{1,5})(?![\\d.,]*\\d)", RegexOption.IGNORE_CASE)
+private val POLA_JAM_HP = Regex("\\d{1,2}[.:]\\d{2}")
+private val POLA_MIRIP_ANGKA = Regex("[\\dOoIl|]+[xX×]?")
+
+/**
+ * Membaca laporan penjualan per menu dari kata-kata di foto. Null bila fotonya kurang jelas untuk dipercaya.
+ * Tanggalnya hanya usulan di [HasilBaca.rentang], karena satu angka yang salah terbaca bisa memindahkan harinya.
+ * [adaMenu] menandai nama yang memang menu walau angkanya tidak terbaca, supaya barisnya tidak hilang.
+ */
+fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Boolean = { false }): HasilBaca? {
+    val isi = kata.filter { k -> k.teks.any { it.isLetterOrDigit() } }
+    if (isi.isEmpty() || isi.map { it.yakin.toDouble() }.average() < YAKIN_FOTO) return null
+
+    val baris = ArrayList<JualTerbaca>()
+    val sisa = ArrayList<String>()
+    val tanggal = ArrayList<LocalDate>()
+    var total: Long? = null
+    // Sebagian aplikasi kasir menulis jumlahnya di bawah nama menu.
+    var nama: Pair<String, List<KataFoto>>? = null
+    var setelahMenu = false
+
+    fun lepas() {
+        val (teks, letak) = nama ?: return
+        nama = null
+        if (adaMenu(teks) && baris.none { kunciKasir(it.nama) == kunciKasir(teks) }) baris += JualTerbaca(teks, 0, ragu = Ragu.TakTerbaca, letak = letak.letak())
+        else sisa += teks
+    }
+
+    fun tambah(j: JualTerbaca, b: List<KataFoto>) {
+        val angka = b.lastOrNull { k -> k.teks.filter { it.isDigit() } == j.jumlah.toString() }
+        val ragu = if (j.ragu !is Ragu.Dibulatkan && (angka == null || angka.yakin < YAKIN_ANGKA)) Ragu.KurangJelas else j.ragu
+        val baru = j.copy(ragu = ragu, letak = b.letak())
+        val ada = baris.indexOfFirst { kunciKasir(it.nama) == kunciKasir(j.nama) }
+        if (ada < 0) baris += baru else baris[ada] = baris[ada].let { it.copy(jumlah = it.jumlah + j.jumlah, ragu = Ragu.Dijumlahkan) }
+        setelahMenu = true
+    }
+
+    susunBaris(isi).forEach { b ->
+        val teks = rapikan(b)
+        val sebelumnyaMenu = setelahMenu
+        setelahMenu = false
+        val t = tanggalBaris(teks, hariIni)
+        if (t.isNotEmpty()) { lepas(); tanggal += t; return@forEach }
+        POLA_TOTAL.find(teks)?.let { m -> lepas(); total = m.groupValues[1].toLong(); return@forEach }
+
+        val tanpaUang = teks.replace(POLA_UANG, " ").trim()
+        if (tanpaUang.none { it.isLetterOrDigit() }) {
+            // Omzet menu di atasnya, bukan baris yang tertinggal.
+            if (nama == null && !sebelumnyaMenu) sisa += teks
+            setelahMenu = sebelumnyaMenu
+            return@forEach
+        }
+        val sendiri = POLA_ANGKA_SENDIRI.matchEntire(tanpaUang)
+        val diAtas = nama
+        if (sendiri != null && diAtas != null) {
+            val j = satuMenu("${diAtas.first} ${sendiri.groupValues[1]} porsi")
+            if (j != null && j.jumlah > 0) { nama = null; tambah(j, diAtas.second + b); return@forEach }
+        }
+        lepas()
+        val j = satuMenu(teks)?.takeIf { it.jumlah > 0 && Regex("\\p{L}{2}").containsMatchIn(it.nama) }
+        when {
+            j != null -> tambah(j, b)
+            teks.count { it.isLetter() } >= 3 && !BUKAN_MENU.containsMatchIn(teks) && teks.none { it.isDigit() } -> nama = teks to b
+            else -> sisa += teks
+        }
+    }
+    lepas()
+
+    val terbaca = baris.sumOf { it.jumlah }
+    return HasilBaca(
+        baris, sisa,
+        if (tanggal.isEmpty() || tanggal.max() > hariIni) null else Rentang(tanggal.min(), tanggal.max()),
+        // "Total 10" di bawah sepuluh menu lebih mungkin banyaknya menu, bukan porsi.
+        total?.takeIf { it != terbaca && it > baris.size }?.let { it to terbaca },
+    )
+}
+
+private fun List<KataFoto>.letak() = Letak(minOf { it.kiri }, minOf { it.atas }, maxOf { it.kanan }, maxOf { it.bawah })
+
+/** Tanggal lengkap di mana pun di barisnya, atau tanggal pendek yang berdiri sendiri. "Ayam 1/2 ekor 12" bukan tanggal. */
+private fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
+    cariTanggal(teks).ifEmpty { null }?.let { return it }
+    val m = POLA_AWAL_TANGGAL.find(teks) ?: return emptyList()
+    return if (teks.substring(m.range.last + 1).none { it.isLetter() }) cariTanggal(teks, hariIni = hariIni) else emptyList()
+}
+
+/** Jam dan persen baterai di bilah atas HP tidak ikut, huruf yang mirip angka dibetulkan, dan rupiahnya disamakan menjadi 738.000. */
+private fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { t ->
+    if (t.any { it.isDigit() } && POLA_MIRIP_ANGKA.matches(t)) t.replace('O', '0').replace('o', '0').replace(Regex("[Il|]"), "1") else t.replace('|', ' ')
+}.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
+    .replace(Regex("\\s+"), " ").trim()
+
+private class Lereng(val y: Double, val miring: Double, val lebar: Double)
+
+/**
+ * Menyusun kata menjadi baris dari letaknya, dari atas ke bawah. Foto yang diambil agak menyerong membuat garisnya miring
+ * berbeda di atas dan di bawah, jadi kemiringannya dihitung sebagai garis lurus menurut tingginya.
+ */
+internal fun susunBaris(kata: List<KataFoto>): List<List<KataFoto>> {
+    if (kata.isEmpty()) return emptyList()
+    val tinggi = kata.map { it.tinggi }.sorted()[kata.size / 2].coerceAtLeast(1)
+    val tengah = (kata.minOf { it.kiri } + kata.maxOf { it.kanan }) / 2.0
+    val lereng = kata.groupBy { it.baris }.values.mapNotNull { b ->
+        val a = b.minBy { it.x }
+        val z = b.maxBy { it.x }
+        val lebar = z.x - a.x
+        if (lebar < 4 * tinggi) null else Lereng((a.y + z.y) / 2, (z.y - a.y) / lebar, lebar)
+    }.filter { abs(it.miring) < 0.2 }
+    val (dasar, tambah) = garisLurus(lereng)
+    val urut = kata.map { k ->
+        val x = k.x - tengah
+        k to (k.y - dasar * x) / (1 + tambah * x)
+    }.sortedBy { it.second }
+    val baris = ArrayList<ArrayList<Pair<KataFoto, Double>>>()
+    urut.forEach { k ->
+        val akhir = baris.lastOrNull()
+        if (akhir != null && k.second - akhir.sumOf { it.second } / akhir.size <= tinggi * 0.6) akhir += k else baris += arrayListOf(k)
+    }
+    return baris.map { b -> b.map { it.first }.sortedBy { it.kiri } }
+}
+
+/** Kemiringan = dasar + tambah × y, dengan baris yang lebih lebar lebih dipercaya. */
+private fun garisLurus(l: List<Lereng>): Pair<Double, Double> {
+    if (l.isEmpty()) return 0.0 to 0.0
+    val bobot = l.sumOf { it.lebar * it.lebar }
+    val y = l.sumOf { it.lebar * it.lebar * it.y } / bobot
+    val m = l.sumOf { it.lebar * it.lebar * it.miring } / bobot
+    val sebar = l.sumOf { it.lebar * it.lebar * (it.y - y) * (it.y - y) }
+    if (l.size < 3 || sebar <= 0) return m to 0.0
+    val tambah = l.sumOf { it.lebar * it.lebar * (it.y - y) * (it.miring - m) } / sebar
+    return m - tambah * y to tambah
+}

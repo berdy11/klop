@@ -305,6 +305,10 @@ private enum class Lisensi(val nama: String, val jenis: String, val berkas: Stri
     KOTLIN("Kotlin", "Apache License 2.0", "Apache-2.0.txt"),
     INTER("Inter", "SIL Open Font License 1.1", "Inter-OFL.txt"),
     PHOSPHOR("Phosphor Icons", "MIT License", "Phosphor-MIT.txt"),
+    TESSERACT("Tesseract OCR, Tesseract4Android", "Apache License 2.0", "Apache-2.0.txt"),
+    LEPTONICA("Leptonica", "BSD 2-Clause License", "Leptonica-BSD.txt"),
+    LIBPNG("libpng", "PNG Reference Library License 2", "libpng.txt"),
+    LIBJPEG("libjpeg", "Independent JPEG Group License", "libjpeg.txt"),
 }
 
 /** Teks lisensi dipotong per 70-an huruf; barisnya disambung supaya mengikuti lebar layar. Kata-katanya tidak berubah. */

@@ -18,6 +18,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -49,14 +50,17 @@ fun Penggeser(nilai: Float, terbesar: Float, nama: String, bacaan: String, onUba
         keadaan, onUbah, modifier.fillMaxWidth().semantics { contentDescription = nama; stateDescription = bacaan },
         interactionSource = sumber,
         thumb = {
-            Box(
-                Modifier
-                    .graphicsLayer { scaleX = besar; scaleY = besar }
-                    .size(28.dp)
-                    .shadow(4.dp, CircleShape, ambientColor = Color(0x525E3214), spotColor = Color(0x525E3214))
-                    .background(Color.White, CircleShape)
-                    .border(1.dp, Color(0x249A3D06), CircleShape),
-            )
+            // Bidang sentuhnya setinggi 48 dp; yang terlihat tetap bulatan 28 dp.
+            Box(Modifier.size(28.dp, 48.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .graphicsLayer { scaleX = besar; scaleY = besar }
+                        .size(28.dp)
+                        .shadow(4.dp, CircleShape, ambientColor = Color(0x525E3214), spotColor = Color(0x525E3214))
+                        .background(Color.White, CircleShape)
+                        .border(1.dp, Color(0x249A3D06), CircleShape),
+                )
+            }
         },
         track = {
             Box(
