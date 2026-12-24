@@ -35,6 +35,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,7 +52,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -64,7 +64,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import app.kloply.BarisBahan
 import app.kloply.KirimanLink
 import app.kloply.Laporan
@@ -92,6 +91,7 @@ import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
+import app.kloply.tema.latarMadu
 import app.kloply.tema.sisi
 import java.time.LocalTime
 
@@ -128,9 +128,9 @@ fun LayarBeranda(
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
     val daftar = rememberLazyListState()
-    val kepala = remember(daftar) { KeadaanKepala(daftar) }
-    // Laporan yang baru dibuka mulai dari atas. Daftarnya tidak dibuat ulang: tinggi kepala dan daftar diukur dalam urutan
-    // yang tidak tentu, jadi daftar baru kadang menganggap kepalanya setinggi nol dan langsung menciutkannya.
+    val tinggiIsi = rememberSaveable { mutableIntStateOf(0) }
+    val kepala = remember(daftar, tinggiIsi) { KeadaanKepala(daftar, tinggiIsi) }
+    // Laporan yang baru dibuka mulai dari atas.
     val lapor = persiapan == null
     val terakhir = remember { booleanArrayOf(lapor) }
     SideEffect {
@@ -146,22 +146,11 @@ fun LayarBeranda(
     var kartu by rememberSaveable { mutableStateOf(false) }
     val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
     val dilihat = lama ?: laporan
-    Box(Modifier.fillMaxSize()) {
-        // Diukur lebih dulu supaya daftar tahu tinggi kepalanya, tetapi digambar di atas daftar.
-        KepalaBeranda(
-            isiKepala(laporan, persiapan, namaUsaha.ifBlank { null }), jam, kepala, ruangAtas,
-            onProfil = onProfil, onLonceng = { lonceng = true }, onHitung = onHitung, onCatat = onCatat,
-            modifier = Modifier.zIndex(1f), adaKabar = kiriman.isNotEmpty(),
-        )
-        LazyColumn(Modifier.fillMaxSize(), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
-            item {
-                Spacer(
-                    Modifier.fillMaxWidth().layout { bisaDiukur, batas ->
-                        val isi = bisaDiukur.measure(batas)
-                        layout(isi.width, kepala.tinggiPenuh) { isi.place(0, 0) }
-                    },
-                )
-            }
+    val puncak = isiKepala(laporan, persiapan, namaUsaha.ifBlank { null })
+    Column(Modifier.fillMaxSize().latarMadu(28.dp, { kepala.tinggiPenuh }) { kepala.tinggi }) {
+        BarisKepala(puncak, jam, kepala, ruangAtas, onProfil = onProfil, onLonceng = { lonceng = true }, adaKabar = kiriman.isNotEmpty())
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
+            item { BadanKepala(puncak, kepala, onHitung, onCatat) }
             if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
             if (persiapan != null) {
                 if (persiapan.langkah != null) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }

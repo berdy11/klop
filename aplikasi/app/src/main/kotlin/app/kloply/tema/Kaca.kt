@@ -7,10 +7,11 @@ import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativePaint
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Satu cahaya lembut di latar. Posisi dan jari-jari dalam pecahan lebar dan tinggi layar. */
@@ -129,18 +131,25 @@ private val maduGelap = Madu(
 )
 
 /**
- * Latar kepala Beranda "Madu", pilihan pemilik. [tinggi] adalah tinggi kepala saat terbuka penuh:
- * bidang yang mengecil memakai gradasi yang sama, bukan gradasi baru (butir 76).
+ * Latar kepala Beranda "Madu", pilihan pemilik, digambar di belakang isinya dari tepi atas. [penuh] adalah tinggi kepala saat
+ * terbuka penuh dan [tampak] tingginya sekarang: bidang yang mengecil memakai gradasi yang sama, bukan gradasi baru (butir 76).
  */
 @Composable
-fun Modifier.latarMadu(bentuk: Shape, tinggi: () -> Int): Modifier {
+fun Modifier.latarMadu(sudut: Dp, penuh: () -> Int, tampak: () -> Int): Modifier {
     val m = if (Kloply.warna.gelap) maduGelap else maduTerang
     // Kepalanya mengecil di setiap bingkai guliran; kuasnya hanya dibuat ulang bila ukuran penuhnya berubah.
     val simpanan = remember(m) { KuasMadu(m) }
-    return clip(bentuk).drawBehind {
-        simpanan.siapkan(Size(size.width, tinggi().toFloat().coerceAtLeast(size.height)))
-        drawRect(simpanan.dasar)
-        m.cahaya.forEachIndexed { i, c -> gambar(c, simpanan.cahaya[i], simpanan.bidang) }
+    val bentuk = remember { Path() }
+    return drawBehind {
+        val tinggi = tampak().toFloat()
+        val lengkung = CornerRadius(sudut.toPx())
+        simpanan.siapkan(Size(size.width, penuh().coerceAtLeast(1).toFloat()))
+        bentuk.rewind()
+        bentuk.addRoundRect(RoundRect(0f, 0f, size.width, tinggi, bottomLeftCornerRadius = lengkung, bottomRightCornerRadius = lengkung))
+        clipPath(bentuk) {
+            drawRect(simpanan.dasar, size = simpanan.bidang)
+            m.cahaya.forEachIndexed { i, c -> gambar(c, simpanan.cahaya[i], simpanan.bidang) }
+        }
     }
 }
 
