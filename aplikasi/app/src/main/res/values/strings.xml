@@ -273,8 +273,9 @@
     <string name="jual_ubah">Ubah jumlahnya</string>
     <string name="jual_lihat">Lihat isinya</string>
     <string name="jual_bentrok_judul">%1$s sudah tercatat</string>
+    <string name="jual_bentrok_judul_sebagian">Sebagian tanggalnya sudah tercatat</string>
     <string name="jual_bentrok_sama">Yang tersimpan %1$s porsi. Yang baru %2$s porsi.</string>
-    <string name="jual_bentrok_sebagian">Catatan ini diganti, supaya tanggal yang sama tidak terhitung dua kali.</string>
+    <string name="jual_bentrok_sebagian">Catatan ini akan diganti, supaya tanggal yang sama tidak terhitung dua kali.</string>
     <string name="jual_ganti">Ganti yang lama</string>
     <string name="jual_tambahkan">Tambahkan ke yang lama</string>
     <string name="jual_tersimpan">Penjualan %1$s tersimpan, %2$s porsi</string>

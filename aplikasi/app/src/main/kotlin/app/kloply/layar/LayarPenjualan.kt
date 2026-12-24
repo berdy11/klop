@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BukuPenjualan
@@ -184,7 +185,7 @@ fun LayarPenjualan(
         PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
         KakiLayar {
             Text(
-                kurang ?: ringkasan(porsi, nilaiJual(terjual)), Modifier.fillMaxWidth(), style = HurufKloply.kecil,
+                kurang ?: ringkasan(porsi, nilaiJual(terjual)), Modifier.fillMaxWidth(), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),
                 color = if (kurang != null && (diminta || salah != null)) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
             )
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null) {
@@ -310,7 +311,7 @@ private fun LembarBentrok(
 ) {
     val sama = ada.singleOrNull()?.takeIf { it.rentang == rentang }
     Lembar(
-        stringResource(R.string.jual_bentrok_judul, tanggalRentang(rentang)),
+        if (sama != null) stringResource(R.string.jual_bentrok_judul, tanggalRentang(rentang)) else stringResource(R.string.jual_bentrok_judul_sebagian),
         if (sama != null) stringResource(R.string.jual_bentrok_sama, ribuan(sama.porsi), ribuan(porsi))
         else stringResource(R.string.jual_bentrok_sebagian),
         onTutup,

@@ -310,7 +310,9 @@ private fun PilihSaring(terpilih: Saring, onPilih: (Saring) -> Unit, modifier: M
     val w = Kloply.warna
     FlowRow(
         modifier.fillMaxWidth().background(w.cekung, RoundedCornerShape(16.dp)).padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 4,
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+        // Di HP sempit empat pilihan sebaris memotong tulisannya.
+        maxItemsInEachRow = if (hurufBesar()) 1 else if (sisi() < 24.dp) 2 else 4,
     ) {
         Saring.entries.forEach { s ->
             val aktif = s == terpilih
@@ -391,8 +393,8 @@ private fun BarisPenjualan(
 ) {
     val tanggal = tanggalRentang(p.rentang)
     BarisLog(
-        stringResource(R.string.jual_ubah_judul, tanggal), stringResource(R.string.jual_porsi, ribuan(p.porsi)), true,
-        "${waktuCatat(p.saat, zona, hariIni)}\u00A0· ${stringResource(R.string.jual_menu, p.isi.count { it.jumlah > 0 })}",
+        stringResource(R.string.jual_bilah), stringResource(R.string.jual_porsi, ribuan(p.porsi)), true,
+        "${waktuCatat(p.saat, zona, hariIni)}\u00A0· ${tanggal.replace(' ', '\u00A0')}\u00A0· ${stringResource(R.string.jual_menu, p.isi.count { it.jumlah > 0 })}",
         pertama, terakhir, Color.Transparent, stringResource(R.string.jual_lihat), stringResource(R.string.catat_hapus, stringResource(R.string.jual_ubah_judul, tanggal)),
         onBuka, onHapus,
     )

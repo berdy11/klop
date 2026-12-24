@@ -580,7 +580,7 @@ class LayarTest {
         aturan.onNodeWithText("Catat penjualan").performClick()
         aturan.onNodeWithText("Total seminggu").performScrollTo().performClick()
         aturan.onNodeWithText("Simpan").performClick()
-        aturan.onNodeWithText("12–18\u00A0Des sudah tercatat").assertIsDisplayed()
+        aturan.onNodeWithText("Sebagian tanggalnya sudah tercatat").assertIsDisplayed()
         aturan.onNodeWithText("Tambahkan ke yang lama").assertDoesNotExist()
         aturan.onNodeWithText("Ganti yang lama").performClick()
         aturan.runOnIdle {
@@ -597,14 +597,14 @@ class LayarTest {
         bukaMenu(d, j = j)
         aturan.onNodeWithContentDescription("Catat").performClick()
         aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(4)
-        aturan.onNodeWithText("Penjualan Jum 18\u00A0Des").performClick()
+        aturan.onNodeWithText("20 porsi", useUnmergedTree = true).performClick()
         aturan.onNodeWithText("Ubah jumlahnya").performClick()
         // Menunya sudah dihapus dari daftar, tetapi penjualannya masih bisa dibetulkan.
         isiJual("Kopi susu gula aren", "21")
         aturan.onNodeWithText("Simpan").performClick()
         aturan.runOnIdle { assertEquals(lama.copy(isi = lama.isi.map { it.copy(jumlah = 21) }), j.isi.single()) }
         aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToIndex(4)
-        aturan.onNodeWithContentDescription("Hapus Penjualan Jum 18\u00A0Des").performClick()
+        aturan.onNodeWithContentDescription("Hapus catatan Penjualan Jum 18\u00A0Des").performClick()
         aturan.runOnIdle { assertEquals(0, j.isi.size) }
         aturan.onNodeWithText("Urungkan").performClick()
         aturan.runOnIdle { assertEquals(21L, j.isi.single().porsi) }

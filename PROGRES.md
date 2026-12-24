@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi, catatan, menu, dan resep sudah tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), dan Menu (resep, harga bahan, modal per porsi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi, catatan, penjualan, menu, dan resep sudah tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -73,7 +73,8 @@ Cara memperbarui:
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
 - Yang ditunda dari Catat: Penjualan, Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: Rapor Menu, resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
-- Penjualan di Catat (ketik jumlah per menu), lalu hubungkan penjualan, resep, catatan, dan hitungan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Daftar bahan di Hitung stok juga harus memakai bahan milik pengguna; sekarang masih 15 bahan contoh.
+- Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
+- Hubungkan penjualan, resep, catatan, dan hitungan ke laporan, supaya laporan dihitung dari data pengguna, bukan data contoh. Daftar bahan di Hitung stok juga harus memakai bahan milik pengguna; sekarang masih 15 bahan contoh.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -86,6 +87,33 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: Penjualan di aplikasi Android
+
+Permintaan pemilik ("Ya, lanjut Penjualan"). Dasar: `prototipe/index.html` (layar ketik per menu, `jualCatat`), `01_mekanisme.md` §2 (cut-off) dan §5 ("Tanpa kasir"), `desain/00_aturan_tertinggi_uiux.md` butir 61, 62, 65, 66, 86, 87. File: `aplikasi/`.
+
+- **Rekap per menu:** ketik porsinya atau pakai − dan +. Kosong berarti tidak tahu; 0 berarti memang tidak terjual. Total porsi dan perkiraan rupiahnya terlihat di atas tombol Simpan, supaya bisa dibandingkan dengan uang di kasir. Rupiah tidak ditampilkan bila ada menu terjual yang harganya kosong.
+- **Tanggal:** hari ini, kemarin, total seminggu, atau hari lain dalam seminggu terakhir.
+- **Satu tanggal tidak pernah terhitung dua kali:** tanggal yang persis sama bisa diganti atau ditambahkan (untuk dua shift); total seminggu yang menimpa catatan harian hanya bisa mengganti.
+- **Isian yang ditunda tidak hilang,** juga bila aplikasinya ditutup, dan tanggalnya tetap yang asli.
+- **Penyimpanan:** basis data HP naik ke versi 3. Nama dan harga jual ikut disimpan, jadi catatan lama tidak berubah saat menunya diubah atau dihapus. Resepnya belum ikut disimpan; perlu diputuskan saat laporan dihubungkan.
+- **Perlu disetujui pemilik ([D]):** sebelum jam 04.00 pilihan awalnya kemarin; di atas 9.999 porsi per menu ditanya ulang; 20 menu per halaman.
+- **Diuji:** ditunda lalu dilanjutkan, simpan, ganti, tambahkan, ubah, hapus, urungkan, menu yang sudah dihapus, dan kenaikan basis data dari versi 2. Potret layar dilihat di 320 dan 360 dp, terang dan gelap, huruf 200%, dan 100 menu. HP sungguhan, TalkBack, dan papan ketik asli belum.
+- **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3):
+  1. Pemilik atau kasir; sekali sehari setelah tutup, atau sekali seminggu.
+  2. Malam, lelah, sambil melihat rekap kasir; bisa tanpa sinyal.
+  3. Tombol Simpan di bawah; − dan + di sisi kanan dekat jempol.
+  4. Yang dilihat sekilas: tanggal, jumlah, total porsi.
+  5. Dua ketukan untuk mulai, satu ketikan per menu, satu ketukan simpan; tombol "berikutnya" di papan ketik pindah ke menu berikut.
+  6. Boleh hanya menu yang diketahui; layar meminta tidak menebak.
+  7. Tombolnya menyebut akibatnya, dan yang kurang disebut di atasnya.
+  8. Tanggal yang sudah tercatat diberitahukan sebelum mengetik.
+  9. Setiap angka langsung tersimpan sebagai isian.
+  10. Simpan, kosongkan, dan hapus bisa diurungkan; mengurungkan simpan mengembalikan angkanya.
+  11. Tanpa sinyal tetap jalan; huruf 200% menumpuk nama dan jumlahnya.
+  12. Tidak meminta akun, izin, atau uang.
+  13. Daftar menunya dari tab Menu; menu baru bisa ditambah di tempat.
+  14. Bukti: §2 dokumen itu dan `01_mekanisme.md` §5. Dugaan: batas jam 04.00 dan 9.999 porsi.
 
 ### 24 Des 2026: layar Menu dan resep di aplikasi Android
 
