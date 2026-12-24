@@ -29,8 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -107,9 +107,18 @@ fun LayarBeranda(
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
-    // Persiapan dan laporan punya gulirannya sendiri: laporan yang baru dibuka selalu mulai dari atas.
-    val daftar = key(persiapan == null) { rememberLazyListState() }
+    val daftar = rememberLazyListState()
     val kepala = remember(daftar) { KeadaanKepala(daftar) }
+    // Laporan yang baru dibuka mulai dari atas. Daftarnya tidak dibuat ulang: tinggi kepala dan daftar diukur dalam urutan
+    // yang tidak tentu, jadi daftar baru kadang menganggap kepalanya setinggi nol dan langsung menciutkannya.
+    val lapor = persiapan == null
+    val terakhir = remember { booleanArrayOf(lapor) }
+    SideEffect {
+        if (terakhir[0] != lapor) {
+            terakhir[0] = lapor
+            daftar.requestScrollToItem(0)
+        }
+    }
     var lonceng by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         // Diukur lebih dulu supaya daftar tahu tinggi kepalanya, tetapi digambar di atas daftar.

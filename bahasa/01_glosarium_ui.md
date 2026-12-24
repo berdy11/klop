@@ -31,6 +31,9 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 14 | Notifications | **Notifikasi** | Pemberitahuan (boleh di teks panjang, tidak di label) | K |
 | 15 | Language | **Bahasa** | — | [umum] |
 | 16 | Dark mode / Light mode | **Mode gelap / Mode terang** | Dark mode, Tema gelap | K |
+| 16a | Sound effects | **Suara** | Sound, Efek suara, Bunyi | K, `desain/03` §10 |
+| 16b | Haptics / Vibration | **Getaran** | Haptic, Getar (di label) | K |
+| 16c | Appearance and sound | **Tampilan dan suara** | Tema, Appearance | K. Judul kelompok di Lainnya |
 | 17 | Reduce motion | **Kurangi animasi** | Reduce motion | K, 00_desain_sistem |
 | 18 | Glass effect | **Efek kaca** | Glassmorphism, Efek blur | K, 00_desain_sistem |
 | 19 | Help | **Bantuan** | Help, Pusat bantuan (boleh untuk halaman penuh) | [umum] |

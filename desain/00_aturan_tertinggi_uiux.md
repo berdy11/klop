@@ -408,6 +408,15 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Ketukan kedua yang jatuh di layar baru diabaikan sebentar.
     - Daftar pilihan panjang punya kolom cari; pilihan di lembar menampilkan beberapa dulu.
     - Penghapusan tetap terjadi walau animasinya terputus.
+88. **Hasil coba di HP pemilik** (permintaan pemilik, 24 Des 2026).
+    - **Mode tampilan hanya dua**, lewat sakelar "Mode gelap". Bawaannya terang dan pilihannya diingat.
+    - **Isian harga menulis "Rp" dan titik ribuannya sendiri**: mengetik 3000 langsung tampil Rp3.000. Yang disimpan hanya angkanya. "38rb" yang ditempel dibaca 38.000. Isian jumlah bahan tidak memakai Rp.
+    - **Tombol Keluar merah**, sama dengan tombol hapus akun, karena keduanya mengubah akun. Tombol lain tidak ikut merah.
+    - **Suara** terdengar di aksi, angka kode masuk, sakelar, dan roda jam. Ada sakelar "Suara", dan selalu diam saat HP senyap (`03_gerak_aksi_dan_suara.md` §10).
+    - **Papan ketik tidak menggeser apa pun selain isi dan tombol bawahnya.** Bilah tab dan pudarannya diam di belakang papan ketik. Isian yang disentuh berhenti 32 dp dari tepi, tidak tertutup pudaran.
+    - **Lembar selesai naik dulu, baru papan ketiknya.** Lembar juga turun saat ditutup, tidak hilang mendadak.
+    - **Kelancaran dinilai dari versi rilis**, bukan versi debug, dan diukur dengan `aplikasi/alat/perangkat.py`.
+    - **Layar kosong memakai ilustrasi 3D** dari `gambar/kosong/`, tinggi 112 dp, supaya teks dan tombolnya tetap yang utama.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
@@ -436,6 +445,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 - [ ] Tidak ada rumus atau penjelasan panjang yang terpajang, dan catatan informasi tidak dibungkus kartu (butir 77–79).
 - [ ] Tidak ada elemen bawaan lama; semua riwayat bergaris tegak; jarak tombol seragam; tidak ada tombol mati (butir 82–86).
 - [ ] Isian janggal ditanyakan, tebakan tidak dihitung diam-diam, dan resep tersimpan per menu (butir 87).
+- [ ] Papan ketik sungguhan sudah dicoba di isian baru: jarak tetap, tidak ada yang tertutup, tidak tersendat (butir 88).
 - [ ] Jam memakai zona waktu HP, tanpa izin lokasi (butir 63).
 - [ ] Chips yang tidak muat bisa digulir mendatar dengan tepi memudar.
 - [ ] Grafik dasbor rapi; teks grafik tidak lebih besar dari teks pendukung.

@@ -1,6 +1,6 @@
 # Kloply: gerak aksi, suara, dan getar
 
-Status: **v0.1, 24 Des 2026.** Hasil riset atas permintaan pemilik: efek saat menghapus atau menambah, mirip checkout toko online, dengan suara yang bisa dimatikan. Resep di §3 adalah usulan [D] (perlu disetujui pemilik).
+Status: **v0.2, 24 Des 2026** (dipasang di aplikasi Android, §10). Hasil riset atas permintaan pemilik: efek saat menghapus atau menambah, mirip checkout toko online, dengan suara yang bisa dimatikan. Resep di §3 adalah usulan [D] (perlu disetujui pemilik).
 
 Melengkapi `02_motion_interaksi.md` (token, larangan, tingkat perangkat). Bila bertentangan, lihat §6.
 
@@ -212,7 +212,7 @@ Tidak ada aset yang diunduh dalam riset ini.
 7. Lebih dari 3 hapus atau tambah dalam 10 detik: durasi turun ke 120 ms dan tanpa terbang [D].
 
 **Tanpa suara**
-8. Hitung stok, papan ketik, tab, chip, sakelar, slider, gulir, dan pindah layar.
+8. Hitung stok, papan ketik, tab, chip, slider, gulir, dan pindah layar. Pengecualian atas permintaan pemilik (24 Des 2026): angka kode masuk, sakelar, dan roda jam, lihat §10.
 9. Munculnya laporan, selisih, atau angka rupiah. Kerugian tidak diberi bunyi, getar, atau gerak perayaan.
 10. Saat mode senyap atau getar, saat "Suara" mati, dan saat suara sentuh sistem dimatikan [D].
 11. Saat TalkBack aktif, supaya tidak menutupi ucapan [D, berdasar S31].
@@ -341,3 +341,30 @@ Semua dibuka 24 Des 2026. Sebagian dibaca lewat alat pengambil halaman yang meri
 | S37 | Freesound, FAQ: https://freesound.org/help/faq/ |
 | S38 | Pixabay, License summary: https://pixabay.com/service/license-summary/ |
 | S39 | AOSP, SettingsProvider defaults.xml: https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SettingsProvider/res/values/defaults.xml |
+
+---
+
+## 10. Yang dipasang di aplikasi Android (24 Des 2026)
+
+Kode: `aplikasi/app/src/main/kotlin/app/kloply/tema/Bunyi.kt`. Bunyinya dirakit di HP dari resep, tanpa berkas suara, lalu diputar dengan `SoundPool` [S23, S24].
+
+**Bunyi aksi** memakai resep §3.1 yang sudah diperhalus (§6): hapus, urungkan, tambah, simpan, kirim, setujui, dan salah.
+
+**Bunyi langkah** (permintaan pemilik: "tambahkan efek suara dibagian slider ketika ingin atur jam" dan "perkaya efek suara misal di input pin kode masuk"). Semua angka [D]:
+
+| Bunyi | Resep | Kapan |
+|---|---|---|
+| Angka kode masuk | Sinus 523 Hz, 90 ms, ditambah 1046 Hz pelan 40 ms; naik 2, 4, 7, 9, lalu 12 setengah nada di kotak berikutnya | Setiap angka terisi. Ditempel sekaligus: satu bunyi |
+| Angka dihapus | Sinus 440→349 Hz, 80 ms | Angka kode dihapus |
+| Sakelar nyala / mati | Sinus 494→659 Hz / 587→440 Hz, 80 ms | Sakelar diketuk |
+| Roda jam | **Ketuk lembut**, dipilih pemilik setelah mendengarkan tiga contoh (24 Des 2026): sinus 320→220 Hz, 35 ms, volume 0,16 | Setiap baris yang lewat, paling cepat 25 ms sekali |
+
+Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditambah desis) dan gerigi halus (desis 2200→1400 Hz, 10 ms). Contohnya didengarkan di komputer; nada serendah ini bisa lebih pelan di pengeras suara HP (dugaan, belum diukur), jadi volumenya perlu dicek di HP pemilik.
+
+**Kapan diam:** sakelar "Suara" mati, HP senyap atau bergetar, dan saat pembaca layar aktif. Bunyi aksi yang sama paling banyak dua kali berturut-turut; bunyi langkah dikecualikan karena menandai posisi.
+
+**Perbedaan dengan bukti:** S11 dan S14 menyarankan kejadian yang sering tidak diberi bunyi secara bawaan. Pemilik memintanya, jadi dipasang dengan volume rendah dan bisa dimatikan. Tinjau lagi bila pengguna uji lapangan terganggu.
+
+**Getar** mengikuti aksi yang sama dan hanya di Android 11 ke atas [S10]. Di bawahnya sakelarnya tidak ditawarkan.
+
+**Gerak yang dipasang:** pindah halaman dan tab memudar sambil bergeser sedikit, baris daftar masuk dan keluar halus, lembar naik dan turun, catatan terbang ke tab Catat, grafik Beranda tergambar satu kali, dan kalimat "yang kurang" bergoyang 4 dp. Semuanya diam saat "Kurangi animasi" aktif.

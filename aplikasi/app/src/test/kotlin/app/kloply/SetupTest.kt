@@ -260,9 +260,14 @@ class SetupTest {
         aturan.onNodeWithText("Bahan hilang minggu ini").assertDoesNotExist()
         aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(1)
         gulirKetuk("Lihat contoh laporan")
-        aturan.onNodeWithText("Bahan hilang minggu ini").assertIsDisplayed()
-        gulirKetuk("Tutup contoh")
-        aturan.onNodeWithText("Kedai Teduh").assertIsDisplayed()
+        // Berulang, karena dulu kadang terbuka dari tengah: urutan ukurnya tidak tentu.
+        repeat(8) {
+            aturan.onNodeWithText("Bahan hilang minggu ini").assertIsDisplayed()
+            gulirKetuk("Tutup contoh")
+            aturan.onNodeWithText("Kedai Teduh").assertIsDisplayed()
+            aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(1)
+            gulirKetuk("Lihat contoh laporan")
+        }
     }
 
     private fun potret(nama: String, u: Usaha, gelap: Boolean = false, siapkan: () -> Unit = {}) {

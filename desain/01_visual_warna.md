@@ -157,8 +157,9 @@ Catatan hasil hitung: versi pertama kaca gelap (putih 7–14% tanpa tint, blob 4
 
 ### 2.3 Mode tema
 
-- Bawaan mengikuti sistem (`isSystemInDarkTheme` / `MediaQuery.platformBrightness`).
-- Ada pilihan manual Terang / Gelap / Ikuti HP di Pengaturan.
+- **Bawaan terang**, dan pilihan pengguna diingat: yang memilih gelap tetap gelap saat aplikasi dibuka lagi. Satu sakelar "Mode gelap" di Lainnya; tidak ada "Ikuti HP". Permintaan pemilik, 24 Des 2026, menggantikan bawaan mengikuti sistem.
+- Fakta yang bertentangan: HIG Dark Mode menyarankan tidak membuat pilihan sendiri di aplikasi, karena pengguna harus mengatur dua tempat. Instruksi pemilik yang dipakai.
+- Layar pembuka dan warna bilah sistem ikut pilihan ini, bukan mode HP.
 - **Tidak memakai dynamic color (Material You)** untuk aksen, agar status dan aksen tidak bergeser mengikuti wallpaper dan bentrok.
 
 ### 2.4 Hubungan dengan Material 3

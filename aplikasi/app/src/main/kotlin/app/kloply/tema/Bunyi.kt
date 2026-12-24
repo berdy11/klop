@@ -72,10 +72,7 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
         ANGKA_HAPUS -> listOf(Nada(Gelombang.SINUS, 440.0, 349.0, 0.0, .003, .008, .08, .08))
         NYALA -> listOf(Nada(Gelombang.SINUS, 494.0, 659.0, 0.0, .004, .012, .08, .08))
         MATI -> listOf(Nada(Gelombang.SINUS, 587.0, 440.0, 0.0, .004, .012, .08, .07))
-        RODA -> listOf(
-            Nada(Gelombang.SINUS, 1250.0, 760.0, 0.0, .001, .002, .022, .10),
-            Nada(Gelombang.DESIS, 1800.0, 900.0, 0.0, .001, .001, .010, .10),
-        )
+        RODA -> listOf(Nada(Gelombang.SINUS, 320.0, 220.0, 0.0, .002, .004, .035, .16)) // "ketuk lembut", pilihan pemilik
     }
 
     /** Gelombangnya sebagai contoh 16-bit mono. */
