@@ -21,6 +21,9 @@ data class Letak(val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int)
 private const val YAKIN_FOTO = 75.0
 private const val YAKIN_ANGKA = 85f
 
+/** Banyaknya angka terbaca sebelum letak kolomnya dipercaya [D]. */
+private const val MIN_SEKOLOM = 3
+
 private val POLA_UANG = Regex("(?:\\brp\\.?\\s*)?(?<![\\d.])\\d{1,3}(?:\\.\\d{3})+(?!\\d)(?:,-)?|\\brp\\.?\\s*\\d[\\d.]*", RegexOption.IGNORE_CASE)
 private val POLA_ANGKA_SENDIRI = Regex("(?:(?:qty|jumlah|terjual)\\b[\\s:]*)?x?\\s*(\\d{1,4})\\s*(?:x|terjual|porsi|pcs|item|produk|cup|gelas)?", RegexOption.IGNORE_CASE)
 private val POLA_TOTAL = Regex("^(?:grand\\s*)?total(?:\\s+(?:item|porsi|qty|produk|terjual|menu|jumlah))*[\\s:=]+(\\d{1,5})(?![\\d.,]*\\d)", RegexOption.IGNORE_CASE)
@@ -37,7 +40,8 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
     if (isi.isEmpty() || isi.map { it.yakin.toDouble() }.average() < YAKIN_FOTO) return null
 
     val baris = ArrayList<JualTerbaca>()
-    val sisa = ArrayList<String>()
+    val sisa = ArrayList<Sisa>()
+    val angkaTerbaca = ArrayList<KataFoto>()
     val tanggal = ArrayList<LocalDate>()
     var total: Long? = null
     // Sebagian aplikasi kasir menulis jumlahnya di bawah nama menu.
@@ -52,11 +56,12 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
         val (teks, letak) = nama ?: return
         nama = null
         if (adaMenu(teks) && baris.none { kunciKasir(it.nama) == kunciKasir(teks) }) baris += JualTerbaca(teks, 0, ragu = Ragu.TakTerbaca, letak = selebar(letak))
-        else sisa += teks
+        else sisa += Sisa(teks, letak)
     }
 
     fun tambah(j: JualTerbaca, b: List<KataFoto>) {
         val angka = b.lastOrNull { k -> angkaRapi(k.teks).filter { it.isDigit() } == j.jumlah.toString() }
+        angka?.let(angkaTerbaca::add)
         val samar = angka == null || angka.yakin < YAKIN_ANGKA || angkaRapi(angka.teks) != angka.teks
         val ragu = if (samar && j.ragu !is Ragu.Dibulatkan) Ragu.KurangJelas else j.ragu
         val baru = j.copy(ragu = ragu, letak = angka?.sekitar(tepiKiri, tepiKanan) ?: selebar(b))
@@ -76,7 +81,7 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
         val tanpaUang = teks.replace(POLA_UANG, " ").trim()
         if (tanpaUang.none { it.isLetterOrDigit() }) {
             // Omzet menu di atasnya, bukan baris yang tertinggal.
-            if (nama == null && !sebelumnyaMenu) sisa += teks
+            if (nama == null && !sebelumnyaMenu) sisa += Sisa(teks, b, uang = true)
             setelahMenu = sebelumnyaMenu
             return@forEach
         }
@@ -91,18 +96,46 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
         when {
             j != null -> tambah(j, b)
             teks.count { it.isLetter() } >= 3 && !BUKAN_MENU.containsMatchIn(teks) && teks.none { it.isDigit() } -> nama = teks to b
-            else -> sisa += teks
+            else -> sisa += Sisa(teks, b)
         }
     }
     lepas()
 
+    // Angka yang terbaca sebagai huruf, misalnya "41" menjadi "A1": letaknya sekolom dengan angka lain, jadi barisnya
+    // ditanyakan dengan potongan fotonya, tidak dianggap bukan menu.
+    val tepiAngka = angkaTerbaca.map { it.kanan }.sorted().takeIf { it.size >= MIN_SEKOLOM }?.let { it[it.size / 2] }
+    if (tepiAngka != null) {
+        sisa.toList().forEachIndexed { i, s ->
+            val n = s.namaTanpaAngka(tepiAngka)?.takeIf { n -> !BUKAN_MENU.containsMatchIn(n) && baris.none { kunciKasir(it.nama) == kunciKasir(n) } } ?: return@forEachIndexed
+            baris += JualTerbaca(n, 0, ragu = Ragu.TakTerbaca, letak = s.ujung.sekitar(tepiKiri, tepiKanan))
+            sisa -= s
+            // Omzetnya di baris berikutnya ikut milik menu ini.
+            sisa.filter { it.uang && it.kata.minOf { k -> k.atas } - s.ujung.bawah in -s.ujung.tinggi..s.ujung.tinggi * 2 }.forEach { sisa -= it }
+        }
+    }
+
     val terbaca = baris.sumOf { it.jumlah }
     return HasilBaca(
-        baris, sisa,
+        baris, sisa.map { it.teks },
         if (tanggal.isEmpty() || tanggal.max() > hariIni) null else Rentang(tanggal.min(), tanggal.max()),
         // "Total 10" di bawah sepuluh menu lebih mungkin banyaknya menu, bukan porsi.
         total?.takeIf { it != terbaca && it > baris.size }?.let { it to terbaca },
     )
+}
+
+/** Baris yang belum dibaca sebagai penjualan. [uang]: isinya hanya rupiah. */
+private class Sisa(val teks: String, val kata: List<KataFoto>, val uang: Boolean = false) {
+    val ujung = kata.maxBy { it.kanan }
+
+    /** Nama menunya bila kata paling kanan berada di kolom angka dan mirip angka; null bila bukan. */
+    fun namaTanpaAngka(tepiAngka: Int): String? {
+        val awal = kata.filter { it !== ujung }
+        if (uang || awal.isEmpty() || abs(ujung.kanan - tepiAngka) > ujung.tinggi * 3 / 2) return null
+        if (ujung.kiri - awal.maxOf { it.kanan } < ujung.tinggi * 2) return null
+        // Judul kolom seperti "Qty" berupa kata; angka yang salah baca tinggal satu atau dua huruf, atau bercampur angka.
+        if (ujung.teks.length > 2 && ujung.teks.none { it.isDigit() }) return null
+        return rapikan(awal).takeIf { n -> n.count { it.isLetter() } >= 3 }
+    }
 }
 
 /** Cukup lebar supaya barisnya dikenali, cukup sempit supaya angkanya terlihat besar di layar HP [D]. */

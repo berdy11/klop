@@ -70,6 +70,26 @@ class BacaFotoTest {
         assertEquals("Es Teh" to 37L, r.ringkas().last())
     }
 
+    /** Terjadi di emulator, 25 Des 2026: "41" terbaca "A1". Barisnya ditanyakan, dan omzet di bawahnya tidak dianggap tertinggal. */
+    @Test fun angkaYangTerbacaHurufDitanyakan() {
+        val r = baca("""
+            Nama menu                Qty
+            Kopi Susu Gula Aren       A1
+            Rp 738.000
+            Cafe Latte                18
+            Rp 450.000
+            Americano                 12
+            Rp 240.000
+            Es Teh Manis              37
+            Rp 222.000
+            Total 108
+        """)
+        assertEquals(listOf("Cafe Latte" to 18L, "Americano" to 12L, "Es Teh Manis" to 37L, "Kopi Susu Gula Aren" to 0L), r.ringkas())
+        assertEquals(Ragu.TakTerbaca, r.baris.last().ragu)
+        assertEquals(listOf("Nama menu Qty"), r.sisa)
+        assertEquals(108L to 67L, r.bedaTotal)
+    }
+
     @Test fun yangSamarDitandaiDanFotoBuramDitolak() {
         val r = baca("Latte   ?18\nMocha    4l\nAmericano   12")
         assertEquals(listOf("Latte" to 18L, "Mocha" to 41L, "Americano" to 12L), r.ringkas())

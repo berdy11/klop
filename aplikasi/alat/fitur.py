@@ -77,6 +77,9 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
     isian(0); ketik(nama); tutup_papan()
+    if VERSI < 30:
+        # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
+        time.sleep(1); bersih()
     geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
@@ -148,7 +151,14 @@ def pindahHp():
     siapkan("Kafe dan makanan", "Lain")
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1)
     ketuk("Masukkan file ekspor"); time.sleep(4); potret("pindah_pilih")
-    ketuk(".xlsx"); time.sleep(3); potret("pindah_cek")
+    # Tombol pratinjau di pojok berkasnya membuka file itu langsung di Kloply, sama seperti mengetuknya di WhatsApp.
+    if ketuk("Preview the file", wajib=False, kali=1):
+        time.sleep(3); potret("pindah_langsung")
+        periksa("file ekspor yang dibuka langsung dikenali", cari("Ini file ekspor Kloply") is not None)
+        bersih(); tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1)
+        ketuk("Masukkan file ekspor"); time.sleep(4)
+    kotakFile = [kotak(n) for n in pohon().iter("node") if (n.get("text") or "").startswith("Kloply ")][0]
+    adb("shell", "input", "tap", str((kotakFile[0] + kotakFile[2]) // 2), str((kotakFile[1] + kotakFile[3]) // 2)); time.sleep(4); potret("pindah_cek")
     ketuk("Ganti isi HP ini", wajib=False, kali=2) or ketuk("Masukkan", persis=True); time.sleep(3); potret("pindah_jadi")
     tab("Catat"); potret("pindah_catat")
     periksa("belanjanya kembali", cari("85.000") is not None)
@@ -167,12 +177,16 @@ def fotoLaporan():
     while time.time() - mulai < 120 and not cari("Sudah benar?") and not cari("Pakai foto lain"):
         time.sleep(.5)
     tulis(f"foto terbaca dalam {time.time() - mulai:.0f} detik, termasuk jeda alat uji"); potret("foto_cek")
+    # Angka yang terbaca sebagai huruf ditanyakan, tidak didiamkan.
     semua = set()
     for i in range(7):
         for n in pohon().iter("node"):
             semua.add(n.get("text") or "")
         geser(1700, 700); time.sleep(1); potret(f"foto_cek_{i}")
-    kurang = [f"{n} {q}" for n, q, _ in ISI if n not in semua or f"{q} porsi" not in semua]
+    ditanya = [n for n, q, _ in ISI if n in semua and f"{q} porsi" not in semua and "–" in semua]
+    if ditanya:
+        tulis(f"angkanya ditanyakan ke pengguna: {', '.join(ditanya)}")
+    kurang = [f"{n} {q}" for n, q, _ in ISI if n not in ditanya and (n not in semua or f"{q} porsi" not in semua)]
     periksa("foto laporan terbaca", not kurang, "kurang " + ", ".join(kurang) if kurang else f"{len(ISI)} menu")
     ketuk("Kembali"); time.sleep(1); ketuk("Kembali", wajib=False, kali=1)
 
@@ -186,20 +200,53 @@ def siapkanTalkback():
         f"&& chown -R $(stat -c %U:%G {folder}) {folder}/shared_prefs && chmod 771 {folder}/shared_prefs && chmod 660 {folder}/shared_prefs/* && restorecon -R {folder}", cek=False)
 
 
+def ucapan():
+    s = adb("logcat", "-d", cek=False)
+    return [m.group(1) for m in re.finditer(r'Speaking fragment text="(.*?)", utteranceId', s)]
+
+
+def tombolBerikut(papan, bergeser):
+    """Lewat perangkat papan ketiknya, karena TalkBack tidak menerima tombol yang dikirim perintah input."""
+    tahan = [56, 42] if bergeser else [56]
+    urutan = [(k, 1) for k in tahan] + [(106, 1), (106, 0)] + [(k, 0) for k in reversed(tahan)]
+    return "; ".join(f"sendevent {papan} 1 {k} {n}; sendevent {papan} 0 0 0" for k, n in urutan)
+
+
+def papanKetik():
+    s = adb("shell", "getevent", "-pl", cek=False)
+    for blok in s.split("add device")[1:]:
+        if "KEY_RIGHT " in blok and "KEY_LEFTALT" in blok:
+            return re.search(r"(/dev/input/event\d+)", blok).group(1)
+    return None
+
+
 def talkback():
-    """TalkBack sungguhan bila ada di HP uji: yang disorot dan yang diucapkan, satu usap satu butir."""
+    """TalkBack sungguhan bila ada di HP uji: yang disorot dan yang diucapkan, satu tombol satu butir."""
     if "marvin.talkback" not in adb("shell", "pm", "list", "packages", cek=False):
         return tulis("TalkBack tidak ada di sistem ini, dilewati")
     layanan = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
-    siapkanTalkback(); bersih(); tab("Beranda"); adb("logcat", "-c", cek=False)
+    siapkanTalkback(); adb("shell", "pm", "grant", "com.google.android.marvin.talkback", "android.permission.POST_NOTIFICATIONS", cek=False)
+    bersih(); tab("Beranda"); adb("logcat", "-G", "16M", cek=False); adb("logcat", "-c", cek=False)
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", layanan)
     adb("shell", "settings", "put", "secure", "accessibility_enabled", "1"); time.sleep(8); potret("talkback_0")
     adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
-    for i in range(1, 4):
-        adb("shell", "input", "swipe", "150", "1500", "950", "1500", "80"); time.sleep(2); potret(f"talkback_usap_{i}")
-    # Alt dan panah kanan: pintasan papan ketik TalkBack untuk butir berikutnya.
-    for i in range(1, 11):
-        adb("shell", "input", "keycombination", "57", "22", cek=False); time.sleep(2); potret(f"talkback_{i}")
+    papan = papanKetik()
+    awal = len(ucapan())
+    bergeser = False
+    for i in range(1, 26):
+        # Pintasannya berbeda menurut versi TalkBack: Alt dan panah kanan, atau ditambah Shift.
+        if i == 4 and len(ucapan()) == awal:
+            bergeser = True
+        adb("shell", tombolBerikut(papan, bergeser)); time.sleep(1.8)
+        if i % 3 == 1:
+            potret(f"talkback_{i}")
+    kata = ucapan()[awal:]
+    (HASIL / "ucapan.txt").write_text("\n".join(kata) + "\n", encoding="utf-8")
+    if len(set(kata)) < 8:
+        tulis(f"DILEWATI TalkBack: sorotannya tidak bisa digerakkan di emulator ini ({len(set(kata))} ucapan)")
+    else:
+        tanpa = [k for k in kata if "unlabel" in k.lower() or "unlabelled" in k.lower()]
+        periksa("TalkBack mengucapkan setiap butir", not tanpa, f"{len(set(kata))} ucapan berbeda, {len(tanpa)} tanpa nama")
     s = adb("logcat", "-d", cek=False)
     (HASIL / "talkback.txt").write_text("\n".join(b for b in s.splitlines() if "alkback" in b.lower() or "Speech" in b), encoding="utf-8")
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", "''", cek=False)

@@ -242,6 +242,9 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 202 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
 | 203 | Report a problem | **Kirim masalah** | Report a problem | "Tiket", "Feedback" | [D] 25 Des 2026 |
 | 204 | Terms of use | **Syarat pemakaian** | Terms of use | "Ketentuan layanan", "T&C" | [D] 25 Des 2026 |
+| 205 | Read from a photo | **Dari foto** · **Pilih foto** · **Ambil foto** | From a photo | "Scan", "OCR", "Pindai" | [D] 25 Des 2026 |
+| 206 | Unclear number | **Angkanya kurang jelas di foto** · **Angkanya tidak terbaca di foto** · **Isi angkanya** | Number unclear in the photo | "Error", "Gagal membaca" | [D] 25 Des 2026 |
+| 207 | Check the numbers | **Cek angkanya** · **Sudah benar** · **Betulkan** · **Lihat fotonya** | Check the numbers | "Validasi", "Konfirmasi" | [D] 25 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

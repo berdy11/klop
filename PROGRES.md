@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah menyala di aplikasi lewat `go.kloply.cloud` (25 Des 2026), dan sudah lancar dicoba pemilik lewat WhatsApp. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah menyala di aplikasi lewat `go.kloply.cloud` (25 Des 2026), dan sudah lancar dicoba pemilik lewat WhatsApp. Penjualan bisa dimasukkan dari file kasir, foto laporan, atau catatan WhatsApp (25 Des 2026). Tab Lainnya hanya berisi yang benar-benar berjalan; cabang dan langganan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -45,6 +45,14 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
+- **Supaya bisa rilis, perlu dari pemilik:**
+  - nama pengembang, email kontak untuk umum, dan tanggal berlaku, diisi di `web/identitas.properties`. Setelah itu kebijakan privasi, syarat, dan halaman hapus akun terbit sendiri. Isinya draf [D]; sebaiknya dibaca orang hukum;
+  - akun pengembang Google Play dan kunci unggah (rahasia GitHub `KLOPLY_RILIS_KUNCI` dan `KLOPLY_RILIS_SANDI`);
+  - pengaturan Google Cloud untuk tombol Google, yang juga dipakai peninjau Play untuk masuk tanpa kode (AKN-7);
+  - nomor WhatsApp bantuan, diisi sebagai variabel GitHub `KLOPLY_BANTUAN_WA`. Nomor itu terlihat oleh semua pengguna.
+- **Listing Play Store ([D], perlu disetujui pemilik):** naskah v0.2 di `bahasa/04_listing_play_store.md`, gambarnya di `desain/toko/hasil/`, dan isian formulirnya di `kebijakan/isian_play_console.md`. Rilis pertama hanya berbahasa Indonesia, dan paket berbayar tidak disebut selama layar belinya belum ada.
+- **AI untuk impor:** memakai OpenAI (pemilik, 25 Des 2026). Usulan [D]: aturan biasa dulu, AI hanya saat ragu, dan AI tidak pernah menulis angka. Belum dibangun; butuh contoh nyata lebih dulu (rinciannya di dokumen lokal).
+- Fitur 25 Des 2026 ([D], perlu disetujui pemilik): (1) foto dengan keyakinan rata-rata di bawah 75 ditolak, dan angka di bawah 85 ditandai; (2) dua nama menu yang kemiripannya di bawah batas dianggap menu berbeda; (3) belanja yang menyusul dicatat ditulis tengah hari; (4) bahan terbuang disebut melonjak bila dua kali rata-ratanya dan bedanya minimal sebesar batas rupiah; (5) hasil timbang yang lebih dari dua kali atau kurang dari setengah nilai tengahnya diminta dicek; (6) foto di Catatan tim hanya ada di HP, tidak ikut cadangan; (7) sakelar Getaran tampil di semua Android yang punya motor getar, menggantikan butir (5) di Lainnya.
 - **Link hitung untuk negara lain:** alamatnya `go.kloply.cloud` (pilihan pemilik, 25 Des 2026; `hitung.kloply.cloud` dibatalkan sebelum terpasang karena Kloply ditargetkan global), aktif di Cloudflare Pages dengan akun pemilik. Sebelum dibuka di negara lain, halaman karyawan masih perlu: terjemahan, tanda desimal dan nama zona waktu menurut negara, dan tombol "minta link baru" yang tidak hanya WhatsApp.
 - Link hitung ([D], perlu disetujui pemilik): (1) satu link pada satu waktu; (2) link diisi paling banyak lima orang; (3) hitungan yang terlambat diterima sampai 24 jam, dan ditahan di server paling lama 7 hari; (4) karyawan tidak melihat angka lalu, hanya diminta mengecek lagi kalau isiannya lebih dari tiga kalinya; (5) pemilik belum bisa membetulkan satu angka sebelum menyetujui, hanya sesudahnya lewat Riwayat; (6) tidak ada pemberitahuan saat aplikasi tertutup; (7) setelah disetujui, hanya angka yang dipilih yang disimpan, sedangkan prototipe menulis keduanya tersimpan; (8) dua orang yang masing-masing menghitung sebagian dari satu bahan belum bisa dijumlahkan otomatis; (9) nama panggilan tidak ikut cadangan akun.
 - Dari simulasi cabang dan tim: bahan yang dicatat kepala cabang langsung mengubah stok, atau menunggu cabang asal?
@@ -75,39 +83,66 @@ Cara memperbarui:
 - Rapor Menu ([D], perlu disetujui pemilik): (1) 14 hari dihitung dari hari yang ada catatan penjualannya, bukan hari kalender; (2) minimal 3 menu yang terjual; (3) menu yang tidak pernah ditulis jumlahnya di rentang itu tidak ikut dibandingkan dan disebut namanya, yang ditulis 0 tetap ikut; (4) "nyaris" berarti kurang dari 25% di bawah batas laku atau 5% di bawah batas untung; (5) satu baris "Yang biasa dicoba" ditambahkan di lembar simulasi, isinya dari `ilmu/02_menu_engineering.md` §3; (6) paling banyak 10 gelembung, sisanya "+N lagi".
 - Persiapan pengguna baru ([D], perlu disetujui pemilik): (1) nama usaha dan jam hitung wajib diisi menurut butir 62, sedangkan `desain/04_perilaku_pengguna.md` §4 no. 6 dan §5 menyarankan boleh dilewati; aplikasi mengikuti butir 62; (2) harga contoh tidak dipasang, supaya angka contoh tidak terbaca sebagai hasil usaha pengguna; (3) menu contoh warung, kafe, dan bakeri tanpa takaran, karena belum ada sumbernya; (4) "Lihat contoh laporan" menggantikan laporan contoh yang dulu langsung tampil di Beranda; (5) roda jam mulai dari 22.00 dengan menit per 5; (6) hitungan berikutnya memakai jam yang dipilih, dan jam sebelum 15.00 jatuh sehari sesudah penjualan terakhirnya; (7) menu contoh yang sudah ada penjualannya tidak ikut terhapus saat contohnya dihapus.
 - **Tombol Google di layar masuk:** menunggu pengaturan Google Cloud oleh pemilik (`server/usaha/README.md`). Jangan mengirim kunci lewat chat.
-- **Kunci tanda tangan APK uji:** sekarang dibuat baru di setiap rakitan, jadi APK uji berikutnya tidak bisa dipasang di atas yang lama; yang lama harus dihapus dulu, beserta catatan di HP itu. Usulan [D]: satu kunci uji tetap, disimpan sebagai rahasia GitHub.
-- **Halaman web hapus akun (WAJIB sebelum rilis, PRV-6):** belum ada. Hapus akun di dalam aplikasi sudah ada.
 - Masuk dan cadangan ([D], perlu disetujui pemilik): (1) masuk tidak wajib; di perkenalan hanya teks kecil "Sudah punya akun? Masuk", selebihnya di Lainnya; (2) tombol Google disembunyikan sampai diatur; (3) catatan langsung dikembalikan hanya bila HP masih kosong dan cadangannya satu, selain itu pengguna memilih; (4) dikirim 3 detik setelah ada perubahan dan dicoba lagi tiap 60 detik, hanya selama aplikasinya terbuka; (5) keluar tidak menghapus catatan di HP; (6) dua HP dengan akun yang sama belum saling mengambil catatan; (7) usulan: menawarkan akun satu kali setelah laporan pertama jadi, saat manfaatnya sudah terasa.
-- **Kebijakan privasi (WAJIB sebelum rilis, `kebijakan/google_play.md` PRV-1 dan PRV-2):** belum ada halamannya, jadi tautannya belum dipasang di Lainnya. Perlu halaman web, misalnya di domain Kloply.
-- **Nomor WhatsApp untuk "Kirim masalah":** perlu nomor dari pemilik. Nomor itu akan terlihat oleh semua pengguna.
 - Lainnya ([D], perlu disetujui pemilik): (1) baris yang fiturnya belum ada disembunyikan, bukan ditulis "menyusul"; (2) jenis usaha, jam hitung, dan batas selisih dikumpulkan di kartu pertama bersama nama usaha, sedangkan di prototipe ada di Data; (3) mengganti jenis usaha ikut mengganti menu contoh yang belum disentuh, dan contoh yang sudah dihapus tidak muncul lagi; (4) ekspor mendahulukan "Bagikan file", lalu "Simpan di HP ini"; (5) sakelar Getaran hanya tampil di Android 14 ke atas, karena getar halusnya baru dipasang di sana; (6) "Kurangi animasi" tetap ada walau HIG menyarankan tidak menyalin pengaturan HP (`desain/00_desain_sistem.md`, baris Settings); (7) batas selisih di atas Rp1.000.000 diberi peringatan, tetapi tetap boleh disimpan.
 - **Harga berubah di tengah rentang:** `01_mekanisme.md` §10 mensyaratkan harga tidak berubah, sedangkan `ilmu/02_menu_engineering.md` §4 membolehkan harga jual rata-rata. Aplikasi mengikuti mekanisme: untungnya tetap tampil sebagai rata-rata, tetapi menunya tidak dibandingkan. Pemilik boleh memilih yang lebih longgar.
 - **Perbedaan di `01_mekanisme.md` §8:** "belanja tercatat dua kali" ditulis sebagai sebab selisih negatif. Menurut rumus §2, belanja dobel menambah jumlah terpakai, jadi selisihnya positif; yang membuat negatif adalah belanja yang belum dicatat. Sumber [EG] hlm. 257 dan 264 hanya menyebut stok akhir terhitung lebih dan porsi kecil. Aplikasi sudah memakai arah yang benar; dokumennya belum diubah, menunggu persetujuan.
 
 ## Langkah berikutnya (usulan)
 
+- **Rilis:** isi empat hal di "Menunggu keputusan pemilik" paling atas, lalu uji tertutup dengan 12 penguji selama 14 hari (AKN-1).
+- **Uji lapangan:** pasang APK di HP pemilik (yang lama dihapus sekali lagi, sesudah itu tidak perlu), coba suara, getar, dan papan ketik, lalu kumpulkan file ekspor dan foto laporan dari kasir asli.
+- Belum dibangun: cabang dan kepala cabang, langganan (paywall menunggu perintah pemilik), bahan setengah jadi, dua HP dengan satu akun, ganti email, dan bahasa selain Indonesia. Pemulihan status masuk di HP baru (TEK-7) wajib mulai Apr 2027.
 - Link hitung: lancar dicoba pemilik lewat WhatsApp (25 Des 2026). Berikutnya: pemilik mencoba lagi kolom nama. Ketiga kartu link di WhatsApp sudah disetujui. iPhone sungguhan belum dicoba. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
-- Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
-- Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
-- Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
-- Yang ditunda dari laporan: tempat simpan bahan (jadi daftar Hitung belum dikelompokkan per lokasi), dan tanggal belanja yang bisa diubah dari tab Catat.
-- Yang ditunda dari rincian bahan: Uji takar dengan hasil yang disimpan (3 atau 6 sampel, `01_mekanisme.md` §4 dan §8), catatan tim dan foto, jejak revisi (siapa dan kapan), serta peringatan bila bahan terbuang tercatat melonjak (`01_mekanisme.md` §3).
-- Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
-- Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu).
-- Yang ditunda dari Masuk: tombol Google; syarat dan kebijakan privasi; ganti email; pengiriman saat aplikasi tertutup; HP kedua yang ikut mengambil catatan (bersama fitur cabang dan undangan).
-- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
 - Coba APK uji berikutnya di HP pemilik: papan ketik, volume suara, dan pembukaan aplikasi (log 24 Des 2026, "hasil coba di HP pemilik").
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
-- Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
 - Uji ukuran huruf sistem 130% di prototipe (belum dikerjakan).
 - Terapkan aturan baru (header tetap, chips gulir, teks rata) ke layar yang belum dicek satu per satu: rincian menu, Paket, sheet.
-- Lanjutkan layar aplikasi satu per satu mengikuti prototipe.
 
 ---
 
 ## Log (terbaru di atas)
+
+### 25 Des 2026: semua fitur inti, uji di emulator, dan bahan listing
+
+Perintah pemilik (`/goal`): kunci APK tetap, lalu fitur inti yang belum ada dan yang belum diuji, listing paling akhir. Dasar: `01_mekanisme.md` §3–§5 dan §8, `prototipe/index.html`, `bahasa/`, `kebijakan/google_play.md`, dan riset lokal tentang ekspor kasir. Pustaka baru dan alasannya: `aplikasi/catatan_pustaka.md`.
+
+**Yang baru di aplikasi:**
+- **Penjualan masuk lewat tiga jalan:** file kasir (CSV, Excel baru dan lama, ZIP), foto laporan, dan catatan yang ditempel dari WhatsApp. File dan foto juga bisa dibagikan ke Kloply dari aplikasi lain. Nama menu dicocokkan sekali lalu diingat; yang belum dijawab tetap tersimpan dan ditagih di Beranda.
+- **Foto dibaca di HP** dengan Tesseract, tanpa dikirim ke mana pun. Angka yang kurang jelas ditandai bersama potongan fotonya, dan foto yang terlalu buram ditolak.
+- **Resep:** sekali buat jadi beberapa porsi, takaran sendok, hasil bersih, dan satuan buatan sendiri.
+- **Catat:** belanja rutin, tanggal belanja, dan "Perlu dicocokkan". **Hitung:** tempat simpan bahan. **Rincian:** Uji takar yang hasilnya disimpan, catatan tim dengan foto, riwayat perubahan, dan tanda bila bahan terbuang melonjak. **Rapor Menu:** potongan aplikasi pesan antar, promo, dan peringatan sebelum menu pindah kelompok.
+- **Lainnya:** pengingat hitung stok, masukkan file ekspor, dan kirim masalah lewat WhatsApp (baru tampil setelah nomornya diisi).
+- **Getar** terasa di semua Android yang punya motor getar. Bila HP diam karena mode senyap atau pengaturannya, Lainnya menyebut sebabnya.
+- **APK uji** memakai satu kunci tetap, jadi bisa dipasang di atas yang lama. Rakitan rilisnya App Bundle.
+- **Web:** kebijakan privasi, syarat, dan hapus akun sudah ditulis, tetapi baru terbit setelah `web/identitas.properties` diisi.
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+| No | Jawaban |
+|---|---|
+| 1 | Pemilik: memasukkan penjualan dan membaca laporan. Catatan tim dan Uji takar juga untuk yang menyiapkan bahan. |
+| 2 | Duduk setelah tutup, atau berdiri di dapur saat menimbang. Semuanya jalan tanpa sinyal. |
+| 3 | Tombol utama di bawah dan bisa satu jempol; bidang sentuh minimal 48 dp, diperiksa otomatis di setiap layar yang dipotret. |
+| 4 | Hasil impor diringkas satu kalimat: berapa porsi yang ikut dihitung dan berapa yang menunggu. |
+| 5 | File atau foto: 3 ketukan sampai layar pemeriksaan, 1 lagi untuk menyimpan. Dibagikan dari aplikasi lain: 2. Belanja rutin: centang lalu simpan. Uji takar: 3 angka. |
+| 6 | Bila langsung disimpan, yang belum cocok tidak ikut dihitung dan laporannya menyebut hal itu. Angka kurang jelas tetap ditandai. |
+| 7 | Bagian "Perlu dicocokkan" dan "Cek angkanya" tampil lebih dulu, dengan warna dan kata, bukan warna saja. |
+| 8 | Nama menu yang pernah dicocokkan diingat. Pengingat menyebut jam yang dipilih sendiri. |
+| 9 | Uji takar dan resep tetap terisi bila aplikasinya tertutup. Impor yang belum disimpan harus dipilih lagi file atau fotonya; pasangan nama yang sudah tersimpan tidak hilang. |
+| 10 | Semua simpan dan hapus bisa diurungkan. Mengganti isi HP dengan file ekspor ditanya dulu dan menyebut jumlah catatannya. |
+| 11 | Huruf 200% di layar 320 dp, mode gelap, dan Android 9 diuji. Foto tidak butuh internet. |
+| 12 | Izin notifikasi baru diminta saat pengingat dinyalakan. Foto dipilih lewat pemilih sistem, jadi tanpa izin galeri atau kamera. |
+| 13 | Bagikan langsung dari aplikasi kasir atau WhatsApp; belanja rutin sekali centang. |
+| 14 | Bentuk file kasir dari riset publik, belum dari file ekspor asli. Ketepatan foto baru diukur pada gambar buatan, bukan foto dari kafe. |
+
+**Sudah diperiksa mesin:** {UJI}
+
+**Belum diperiksa:** HP sungguhan (kerasnya suara, rasa getar, papan ketik), iPhone sungguhan, foto dan file ekspor dari kasir asli, dan pemakaian di kafe. Uji mesin tidak menggantikannya.
+
+**Batas yang diketahui:** bahan setengah jadi (`01_mekanisme.md` §4) belum ada; penjualan yang diganti dari persiapan awal tidak masuk riwayat perubahan; membatalkan "Masukkan file ekspor" tidak mengembalikan isian yang belum disimpan; "Pindah bahan" menunggu fitur cabang.
 
 ### 25 Des 2026: kartu link WhatsApp bergantian, dengan logo lengkap
 

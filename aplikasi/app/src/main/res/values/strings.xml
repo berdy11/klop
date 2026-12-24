@@ -1051,6 +1051,9 @@
     <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
     <string name="lain_ekspor">Ekspor data</string>
     <string name="lain_ekspor_isi">Simpan catatan ke file Excel</string>
+    <string name="impor_kloply">Ini file ekspor Kloply</string>
+    <string name="impor_kloply_ket">Isinya catatan dari Kloply, bukan laporan penjualan. Kalau ini HP barumu, masukkan isinya supaya catatanmu kembali.</string>
+    <string name="impor_kloply_lihat">Lihat isinya</string>
     <string name="lain_masukkan">Masukkan file ekspor</string>
     <string name="lain_masukkan_isi">Kembalikan catatan dari file Excel Kloply</string>
     <string name="masukkan_membaca">Membaca file…</string>

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.GagalBaca
+import app.kloply.mesin.Lembaran
 import app.kloply.mesin.Salinan
 import app.kloply.mesin.bacaBerkas
 import app.kloply.mesin.bacaSemua
@@ -31,20 +32,27 @@ fun IsiCadangan.jadiTeks(dibuat: Instant): String =
     JSONObject().put("dibuat", dibuat.toEpochMilli()).put("isi", JSONObject().also { o -> butir().forEach { o.put(it.kunci, it.data) } }).toString()
 
 fun bukaEkspor(dari: InputStream): HasilBuka = try {
-    when (val s = bukaSalinan(bacaBerkas(dari.use(::bacaSemua)))) {
-        is Salinan.Ada -> JSONObject(s.isi).let { o ->
-            val isi = o.getJSONObject("isi")
-            HasilBuka.Siap(IsiFile(Instant.ofEpochMilli(o.getLong("dibuat")), IsiCadangan.dari(isi.keys().asSequence().associateWith(isi::getJSONObject))))
-        }
-        Salinan.LebihBaru -> HasilBuka.Gagal(R.string.masukkan_lebih_baru)
-        Salinan.TidakAda -> HasilBuka.Gagal(R.string.masukkan_bukan)
-    }
+    bukaEkspor(bacaBerkas(dari.use(::bacaSemua))) ?: HasilBuka.Gagal(R.string.masukkan_bukan)
 } catch (_: GagalBaca) {
     HasilBuka.Gagal(R.string.masukkan_bukan)
 } catch (_: IOException) {
     HasilBuka.Gagal(R.string.masukkan_gagal)
 } catch (_: SecurityException) {
     HasilBuka.Gagal(R.string.masukkan_gagal)
+}
+
+/** Null bila bukan file ekspor Kloply. */
+fun bukaEkspor(lembar: List<Lembaran>): HasilBuka? = try {
+    when (val s = bukaSalinan(lembar)) {
+        is Salinan.Ada -> JSONObject(s.isi).let { o ->
+            val isi = o.getJSONObject("isi")
+            HasilBuka.Siap(IsiFile(Instant.ofEpochMilli(o.getLong("dibuat")), IsiCadangan.dari(isi.keys().asSequence().associateWith(isi::getJSONObject))))
+        }
+        Salinan.LebihBaru -> HasilBuka.Gagal(R.string.masukkan_lebih_baru)
+        Salinan.TidakAda -> null
+    }
+} catch (_: IOException) {
+    HasilBuka.Gagal(R.string.masukkan_bukan)
 } catch (_: JSONException) {
     HasilBuka.Gagal(R.string.masukkan_bukan)
 }

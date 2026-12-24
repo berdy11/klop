@@ -29,6 +29,7 @@ import app.kloply.mesin.KataFoto
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.bacaBerkas
 import app.kloply.mesin.kenaliLaporan
+import app.kloply.mesin.tulisExcel
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -45,6 +46,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -78,7 +80,9 @@ class ImporTest {
         s.jam = LocalTime.of(22, 0)
         s.pasangContoh(daftar)
         if (setup) s.langkah = LangkahSetup.JUAL else s.selesai = true
-        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, s, Setelan(DrafHp(konteks, "setelan")))
+        val setelan = Setelan(DrafHp(konteks, "setelan"))
+        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, s, setelan,
+            isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan, {}, Dispatchers.Unconfined))
     }
 
     private val perTransaksi = """
@@ -181,6 +185,28 @@ class ImporTest {
         BasisData(konteks).use { it.gantiSemua(kembali, emptyMap()) }
         assertTrue(usaha().jual.diabaikan("Biaya bungkus"))
         assertEquals(2, usaha().jual.perluCocok.size)
+    }
+
+    /** Di HP baru, file ekspor biasanya dibuka langsung dari WhatsApp. Lembar catatannya mirip laporan penjualan. */
+    @Test fun fileEksporKloplyBukanLaporanPenjualan() {
+        val u = usaha()
+        u.buku.tambah(JenisCatatan.BELANJA, "Susu UHT full cream", 1.0, "kotak", 85_000, saat)
+        val file = ByteArrayOutputStream().also { tulisExcel(Ekspor(u).tabel(konteks.resources), it) }.toByteArray()
+        val dari = Uri.parse("content://com.whatsapp.provider.media/item/7")
+        shadowOf(konteks.contentResolver).registerInputStreamSupplier(dari) { ByteArrayInputStream(file) }
+        val isian = IsianImpor(AsalImpor.FILE, dari)
+        val tahap = runBlocking { bacaImpor(isian, konteks.contentResolver, u.daftar, u.jual) { null } }
+        assertEquals("Kedai Teduh", ((tahap as TahapImpor.FileKloply).hasil as HasilBuka.Siap).file.isi.namaUsaha)
+        isian.nama = "Kloply Kedai Teduh 2026-12-18.xlsx"
+        isian.tahap = tahap
+        aturan.setContent { TemaKloply(false) { Box(Modifier.fillMaxSize().latarCahaya()) { LayarImpor(isian, {}, {}, u, SnackbarHostState(), {}, {}) {} } } }
+        aturan.onNodeWithText("Ini file ekspor Kloply").assertIsDisplayed()
+        aturan.terbaca("impor-file-kloply")
+        aturan.onRoot().captureRoboImage("build/tangkapan/impor-file-kloply.png")
+        aturan.onNodeWithText("Lihat isinya").performClick()
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Ganti isi HP ini").assertIsDisplayed()
+        captureScreenRoboImage("build/tangkapan/impor-file-kloply-isi.png")
     }
 
     @Test fun sebabGagalDisebut() {

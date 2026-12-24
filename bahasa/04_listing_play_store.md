@@ -1,6 +1,8 @@
 # Kloply: listing Play Store (ID + EN)
 
-Status: **v0.1, 19 Des 2026**. Draf siap uji. Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
+Status: **v0.2, 25 Des 2026**. Setiap kalimat dan gambar dicocokkan dengan aplikasi yang dirakit (TOK-2 di `kebijakan/google_play.md`). Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
+
+**Yang dipakai saat rilis pertama hanya versi Indonesia.** Aplikasinya belum punya teks berbahasa Inggris, jadi naskah EN di §4 disimpan dulu dan belum boleh dipasang. [D] (perlu disetujui pemilik)
 
 ## 0. Aturan yang berlaku
 
@@ -22,10 +24,10 @@ Status: **v0.1, 19 Des 2026**. Draf siap uji. Jumlah karakter dihitung dengan sk
 
 | Bahasa | Teks | Karakter |
 |---|---|---|
-| ID | **Kloply: Cek Selisih Stok Kafe** | 27 |
-| EN | **Kloply: Cafe Stock Variance** | 25 |
+| ID | **Kloply: Cek Selisih Stok Kafe** | 29 |
+| EN | **Kloply: Cafe Stock Variance** | 27 |
 
-Catatan EN: di UI berbahasa Inggris dipakai "gap"; di judul toko dipakai "variance" karena istilah itu yang dicari pengelola F&B berbahasa Inggris (*actual vs theoretical variance*). [K]
+Catatan EN: di UI berbahasa Inggris nanti dipakai "gap"; di judul toko dipakai "variance" karena istilah itu yang dicari pengelola F&B berbahasa Inggris (*actual vs theoretical variance*). [K]
 
 ## 2. Deskripsi singkat
 
@@ -33,7 +35,7 @@ Catatan EN: di UI berbahasa Inggris dipakai "gap"; di judul toko dipakai "varian
 |---|---|---|
 | **ID (dipakai)** | **Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya** | 74 |
 | ID (cadangan A/B) | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 |
-| **EN (dipakai)** | **See which ingredients go missing each week, in money, from your POS report** | 74 |
+| EN (disimpan) | See which ingredients go missing each week, in money, from your POS report | 74 |
 
 Alasan versi ID: memuat frasa pencarian "selisih stok kafe" di depan, lalu janji produk (bahan apa + berapa rupiah) tanpa klaim hemat. Versi cadangan untuk uji A/B di Play Console (*store listing experiments*). Draf yang ditolak karena >80 karakter ada di §7.
 
@@ -45,52 +47,53 @@ Ramai terus, tapi kok uangnya nggak ada?
 Aplikasi kasir menghitung omzet. Kloply menghitung bahan yang hilang.
 
 Kloply membandingkan dua angka untuk setiap bahan:
-• Seharusnya terpakai: porsi terjual dari laporan kasir × resep
+• Seharusnya terpakai: porsi terjual × resep
 • Sebenarnya terpakai: stok awal + belanja − stok akhir
 
-Selisihnya ditampilkan dalam rupiah, per bahan, lengkap dengan kemungkinan sebabnya. Misalnya: takaran resep beda dengan kebiasaan dapur, ada bahan basi yang belum dicatat, atau belanja tercatat dua kali.
+Selisihnya ditampilkan dalam rupiah, per bahan, lengkap dengan kemungkinan sebabnya. Misalnya takaran lebih besar dari resep, bahan basi yang belum dicatat, atau belanja yang tercatat dua kali.
 
-APA YANG BISA DILAKUKAN KLOP
-• Membaca file laporan penjualan (CSV/XLSX) dari aplikasi kasirmu, atau rekap tutup toko yang kamu isi sendiri
-• Mencocokkan nama menu sekali, lalu mengingatnya
-• Resep contoh untuk kafe dan resto, tinggal kamu sesuaikan
-• Hitung stok di HP: Kloply memilih bahan termahal dulu, jadi tidak perlu menghitung semuanya tiap minggu
-• Catat belanja dan bahan terbuang (basi, tumpah, gagal) dengan beberapa ketuk
-• Status per bahan: Aman, Perhatikan, Cek
-• Kartu ringkasan mingguan untuk dikirim lewat WhatsApp, ada versi untuk tim tanpa angka omzet
+CARA KERJANYA
+1. Tulis resep menu yang paling laku. Ada resep contoh yang tinggal kamu sesuaikan.
+2. Masukkan penjualan. Pakai file laporan dari aplikasi kasirmu, foto laporannya, catatan tutup toko dari WhatsApp, atau ketik sendiri.
+3. Hitung stok dari HP, lalu hitung lagi seminggu kemudian.
+Setelah hitungan kedua, laporan pertamamu muncul.
+
+YANG BISA KAMU LAKUKAN
+• Lihat bahan mana yang paling banyak hilang, dan berapa rupiahnya
+• Cari sebabnya dari petunjuk yang bisa dicek satu per satu
+• Kirim link hitung ke karyawan. Mereka menghitung dari HP sendiri, tanpa akun dan tanpa memasang aplikasi
+• Catat belanja, bahan terbuang, dan makan karyawan dengan beberapa ketuk
+• Lihat modal per porsi dan untung setiap menu
+• Buka Rapor Menu: menu mana yang laris dan untung, dan mana yang laris tapi untungnya tipis
+• Coba naikkan harga di simulasi sebelum mengubah harga jual
+• Kirim ringkasan mingguan lewat WhatsApp. Ada versi untuk tim, tanpa angka rupiah
 
 ADIL UNTUK TIM
-Kloply menampilkan selisih per bahan, bukan per orang. Setiap angka punya jejak: dicatat siapa, kapan, dari mana. Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.
+Kloply menampilkan selisih per bahan, bukan per orang. Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.
 
 JUJUR SOAL ANGKA
-• Empat periode pertama adalah masa kalibrasi: Kloply mempelajari angka normal usahamu sendiri sebelum memberi status Cek
-• Rumus bisa diketuk dan dilihat
-• Laporan menyebut berapa persen biaya bahan yang ikut dihitung
+• Cara menghitungnya bisa kamu buka di setiap bahan
+• Sampai empat laporan pertama, Kloply masih mengenali kebiasaan usahamu, jadi belum ada bahan yang ditandai Selisih besar
+• Angka perkiraan ditulis sebagai perkiraan
+• Angka yang kurang jelas di foto ditandai supaya kamu cek dulu
 
-TETAP JALAN TANPA INTERNET
-Data tersimpan di HP. Masuk dengan akun kalau mau cadangan atau dipakai bersama kepala cabang. Tidak perlu KTP atau rekening untuk mulai.
+BISA TANPA INTERNET
+Catatanmu tersimpan di HP dan bisa dipakai tanpa akun. Foto laporan juga dibaca di HP, tidak dikirim ke mana pun. Masuk dengan Google atau email kalau kamu mau punya cadangan. Internet hanya diperlukan untuk masuk, cadangan, dan link hitung.
 
-PAKET
-• Gratis: 1 outlet, 15 bahan pantauan, semua fungsi cek selisih
-• Pro: bahan tanpa batas, link hitung untuk karyawan, Rapor Menu
-• Usaha: sampai 3 outlet
-Pro bisa dicoba 14 hari.
+Kloply tidak menggantikan aplikasi kasirmu. Tetap pakai kasir yang sekarang.
 
-Kloply tidak menggantikan aplikasi kasirmu. Tetap pakai kasir yang sekarang; Kloply membaca laporannya.
-
-Cocok untuk kafe, kedai kopi, warung makan, dan resto kecil dengan 1–3 outlet.
+Cocok untuk kafe, kedai kopi, warung makan, dan resto kecil.
 ```
 
 Catatan:
 - Kalimat pembuka memakai "nggak" sebagai kutipan suara pemilik (pemicu unduh di 00_konsep §4). Ini satu-satunya ragam cakap di listing; di UI tidak dipakai. [K]
-- Daftar fitur hanya berisi yang ada di MVP (02_rancangan_produk §3). **Rapor Menu ada di "Versi berikutnya"**: hapus baris itu dari Paket bila Rapor Menu belum rilis. [K]
+- **Paket dan harga belum disebut**, karena layar belinya belum ada di aplikasi (TOK-2). Setelah paywall dirilis, tambahkan bagian PAKET dan sebut fitur mana yang berbayar (TOK-3).
+- **Belum disebut karena belum ada di aplikasi:** beberapa cabang, kepala cabang, dan mata uang selain rupiah.
+- Dihapus dari v0.1 karena tidak cocok dengan aplikasinya: "Kloply memilih bahan termahal dulu", status "Aman, Perhatikan, Cek", dan "dicatat siapa, kapan, dari mana".
 - "WhatsApp" ditulis penuh di listing (nama produk pihak ketiga yang menyebut fungsi berbagi, bukan perbandingan). Logo WhatsApp tidak dipakai. [K]
-- Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, resep, HPP (lihat versi alternatif), bahan terbuang, laporan kasir, kafe, kedai kopi, resto, outlet, omzet*.
+- Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, resep, modal per porsi, bahan terbuang, laporan kasir, kafe, kedai kopi, resto*.
 
-Tambahan opsional (pakai bila HPP perlu masuk pencarian): ganti baris resep menjadi
-`• Resep contoh dan modal per porsi (HPP) untuk kafe dan resto, tinggal kamu sesuaikan`.
-
-## 4. Deskripsi panjang (EN)
+## 4. Deskripsi panjang (EN, disimpan sampai aplikasinya berbahasa Inggris)
 
 ```
 Busy every day, but where did the money go?
@@ -98,40 +101,42 @@ Busy every day, but where did the money go?
 Your POS counts sales. Kloply counts the stock that went missing.
 
 For each ingredient, Kloply compares two numbers:
-• Should have used: servings sold from your POS report × recipe
+• Should have used: servings sold × recipe
 • Actually used: opening stock + purchases − closing stock
 
-The gap is shown in money, per ingredient, with possible causes. For example: the recipe portion differs from what the kitchen really uses, spoiled stock wasn't logged, or a purchase was entered twice.
+The gap is shown in money, per ingredient, with possible causes. For example: portions larger than the recipe, spoiled stock that wasn't logged, or a purchase entered twice.
 
-WHAT KLOP DOES
-• Reads sales report files (CSV/XLSX) exported from your POS, or an end-of-day recap you fill in yourself
-• Matches menu names once and remembers them
-• Sample recipes for cafes and small restaurants that you adjust
-• Stock counts on your phone: Kloply starts with your costliest ingredients, so you don't count everything every week
-• Log purchases and waste (spoiled, spilled, remade) in a few taps
-• A status for each ingredient: OK, Watch, Check
-• A weekly summary card to share on WhatsApp, with a team version that hides sales figures
+HOW IT WORKS
+1. Write the recipes of your best-selling items. Sample recipes are there to adjust.
+2. Add your sales. Use the report file from your POS, a photo of the report, an end-of-day message from WhatsApp, or type it in.
+3. Count your stock on your phone, then count again a week later.
+Your first report appears after the second count.
+
+WHAT YOU CAN DO
+• See which ingredients go missing most, and what they cost
+• Look for the cause with clues you can check one by one
+• Send a count link to staff. They count on their own phones, with no account and no app to install
+• Log purchases, waste, and staff meals in a few taps
+• See the cost per serving and the profit of every menu item
+• Open the menu report card: what sells and earns, and what sells but earns little
+• Try a price increase in a simulation before changing your price
+• Share a weekly summary on WhatsApp, with a team version that hides money
 
 FAIR TO YOUR TEAM
-Kloply shows gaps per ingredient, not per person. Every number has a trail: who entered it, when, and from where. A gap is a lead to check, not proof to dock anyone's pay.
+Kloply shows gaps per ingredient, not per person. A gap is a lead to check, not proof to dock anyone's pay.
 
 HONEST NUMBERS
-• The first four periods are a learning period: Kloply learns what's normal for your place before showing any Check status
-• Tap any number to see the formula
-• Each report says what share of ingredient cost was counted
+• Open the calculation behind every ingredient
+• For the first four reports, Kloply is still learning what's normal for your place, so nothing is marked as a large gap yet
+• Estimates are labelled as estimates
+• Unclear numbers in a photo are flagged for you to check
 
 WORKS WITHOUT INTERNET
-Data stays on your phone. Sign in if you want a backup or to share it with branch managers. No ID or bank details needed to start.
+Your records stay on your phone and you can use the app without an account. Photos of reports are also read on the phone and sent nowhere. Sign in with Google or email if you want a backup. Internet is only needed for signing in, backups, and count links.
 
-PLANS
-• Free: 1 outlet, 15 tracked ingredients, every gap-checking feature
-• Pro: unlimited ingredients, count links for staff, menu report card
-• Business: up to 3 outlets
-Try Pro for 14 days.
+Kloply doesn't replace your POS. Keep using it.
 
-Kloply doesn't replace your POS. Keep using it; Kloply reads its reports.
-
-Made for cafes, coffee shops, and small restaurants with 1–3 outlets. Amounts are shown in Indonesian rupiah.
+Made for cafes, coffee shops, and small restaurants. Amounts are shown in Indonesian rupiah.
 ```
 
 Catatan EN: baris terakhir "Amounts are shown in Indonesian rupiah" wajib selama Kloply belum mendukung mata uang lain, agar listing akurat untuk pengguna luar negeri. [K; Play: listing harus mencerminkan fungsi nyata]
@@ -145,44 +150,47 @@ Kalimat yang **boleh** ditambahkan setelah impor setiap kasir terbukti jalan den
 
 Status: **belum pasti.** Play melarang perbandingan dengan aplikasi lain dan penggunaan merek yang menyesatkan; pernyataan kecocokan faktual + penafian kemungkinan besar aman, tetapi tidak ada contoh tertulis di halaman kebijakan yang dibaca. Putuskan setelah cek ulang kebijakan dan, bila ragu, hapus. Merek **tidak pernah** masuk judul, deskripsi singkat, atau screenshot. [K]
 
-## 6. Teks headline screenshot
+## 6. Gambar toko
 
-Aturan [K, dari Play-best "teks minim"]: ≤6 kata, satu baris di thumbnail bila bisa, maksimal dua baris; angka contoh di layar adalah data demo yang realistis dan **diberi label kecil "Contoh data"** di pojok bila angkanya mencolok. Tanpa harga, tanpa "gratis", tanpa "#1".
+Sumbernya di `desain/toko/`: `gambar.html?n=1` sampai `8` untuk screenshot, `grafis-fitur.html`, dan `ikon.html`. Hasil jadinya di `desain/toko/hasil/`, dibuat dengan `desain/toko/rakit.sh`. Layarnya potret dari aplikasi yang sebenarnya (`LayarTest.kt`, tes berawalan `toko`), bukan gambar tangan. Kalau tampilan aplikasinya berubah, jalankan lagi tesnya, salin potretnya ke `desain/toko/layar/`, lalu rakit ulang.
+
+Aturan [K, dari Play-best "teks minim"]: ≤6 kata, paling banyak dua baris; semua angka milik satu usaha rekaan (Kedai Teduh) yang cocok antar gambar, dan setiap gambar diberi tulisan kecil **"Contoh data"**. Tanpa harga, tanpa "gratis", tanpa "#1", tanpa bingkai HP, tanpa logo pihak lain.
 
 Urutan: 3 pertama paling penting (terlihat di hasil pencarian).
 
-| # | Layar yang ditampilkan | Headline ID | Kata | Headline EN | Kata |
+| # | Layar | Headline ID | Kata | Teks alternatif (≤140) | Karakter |
 |---|---|---|---|---|---|
-| 1 | Beranda: angka "Bahan hilang minggu ini" + batang seharusnya vs sebenarnya | **Bahan hilang minggu ini, dalam rupiah** | 6 | **See weekly stock loss in money** | 6 |
-| 2 | Daftar 3 bahan bocor terbesar | **Tahu bahan mana yang bocor** | 5 | **Know which ingredient is leaking** | 5 |
-| 3 | Detail bahan: kemungkinan sebab + label keyakinan + kalimat "bukan bukti" | **Petunjuk sebab, bukan tuduhan** | 4 | **Clues to the cause, not blame** | 6 |
-| 4 | Layar hitung stok dengan tombol −/+ besar | **Cukup hitung bahan termahal** | 4 | **Count only your costliest ingredients** | 5 |
-| 5 | Impor laporan: langkah "Membaca 412 baris…" + rekap manual | **Pakai laporan kasir atau rekap manual** | 6 | **Use your POS report or notes** | 6 |
-| 6 | Kartu WA versi Pemilik & Tim | **Kirim ringkasan mingguan lewat WhatsApp** | 5 | **Share a weekly summary on WhatsApp** | 6 |
-| 7 | Masa kalibrasi + rumus yang diketuk | **Angka bisa dicek, rumus terbuka** | 5 | **Every number shows its formula** | 5 |
-| 8 | (setelah Rapor Menu rilis) Rapor Menu 4 label | **Menu laris belum tentu untung** | 5 | **Best sellers aren't always profitable** | 5 |
+| 1 | Beranda | **Bahan hilang minggu ini, dalam rupiah** | 6 | Beranda Kloply: bahan hilang Rp336.400 pada 12–18 Des, turun dari laporan sebelumnya, dengan garis tren lima minggu | 115 |
+| 2 | Beranda, daftar bahan | **Tahu bahan mana yang bocor** | 5 | Daftar bahan bocor terbesar: gula aren cair Rp130.500, lalu susu, sirup pandan, gelas, dan es krim, masing-masing dengan nilainya | 129 |
+| 3 | Rincian satu bahan | **Petunjuk sebab, bukan tuduhan** | 4 | Rincian gula aren cair: seharusnya terpakai 7,75 liter, sebenarnya 10 liter, diikuti kemungkinan sebabnya | 105 |
+| 4 | Hitung stok | **Hitung stok cukup dari HP** | 5 | Layar hitung stok susu: tombol kurang dan tambah yang besar, pilihan seperempat sampai utuh, terisi 7¼ kotak | 108 |
+| 5 | Penjualan | **Dari file kasir, foto, atau catatan** | 6 | Layar penjualan dengan pilihan dari file kasir, dari foto, dan tempel catatan WhatsApp, lalu jumlah porsi setiap menu | 117 |
+| 6 | Kartu WA | **Kirim ringkasan lewat WhatsApp** | 4 | Kartu ringkasan 12–18 Des untuk dikirim lewat WhatsApp, dengan pilihan Versi Pemilik dan Versi Tim | 98 |
+| 7 | Cara hitungnya | **Angka bisa dicek, rumus terbuka** | 5 | Cara menghitung gula aren cair: stok awal ditambah belanja, dikurangi stok akhir, lalu dibandingkan dengan resep | 112 |
+| 8 | Rapor Menu | **Menu laris belum tentu untung** | 5 | Rapor Menu kopi: gelembung setiap menu dikelompokkan menjadi andalan, laris, untung besar, dan kurang laku | 106 |
 
-Hubungan dengan 5 judul pertanyaan di 00_konsep §3:
-- Judul pertanyaan itu (10–13 kata) **terlalu panjang untuk thumbnail**. Pakai sebagai: grafis fitur (feature graphic), pembuka video promo, dan konten TikTok/Reels.
-- #3 "Siapa yang harus ganti minus?" diubah menjadi "Petunjuk sebab, bukan tuduhan", karena teks screenshot tidak boleh terkesan mencari orang.
-- #5 "Pakai Moka, Majoo, atau nota tulis tangan?" diubah karena nama merek lain tidak masuk screenshot.
+Grafis fitur (1024 × 500): **Lihat bahan yang hilang tiap minggu**. Teks alternatif: "Logo Kloply dan dua toples biji kopi. Isi toples kanan lebih sedikit daripada garis tandanya" (92 karakter).
+
+Yang berubah dari v0.1:
+- #4 "Cukup hitung bahan termahal" diganti, karena aplikasinya menghitung semua bahan yang dipilih pengguna.
+- #5 menyebut foto dan catatan, karena keduanya sekarang bisa dibaca.
+- Headline bahasa Inggris disimpan sampai aplikasinya berbahasa Inggris: See weekly stock loss in money · Know which ingredient is leaking · Clues to the cause, not blame · Count stock on your phone · From a POS file, photo, or notes · Share a summary on WhatsApp · Every number shows its formula · Best sellers aren't always profitable.
+
+Judul berbentuk pertanyaan di 00_konsep §3 terlalu panjang untuk thumbnail; tetap dipakai untuk video dan konten.
 
 ## 7. Hitungan karakter (skrip)
 
-Dihitung dengan `printf '%s' "teks" | wc -m` (karakter Unicode, spasi ikut).
+Dihitung sebagai karakter Unicode, spasi ikut.
 
 | Teks | Karakter | Status |
 |---|---|---|
-| Kloply: Cek Selisih Stok Kafe | 27 | lolos (≤30) |
-| Kloply: Cafe Stock Variance | 25 | lolos |
+| Kloply: Cek Selisih Stok Kafe | 29 | lolos (≤30) |
+| Kloply: Cafe Stock Variance | 27 | lolos |
 | Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya | 74 | lolos (≤80) |
 | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 | lolos |
 | See which ingredients go missing each week, in money, from your POS report | 74 | lolos |
-| Lihat berapa rupiah bahan hilang tiap minggu, dari laporan kasir dan hitung stok. | 81 | **ditolak** |
-| Cek selisih stok kafe dalam rupiah: bahan apa yang hilang dan kemungkinan sebabnya | 82 | **ditolak** |
-| See how much stock goes missing each week, from your POS report and a quick count | 81 | **ditolak** |
 
-Deskripsi panjang: ID 2.034 karakter, EN 2.009 karakter (jauh di bawah batas 4.000); hitung ulang bila diubah.
+Deskripsi panjang: ID 2269 karakter, EN 2189 karakter (batas 4.000); hitung ulang bila diubah.
 
 ## 8. Kata kunci yang wajar (riset belum ada)
 

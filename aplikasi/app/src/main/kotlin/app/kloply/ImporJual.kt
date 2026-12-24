@@ -66,6 +66,8 @@ sealed interface TahapImpor {
     data object Tempel : TahapImpor
     data object Membaca : TahapImpor
     data class Gagal(val sebab: GagalImpor) : TahapImpor
+    /** File ekspor Kloply sendiri, misalnya dibuka dari WhatsApp di HP baru. Isinya catatan, bukan laporan penjualan. */
+    class FileKloply(val hasil: HasilBuka) : TahapImpor
     /** Lebih dari satu kolom mungkin berisi jumlah terjual. */
     class PilihKolom(val laporan: LaporanKasir) : TahapImpor
     class Cek(val isi: CekImpor) : TahapImpor
@@ -263,6 +265,7 @@ suspend fun bacaImpor(
     } catch (_: SecurityException) {
         return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
     }
+    withContext(Dispatchers.Default) { bukaEkspor(lembar) }?.let { return TahapImpor.FileKloply(it) }
     val laporan = withContext(Dispatchers.Default) { kenaliLaporan(lembar) }
     if (laporan == null) {
         // Rekap yang disimpan sebagai file teks tetap bisa dibaca baris per baris.

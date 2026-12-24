@@ -238,6 +238,17 @@ fun LayarImpor(
                         TombolKedua(stringResource(R.string.impor_ketik), Modifier.fillMaxWidth(), onClick = onKetik)
                     }
                 }
+                is TahapImpor.FileKloply -> {
+                    var melihat by remember { mutableStateOf(false) }
+                    Isi(stringResource(R.string.impor_kloply), stringResource(R.string.impor_kloply_ket)) {
+                        if (isian.nama.isNotEmpty()) Text(isian.nama, Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
+                    }
+                    KakiLayar {
+                        if (usaha.isiHp != null) TombolUtama(stringResource(R.string.impor_kloply_lihat), Modifier.fillMaxWidth()) { melihat = true }
+                        TombolKedua(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = pilihFile)
+                    }
+                    if (melihat) LembarMasukkan(usaha, tahap.hasil, { melihat = false }, pilihFile)
+                }
                 is TahapImpor.PilihKolom -> TahapKolom(tahap.laporan) { k ->
                     kolom[tahap.laporan.sidik] = k
                     lingkup.launch { isian.tahap = cekLaporan(tahap.laporan, k, daftar, jual) }
