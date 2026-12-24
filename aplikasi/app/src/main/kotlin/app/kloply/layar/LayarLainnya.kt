@@ -1,6 +1,5 @@
 package app.kloply.layar
 
-import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -50,6 +50,9 @@ import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolBahaya
 import app.kloply.tema.TombolTeks
+import app.kloply.tema.adaMotorGetar
+import app.kloply.tema.bunyiTertahan
+import app.kloply.tema.getarTertahan
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import app.kloply.tema.skalaGerakHp
@@ -140,14 +143,20 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     stringResource(R.string.lain_mode), stringResource(if (gelap) R.string.lain_mode_gelap else R.string.lain_mode_terang),
                     gelap, { setelan.mode = if (it) ModeTampilan.GELAP else ModeTampilan.TERANG },
                 )
+                val konteks = LocalContext.current
+                // Dibaca lagi setiap kali layarnya kembali di depan, misalnya setelah tombol senyap ditekan.
+                val didepan = LocalWindowInfo.current.isWindowFocused
+                val bunyiDiam = remember(didepan) { bunyiTertahan(konteks) }
+                val getarDiam = remember(didepan) { getarTertahan(konteks) }
                 BarisSakelar(
-                    stringResource(R.string.lain_suara), stringResource(if (setelan.suara) R.string.lain_suara_aktif else R.string.lain_suara_mati),
+                    stringResource(R.string.lain_suara),
+                    stringResource(if (setelan.suara) bunyiDiam ?: R.string.lain_suara_aktif else R.string.lain_suara_mati),
                     setelan.suara, { setelan.suara = it },
                 )
-                // Di bawah Android 11 pola getarnya belum ada, jadi tidak ada yang bisa diatur (02_motion_interaksi.md §3).
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (remember { adaMotorGetar(konteks) }) {
                     BarisSakelar(
-                        stringResource(R.string.lain_getar), stringResource(if (setelan.getar) R.string.lain_getar_aktif else R.string.lain_getar_mati),
+                        stringResource(R.string.lain_getar),
+                        stringResource(if (setelan.getar) getarDiam ?: R.string.lain_getar_aktif else R.string.lain_getar_mati),
                         setelan.getar, { setelan.getar = it },
                     )
                 }

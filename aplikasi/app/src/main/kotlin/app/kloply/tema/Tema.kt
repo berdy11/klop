@@ -17,6 +17,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -183,8 +184,9 @@ fun TemaKloply(
     isi: @Composable () -> Unit,
 ) {
     val w = if (gelap) Gelap else Terang
-    val getarHp = LocalHapticFeedback.current
-    val getarnya = if (getar) getarHp else TanpaGetar
+    val bawaan = LocalHapticFeedback.current
+    val layar = LocalView.current
+    val getarnya = remember(getar, layar, bawaan) { if (getar) GetarHp(layar, bawaan) else TanpaGetar }
     val umpan = remember(bunyi, getarnya) { Umpan(bunyi, getarnya) }
     val skema = (if (gelap) darkColorScheme() else lightColorScheme()).copy(
         primary = w.aksen, onPrimary = w.diAtasAksen,

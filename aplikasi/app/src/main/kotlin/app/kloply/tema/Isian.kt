@@ -1,6 +1,5 @@
 package app.kloply.tema
 
-import android.os.Build
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -98,7 +97,7 @@ internal fun tekanLama(sumber: InteractionSource, aktif: Boolean, onDitahan: () 
                 if (!mengulang[0]) ditahan()
                 mengulang[0] = true
                 kini()
-                getar.detik(sering = true)
+                getar.detik()
                 delay(jeda.toLong())
                 jeda = maxOf(JEDA_AKHIR, jeda * 0.75f)
             }
@@ -106,19 +105,15 @@ internal fun tekanLama(sumber: InteractionSource, aktif: Boolean, onDitahan: () 
     }
     return {
         if (!mengulang[0]) {
-            getar.detik(sering = false)
+            getar.detik()
             kini()
         }
         mengulang[0] = false
     }
 }
 
-/** Getar halus hanya ada mulai Android 14; di bawahnya lebih baik tanpa getar (02_motion_interaksi.md). */
-private fun HapticFeedback.detik(sering: Boolean) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        performHapticFeedback(if (sering) HapticFeedbackType.SegmentFrequentTick else HapticFeedbackType.SegmentTick)
-    }
-}
+/** Satu langkah atau satu pilihan berganti. */
+internal fun HapticFeedback.detik() = performHapticFeedback(HapticFeedbackType.SegmentTick)
 
 private const val JEDA_AWAL = 400f
 private const val JEDA_AKHIR = 80f
@@ -129,7 +124,7 @@ fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, ulang: Boolean = false,
     val w = Kloply.warna
     val getar = LocalHapticFeedback.current
     val sumber = remember { MutableInteractionSource() }
-    val aksi = if (ulang) tekanLama(sumber, aktif, onDitahan, onClick) else ({ getar.detik(sering = false); onClick() })
+    val aksi = if (ulang) tekanLama(sumber, aktif, onDitahan, onClick) else ({ getar.detik(); onClick() })
     Box(
         Modifier
             .size(56.dp)
@@ -206,12 +201,13 @@ fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -
 @Composable
 fun ChipPilihan(teks: String, aktif: Boolean, onPilih: () -> Unit) {
     val w = Kloply.warna
+    val getar = LocalHapticFeedback.current
     Box(
         Modifier
             .clip(SudutPilihan)
             .background(if (aktif) w.aksenPucat else w.kartu)
             .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.5f) else w.garis, SudutPilihan)
-            .selectable(aktif, role = Role.RadioButton, onClick = onPilih)
+            .selectable(aktif, role = Role.RadioButton) { getar.detik(); onPilih() }
             .heightIn(min = 48.dp)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

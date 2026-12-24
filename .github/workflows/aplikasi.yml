@@ -44,10 +44,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 9.9.4
+      - name: Siapkan kunci APK uji
+        if: matrix.nama == 'apk'
+        env:
+          KUNCI: ${{ secrets.KLOPLY_UJI_KUNCI }}
+        run: |
+          [ -n "$KUNCI" ] || exit 0
+          (umask 077; printf %s "$KUNCI" | base64 -d > "$RUNNER_TEMP/uji.p12")
+          echo "KLOPLY_UJI_BERKAS=$RUNNER_TEMP/uji.p12" >> "$GITHUB_ENV"
       - run: gradle ${{ matrix.tugas }} --continue --console=plain
         env:
+          KLOPLY_UJI_SANDI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_UJI_SANDI || '' }}
+          KLOPLY_NOMOR: ${{ github.run_number }}
           # Hanya untuk APK. Pengujian selalu memakai server tiruan.
           KLOPLY_SERVER_KUNCI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_SERVER_KUNCI || '' }}
+      - name: Periksa tanda tangan APK
+        if: matrix.nama == 'apk'
+        run: |
+          alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$alat/apksigner" verify --print-certs app/build/outputs/apk/uji/app-uji.apk | grep SHA-256 | tee /dev/stderr |
+            grep -q bced6fd9cb64e474ea61f574f5cfb82349be83ae2e9d995cf4c2a9ed3ac7bf13 ||
+            { [ -z "$KLOPLY_UJI_BERKAS" ] && echo "Memakai kunci debug"; }
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v7

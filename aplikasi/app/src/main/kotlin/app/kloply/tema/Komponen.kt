@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -218,6 +219,7 @@ fun TombolBahaya(teks: String, modifier: Modifier = Modifier, proses: Boolean = 
 @Composable
 fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle = HurufKloply.isi, onClick: () -> Unit) {
     val w = Kloply.warna
+    val getar = LocalHapticFeedback.current
     val sumber = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -225,7 +227,7 @@ fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle =
             .clip(SudutPilihan)
             .background(w.kartu)
             .border(1.dp, w.garis, SudutPilihan)
-            .clickable(sumber, null, role = Role.Button, onClick = onClick)
+            .clickable(sumber, null, role = Role.Button) { getar.detik(); onClick() }
             .heightIn(min = 48.dp)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

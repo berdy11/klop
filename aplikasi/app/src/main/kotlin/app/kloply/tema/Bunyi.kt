@@ -36,10 +36,10 @@ private data class Nada(
  * semua angkanya [D]. [sering]: boleh berbunyi beruntun, karena menandai langkah, bukan hasil.
  */
 enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = false) {
-    HAPUS,
-    URUNGKAN,
-    TAMBAH,
-    SIMPAN,
+    HAPUS(HapticFeedbackType.Confirm),
+    URUNGKAN(HapticFeedbackType.SegmentTick),
+    TAMBAH(HapticFeedbackType.Confirm),
+    SIMPAN(HapticFeedbackType.Confirm),
     KIRIM(HapticFeedbackType.Confirm),
     SETUJUI(HapticFeedbackType.Confirm),
     SALAH(HapticFeedbackType.Reject),
@@ -49,7 +49,7 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
     NYALA(HapticFeedbackType.ToggleOn, sering = true),
     MATI(HapticFeedbackType.ToggleOff, sering = true),
     /** Satu baris roda jam lewat. */
-    RODA(HapticFeedbackType.SegmentFrequentTick, sering = true),
+    RODA(HapticFeedbackType.SegmentTick, sering = true),
     ;
 
     private fun nada(): List<Nada> = when (this) {
@@ -120,7 +120,7 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
         private const val EKOR = .01
 
         /** Pengeras suara HP lebih pelan dari laptop tempat resepnya didengarkan [D]. */
-        private const val PENGUAT = 2.2
+        private const val PENGUAT = 3.6
     }
 }
 
@@ -232,7 +232,6 @@ internal fun wav(isi: ShortArray, laju: Int = Bunyi.LAJU): ByteArray {
 class Umpan(private val putar: (Bunyi, Int) -> Unit, private val getar: HapticFeedback?) {
     operator fun invoke(b: Bunyi, langkah: Int = 0) {
         putar(b, langkah)
-        // Di HP yang belum mengenalnya, sistem tidak melakukan apa-apa (02_motion_interaksi.md §3).
         b.getar?.let { getar?.performHapticFeedback(it) }
     }
 }

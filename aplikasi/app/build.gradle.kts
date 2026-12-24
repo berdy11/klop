@@ -15,7 +15,8 @@ android {
         applicationId = "app.kloply"
         minSdk = 26 // [D] Android 8: java.time dan font variabel tersedia tanpa pustaka tambahan.
         targetSdk = 36 // kebijakan/google_play.md TEK-1
-        versionCode = 1
+        // Nomornya naik di setiap rakitan, supaya APK uji yang baru selalu diterima HP sebagai pembaruan.
+        versionCode = providers.environmentVariable("KLOPLY_NOMOR").getOrElse("").toIntOrNull() ?: 1
         versionName = "0.1"
 
         // Kunci publik server tidak ditulis di repo: diisi dari rahasia GitHub Actions. Tanpa itu, akun tidak ditampilkan.
@@ -25,6 +26,17 @@ android {
         buildConfigField("String", "SERVER_KUNCI", "\"$kunci\"")
         // Halaman hitung untuk karyawan (web/hitung). Bila kosong, link hitung tidak ditampilkan.
         buildConfigField("String", "HITUNG_ALAMAT", "\"https://go.kloply.cloud\"")
+    }
+
+    // Kunci APK uji yang tetap, supaya APK baru bisa dipasang di atas yang lama tanpa menghapus catatan. Kuncinya di rahasia
+    // GitHub Actions, bukan di repo. Tanpa itu dipakai kunci debug, yang berganti di setiap mesin.
+    val kunciUji = providers.environmentVariable("KLOPLY_UJI_BERKAS").getOrElse("").trim()
+    if (kunciUji.isNotEmpty()) signingConfigs.create("uji") {
+        storeFile = file(kunciUji)
+        storeType = "pkcs12"
+        storePassword = providers.environmentVariable("KLOPLY_UJI_SANDI").get()
+        keyAlias = "uji"
+        keyPassword = storePassword
     }
 
     buildTypes {
@@ -41,7 +53,7 @@ android {
             // Nama kode tetap terbaca di laporan galat dan profil.
             proguardFile("uji.pro")
             applicationIdSuffix = ".uji"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("uji") ?: signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
     }

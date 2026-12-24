@@ -1,10 +1,12 @@
 package app.kloply
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,6 +25,7 @@ import app.kloply.tema.IsianUang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.angkaUang
+import app.kloply.tema.konstantaGetar
 import app.kloply.tema.wav
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -149,6 +152,19 @@ class UmpanTest {
             assertEquals(44 + isi.size * 2, w.size)
             assertEquals("RIFF", w.decodeToString(0, 4))
         }
+    }
+
+    /** Setiap getar yang dipakai ada di semua Android yang didukung: 8 sampai 16. */
+    @Test fun getarAdaDiSemuaAndroid() {
+        val mulai = mapOf(
+            HapticFeedbackConstants.VIRTUAL_KEY to 5, HapticFeedbackConstants.LONG_PRESS to 3, HapticFeedbackConstants.CONTEXT_CLICK to 23,
+            HapticFeedbackConstants.CONFIRM to 30, HapticFeedbackConstants.REJECT to 30, HapticFeedbackConstants.SEGMENT_TICK to 34,
+            HapticFeedbackConstants.TOGGLE_ON to 34, HapticFeedbackConstants.TOGGLE_OFF to 34,
+        )
+        val dipakai = Bunyi.entries.mapNotNull { it.getar }.toSet()
+        for (versi in 26..36) dipakai.forEach { assertTrue(mulai.getValue(konstantaGetar(it, versi)!!) <= versi, "$it di $versi") }
+        // Aksi yang berhasil selalu terasa.
+        listOf(Bunyi.SIMPAN, Bunyi.TAMBAH, Bunyi.HAPUS, Bunyi.KIRIM, Bunyi.SETUJUI).forEach { assertEquals(HapticFeedbackType.Confirm, it.getar) }
     }
 
     @Test fun bunyiYangSamaTidakBerulangTerus() {

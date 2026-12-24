@@ -5,7 +5,7 @@ name: Uji perangkat
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/perangkat.yml", "aplikasi/alat/perangkat.py"]
+    paths: [".github/workflows/perangkat.yml", "aplikasi/alat/perangkat.py", "aplikasi/alat/hp.py"]
 
 permissions:
   contents: read
@@ -27,22 +27,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Versi sebelum 24 Des 2026 yang dicoba pemilik, sebagai pembanding.
-          - { nama: lama, varian: debug, kode: efbd164 }
-          - { nama: baru, varian: uji, kode: "" }
+          - { nama: baru, varian: uji }
           # Sama dengan "baru", setelah Android mengolah kodenya (biasanya semalam setelah dipasang).
-          - { nama: terolah, varian: uji, kode: "" }
-          - { nama: profil, varian: uji, kode: "" }
+          - { nama: terolah, varian: uji }
+          - { nama: profil, varian: uji }
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.kode
-        run: |
-          cp aplikasi/alat/perangkat.py /tmp/perangkat.py
-          git fetch -q --depth 1 origin $(gh api repos/${{ github.repository }}/commits/${{ matrix.kode }} --jq .sha)
-          git checkout -q FETCH_HEAD
-          mkdir -p aplikasi/alat && cp /tmp/perangkat.py aplikasi/alat/perangkat.py
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

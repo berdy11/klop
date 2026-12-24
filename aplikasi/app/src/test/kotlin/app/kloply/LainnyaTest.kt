@@ -1,8 +1,10 @@
 package app.kloply
 
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Looper
+import android.os.Vibrator
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -272,8 +274,20 @@ class LainnyaTest {
         assertFalse(setelan().kurangiGerak)
     }
 
-    @Test @Config(sdk = [29])
-    fun getaranTidakDitawarkanBilaHpTidakPunya() {
+    /** Sakelarnya menyala, tetapi HP-nya sendiri yang diam: sebabnya ditulis. */
+    @Test fun hpYangDiamMenyebutSebabnya() {
+        konteks.getSystemService(AudioManager::class.java).ringerMode = AudioManager.RINGER_MODE_VIBRATE
+        Settings.System.putInt(konteks.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 0)
+        buka(siap())
+        gulir("Efek kaca")
+        aturan.onNodeWithText("HP-mu sedang mode getar", substring = true).assertIsDisplayed()
+        aturan.onNodeWithText("getar sentuhan mati di pengaturan HP", substring = true).assertIsDisplayed()
+        sakelar("Suara").performClick()
+        aturan.onNodeWithText("aplikasi tanpa bunyi", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun getaranTidakDitawarkanBilaHpTidakPunya() {
+        shadowOf(konteks.getSystemService(Vibrator::class.java)).setHasVibrator(false)
         buka(siap())
         gulir("Efek kaca")
         aturan.onNodeWithText("Getaran").assertDoesNotExist()
