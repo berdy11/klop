@@ -195,6 +195,7 @@ class CatatTest {
     private fun potret(nama: String, gelap: Boolean = false, isi: @Composable () -> Unit) {
         buka(gelap, isi)
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 

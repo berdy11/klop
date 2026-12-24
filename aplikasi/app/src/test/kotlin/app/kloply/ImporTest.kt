@@ -273,6 +273,7 @@ class ImporTest {
         val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(alamat(isi), null) }
         aturan.setContent { TemaKloply(false) { AlurUtama(u, titipan) } }
         tunggu("Yang mana jumlah terjual?")
+        aturan.terbaca("impor-kolom")
         aturan.onRoot().captureRoboImage("build/tangkapan/impor-kolom.png")
         ketuk("Takeaway")
         tunggu("Sudah benar?")
@@ -288,6 +289,7 @@ class ImporTest {
         aturan.waitUntil(5_000) { isian.tahap != TahapImpor.Membaca }
         siapkan()
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -318,9 +320,11 @@ class ImporTest {
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         aturan.onNodeWithContentDescription("Catat").performClick()
         aturan.waitForIdle()
+        aturan.terbaca("impor-catat")
         aturan.onRoot().captureRoboImage("build/tangkapan/impor-catat.png")
         ketuk("Cocokkan nama menu")
         aturan.waitForIdle()
+        aturan.terbaca("impor-tertinggal")
         captureScreenRoboImage("build/tangkapan/impor-tertinggal.png")
     }
 }

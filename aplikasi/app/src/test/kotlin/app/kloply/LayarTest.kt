@@ -156,6 +156,7 @@ class LayarTest {
 
     private fun potret(nama: String, gelap: Boolean = false, kaca: Boolean = true, isi: @Composable () -> Unit) {
         aturan.setContent { TemaKloply(gelap, kaca) { Box(Modifier.fillMaxSize().latarCahaya()) { isi() } } }
+        aturan.terbaca("$nama")
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -247,6 +248,7 @@ class LayarTest {
         // Digulir dari kepala, bukan dari daftar, supaya jarinya di mana pun tetap jalan.
         aturan.onNodeWithText("Bahan hilang minggu ini").performTouchInput { swipeUp(startY = 0f, endY = -900f, durationMillis = 600) }
         aturan.waitForIdle()
+        aturan.terbaca("beranda-digulir")
         aturan.onRoot().captureRoboImage("build/tangkapan/beranda-digulir.png")
     }
 
@@ -374,6 +376,7 @@ class LayarTest {
         val borang = Borang(jenis).apply(isi)
         aturan.setContent { TemaKloply(gelap) { LembarCatat(borang, pilihan, emptyList(), {}, {}, {}) } }
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -566,6 +569,7 @@ class LayarTest {
     private fun potretJendela(nama: String, gelap: Boolean = false, isi: @Composable () -> Unit) {
         aturan.setContent { TemaKloply(gelap) { isi() } }
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -773,6 +777,7 @@ class LayarTest {
         aturan.setContent { TemaKloply(false) { Jual(IsianJual(null, Rentang(des(12), des(18)), mapOf("contoh-menu-1" to "90")), j = j) } }
         aturan.onNodeWithText("Simpan").performClick()
         aturan.waitForIdle()
+        aturan.terbaca("lembar-bentrok")
         captureScreenRoboImage("build/tangkapan/lembar-bentrok.png")
     }
 
@@ -981,6 +986,7 @@ class LayarTest {
         pilih()
         aturan.mainClock.advanceTimeBy(1_000)
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         aturan.onAllNodes(isRoot())[0].captureRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -1012,6 +1018,7 @@ class LayarTest {
         aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
         aturan.onNodeWithContentDescription("6 Desember").performClick()
         aturan.waitForIdle()
+        aturan.terbaca("lembar-periode-kalender-gelap")
         captureScreenRoboImage("build/tangkapan/lembar-periode-kalender-gelap.png")
     }
 
@@ -1078,6 +1085,7 @@ class LayarTest {
             tungguKartu("Yang perlu kita cek bareng")
         }
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -1687,6 +1695,7 @@ class LayarTest {
         aturan.setContent { TemaKloply(true) { LembarRentang(duaMinggu, Rentang(des(5).minusDays(33), des(18)).hari, des(18), {}) {} } }
         aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
         aturan.waitForIdle()
+        aturan.terbaca("lembar-kalender-gelap")
         captureScreenRoboImage("build/tangkapan/lembar-kalender-gelap.png")
     }
 

@@ -30,6 +30,10 @@ android {
         require(bantuan.isEmpty() || bantuan.matches(Regex("[1-9][0-9]{7,14}"))) { "KLOPLY_BANTUAN_WA harus angka saja, diawali kode negara" }
         buildConfigField("String", "BANTUAN_WA", "\"$bantuan\"")
         buildConfigField("String", "HITUNG_ALAMAT", "\"https://go.kloply.cloud\"")
+        // Kebijakan privasi dan syarat baru ditautkan setelah halamannya bisa terbit (web/rakit.sh memakai syarat yang sama).
+        val naskah = providers.fileContents(rootProject.layout.projectDirectory.file("../web/identitas.properties")).asText.getOrElse("")
+            .lines().count { it.matches(Regex("(pengembang|kontak|berlaku)=\\s*\\S.*")) } == 3
+        buildConfigField("boolean", "KEBIJAKAN", "$naskah")
     }
 
     // Kunci APK uji yang tetap, supaya APK baru bisa dipasang di atas yang lama tanpa menghapus catatan. Kuncinya di rahasia

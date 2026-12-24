@@ -284,6 +284,7 @@ class SetupTest {
         }
         siapkan()
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -308,6 +309,7 @@ class SetupTest {
         aturan.setContent { TemaKloply(gelap) { LayarSetup(u, SnackbarHostState(), {}, {}, {}) } }
         aturan.onNodeWithContentDescription("Jam hitung stok, biasanya setelah tutup").performScrollTo().performClick()
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 

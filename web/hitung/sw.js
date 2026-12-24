@@ -7,7 +7,10 @@ self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(x => x !== NAMA).map(x => caches.delete(x)))).then(() => self.clients.claim()),
 ));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const { origin, pathname } = new URL(e.request.url);
+  if (e.request.method !== 'GET' || origin !== location.origin) return;
+  // Kebijakan privasi dan hapus akun selalu dari server; tanpa ini, sinyal lambat membuka halaman hitung sebagai gantinya.
+  if (e.request.mode === 'navigate' && !/^\/[123]?$/.test(pathname)) return;
   const jaringan = fetch(e.request);
   // Sinyal yang lambat tidak menahan halaman: setelah 3 detik [D] dipakai salinan di HP.
   const batas = new Promise((_, gagal) => setTimeout(gagal, 3000));

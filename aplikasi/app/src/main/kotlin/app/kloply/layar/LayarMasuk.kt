@@ -31,6 +31,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kloply.BuildConfig
 import app.kloply.Cadangan
 import app.kloply.HasilSambung
 import app.kloply.IsiCadangan
@@ -83,8 +85,9 @@ private const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan b
  * tombol yang belum berfungsi tidak ditampilkan (butir 86).
  */
 @Composable
-fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, onSelesai: () -> Unit) {
+fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, onSelesai: () -> Unit, kebijakan: Boolean = BuildConfig.KEBIJAKAN) {
     val w = Kloply.warna
+    val konteks = LocalContext.current
     val akun = cadangan.akun
     val lingkup = rememberCoroutineScope()
     val umpan = Kloply.umpan
@@ -189,6 +192,9 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
                 )
                 Text(stringResource(R.string.masuk_daftar), Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
                 Column(Modifier.padding(top = 28.dp)) { CatatanInfo(stringResource(R.string.masuk_data), null) {} }
+                if (kebijakan) TombolTeks(stringResource(R.string.privasi_judul), Modifier.offset(x = (-12).dp)) {
+                    if (!konteks.bukaAlamat(ALAMAT_PRIVASI)) gangguan = R.string.alamat_gagal
+                }
             }
             KakiLayar {
                 Kabar(gangguan.takeIf { !lembarKode }, proses)

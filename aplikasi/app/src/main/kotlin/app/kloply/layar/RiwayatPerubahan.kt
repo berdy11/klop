@@ -1,6 +1,7 @@
 package app.kloply.layar
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.kloply.JenisCatatan
@@ -20,7 +22,9 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.waktu
 import app.kloply.tema.ButirWaktu
 import app.kloply.tema.Lembar
+import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolTeks
+import app.kloply.tema.kaca
 import java.time.ZoneId
 
 /** Hanya yang berbeda yang ditulis: jumlahnya, rupiahnya, atau tanggalnya. */
@@ -61,4 +65,6 @@ private const val LANGKAH = 20
 
 @Composable
 fun LembarPerubahan(isi: List<Perubahan>, zona: ZoneId, onTutup: () -> Unit) =
-    Lembar(stringResource(R.string.ubah_judul), stringResource(R.string.ubah_ket), onTutup) { DaftarPerubahan(isi, zona, true, LANGKAH) }
+    Lembar(stringResource(R.string.ubah_judul), stringResource(R.string.ubah_ket), onTutup) {
+        Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu)) { DaftarPerubahan(isi, zona, true, LANGKAH) }
+    }

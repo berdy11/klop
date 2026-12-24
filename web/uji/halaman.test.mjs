@@ -2,7 +2,7 @@
 // playwright-core (Apache-2.0) hanya dipakai di sini, untuk menjalankan Chrome yang sudah ada di GitHub Actions; tidak ikut ke halaman.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
 import { acak, bukaRapat, kunciRapat } from '../hitung/relay.js';
@@ -63,6 +63,112 @@ test('setiap alamat kartu punya gambarnya sendiri', async () => {
     assert.equal(gambar.readUInt16BE(0), 0xFFD8);
     // Batas Meta 600 KB; beberapa sumber lain menyebut 300 KB (server/relay/README.md).
     assert.ok(gambar.length < 300_000, `kartu-${n}.jpg ${gambar.length} byte`);
+  }
+});
+
+test('kebijakan privasi hanya terbit dengan nama pengembang dan kontak', async () => {
+  const rakit = async isi => {
+    await writeFile('potret/identitas', isi);
+    execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji', IDENTITAS: 'uji/potret/identitas' } });
+    return readdir(new URL('../keluar/', import.meta.url));
+  };
+  await mkdir('potret', { recursive: true });
+  const naskah = ['privacy.html', 'terms.html', 'delete-account.html'];
+  const kosong = await rakit('pengembang=\nkontak=a@b.c\nberlaku=\n');
+  for (const n of [...naskah, 'hapus.js']) assert.ok(!kosong.includes(n), n);
+  const lengkap = await rakit('pengembang=Uji & <b>Coba</b> | \\1\r\nkontak=uji@contoh.com\r\nberlaku=1 Januari 2027\r\n');
+  for (const n of naskah) {
+    assert.ok(lengkap.includes(n), n);
+    const isi = await readFile(new URL('../keluar/' + n, import.meta.url), 'utf8');
+    assert.ok(!isi.includes('__'), n);
+    assert.ok(isi.includes('uji@contoh.com') && isi.includes('Kloply'), n);
+    if (n !== 'delete-account.html') assert.ok(isi.includes('Uji &amp; &lt;b>Coba&lt;/b> | \\1') && isi.includes('1 Januari 2027'), n);
+  }
+});
+
+/** Server akun palsu: yang dicatat hanya jalur dan isinya. */
+async function halamanHapus(jawab) {
+  const konteks = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const kiriman = [];
+  await konteks.route(server.alamat + '/**', r => {
+    const jalur = r.request().url().slice(server.alamat.length);
+    kiriman.push({ jalur, isi: r.request().postDataJSON(), masuk: r.request().headers().authorization ?? null });
+    const [status, isi] = jawab(jalur) ?? [200, {}];
+    return r.fulfill({ status, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'application/json', body: isi === null ? '' : JSON.stringify(isi) });
+  });
+  const h = await buka(situs.alamat + 'delete-account', konteks);
+  return { h, kiriman };
+}
+
+test('hapus akun lewat halaman web, tanpa aplikasi', async () => {
+  const { h, kiriman } = await halamanHapus(j => j.endsWith('/verify') ? [200, { access_token: 'tanda' }] : j.endsWith('akun_hapus') ? [204, null] : null);
+  await h.judul('Hapus akun Kloply');
+  await h.screenshot({ path: 'potret/hapus-akun.png', fullPage: true });
+  await h.getByLabel('Email akunmu').fill('salah');
+  await h.tekan('Kirim kode');
+  await h.getByText('Tulis email lengkapnya').waitFor();
+  assert.equal(kiriman.length, 0);
+  await h.getByLabel('Email akunmu').fill('uji@contoh.com');
+  await h.tekan('Kirim kode');
+  await h.judul('Tulis kodenya');
+  await h.getByLabel('Kode').fill('123 456');
+  await h.tekan('Lanjut');
+  await h.judul('Hapus akun uji@contoh.com?');
+  // Sampai di sini belum ada yang dihapus.
+  assert.ok(!kiriman.some(k => k.jalur.includes('akun_hapus')));
+  await h.screenshot({ path: 'potret/hapus-akun-pasti.png', fullPage: true });
+  await h.tekan('Hapus akun');
+  await h.judul('Akunmu sudah dihapus');
+  assert.deepEqual(kiriman, [
+    { jalur: '/auth/v1/otp', isi: { email: 'uji@contoh.com', create_user: false }, masuk: null },
+    { jalur: '/auth/v1/verify', isi: { type: 'email', email: 'uji@contoh.com', token: '123456' }, masuk: null },
+    { jalur: '/rpc/akun_hapus', isi: {}, masuk: 'Bearer tanda' },
+  ]);
+  assert.deepEqual(h.galat, []);
+});
+
+test('hapus akun: batal, email tidak dikenal, kode salah, dan tanpa sinyal', async () => {
+  let galat = [422, { error_code: 'otp_disabled' }];
+  const { h, kiriman } = await halamanHapus(j => j.endsWith('/logout?scope=local') ? [204, null] : galat ?? (j.endsWith('/verify') ? [200, { access_token: 'tanda' }] : null));
+  await h.getByLabel('Email akunmu').fill('uji@contoh.com');
+  await h.tekan('Kirim kode');
+  await h.getByText('Tidak ada akun Kloply dengan email ini.').waitFor();
+  galat = [429, {}];
+  await h.tekan('Kirim kode');
+  await h.getByText('Terlalu sering mencoba.').waitFor();
+  galat = null;
+  await h.context().setOffline(true);
+  await h.unrouteAll();
+  await h.context().unrouteAll();
+  await h.tekan('Kirim kode');
+  await h.getByText('Belum tersambung.').waitFor();
+  assert.ok(!kiriman.some(k => k.jalur.includes('akun_hapus')));
+  await h.context().close();
+
+  const b = await halamanHapus(j => j.endsWith('/verify') ? (galat ?? [200, { access_token: 'tanda' }]) : null);
+  await b.h.getByLabel('Email akunmu').fill('uji@contoh.com');
+  await b.h.tekan('Kirim kode');
+  await b.h.judul('Tulis kodenya');
+  galat = [403, { error_code: 'otp_expired' }];
+  await b.h.getByLabel('Kode').fill('000000');
+  await b.h.tekan('Lanjut');
+  await b.h.getByText('Kodenya salah atau sudah tidak berlaku.').waitFor();
+  galat = null;
+  await b.h.tekan('Lanjut');
+  await b.h.judul('Hapus akun uji@contoh.com?');
+  await b.h.tekan('Batal');
+  await b.h.judul('Tidak jadi dihapus');
+  assert.ok(!b.kiriman.some(k => k.jalur.includes('akun_hapus')));
+});
+
+test('kebijakan privasi dan syarat terbaca di layar kecil', async () => {
+  const konteks = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  for (const [n, judul] of [['privacy', 'Kebijakan privasi Kloply'], ['terms', 'Syarat pemakaian Kloply']]) {
+    const h = await buka(situs.alamat + n, konteks);
+    await h.judul(judul);
+    assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' melebar ke samping');
+    await h.screenshot({ path: `potret/${n}.png`, fullPage: true });
+    assert.deepEqual(h.galat, []);
   }
 });
 

@@ -204,6 +204,7 @@ class ResepTest {
     private fun potret(nama: String, isi: @Composable () -> Unit) {
         buka(isi)
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 

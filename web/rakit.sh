@@ -20,4 +20,15 @@ versi=$(cat hitung/* | sha256sum | cut -c1-12)
 for n in 1 2 3; do sed "s|kartu-1\.jpg|kartu-$n.jpg|" hitung/index.html > "keluar/$n.html"; done
 sed -i "s|__KLOPLY_SERVER_KUNCI__|$kunci|" keluar/setelan.js
 sed -i "s|__VERSI__|$versi|" keluar/sw.js
+
+# Kebijakan privasi, syarat, dan hapus akun hanya terbit kalau nama pengembang dan kontaknya sudah diisi.
+isi() { sed -n "s/^$1=[[:space:]]*//p" "${IDENTITAS:-identitas.properties}" | tr -d "\r" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/"/\&quot;/g; s/[&|\\]/\\&/g'; }
+pengembang=$(isi pengembang); kontak=$(isi kontak); berlaku=$(isi berlaku)
+naskah="keluar/privacy.html keluar/terms.html keluar/delete-account.html"
+if [ -n "$pengembang" ] && [ -n "$kontak" ] && [ -n "$berlaku" ]; then
+  sed -i "s|__PENGEMBANG__|$pengembang|g; s|__KONTAK__|$kontak|g; s|__BERLAKU__|$berlaku|g" $naskah
+else
+  rm -f $naskah keluar/hapus.js
+  echo "Kebijakan privasi, syarat, dan hapus akun belum diterbitkan: isi web/identitas.properties"
+fi
 echo "web/keluar siap, versi $versi"

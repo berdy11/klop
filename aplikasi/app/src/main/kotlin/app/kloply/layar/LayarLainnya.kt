@@ -1,6 +1,7 @@
 package app.kloply.layar
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -75,11 +76,14 @@ import kotlinx.coroutines.withContext
 private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, KELUAR, HAPUS }
 
 /**
- * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, bantuan,
- * dan kebijakan privasi menyusul bersama fiturnya.
+ * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang dan langganan menyusul
+ * bersama fiturnya; bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
  */
 @Composable
-fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA) {
+fun LayarLainnya(
+    usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA,
+    kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
     val setup = usaha.setup
@@ -240,12 +244,17 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                 if (bantuan.isNotEmpty()) {
                     BarisBuka(stringResource(R.string.lain_masalah), stringResource(R.string.lain_masalah_isi)) {
                         val isi = teks.getString(R.string.masalah_teks, versiAplikasi, "${Build.MANUFACTURER} ${Build.MODEL}", Build.VERSION.RELEASE)
-                        try {
-                            konteks.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$bantuan?text=${Uri.encode(isi)}")))
-                        } catch (_: ActivityNotFoundException) {
+                        if (!konteks.bukaAlamat("https://wa.me/$bantuan?text=${Uri.encode(isi)}")) {
                             lingkup.launch { pesan.showSnackbar(teks.getString(R.string.masalah_gagal)) }
                         }
                     }
+                }
+                if (kebijakan) {
+                    fun halaman(alamat: String) {
+                        if (!konteks.bukaAlamat(alamat)) lingkup.launch { pesan.showSnackbar(teks.getString(R.string.alamat_gagal)) }
+                    }
+                    BarisBuka(stringResource(R.string.privasi_judul), stringResource(R.string.privasi_isi)) { halaman(ALAMAT_PRIVASI) }
+                    BarisBuka(stringResource(R.string.syarat_judul), stringResource(R.string.syarat_isi)) { halaman(ALAMAT_SYARAT) }
                 }
                 BarisBuka(stringResource(R.string.tentang_judul), stringResource(R.string.tentang_versi, versiAplikasi)) { buka(LembarLain.TENTANG) }
             }
@@ -362,6 +371,17 @@ private fun sebutJam(u: Usaha): String {
 @Composable
 private fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
     Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) { isi() }
+
+internal const val ALAMAT_PRIVASI = BuildConfig.HITUNG_ALAMAT + "/privacy"
+private const val ALAMAT_SYARAT = BuildConfig.HITUNG_ALAMAT + "/terms"
+
+/** False bila tidak ada aplikasi yang bisa membukanya. */
+internal fun Context.bukaAlamat(alamat: String): Boolean = try {
+    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(alamat)))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+}
 
 @Composable
 private fun BarisBuka(nama: String, isi: String, /** Null bila barisnya hanya untuk dibaca. */ onClick: (() -> Unit)?) {

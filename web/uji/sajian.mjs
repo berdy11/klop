@@ -11,7 +11,8 @@ export async function sajikan(server, port = 0) {
   aturan['Content-Security-Policy'] = aturan['Content-Security-Policy'].replace(/https:\/\/\S+\.supabase\.co/, server.alamat);
   const s = createServer(async (minta, jawab) => {
     // Seperti hasil web/rakit.sh: /1, /2, dan /3 adalah halaman yang sama.
-    const nama = new URL(minta.url, 'http://x').pathname.slice(1).replace(/^[123]?$/, 'index.html');
+    // Alamat tanpa akhiran, misalnya /privacy, membuka file .html-nya, sama seperti di Cloudflare Pages.
+    const nama = new URL(minta.url, 'http://x').pathname.slice(1).replace(/^[123]?$/, 'index.html').replace(/^[^.]+$/, '$&.html');
     try {
       const isi = nama === 'setelan.js' ? `export const SERVER = ${JSON.stringify(server)};` : await readFile(new URL(nama, AKAR));
       jawab.writeHead(200, { ...aturan, 'Content-Type': JENIS[nama.split('.').pop()] ?? 'text/plain' }).end(isi);

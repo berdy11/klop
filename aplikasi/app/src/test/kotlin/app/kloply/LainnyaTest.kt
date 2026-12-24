@@ -359,6 +359,7 @@ class LainnyaTest {
     private fun potretMasukkan(nama: String, u: Usaha, hasil: (Usaha) -> HasilBuka?) {
         aturan.setContent { TemaKloply(false) { LembarMasukkan(u, hasil(u), {}) {} } }
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -379,6 +380,24 @@ class LainnyaTest {
         assertEquals("wa.me/628000000000", alamat.host + alamat.path)
         assertTrue(alamat.getQueryParameter("text")!!.startsWith("Halo Kloply, saya mau lapor masalah:"))
         assertFalse("Kedai Teduh" in alamat.toString())
+    }
+
+    @Test @Config(qualifiers = "w360dp-h2200dp-xhdpi")
+    fun kebijakanDanSyaratDibukaDiBrowser() {
+        aturan.setContent { TemaKloply(false) { LayarLainnya(siap(), SnackbarHostState(), PaddingValues(), {}, bantuan = "628000000000", kebijakan = true) } }
+        aturan.terbaca("lainnya-kebijakan")
+        aturan.onRoot().captureRoboImage("build/tangkapan/lainnya-kebijakan.png")
+        ketuk("Kebijakan privasi")
+        assertEquals("https://go.kloply.cloud/privacy", shadowOf(konteks).nextStartedActivity.dataString)
+        ketuk("Syarat pemakaian")
+        assertEquals("https://go.kloply.cloud/terms", shadowOf(konteks).nextStartedActivity.dataString)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h2200dp-xhdpi")
+    fun kebijakanTidakTampilSebelumHalamannyaTerbit() {
+        aturan.setContent { TemaKloply(false) { LayarLainnya(siap(), SnackbarHostState(), PaddingValues(), {}, kebijakan = false) } }
+        aturan.onNodeWithText("Kebijakan privasi").assertDoesNotExist()
+        aturan.onNodeWithText("Syarat pemakaian").assertDoesNotExist()
     }
 
     @Test fun lisensiBisaDibaca() {
@@ -419,6 +438,7 @@ class LainnyaTest {
                 Box(Modifier.fillMaxSize().latarCahaya()) { KerangkaTab(Tab.LAINNYA, u, SnackbarHostState(), {}, {}, {}, {}) {} }
             }
         }
+        aturan.terbaca("$nama")
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -428,6 +448,7 @@ class LainnyaTest {
         ketuk(baris)
         lanjut()
         aturan.onNodeWithContentDescription("Tutup").assertExists()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -468,6 +489,7 @@ class LainnyaTest {
                 Box(Modifier.fillMaxSize().latarCahaya()) { KerangkaTab(Tab.BERANDA, u, SnackbarHostState(), {}, {}, {}, {}, LocalTime.of(20, 0)) {} }
             }
         }
+        aturan.terbaca("beranda-polos")
         aturan.onRoot().captureRoboImage("build/tangkapan/beranda-polos.png")
     }
 }

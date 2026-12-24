@@ -109,3 +109,13 @@ dialog .isi-lembar { display: flex; flex-direction: column; gap: 16px; padding-t
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important } .putar { animation-duration: 2s !important } }
 .atas4 { margin-top: 4px } .atas8 { margin-top: 8px } .atas24 { margin-top: 24px } .blok { display: block }
+
+/* Kebijakan privasi, syarat, dan hapus akun. */
+.naskah { gap: 12px; padding-top: 32px; padding-bottom: 48px }
+.naskah h1 { margin-bottom: 4px }
+.naskah h2 { margin-top: 20px; font-size: 1.125rem; line-height: 1.5rem; font-weight: 600 }
+.naskah ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px }
+.naskah a { color: var(--teks-aksen); overflow-wrap: anywhere }
+.naskah form { display: flex; flex-direction: column; gap: 12px }
+.naskah form .awas:empty { display: none }
+.bahaya { border: 0; color: #FFF; background: #C4314B }

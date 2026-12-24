@@ -302,11 +302,13 @@ class MasukTest {
 
     private fun potret(nama: String) {
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
     private fun potretJendela(nama: String) {
         aturan.waitForIdle()
+        aturan.terbaca("$nama")
         captureScreenRoboImage("build/tangkapan/$nama.png")
     }
 

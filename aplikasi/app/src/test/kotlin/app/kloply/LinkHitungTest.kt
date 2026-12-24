@@ -383,7 +383,7 @@ class LinkHitungTest {
 
     private fun gulir(teks: String) = aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(teks))
 
-    private fun potret(nama: String) = aturan.onAllNodes(isRoot()).onLast().captureRoboImage("build/tangkapan/$nama.png")
+    private fun potret(nama: String) { aturan.terbaca(nama); aturan.onAllNodes(isRoot()).onLast().captureRoboImage("build/tangkapan/$nama.png") }
 
     @Test @Config(qualifiers = "w360dp-h1100dp-xhdpi")
     fun dariBagikanSampaiDisetujui() {
@@ -395,6 +395,7 @@ class LinkHitungTest {
         // Membuka lembarnya saja belum membuat link.
         assertTrue(relay.terlihat.isEmpty())
         aturan.waitForIdle()
+        aturan.terbaca("link-bagikan")
         captureScreenRoboImage("build/tangkapan/link-bagikan.png")
         ketuk("Kirim ke WA")
         aturan.waitForIdle()
@@ -408,6 +409,7 @@ class LinkHitungTest {
         assertTrue(l.tautan().startsWith("$ALAMAT/1#"))
         aturan.onNodeWithText("Link hitung aktif").assertIsDisplayed()
         aturan.onNodeWithText("Sampai Sab 19\u00A0Des, 09.30\u00A0WITA").assertIsDisplayed()
+        aturan.terbaca("link-aktif")
         aturan.onRoot().captureRoboImage("build/tangkapan/link-aktif.png")
 
         // Dibagikan lagi: hitungan yang sama, bukan link baru; hanya kartunya yang berganti.
@@ -425,13 +427,16 @@ class LinkHitungTest {
         runBlocking { l.ambil() }
         aturan.onNodeWithText("Hitungan Dimas").assertIsDisplayed()
         aturan.onNodeWithText("Menunggu disetujui · 14 bahan").assertIsDisplayed()
+        aturan.terbaca("link-menunggu")
         aturan.onRoot().captureRoboImage("build/tangkapan/link-menunggu.png")
         keTab("Beranda")
         aturan.onNodeWithContentDescription("Pemberitahuan, ada yang menunggu").assertIsDisplayed()
+        aturan.terbaca("link-beranda")
         aturan.onRoot().captureRoboImage("build/tangkapan/link-beranda.png")
         ketuk("Hitungan Dimas")
         aturan.onNodeWithText("Dihitung Jum 18\u00A0Des, 21.49\u00A0WITA lewat link, tanpa melihat hitungan lalu.\n1 bahan belum dihitung dan tidak dianggap 0.").assertIsDisplayed()
         aturan.onNodeWithText("Jauh dari hitungan lalu, 7\u00A0botol. Mungkin salah ketik.", substring = true).assertIsDisplayed()
+        aturan.terbaca("setuju")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju.png")
 
         // Karyawan membetulkan angkanya tepat sebelum disetujui: yang lama tidak ikut disetujui.
@@ -440,6 +445,7 @@ class LinkHitungTest {
         aturan.waitForIdle()
         assertTrue(u.riwayat.isi.isEmpty())
         aturan.onNodeWithText("Angkanya baru diperbarui dari HP karyawan. Cek lagi, ya.").assertIsDisplayed()
+        aturan.terbaca("setuju-diperbarui")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-diperbarui.png")
         ketuk("Setujui hitungan")
         aturan.waitForIdle()
@@ -471,9 +477,11 @@ class LinkHitungTest {
         ketuk("Setujui hitungan")
         assertTrue(u.riwayat.isi.isEmpty())
         aturan.onNodeWithText("Pilih dulu angka untuk 2 bahan").assertIsDisplayed()
+        aturan.terbaca("setuju-dua")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-dua.png")
         ketuk("Dimas")
         ketuk("Rina: 9\u00A0botol")
+        aturan.terbaca("setuju-dua-dipilih")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-dua-dipilih.png")
         ketuk("Setujui hitungan")
         aturan.waitForIdle()
@@ -492,6 +500,7 @@ class LinkHitungTest {
         val u = usaha(l)
         buka(u, gelap = true)
         ketuk("Hitungan karyawan")
+        aturan.terbaca("setuju-gelap")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-gelap.png")
         ketuk("Minta hitung ulang")
         relay.putus = true
@@ -499,6 +508,7 @@ class LinkHitungTest {
         aturan.waitForIdle()
         aturan.onNodeWithText("Tidak ada koneksi internet. Link hitung butuh internet untuk dibuat. Coba lagi saat ada sinyal.").assertIsDisplayed()
         aturan.waitForIdle()
+        aturan.terbaca("link-ulang-putus")
         captureScreenRoboImage("build/tangkapan/link-ulang-putus.png")
         assertEquals(1, l.kiriman.size)
         relay.putus = false
@@ -509,6 +519,7 @@ class LinkHitungTest {
         aturan.onNodeWithText("Link hitung aktif").assertIsDisplayed()
         ketuk("Batalkan")
         aturan.waitForIdle()
+        aturan.terbaca("link-batal")
         captureScreenRoboImage("build/tangkapan/link-batal.png")
         ketuk("Batalkan link")
         aturan.waitForIdle()
@@ -530,6 +541,7 @@ class LinkHitungTest {
         aturan.onNodeWithText("Nama panggilan karyawan").performScrollTo()
         ketuk("Nama panggilan karyawan")
         aturan.waitForIdle()
+        aturan.terbaca("link-panggilan")
         captureScreenRoboImage("build/tangkapan/link-panggilan.png")
         aturan.onNodeWithContentDescription("Hapus nama Rina").performClick()
         aturan.waitForIdle()

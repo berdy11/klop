@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -288,8 +289,9 @@ private fun Ekspor.tulisKe(konteks: Context, alamat: Uri) {
 @Composable
 private fun BarisIsiFile(nama: Int, banyak: Int, diHp: Int? = null) {
     val w = Kloply.warna
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(nama), Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
+    // Dengan huruf besar angkanya turun ke bawah namanya, supaya namanya tidak terpotong di tengah kata.
+    FlowRow(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(nama), Modifier.padding(end = 12.dp), style = HurufKloply.kecil, color = w.teks)
         Text(
             if (diHp == null) ribuan(banyak.toLong()) else stringResource(R.string.masukkan_banding, ribuan(banyak.toLong()), ribuan(diHp.toLong())),
             style = HurufKloply.kecil, color = w.teks2,
