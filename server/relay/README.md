@@ -78,7 +78,9 @@ Isian yang sedang diketik tidak boleh tertutup papan ketik atau tombol bawah (te
 | Hanya bidang pandangnya yang mengecil | Safari iPhone | tombol dan lembar bawah dinaikkan setinggi papan ketik, lalu isian digulir |
 | Tidak ada pemberitahuan | WebView Android sebelum versi 139, di aplikasi yang tidak mengurusnya sendiri | papan ketik dianggap menutup separuh layar [D], dan isian dinaikkan ke paruh atas |
 
-Sumber, dibuka 25 Des 2026: https://developer.chrome.com/blog/viewport-resize-behavior dan https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets. Dites di `web/uji/halaman.test.mjs` (tiga cara, disimulasikan) dan `.github/workflows/ponsel.yml` (Chrome 124 di emulator dengan papan ketik sungguhan, dijalankan bila perlu). Belum dicoba di iPhone sungguhan.
+Sumber, dibuka 25 Des 2026: https://developer.chrome.com/blog/viewport-resize-behavior dan https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets. Dites di `web/uji/halaman.test.mjs` (tiga cara, disimulasikan) dan `.github/workflows/ponsel.yml` (Chrome 124 di emulator dengan papan ketik sungguhan, dijalankan bila perlu). Safari iPhone diuji di `.github/workflows/iphone.yml` dengan XCUITest: diketuk, ditahan, dan diketik lewat papan ketik iOS, sampai terkirim. Jangan memakai safaridriver untuk itu, karena di simulator ketukannya terbaca sebagai tekan lama. iPhone sungguhan belum dicoba.
+
+Teks di layar hitung tidak bisa diseleksi (`user-select: none`, kecuali isiannya): di iPhone, menahan tombol + menyeleksi teks terdekat dan memunculkan menu Salin di atas tombol (ditemukan 25 Des 2026).
 
 ## Halaman lain di alamat yang sama
 

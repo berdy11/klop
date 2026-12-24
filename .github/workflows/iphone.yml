@@ -20,10 +20,10 @@ jobs:
       matrix:
         include:
           # Layar terkecil dengan iOS 18, yang masih banyak dipakai, dan iPhone berponi dengan iOS terbaru.
-          - { nama: layar-kecil, pilih: 'map(select(.v[0] == 18 and (.name | test("SE")))) | max_by(.v)' }
-          - { nama: ios-terbaru, pilih: 'map(select(.name | test("SE|Air|Max|Plus|e$") | not)) | max_by([.v, .name])' }
+          - { nama: layar-kecil, mesin: macos-15, pilih: 'map(select(.v[0] == 18 and (.name | test("SE")))) | max_by(.v)' }
+          - { nama: ios-terbaru, mesin: macos-26, pilih: 'map(select(.name | test("SE|Air|Max|Plus|e$") | not)) | max_by([.v, .name])' }
     name: ${{ matrix.nama }}
-    runs-on: macos-15
+    runs-on: ${{ matrix.mesin }} # dua jenis, karena antreannya kadang penuh dan ujinya lalu dibatalkan GitHub
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
