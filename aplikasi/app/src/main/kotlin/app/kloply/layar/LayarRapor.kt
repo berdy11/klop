@@ -83,6 +83,7 @@ import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
@@ -158,11 +159,12 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
                     )
                 }
                 item {
-                    Column(tepi.padding(top = 12.dp)) {
-                        Text(stringResource(R.string.rapor_ukuran), style = HurufKloply.keterangan, color = w.teks2)
-                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TombolGerak(bergerak, Modifier.offset(x = (-12).dp)) { bergerak = !bergerak }
-                            TombolTeks(stringResource(R.string.rapor_cara), Modifier.offset(x = 12.dp)) { cara = true }
+                    Column(Modifier.padding(top = 12.dp)) {
+                        Text(stringResource(R.string.rapor_ukuran), tepi, style = HurufKloply.keterangan, color = w.teks2)
+                        // Jarak tepinya dikurangi 12 dp, sebesar bantalan tombolnya, supaya tulisannya sejajar walau barisnya turun.
+                        FlowRow(Modifier.fillMaxWidth().padding(horizontal = s - 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            TombolGerak(bergerak) { bergerak = !bergerak }
+                            TombolTeks(stringResource(R.string.rapor_cara)) { cara = true }
                         }
                     }
                 }
@@ -207,10 +209,10 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
 private const val PETA = 3
 
 @Composable
-private fun TombolGerak(bergerak: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun TombolGerak(bergerak: Boolean, onClick: () -> Unit) {
     val w = Kloply.warna
     Row(
-        modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp),
+        Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(painterResource(if (bergerak) R.drawable.ic_jeda else R.drawable.ic_putar), null, Modifier.size(18.dp), tint = w.teksAksen)
@@ -452,7 +454,8 @@ fun KartuRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, modi
             if (rentang != null) Text(tanggalRentang(rentang), style = HurufKloply.keterangan, color = w.teks3)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (rapor.belum == null) BalonKecil(pilihBalon(rapor.hasil.menu).first.take(4), 88.dp)
+            // Huruf besar butuh seluruh lebarnya untuk kalimatnya.
+            if (rapor.belum == null && !hurufBesar()) BalonKecil(pilihBalon(rapor.hasil.menu).first.take(4), 88.dp)
             Text(
                 if (rapor.belum == null) kalimatRapor(rapor) else if (hari.isEmpty()) stringResource(R.string.rapor_ajakan) else alasanRapor(rapor, false).first,
                 Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks2,

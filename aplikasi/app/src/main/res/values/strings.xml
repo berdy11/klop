@@ -466,7 +466,7 @@
     <string name="rapor_kalimat_untung">%1$s untungnya besar, tapi kurang laku.</string>
     <string name="rapor_kalimat_andalan">%1$s paling banyak menyumbang untung.</string>
     <string name="rapor_nol">Belum ada penjualan</string>
-    <string name="rapor_nol_isi">Catat berapa porsi yang terjual per menu. Setelah 14 hari jualan, menunya dikelompokkan di sini.</string>
+    <string name="rapor_nol_isi">Catat berapa porsi yang terjual per menu. Setelah 14 hari jualan, terlihat mana yang andalan dan mana yang kurang laku.</string>
     <string name="rapor_nol_kelompok">Belum ada menu %1$s yang terjual</string>
     <string name="rapor_nol_kelompok_isi">Di rentang ini belum ada jumlah terjualnya. Pilih rentang atau kelompok lain, atau catat penjualannya.</string>
     <string name="rapor_tanpa_menu">Belum ada menu %1$s</string>
@@ -474,11 +474,11 @@
     <string name="rapor_belum_lengkap">Lengkapi %1$d menu dulu</string>
     <string name="rapor_belum_lengkap_isi">Kalau ada yang belum lengkap, rata-rata kelompoknya ikut meleset.</string>
     <string name="rapor_sedikit">Belum cukup untuk dibandingkan</string>
-    <string name="rapor_sedikit_isi">Kelompok menu muncul setelah ada 3 menu yang terjual.</string>
+    <string name="rapor_sedikit_isi">Menu baru bisa dibandingkan setelah ada 3 yang terjual.</string>
     <string name="rapor_harga">Harganya berubah di rentang ini</string>
-    <string name="rapor_harga_isi">Harga %1$s berganti, jadi untungnya dirata-rata. Kelompok menu muncul lagi setelah %2$d hari jualan dengan harga yang sama.</string>
+    <string name="rapor_harga_isi">Harga %1$s berganti, jadi untungnya dirata-rata. Perbandingannya muncul lagi setelah %2$d hari jualan dengan harga yang sama.</string>
     <string name="rapor_pendek">Baru %1$d hari jualan</string>
-    <string name="rapor_pendek_isi">Kelompok menu muncul mulai %1$d hari jualan, supaya dua akhir pekan ikut terhitung. Jumlah terjual dan untungnya sudah ada di bawah.</string>
+    <string name="rapor_pendek_isi">Mana yang andalan dan mana yang kurang laku baru terlihat mulai %1$d hari jualan, supaya dua akhir pekan ikut terhitung. Jumlah terjual dan untungnya sudah ada di bawah.</string>
     <string name="rapor_sama">Belum ada beda yang jelas</string>
     <string name="rapor_sama_isi">Semua menu sama larisnya dan sama untungnya.</string>
     <string name="cara_ukuran">Ukuran gelembung</string>
@@ -537,5 +537,5 @@
     <string name="rentang_mulai">Mulai %1$s</string>
     <string name="rentang_ringkas">%1$s, %2$d hari jualan</string>
     <string name="rentang_ketuk_akhir">Sekarang ketuk tanggal akhirnya.</string>
-    <string name="rentang_pendek">Terjual dan untungnya tetap tampil. Kelompok menu muncul mulai %1$d hari jualan.</string>
+    <string name="rentang_pendek">Terjual dan untungnya tetap tampil. Perbandingan antarmenu muncul mulai %1$d hari jualan.</string>
 </resources>
