@@ -111,7 +111,7 @@
     <string name="lapor_kurang">Terpakai %1$s lebih sedikit dari resep. Cek catatan belanja dan hitungannya.</string>
     <string name="lapor_belum_bisa">Belum bisa dibandingkan</string>
     <string name="lapor_cakupan">Bahan yang dihitung = %1$s biaya bahan yang tercatat (perkiraan)</string>
-    <string name="lapor_kalibrasi">Kloply masih mengenali kebiasaan usahamu. Sampai empat laporan pertama, batasnya 10%, angka awal dari Kloply dan bukan standar.</string>
+    <string name="lapor_kalibrasi" formatted="false">Kloply masih mengenali kebiasaan usahamu. Sampai empat laporan pertama, batasnya 10%, angka awal dari Kloply dan bukan standar.</string>
 
     <string name="belum_dua_kali">Belum dihitung di dua hitungan terakhir</string>
     <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>

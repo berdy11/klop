@@ -743,7 +743,7 @@ class LayarTest {
                 aturan.onNodeWithContentDescription("Jumlah ${x.nama} dalam ${x.kemasan}").performTextReplacement(jumlah)
                 aturan.onNodeWithText(if (i == n - 1) "Selesai" else "Lanjut").performClick()
             }
-            aturan.onNodeWithText("Kirim hitungan").performScrollTo().performClick()
+            aturan.onNodeWithText("Kirim hitungan").performClick()
         }
         hitungSemua("9")
         aturan.onNodeWithText("Ini menjadi stok awalmu.", substring = true).assertIsDisplayed()
