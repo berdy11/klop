@@ -12,7 +12,10 @@ begin if benar is not true then raise exception 'GAGAL: %', nama; end if; raise 
 
 set role anon;
 select pg_temp.cek(public.relay_buat(:'k', :'p', 'sandi-tugas') = now() + interval '12 hours', 'link berlaku 12 jam');
-select pg_temp.cek(public.relay_buat(:'k', :'p', 'sandi-tugas') = now() + interval '12 hours', 'permintaan yang diulang menghasilkan link yang sama');
+reset role;
+select l.dibuat + interval '12 hours' as batas from relay.link l \gset
+set role anon;
+select pg_temp.cek(public.relay_buat(:'k', :'p', 'sandi-tugas') = :'batas', 'permintaan yang diulang menghasilkan link yang sama');
 select pg_temp.cek((select tugas from public.relay_buka(:'k')) = 'sandi-tugas', 'karyawan membuka tugas');
 select pg_temp.cek(not exists (select from public.relay_buka(:'p')), 'token pemilik tidak membuka tugas');
 select pg_temp.cek(not exists (select from public.relay_ambil(:'p')), 'belum ada hasil');
