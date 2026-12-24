@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -116,7 +116,23 @@ Permintaan pemilik setelah memasang APK pertama (11 butir). Dasar: `prototipe/in
 - Tinggi papan ketik dihitung dua kali di lembar dan di kerangka tab, jadi jaraknya melebar.
 - Latar, pudaran, dan kaca digambar ulang dari nol di setiap bingkai.
 - Papan ketik dibuka saat lembarnya masih naik.
-@@UKURAN@@
+- Layar di belakang lembar ikut bergeser dan digambar ulang selama papan ketik naik. Ini sebab terberat di lembar belanja dan lembar menu.
+- Kepala Beranda digambar menempel ke bilah status, lalu turun mendadak, karena tinggi bilahnya belum diketahui di bingkai pertama.
+
+**Ukuran di emulator** (Pixel 6, Android 15, papan ketik Google, tanpa kartu grafis; dua kali jalan, 24 Des 2026). Angkanya jumlah bingkai yang terlambat (lewat 16,7 ms) dari semua bingkai. Yang berlaku adalah perbandingannya, bukan angkanya di HP.
+
+| Kejadian | APK pertama | Sekarang |
+|---|---|---|
+| Papan ketik: total belanja | 20 dari 83; 25 dari 80 | 0 dari 76; 0 dari 73 |
+| Papan ketik: harga menu | 18 dari 72; 18 dari 69 | 0 dari 79; 0 dari 76 |
+| Papan ketik: nama usaha | 12 dari 84; 27 dari 82 | 4 dari 84; 1 dari 80 |
+| Papan ketik: email masuk | 10 dari 88; 16 dari 76 | 0 dari 90; 2 dari 87 |
+| Roda jam | 5 dari 42; 10 dari 35 | 4 dari 55; 2 dari 48 |
+| Ganti tab | 5 dari 63; 5 dari 54 | 1 dari 59; 1 dari 58 |
+| Gulir Beranda | 2 dari 89; 8 dari 70 | 1 dari 91; 0 dari 83 |
+| Buka aplikasi pertama kali | 3,3 dan 4,8 detik | 2,5 dan 2,3 detik |
+
+Android mengolah aplikasi yang dipasang dari file saat HP menganggur (biasanya semalam), jadi pembukaannya bisa lebih cepat keesokan harinya. Dari Play Store, pengolahannya terjadi saat dipasang.
 
 **Yang dikerjakan:**
 
@@ -146,7 +162,7 @@ Permintaan pemilik setelah memasang APK pertama (11 butir). Dasar: `prototipe/in
 13. Sering dipakai: bunyi aksi yang sama paling banyak dua kali berturut-turut.
 14. Bukti: volume, nada, dan lama gerak masih dugaan [D] sampai dicoba di HP.
 
-**Belum diperiksa:** suara dan getar di HP sungguhan (emulator tanpa suara), HP kelas bawah, dan TalkBack.
+**Belum diperiksa:** suara dan getar di HP sungguhan (emulator tanpa suara), HP kelas bawah, dan TalkBack. Di emulator ada jeda gelap sekitar satu detik setelah logo pembuka, juga di APK pertama; perlu dilihat apakah muncul di HP sungguhan.
 
 ### 24 Des 2026: masuk, cadangan otomatis, dan hapus akun di aplikasi Android
 
