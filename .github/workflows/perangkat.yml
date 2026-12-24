@@ -30,6 +30,8 @@ jobs:
           # Versi sebelum 24 Des 2026 yang dicoba pemilik, sebagai pembanding.
           - { nama: lama, varian: debug, kode: efbd164 }
           - { nama: baru, varian: uji, kode: "" }
+          # Sama dengan "baru", setelah Android mengolah kodenya (biasanya semalam setelah dipasang).
+          - { nama: terolah, varian: uji, kode: "" }
     steps:
       - uses: actions/checkout@v7
       - if: matrix.kode
@@ -56,6 +58,7 @@ jobs:
           ALAT=$ANDROID_HOME/cmdline-tools/latest/bin
           ($ALAT/sdkmanager --install emulator platform-tools "$CITRA" </dev/null >pasang.log 2>&1; echo "pasang: $?" >>pasang.log) &
           (cd aplikasi && gradle :app:assemble${{ matrix.varian == 'uji' && 'Uji' || 'Debug' }} --console=plain)
+          (cd aplikasi && gradle --stop); pkill -f KotlinCompileDaemon || true
           wait; tail -3 pasang.log
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
@@ -70,7 +73,7 @@ jobs:
       - name: Pecah rekaman jadi gambar
         if: always()
         run: |
-          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; } >/dev/null
           for f in hasil/*.mp4; do ffmpeg -loglevel error -y -i "$f" -vf "fps=20,scale=180:-1,tile=12x6" -frames:v 1 "${f%.mp4}_gerak.png" || true; done
       - uses: actions/upload-artifact@v7
         if: always()

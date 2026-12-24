@@ -157,6 +157,14 @@ def jalankan(n, apk):
     s = adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity")
     tulis(f"{n} mulai dingin: {re.search(r'TotalTime: (.*)', s).group(1).strip()} ms")
     time.sleep(3); potret(f"{n}_perkenalan")
+    if n == "terolah":
+        # Meniru yang dikerjakan Android saat HP diam: daftar profilnya dibaca, lalu kodenya diolah.
+        adb("shell", "am", "broadcast", "-a", "androidx.profileinstaller.action.INSTALL_PROFILE", f"{PAKET}/androidx.profileinstaller.ProfileInstallReceiver")
+        time.sleep(3); adb("shell", "am", "force-stop", PAKET)
+        tulis(f"{n} olah kode: " + adb("shell", "cmd", "package", "compile", "-f", "-m", "speed-profile", PAKET).strip())
+        s = adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity")
+        tulis(f"{n} mulai dingin: {re.search(r'TotalTime: (.*)', s).group(1).strip()} ms")
+        time.sleep(3)
 
     def tab(nama, tunggu=1.0):
         ketuk(nama, persis=True, tunggu=tunggu)
@@ -220,7 +228,7 @@ def jalankan(n, apk):
 
     def lainnya():
         tab("Lainnya"); geser(1700, 700); time.sleep(1); potret(f"{n}_lainnya")
-        if n == "baru":
+        if n != "lama":
             buka_lagi("terang")
             tab("Lainnya"); geser(1700, 700); time.sleep(1)
             ketuk("Mode gelap"); time.sleep(1); potret(f"{n}_gelap")

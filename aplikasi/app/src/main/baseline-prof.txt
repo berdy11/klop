@@ -1,0 +1,5 @@
+# Kode Kloply yang diolah lebih dulu oleh Android, supaya pembukaan dan gerakan pertamanya tidak tersendat.
+# Aplikasinya kecil, jadi seluruhnya didaftarkan. Bagian Compose sudah membawa daftarnya sendiri.
+# https://developer.android.com/topic/performance/baselineprofiles/manually-create-measure
+HSPLapp/kloply/**->**(**)**
+Lapp/kloply/**;
