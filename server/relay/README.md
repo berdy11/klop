@@ -64,6 +64,7 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 2. **Halaman (usulan [D]): Cloudflare Pages, paket gratis,** disambungkan ke repo ini.
    - Langkah pemilik (https://developers.cloudflare.com/pages/get-started/git-integration/, dibuka 25 Des 2026):
      1. Buat akun Cloudflare sendiri, lalu buka Workers & Pages, Create application, tautan ke Pages di bagian bawah, Import an existing Git repository.
+        **Pilih Pages, bukan Worker.** Kalau formulirnya meminta "Deploy command", itu Worker: kembali dan cari tautan Pages di paling bawah. Worker hanya bisa memakai `hitung.kloply.cloud` kalau seluruh domainnya dipindah ke Cloudflare (https://developers.cloudflare.com/workers/configuration/routing/custom-domains/, dibuka 25 Des 2026).
      2. Hubungkan GitHub dengan **Only select repositories**, dan pilih hanya `klop`.
      3. Nama proyek bebas, Production branch `main`, Framework preset kosong, Build command `sh web/rakit.sh`, Build output directory `web/keluar`.
      4. Environment variable `KLOPLY_SERVER_KUNCI` berisi kunci publishable Supabase. Jangan memakai kunci rahasia; perakitnya menolak kunci yang bukan publishable.

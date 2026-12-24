@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Hosting link hitung:** SQL-nya sudah terpasang (25 Des 2026). Sisanya hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan `hitung.kloply.cloud` (`server/relay/README.md`).
+- **Hosting link hitung:** SQL-nya sudah terpasang (25 Des 2026). Sisanya hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan `hitung.kloply.cloud` (`server/relay/README.md`). Pemilik setuju memakai Cloudflare (25 Des 2026). Percobaan pertama terbuat sebagai Worker dan gagal dirakit; diulang sebagai Pages.
 - Link hitung ([D], perlu disetujui pemilik): (1) satu link pada satu waktu; (2) link diisi paling banyak lima orang; (3) hitungan yang terlambat diterima sampai 24 jam, dan ditahan di server paling lama 7 hari; (4) karyawan tidak melihat angka lalu, hanya diminta mengecek lagi kalau isiannya lebih dari tiga kalinya; (5) pemilik belum bisa membetulkan satu angka sebelum menyetujui, hanya sesudahnya lewat Riwayat; (6) tidak ada pemberitahuan saat aplikasi tertutup; (7) setelah disetujui, hanya angka yang dipilih yang disimpan, sedangkan prototipe menulis keduanya tersimpan; (8) dua orang yang masing-masing menghitung sebagian dari satu bahan belum bisa dijumlahkan otomatis; (9) nama panggilan tidak ikut cadangan akun.
 - Dari simulasi cabang dan tim: bahan yang dicatat kepala cabang langsung mengubah stok, atau menunggu cabang asal?
 - Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
