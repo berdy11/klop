@@ -143,7 +143,8 @@ fun BalonRapor(isi: List<IsiBalon>, bergerak: Boolean, onPilih: (IsiBalon) -> Un
     BoxWithConstraints(modifier.fillMaxWidth().height(TINGGI_ARENA.dp)) {
         val lebar = maxWidth.value
         remember(isi, lebar) {
-            arena.pasang(isi.map { it.kunci }.zip(jariBalon(isi.map { it.untungTotal }, lebar, TINGGI_ARENA)), lebar, TINGGI_ARENA, bergerak)
+            val ukuran = jariBalon(isi.map { it.untungTotal }, lebar, TINGGI_ARENA)
+            arena.apply { pasang(isi.map { it.kunci }.zip(ukuran), lebar, TINGGI_ARENA, bergerak) }
         }
         LaunchedEffect(bergerak || ditarik) {
             if (!bergerak && !ditarik) return@LaunchedEffect

@@ -1025,7 +1025,7 @@ class LayarTest {
         aturan.onNodeWithText("Lengkapi 1 menu dulu").assertIsDisplayed()
         aturan.onNodeWithText("Cokelat susu").performClick()
         // Lembar menunya langsung terbuka di tab Menu, di kelompok yang sama.
-        aturan.onNodeWithText("Harga jual, tanpa pajak").assertExists()
+        aturan.onNodeWithContentDescription("Harga jual, tanpa pajak").assertExists()
         aturan.onNodeWithContentDescription("Tutup").performClick()
         aturan.onNodeWithText("Non-kopi").assertIsSelected()
     }
