@@ -103,11 +103,15 @@ class LinkHitung(
 
     /** Link yang sudah selesai dipakai, tetapi servernya belum sempat diberi tahu. */
     private var buang: Set<String> = emptySet()
+
+    /** Kartu yang terakhir dibagikan, 1 sampai [KARTU]. Nol berarti belum pernah. */
+    private var kartu = 0
     private val antre = Mutex()
 
     init {
         val isi = simpanan.baca()
         buang = isi["buang"]?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+        kartu = isi["kartu"]?.toIntOrNull()?.takeIf { it in 1..KARTU } ?: 0
         aktif = isi["link"]?.let { baca { bacaLink(JSONObject(it)) } }
         aktif?.let { l -> kiriman = isi["kiriman"]?.let { baca { JSONArray(it).semua { o -> bacaKiriman(o, l) } } }.orEmpty() }
     }
@@ -115,7 +119,15 @@ class LinkHitung(
     /** Masih bisa dibagikan. Setelah 12 jam, hitungan yang terlambat dikirim masih diterima sampai linknya berumur sehari. */
     val berlaku: Boolean get() = aktif?.let { !it.tutup && jam() < it.sampai } == true
 
-    fun tautan(l: LinkAktif): String = "$alamat/#${l.token}${l.kunci}"
+    /** Alamat yang terakhir dibagikan. */
+    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else kartu}#${l.token}${l.kunci}"
+
+    /** Alamat untuk dibagikan sekarang. Setiap kali dibagikan, gambar kartunya di WhatsApp berganti; hitungan yang dibuka tetap sama. */
+    fun bagikan(l: LinkAktif): String {
+        kartu = kartu % KARTU + 1
+        tulis()
+        return tautan(l)
+    }
 
     /** Link baru. Yang lama, beserta kirimannya, baru dilepas setelah yang baru jadi. Null berarti berhasil. */
     suspend fun buat(usaha: String, bahan: List<BahanHitung>): Gangguan? {
@@ -232,6 +244,7 @@ class LinkHitung(
             aktif?.let { put("link", it.json().toString()) }
             if (kiriman.isNotEmpty()) put("kiriman", JSONArray(kiriman.map { it.json() }).toString())
             if (buang.isNotEmpty()) put("buang", buang.joinToString(","))
+            if (kartu > 0) put("kartu", kartu.toString())
         },
     )
 
@@ -240,6 +253,9 @@ class LinkHitung(
         private val UMUR: Duration = Duration.ofHours(12)
         private const val JEDA_AMBIL = 60_000L // [D]
         private const val PANJANG_NAMA = 30
+
+        /** Banyaknya halaman kartu yang dibuat web/rakit.sh. */
+        private const val KARTU = 3
 
         /** Isi HP diganti cadangan: linknya milik catatan yang lama, jadi hanya tersisa untuk dihapus di server. */
         fun lupakan(simpanan: SimpananDraf) {

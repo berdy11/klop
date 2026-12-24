@@ -3,14 +3,15 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const AKAR = new URL('../hitung/', import.meta.url);
-const JENIS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml' };
+const JENIS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg' };
 
 export async function sajikan(server, port = 0) {
   const aturan = Object.fromEntries((await readFile(new URL('_headers', AKAR), 'utf8')).split('\n').slice(1).filter(x => x.includes(':'))
     .map(x => [x.slice(0, x.indexOf(':')).trim(), x.slice(x.indexOf(':') + 1).trim()]));
   aturan['Content-Security-Policy'] = aturan['Content-Security-Policy'].replace(/https:\/\/\S+\.supabase\.co/, server.alamat);
   const s = createServer(async (minta, jawab) => {
-    const nama = new URL(minta.url, 'http://x').pathname.slice(1) || 'index.html';
+    // Seperti hasil web/rakit.sh: /1, /2, dan /3 adalah halaman yang sama.
+    const nama = new URL(minta.url, 'http://x').pathname.slice(1).replace(/^[123]?$/, 'index.html');
     try {
       const isi = nama === 'setelan.js' ? `export const SERVER = ${JSON.stringify(server)};` : await readFile(new URL(nama, AKAR));
       jawab.writeHead(200, { ...aturan, 'Content-Type': JENIS[nama.split('.').pop()] ?? 'text/plain' }).end(isi);

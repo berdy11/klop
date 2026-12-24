@@ -1,6 +1,8 @@
 // Halaman karyawan di Chrome sungguhan, dengan SQL relay sungguhan di belakang PostgREST.
 // playwright-core (Apache-2.0) hanya dipakai di sini, untuk menjalankan Chrome yang sudah ada di GitHub Actions; tidak ikut ke halaman.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright-core';
 import { acak, bukaRapat, kunciRapat } from '../hitung/relay.js';
@@ -52,9 +54,22 @@ test('angka dibaca sama seperti di aplikasi', () => {
   assert.deepEqual([pecahan(2.25), pecahan(1.3), pecahan(4)], [['2', '¼'], ['1,3', null], ['4', null]]);
 });
 
+test('setiap alamat kartu punya gambarnya sendiri', async () => {
+  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
+  for (const [halaman, n] of [['index', 1], ['1', 1], ['2', 2], ['3', 3]]) {
+    const isi = await readFile(new URL(`../keluar/${halaman}.html`, import.meta.url), 'utf8');
+    assert.deepEqual([...isi.matchAll(/og:image" content="([^"]+)/g)].map(m => m[1]), [`https://go.kloply.cloud/kartu-${n}.jpg`]);
+    const gambar = await readFile(new URL(`../keluar/kartu-${n}.jpg`, import.meta.url));
+    assert.equal(gambar.readUInt16BE(0), 0xFFD8);
+    // Batas Meta 600 KB; beberapa sumber lain menyebut 300 KB (server/relay/README.md).
+    assert.ok(gambar.length < 300_000, `kartu-${n}.jpg ${gambar.length} byte`);
+  }
+});
+
 test('menghitung tanpa sinyal, halamannya dimuat ulang, lalu terkirim sendiri', async () => {
   const l = await buatLink();
-  const h = await buka(l.alamat);
+  // Lewat alamat kartu kedua, yang tidak disimpan terpisah di HP.
+  const h = await buka(l.alamat.replace('/#', '/2#'));
   await h.judul('Yuk, hitung 3 bahan');
   await h.evaluate(() => navigator.serviceWorker.ready);
   await h.getByLabel('Nama panggilanmu').fill('Dimas');

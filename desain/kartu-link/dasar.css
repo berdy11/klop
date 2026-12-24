@@ -10,3 +10,5 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Int
  linear-gradient(#ffddb4,#ffcf9f)}
 .a{position:absolute}
 .bayang{position:absolute;border-radius:50%;filter:blur(18px)}
+/* Di luar kotak tengah 630x630, supaya tidak terpotong separuh kalau WhatsApp menampilkannya sebagai kotak kecil. */
+.logo{left:50px;top:50px;width:226px}

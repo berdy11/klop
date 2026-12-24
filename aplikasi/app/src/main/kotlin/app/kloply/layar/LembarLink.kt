@@ -177,11 +177,11 @@ internal fun LembarLink(
             TombolUtama(
                 stringResource(if (proses == R.string.kartu_kirim) R.string.link_proses else R.string.kartu_kirim), Modifier.fillMaxWidth(),
                 proses = proses == R.string.kartu_kirim,
-            ) { jalankan(R.string.kartu_kirim, null) { bagikanTeks(konteks, pesanLink(teks, usaha, it, link.tautan(it), zona), teks.getString(R.string.link_bagikan)) } }
+            ) { jalankan(R.string.kartu_kirim, null) { bagikanTeks(konteks, pesanLink(teks, usaha, it, link.bagikan(it), zona), teks.getString(R.string.link_bagikan)) } }
             TombolKedua(stringResource(if (proses == R.string.link_salin) R.string.link_proses else R.string.link_salin), Modifier.fillMaxWidth()) {
                 // Android 13 ke atas sudah menampilkan tandanya sendiri.
                 jalankan(R.string.link_salin, R.string.link_disalin.takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU }) {
-                    salinRahasia(konteks, teks.getString(R.string.link_nama), link.tautan(it))
+                    salinRahasia(konteks, teks.getString(R.string.link_nama), link.bagikan(it))
                 }
             }
         },

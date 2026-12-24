@@ -157,6 +157,15 @@ class LinkHitungTest {
         assertNull(SandiLink.buka(aktif.kunci, "tugas", "bukan base64!"))
     }
 
+    @Test fun kartuWhatsAppBergantian() {
+        val l = link().dibuat()
+        val a = l.aktif!!
+        assertEquals(listOf("1", "2", "3", "1"), List(4) { l.bagikan(a).removePrefix("$ALAMAT/").substringBefore('#') })
+        // Urutannya diingat setelah aplikasinya ditutup dan setelah linknya diganti.
+        assertEquals("$ALAMAT/2#${a.token}${a.kunci}", link().bagikan(a))
+        assertTrue(link().dibuat().let { it.bagikan(it.aktif!!) }.startsWith("$ALAMAT/3#"))
+    }
+
     @Test fun kirimanTetapAdaSetelahAplikasinyaDitutup() = runBlocking {
         val awal = link().dibuat()
         relay.kini += java.time.Duration.ofMinutes(20)
@@ -397,17 +406,19 @@ class LinkHitungTest {
         val pesan = kirim.getStringExtra(Intent.EXTRA_TEXT)!!
         assertEquals(pesanLink(konteks.resources, "Kedai Teduh", l.aktif!!, l.tautan(), zona), pesan)
         assertTrue(l.tautan() in pesan.lines())
+        assertTrue(l.tautan().startsWith("$ALAMAT/1#"))
         aturan.onNodeWithText("Link hitung aktif").assertIsDisplayed()
         aturan.onNodeWithText("Sampai Sab 19\u00A0Des, 09.30\u00A0WITA").assertIsDisplayed()
         aturan.onRoot().captureRoboImage("build/tangkapan/link-aktif.png")
 
-        // Dibagikan lagi: link yang sama, bukan link baru.
+        // Dibagikan lagi: hitungan yang sama, bukan link baru; hanya kartunya yang berganti.
         ketuk("Bagikan lagi link hitung")
         ketuk("Salin link")
         aturan.waitForIdle()
         assertEquals(1, relay.titipan.size)
         val papan = konteks.getSystemService(ClipboardManager::class.java).primaryClip!!
         assertEquals(l.tautan(), papan.getItemAt(0).text.toString())
+        assertTrue(l.tautan().startsWith("$ALAMAT/2#"))
         assertTrue(papan.description.extras.getBoolean("android.content.extra.IS_SENSITIVE"))
 
         relay.kini += java.time.Duration.ofMinutes(20)
