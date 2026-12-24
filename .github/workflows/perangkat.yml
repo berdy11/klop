@@ -16,6 +16,7 @@ concurrency:
 
 env:
   CITRA: system-images;android-35;google_apis;x86_64
+  ANDROID_AVD_HOME: /home/runner/avd
 
 jobs:
   emulator:
@@ -42,11 +43,13 @@ jobs:
           grep -q 'create("uji")' aplikasi/app/build.gradle.kts && TUGAS="$TUGAS :app:assembleUji"
           (cd aplikasi && gradle $TUGAS --console=plain)
           wait; tail -3 pasang.log
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
       - name: Jalankan
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
           nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+          sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
           D=aplikasi/app/build/outputs/apk
