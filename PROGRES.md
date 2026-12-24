@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah selesai di aplikasi dan halaman webnya, tetapi belum dipasang di server. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah selesai di aplikasi dan halaman webnya, tabelnya sudah terpasang di Supabase, tetapi halamannya belum punya hosting. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Pasang link hitung:** (1) izin memasang `server/relay/001_relay.sql` dan `002_jadwal.sql` di proyek Supabase Kloply; (2) hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan `hitung.kloply.cloud` (`server/relay/README.md`).
+- **Hosting link hitung:** SQL-nya sudah terpasang (25 Des 2026). Sisanya hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan `hitung.kloply.cloud` (`server/relay/README.md`).
 - Link hitung ([D], perlu disetujui pemilik): (1) satu link pada satu waktu; (2) link diisi paling banyak lima orang; (3) hitungan yang terlambat diterima sampai 24 jam, dan ditahan di server paling lama 7 hari; (4) karyawan tidak melihat angka lalu, hanya diminta mengecek lagi kalau isiannya lebih dari tiga kalinya; (5) pemilik belum bisa membetulkan satu angka sebelum menyetujui, hanya sesudahnya lewat Riwayat; (6) tidak ada pemberitahuan saat aplikasi tertutup; (7) setelah disetujui, hanya angka yang dipilih yang disimpan, sedangkan prototipe menulis keduanya tersimpan; (8) dua orang yang masing-masing menghitung sebagian dari satu bahan belum bisa dijumlahkan otomatis; (9) nama panggilan tidak ikut cadangan akun.
 - Dari simulasi cabang dan tim: bahan yang dicatat kepala cabang langsung mengubah stok, atau menunggu cabang asal?
 - Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
@@ -86,7 +86,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Link hitung: setelah pemilik mengizinkan, pasang SQL relay dan halamannya, isi `HITUNG_ALAMAT`, lalu coba lewat WhatsApp sungguhan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Link hitung: setelah pemilik memasang halamannya di Cloudflare Pages, periksa halamannya, isi `HITUNG_ALAMAT`, lalu coba lewat WhatsApp sungguhan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
@@ -108,6 +108,14 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 25 Des 2026: relay link hitung dipasang di Supabase
+
+Permintaan pemilik ("Ya, pasang"). Dasar: `server/relay/README.md`; batas paket gratis Supabase dicek ulang 24 Des 2026. File: `server/relay/README.md`, `PROGRES.md`. Tidak ada kode yang berubah.
+
+- **Terpasang di proyek Kloply:** `001_relay.sql` dan `002_jadwal.sql`. Tabel usaha dan catatan yang sudah ada tidak disentuh. Penjadwal `pg_cron` menyala dengan dua jadwal: pembersih link tiap jam dan pembersih catatan jadwal tiap hari.
+- **Diuji di server sungguhan:** halaman karyawan dijalankan dari komputer ini, mengisi satu link percobaan, dan hasilnya terbaca lagi dengan kunci pemilik. Link yang sudah dihapus tidak bisa dibuka lagi. Tabel dan pembersihnya tertutup dari luar. Jadwalnya terbukti berjalan. Data uji dan jadwal uji sudah dihapus.
+- **Belum bisa dipakai:** halaman karyawan belum punya hosting. Langkahnya di `server/relay/README.md`, bagian Memasang.
 
 ### 24 Des 2026: link hitung untuk karyawan
 

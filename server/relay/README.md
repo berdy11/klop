@@ -1,6 +1,6 @@
 # Relay link hitung
 
-> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **Belum dipasang** di Supabase dan hosting; keduanya menunggu izin pemilik. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
+> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **SQL sudah terpasang** di proyek Supabase Kloply dengan izin pemilik (25 Des 2026); kedua filenya tidak diubah lagi, dan perubahan berikutnya memakai file baru. **Halamannya belum punya hosting**, jadi aplikasi masih menyembunyikan link hitung. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
 
 Dasar: `01_mekanisme.md` §7 (link tanpa akun, 12 jam, bisa diisi offline, hitung buta), §9 (nama panggilan saja), §12; `skills/backend-data/SKILL.md`. Keputusan pemilik, 24 Des 2026 (`desain/03_audit_bagaimana_jika.md`): link hitung tidak mewajibkan akun, dan kalau dua orang mengisi link yang sama, keduanya ditampilkan lalu pemilik memilih.
 
@@ -58,11 +58,17 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 - **Karyawan membetulkan angka saat pemilik hendak menyetujui:** aplikasi mengambil kiriman terbaru dulu, paling lama 4 detik [D]. Kalau berubah, persetujuannya batal dan pemilik diminta mengecek lagi.
 - **HP pemilik tidak dibuka lebih dari 7 hari:** hasil terhapus dan perlu dihitung ulang.
 
-## Memasang (menunggu izin pemilik)
+## Memasang
 
-1. **Supabase:** jalankan `001_relay.sql`, lalu `002_jadwal.sql`, di proyek Kloply. Setelah itu kedua file tidak diubah lagi; perubahan berikutnya memakai file baru.
+1. **Supabase: selesai 25 Des 2026** (migrasi `relay_001_relay` dan `relay_002_jadwal`). Sudah diuji di server: link dibuat, dibuka, diisi lewat halaman karyawan, diambil, dan dihapus; tabel dan pembersihnya tertutup dari luar; penjadwalnya berjalan. Data ujinya sudah dihapus. Peringatan Supabase bahwa lima fungsi `relay_*` bisa dipanggil tanpa masuk memang disengaja, karena karyawan tidak punya akun.
 2. **Halaman (usulan [D]): Cloudflare Pages, paket gratis,** disambungkan ke repo ini.
-   - Perintah rakit `sh web/rakit.sh`, folder hasil `web/keluar`, dan variabel `KLOPLY_SERVER_KUNCI` berisi kunci publik (publishable), diisi pemilik sendiri.
+   - Langkah pemilik (https://developers.cloudflare.com/pages/get-started/git-integration/, dibuka 25 Des 2026):
+     1. Buat akun Cloudflare sendiri, lalu buka Workers & Pages, Create application, tautan ke Pages di bagian bawah, Import an existing Git repository.
+     2. Hubungkan GitHub dengan **Only select repositories**, dan pilih hanya `klop`.
+     3. Nama proyek bebas, Production branch `main`, Framework preset kosong, Build command `sh web/rakit.sh`, Build output directory `web/keluar`.
+     4. Environment variable `KLOPLY_SERVER_KUNCI` berisi kunci publishable Supabase. Jangan memakai kunci rahasia; perakitnya menolak kunci yang bukan publishable.
+     5. Setelah jadi: Settings, Build, Build watch paths, isi Include paths `web/*`, supaya perubahan aplikasi tidak ikut merakit halaman (https://developers.cloudflare.com/pages/configuration/build-watch-paths/, dibuka 25 Des 2026).
+     6. Custom domains, Set up a custom domain, `hitung.kloply.cloud`. **Setelah itu baru** tambahkan CNAME `hitung` ke alamat `.pages.dev` proyeknya di Hostinger; urutan sebaliknya bisa gagal.
    - Domain `hitung.kloply.cloud` lewat CNAME di Hostinger, tanpa memindahkan domainnya (https://developers.cloudflare.com/pages/configuration/custom-domains/, dibuka 24 Des 2026).
    - Bukan GitHub Pages: tidak boleh dipakai untuk menjalankan usaha daring (https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits, dibuka 24 Des 2026).
    - Bukan Edge Functions: HTML hanya disajikan dengan domain khusus berbayar (https://supabase.com/docs/guides/functions/limits, dibuka 24 Des 2026).
