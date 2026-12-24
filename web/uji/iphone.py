@@ -1,0 +1,102 @@
+"""Halaman karyawan di Safari iPhone (Simulator) lewat safaridriver: mengisi seperti karyawan, lalu memotret layar.
+
+Pakai: python3 iphone.py <folder hasil> <alamat halaman>
+"""
+import json, subprocess, sys, time, urllib.error, urllib.request
+from pathlib import Path
+
+HASIL = Path(sys.argv[1]); HASIL.mkdir(parents=True, exist_ok=True)
+ALAMAT = sys.argv[2]
+gagal = []
+
+
+def simctl(*a):
+    return subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=300)
+
+
+def minta(cara, jalur, isi=None):
+    r = urllib.request.Request("http://localhost:4444" + jalur, None if isi is None else json.dumps(isi).encode(), {"Content-Type": "application/json"}, method=cara)
+    try:
+        with urllib.request.urlopen(r, timeout=240) as j:
+            return json.load(j)["value"]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{cara} {jalur}: {e.read().decode()[:400]}") from None
+
+
+def pilih():
+    """iPhone berlayar terkecil dan terbaru yang tersedia di Xcode ini."""
+    d = json.loads(simctl("list", "devices", "available", "-j").stdout)["devices"]
+    ada = [(r.rsplit(".", 1)[-1], h["name"], h["udid"]) for r, l in d.items() if "iOS" in r for h in l if h["name"].startswith("iPhone")]
+    versi = lambda s: [int(x) for x in s.replace("iOS-", "").split("-")]
+    ada.sort(key=lambda x: versi(x[0]))
+    print(sorted({(a, b) for a, b, _ in ada}), flush=True)
+    kecil = [x for x in ada if "SE" in x[1] or x[1].endswith("e")]
+    return [kecil[-1]] * bool(kecil) + [[x for x in ada if x not in kecil][-1]]
+
+
+class Safari:
+    def __init__(self, udid):
+        self.udid = udid
+        s = minta("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "Safari", "platformName": "iOS", "safari:useSimulator": True, "safari:deviceUDID": udid}}})
+        self.sesi = "/session/" + s["sessionId"]
+
+    def buka(self, alamat): minta("POST", self.sesi + "/url", {"url": alamat})
+    def js(self, kode, *a): return minta("POST", self.sesi + "/execute/sync", {"script": kode, "args": list(a)})
+    def tutup(self): minta("DELETE", self.sesi)
+
+    def cari(self, xpath, tunggu=20):
+        akhir = time.time() + tunggu
+        while True:
+            ada = minta("POST", self.sesi + "/elements", {"using": "xpath", "value": xpath})
+            if ada: return next(iter(ada[0].values()))
+            if time.time() > akhir: raise RuntimeError(f"tidak ada di layar: {xpath}")
+            time.sleep(.5)
+
+    def ketuk(self, xpath): minta("POST", f"{self.sesi}/element/{self.cari(xpath)}/click", {}); time.sleep(1.5)
+    def tombol(self, nama): self.ketuk(f"//button[normalize-space(.)='{nama}' or @aria-label='{nama}']")
+    def ketik(self, isi): minta("POST", f"{self.sesi}/element/{self.cari('//input')}/value", {"text": isi}); time.sleep(.5)
+    def teks(self): return self.js("return document.body.innerText")
+    def potret(self, nama): simctl("io", self.udid, "screenshot", str(HASIL / f"{nama}.png"))
+
+    def periksa(self, nama):
+        """Isian yang sedang diketik dan tombol utamanya harus terlihat di atas papan ketik, tanpa gulir ke samping."""
+        time.sleep(1.5)
+        self.potret(nama)
+        u = self.js("""const v = visualViewport, k = document.activeElement.getBoundingClientRect(), d = document.documentElement;
+          return { tinggi: v.height, geser: v.offsetTop, penuh: innerHeight, zum: v.scale, lebar: d.scrollWidth - d.clientWidth, isian: [k.top, k.bottom], aktif: document.activeElement.tagName,
+            tombol: [...document.querySelectorAll('button')].map(b => [b.innerText.trim(), b.getBoundingClientRect().top, b.getBoundingClientRect().bottom]) }""")
+        print(nama, json.dumps(u, ensure_ascii=False), flush=True)
+        if u["aktif"] != "INPUT": gagal.append(f"{nama}: isiannya tidak aktif")
+        if u["isian"][1] > u["geser"] + u["tinggi"] + 1: gagal.append(f"{nama}: isian tertutup papan ketik")
+        if u["zum"] > 1.01: gagal.append(f"{nama}: Safari memperbesar halaman ({u['zum']})")
+        if u["lebar"] > 0: gagal.append(f"{nama}: halaman bisa digeser ke samping {u['lebar']} px")
+
+
+driver = subprocess.Popen(["safaridriver", "-p", "4444"])
+time.sleep(3)
+try:
+    for ios, hp, udid in pilih():
+        print("==", hp, ios, flush=True)
+        simctl("boot", udid); simctl("bootstatus", udid, "-b")
+        nama = hp.split("(")[0].strip().replace(" ", "-")
+        s = Safari(udid)
+        try:
+            s.buka(ALAMAT)
+            s.cari("//button[normalize-space(.)='Mulai hitung']", 60)
+            s.potret(f"{nama}-1-buka")
+            s.ketuk("//input"); s.periksa(f"{nama}-2-nama")
+            s.ketik("Rani")
+            s.tombol("Mulai hitung"); s.potret(f"{nama}-3-bahan")
+            s.ketuk("//input"); s.periksa(f"{nama}-4-jumlah")
+            s.ketik("12"); s.potret(f"{nama}-5-terisi")
+            print(s.teks(), flush=True)
+            s.tombol("Lanjut"); s.potret(f"{nama}-6-berikut")
+            print(s.teks(), flush=True)
+        except RuntimeError as e:
+            gagal.append(f"{hp}: {e}"); s.potret(f"{nama}-gagal"); print(s.teks(), flush=True)
+        finally:
+            s.tutup(); simctl("shutdown", udid)
+finally:
+    driver.terminate()
+print("\n".join(gagal) or "semua lancar")
+sys.exit(1 if gagal else 0)

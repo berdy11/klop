@@ -110,10 +110,51 @@ def pasangUlang():
     potret("dipasang_ulang")
 
 
+def pindahHp():
+    """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
+    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
+    ketuk("Simpan"); time.sleep(2)
+    tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1); potret("pindah_lainnya")
+    ketuk("Ekspor data"); time.sleep(1); ketuk("Simpan di HP ini"); time.sleep(4); potret("pindah_simpan")
+    ketuk("SAVE", wajib=False, kali=1) or ketuk("Save"); time.sleep(3); potret("pindah_tersimpan")
+    ada = adb("shell", "ls", "/sdcard/Download", cek=False)
+    periksa("file ekspor tersimpan", ".xlsx" in ada, ada.strip())
+    adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
+    ketuk("Mulai"); time.sleep(1); ketuk("Kafe dan makanan"); time.sleep(1); geser(1500, 500); time.sleep(1)
+    isian(0); ketik("Lain"); tutup_papan(); ketuk("Lanjut", persis=True); time.sleep(1); ketuk("Nanti", persis=True); time.sleep(2)
+    tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1)
+    ketuk("Masukkan file ekspor"); time.sleep(4); potret("pindah_pilih")
+    ketuk(".xlsx"); time.sleep(3); potret("pindah_cek")
+    ketuk("Ganti isi HP ini", wajib=False, kali=2) or ketuk("Masukkan", persis=True); time.sleep(3); potret("pindah_jadi")
+    tab("Catat"); potret("pindah_catat")
+    periksa("belanjanya kembali", cari("Belanja") is not None and cari("Rp") is not None)
+    tab("Lainnya"); geser(500, 1700); geser(500, 1700); time.sleep(1)
+    periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
+
+
+def talkback():
+    """TalkBack sungguhan bila ada di HP uji: yang disorot dan yang diucapkan, satu usap satu butir."""
+    if "marvin.talkback" not in adb("shell", "pm", "list", "packages", cek=False):
+        return tulis("TalkBack tidak ada di sistem ini, dilewati")
+    layanan = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
+    buka(); tab("Beranda"); adb("logcat", "-c", cek=False)
+    adb("shell", "settings", "put", "secure", "enabled_accessibility_services", layanan)
+    adb("shell", "settings", "put", "secure", "accessibility_enabled", "1"); time.sleep(8); potret("talkback_0")
+    adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
+    for i in range(1, 11):
+        adb("shell", "input", "swipe", "200", "1200", "900", "1200", "120"); time.sleep(1.5); potret(f"talkback_{i}")
+    s = adb("logcat", "-d", cek=False)
+    (HASIL / "talkback.txt").write_text("\n".join(b for b in s.splitlines() if "alkback" in b.lower() or "Speech" in b), encoding="utf-8")
+    adb("shell", "settings", "put", "secure", "enabled_accessibility_services", "''", cek=False)
+    adb("shell", "settings", "put", "secure", "accessibility_enabled", "0"); time.sleep(3)
+
+
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
 bagian("siapkan", siapkan)
 bagian("umpan", umpan)
 bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
+bagian("pindah HP", pindahHp)
+bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

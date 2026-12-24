@@ -1,0 +1,30 @@
+# Halaman karyawan di Safari iPhone (Simulator Xcode), termasuk papan ketiknya. Server palsu, tidak menghubungi server sungguhan.
+name: Halaman hitung di iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/iphone.yml", "web/uji/iphone.py", "web/uji/ponsel.mjs"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo safaridriver --enable
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          nohup node web/uji/ponsel.mjs >alamat.txt 2>&1 &
+          sleep 3; cat alamat.txt
+          python3 web/uji/iphone.py hasil "$(head -1 alamat.txt)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: iphone, path: hasil, retention-days: 14 }
