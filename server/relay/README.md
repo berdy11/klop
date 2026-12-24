@@ -1,6 +1,6 @@
 # Relay link hitung
 
-> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **SQL sudah terpasang** di proyek Supabase Kloply dengan izin pemilik (25 Des 2026); kedua filenya tidak diubah lagi, dan perubahan berikutnya memakai file baru. **Halamannya belum punya hosting**, jadi aplikasi masih menyembunyikan link hitung. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
+> Status: SQL, halaman karyawan, dan aplikasinya selesai dan lolos tes di GitHub Actions (24 Des 2026). **SQL sudah terpasang** di proyek Supabase Kloply dengan izin pemilik (25 Des 2026); kedua filenya tidak diubah lagi, dan perubahan berikutnya memakai file baru. **Halamannya aktif di `go.kloply.cloud`** dan aplikasinya sudah menampilkan link hitung (25 Des 2026); belum dicoba lewat WhatsApp sungguhan. Rancangannya [D] (perlu disetujui pemilik), kecuali yang disebut sebagai keputusan pemilik.
 
 Dasar: `01_mekanisme.md` §7 (link tanpa akun, 12 jam, bisa diisi offline, hitung buta), §9 (nama panggilan saja), §12; `skills/backend-data/SKILL.md`. Keputusan pemilik, 24 Des 2026 (`desain/03_audit_bagaimana_jika.md`): link hitung tidak mewajibkan akun, dan kalau dua orang mengisi link yang sama, keduanya ditampilkan lalu pemilik memilih.
 
@@ -61,7 +61,7 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 ## Memasang
 
 1. **Supabase: selesai 25 Des 2026** (migrasi `relay_001_relay` dan `relay_002_jadwal`). Sudah diuji di server: link dibuat, dibuka, diisi lewat halaman karyawan, diambil, dan dihapus; tabel dan pembersihnya tertutup dari luar; penjadwalnya berjalan. Data ujinya sudah dihapus. Peringatan Supabase bahwa lima fungsi `relay_*` bisa dipanggil tanpa masuk memang disengaja, karena karyawan tidak punya akun.
-2. **Halaman (usulan [D]): Cloudflare Pages, paket gratis,** disambungkan ke repo ini.
+2. **Halaman: selesai 25 Des 2026, di Cloudflare Pages paket gratis** (akun pemilik, alamat `go.kloply.cloud`), disambungkan ke repo ini.
    - Langkah pemilik (https://developers.cloudflare.com/pages/get-started/git-integration/, dibuka 25 Des 2026):
      1. Buat akun Cloudflare sendiri, lalu buka Workers & Pages, Create application, tautan ke Pages di bagian bawah, Import an existing Git repository.
         **Pilih Pages, bukan Worker.** Kalau formulirnya meminta "Deploy command", itu Worker: kembali dan cari tautan Pages di paling bawah. Worker hanya bisa memakai `go.kloply.cloud` kalau seluruh domainnya dipindah ke Cloudflare (https://developers.cloudflare.com/workers/configuration/routing/custom-domains/, dibuka 25 Des 2026).
@@ -73,4 +73,4 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
    - Domain `go.kloply.cloud` (pilihan pemilik, 25 Des 2026; netral bahasa menurut `AGENTS.md` §2) lewat CNAME `go` di Hostinger, tanpa memindahkan domainnya (https://developers.cloudflare.com/pages/configuration/custom-domains/, dibuka 24 Des 2026).
    - Bukan GitHub Pages: tidak boleh dipakai untuk menjalankan usaha daring (https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits, dibuka 24 Des 2026).
    - Bukan Edge Functions: HTML hanya disajikan dengan domain khusus berbayar (https://supabase.com/docs/guides/functions/limits, dibuka 24 Des 2026).
-3. **Aplikasi:** isi `HITUNG_ALAMAT` di `aplikasi/app/build.gradle.kts` dengan `https://go.kloply.cloud`. Selama kosong, link hitung tidak ditampilkan.
+3. **Aplikasi: selesai 25 Des 2026.** `HITUNG_ALAMAT` di `aplikasi/app/build.gradle.kts` berisi `https://go.kloply.cloud`. Bila dikosongkan, link hitung tidak ditampilkan.

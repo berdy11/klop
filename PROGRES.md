@@ -9,7 +9,7 @@ Cara memperbarui:
 
 ---
 
-## Posisi sekarang (per 24 Des 2026)
+## Posisi sekarang (per 25 Des 2026)
 
 - **Nama:** **Kloply** (pemilik, 23 Des 2026), satu aplikasi universal. ID paket `app.kloply`. Folder dan repo masih memakai nama lama.
 - **Tahap proyek:** kode aplikasi dimulai 23 Des 2026 (`aplikasi/`). Konsep, mekanisme v0.2, dan prototipe layar selesai. Backend memakai Supabase (instruksi pemilik, 23 Des 2026); skema bersama sudah ditulis dan diuji (`server/usaha/`) dan sudah terpasang.
@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah selesai di aplikasi dan halaman webnya, tabelnya sudah terpasang di Supabase, tetapi halamannya belum punya hosting. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah menyala di aplikasi lewat `go.kloply.cloud` (25 Des 2026), tetapi belum dicoba lewat WhatsApp sungguhan. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -45,7 +45,7 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- **Hosting link hitung:** SQL-nya sudah terpasang (25 Des 2026). Sisanya hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan alamat yang netral bahasa (`server/relay/README.md`). Pemilik setuju memakai Cloudflare (25 Des 2026). Halamannya sudah hidup di `kloply-hitung.pages.dev` dan lolos uji pengisian lengkap (25 Des 2026). **Alamatnya `go.kloply.cloud`** (pilihan pemilik, 25 Des 2026; `hitung.kloply.cloud` dibatalkan sebelum terpasang karena Kloply ditargetkan global). Setelah pemilik memasangnya di Cloudflare dan Hostinger, `HITUNG_ALAMAT` diisi dan APK dirakit. Sebelum dibuka di negara lain, halaman karyawan masih perlu: terjemahan, tanda desimal dan nama zona waktu menurut negara, dan tombol "minta link baru" yang tidak hanya WhatsApp. Percobaan pertama terbuat sebagai Worker; proyek Worker itu perlu dihapus pemilik supaya tidak gagal di setiap commit.
+- **Link hitung untuk negara lain:** alamatnya `go.kloply.cloud` (pilihan pemilik, 25 Des 2026; `hitung.kloply.cloud` dibatalkan sebelum terpasang karena Kloply ditargetkan global), aktif di Cloudflare Pages dengan akun pemilik. Sebelum dibuka di negara lain, halaman karyawan masih perlu: terjemahan, tanda desimal dan nama zona waktu menurut negara, dan tombol "minta link baru" yang tidak hanya WhatsApp.
 - Link hitung ([D], perlu disetujui pemilik): (1) satu link pada satu waktu; (2) link diisi paling banyak lima orang; (3) hitungan yang terlambat diterima sampai 24 jam, dan ditahan di server paling lama 7 hari; (4) karyawan tidak melihat angka lalu, hanya diminta mengecek lagi kalau isiannya lebih dari tiga kalinya; (5) pemilik belum bisa membetulkan satu angka sebelum menyetujui, hanya sesudahnya lewat Riwayat; (6) tidak ada pemberitahuan saat aplikasi tertutup; (7) setelah disetujui, hanya angka yang dipilih yang disimpan, sedangkan prototipe menulis keduanya tersimpan; (8) dua orang yang masing-masing menghitung sebagian dari satu bahan belum bisa dijumlahkan otomatis; (9) nama panggilan tidak ikut cadangan akun.
 - Dari simulasi cabang dan tim: bahan yang dicatat kepala cabang langsung mengubah stok, atau menunggu cabang asal?
 - Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
@@ -86,7 +86,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Link hitung: setelah pemilik memasang halamannya di Cloudflare Pages, periksa halamannya, isi `HITUNG_ALAMAT`, lalu coba lewat WhatsApp sungguhan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Link hitung: pemilik mencoba APK-nya lewat WhatsApp sungguhan (Android dan iPhone), lalu temuannya diperbaiki. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
@@ -108,6 +108,15 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 25 Des 2026: link hitung menyala lewat go.kloply.cloud
+
+Pemilik memilih `go.kloply.cloud`, lalu memasangnya di Cloudflare Pages dan Hostinger. Dasar: `server/relay/README.md` bagian Memasang; `AGENTS.md` §2 (alamat netral bahasa). File: `aplikasi/app/build.gradle.kts` (`HITUNG_ALAMAT`), `server/relay/README.md`, `PROGRES.md`.
+
+- **Alamatnya diperiksa:** HTTPS aktif, `http` dialihkan ke `https`, header pengamannya ada, dan file yang dicek sama dengan yang di repo. Catatan DNS untuk email (Resend) masih ada.
+- **Satu pengisian lengkap lewat alamat itu berhasil:** link dibuat, dibuka, diisi, terkirim, dan terbaca lagi dengan kunci pemilik. Data ujinya sudah dihapus.
+- **APK:** rakitan 51627719943 (commit `c3ad6e7`), semua tes lolos. Di dalamnya hanya ada kunci publik.
+- **Belum diuji:** link yang dibuat dari aplikasi di HP sungguhan, WhatsApp dan browser di dalamnya, Safari di iPhone, dan TalkBack.
 
 ### 25 Des 2026: relay link hitung dipasang di Supabase
 
