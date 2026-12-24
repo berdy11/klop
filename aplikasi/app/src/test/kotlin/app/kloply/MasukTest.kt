@@ -297,7 +297,7 @@ class MasukTest {
     private fun layarMasuk(gelap: Boolean = false) {
         val hp = Hp(server)
         val u = hp.berisi()
-        aturan.setContent { TemaKloply(gelap) { LayarMasuk(hp.cadangan, u::untukCadangan, {}, {}) } }
+        aturan.setContent { TemaKloply(gelap) { LayarMasuk(hp.cadangan, u::untukCadangan, {}, kebijakan = true) {} } }
     }
 
     private fun potret(nama: String) {
