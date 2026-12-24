@@ -28,6 +28,8 @@ data class IsiCadangan(
     /** Isian persiapan: nama dan jenis usaha, jam hitung, dan langkah terakhirnya. */
     val setup: Map<String, String>,
     val batasRp: Long,
+    /** Jawaban untuk nama di laporan kasir, supaya tidak ditanya ulang di HP baru. */
+    val padanan: List<Padanan> = emptyList(),
 ) {
     /** Sudah ada yang ditulis pengguna sendiri, bukan hanya contoh dari Kloply. */
     val milikSendiri: Boolean
@@ -62,6 +64,7 @@ data class IsiCadangan(
             if (m.hargaJual != null) add(Butir("harga_jual", "menu:${m.id}", null, json("menu_id" to m.id, "harga" to m.hargaJual)))
         }
         add(Butir("setelan", "usaha", null, json("setup" to json(*(setup - "kenal").toSortedMap().toList().toTypedArray()), "batas_rp" to batasRp)))
+        if (padanan.isNotEmpty()) add(Butir("setelan", "padanan", null, json("isi" to larik(padanan) { json("nama" to it.nama, "menu_id" to it.menuId) })))
         catatan.forEach { c ->
             val jenis = when {
                 c.jenis == JenisCatatan.BELANJA -> "belanja"
@@ -85,15 +88,24 @@ data class IsiCadangan(
                     json(
                         "id" to p.id, "dari" to p.rentang.dari.toString(), "sampai" to p.rentang.sampai.toString(), "saat" to p.saat.toEpochMilli(),
                         "isi" to larik(p.isi) { json("menu_id" to it.menuId, "nama" to it.nama, "jumlah" to it.jumlah) },
+                        *listOfNotNull(
+                            ("belum" to larik(p.belum) { json("nama" to it.nama, "jumlah" to it.jumlah) }).takeIf { p.belum.isNotEmpty() },
+                        ).toTypedArray(),
                     ),
                 ),
             )
             val harga = p.isi.filter { it.harga != null }
-            if (harga.isNotEmpty()) {
+            val hargaBelum = p.belum.filter { it.harga != null }
+            if (harga.isNotEmpty() || hargaBelum.isNotEmpty()) {
                 add(
                     Butir(
                         "harga_jual", "penjualan:${p.id}", p.saat,
-                        json("penjualan_id" to p.id, "isi" to larik(harga) { json("menu_id" to it.menuId, "harga" to it.harga) }),
+                        json(
+                            "penjualan_id" to p.id, "isi" to larik(harga) { json("menu_id" to it.menuId, "harga" to it.harga) },
+                            *listOfNotNull(
+                                ("belum" to larik(hargaBelum) { json("nama" to it.nama, "harga" to it.harga) }).takeIf { hargaBelum.isNotEmpty() },
+                            ).toTypedArray(),
+                        ),
                     ),
                 )
             }
@@ -163,12 +175,14 @@ data class IsiCadangan(
             val penjualan = semua("penjualan") { o ->
                 val id = o.getString("id")
                 val harga = data["harga_jual:penjualan:$id"]?.optJSONArray("isi").semua { it.getString("menu_id") to it.getLong("harga") }.toMap()
+                val hargaBelum = data["harga_jual:penjualan:$id"]?.optJSONArray("belum").semua { it.getString("nama") to it.getLong("harga") }.toMap()
                 Penjualan(
                     id, Rentang(LocalDate.parse(o.getString("dari")), LocalDate.parse(o.getString("sampai"))), Instant.ofEpochMilli(o.getLong("saat")),
                     o.getJSONArray("isi").semua { t ->
                         val menuId = t.getString("menu_id")
                         Terjual(menuId, t.getString("nama"), t.getLong("jumlah"), harga[menuId])
                     },
+                    o.optJSONArray("belum").semua { b -> b.getString("nama").let { n -> BelumCocok(n, b.getLong("jumlah"), hargaBelum[n]) } },
                 )
             }
             val hitungan = semua("hitung") { o ->
@@ -188,6 +202,7 @@ data class IsiCadangan(
             return IsiCadangan(
                 bahan, menu, catatan, penjualan, hitungan, setup?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty(),
                 setelan?.bulat("batas_rp") ?: Setelan.BATAS_AWAL,
+                data["setelan:padanan"]?.optJSONArray("isi").semua { p -> Padanan(p.getString("nama"), if (p.isNull("menu_id")) null else p.getString("menu_id")) },
             )
         }
     }

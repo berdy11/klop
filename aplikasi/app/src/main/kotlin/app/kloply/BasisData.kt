@@ -11,9 +11,10 @@ import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link.
+ * Versi 8: nama di laporan kasir yang belum dicocokkan, dan jawaban yang sudah pernah diberikan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 7),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 8),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -27,6 +28,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         buatPenjualan(db)
         buatHitungan(db)
         buatCadangan(db)
+        buatPadanan(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
@@ -41,6 +43,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama < 5) buatCadangan(db)
         if (lama in 2..5) db.execSQL("ALTER TABLE bahan ADD COLUMN dihitung INTEGER")
         if (lama in 4..6) db.execSQL("ALTER TABLE hitungan ADD COLUMN oleh TEXT")
+        if (lama < 8) buatPadanan(db)
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -72,6 +75,16 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 penjualan_id TEXT NOT NULL REFERENCES penjualan(id) ON DELETE CASCADE, menu_id TEXT NOT NULL, nama TEXT NOT NULL,
                 jumlah INTEGER NOT NULL CHECK(jumlah >= 0), harga INTEGER, urutan INTEGER NOT NULL, PRIMARY KEY(penjualan_id, menu_id))""",
         )
+    }
+
+    /** padanan.menu_id null: nama itu diabaikan. Tanpa REFERENCES, supaya jawabannya tetap ada walau menunya dihapus. */
+    private fun buatPadanan(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE belum_cocok(
+                penjualan_id TEXT NOT NULL REFERENCES penjualan(id) ON DELETE CASCADE, nama TEXT NOT NULL,
+                jumlah INTEGER NOT NULL CHECK(jumlah >= 0), harga INTEGER, urutan INTEGER NOT NULL)""",
+        )
+        db.execSQL("CREATE TABLE padanan(kunci TEXT PRIMARY KEY, nama TEXT NOT NULL, menu_id TEXT)")
     }
 
     /** Isi kemasan dan harganya ikut disimpan, supaya hitungan lama tidak berubah saat kemasannya diganti. */
@@ -202,12 +215,33 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         val isi = baca("SELECT penjualan_id, menu_id, nama, jumlah, harga FROM terjual ORDER BY urutan") { k ->
             k.getString(0) to Terjual(k.getString(1), k.getString(2), k.getLong(3), k.longAtauNull(4))
         }.groupBy({ it.first }, { it.second })
+        val belum = baca("SELECT penjualan_id, nama, jumlah, harga FROM belum_cocok ORDER BY urutan") { k ->
+            k.getString(0) to BelumCocok(k.getString(1), k.getLong(2), k.longAtauNull(3))
+        }.groupBy({ it.first }, { it.second })
         return baca("SELECT id, dari, sampai, saat FROM penjualan") { k ->
             Penjualan(
                 k.getString(0), Rentang(LocalDate.parse(k.getString(1)), LocalDate.parse(k.getString(2))),
-                Instant.ofEpochMilli(k.getLong(3)), isi[k.getString(0)].orEmpty(),
+                Instant.ofEpochMilli(k.getLong(3)), isi[k.getString(0)].orEmpty(), belum[k.getString(0)].orEmpty(),
             )
         }
+    }
+
+    override fun bacaPadanan(): List<Padanan> =
+        baca("SELECT nama, menu_id FROM padanan") { k -> Padanan(k.getString(0), if (k.isNull(1)) null else k.getString(1)) }
+
+    override fun simpanPadanan(p: Padanan) {
+        writableDatabase.replaceOrThrow(
+            "padanan", null,
+            ContentValues().apply {
+                put("kunci", p.kunci)
+                put("nama", p.nama)
+                put("menu_id", p.menuId)
+            },
+        )
+    }
+
+    override fun hapusPadanan(kunci: String) {
+        writableDatabase.delete("padanan", "kunci = ?", arrayOf(kunci))
     }
 
     override fun gantiPenjualan(buang: List<Penjualan>, baru: List<Penjualan>) = sekaligus { db ->
@@ -231,6 +265,18 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                         put("nama", t.nama)
                         put("jumlah", t.jumlah)
                         put("harga", t.harga)
+                        put("urutan", i)
+                    },
+                )
+            }
+            p.belum.forEachIndexed { i, b ->
+                db.insertOrThrow(
+                    "belum_cocok", null,
+                    ContentValues().apply {
+                        put("penjualan_id", p.id)
+                        put("nama", b.nama)
+                        put("jumlah", b.jumlah)
+                        put("harga", b.harga)
                         put("urutan", i)
                     },
                 )
@@ -309,11 +355,12 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
 
     /** Mengganti seluruh isi HP dengan isi cadangan: semuanya berganti, atau tidak sama sekali. */
     fun gantiSemua(isi: IsiCadangan, tanda: Map<String, Tanda>) = sekaligus { db ->
-        listOf("catatan", "penjualan", "hitungan", "menu", "bahan", "cadangan").forEach { db.delete(it, null, null) }
+        listOf("catatan", "penjualan", "hitungan", "menu", "bahan", "cadangan", "padanan").forEach { db.delete(it, null, null) }
         isi.bahan.forEach(::simpanBahan)
         isi.menu.forEach { tulis(db, it) }
         isi.catatan.forEach(::simpan)
         gantiPenjualan(emptyList(), isi.penjualan)
+        isi.padanan.forEach(::simpanPadanan)
         isi.hitungan.forEach(::simpanHitungan)
         tulisTanda(db, tanda)
     }

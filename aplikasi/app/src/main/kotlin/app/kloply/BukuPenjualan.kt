@@ -1,6 +1,7 @@
 package app.kloply
 
 import android.content.Context
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -10,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.kunciKasir
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalJual
 import java.time.Instant
@@ -20,7 +22,27 @@ import java.util.UUID
 /** Nama dan harga jual ikut disimpan, supaya catatan lama tetap benar walau menunya diubah atau dihapus. */
 data class Terjual(val menuId: String, val nama: String, val jumlah: Long, val harga: Long?)
 
-data class Penjualan(val id: String, val rentang: Rentang, val saat: Instant, val isi: List<Terjual>) {
+/**
+ * Nama di laporan kasir yang belum dicocokkan ke menu. Penjualannya ditahan: tersimpan, tetapi belum ikut dihitung (butir 87).
+ */
+data class BelumCocok(val nama: String, val jumlah: Long, val harga: Long?)
+
+/** Jawaban pengguna untuk satu nama di laporan kasir, supaya tidak ditanya lagi. [menuId] null: nama itu diabaikan. */
+data class Padanan(val nama: String, val menuId: String?) {
+    val kunci: String get() = kunciKasir(nama)
+}
+
+/** Satu nama yang menunggu dicocokkan, dijumlahkan dari semua tanggal. */
+data class PerluCocok(val nama: String, val jumlah: Long)
+
+data class Penjualan(
+    val id: String,
+    val rentang: Rentang,
+    /** Sama untuk semua tanggal yang diambil dari satu laporan. */
+    val saat: Instant,
+    val isi: List<Terjual>,
+    val belum: List<BelumCocok> = emptyList(),
+) {
     val porsi = isi.sumOf { it.jumlah }
 
     /** Null bila ada menu terjual yang harganya belum diisi, supaya totalnya tidak terlihat lebih kecil. */
@@ -35,6 +57,10 @@ interface SimpananPenjualan {
 
     /** Menghapus dan menyimpan sekaligus: keduanya terjadi, atau tidak sama sekali. */
     fun gantiPenjualan(buang: List<Penjualan>, baru: List<Penjualan>)
+
+    fun bacaPadanan(): List<Padanan> = emptyList()
+    fun simpanPadanan(p: Padanan) = Unit
+    fun hapusPadanan(kunci: String) = Unit
 }
 
 /** Isian yang belum disimpan. */
@@ -152,18 +178,70 @@ class BukuPenjualan(
 
     fun bentrok(r: Rentang, kecuali: String?) = daftar.filter { it.id != kecuali && it.rentang.bentrok(r) }
 
-    fun baru(r: Rentang, isi: List<Terjual>) =
-        Penjualan(UUID.randomUUID().toString(), r, Instant.ofEpochMilli(jam().toEpochMilli()), isi)
+    /** Waktu menyimpan. Semua tanggal dari satu laporan memakai waktu yang sama. */
+    fun saatIni(): Instant = Instant.ofEpochMilli(jam().toEpochMilli())
+
+    fun baru(r: Rentang, isi: List<Terjual>, belum: List<BelumCocok> = emptyList(), saat: Instant = saatIni()) =
+        Penjualan(UUID.randomUUID().toString(), r, saat, isi, belum)
 
     /** Mengganti [buang] dengan [p]; hasilnya mengembalikan keadaan semula. */
-    fun simpan(p: Penjualan, buang: List<Penjualan>): () -> Unit {
-        ganti(buang, listOf(p))
-        return { ganti(listOf(p), buang) }
+    fun simpan(p: Penjualan, buang: List<Penjualan>): () -> Unit = simpan(listOf(p), buang)
+
+    fun simpan(baru: List<Penjualan>, buang: List<Penjualan>): () -> Unit {
+        ganti(buang, baru)
+        return { ganti(baru, buang) }
     }
 
-    fun hapus(p: Penjualan): () -> Unit {
-        ganti(listOf(p), emptyList())
-        return { ganti(emptyList(), listOf(p)) }
+    fun hapus(p: Penjualan): () -> Unit = simpan(emptyList(), listOf(p))
+
+    /** Semua tanggal yang diambil dari laporan yang sama dengan [p], dari yang terlama. */
+    fun serombongan(p: Penjualan): List<Penjualan> = daftar.filter { it.saat == p.saat }.sortedBy { it.rentang.dari }
+
+    // ---------- Nama di laporan kasir ----------
+
+    private val ingatan = mutableStateMapOf<String, Padanan>().apply { simpanan.bacaPadanan().forEach { put(it.kunci, it) } }
+
+    /** Semua jawaban, untuk dicadangkan. */
+    val semuaPadanan: List<Padanan> get() = ingatan.values.sortedBy { it.kunci }
+
+    fun padanan(nama: String): Padanan? = ingatan[kunciKasir(nama)]
+
+    /** Nama yang bukan menu, misalnya "Biaya bungkus". */
+    fun diabaikan(nama: String) = padanan(nama)?.let { it.menuId == null } == true
+
+    /** Hasilnya mengembalikan jawaban sebelumnya. */
+    fun ingat(p: Padanan): () -> Unit {
+        val lama = ingatan[p.kunci]
+        simpanan.simpanPadanan(p)
+        ingatan[p.kunci] = p
+        return { if (lama == null) lupakan(p.nama) else ingat(lama) }
+    }
+
+    fun lupakan(nama: String) {
+        val kunci = kunciKasir(nama)
+        simpanan.hapusPadanan(kunci)
+        ingatan.remove(kunci)
+    }
+
+    /** Yang paling banyak terjual di atas. Yang diabaikan tidak ditanyakan lagi. */
+    val perluCocok: List<PerluCocok> by derivedStateOf {
+        daftar.flatMap { it.belum }.groupBy { kunciKasir(it.nama) }.filterKeys { k -> ingatan[k].let { it == null || it.menuId != null } }
+            .map { (_, l) -> PerluCocok(l.first().nama, l.sumOf { it.jumlah }) }.sortedByDescending { it.jumlah }
+    }
+
+    /** Penjualan yang tadinya ditahan ikut dihitung sebagai [menu]; null berarti nama itu diabaikan. */
+    fun cocokkan(nama: String, menu: Menu?): () -> Unit {
+        val lupa = ingat(Padanan(nama, menu?.id))
+        if (menu == null) return lupa
+        val kunci = kunciKasir(nama)
+        val lama = daftar.filter { p -> p.belum.any { kunciKasir(it.nama) == kunci } }
+        val baru = lama.map { p ->
+            val (cocok, sisa) = p.belum.partition { kunciKasir(it.nama) == kunci }
+            val tambahan = Terjual(menu.id, menu.nama, cocok.sumOf { it.jumlah }, menu.hargaJual ?: cocok.firstNotNullOfOrNull { it.harga })
+            p.copy(isi = gabungkan(p.isi, listOf(tambahan)), belum = sisa)
+        }
+        ganti(lama, baru)
+        return { ganti(baru, lama); lupa() }
     }
 
     private fun ganti(buang: List<Penjualan>, baru: List<Penjualan>) {

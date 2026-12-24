@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kloply.BelumCocok
 import app.kloply.BukuPenjualan
 import app.kloply.DaftarMenu
 import app.kloply.IsianJual
@@ -126,8 +127,8 @@ fun LayarPenjualan(
         buku.simpanDraf(isian)
     }
 
-    fun simpan(isi: List<Terjual>, buang: List<Penjualan>) {
-        val baru = buku.baru(isian.rentang, isi).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
+    fun simpan(isi: List<Terjual>, buang: List<Penjualan>, belum: List<BelumCocok> = lama?.belum.orEmpty()) {
+        val baru = buku.baru(isian.rentang, isi, belum).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
         val urungkan = buku.simpan(baru, buang + listOfNotNull(lama))
         if (lama == null) buku.hapusDraf()
         onTersimpan(baru) {
@@ -218,7 +219,7 @@ fun LayarPenjualan(
             ada, isian.rentang, porsi, onTutup = { bentrok = emptyList() },
             onGanti = { if (bentrok.isNotEmpty()) { val b = bentrok; bentrok = emptyList(); simpan(terjual, b) } },
             onTambah = {
-                bentrok.singleOrNull()?.let { b -> bentrok = emptyList(); simpan(gabungkan(b.isi, terjual), listOf(b)) }
+                bentrok.singleOrNull()?.let { b -> bentrok = emptyList(); simpan(gabungkan(b.isi, terjual), listOf(b), b.belum + lama?.belum.orEmpty()) }
             },
         )
     }

@@ -10,8 +10,8 @@ import java.nio.charset.CodingErrorAction
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeParseException
-import java.util.zip.ZipException
-import java.util.zip.ZipInputStream
+import java.util.zip.DataFormatException
+import java.util.zip.Inflater
 import javax.xml.parsers.SAXParserFactory
 import kotlin.math.floor
 import kotlin.math.roundToLong
@@ -67,7 +67,7 @@ fun bacaBerkas(isi: ByteArray, nama: String = ""): List<Lembaran> {
         bacaIsi(isi, nama, 0)
     } catch (e: GagalBaca) {
         throw e
-    } catch (_: ZipException) {
+    } catch (_: IOException) {
         throw GagalBaca(SebabGagal.RUSAK)
     } catch (_: SAXException) {
         throw GagalBaca(SebabGagal.RUSAK)
@@ -93,20 +93,8 @@ private fun bacaIsi(isi: ByteArray, nama: String, dalam: Int): List<Lembaran> = 
 }
 
 private fun bacaZip(isi: ByteArray, dalam: Int): List<Lembaran> {
-    val bagian = LinkedHashMap<String, ByteArray>()
-    var total = 0L
-    ZipInputStream(ByteArrayInputStream(isi)).use { z ->
-        while (true) {
-            val e = z.nextEntry ?: break
-            if (e.isDirectory || bagian.size > 2_000) continue
-            // Gambar dan grafik di dalam file tidak dibutuhkan.
-            if (e.name.startsWith("xl/") && !e.name.endsWith(".xml") && !e.name.endsWith(".rels")) continue
-            val satu = z.readNBytesAman(BATAS_BERKAS * 4)
-            total += satu.size
-            if (total > BATAS_ISI_ZIP) throw GagalBaca(SebabGagal.TERLALU_BESAR)
-            bagian[e.name] = satu
-        }
-    }
+    // Gambar dan grafik di dalam file tidak dibutuhkan.
+    val bagian = isiZip(isi) { n -> !n.startsWith("xl/") || n.endsWith(".xml") || n.endsWith(".rels") }
     if ("xl/workbook.xml" in bagian) return bacaXlsx(bagian)
     if (dalam > 0) throw GagalBaca(SebabGagal.TIDAK_DIKENAL)
     // Laporan yang dikirim sebagai ZIP berisi beberapa file; yang bukan tabel dilewati.
@@ -122,6 +110,77 @@ private fun bacaZip(isi: ByteArray, dalam: Int): List<Lembaran> {
     }
     if (hasil.isEmpty()) throw GagalBaca(SebabGagal.TIDAK_DIKENAL)
     return hasil
+}
+
+/**
+ * Membaca ZIP lewat daftar isinya di akhir file (PKWARE APPNOTE 4.3). ZipInputStream membaca dari depan dan menolak file yang
+ * ukurannya baru ditulis belakangan dengan format 64-bit, padahal begitulah sebagian server kasir menulis Excel.
+ */
+internal fun isiZip(b: ByteArray, perlu: (String) -> Boolean): Map<String, ByteArray> {
+    fun rusak(): Nothing = throw GagalBaca(SebabGagal.RUSAK)
+    fun dua(i: Int) = if (i < 0 || i + 2 > b.size) rusak() else (b[i].toInt() and 0xFF) or (b[i + 1].toInt() and 0xFF shl 8)
+    fun empat(i: Int) = dua(i).toLong() or (dua(i + 2).toLong() shl 16)
+    fun delapan(i: Int) = empat(i) or (empat(i + 4) shl 32)
+    fun letak(x: Long) = if (x < 0 || x >= b.size) rusak() else x.toInt()
+
+    val akhir = (b.size - 22 downTo maxOf(0, b.size - 22 - 0xFFFF)).firstOrNull { empat(it) == 0x06054b50L } ?: rusak()
+    var i = empat(akhir + 16).let { x ->
+        if (x != 0xFFFFFFFFL) letak(x)
+        else if (akhir < 20 || empat(akhir - 20) != 0x07064b50L) rusak()
+        else letak(delapan(letak(delapan(akhir - 12)) + 48))
+    }
+    val hasil = LinkedHashMap<String, ByteArray>()
+    var total = 0L
+    while (i + 46 <= b.size && empat(i) == 0x02014b50L && hasil.size < 2_000) {
+        val nama = String(b, i + 46, dua(i + 28).also { if (i + 46 + it > b.size) rusak() }, Charsets.UTF_8)
+        val tambahan = i + 46 + dua(i + 28)
+        val ukuran = longArrayOf(empat(i + 24), empat(i + 20), empat(i + 42))
+        // Ukuran 64-bit ditulis di bagian tambahan, hanya untuk nilai yang tidak muat.
+        var t = tambahan
+        while (t + 4 <= tambahan + dua(i + 30)) {
+            if (dua(t) == 1) {
+                var p = t + 4
+                for (k in ukuran.indices) if (ukuran[k] == 0xFFFFFFFFL) { ukuran[k] = delapan(p); p += 8 }
+            }
+            t += 4 + dua(t + 2)
+        }
+        if (!nama.endsWith("/") && perlu(nama)) {
+            if (dua(i + 8) and 1 != 0) throw GagalBaca(SebabGagal.TERKUNCI)
+            val kepala = letak(ukuran[2])
+            val mulai = kepala + 30 + dua(kepala + 26) + dua(kepala + 28)
+            val padat = ukuran[1]
+            if (padat < 0 || mulai + padat > b.size) rusak()
+            val satu = when (dua(i + 10)) {
+                0 -> b.copyOfRange(mulai, mulai + padat.toInt())
+                8 -> kembangkan(b, mulai, padat.toInt(), BATAS_ISI_ZIP - total)
+                else -> throw GagalBaca(SebabGagal.TIDAK_DIKENAL)
+            }
+            total += satu.size
+            hasil[nama] = satu
+        }
+        i = tambahan + dua(i + 30) + dua(i + 32)
+    }
+    return hasil
+}
+
+private fun kembangkan(b: ByteArray, mulai: Int, banyak: Int, batas: Long): ByteArray {
+    val alat = Inflater(true)
+    val keluar = java.io.ByteArrayOutputStream()
+    val wadah = ByteArray(16 * 1024)
+    try {
+        alat.setInput(b, mulai, banyak)
+        while (!alat.finished()) {
+            val n = alat.inflate(wadah)
+            if (n == 0 && (alat.needsInput() || alat.needsDictionary())) throw GagalBaca(SebabGagal.RUSAK)
+            keluar.write(wadah, 0, n)
+            if (keluar.size() > batas) throw GagalBaca(SebabGagal.TERLALU_BESAR)
+        }
+    } catch (_: DataFormatException) {
+        throw GagalBaca(SebabGagal.RUSAK)
+    } finally {
+        alat.end()
+    }
+    return keluar.toByteArray()
 }
 
 // ---------- Excel baru (.xlsx, ECMA-376) ----------

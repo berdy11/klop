@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 class KartuTest {
     private val konteks = RuntimeEnvironment.getApplication()
     private val minggu = Rentang(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 12, 18))
-    private val biasa = LaporanSendiri(minggu, 1, true, emptyList(), emptyList(), emptyList(), emptyList(), false, false, null, 5)
+    private val biasa = LaporanSendiri(minggu, 1, true, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), false, false, null, 5)
 
     private fun kartu(versi: VersiKartu, s: LaporanSendiri = biasa, l: Laporan = Contoh.laporan, usaha: String = "Kedai Teduh") =
         isiKartu(konteks.resources, usaha, l, s, versi)

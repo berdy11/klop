@@ -236,15 +236,19 @@ private fun petakan(baris: List<Kotak?>): Map<Kolom, Int> {
     return peta
 }
 
+private val JUDUL_MENDUA = setOf("jumlah", "jml", "total terjual")
+
 /** Kolom yang isinya wajar sebagai jumlah porsi, yang paling mungkin di depan. */
 private fun calonJumlah(l: Lembaran, judul: Int, peta: Map<Kolom, Int>): List<Int> {
     val isi = l.baris.asSequence().drop(judul + 1).filter { b -> tulis(b.getOrNull(peta.getValue(Kolom.MENU))).let { it.isNotBlank() && !POLA_TOTAL.matches(it) } }.take(300).toList()
     if (isi.isEmpty()) return emptyList()
+    /** Kolom "Jumlah" di tabel buatan sendiri sering berisi rupiah; "Terjual" dan "Qty" tidak. */
+    fun batas(k: Int) = if (k != peta[Kolom.JUMLAH] || rapi(l.baris[judul].getOrNull(k)) in JUDUL_MENDUA) 1_000 else 100_000
+
     fun wajar(k: Int): Boolean {
         val angka = isi.mapNotNull { angkaBerkas(it.getOrNull(k)) }
         if (angka.size * 2 < isi.size || angka.any { it % 1 != 0.0 }) return false
-        // Kolom "Jumlah" di tabel buatan sendiri sering berisi rupiah.
-        return angka.map(::abs).sorted()[angka.size / 2] < 1000
+        return angka.map(::abs).sorted()[(angka.size - 1) / 2] < batas(k)
     }
     val pasti = peta[Kolom.JUMLAH]
     val lain = (0 until isi.maxOf { it.size }).filter { k -> k != pasti && k !in peta.values && wajar(k) }

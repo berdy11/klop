@@ -115,7 +115,8 @@ fun LayarSetup(
     fun simpanJual(buang: List<Penjualan>, tambahkan: Boolean = false) {
         val isi = if (tambahkan) gabungkan(buang.single().isi, terjual) else terjual
         if (lama == null || buang.isNotEmpty() || lama.isi != isi || lama.rentang != isian.rentang) {
-            val baru = jual.baru(isian.rentang, isi).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
+            val belum = (if (tambahkan) buang.single().belum else emptyList()) + lama?.belum.orEmpty()
+            val baru = jual.baru(isian.rentang, isi, belum).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
             jual.simpan(baru, buang + listOfNotNull(lama))
             if (lama == null) jual.hapusDraf()
             setup.jualId = baru.id

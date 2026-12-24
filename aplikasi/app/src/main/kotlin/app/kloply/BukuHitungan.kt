@@ -147,16 +147,17 @@ class Usaha(
     val link: LinkHitung? = null,
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
-    val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan) }
+    val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }
 
     /** Periode yang bisa dipilih di Beranda, dari yang terlama. */
     val periode: List<Rentang> by derivedStateOf { periodeLaporan(riwayat.isi) }
 
     /** Satu periode lama, atau beberapa periode digabung. Null bila hitungannya sudah dihapus. */
-    fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r)
+    fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan)
 
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(
         daftar.bahan.toList(), daftar.semuaMenu.toList(), buku.isi.toList(), jual.isi.toList(), riwayat.isi.toList(), setup.semua, setelan.batasRp,
+        jual.semuaPadanan,
     )
 }

@@ -6,6 +6,7 @@ import app.kloply.mesin.PeriodeBahan
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.kunciKasir
 import app.kloply.mesin.satuanBaca
 import app.kloply.mesin.tanggalRentang
 import java.time.Duration
@@ -65,6 +66,8 @@ data class LaporanSendiri(
     val hariKosong: List<LocalDate>,
     /** Menu terjual yang bahannya belum bisa dihitung. */
     val tanpaResep: List<String>,
+    /** Nama di laporan kasir yang belum dicocokkan ke menu, jadi penjualannya belum ikut. */
+    val belumCocok: List<String>,
     /** Ada menu terjual yang resepnya masih contoh. */
     val resepContoh: Boolean,
     /** Ada total beberapa hari yang melewati tanggal hitung, jadi dibagi rata per hari (perkiraan). */
@@ -94,13 +97,15 @@ fun susunLaporan(
     daftar: DaftarMenu,
     aturan: AturanStatus = AturanStatus(),
     pilihan: Rentang? = null,
+    /** Nama di laporan kasir yang sengaja diabaikan pengguna. */
+    diabaikan: (String) -> Boolean = { false },
 ): Laporan? {
     val periode = periodeLaporan(riwayat)
     val awal = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.dari == pilihan.dari }
     val akhir = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.sampai == pilihan.sampai }
     if (awal < 0 || akhir < awal) return null
     val banyak = akhir - awal + 1
-    val data = DataPeriode(catatan, penjualan, daftar, aturan)
+    val data = DataPeriode(catatan, penjualan, daftar, aturan, diabaikan)
 
     // Grafiknya tetap sampai laporan terbaru selama periodenya masih di dalamnya; yang lebih lama digeser ke periode itu.
     val trenAkhir = if (awal > periode.lastIndex - BATAS_TREN) periode.lastIndex else akhir
@@ -120,7 +125,7 @@ fun susunLaporan(
     return Laporan(
         usaha = "", rentang = tanggalRentang(p.rentang), bahan = p.bahan.map { it.second }, mingguLalu = emptyList(), cakupan = p.cakupan,
         sendiri = LaporanSendiri(
-            p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.resepContoh, p.dibagiRata,
+            p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.belumCocok, p.resepContoh, p.dibagiRata,
             banding?.takeIf { it.bahan.isNotEmpty() && abs(it.rentang.lama - p.rentang.lama) <= banyak }?.hilangRp,
             awal + 1,
         ),
@@ -133,6 +138,7 @@ private class HasilPeriode(
     val belumBisa: List<BelumBisa>,
     val hariKosong: List<LocalDate>,
     val tanpaResep: List<String>,
+    val belumCocok: List<String>,
     val resepContoh: Boolean,
     val dibagiRata: Boolean,
     val cakupan: Double?,
@@ -146,6 +152,7 @@ private class DataPeriode(
     private val penjualan: List<Penjualan>,
     private val daftar: DaftarMenu,
     private val aturan: AturanStatus,
+    private val diabaikan: (String) -> Boolean,
 ) {
     private val belanja = catatan.filter { it.jenis == JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
     private val keluar = catatan.filter { it.jenis != JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
@@ -168,12 +175,14 @@ private class DataPeriode(
         val porsi = HashMap<String, Double>()
         val nama = HashMap<String, String>()
         val tercatat = HashSet<LocalDate>()
+        val belumCocok = LinkedHashMap<String, String>()
         var dibagi = false
         penjualan.forEach { p ->
             val hari = p.rentang.irisan(rentang)
             if (hari == 0L) return@forEach
             if (hari < p.rentang.lama) dibagi = true
             tercatat += p.rentang.hari
+            p.belum.forEach { if (!diabaikan(it.nama)) belumCocok.putIfAbsent(kunciKasir(it.nama), it.nama) }
             p.isi.forEach { t ->
                 porsi[t.menuId] = (porsi[t.menuId] ?: 0.0) + t.jumlah * hari.toDouble() / p.rentang.lama
                 nama[t.menuId] = t.nama
@@ -211,6 +220,7 @@ private class DataPeriode(
             rentang, siap, belum,
             if (porsi.isEmpty()) emptyList() else rentang.hari.filter { it !in tercatat },
             laku.filter { takaran[it].isNullOrEmpty() }.map { menu[it]?.nama ?: nama.getValue(it) }.sorted(),
+            belumCocok.values.toList(),
             laku.any { menu[it]?.contoh == true }, dibagi,
             if (biaya + lain > 0) biaya / (biaya + lain) else null,
         )
