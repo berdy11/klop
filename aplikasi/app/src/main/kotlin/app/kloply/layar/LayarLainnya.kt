@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,7 +56,7 @@ import app.kloply.tema.skalaGerakHp
 import app.kloply.tema.tanya
 import kotlinx.coroutines.launch
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, CADANGAN, PILIH, EKSPOR, TENTANG, KELUAR, HAPUS }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, TENTANG, KELUAR, HAPUS }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, bantuan,
@@ -127,6 +128,8 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     stringResource(R.string.lain_batas),
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
                 ) { buka(LembarLain.BATAS, rupiah(setelan.batasRp)) }
+                val nama = usaha.riwayat.nama
+                if (nama.isNotEmpty()) BarisBuka(stringResource(R.string.panggilan_judul), nama.joinToString(", ")) { buka(LembarLain.PANGGILAN) }
             }
         }
         item { JudulBagian(stringResource(R.string.lain_tampilan), tepi) }
@@ -232,6 +235,13 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     setelan.batasRp = baru
                     tersimpan(teks.getString(R.string.lain_batas_jadi, rupiah(baru))) { setelan.batasRp = lama }
                 }
+            }
+        }
+        LembarLain.PANGGILAN -> LembarPanggilan(remember { usaha.riwayat.nama }, { terbuka = null }) { nama ->
+            simpan(LembarLain.PANGGILAN) {
+                val lama = usaha.riwayat.hapusNama(nama)
+                umpan(Bunyi.HAPUS)
+                kabari(teks.getString(R.string.panggilan_dihapus, nama)) { lama.forEach(usaha.riwayat::taruh) }
             }
         }
         LembarLain.CADANGAN -> if (cadangan != null) {

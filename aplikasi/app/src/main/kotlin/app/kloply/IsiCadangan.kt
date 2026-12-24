@@ -197,9 +197,9 @@ private fun json(vararg isi: Pair<String, Any?>) = JSONObject().apply { isi.forE
 
 private fun <T> larik(isi: List<T>, ubah: (T) -> JSONObject) = JSONArray().apply { isi.forEach { put(ubah(it)) } }
 
-private fun <T> JSONArray?.semua(ubah: (JSONObject) -> T?): List<T> =
+internal fun <T> JSONArray?.semua(ubah: (JSONObject) -> T?): List<T> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { ubah(getJSONObject(it)) }
 
 private fun JSONObject.bulat(kunci: String): Long? = if (isNull(kunci)) null else getLong(kunci)
 
-private fun JSONObject.pecahan(kunci: String): Double? = if (isNull(kunci)) null else getDouble(kunci)
+internal fun JSONObject.pecahan(kunci: String): Double? = if (isNull(kunci)) null else getDouble(kunci)

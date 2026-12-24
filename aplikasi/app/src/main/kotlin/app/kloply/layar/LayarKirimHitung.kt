@@ -129,7 +129,16 @@ fun LayarKirimHitung(
 
 /** Batas ini harus sama dengan saat stok dihitung, kalau tidak selisihnya meleset (cut-off, 01_mekanisme.md §2). */
 @Composable
-private fun BatasPenjualan(pilihan: List<LocalDate>, sampai: LocalDate, hariIni: LocalDate, membetulkan: Boolean, onPilih: (LocalDate) -> Unit) {
+internal fun BatasPenjualan(
+    pilihan: List<LocalDate>,
+    sampai: LocalDate,
+    hariIni: LocalDate,
+    membetulkan: Boolean,
+    /** Hari stoknya dihitung; hitungan dari link bisa disetujui besoknya. */
+    hariHitung: LocalDate = hariIni,
+    ganti: Int = R.string.batas_ganti,
+    onPilih: (LocalDate) -> Unit,
+) {
     val w = Kloply.warna
     Text(stringResource(R.string.batas_judul), Modifier.padding(top = 24.dp, bottom = 8.dp), style = HurufKloply.kecil, color = w.teks)
     val nama = pilihan.associateWith {
@@ -143,8 +152,8 @@ private fun BatasPenjualan(pilihan: List<LocalDate>, sampai: LocalDate, hariIni:
     Text(
         stringResource(
             when {
-                membetulkan -> R.string.batas_ganti
-                sampai == hariIni -> R.string.batas_ket_hari_ini
+                membetulkan -> ganti
+                sampai == hariHitung -> R.string.batas_ket_hari_ini
                 else -> R.string.batas_ket_kemarin
             },
             hariTanggalPendek(sampai),

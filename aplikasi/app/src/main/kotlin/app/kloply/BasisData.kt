@@ -11,9 +11,9 @@ import java.time.LocalDate
 
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
- * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 6),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 7),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -40,6 +40,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama < 4) buatHitungan(db)
         if (lama < 5) buatCadangan(db)
         if (lama in 2..5) db.execSQL("ALTER TABLE bahan ADD COLUMN dihitung INTEGER")
+        if (lama in 4..6) db.execSQL("ALTER TABLE hitungan ADD COLUMN oleh TEXT")
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -75,7 +76,8 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
 
     /** Isi kemasan dan harganya ikut disimpan, supaya hitungan lama tidak berubah saat kemasannya diganti. */
     private fun buatHitungan(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE hitungan(id TEXT PRIMARY KEY, sampai TEXT NOT NULL UNIQUE, saat INTEGER NOT NULL)")
+        // oleh: satu nama per baris, atau null.
+        db.execSQL("CREATE TABLE hitungan(id TEXT PRIMARY KEY, sampai TEXT NOT NULL UNIQUE, saat INTEGER NOT NULL, oleh TEXT)")
         db.execSQL(
             """CREATE TABLE hitungan_isi(
                 hitungan_id TEXT NOT NULL REFERENCES hitungan(id) ON DELETE CASCADE, bahan_id TEXT NOT NULL, nama TEXT NOT NULL,
@@ -243,8 +245,11 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 if (k.isNull(7)) null else k.getDouble(7), Instant.ofEpochMilli(k.getLong(8)),
             )
         }.groupBy({ it.first }, { it.second })
-        return baca("SELECT id, sampai, saat FROM hitungan") { k ->
-            Hitungan(k.getString(0), LocalDate.parse(k.getString(1)), Instant.ofEpochMilli(k.getLong(2)), isi[k.getString(0)].orEmpty())
+        return baca("SELECT id, sampai, saat, oleh FROM hitungan") { k ->
+            Hitungan(
+                k.getString(0), LocalDate.parse(k.getString(1)), Instant.ofEpochMilli(k.getLong(2)), isi[k.getString(0)].orEmpty(),
+                if (k.isNull(3)) emptyList() else k.getString(3).lines(),
+            )
         }
     }
 
@@ -256,6 +261,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                 put("id", h.id)
                 put("sampai", h.sampai.toString())
                 put("saat", h.saat.toEpochMilli())
+                put("oleh", h.oleh.joinToString("\n").ifEmpty { null })
             },
         )
         h.isi.forEachIndexed { i, b ->

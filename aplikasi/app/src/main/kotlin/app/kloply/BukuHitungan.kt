@@ -33,7 +33,14 @@ data class IsiHitungan(
 }
 
 /** Hitungan yang sudah dikirim. Penjualan sampai [sampai] sudah mengurangi stok ini. */
-data class Hitungan(val id: String, val sampai: LocalDate, val saat: Instant, val isi: List<IsiHitungan>)
+data class Hitungan(
+    val id: String,
+    val sampai: LocalDate,
+    val saat: Instant,
+    val isi: List<IsiHitungan>,
+    /** Nama panggilan yang menghitung lewat link. Hanya tersimpan di HP ini, supaya bisa benar-benar dihapus [D]. */
+    val oleh: List<String> = emptyList(),
+)
 
 interface SimpananRiwayat {
     fun bacaHitungan(): List<Hitungan>
@@ -62,9 +69,8 @@ class BukuHitungan(
     /** Hitungan pertama: jam pilihan yang paling dekat. */
     val pertama: ZonedDateTime? get() = jamHitung()?.let { jadwalPertama(sekarang(), it) }
 
-    /** Batas penjualan yang mungkin; tidak pernah mundur dari hitungan terakhir. Yang pertama adalah pilihan awal. */
-    fun pilihanSampai(): List<LocalDate> {
-        val kini = sekarang()
+    /** Batas penjualan yang mungkin untuk stok yang dihitung pada [kini]; tidak pernah mundur dari hitungan terakhir. Yang pertama adalah pilihan awal. */
+    fun pilihanSampai(kini: ZonedDateTime = sekarang()): List<LocalDate> {
         val awal = tanggalHitung(kini)
         val hariIni = kini.toLocalDate()
         val batas = terakhir?.sampai
@@ -76,13 +82,20 @@ class BukuHitungan(
     /** Batas yang sama berarti membetulkan: bahan yang diisi sekarang menggantikan angka lamanya, sisanya tetap. */
     fun kirim(hitungan: HitunganStok, sampai: LocalDate): Hitungan {
         val kini = Instant.ofEpochMilli(jam().toEpochMilli())
-        val baru = hitungan.bahan.mapNotNull { b ->
-            hitungan[b]?.let { IsiHitungan(b.id, b.nama, it, b.kemasan, b.isiTakar, b.takar, b.harga, kini) }
-        }
-        val ada = baru.map { it.bahanId }.toSet()
+        return gabung(hitungan.bahan.mapNotNull { b -> hitungan[b]?.let { Terhitung(b, it, kini) } }, sampai, kini, emptyList())
+    }
+
+    /** Hitungan dari link yang disetujui. Saatnya mengikuti saat dihitung, bukan saat disetujui. */
+    fun setujui(hasil: HasilLink, sampai: LocalDate): Hitungan = gabung(hasil.isi, sampai, hasil.isi.maxOf { it.saat }, hasil.oleh)
+
+    private fun gabung(isi: List<Terhitung>, sampai: LocalDate, saat: Instant, oleh: List<String>): Hitungan {
+        val ada = isi.map { it.bahan.id }.toSet()
         val lama = daftar.find { it.sampai == sampai }
-        return Hitungan(lama?.id ?: UUID.randomUUID().toString(), sampai, kini, lama?.isi.orEmpty().filter { it.bahanId !in ada } + baru)
-            .also(::taruh)
+        val baru = isi.map { (b, jumlah, dihitung) -> IsiHitungan(b.id, b.nama, jumlah, b.kemasan, b.isiTakar, b.takar, b.harga, dihitung) }
+        return Hitungan(
+            lama?.id ?: UUID.randomUUID().toString(), sampai, maxOf(saat, lama?.saat ?: saat),
+            lama?.isi.orEmpty().filter { it.bahanId !in ada } + baru, (lama?.oleh.orEmpty() + oleh).distinct(),
+        ).also(::taruh)
     }
 
     fun taruh(h: Hitungan) {
@@ -96,6 +109,16 @@ class BukuHitungan(
         simpanan.hapusHitungan(h.id)
         daftar.removeAll { it.id == h.id }
     }
+
+    /** Hitungan dengan batas ini, sebelum diganti atau ditambah. */
+    fun untuk(sampai: LocalDate): Hitungan? = daftar.find { it.sampai == sampai }
+
+    /** Nama panggilan yang pernah menghitung lewat link. */
+    val nama: List<String> get() = daftar.flatMap { it.oleh }.distinct().sortedBy { it.lowercase() }
+
+    /** Namanya hilang, hitungannya tetap ada. Hasilnya untuk mengurungkan. */
+    fun hapusNama(nama: String): List<Hitungan> =
+        daftar.filter { nama in it.oleh }.onEach { taruh(it.copy(oleh = it.oleh - nama)) }
 }
 
 /** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
@@ -120,6 +143,8 @@ class Usaha(
     val setelan: Setelan,
     /** Null bila aplikasinya dirakit tanpa server. */
     val cadangan: Cadangan? = null,
+    /** Null bila halaman hitungnya belum terpasang. */
+    val link: LinkHitung? = null,
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan) }

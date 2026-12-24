@@ -95,7 +95,7 @@ import app.kloply.tema.hurufBesar
 import app.kloply.tema.sisi
 import kotlinx.coroutines.launch
 
-private fun jumlahKemasan(x: Double, b: BahanHitung) = "${angka(x)}\u00A0${b.kemasan}"
+internal fun jumlahKemasan(x: Double, b: BahanHitung) = "${angka(x)}\u00A0${b.kemasan}"
 
 /** Ketukan + sebelum diberi tahu bahwa tombolnya bisa ditahan [D]. */
 private const val KETUKAN_BANYAK = 5

@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Fungsi inti berjalan di HP tanpa izin apa pun. Tambah izin hanya dengan alasan tertulis.
-         INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk. -->
+         INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk; dan link hitung, hanya
+         setelah pengguna membagikannya. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

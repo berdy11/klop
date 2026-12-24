@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.kloply.BarisBahan
+import app.kloply.KirimanLink
 import app.kloply.Laporan
 import app.kloply.LaporanSendiri
 import app.kloply.R
@@ -118,6 +119,9 @@ fun LayarBeranda(
     /** Periode yang ada laporannya, dari yang terlama. */
     periode: List<Rentang> = emptyList(),
     laporanUntuk: (Rentang) -> Laporan? = { null },
+    /** Hitungan karyawan yang menunggu disetujui. */
+    kiriman: List<KirimanLink> = emptyList(),
+    onSetuju: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -145,7 +149,7 @@ fun LayarBeranda(
         KepalaBeranda(
             isiKepala(laporan, persiapan, namaUsaha.ifBlank { null }), jam, kepala, ruangAtas,
             onProfil = onProfil, onLonceng = { lonceng = true }, onHitung = onHitung, onCatat = onCatat,
-            modifier = Modifier.zIndex(1f),
+            modifier = Modifier.zIndex(1f), adaKabar = kiriman.isNotEmpty(),
         )
         LazyColumn(Modifier.fillMaxSize(), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
             item {
@@ -156,6 +160,7 @@ fun LayarBeranda(
                     },
                 )
             }
+            if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
             if (persiapan != null) {
                 if (persiapan.langkah != null) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
                 item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) { onContoh(true) } } }
@@ -179,6 +184,10 @@ fun LayarBeranda(
     }
     LembarBila(lonceng) {
         Lembar(stringResource(R.string.kepala_lonceng), null, { lonceng = false }) {
+            if (kiriman.isNotEmpty()) {
+                KartuMenunggu(kiriman, Modifier.padding(top = 20.dp, bottom = 8.dp)) { lonceng = false; onSetuju() }
+                return@Lembar
+            }
             GambarKosong(Ilustrasi.PAS, Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp))
             Text(
                 stringResource(R.string.lonceng_kosong), Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),

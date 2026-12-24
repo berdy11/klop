@@ -41,6 +41,7 @@ import app.kloply.BahanHitung
 import app.kloply.BukuHitungan
 import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
+import app.kloply.LinkHitung
 import app.kloply.R
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
@@ -56,6 +57,7 @@ import app.kloply.tema.Ilustrasi
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarBila
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
@@ -82,6 +84,10 @@ fun LayarHitung(
     onMulai: () -> Unit,
     onUlang: () -> Unit,
     onMenu: () -> Unit,
+    /** Null bila halaman hitungnya belum terpasang. */
+    link: LinkHitung? = null,
+    onBagikan: () -> Unit = {},
+    onSetuju: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -94,6 +100,9 @@ fun LayarHitung(
     var cari by rememberSaveable { mutableStateOf("") }
     var banyakBahan by rememberSaveable { mutableIntStateOf(BANYAK_CARI) }
     var menambah by rememberSaveable(stateSaver = IsianBahanHitung.Penyimpan) { mutableStateOf<IsianBahanHitung?>(null) }
+    var membatalkan by rememberSaveable { mutableStateOf(false) }
+    val kiriman = link?.kiriman.orEmpty()
+    val linkBerlaku = link?.berlaku == true
     val berikut = riwayat.berikut
     val terlewat = berikut != null && berikut < riwayat.sekarang()
 
@@ -121,8 +130,9 @@ fun LayarHitung(
                 )
             }
         }
+        if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
         item {
-            Column(tepi.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(24.dp)) {
+            Column(tepi.padding(top = if (kiriman.isEmpty()) 24.dp else 12.dp).fillMaxWidth().kaca(SudutKartu).padding(24.dp)) {
                 Text(
                     stringResource(
                         when {
@@ -166,8 +176,17 @@ fun LayarHitung(
                 )
                 if (hitungan.terisi > 0) {
                     TombolKedua(stringResource(R.string.hitung_ulang), Modifier.padding(top = 8.dp).fillMaxWidth(), onClick = onUlang)
+                } else if (link != null && (linkBerlaku || kiriman.isEmpty())) {
+                    // Link baru menggantikan yang lama, jadi hitungan yang masih menunggu harus diputuskan dulu.
+                    TombolKedua(
+                        stringResource(if (linkBerlaku) R.string.link_bagikan_lagi else R.string.link_bagikan),
+                        Modifier.padding(top = 8.dp).fillMaxWidth(), onClick = onBagikan,
+                    )
                 }
             }
+        }
+        if (link != null && linkBerlaku) {
+            item { KartuLinkAktif(link, zona, tepi.padding(top = 12.dp)) { membatalkan = true } }
         }
         if (hitungan.total > 0) {
             item { JudulBagian(stringResource(R.string.hitung_wajib), tepi) }
@@ -223,7 +242,8 @@ fun LayarHitung(
                     tampil.forEachIndexed { i, h ->
                         ButirWaktu(
                             waktu(h.saat.atZone(zona)),
-                            stringResource(R.string.hitung_riwayat_isi, h.isi.size, tanggal(h.sampai)),
+                            stringResource(R.string.hitung_riwayat_isi, h.isi.size, tanggal(h.sampai)) +
+                                if (h.oleh.isEmpty()) "" else "\n" + stringResource(R.string.hitung_riwayat_oleh, sebutNama(teks, h.oleh)),
                             if (i == urut.lastIndex) stringResource(R.string.hitung_stok_awal) else "",
                             pertama = i == 0, terakhir = i == tampil.lastIndex, namaBuka = stringResource(R.string.hitung_lihat),
                         ) {
@@ -238,6 +258,17 @@ fun LayarHitung(
                         ) { banyak += 20 }
                     }
                 }
+            }
+        }
+    }
+
+    LembarBila(membatalkan) {
+        LembarBatalLink({ membatalkan = false }) {
+            membatalkan = false
+            umpan(Bunyi.HAPUS)
+            lingkup.launch {
+                val sampai = link?.batalkan() == true
+                pesan.showSnackbar(teks.getString(if (sampai) R.string.link_dibatalkan else R.string.link_dibatalkan_nanti))
             }
         }
     }

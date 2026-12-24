@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
@@ -106,6 +107,8 @@ fun KepalaBeranda(
     onHitung: () -> Unit,
     onCatat: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Ada yang menunggu di pemberitahuan. */
+    adaKabar: Boolean = false,
 ) {
     val w = Kloply.warna
     val samping = sisi()
@@ -149,8 +152,9 @@ fun KepalaBeranda(
                     },
                 )
             }
-            Bulatan(stringResource(R.string.kepala_lonceng), onLonceng) {
+            Bulatan(stringResource(if (adaKabar) R.string.kepala_lonceng_ada else R.string.kepala_lonceng), onLonceng) {
                 Icon(painterResource(R.drawable.ic_lonceng), null, Modifier.size(24.dp), tint = w.kepalaTeks)
+                if (adaKabar) Box(Modifier.offset(9.dp, (-9).dp).size(8.dp).background(w.kepalaTeks, CircleShape))
             }
         }
         Column(

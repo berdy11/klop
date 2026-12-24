@@ -23,6 +23,8 @@ android {
         require(kunci.isEmpty() || kunci.startsWith("sb_publishable_")) { "KLOPLY_SERVER_KUNCI harus kunci publik (publishable)" }
         buildConfigField("String", "SERVER_ALAMAT", "\"https://ytzikkbojejdflclkdvk.supabase.co\"")
         buildConfigField("String", "SERVER_KUNCI", "\"$kunci\"")
+        // Halaman hitung untuk karyawan (web/hitung). Kosong selama halamannya belum terpasang: link hitung tidak ditampilkan.
+        buildConfigField("String", "HITUNG_ALAMAT", "\"\"")
     }
 
     buildTypes {
