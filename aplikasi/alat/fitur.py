@@ -103,6 +103,11 @@ def pengingat():
     periksa("pengingat membuka tab Hitung", cari("Hitung stok") is not None and cari("Mulai hitung", persis=False) is not None)
 
 
+def bersih():
+    """Aplikasi dibuka dari awal, supaya lembar yang tertinggal terbuka di satu bagian tidak menggagalkan bagian berikutnya."""
+    adb("shell", "am", "force-stop", PAKET); buka()
+
+
 def pasangUlang():
     """APK dengan kunci yang sama bisa dipasang di atasnya, dan catatannya tetap ada."""
     adb("install", "-r", APK); buka()
@@ -112,8 +117,9 @@ def pasangUlang():
 
 def pindahHp():
     """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
-    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
-    ketuk("Simpan"); time.sleep(2)
+    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
+    isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja"); ketuk("Simpan", persis=True); time.sleep(2)
+    periksa("belanja tersimpan", cari("85.000") is not None)
     tab("Lainnya"); [geser(1700, 500) for _ in range(3)]; time.sleep(1); potret("pindah_lainnya")
     ketuk("Ekspor data"); time.sleep(1); ketuk("Simpan di HP ini"); time.sleep(4); potret("pindah_simpan")
     ketuk("SAVE", wajib=False, kali=1) or ketuk("Save"); time.sleep(3); potret("pindah_tersimpan")
@@ -127,7 +133,7 @@ def pindahHp():
     ketuk(".xlsx"); time.sleep(3); potret("pindah_cek")
     ketuk("Ganti isi HP ini", wajib=False, kali=2) or ketuk("Masukkan", persis=True); time.sleep(3); potret("pindah_jadi")
     tab("Catat"); potret("pindah_catat")
-    periksa("belanjanya kembali", cari("Belanja") is not None and cari("Rp") is not None)
+    periksa("belanjanya kembali", cari("85.000") is not None)
     tab("Lainnya"); geser(500, 1700); geser(500, 1700); time.sleep(1)
     periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
 
@@ -137,7 +143,7 @@ def talkback():
     if "marvin.talkback" not in adb("shell", "pm", "list", "packages", cek=False):
         return tulis("TalkBack tidak ada di sistem ini, dilewati")
     layanan = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
-    buka(); tab("Beranda"); adb("logcat", "-c", cek=False)
+    bersih(); tab("Beranda"); adb("logcat", "-c", cek=False)
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", layanan)
     adb("shell", "settings", "put", "secure", "accessibility_enabled", "1"); time.sleep(8); potret("talkback_0")
     adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
@@ -154,7 +160,7 @@ bagian("siapkan", siapkan)
 bagian("umpan", umpan)
 bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
-bagian("pindah HP", pindahHp)
+bersih(); bagian("pindah HP", pindahHp)
 bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

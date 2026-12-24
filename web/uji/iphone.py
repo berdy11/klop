@@ -34,6 +34,17 @@ def pilih():
     return [kecil[-1]] * bool(kecil) + [[x for x in ada if x not in kecil][-1]]
 
 
+def sambung(udid):
+    """Simulator di mesin GitHub kadang butuh beberapa menit sebelum Safari-nya bisa dipanggil."""
+    for n in range(6):
+        try:
+            return Safari(udid)
+        except RuntimeError as e:
+            print(f"percobaan {n + 1}: {e}", flush=True)
+            if n == 5: raise
+            time.sleep(20)
+
+
 class Safari:
     def __init__(self, udid):
         self.udid = udid
@@ -77,9 +88,12 @@ time.sleep(3)
 try:
     for ios, hp, udid in pilih():
         print("==", hp, ios, flush=True)
-        simctl("boot", udid); simctl("bootstatus", udid, "-b")
+        simctl("boot", udid)
+        subprocess.run(["open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", udid])
+        simctl("bootstatus", udid, "-b"); time.sleep(30)
+        simctl("io", udid, "screenshot", str(HASIL / "nyala.png"))
         nama = hp.split("(")[0].strip().replace(" ", "-")
-        s = Safari(udid)
+        s = sambung(udid)
         try:
             s.buka(ALAMAT)
             s.cari("//button[normalize-space(.)='Mulai hitung']", 60)

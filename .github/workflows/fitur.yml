@@ -24,29 +24,59 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: 9.9.4 }
-      - run: gradle :app:assembleUji --console=plain
+      - name: Siapkan kunci unggah
+        env:
+          KUNCI: ${{ secrets.KLOPLY_RILIS_KUNCI }}
+        run: |
+          [ -n "$KUNCI" ] || { echo "Kunci unggah belum ada: rakitan rilisnya tidak bertanda tangan"; exit 0; }
+          (umask 077; printf %s "$KUNCI" | base64 -d > "$RUNNER_TEMP/rilis.p12")
+          echo "KLOPLY_RILIS_BERKAS=$RUNNER_TEMP/rilis.p12" >> "$GITHUB_ENV"
+      # App Bundle untuk Google Play (kebijakan/google_play.md TEK-2), dan APK rilis dari kode yang sama untuk dicoba di emulator.
+      - run: gradle :app:assembleUji :app:bundleRelease :app:assembleRelease --console=plain
         working-directory: aplikasi
         env:
           KLOPLY_SERVER_KUNCI: ${{ secrets.KLOPLY_SERVER_KUNCI }}
+          KLOPLY_RILIS_SANDI: ${{ secrets.KLOPLY_RILIS_SANDI }}
+          KLOPLY_BANTUAN_WA: ${{ vars.KLOPLY_BANTUAN_WA }}
+          KLOPLY_NOMOR: ${{ github.run_number }}
+      - name: Kumpulkan dan periksa rilis
+        run: |
+          alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir siap && cd siap
+          cp ../aplikasi/app/build/outputs/apk/uji/app-uji.apk uji.apk
+          # APK rilis hanya untuk emulator: ditandatangani kunci sekali pakai. Yang diunggah ke Google Play adalah app-release.aab.
+          keytool -genkeypair -keystore sementara.p12 -storepass sementara -alias a -keyalg RSA -keysize 2048 -validity 2 -dname CN=uji 2>/dev/null
+          "$alat/zipalign" -f -P 16 4 ../aplikasi/app/build/outputs/apk/release/app-release*.apk rilis.apk
+          "$alat/apksigner" sign --ks sementara.p12 --ks-pass pass:sementara rilis.apk
+          rm sementara.p12
+          cp ../aplikasi/app/build/outputs/bundle/release/app-release.aab ../aplikasi/app/build/outputs/mapping/release/mapping.txt .
+          {
+            ls -l; "$alat/aapt2" dump badging rilis.apk | grep -E "^package|dkVersion|uses-permission|debuggable"
+            echo "Kode native, harus rata 16 KB (TEK-3):"; "$alat/zipalign" -c -v -P 16 4 rilis.apk | grep "\.so" || echo "tidak ada"
+            echo "DEX (TEK-6):"; unzip -l rilis.apk | grep dex
+          } | tee rilis.txt
       - uses: actions/upload-artifact@v7
-        with: { name: apk-uji, path: aplikasi/app/build/outputs/apk/uji/app-uji.apk, retention-days: 3 }
+        with: { name: apk, path: siap, retention-days: 14 }
 
   hp:
     needs: apk
-    name: Android ${{ matrix.api }}
+    name: Android ${{ matrix.api }} ${{ matrix.rakitan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         api: [28, 33, 36]
+        rakitan: [uji]
+        include: [{ api: 36, rakitan: rilis }]
     env:
+      KLOPLY_PAKET: ${{ matrix.rakitan == 'rilis' && 'app.kloply' || 'app.kloply.uji' }}
       CITRA: system-images;android-${{ matrix.api }};google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
-        with: { name: apk-uji }
+        with: { name: apk }
       - name: Pasang dan nyalakan emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -63,7 +93,7 @@ jobs:
       - name: Coba
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools
-          python3 aplikasi/alat/fitur.py hasil app-uji.apk
+          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "fitur-${{ matrix.api }}", path: hasil, retention-days: 14 }
+        with: { name: "fitur-${{ matrix.api }}-${{ matrix.rakitan }}", path: hasil, retention-days: 14 }

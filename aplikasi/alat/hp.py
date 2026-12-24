@@ -1,10 +1,10 @@
 """Alat bersama untuk uji di emulator: menyentuh layar lewat uiautomator, memotret, merekam, dan mengukur."""
-import re, statistics, subprocess, sys, time
+import os, re, statistics, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HASIL = Path(sys.argv[1]); HASIL.mkdir(parents=True, exist_ok=True)
-PAKET = "app.kloply.uji"
+PAKET = os.environ.get("KLOPLY_PAKET", "app.kloply.uji")
 catatan = []
 
 
@@ -49,7 +49,7 @@ def cari(teks, kelas=None, persis=False):
 def isian(ke=0):
     """Isian ke-n di layar. Namanya tidak dipakai: uiautomator tidak selalu menyebutkannya."""
     ada = [kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")]
-    if len(ada) <= ke:
+    if not -len(ada) <= ke < len(ada):
         raise RuntimeError(f"isian ke-{ke} tidak ada, hanya {len(ada)}")
     x0, y0, x1, y1 = ada[ke]
     adb("shell", "input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2)); time.sleep(1)
