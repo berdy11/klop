@@ -79,6 +79,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -89,9 +90,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.kloply.R
 import kotlinx.coroutines.CancellationException
@@ -319,9 +322,27 @@ fun ButirWaktu(
  */
 @Composable
 fun jarakBawah(diam: Dp, atasNavigasi: Dp): WindowInsets =
-    WindowInsets.ime.only(WindowInsetsSides.Bottom).add(WindowInsets(bottom = 12.dp))
+    papanKetik().add(WindowInsets(bottom = 12.dp))
         .union(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom).add(WindowInsets(bottom = atasNavigasi)))
         .union(WindowInsets(bottom = diam))
+
+/**
+ * Tinggi papan ketik untuk layar yang sedang dipakai. Layar di belakang lembar tidak ikut bergeser, jadi tidak digambar ulang
+ * di setiap bingkai saat papan ketiknya naik di atas lembar.
+ */
+@Composable
+fun papanKetik(): WindowInsets {
+    val ime = WindowInsets.ime
+    val layar = LocalWindowInfo.current
+    return remember(ime, layar) { PapanKetik(ime, layar) }
+}
+
+private class PapanKetik(private val ime: WindowInsets, private val layar: WindowInfo) : WindowInsets {
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
+    override fun getTop(density: Density) = 0
+    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
+    override fun getBottom(density: Density) = if (layar.isWindowFocused) ime.getBottom(density) else 0
+}
 
 /** Tempat tombol keputusan di bawah layar: 40 dp dari tepi (butir 84), dan naik mengikuti papan ketik. */
 @Composable

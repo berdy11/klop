@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -98,6 +97,7 @@ import app.kloply.tema.gantiHalaman
 import app.kloply.tema.gantiTab
 import app.kloply.tema.jarakBawah
 import app.kloply.tema.latarCahaya
+import app.kloply.tema.papanKetik
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
 import kotlinx.coroutines.Job
@@ -469,7 +469,7 @@ fun KerangkaTab(
     var tiba by remember { mutableIntStateOf(0) }
     var letakCatat by remember { mutableStateOf(Offset.Unspecified) }
     Box(Modifier.fillMaxSize()) {
-        AnimatedContent(tab, Modifier.fillMaxSize().imePadding(), { gantiTab() }, label = "tab") { t ->
+        AnimatedContent(tab, Modifier.fillMaxSize().windowInsetsPadding(papanKetik()), { gantiTab() }, label = "tab") { t ->
             Box(Modifier.fillMaxSize().diamSaatKeluar(t != tab)) { simpan.SaveableStateProvider(t) { when (t) {
                 Tab.BERANDA -> LayarBeranda(
                     usaha.laporan ?: Contoh.laporan, if (lihatContoh) null else persiapan(usaha), usaha.setup.nama, atas, bawah + 120.dp,

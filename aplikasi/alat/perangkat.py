@@ -85,8 +85,8 @@ def ukur(judul, aksi):
     adb("shell", "dumpsys", "gfxinfo", PAKET, "reset", cek=False)
     aksi()
     s = adb("shell", "dumpsys", "gfxinfo", PAKET, "framestats", cek=False)
-    ui = []
-    for blok in s.split("---PROFILEDATA---")[1::2]:
+    ui, rinci = [], []
+    for jendela, blok in enumerate(s.split("---PROFILEDATA---")[1::2]):
         baris = [b for b in blok.strip().splitlines() if b]
         if not baris:
             continue
@@ -99,10 +99,16 @@ def ukur(judul, aksi):
                 continue
             if v.get("Flags") == "0" and 0 < mulai < akhir:
                 ui.append((akhir - mulai) / 1e6)
+                # Bagian mana yang lama: masukan, animasi, tata letak, atau gambar.
+                titik = [int(v[k]) for k in ("HandleInputStart", "AnimationStart", "PerformTraversalsStart", "DrawStart", "SyncQueued")]
+                rinci.append((ui[-1], f"j{jendela} " + "/".join(f"{(b - a) / 1e6:.0f}" for a, b in zip(titik, titik[1:]))))
     if ui:
         ui.sort()
         lewat = sum(1 for x in ui if x > 16.7)
         tulis(f"{judul}: {len(ui)} bingkai, tengah {statistics.median(ui):.1f} ms, p90 {ui[int(len(ui) * .9)]:.1f} ms, terlama {ui[-1]:.1f} ms, lewat 16,7 ms: {lewat}")
+        if lewat > 2:
+            rinci.sort(reverse=True)
+            tulis("    jendela masukan/animasi/tata letak/gambar: " + ", ".join(r for _, r in rinci[:8]))
     else:
         tulis(f"{judul}: tidak ada bingkai")
 
@@ -204,6 +210,7 @@ def jalankan(n, apk):
         time.sleep(2)
         aksi()
         (HASIL / f"profil_{nama}_catatan.txt").write_bytes(p.communicate(timeout=120)[0])
+        (HASIL / f"profil_{nama}_utas.txt").write_text(adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--sort", "comm", cek=False), encoding="utf-8")
         for jenis, tambahan in (("jumlah", ["--children"]), ("sendiri", [])):
             s = adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--comms", PAKET[:15], *tambahan,
                     "--sort", "symbol", "--percent-limit", "0.4", cek=False)
@@ -248,7 +255,7 @@ def jalankan(n, apk):
         adb("shell", "am", "force-stop", PAKET); time.sleep(1); adb("logcat", "-c")
         def buka():
             adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
-        rekam(f"{n}_buka_{mode}", buka, 6)
+        rekam(f"{n}_buka_{mode}", buka, 9)
         potret(f"{n}_buka_{mode}")
         log = adb("shell", "logcat", "-d", "-s", "ActivityTaskManager:I", "Choreographer:I", "AndroidRuntime:E")
         for b in log.splitlines():
@@ -257,8 +264,8 @@ def jalankan(n, apk):
 
     def lainnya():
         tab("Lainnya"); geser(1700, 700); time.sleep(1); potret(f"{n}_lainnya")
+        buka_lagi("terang")
         if n != "lama":
-            buka_lagi("terang")
             tab("Lainnya"); geser(1700, 700); time.sleep(1)
             ketuk("Mode gelap"); time.sleep(1); potret(f"{n}_gelap")
             buka_lagi("gelap")

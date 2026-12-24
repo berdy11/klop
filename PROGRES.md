@@ -84,7 +84,7 @@ Cara memperbarui:
 
 - Lanjutkan pemindahan prototipe ke Android: persetujuan hitungan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
-- Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
+- Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
 - Yang ditunda dari laporan: laporan periode lama, tempat simpan bahan, dan tanggal belanja yang bisa diubah dari tab Catat.
@@ -92,8 +92,8 @@ Cara memperbarui:
 - Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
 - Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu).
 - Yang ditunda dari Masuk: tombol Google; syarat dan kebijakan privasi; ganti email; pengiriman saat aplikasi tertutup; HP kedua yang ikut mengambil catatan (bersama fitur cabang dan undangan).
-- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); suara (bunyinya belum ada di aplikasi); nama panggilan karyawan (menunggu link hitung); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
-- Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
+- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); nama panggilan karyawan (menunggu link hitung); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
+- Coba APK uji berikutnya di HP pemilik: papan ketik, volume suara, dan pembukaan aplikasi (log 24 Des 2026, "hasil coba di HP pemilik").
 - Rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
@@ -105,6 +105,48 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: hasil coba di HP pemilik (papan ketik, suara, mode, Rp, gambar)
+
+Permintaan pemilik setelah memasang APK pertama (11 butir). Dasar: `prototipe/index.html`; `desain/03_gerak_aksi_dan_suara.md` §3, §4, §6; `desain/00_aturan_tertinggi_uiux.md` butir 17, 61, 62, 69, 84; HIG Dark Mode (dibaca 24 Des 2026); dokumentasi Android: [kinerja Compose](https://developer.android.com/develop/ui/compose/performance), [baseline profile](https://developer.android.com/topic/performance/baselineprofiles/overview), dibuka 24 Des 2026. Keputusannya tercatat di butir 88.
+
+**Sebab tersendat: kode dan jenis APK-nya, bukan HP pemilik.**
+
+- APK pertama adalah versi debug, yang memang lambat. Sekarang APK uji dirakit seperti versi rilis (jenis rakitan `uji`: R8, tanpa kode debug).
+- Tinggi papan ketik dihitung dua kali di lembar dan di kerangka tab, jadi jaraknya melebar.
+- Latar, pudaran, dan kaca digambar ulang dari nol di setiap bingkai.
+- Papan ketik dibuka saat lembarnya masih naik.
+@@UKURAN@@
+
+**Yang dikerjakan:**
+
+- **Gambar:** perkenalan memakai grafik dua garis kiriman pemilik. Enam ilustrasi lain terpasang di layar kosong (Catat, Menu, Hitung, Rapor Menu, lonceng, Beranda sebelum stok awal).
+- **Suara dan getar:** dua sakelar di Lainnya → Tampilan dan suara. Rinciannya di `desain/03_gerak_aksi_dan_suara.md` §10. Roda jam memakai "ketuk lembut", pilihan pemilik.
+- **Mode:** satu sakelar "Mode gelap", bawaan terang, diingat.
+- **Harga:** "Rp" dan titik ribuan tertulis sendiri di semua isian harga.
+- **Keluar:** tombol merah.
+- **Gerak:** pindah halaman dan tab, daftar, lembar yang turun saat ditutup, catatan yang terbang ke tab Catat, dan grafik Beranda.
+- **Alat ukur:** `aplikasi/alat/perangkat.py`, dijalankan `.github/workflows/perangkat.yml` di emulator dengan papan ketik sungguhan.
+- **Ditemukan saat diuji:** contoh laporan kadang terbuka dengan kepala menciut, karena urutan ukurnya tidak tentu. Sudah dibetulkan.
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: pemilik kafe, setiap hari, sering sambil berdiri.
+2. Di mana: kafe yang ramai, jadi suara tidak pernah menjadi satu-satunya tanda.
+3. Tangan: tombol simpan tetap di atas papan ketik, terjangkau jempol.
+4. Terburu: papan ketik angka terbuka langsung; ketukan berikutnya tidak menunggu animasi selesai.
+5. Ketukan: tidak bertambah; titik ribuan tidak perlu diketik.
+6. Malas: mode dan suara sudah punya bawaan, tidak perlu diatur.
+7. Tidak membaca: angka yang tampil sudah berbentuk rupiah, jadi nol yang kurang langsung terlihat.
+8. Mengingat: pilihan mode dan suara diingat aplikasi.
+9. Terputus: isian yang sedang diketik tetap ada saat lembar ditutup.
+10. Salah: harga janggal tetap ditanyakan ("Maksudnya Rp19.000?"); hapus bisa diurungkan.
+11. Kondisi buruk: dilihat di 320 dp, huruf 200%, dan mode gelap; semua gerak diam bila "Kurangi animasi" aktif.
+12. Percaya: tombol merah hanya untuk keluar dan hapus akun.
+13. Sering dipakai: bunyi aksi yang sama paling banyak dua kali berturut-turut.
+14. Bukti: volume, nada, dan lama gerak masih dugaan [D] sampai dicoba di HP.
+
+**Belum diperiksa:** suara dan getar di HP sungguhan (emulator tanpa suara), HP kelas bawah, dan TalkBack.
 
 ### 24 Des 2026: masuk, cadangan otomatis, dan hapus akun di aplikasi Android
 

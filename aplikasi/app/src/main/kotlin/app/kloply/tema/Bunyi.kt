@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Process
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Stable
@@ -25,7 +26,7 @@ import kotlin.random.Random
 private enum class Gelombang { SINUS, SEGITIGA, DESIS }
 
 /** Satu nada: frekuensi bergerak dari [f0] ke [f1]; naik, tahan, lalu turun sampai [lama]. Waktu dalam detik. */
-private class Nada(
+private data class Nada(
     val jenis: Gelombang, val f0: Double, val f1: Double, val mulai: Double,
     val naik: Double, val tahan: Double, val lama: Double, val keras: Double,
 )
@@ -74,6 +75,9 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
         MATI -> listOf(Nada(Gelombang.SINUS, 587.0, 440.0, 0.0, .004, .012, .08, .07))
         RODA -> listOf(Nada(Gelombang.SINUS, 320.0, 220.0, 0.0, .002, .004, .035, .16)) // "ketuk lembut", pilihan pemilik
     }
+
+    /** Berganti bila resepnya berganti. */
+    internal val sidik: String get() = "$ordinal-${Integer.toHexString(nada().toString().hashCode())}"
 
     /** Gelombangnya sebagai contoh 16-bit mono. */
     internal fun rakit(laju: Int = LAJU): ShortArray {
@@ -180,15 +184,20 @@ class PemutarBunyi(konteks: Context, private val aktif: () -> Boolean) {
     init {
         val folder = File(konteks.cacheDir, "bunyi")
         utas.execute {
+            // Layar pertama didahulukan: bunyinya disiapkan dengan sisa tenaga prosesor.
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             // Tanpa bunyi, aplikasinya tetap berjalan; hasil aksinya selalu tertulis juga.
             runCatching {
                 folder.mkdirs()
-                Bunyi.entries.forEach { b ->
-                    val berkas = File(folder, "${b.ordinal}.wav")
-                    berkas.writeBytes(wav(b.rakit()))
-                    nomor[b] = kolam.load(berkas.path, 1)
+                val berkas = Bunyi.entries.associateWith { File(folder, "${it.sidik}.wav") }
+                folder.listFiles()?.filter { it !in berkas.values }?.forEach { it.delete() }
+                berkas.forEach { (b, f) ->
+                    // Dirakit sekali; setelah itu tinggal dibaca. Ditulis lewat berkas lain supaya yang setengah jadi tidak terpakai.
+                    if (!f.exists()) File(folder, "baru").apply { writeBytes(wav(b.rakit())) }.renameTo(f)
+                    nomor[b] = kolam.load(f.path, 1)
                 }
             }
+            Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT)
         }
     }
 
