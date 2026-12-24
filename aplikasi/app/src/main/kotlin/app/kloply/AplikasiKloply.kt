@@ -42,6 +42,7 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,9 +90,12 @@ import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarPerluCocok
 import app.kloply.layar.PenyimpanRentang
 import app.kloply.layar.pemilihBerkas
+import app.kloply.layar.pengaturPengingat
 import app.kloply.layar.persiapan
 import app.kloply.layar.sebutNama
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.hariTanggal
+import app.kloply.mesin.jam
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.Bunyi
@@ -163,8 +167,13 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link)
+        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis))
             .also(setup::sesuaikan)
+    }
+    LaunchedEffect(Unit) {
+        val pengingat = Pengingat(konteks)
+        snapshotFlow { (if (setelan.ingatkan) usaha.riwayat.berikut ?: usaha.riwayat.pertama else null)?.toInstant() to usaha.hitungan.total }
+            .collect { (saat, bahan) -> pengingat.atur(saat, bahan) }
     }
     if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
     if (link != null) {
@@ -282,10 +291,10 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         halaman = kembaliKe
         val lama = sebelumResep
         val kini = daftar.menu(resepId) ?: return
-        if (lama == null || lama.resep == kini.resep) return
+        if (lama == null || lama.resep == kini.resep && lama.hasil == kini.hasil) return
         umpan(Bunyi.SIMPAN)
         kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
-            daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, contoh = lama.contoh)) }
+            daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, hasil = lama.hasil, contoh = lama.contoh)) }
         }
     }
 
@@ -358,6 +367,14 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         pesan.currentSnackbarData?.dismiss()
         tab = t
         halaman = Halaman.TAB
+    }
+
+    // Dari pengingat. Yang sedang mengisi sesuatu tidak dipindahkan.
+    LaunchedEffect(titipan.keHitung) {
+        if (titipan.keHitung) {
+            titipan.keHitung = false
+            if (halaman == Halaman.TAB) pindahTab(Tab.HITUNG)
+        }
     }
 
     fun tampilkanContoh(ya: Boolean) {
@@ -506,13 +523,17 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                     halaman = Halaman.TERKIRIM
                 },
             )
-            Halaman.TERKIRIM -> LayarTerkirim(kosong, adaLaporan, ::selesai)
+            Halaman.TERKIRIM -> LayarTerkirim(
+                kosong, adaLaporan, usaha.riwayat.berikut?.let { "${hariTanggal(it.toLocalDate())}\u00A0· ${jam(it.toLocalTime(), it.zone)}" },
+                usaha.setelan.ingatkan, pengaturPengingat(usaha.setelan), ::selesai,
+            )
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
             Halaman.RINCIAN -> {
                 // Catatan yang dibetulkan di rincian langsung mengubah laporan periode itu juga.
                 val lama = remember(rincianPeriode) { derivedStateOf { rincianPeriode?.let(usaha::laporanUntuk) } }.value
                 LayarRincian(
                     rincianNama, lama ?: usaha.laporan ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
+                    tambahan = usaha.tambahan, aksi =
                     AksiRincian(
                         kembali = ::tutupRincian, penjualan = { bukaJual(jual.mulai()) }, resep = ::bukaResep,
                         menu = { pindahTab(Tab.MENU) }, hitung = { pindahTab(Tab.HITUNG) },

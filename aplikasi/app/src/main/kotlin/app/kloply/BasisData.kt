@@ -13,10 +13,10 @@ import org.json.JSONObject
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
  * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link.
- * Versi 8: nama di laporan kasir yang belum dicocokkan, dan jawaban yang sudah pernah diberikan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 8: nama di laporan kasir yang belum dicocokkan beserta jawabannya, hasil resep sekali buat, hasil bersih, satuan sendiri, tempat simpan, dan keterangan tambahan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
 class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 8),
-    SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat {
+    SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat, SimpananTambahan {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -30,6 +30,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         buatHitungan(db)
         buatCadangan(db)
         buatPadanan(db)
+        buatTambahan(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) {
@@ -44,11 +45,14 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         if (lama < 5) buatCadangan(db)
         if (lama in 2..5) db.execSQL("ALTER TABLE bahan ADD COLUMN dihitung INTEGER")
         if (lama in 4..6) db.execSQL("ALTER TABLE hitungan ADD COLUMN oleh TEXT")
-        if (lama < 8) buatPadanan(db)
+        if (lama < 8) {
+            buatPadanan(db)
+            buatTambahan(db)
+        }
         if (lama in 2..7) {
             db.execSQL("ALTER TABLE menu ADD COLUMN hasil REAL")
             // ukuran: {"sendok": 12.5}, isinya dalam satuan takar bahan itu.
-            listOf("bersih REAL", "ukuran TEXT").forEach { db.execSQL("ALTER TABLE bahan ADD COLUMN $it") }
+            listOf("bersih REAL", "ukuran TEXT", "tempat TEXT").forEach { db.execSQL("ALTER TABLE bahan ADD COLUMN $it") }
         }
     }
 
@@ -57,7 +61,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
             """CREATE TABLE bahan(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, takar TEXT NOT NULL, kemasan TEXT NOT NULL,
                 isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL, dihitung INTEGER,
-                bersih REAL, ukuran TEXT)""",
+                bersih REAL, ukuran TEXT, tempat TEXT)""",
         )
         db.execSQL(
             """CREATE TABLE menu(
@@ -93,6 +97,9 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         )
         db.execSQL("CREATE TABLE padanan(kunci TEXT PRIMARY KEY, nama TEXT NOT NULL, menu_id TEXT)")
     }
+
+    /** isi: JSON menurut jenisnya; lihat Tambahan.kt. */
+    private fun buatTambahan(db: SQLiteDatabase) = db.execSQL("CREATE TABLE tambahan(kunci TEXT PRIMARY KEY, isi TEXT NOT NULL)")
 
     /** Isi kemasan dan harganya ikut disimpan, supaya hitungan lama tidak berubah saat kemasannya diganti. */
     private fun buatHitungan(db: SQLiteDatabase) {
@@ -148,11 +155,12 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     }
 
     override fun bacaBahan(): List<Bahan> =
-        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung, bersih, ukuran FROM bahan ORDER BY rowid") { k ->
+        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung, bersih, ukuran, tempat FROM bahan ORDER BY rowid") { k ->
             Bahan(
                 k.getString(0), k.getString(1), k.getString(2), k.getString(3), k.getDouble(4), k.longAtauNull(5),
                 Instant.ofEpochMilli(k.getLong(6)), k.getInt(7) == 1, if (k.isNull(8)) null else k.getInt(8) == 1,
                 if (k.isNull(9)) null else k.getDouble(9), if (k.isNull(10)) emptyMap() else JSONObject(k.getString(10)).ukuran(),
+                if (k.isNull(11)) null else k.getString(11),
             )
         }
 
@@ -170,6 +178,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         put("dihitung", b.dihitung)
         put("bersih", b.bersih)
         put("ukuran", b.ukuran.takeIf { it.isNotEmpty() }?.let { JSONObject(it).toString() })
+        put("tempat", b.tempat)
     }
 
     override fun hapusBahan(id: String) {
@@ -345,6 +354,16 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         writableDatabase.delete("hitungan", "id = ?", arrayOf(id))
     }
 
+    override fun bacaTambahan(): List<Tambahan> = baca("SELECT kunci, isi FROM tambahan") { k -> Tambahan.dari(k.getString(0), JSONObject(k.getString(1))) }
+
+    override fun simpanTambahan(t: Tambahan) {
+        writableDatabase.replaceOrThrow("tambahan", null, ContentValues().apply { put("kunci", t.kunci); put("isi", t.data().toString()) })
+    }
+
+    override fun hapusTambahan(kunci: String) {
+        writableDatabase.delete("tambahan", "kunci = ?", arrayOf(kunci))
+    }
+
     fun bacaTanda(): Map<String, Tanda> =
         baca("SELECT kunci, sidik, versi FROM cadangan") { k -> k.getString(0) to Tanda(k.getString(1), k.getInt(2)) }.toMap()
 
@@ -367,13 +386,14 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
 
     /** Mengganti seluruh isi HP dengan isi cadangan: semuanya berganti, atau tidak sama sekali. */
     fun gantiSemua(isi: IsiCadangan, tanda: Map<String, Tanda>) = sekaligus { db ->
-        listOf("catatan", "penjualan", "hitungan", "menu", "bahan", "cadangan", "padanan").forEach { db.delete(it, null, null) }
+        listOf("catatan", "penjualan", "hitungan", "menu", "bahan", "cadangan", "padanan", "tambahan").forEach { db.delete(it, null, null) }
         isi.bahan.forEach(::simpanBahan)
         isi.menu.forEach { tulis(db, it) }
         isi.catatan.forEach(::simpan)
         gantiPenjualan(emptyList(), isi.penjualan)
         isi.padanan.forEach(::simpanPadanan)
         isi.hitungan.forEach(::simpanHitungan)
+        isi.tambahan.forEach(::simpanTambahan)
         tulisTanda(db, tanda)
     }
 

@@ -36,6 +36,8 @@ data class Bahan(
     val bersih: Double? = null,
     /** Satuan lain untuk bahan ini dan isinya dalam [takar]: sendok yang sudah ditimbang, atau kemasan yang dulu dipakai. */
     val ukuran: Map<String, Double> = emptyMap(),
+    /** Tempat simpannya, supaya bahan di rak yang sama dihitung berurutan. Null: belum ditentukan. */
+    val tempat: String? = null,
 )
 
 data class IsiResep(val bahanId: String, val jumlah: Double?)

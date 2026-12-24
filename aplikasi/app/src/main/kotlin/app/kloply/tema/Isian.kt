@@ -442,7 +442,9 @@ fun IsianLangkah(
     var isian by remember { mutableStateOf(TextFieldValue(teks)) }
     if (isian.text != teks) isian = TextFieldValue(teks, TextRange(teks.length))
     var fokus by remember { mutableStateOf(false) }
-    val tumpuk = hurufBesar()
+    // Huruf besar: satuannya di bawah angka, supaya "1.000" tidak terpotong menjadi "1.00".
+    val tumpuk = satuan != null && hurufBesar()
+    val tengah = satuan == null || tumpuk
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (satuan == null) 0.dp else 4.dp)) {
         TombolIkon(R.drawable.ic_kurang, kurangi, aktif = bisaKurang, ulang = true) { onGeser(-1) }
@@ -456,11 +458,20 @@ fun IsianLangkah(
             Modifier.weight(1f).onFocusChanged { fokus = it.isFocused }.semantics { contentDescription = nama }
                 .background(w.kartu, SudutLangkah)
                 .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, SudutLangkah),
-            textStyle = HurufKloply.angka.copy(color = w.teks, textAlign = if (satuan == null) TextAlign.Center else TextAlign.End),
+            textStyle = HurufKloply.angka.copy(color = w.teks, textAlign = if (tengah) TextAlign.Center else TextAlign.End),
             singleLine = true, cursorBrush = SolidColor(w.aksen),
             keyboardOptions = KeyboardOptions(keyboardType = papan, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
             decorationBox = { kotak ->
-                Row(
+                if (tumpuk) Column(
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
+                        kotak()
+                    }
+                    Text(satuan.orEmpty(), Modifier.clearAndSetSemantics {}, style = HurufKloply.keterangan, color = w.teks2, maxLines = 1)
+                } else Row(
                     Modifier.heightIn(min = 48.dp).padding(horizontal = if (satuan == null) 6.dp else 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -469,10 +480,7 @@ fun IsianLangkah(
                         kotak()
                     }
                     if (satuan != null) {
-                        Text(
-                            satuan, (if (tumpuk) Modifier else Modifier.weight(1f)).clearAndSetSemantics {},
-                            style = HurufKloply.kecil, color = w.teks2, maxLines = 1,
-                        )
+                        Text(satuan, Modifier.weight(1f).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                     }
                 }
             },

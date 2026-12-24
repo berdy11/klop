@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.kloply.JenisUsaha
 import app.kloply.KeadaanCadangan
 import app.kloply.ModeTampilan
+import app.kloply.Pengingat
 import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
@@ -127,6 +128,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                 }
                 BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
                 BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
+                BarisPengingat(setelan)
                 BarisBuka(
                     stringResource(R.string.lain_batas),
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
@@ -279,6 +281,19 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
         }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
     } }
+}
+
+/** Yang tampil mati adalah yang benar-benar tidak akan berbunyi, juga bila yang mematikannya HP-nya. */
+@Composable
+private fun BarisPengingat(setelan: Setelan) {
+    val konteks = LocalContext.current
+    val didepan = LocalWindowInfo.current.isWindowFocused
+    val tertahan = if (setelan.ingatkan) remember(didepan) { Pengingat(konteks.applicationContext).tertahan() } else null
+    BarisSakelar(
+        stringResource(R.string.lain_ingat),
+        stringResource(tertahan ?: if (setelan.ingatkan) R.string.lain_ingat_aktif else R.string.lain_ingat_mati),
+        setelan.ingatkan && tertahan == null, pengaturPengingat(setelan),
+    )
 }
 
 @Composable

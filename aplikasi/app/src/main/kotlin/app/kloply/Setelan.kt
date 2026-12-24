@@ -37,6 +37,15 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["tanpa_getar"] == null
         set(v) = tulis("tanpa_getar", if (v) null else "1")
 
+    /** Pengingat hitung stok lewat notifikasi HP. Mati sampai pengguna menyalakannya (kebijakan IZN-7). */
+    var ingatkan: Boolean
+        get() = isi["ingatkan"] != null
+        set(v) = tulis("ingatkan", if (v) "1" else null)
+
+    var pernahMintaNotifikasi: Boolean
+        get() = isi["minta_notifikasi"] != null
+        set(v) = tulis("minta_notifikasi", if (v) "1" else null)
+
     var kaca: Boolean
         get() = isi["tanpa_kaca"] == null
         set(v) = tulis("tanpa_kaca", if (v) null else "1")

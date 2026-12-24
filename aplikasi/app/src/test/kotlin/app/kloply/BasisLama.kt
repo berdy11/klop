@@ -7,9 +7,9 @@ internal fun SQLiteDatabase.turunkan(ke: Int) {
     fun buang(vararg tabel: String) = tabel.forEach { execSQL("DROP TABLE $it") }
     fun buangKolom(tabel: String, vararg kolom: String) = kolom.forEach { execSQL("ALTER TABLE $tabel DROP COLUMN $it") }
     if (ke < 8) {
-        buang("belum_cocok", "padanan")
+        buang("belum_cocok", "padanan", "tambahan")
         buangKolom("menu", "hasil")
-        buangKolom("bahan", "bersih", "ukuran")
+        buangKolom("bahan", "bersih", "ukuran", "tempat")
     }
     if (ke in 4..6) buangKolom("hitungan", "oleh")
     if (ke < 6) buangKolom("bahan", "dihitung")

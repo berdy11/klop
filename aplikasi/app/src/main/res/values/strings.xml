@@ -203,6 +203,28 @@
     <string name="sebab_buka_resep">Buka resep %1$s</string>
     <string name="sebab_buka_hitung">Buka Hitung stok</string>
 
+    <!-- Uji takar -->
+    <string name="uji_judul">Uji takar</string>
+    <string name="uji_ajak">Timbang bahan ini untuk 3 porsi seperti biasa, lalu lihat apakah sama dengan resepnya.</string>
+    <string name="uji_ket">Buat beberapa porsi seperti biasa. Timbang %1$s yang terpakai di tiap porsi.</string>
+    <string name="uji_menu">Untuk menu apa?</string>
+    <string name="uji_porsi">Porsi %1$d, dalam %2$s</string>
+    <string name="uji_lebih">Timbang 3 porsi lagi biar lebih yakin</string>
+    <string name="uji_kurang">Isi hasil timbang minimal 3 porsi</string>
+    <string name="uji_kurang_menu">Pilih menunya dulu</string>
+    <string name="uji_jauh">Porsi %1$d jauh berbeda dari yang lain. Sudah benar %2$s?</string>
+    <string name="uji_rata">Rata-rata %1$s. Di resep tertulis %2$s.</string>
+    <string name="uji_rata_saja">Rata-rata %1$s. Di resep belum ada takarannya.</string>
+    <string name="uji_tersimpan">Hasil Uji takar tersimpan. Resep belum diubah.</string>
+    <string name="uji_sama">Sama dengan resep</string>
+    <string name="uji_resep">Di resep tertulis %1$s</string>
+    <string name="uji_belum_resep">Di resep belum ada takarannya</string>
+    <string name="uji_kapan">%1$s, rata-rata dari %2$d porsi</string>
+    <string name="uji_mulai">Mulai Uji takar</string>
+    <string name="uji_lagi">Uji lagi</string>
+    <string name="uji_pakai">Pakai %1$s di resep</string>
+    <string name="uji_dipakai">Resep %1$s sekarang memakai %2$s</string>
+
     <string name="belum_dua_kali">Stok awal atau stok akhirnya belum dihitung</string>
     <string name="belum_resep">Terpakai %1$s. Belum ada di resep, jadi belum bisa dibandingkan</string>
     <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>
@@ -264,6 +286,7 @@
     <string name="terkirim_awal">Ini menjadi stok awalmu. Laporan pertamamu muncul setelah hitungan berikutnya.</string>
     <string name="terkirim_laporan">Laporanmu sudah siap di Beranda.</string>
     <string name="terkirim_lihat">Lihat laporan</string>
+    <string name="terkirim_ingatkan">Ingatkan saya</string>
     <string name="terkirim_sisa">%1$d bahan yang belum dihitung tidak ikut dibandingkan.</string>
 
     <!-- Link hitung untuk karyawan -->
@@ -862,6 +885,12 @@
     <string name="lain_jam">Jam hitung stok</string>
     <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
     <string name="lain_jam_belum">Belum dipilih</string>
+    <string name="lain_ingat">Pengingat hitung stok</string>
+    <string name="lain_ingat_aktif">Sekali pada jamnya, sekali lagi besoknya kalau belum dihitung</string>
+    <string name="lain_ingat_mati">Mati</string>
+    <string name="lain_ingat_tertahan">Notifikasi Kloply dimatikan di HP. Ketuk untuk membuka pengaturannya.</string>
+    <string name="ingat_judul">Waktunya hitung stok</string>
+    <string name="ingat_isi">Ada %1$d bahan yang perlu dihitung.</string>
     <string name="lain_nama_ket">Tampil di Beranda dan di nama file ekspor.</string>
     <string name="lain_nama_jadi">Nama usaha jadi %1$s</string>
     <string name="lain_jenis">Jenis usaha</string>

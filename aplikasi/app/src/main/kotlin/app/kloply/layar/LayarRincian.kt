@@ -45,6 +45,8 @@ import app.kloply.Alasan
 import app.kloply.BarisBahan
 import app.kloply.BelumBisa
 import app.kloply.BukuCatatan
+import app.kloply.BukuTambahan
+import app.kloply.UjiTakar
 import app.kloply.Catatan
 import app.kloply.DaftarMenu
 import app.kloply.JenisCatatan
@@ -96,7 +98,7 @@ class AksiRincian(
  * Catatan yang terlupa ditambahkan ke laporan ini juga, jadi angkanya langsung berubah di layar ini.
  */
 @Composable
-fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: DaftarMenu, zona: ZoneId, pesan: SnackbarHostState, aksi: AksiRincian) {
+fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: DaftarMenu, zona: ZoneId, pesan: SnackbarHostState, aksi: AksiRincian, tambahan: BukuTambahan = remember { BukuTambahan() }) {
     val w = Kloply.warna
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
@@ -106,6 +108,11 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
     val rincian = bahan?.rincian ?: belum?.rincian
     var cara by rememberSaveable { mutableStateOf(false) }
     var borang by rememberSaveable(stateSaver = Borang.Penyimpan) { mutableStateOf<Borang?>(null) }
+
+    var uji by rememberSaveable(stateSaver = IsianUji.Penyimpan) { mutableStateOf<IsianUji?>(null) }
+    // Null di laporan contoh: tidak ada bahan sungguhan di belakangnya.
+    val isiBahan = (bahan?.rincian ?: belum?.rincian)?.akhir?.bahanId?.let(daftar::bahan)
+    val menuUji = isiBahan?.let { b -> menuUntukUji(daftar, b.id, rincian?.menu.orEmpty().map { it.menuId }) }.orEmpty()
 
     fun kabari(isi: String, tombol: Int = R.string.umum_urungkan, urungkan: () -> Unit) {
         lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) urungkan() }
@@ -120,6 +127,13 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
         val r = rincian ?: return
         val pilihan = daftar.pilihanCatat(true).find { samaNama(it.nama, nama) } ?: PilihanCepat(nama, r.akhir.kemasan, r.akhir.harga)
         buka(Borang(jenis).apply { pilih(pilihan) })
+    }
+
+    val mulaiUji = {
+        if (isiBahan != null && menuUji.isNotEmpty()) {
+            pesan.currentSnackbarData?.dismiss()
+            uji = IsianUji(isiBahan.id, menuUji.first().id)
+        }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -140,9 +154,17 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 if (bahan != null) {
                     Angka(bahan)
                     Perbandingan(bahan) { cara = true }
-                    DaftarSebab(bahan, laporan, daftar, aksi, ::catat)
+                    DaftarSebab(bahan, laporan, daftar, aksi, mulaiUji.takeIf { menuUji.isNotEmpty() }, ::catat)
                 } else if (belum != null) {
                     BelumDibandingkan(belum, aksi, ::catat)
+                }
+                if (isiBahan != null) {
+                    BagianUji(tambahan.uji(isiBahan.id), isiBahan, menuUji, zona, mulaiUji) { u, m ->
+                        // Resepnya untuk sekali buat: takaran satu porsi dikali jumlah jadinya.
+                        daftar.ubahMenu(m.copy(resep = m.resep.map { if (it.bahanId == u.bahanId) it.copy(jumlah = u.rata * (m.hasil?.takeIf { h -> h > 0 } ?: 1.0)) else it }))
+                        umpan(Bunyi.SIMPAN)
+                        kabari(teks.getString(R.string.uji_dipakai, m.nama, jumlah(u.rata, u.satuan))) { daftar.taruh(m) }
+                    }
                 }
                 if (rincian != null) CatatanDipakai(rincian, zona) { buka(Borang.dari(it)) }
                 Text(
@@ -155,6 +177,28 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
     }
 
     LembarUntuk(bahan.takeIf { cara }) { LembarCara(it, laporan.rentang, zona) { cara = false } }
+
+    LembarUntuk(uji) { i ->
+        if (isiBahan != null) {
+            LembarUji(
+                i, isiBahan, menuUji,
+                onTutup = {
+                    if (uji === i) {
+                        uji = null
+                        if (i.teks.any { it.isNotBlank() }) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { uji = i }
+                    }
+                },
+            ) { m, resep ->
+                if (uji === i) {
+                    uji = null
+                    val u = UjiTakar(tambahan.idBaru(), tambahan.sekarang(), m.id, m.nama, isiBahan.id, isiBahan.nama, isiBahan.takar, resep, i.terisi)
+                    tambahan.simpan(u)
+                    umpan(Bunyi.SIMPAN)
+                    kabari(teks.getString(R.string.uji_tersimpan)) { tambahan.hapus(u) }
+                }
+            }
+        }
+    }
 
     LembarUntuk(borang) { b ->
         val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
@@ -309,7 +353,7 @@ private fun BarisBagian(warna: Color, nama: String, keterangan: String, nilai: S
 }
 
 @Composable
-private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: AksiRincian, onCatat: (JenisCatatan) -> Unit) {
+private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: AksiRincian, onUji: (() -> Unit)?, onCatat: (JenisCatatan) -> Unit) {
     val r = b.rincian
     val kosong = l.sendiri?.hariKosong.orEmpty()
     val isi = kemungkinanSebab(
@@ -342,8 +386,10 @@ private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: Aks
                 // Data contoh tidak punya catatan untuk dibetulkan.
                 if (r != null) when (sebab) {
                     Sebab.PENJUALAN_KOSONG -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
-                    Sebab.RESEP_CONTOH, Sebab.TAKARAN, Sebab.PORSI_KECIL ->
+                    Sebab.RESEP_CONTOH, Sebab.TAKARAN, Sebab.PORSI_KECIL -> {
                         if (menu != null) Langkah(stringResource(R.string.sebab_buka_resep, menu.nama)) { aksi.resep(menu.id) }
+                        if (onUji != null && sebab != Sebab.RESEP_CONTOH) Langkah(stringResource(R.string.uji_mulai), onUji)
+                    }
                     Sebab.TERBUANG_BELUM_DICATAT -> JenisCatatan.entries.filter { it.terbuang }.forEach { j ->
                         Langkah(stringResource(j.nama)) { onCatat(j) }
                     }
@@ -385,8 +431,8 @@ private fun KartuSebab(judul: String, mungkin: Boolean, isi: String, langkah: @C
             )
         }
         Text(isi, Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
-        FlowRow(Modifier.offset(x = (-12).dp)) { langkah() }
     }
+    KananBawah { langkah() }
 }
 
 @Composable

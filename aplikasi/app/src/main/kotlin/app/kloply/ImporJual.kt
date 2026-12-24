@@ -37,6 +37,8 @@ class KirimanMasuk(val alamat: Uri?, val teks: String?)
 class TitipanImpor : ViewModel() {
     var kiriman by mutableStateOf<KirimanMasuk?>(null)
     var isian by mutableStateOf<IsianImpor?>(null)
+    /** Datang dari pengingat hitung stok. */
+    var keHitung by mutableStateOf(false)
 }
 
 /** Selalu menyebut jalan keluarnya, bukan hanya masalahnya. */

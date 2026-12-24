@@ -30,6 +30,7 @@ data class IsiCadangan(
     val batasRp: Long,
     /** Jawaban untuk nama di laporan kasir, supaya tidak ditanya ulang di HP baru. */
     val padanan: List<Padanan> = emptyList(),
+    val tambahan: List<Tambahan> = emptyList(),
 ) {
     /** Sudah ada yang ditulis pengguna sendiri, bukan hanya contoh dari Kloply. */
     val milikSendiri: Boolean
@@ -48,6 +49,7 @@ data class IsiCadangan(
                         // Hanya ditulis bila dipilih, supaya cadangan bahan lain tidak ikut berubah.
                         *listOfNotNull(
                             b.dihitung?.let { "dihitung" to it }, b.bersih?.let { "bersih" to it }, b.ukuran.takeIf { it.isNotEmpty() }?.let { "ukuran" to json(*it.toSortedMap().toList().toTypedArray()) },
+                            b.tempat?.let { "tempat" to it },
                         ).toTypedArray(),
                     ),
                 ),
@@ -70,6 +72,7 @@ data class IsiCadangan(
         }
         add(Butir("setelan", "usaha", null, json("setup" to json(*(setup - "kenal").toSortedMap().toList().toTypedArray()), "batas_rp" to batasRp)))
         if (padanan.isNotEmpty()) add(Butir("setelan", "padanan", null, json("isi" to larik(padanan) { json("nama" to it.nama, "menu_id" to it.menuId) })))
+        tambahan.forEach { add(Butir("setelan", it.kunci, null, it.data())) }
         catatan.forEach { c ->
             val jenis = when {
                 c.jenis == JenisCatatan.BELANJA -> "belanja"
@@ -158,6 +161,7 @@ data class IsiCadangan(
                     Instant.ofEpochMilli(o.getLong("harga_saat")), o.getBoolean("contoh"),
                     if (o.isNull("dihitung")) null else o.getBoolean("dihitung"),
                     o.pecahan("bersih")?.takeIf { it > 0 && it <= 1 }, o.optJSONObject("ukuran")?.ukuran().orEmpty(),
+                    if (o.isNull("tempat")) null else o.getString("tempat"),
                 ).takeIf { it.isi > 0 }
             }
             val adaBahan = bahan.map { it.id }.toSet()
@@ -209,6 +213,13 @@ data class IsiCadangan(
                 bahan, menu, catatan, penjualan, hitungan, setup?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty(),
                 setelan?.bulat("batas_rp") ?: Setelan.BATAS_AWAL,
                 data["setelan:padanan"]?.optJSONArray("isi").semua { p -> Padanan(p.getString("nama"), if (p.isNull("menu_id")) null else p.getString("menu_id")) },
+                data.filterKeys { it.startsWith("setelan:") }.mapNotNull { (k, o) ->
+                    try {
+                        Tambahan.dari(k.removePrefix("setelan:"), o)
+                    } catch (_: JSONException) {
+                        null
+                    }
+                },
             )
         }
     }

@@ -4,9 +4,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -411,7 +411,9 @@ private fun TanggalImpor(cek: CekImpor, hariIni: LocalDate, akhir: LocalDate, di
             stringResource(if (cek.bertanggal) R.string.impor_tanggal_sisa else R.string.impor_tanggal), Modifier.goyang(diminta), style = HurufKloply.kecil,
             color = if (diminta) w.sedangTeks else w.teks,
         )
-        Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            Modifier.padding(top = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == cek.rentang) { cek.rentang = r } }
             ChipPilihan(stringResource(R.string.rentang_sendiri), false) { kalender = true }
         }

@@ -3,8 +3,12 @@
 
     <!-- Fungsi inti berjalan di HP tanpa izin apa pun. Tambah izin hanya dengan alasan tertulis.
          INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk; dan link hitung, hanya
-         setelah pengguna membagikannya. -->
+         setelah pengguna membagikannya.
+         POST_NOTIFICATIONS dan RECEIVE_BOOT_COMPLETED: pengingat hitung stok, hanya bila pengguna menyalakannya. Yang kedua
+         memasang lagi jadwalnya setelah HP dinyalakan ulang. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="false"
@@ -45,6 +49,14 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".PenerimaPengingat"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Hanya file ekspor di cache, dan hanya untuk aplikasi yang dipilih pengguna saat membagikannya. -->
         <provider
             android:name="androidx.core.content.FileProvider"

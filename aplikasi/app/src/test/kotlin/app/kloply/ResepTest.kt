@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -54,6 +56,8 @@ class ResepTest {
     private fun buka(isi: @Composable () -> Unit) = aturan.setContent { TemaKloply(false) { Box(Modifier.fillMaxSize().latarCahaya()) { isi() } } }
     private fun ketuk(teks: String) = aturan.onNodeWithText(teks).performClick()
     private fun gulirKetuk(teks: String) = aturan.onNodeWithText(teks).performScrollTo().performClick()
+    /** Saat lembar terbuka, nama yang sama juga ada di layar di belakangnya; yang di lembar selalu terakhir. */
+    private fun ketukDiLembar(teks: String) = aturan.onAllNodesWithText(teks).onLast().performScrollTo().performClick()
     private fun tulis(nama: String, isi: String) = aturan.onNodeWithContentDescription(nama).performScrollTo().performTextReplacement(isi)
     private fun tampak(teks: String) = aturan.onNodeWithText(teks).performScrollTo().assertIsDisplayed()
 
@@ -65,7 +69,7 @@ class ResepTest {
         aturan.onNodeWithText("Isi dulu, sekali buat jadi berapa porsi").assertIsDisplayed()
         assertEquals(Modal.BelumAda, daftar.modal(daftar.menu("roti")!!))
         tulis("Sekali buat jadi berapa porsi?", "40")
-        tampak("25 gram per porsi")
+        tampak("25\u00A0gram per porsi")
         assertEquals(mapOf("tepung" to 25.0, "telur" to 0.1, "bawang" to 5.0), daftar.takaran(daftar.menu("roti")!!))
         // 25 g × Rp12 + 0,1 × Rp2.000 + 5 g × Rp40.
         assertEquals(700L, (daftar.modal(daftar.menu("roti")!!) as Modal.Ada).rp)
@@ -90,7 +94,7 @@ class ResepTest {
         gulirKetuk("Takaran sendok")
         ketuk("Pakai")
         aturan.onNodeWithText("Pilih bahannya dulu").assertIsDisplayed()
-        gulirKetuk("Tepung terigu")
+        ketukDiLembar("Tepung terigu")
         gulirKetuk("sendok makan")
         tulis("Berapa sendok makan", "5")
         tulis("Berat semua, gram", "62,5")
@@ -103,7 +107,7 @@ class ResepTest {
         aturan.onNodeWithContentDescription("Takaran Tepung terigu dalam gram").assertExists()
         // Kali berikutnya cukup jumlah sendoknya.
         gulirKetuk("Takaran sendok")
-        gulirKetuk("Tepung terigu")
+        ketukDiLembar("Tepung terigu")
         gulirKetuk("sendok makan")
         aturan.onNodeWithContentDescription("Berapa sendok makan").assertDoesNotExist()
         tulis("Satu porsi pakai berapa sendok makan?", "2")
@@ -167,11 +171,16 @@ class ResepTest {
 
     @Test fun ikutDicadangkanDanDinaikkan() {
         daftar.ubahMenu(daftar.menu("roti")!!.copy(hasil = 40.0))
-        daftar.taruh(daftar.bahan("bawang")!!.copy(bersih = 0.8, ukuran = mapOf("sendok makan" to 10.0)))
-        val isi = IsiCadangan(daftar.bahan.toList(), daftar.semuaMenu.toList(), emptyList(), emptyList(), emptyList(), emptyMap(), 50_000)
+        daftar.taruh(daftar.bahan("bawang")!!.copy(bersih = 0.8, ukuran = mapOf("sendok makan" to 10.0), tempat = "Rak kering"))
+        val uji = UjiTakar("u1", Instant.ofEpochMilli(1_798_000_000_000), "roti", "Roti sosis", "bawang", "Bawang merah", "gram", 5.0, listOf(5.5, 6.0, 5.0))
+        BukuTambahan(basis).simpan(uji)
+        assertEquals(listOf<Tambahan>(uji), BasisData(konteks).bacaTambahan())
+        val isi = IsiCadangan(daftar.bahan.toList(), daftar.semuaMenu.toList(), emptyList(), emptyList(), emptyList(), emptyMap(), 50_000, tambahan = listOf(uji))
         val kembali = IsiCadangan.dari(isi.butir().associate { it.kunci to it.data })
         assertEquals(isi.bahan, kembali.bahan)
         assertEquals(isi.menu, kembali.menu)
+        assertEquals(isi.tambahan, kembali.tambahan)
+        assertEquals(isi.butir().map { it.sidik }, kembali.butir().map { it.sidik })
         basis.writableDatabase.turunkan(7)
         basis.close()
         val naik = BasisData(konteks)

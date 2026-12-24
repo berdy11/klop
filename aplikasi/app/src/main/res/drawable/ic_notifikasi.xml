@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- desain/logo/kloply-ikon-aplikasi.svg; untuk bilah status: hanya bentuknya yang terpakai -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="470"
+    android:viewportHeight="470">
+    <group
+        android:translateX="30"
+        android:translateY="30">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M130 0A130 130 0 0 1 211 28A228 228 0 0 1 300 205V215A28 28 0 0 1 252.2 234.8L174.8 158.2A52 52 0 0 0 86 195V205A250 250 0 0 0 163 383A14.5 14.5 0 0 1 154.5 408Q142 410 130 410A130 130 0 0 1 0 280V130A130 130 0 0 1 130 0Z" />
+        <group
+            android:pivotX="205"
+            android:pivotY="205"
+            android:rotation="180">
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M130 0A130 130 0 0 1 211 28A228 228 0 0 1 300 205V215A28 28 0 0 1 252.2 234.8L174.8 158.2A52 52 0 0 0 86 195V205A250 250 0 0 0 163 383A14.5 14.5 0 0 1 154.5 408Q142 410 130 410A130 130 0 0 1 0 280V130A130 130 0 0 1 130 0Z" />
+        </group>
+    </group>
+</vector>

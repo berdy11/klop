@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HitunganStok
 import app.kloply.R
+import app.kloply.tema.BarisSakelar
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
@@ -163,7 +165,15 @@ internal fun BatasPenjualan(
 }
 
 @Composable
-fun LayarTerkirim(kosong: Int, adaLaporan: Boolean, onSelesai: () -> Unit) {
+fun LayarTerkirim(
+    kosong: Int,
+    adaLaporan: Boolean,
+    /** Kapan hitungan berikutnya. */
+    berikut: String?,
+    ingatkan: Boolean,
+    onIngatkan: (Boolean) -> Unit,
+    onSelesai: () -> Unit,
+) {
     val w = Kloply.warna
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(
@@ -182,6 +192,15 @@ fun LayarTerkirim(kosong: Int, adaLaporan: Boolean, onSelesai: () -> Unit) {
                 stringResource(if (adaLaporan) R.string.terkirim_laporan else R.string.terkirim_awal) + if (kosong > 0) " " + stringResource(R.string.terkirim_sisa, kosong) else "",
                 Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
             )
+            if (berikut != null) {
+                Column(Modifier.padding(top = 32.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                        Text(stringResource(R.string.hitung_berikut), style = HurufKloply.kecil, color = w.teks2)
+                        Text(berikut, Modifier.padding(top = 2.dp), style = HurufKloply.angka, color = w.teks)
+                    }
+                    BarisSakelar(stringResource(R.string.terkirim_ingatkan), stringResource(R.string.lain_ingat_aktif), ingatkan, onIngatkan)
+                }
+            }
         }
         KakiLayar { TombolUtama(stringResource(if (adaLaporan) R.string.terkirim_lihat else R.string.umum_selesai), Modifier.fillMaxWidth(), onClick = onSelesai) }
     }

@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -45,6 +46,9 @@ import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.IsianUji
+import app.kloply.layar.LembarUji
+import app.kloply.layar.menuUntukUji
 import app.kloply.layar.LembarBahanHitung
 import app.kloply.layar.LembarCara
 import app.kloply.layar.LembarCaraRapor
@@ -266,7 +270,7 @@ class LayarTest {
     @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
     fun potretKirimKosong() = potret("kirim-320-kosong") { LayarKirimHitung(hitungan(), listOf(des(18), des(17)), des(18), des(18), {}, {}, {}) }
 
-    @Test fun potretTerkirim() = potret("terkirim") { LayarTerkirim(12, false) {} }
+    @Test fun potretTerkirim() = potret("terkirim") { LayarTerkirim(12, false, "Kamis, 24\u00A0Des\u00A0· 22.00\u00A0WITA", false, {}) {} }
 
     private fun bukaAlur(b: BukuCatatan) = aturan.setContent { TemaKloply(false) { AlurUtama(usaha(b)) } }
 
@@ -903,7 +907,7 @@ class LayarTest {
         LembarHitungan(h, IsianHitungan.dari(h), "Jumat 18 Des, 21.30", {}, {}, {})
     }
 
-    @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true) {} }
+    @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true, "Kamis, 31\u00A0Des\u00A0· 22.00\u00A0WITA", true, {}) {} }
 
     // ---- Periode laporan ----
 
@@ -1295,6 +1299,61 @@ class LayarTest {
         aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()
         aturan.onNodeWithText("Lihat cara menghitungnya").performScrollTo().performClick()
         aturan.onNodeWithText("Cara hitungnya").assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun ujiTakarMembandingkanTanpaMengubahResepSendiri() {
+        val u = usahaRincian()
+        val susu = u.daftar.cariBahan("Susu UHT full cream")!!
+        fun resep() = u.daftar.menu(u.tambahan.uji(susu.id).single().menuId)!!.resep.single { it.bahanId == susu.id }.jumlah
+        aturan.setContent { TemaKloply(false) { Rincian("Susu UHT full cream", u) } }
+        aturan.onAllNodesWithText("Mulai Uji takar").onLast().performScrollTo().performClick()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.onNodeWithText("Isi hasil timbang minimal 3 porsi").assertIsDisplayed()
+        listOf("170", "1700", "165").forEachIndexed { i, n -> aturan.onNodeWithContentDescription("Porsi ${i + 1}, dalam ml").performScrollTo().performTextReplacement(n) }
+        aturan.onNodeWithText("Porsi 2 jauh berbeda dari yang lain. Sudah benar 1.700\u00A0ml?").assertExists()
+        aturan.onNodeWithContentDescription("Porsi 2, dalam ml").performScrollTo().performTextReplacement("169")
+        aturan.onNodeWithText("Rata-rata 168\u00A0ml. Di resep tertulis 150\u00A0ml.").assertIsDisplayed()
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        val h = u.tambahan.uji(susu.id).single()
+        assertEquals(listOf(170.0, 169.0, 165.0), h.isi)
+        assertEquals(150.0, h.resep)
+        assertEquals(150.0, resep())
+        // Resepnya baru berubah saat diminta, dan bisa diurungkan.
+        aturan.onNodeWithText("Pakai 168\u00A0ml di resep").performScrollTo().performClick()
+        assertEquals(168.0, resep())
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Sama dengan resep").assertExists()
+        aturan.onNodeWithText("Urungkan").performClick()
+        aturan.waitForIdle()
+        assertEquals(150.0, resep())
+    }
+
+    private fun usahaTeruji() = usahaRincian().apply {
+        val susu = daftar.cariBahan("Susu UHT full cream")!!
+        daftar.menu.filter { m -> m.resep.any { it.bahanId == susu.id } }.take(2).forEachIndexed { i, m ->
+            tambahan.simpan(UjiTakar("u$i", tambahan.sekarang(), m.id, m.nama, susu.id, susu.nama, "ml", 150.0, if (i == 0) listOf(150.0, 151.0, 149.0) else listOf(210.0, 215.0, 208.0)))
+        }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h2100dp-xhdpi")
+    fun potretRincianTeruji() = potret("rincian-teruji") { Rincian("Susu UHT full cream", usahaTeruji()) }
+
+    private fun isianUji(d: DaftarMenu) = d.cariBahan("Susu UHT full cream")!!.let { b ->
+        b to IsianUji(b.id, menuUntukUji(d, b.id, emptyList()).first().id, listOf("170", "1700", "165"))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun potretUji() = usahaRincian().daftar.let { d ->
+        val (b, i) = isianUji(d)
+        potretJendela("lembar-uji") { LembarUji(i, b, menuUntukUji(d, b.id, emptyList()), {}) { _, _ -> } }
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1600dp-xhdpi", fontScale = 2f)
+    fun potretUjiHurufBesarGelap() = usahaRincian().daftar.let { d ->
+        val (b, i) = isianUji(d)
+        potretJendela("lembar-uji-320-huruf-200", gelap = true) { LembarUji(i, b, menuUntukUji(d, b.id, emptyList()), {}) { _, _ -> } }
     }
 
     @Test @Config(qualifiers = "w360dp-h1700dp-xhdpi")

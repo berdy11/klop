@@ -146,6 +146,7 @@ class Usaha(
     val cadangan: Cadangan? = null,
     /** Null bila halaman hitungnya belum terpasang. */
     val link: LinkHitung? = null,
+    val tambahan: BukuTambahan = BukuTambahan(),
 ) {
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }
@@ -174,6 +175,6 @@ class Usaha(
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(
         daftar.bahan.toList(), daftar.semuaMenu.toList(), buku.isi.toList(), jual.isi.toList(), riwayat.isi.toList(), setup.semua, setelan.batasRp,
-        jual.semuaPadanan,
+        jual.semuaPadanan, tambahan.isi.toList(),
     )
 }
