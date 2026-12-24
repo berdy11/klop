@@ -234,7 +234,7 @@ class MasukTest {
         runBlocking { hp.masuk(); hp.kirim(u) }
         buka(hp, u)
         gulirHabis()
-        tampak("Semua sudah terkirim. Terakhir 18 Des, 21.30 WITA")
+        tampak("Semua sudah terkirim. Terakhir 18\u00A0Des, 21.30\u00A0WITA")
         server.putus = true
         u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
         runBlocking { hp.kirim(u) }
@@ -244,7 +244,7 @@ class MasukTest {
         ketuk("Coba lagi")
         aturan.onNodeWithText("Coba lagi").assertDoesNotExist()
         aturan.onNodeWithContentDescription("Tutup").performClick()
-        tampak("Semua sudah terkirim. Terakhir 18 Des, 21.30 WITA")
+        tampak("Semua sudah terkirim. Terakhir 18\u00A0Des, 21.30\u00A0WITA")
         server.sesiMati = true
         hp.kini = hp.kini.plusSeconds(7200)
         u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
