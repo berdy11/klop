@@ -717,7 +717,7 @@
     <string name="kartu_tim_ket">Tanpa rupiah. Untuk grup karyawan.</string>
     <string name="kartu_isi">Isi kartu: %1$s</string>
     <string name="kartu_waktu">%1$s\u00A0%2$s</string>
-    <string name="kartu_nomor">%1$d. %2$s</string>
+    <string name="kartu_nomor">%1$d.</string>
     <string name="kartu_hilang">Bahan hilang</string>
     <string name="kartu_cek_bareng">Yang perlu kita cek bareng</string>
     <string name="kartu_pas">Semua bahan pas</string>

@@ -1,5 +1,7 @@
 package app.kloply
 
+import androidx.core.content.FileProvider
+
 /** Lima belas bahan dengan tempat simpan, untuk menguji daftar yang panjang. */
 object HitungUji {
     val hitungan = listOf(
@@ -19,4 +21,13 @@ object HitungUji {
         BahanHitung("Kentang beku", "pak", null, "Freezer", 5.0),
         BahanHitung("Nugget ayam", "pak", null, "Freezer", 4.0),
     )
+}
+
+/**
+ * FileProvider mengingat letak foldernya selama prosesnya hidup. Di HP letaknya tetap, tetapi setiap tes Robolectric memakai
+ * folder baru, jadi ingatan dari tes sebelumnya dihapus dulu.
+ */
+internal fun lupakanLetakBerkas() {
+    val ingatan = FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.get(null) as MutableMap<*, *>
+    ingatan.clear()
 }

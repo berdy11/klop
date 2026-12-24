@@ -37,6 +37,8 @@ const val JENIS_KARTU = "image/jpeg"
 /** Siapa yang membacanya. Versi Tim tidak memuat rupiah; keduanya tidak pernah memuat nama orang (AGENTS.md §1.3). */
 enum class VersiKartu { PEMILIK, TIM }
 
+data class BarisKartu(val nomor: String, val nama: String, val nilai: String)
+
 /** Semua tulisan di satu kartu WA, dari atas ke bawah. */
 data class IsiKartu(
     val usaha: String?,
@@ -47,13 +49,13 @@ data class IsiKartu(
     val angka: Boolean,
     val banding: String?,
     val judul: String?,
-    val baris: List<Pair<String, String>>,
+    val baris: List<BarisKartu>,
     val pesan: String?,
     val catatan: List<String>,
 ) {
     /** Isi gambarnya untuk pembaca layar. */
     val dibacakan: String
-        get() = (listOfNotNull(usaha, waktu, label, utama, banding, judul) + baris.map { "${it.first} ${it.second}" } + listOfNotNull(pesan) + catatan)
+        get() = (listOfNotNull(usaha, waktu, label, utama, banding, judul) + baris.map { "${it.nomor} ${it.nama} ${it.nilai}" } + listOfNotNull(pesan) + catatan)
             .joinToString(". ") { it.removeSuffix(".") }
 }
 
@@ -91,8 +93,10 @@ fun isiKartu(r: Resources, usaha: String, l: Laporan, s: LaporanSendiri, versi: 
         banding = if (pemilik) s.sebelumnya?.let { teksBanding(r, l.hilangRp - it, s.banyak) } else null,
         judul = if (pemilik && ada) r.getString(R.string.beranda_terbesar) else null,
         baris = l.terbesar.mapIndexed { i, b ->
-            r.getString(R.string.kartu_nomor, i + 1, b.nama) to
-                if (pemilik) rupiah(b.hasil.hilangRp ?: 0) else r.getString(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan))
+            BarisKartu(
+                r.getString(R.string.kartu_nomor, i + 1), b.nama,
+                if (pemilik) rupiah(b.hasil.hilangRp ?: 0) else r.getString(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
+            )
         },
         pesan = if (ada) null else if (pemilik) "$pas." else r.getString(R.string.kartu_terima_kasih),
         catatan = listOfNotNull(
@@ -149,11 +153,13 @@ fun gambarKartu(isi: IsiKartu, huruf: FontFamily.Resolver): ImageBitmap {
 
     y = kepala + px(12)
     tulis(isi.judul, HurufKloply.kartu, w.teks, 12)
-    isi.baris.forEach { (nama, nilai) ->
+    isi.baris.forEach { b ->
         y += px(12)
-        val n = ukur(nilai, HurufKloply.angka.copy(textAlign = TextAlign.End), w.teks, dalam * 0.45f)
-        val t = ukur(nama, HurufKloply.isi, w.teks2, dalam - n.size.width - px(16))
-        tulisan += t to Offset(tepi, y)
+        val n = ukur(b.nilai, HurufKloply.angka.copy(textAlign = TextAlign.End), w.teks, dalam * 0.45f)
+        // Nama yang panjang turun sejajar dengan namanya, bukan dengan nomornya.
+        val t = ukur(b.nama, HurufKloply.isi, w.teks2, dalam - n.size.width - px(16) - px(20))
+        tulisan += ukur(b.nomor, HurufKloply.isi, w.teks2) to Offset(tepi, y)
+        tulisan += t to Offset(tepi + px(20), y)
         tulisan += n to Offset(lebar - tepi - n.size.width, y)
         y += maxOf(t.size.height, n.size.height)
     }

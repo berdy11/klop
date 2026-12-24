@@ -1028,6 +1028,7 @@ class LayarTest {
 
     @Test fun kartuDikirimLewatLembarBagikan() {
         val konteks = RuntimeEnvironment.getApplication()
+        lupakanLetakBerkas()
         val u = usahaBanyak()
         aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
         pilihPeriode("Laporan sebelumnya")

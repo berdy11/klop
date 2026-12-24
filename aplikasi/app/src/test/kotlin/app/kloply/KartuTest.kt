@@ -59,10 +59,10 @@ class KartuTest {
         assertEquals("Kedai Teduh", k.usaha)
         assertEquals("12–18\u00A0Des\u00A02026", k.waktu)
         assertEquals("Turun Rp2.000 dari laporan sebelumnya", k.banding)
-        assertEquals("1. Susu UHT full cream" to "Rp194.250", k.baris.first())
+        assertEquals(BarisKartu("1.", "Susu UHT full cream", "Rp194.250"), k.baris.first())
         assertEquals(3, k.baris.size)
         assertEquals(listOf("Selisih adalah petunjuk untuk diperiksa, bukan bukti untuk memotong gaji.", "Dicek dengan Kloply"), k.catatan)
-        assertEquals("1. Susu UHT full cream" to "Lebih 10,5\u00A0liter", kartu(VersiKartu.TIM).baris.first())
+        assertEquals(BarisKartu("1.", "Susu UHT full cream", "Lebih 10,5\u00A0liter"), kartu(VersiKartu.TIM).baris.first())
         assertNull(kartu(VersiKartu.PEMILIK, usaha = "  ").usaha)
         assertEquals("Naik Rp1.000 dari 3 laporan sebelumnya", kartu(VersiKartu.PEMILIK, biasa.copy(banyak = 3, sebelumnya = l.hilangRp - 1_000)).banding)
     }

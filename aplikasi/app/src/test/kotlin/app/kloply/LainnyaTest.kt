@@ -281,6 +281,7 @@ class LainnyaTest {
     }
 
     @Test fun eksporDibagikanSebagaiFileExcel() {
+        lupakanLetakBerkas()
         val u = siap("Kedai \"Teduh\" / Dago").berisi()
         buka(u)
         gulirHabis()

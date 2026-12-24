@@ -68,6 +68,7 @@ Cara memperbarui:
 - Menu: menu contoh terisi di awal dan bisa dihapus sekaligus; yang sudah diubah dianggap milik pengguna. Harga bahan mengikuti yang lebih baru antara belanja di Catat dan harga di resep. Langkah + dan − 1, atau 5 bila takarannya di atas 20 gram/ml ([D]).
 - Laporan ([D], perlu disetujui pemilik): (1) hitungan dari jam 15.00 dianggap setelah tutup toko, sebelumnya dianggap sebelum buka, dan bisa diganti sebelum dikirim; (2) resep yang dibetulkan ikut mengubah laporan lama; (3) total penjualan yang melewati tanggal hitung dibagi rata per hari dan ditandai perkiraan; (4) hitungan berikutnya seminggu setelah yang terakhir; (5) laporan sebelumnya hanya dibandingkan bila lama harinya beda paling banyak satu hari.
 - Periode laporan dan daftar hitung ([D], perlu disetujui pemilik): (1) beberapa laporan digabung dari stok awal pertama ke stok akhir terakhir, dan batas rupiahnya dikalikan banyaknya laporan; (2) kata "laporan" menggantikan "minggu"; (3) grafik menampilkan paling banyak 12 laporan; (4) bahan yang dikeluarkan dari daftar hitung tetap ada di resep, dan bisa dipilih lagi; (5) bahan yang belum ada di resep dihitung stoknya, tetapi selisihnya ditulis "belum bisa dibandingkan"; (6) petunjuk "Tahan tombolnya supaya lebih cepat" muncul setelah lima ketukan.
+- Kartu WA ([D], perlu disetujui pemilik): (1) kepala kartunya memakai gradasi Madu seperti Beranda, sedangkan di prototipe kartunya polos; (2) Versi Pemilik yang terbuka lebih dulu, seperti di prototipe; (3) lembarnya tetap terbuka setelah dikirim, supaya versi satunya bisa langsung menyusul; (4) kartu menulis "Angka sementara" bila catatan penjualan atau resepnya belum lengkap; (5) laporan contoh tidak bisa dikirim; (6) gambarnya selalu terang, 1080 piksel lebar, perbandingan 4:5.
 - Rincian bahan ([D], perlu disetujui pemilik): (1) urutan sebab: yang ada petunjuknya di data lebih dulu, paling banyak tiga; (2) "Mungkin" berarti ada petunjuk di data, selain itu "Cek dulu"; (3) belanja dianggap mungkin dobel bila jumlah dan totalnya sama dalam 24 jam; (4) lonjakan berarti 2 kali biasanya; takaran dicurigai bila dua laporan sebelumnya juga lebih; (5) sebab tidak dicari bila selisihnya masih dalam batas biasanya.
 - Rapor Menu ([D], perlu disetujui pemilik): (1) 14 hari dihitung dari hari yang ada catatan penjualannya, bukan hari kalender; (2) minimal 3 menu yang terjual; (3) menu yang tidak pernah ditulis jumlahnya di rentang itu tidak ikut dibandingkan dan disebut namanya, yang ditulis 0 tetap ikut; (4) "nyaris" berarti kurang dari 25% di bawah batas laku atau 5% di bawah batas untung; (5) satu baris "Yang biasa dicoba" ditambahkan di lembar simulasi, isinya dari `ilmu/02_menu_engineering.md` §3; (6) paling banyak 10 gelembung, sisanya "+N lagi".
 - Persiapan pengguna baru ([D], perlu disetujui pemilik): (1) nama usaha dan jam hitung wajib diisi menurut butir 62, sedangkan `desain/04_perilaku_pengguna.md` §4 no. 6 dan §5 menyarankan boleh dilewati; aplikasi mengikuti butir 62; (2) harga contoh tidak dipasang, supaya angka contoh tidak terbaca sebagai hasil usaha pengguna; (3) menu contoh warung, kafe, dan bakeri tanpa takaran, karena belum ada sumbernya; (4) "Lihat contoh laporan" menggantikan laporan contoh yang dulu langsung tampil di Beranda; (5) roda jam mulai dari 22.00 dengan menit per 5; (6) hitungan berikutnya memakai jam yang dipilih, dan jam sebelum 15.00 jatuh sehari sesudah penjualan terakhirnya; (7) menu contoh yang sudah ada penjualannya tidak ikut terhapus saat contohnya dihapus.
@@ -84,7 +85,7 @@ Cara memperbarui:
 ## Langkah berikutnya (usulan)
 
 - Lanjutkan pemindahan prototipe ke Android: persetujuan hitungan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
-- Yang ditunda dari Beranda dan Hitung stok: Kirim ke WA, link hitung, dan ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
+- Yang ditunda dari Beranda dan Hitung stok: link hitung dan ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
@@ -106,6 +107,36 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: Kirim ke WA (kartu laporan)
+
+Permintaan pemilik ("Ya, Kirim ke WA"). Dasar: `prototipe/index.html` (lembar "Kartu WA"); `01_mekanisme.md` §12 (kartu JPG, versi Pemilik dan Tim); `bahasa/01_glosarium_ui.md` no. 168–169; `kebijakan/google_play.md` IZN-9; HIG Activity views dan panduan Sharesheet Android (dibaca 24 Des 2026, dicatat di `desain/00_desain_sistem.md`). File: `aplikasi/`, `desain/`, `bahasa/01_glosarium_ui.md`.
+
+- **Tombol "Kirim ke WA"** ada di bawah laporan di Beranda dan mengikuti periode yang sedang dilihat.
+- **Versi Pemilik:** total bahan hilang, bandingannya, dan tiga bahan terbesar dalam rupiah.
+- **Versi Tim:** judul "Yang perlu kita cek bareng" dan jumlah lebihnya per bahan, tanpa rupiah. Tesnya memeriksa bahwa "Rp" tidak pernah ada di versi ini.
+- **Keduanya** tidak memuat nama orang, dan selalu menulis bahwa selisih adalah petunjuk, bukan bukti untuk memotong gaji.
+- **Pengiriman** lewat lembar Bagikan bawaan Android, jadi WhatsApp dan WhatsApp Business sama-sama bisa. Tidak ada izin baru, tidak ada pustaka baru, dan tidak ada yang terkirim tanpa memilih penerima.
+- **Gambar** digambar di HP tanpa internet, disimpan sementara di cache, dan yang lama dihapus saat membagikan lagi.
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: pemilik yang melapor ke rekan usaha atau mengajak karyawan mengecek bersama.
+2. Di mana: di sela kerja, setelah membaca laporan.
+3. Tangan: tombol kirim di bawah lembar, dalam jangkauan jempol.
+4. Terburu: kartunya sudah jadi saat lembarnya terbuka.
+5. Ketukan: Versi Pemilik dua ketukan sampai lembar Bagikan, Versi Tim tiga.
+6. Malas: tidak ada yang perlu diketik.
+7. Tidak membaca: gambar yang terlihat adalah gambar yang dikirim.
+8. Mengingat: kegunaan tiap versi ditulis di bawah pilihannya.
+9. Terputus: batal memilih penerima kembali ke lembar yang sama.
+10. Salah: rupiah terkirim ke grup karyawan adalah salah kirim yang paling merugikan. Isi kartunya terlihat sebelum dikirim, dan Versi Tim tidak pernah memuat rupiah.
+11. Kondisi buruk: dilihat di 320 dp, huruf 200%, mode gelap, dan nama bahan yang panjang.
+12. Percaya: angka yang belum lengkap disebut di kartunya, karena penerimanya tidak melihat catatan di Beranda.
+13. Sering dipakai: tidak ada langkah tambahan pada pemakaian berikutnya.
+14. Bukti: kebiasaan pemilik kafe mengirim laporan stok lewat WA belum ada buktinya; dugaan [D].
+
+**Belum diperiksa:** kirim sungguhan ke WhatsApp dari HP, dan TalkBack.
 
 ### 24 Des 2026: periode laporan di Beranda, serta cari dan tambah bahan di Hitung
 

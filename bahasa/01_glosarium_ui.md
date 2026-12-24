@@ -219,6 +219,8 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 179 | Report period | **Periode laporan** · **Laporan terbaru** · **Laporan sebelumnya** · **{n} laporan terakhir** | Report period | "minggu lalu", "{n} minggu" (hitung stok tidak selalu seminggu sekali) | [D] 24 Des 2026 |
 | 180 | Counted by (unit) | **Dihitung per** {pak, kotak, kg} | Counted by | satuan hitung | [D] 24 Des 2026 |
 | 181 | Start / stop counting an ingredient | **{bahan} ikut dihitung** / **{bahan} tidak dihitung lagi** | Counting / no longer counted | "dihapus" (bahannya tetap ada di resep) | [D] 24 Des 2026 |
+| 182 | Team card heading | **Yang perlu kita cek bareng** (kartu WA Versi Tim) | Let's check these together | "Bahan bocor", nama orang, rupiah | [D] 24 Des 2026, dari prototipe |
+| 183 | Provisional figures | **Angka sementara** (kartu WA, bila catatan penjualan atau resepnya belum lengkap) | Provisional | "estimasi", "draf" | [D] 24 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 
