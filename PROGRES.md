@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** kerangka, mesin hitung, tema, perkenalan, dan Beranda sudah dirakit dan lolos tes di GitHub Actions (`github.com/berdy11/klop`). Belum dicoba di HP sungguhan. Beranda masih memakai data contoh.
+- **Aplikasi Android:** tema, perkenalan, Beranda (kepala Madu), menu bar, dan alur Hitung stok sampai kirim sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Catat, Menu, dan Lainnya masih kosong. Laporannya masih data contoh; hitungan yang sedang diisi sudah tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -67,9 +67,10 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Pindahkan butir 81–87 dan perbaikan simulasi ke aplikasi Android.
-- Pindahkan butir 60–80 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
-- Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
+- Lanjutkan pemindahan prototipe ke Android: rincian bahan, Catat, Menu, Rapor Menu, Lainnya, masuk, Setup, dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
+- Penyimpanan data di HP, supaya laporan dihitung dari hitungan pengguna, bukan data contoh.
+- Sertakan font Inter (lisensi OFL) di aplikasi; sekarang masih memakai font sistem.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Sertakan font Inter di aplikasi; saat ini memakai font bawaan HP.
@@ -83,6 +84,30 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: desain prototipe mulai dipindahkan ke aplikasi Android
+
+Permintaan pemilik. Dasar: `prototipe/index.html`, `desain/00_aturan_tertinggi_uiux.md` butir 59–87, `02_motion_interaksi.md`, `kebijakan/google_play.md` UIX-1 sampai UIX-8. File: `aplikasi/`.
+
+- **Beranda:** kepala Madu yang mengecil saat digulir, sapaan menurut jam HP, dan jalan pintas Hitung stok dan Catat belanja. Menu bar memakai ikon pilihan D dengan penanda yang bergeser.
+- **Hitung stok:** kartu utama, bahan per tempat, riwayat bergaris tegak, isi jumlah satu bahan per layar, pilih bahan, "Di tempat lain", daftar sebelum kirim, dan layar selesai.
+- **Mesin:** membaca angka dengan koma atau titik, pecahan seperempatan, jumlah janggal (lebih dari 3 kali hitungan lalu [D]), dan waktu menurut zona HP. Ada tesnya.
+- **Diuji:** alur dari Beranda sampai terkirim, isian bukan angka, dan hitungan yang dilanjutkan setelah ditutup. Potret layar dilihat di 320, 360, dan 800 dp, terang dan gelap, huruf sampai 200%. Belum di HP sungguhan, dengan TalkBack, atau dengan papan ketik asli.
+- **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3), untuk Hitung stok:
+  1. Pemilik; bisa pertama kali atau ke-50 kali. Tampilan karyawan lewat link belum dibuat.
+  2. Berdiri di depan kulkas atau rak, bisa tanpa sinyal; semuanya berjalan di HP.
+  3. Alat hitung dan Lanjut ada di sepertiga bawah layar, jadi cukup satu jempol.
+  4. Yang dilihat sekilas: nama bahan, angka, kemasan.
+  5. Jalur tersering per bahan: ketik angka lalu "berikutnya", 1 sentuhan dan 1–3 ketikan. "Hitung stok" dari Beranda 1 ketukan.
+  6. Bahan yang dilewati tetap "Belum dihitung", tidak pernah menjadi 0.
+  7. Tombolnya menyebut akibatnya: "Lewati dulu", "Lanjut", "Selesai".
+  8. Kemajuan, tempat, dan kemasan selalu terlihat; stok yang tersebar dijumlahkan aplikasi.
+  9. Setiap angka langsung tersimpan di HP; "Lanjutkan hitungan" kembali ke bahan pertama yang kosong.
+  10. "Stoknya habis" dan "Mulai dari awal" bisa diurungkan; semua angka bisa dibetulkan sebelum dikirim.
+  11. Tanpa sinyal tetap jalan. Huruf 200% diperiksa di 320 dp; layar isi perlu digulir.
+  12. Tidak meminta akun, izin, atau uang.
+  13. Papan ketik tetap terbuka saat pindah bahan, dan bahan mana pun bisa dipilih langsung.
+  14. Bukti: §2 dokumen itu. Dugaan: batas 3 kali, perkiraan 7 menit untuk 15 bahan.
 
 ### 24 Des 2026: paywall lembar singkat dipasang di prototipe
 
