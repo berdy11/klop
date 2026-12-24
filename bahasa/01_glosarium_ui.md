@@ -226,6 +226,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 186 | Two counts on one link | **Ada {n} hitungan** · **Pilih yang dipakai** · **Yang berbeda** | {n} counts · Choose which to use | "konflik", "bentrok" | Pemilik memilih (24 Des 2026); katanya [D] |
 | 187 | Unlikely count | **Jauh dari hitungan lalu, {angka}. Mungkin salah ketik.** | Far from the last count. Possibly a typo. | "salah", nama orang | [D] 24 Des 2026, dari prototipe |
 | 188 | Nicknames | **Nama panggilan karyawan** · **Dihitung {nama}** | Staff nicknames | "akun karyawan", "pelaku" | [D] 24 Des 2026 |
+| 189 | Tap to start counting (judul kartu link di WhatsApp) | **Ketuk untuk mulai hitung** · **Cukup dari HP-mu, tanpa akun dan tanpa aplikasi.** | Tap to start counting | "Klik di sini" | [D] 25 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

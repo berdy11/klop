@@ -58,6 +58,16 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 - **Karyawan membetulkan angka saat pemilik hendak menyetujui:** aplikasi mengambil kiriman terbaru dulu, paling lama 4 detik [D]. Kalau berubah, persetujuannya batal dan pemilik diminta mengecek lagi.
 - **HP pemilik tidak dibuka lebih dari 7 hari:** hasil terhapus dan perlu dihitung ulang.
 
+## Kartu di WhatsApp
+
+Setiap kali link dibagikan atau disalin, gambar kartunya berganti (permintaan pemilik, 25 Des 2026).
+
+- **Caranya:** aplikasi memakai alamat `/1`, `/2`, lalu `/3` bergiliran (`LinkHitung.bagikan`). Ketiganya halaman yang sama; `web/rakit.sh` hanya mengganti `og:image`-nya. Alamat tanpa angka dari APK lama tetap jalan.
+- **Bukan diacak di server:** WhatsApp mengambil gambarnya saat pesannya ditulis, dan bagian setelah `#` tidak pernah dikirim. Alamat yang berbeda membuat gilirannya pasti dan tidak butuh kode di server.
+- **Gambarnya** `web/hitung/kartu-1.jpg` sampai `kartu-3.jpg`, 1200×630, sekitar 60 KB, dipotret dari `desain/kartu-link/*.html` dengan Chrome, lalu disimpan sebagai JPEG mutu 90. Tanpa kata selain logo, karena dipakai di semua negara (`AGENTS.md` §2). Logonya berada di luar kotak tengah 630×630, supaya tidak terpotong separuh kalau kartunya tampil sebagai kotak kecil.
+- **Syarat Meta:** di bawah 600 KB, lebar minimal 300 piksel, perbandingan paling lebar 4:1 (https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/, dibuka 25 Des 2026). Beberapa sumber lain menyebut 300 KB, jadi tesnya memakai 300 KB [D].
+- **Tombol sungguhan tidak bisa** di pesan yang dibagikan dari WhatsApp biasa. Tombol link hanya ada di WhatsApp Business Platform: pesannya dikirim dari nomor bisnis lewat server (https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/interactive-cta-url-messages/), dan dikenai biaya per pesan (https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing). Itu berarti Kloply harus menyimpan nomor HP karyawan, padahal sekarang hanya nama panggilan. Keduanya dibuka 25 Des 2026. Sebagai gantinya, judul kartunya "Ketuk untuk mulai hitung".
+
 ## Papan ketik di halaman karyawan
 
 Isian yang sedang diketik tidak boleh tertutup papan ketik atau tombol bawah (temuan pemilik, 25 Des 2026; `desain/00_aturan_tertinggi_uiux.md` butir 72 dan 88). Browser memperlakukan papan ketik dengan tiga cara, dan `web/hitung/hitung.js` menangani semuanya:
