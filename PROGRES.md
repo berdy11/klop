@@ -139,6 +139,8 @@ Permintaan pemilik ("Ya, link hitung"). Dasar: `01_mekanisme.md` §7, §9, §12;
 13. Sering dipakai: nama diingat di HP karyawan, dan link yang masih berlaku dibagikan ulang.
 14. Bukti: apakah karyawan mau memakai HP dan kuotanya sendiri belum ada buktinya; dugaan [D].
 
+**Status:** semua tes lolos di GitHub Actions (rakitan 51618330632 dan 51618682065), sudah di `main`. APK belum dikirim ke pemilik, karena tampilannya belum berubah sampai `HITUNG_ALAMAT` diisi.
+
 **Belum diperiksa:** link sungguhan lewat WhatsApp (server belum terpasang), Safari di iPhone, browser bawaan WhatsApp, TalkBack, dan HP sungguhan.
 
 ### 24 Des 2026: Kirim ke WA (kartu laporan)
