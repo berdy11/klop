@@ -42,9 +42,9 @@ import app.kloply.tema.TombolUtama
 
 @Composable
 fun LayarPerkenalan(
-    onMulai: () -> Unit,
     /** Null bila akunnya belum tersedia. */
     onMasuk: (() -> Unit)? = null,
+    onMulai: () -> Unit,
 ) {
     val w = Kloply.warna
     Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
