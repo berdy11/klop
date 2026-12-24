@@ -21,6 +21,8 @@ def minta(cara, jalur, isi=None):
             return json.load(j)["value"]
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"{cara} {jalur}: {e.read().decode()[:400]}") from None
+    except TimeoutError:
+        raise RuntimeError(f"{cara} {jalur}: terlalu lama") from None
 
 
 def pilih():
@@ -30,8 +32,9 @@ def pilih():
     versi = lambda s: [int(x) for x in s.replace("iOS-", "").split("-")]
     ada.sort(key=lambda x: versi(x[0]))
     print(sorted({(a, b) for a, b, _ in ada}), flush=True)
-    kecil = [x for x in ada if "SE" in x[1] or x[1].endswith("e")]
-    return [kecil[-1]] * bool(kecil) + [[x for x in ada if x not in kecil][-1]]
+    # Layar terkecil dengan iOS 18 dulu: lebih ringan, dan masih banyak dipakai. Lalu yang terbaru.
+    kecil = [x for x in ada if "SE" in x[1] and versi(x[0])[0] < 26]
+    return [kecil[-1]] * bool(kecil) + [ada[-1]]
 
 
 def sambung(udid):
@@ -67,6 +70,27 @@ class Safari:
     def tombol(self, nama): self.ketuk(f"//button[normalize-space(.)='{nama}' or @aria-label='{nama}']")
     def ketik(self, isi): minta("POST", f"{self.sesi}/element/{self.cari('//input')}/value", {"text": isi}); time.sleep(.5)
     def teks(self): return self.js("return document.body.innerText")
+    def fokus(self, xpath):
+        """Mengetuk isian sampai kursornya masuk. Simulatornya lambat, dan ketukan pertama bisa habis menutup gelembung petunjuk Safari."""
+        for _ in range(4):
+            self.ketuk(xpath)
+            akhir = time.time() + 15
+            while time.time() < akhir:
+                if self.js("return document.activeElement.tagName") == "INPUT":
+                    return self.papan()
+                time.sleep(1)
+        gagal.append(f"tidak bisa mengetuk {xpath}")
+
+    def papan(self):
+        """Papan ketik layar. Simulator kadang memakai papan ketik komputer, dan menggantinya dengan Cmd+K."""
+        for n in range(2):
+            time.sleep(4)
+            if self.js("return visualViewport.height < innerHeight - 100 || innerHeight < screen.height * .6"): return
+            if n == 0:
+                r = subprocess.run(["osascript", "-e", 'tell application "Simulator" to activate', "-e", 'tell application "System Events" to keystroke "k" using command down'], capture_output=True, text=True)
+                print("Cmd+K:", r.returncode, r.stderr.strip()[:200], flush=True)
+        print("papan ketik layar tidak muncul di simulator ini", flush=True)
+
     def potret(self, nama): simctl("io", self.udid, "screenshot", str(HASIL / f"{nama}.png"))
 
     def periksa(self, nama):
@@ -88,9 +112,14 @@ time.sleep(3)
 try:
     for ios, hp, udid in pilih():
         print("==", hp, ios, flush=True)
+        subprocess.run(["defaults", "write", "com.apple.iphonesimulator", "DevicePreferences", "-dict-add", udid, "<dict><key>ConnectHardwareKeyboard</key><false/></dict>"])
         simctl("boot", udid)
         subprocess.run(["open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", udid])
-        simctl("bootstatus", udid, "-b"); time.sleep(30)
+        try:
+            simctl("bootstatus", udid, "-b")
+        except subprocess.TimeoutExpired:
+            print("belum selesai menyala, tetap dicoba", flush=True)
+        time.sleep(30)
         simctl("io", udid, "screenshot", str(HASIL / "nyala.png"))
         nama = hp.split("(")[0].strip().replace(" ", "-")
         s = sambung(udid)
@@ -98,10 +127,10 @@ try:
             s.buka(ALAMAT)
             s.cari("//button[normalize-space(.)='Mulai hitung']", 60)
             s.potret(f"{nama}-1-buka")
-            s.ketuk("//input"); s.periksa(f"{nama}-2-nama")
+            s.fokus("//input"); s.periksa(f"{nama}-2-nama")
             s.ketik("Rani")
             s.tombol("Mulai hitung"); s.potret(f"{nama}-3-bahan")
-            s.ketuk("//input"); s.periksa(f"{nama}-4-jumlah")
+            s.cari("//button[normalize-space(.)='Lanjut']", 30); s.fokus("//input"); s.periksa(f"{nama}-4-jumlah")
             s.ketik("12"); s.potret(f"{nama}-5-terisi")
             print(s.teks(), flush=True)
             s.tombol("Lanjut"); s.potret(f"{nama}-6-berikut")

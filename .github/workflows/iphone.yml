@@ -15,8 +15,13 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-15-intel
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mesin: [macos-15, macos-15-intel] # yang Apple silicon lebih cepat, tetapi kadang antreannya penuh
+    name: ${{ matrix.mesin }}
+    runs-on: ${{ matrix.mesin }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -27,4 +32,4 @@ jobs:
           python3 web/uji/iphone.py hasil "$(head -1 alamat.txt)"
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: iphone, path: hasil, retention-days: 14 }
+        with: { name: "iphone-${{ matrix.mesin }}", path: hasil, retention-days: 14 }
