@@ -137,7 +137,11 @@ Permintaan pemilik ("Beranda dan Hitung"). Dasar: `prototipe/index.html`; `desai
 13. Sering dipakai: petunjuk tekan lama berhenti muncul setelah dicoba.
 14. Bukti: ambang lima ketukan dan 12 laporan masih dugaan [D].
 
-**Belum diperiksa:** tekan lama dan getarnya di HP sungguhan, serta TalkBack.
+**Belum diperiksa:** tekan lama dan getarnya di HP sungguhan, serta TalkBack. Uji emulator belum menyentuh pilihan periode dan tambah bahan; keduanya baru diuji lewat tes layar.
+
+**Uji emulator:** "baru" dan "terolah" putus sambungannya ("device offline") di langkah Lainnya, lalu lolos saat diulang dengan APK yang sama. Putus yang sama sudah terjadi di `7bb4603`, sebelum perubahan ini. Sebabnya belum diketahui; kemungkinan emulatornya sendiri yang berhenti. Bila terulang, simpan log sistem emulatornya lebih dulu.
+
+**Status:** di `main` (`18e5417`), lolos semua tes, lint, pemeriksaan kunci, dan uji emulator. APK-nya `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik); APK lama harus dihapus dulu sebelum memasangnya.
 
 ### 24 Des 2026: hasil coba di HP pemilik (papan ketik, suara, mode, Rp, gambar)
 
