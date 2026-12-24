@@ -105,15 +105,15 @@ private fun BarisSiap(nama: String, keterangan: String, sudah: Boolean, onClick:
 fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (l.hariKosong.isNotEmpty()) {
-            Catatan(stringResource(if (adaHasil) R.string.lapor_hari_kosong else R.string.lapor_hari_kosong_singkat, sebutHari(l.hariKosong)), R.string.jual_judul, onJual)
+            CatatanInfo(stringResource(if (adaHasil) R.string.lapor_hari_kosong else R.string.lapor_hari_kosong_singkat, sebutHari(l.hariKosong)), R.string.jual_judul, onJual)
         } else if (!adaHasil) {
-            Catatan(stringResource(R.string.lapor_periksa), R.string.jual_judul, onJual)
+            CatatanInfo(stringResource(R.string.lapor_periksa), R.string.jual_judul, onJual)
         }
         if (l.tanpaResep.isNotEmpty()) {
-            Catatan(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep, onMenu)
+            CatatanInfo(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep, onMenu)
         }
-        if (l.resepContoh) Catatan(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu, onMenu)
-        if (l.dibagiRata) Catatan(stringResource(R.string.lapor_dibagi), null) {}
+        if (l.resepContoh) CatatanInfo(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu, onMenu)
+        if (l.dibagiRata) CatatanInfo(stringResource(R.string.lapor_dibagi), null) {}
     }
 }
 
@@ -122,11 +122,11 @@ fun sebutHari(hari: List<LocalDate>) = sebut(hari.map(::hariTanggalPendek))
 
 /** Tiga pertama saja, sisanya disebut jumlahnya. */
 @Composable
-private fun sebut(isi: List<String>) =
+internal fun sebut(isi: List<String>) =
     if (isi.size <= 3) isi.joinToString(", ") else stringResource(R.string.lapor_dan_lain, isi.take(3).joinToString(", "), isi.size - 3)
 
 @Composable
-private fun Catatan(teks: String, tombol: Int?, onClick: () -> Unit) {
+internal fun CatatanInfo(teks: String, tombol: Int?, onClick: () -> Unit) {
     val w = Kloply.warna
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(painterResource(R.drawable.ic_info), null, Modifier.padding(top = 1.dp).size(18.dp), tint = w.teks2)

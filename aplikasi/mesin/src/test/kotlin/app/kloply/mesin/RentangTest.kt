@@ -54,4 +54,13 @@ class RentangTest {
         assertEquals("900\u00A0gram", jumlahBaca(900.0, "gram"))
         assertEquals("2.400\u00A0set", jumlahBaca(2400.0, "set"))
     }
+
+    @Test fun hariLiburTidakDihitungSebagaiHariJualan() {
+        // Tutup setiap Senin: 14 hari jualan ada di dalam 16 hari kalender.
+        val hari = Rentang(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 12, 18)).hari.filter { it.dayOfWeek.value != 1 }
+        assertEquals(Rentang(LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 18)), rentangHari(hari, 14))
+        assertEquals(Rentang(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 12, 18)), rentangHari(hari, 999))
+        assertEquals(null, rentangHari(emptyList(), 14))
+        assertEquals("Desember 2026", bulanTahun(java.time.YearMonth.of(2026, 12)))
+    }
 }

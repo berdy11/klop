@@ -2,6 +2,7 @@ package app.kloply.mesin
 
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
@@ -83,3 +84,22 @@ fun tanggalJual(t: ZonedDateTime): LocalDate = if (t.hour < 4) t.toLocalDate().m
  * dianggap dihitung setelah tutup; sebelumnya dianggap dihitung sebelum buka [D]. Pengguna tetap bisa menggantinya.
  */
 fun tanggalHitung(t: ZonedDateTime): LocalDate = if (t.hour >= 15) t.toLocalDate() else t.toLocalDate().minusDays(1)
+
+private val BULAN_PANJANG = listOf(
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+)
+
+/** "Desember 2026" */
+fun bulanTahun(b: YearMonth): String = "${BULAN_PANJANG[b.monthValue - 1]} ${b.year}"
+
+/** "24 Desember", untuk pembaca layar. */
+fun tanggalPanjang(t: LocalDate): String = "${t.dayOfMonth} ${BULAN_PANJANG[t.monthValue - 1]}"
+
+/** "Sen" sampai "Min", kepala kolom kalender. */
+val HARI_PENDEK: List<String> = HARI.map { it.take(3) }
+
+/**
+ * Rentang yang berisi [n] hari penjualan terakhir. Hari libur tidak dihitung, jadi rentangnya bisa lebih panjang dari [n] hari.
+ * [hari] berurutan dari yang terlama. Null bila belum ada penjualan.
+ */
+fun rentangHari(hari: List<LocalDate>, n: Int): Rentang? = hari.takeLast(n).takeIf { it.isNotEmpty() }?.let { Rentang(it.first(), it.last()) }

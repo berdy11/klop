@@ -6,9 +6,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,9 +19,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import app.kloply.layar.AksiRapor
 import app.kloply.layar.AksiRincian
 import app.kloply.layar.Borang
 import app.kloply.layar.IsianHarga
@@ -28,10 +32,12 @@ import app.kloply.layar.IsianMenu
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarPerkenalan
+import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.LembarCara
+import app.kloply.layar.LembarCaraRapor
 import app.kloply.layar.LembarCatat
 import app.kloply.layar.LembarHarga
 import app.kloply.layar.LembarHitungan
@@ -39,6 +45,8 @@ import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LembarMenu
 import app.kloply.layar.LembarNamaMenu
 import app.kloply.layar.LembarPenjualan
+import app.kloply.layar.LembarRentang
+import app.kloply.layar.LembarSimulasi
 import app.kloply.layar.LembarTambahBahan
 import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
@@ -964,5 +972,161 @@ class LayarTest {
     fun potretCaraHurufBesar() {
         val l = usahaRincian().laporan!!
         potretJendela("lembar-cara-320-huruf-200", gelap = true) { LembarCara(l.bahan.first { it.nama == "Susu UHT full cream" }, l.rentang, ZoneId.of("Asia/Makassar")) {} }
+    }
+
+    // ---- Rapor Menu ----
+
+    private val milikku get() = Contoh.menu.map { it.copy(contoh = false) }
+    private val duaMinggu = Rentang(des(5), des(18))
+    private val larisKopi = arrayOf(0 to 620L, 1 to 290L, 2 to 210L, 3 to 180L, 4 to 70L, 5 to 90L, 6 to 40L)
+
+    private fun usahaRapor(vararg isi: Penjualan = arrayOf(terjual("x", duaMinggu, *larisKopi)), menu: List<Menu> = milikku): Usaha {
+        val b = buku()
+        return usaha(b, daftar(b, menu), jual(isi.toList()))
+    }
+
+    @Composable
+    private fun Rapor(u: Usaha = usahaRapor(), kelompok: Kelompok = Kelompok.KOPI) =
+        LayarRapor(u.daftar, u.jual, kelompok, {}, AksiRapor({}, {}, {}))
+
+    private fun bukaRapor(u: Usaha) {
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.onNodeWithContentDescription("Menu").performClick()
+        aturan.onNodeWithText("Buka Rapor Menu").performScrollTo().performClick()
+        aturan.onNodeWithText("Rapor Menu").assertIsDisplayed()
+    }
+
+    private fun gulirKe(teks: String) =
+        aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(teks, substring = true)).let { aturan.onNodeWithText(teks, substring = true) }
+
+    @Test fun raporDibukaLaluHargaDisimulasikan() {
+        bukaRapor(usahaRapor())
+        aturan.onNodeWithText("14 hari jualan", useUnmergedTree = true).assertExists()
+        // Gelembung membuka menu yang sama dengan barisnya.
+        aturan.onNodeWithContentDescription("Cafe latte, Andalan, 290 terjual").performClick()
+        // Latte: untung 16.120. Naik Rp1.000: 290 × 16.120 ÷ 17.120 = 273,06, dibulatkan ke atas.
+        aturan.onNodeWithText("274 porsi").assertExists()
+        aturan.onNodeWithContentDescription("Atau ketik harga jual barunya").performScrollTo().performTextReplacement("24000")
+        aturan.onNodeWithText("−Rp1.000").assertExists()
+        aturan.onNodeWithText("310 porsi").assertExists()
+        // Harga di bawah modal: disebut rugi, tanpa batas aman.
+        aturan.onNodeWithContentDescription("Atau ketik harga jual barunya").performTextReplacement("5000")
+        aturan.onNodeWithText("Setiap porsi masih rugi", substring = true).assertExists()
+        aturan.onNodeWithText("Minimal terjual supaya untung tetap").assertDoesNotExist()
+        aturan.onNodeWithText("Tutup").performClick()
+        aturan.onNodeWithContentDescription("Kembali").performClick()
+        aturan.onNodeWithContentDescription("Menu").assertIsSelected()
+    }
+
+    @Test fun raporMengikutiKelompokDanMembukaYangKurang() {
+        val u = usahaRapor(terjual("x", duaMinggu, *larisKopi, 7 to 30L))
+        bukaRapor(u)
+        aturan.onNodeWithText("Non-kopi").performClick()
+        aturan.onNodeWithText("Lengkapi 1 menu dulu").assertIsDisplayed()
+        aturan.onNodeWithText("Cokelat susu").performClick()
+        // Lembar menunya langsung terbuka di tab Menu, di kelompok yang sama.
+        aturan.onNodeWithText("Harga jual, tanpa pajak").assertExists()
+        aturan.onNodeWithContentDescription("Tutup").performClick()
+        aturan.onNodeWithText("Non-kopi").assertIsSelected()
+    }
+
+    @Test fun raporTanpaPenjualanMengajakMencatat() {
+        val u = usahaRapor(menu = Contoh.menu, isi = emptyArray())
+        bukaRapor(u)
+        aturan.onNodeWithText("Belum ada penjualan").assertIsDisplayed()
+        aturan.onNodeWithText("Catat penjualan").performClick()
+        aturan.onNodeWithText("Berapa yang terjual?").assertIsDisplayed()
+        aturan.onNodeWithContentDescription("Kembali").performClick()
+        aturan.onNodeWithText("Belum ada penjualan").assertIsDisplayed()
+    }
+
+    @Test fun rentangRaporBisaDiganti() {
+        val awal = terjual("a", Rentang(des(5).minusDays(14), des(4)), *larisKopi)
+        aturan.setContent { TemaKloply(false) { Rapor(usahaRapor(awal, terjual("b", duaMinggu, *larisKopi))) } }
+        aturan.onNodeWithContentDescription("Rentang berikutnya").assertIsNotEnabled()
+        aturan.onNodeWithContentDescription("Rentang sebelumnya").performClick()
+        aturan.onNodeWithContentDescription("Rentang waktu 21\u00A0Nov–4\u00A0Des, 14 hari jualan").performClick()
+        aturan.onNodeWithText("7 hari jualan terakhir").performClick()
+        aturan.onNodeWithText("Baru 7 hari jualan").assertIsDisplayed()
+
+        // Kalender: awal dulu, lalu akhir. Tombolnya baru berlaku setelah keduanya dipilih.
+        aturan.onNodeWithContentDescription("Rentang waktu", substring = true).performClick()
+        aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("19 Desember").assertIsNotEnabled()
+        aturan.onNodeWithContentDescription("2 Desember").performClick()
+        aturan.onNodeWithText("Tampilkan").performClick()
+        aturan.onNodeWithText("Sekarang ketuk tanggal akhirnya.").assertExists()
+        aturan.onNodeWithContentDescription("17 Desember").performClick()
+        aturan.onNodeWithText("Tampilkan").performClick()
+        aturan.onNodeWithContentDescription("Rentang waktu 2–17\u00A0Des, 16 hari jualan").assertExists()
+        // Sebagian total 14 harinya terpotong rentang, jadi ditulis sebagai perkiraan.
+        gulirKe("dibagi rata per hari (perkiraan)").assertExists()
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1900dp-xhdpi")
+    fun potretRapor() = potret("rapor") { Rapor() }
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi")
+    fun potretRaporSempitGelap() = potret("rapor-320-gelap", gelap = true) { Rapor(usahaRapor(menu = Contoh.menu)) }
+
+    @Test @Config(qualifiers = "w320dp-h2600dp-xhdpi", fontScale = 2f)
+    fun potretRaporHurufBesar() = potret("rapor-320-huruf-200") { Rapor() }
+
+    @Test @Config(qualifiers = "w800dp-h1100dp-xhdpi")
+    fun potretRaporTablet() = potret("rapor-800") { Rapor() }
+
+    @Test @Config(qualifiers = "w360dp-h1300dp-xhdpi")
+    fun potretRaporSeratusMenu() = potret("rapor-100") {
+        val menu = seratus.mapIndexed { i, m -> m.copy(nama = "Es ${listOf("kopi", "latte", "teh")[i % 3]} nomor $i", resep = listOf(IsiResep("contoh-espresso", 10.0 + i % 9))) }
+        Rapor(usahaRapor(Penjualan("s", duaMinggu, saat, menu.mapIndexed { i, m -> Terjual(m.id, m.nama, (i * 37L) % 101, 15_000) }), menu = menu))
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1200dp-xhdpi")
+    fun potretRaporPendek() = potret("rapor-pendek") { Rapor(usahaRapor(terjual("x", Rentang(des(14), des(18)), *larisKopi))) }
+
+    @Test fun potretRaporBelumLengkapGelap() = potret("rapor-kurang-gelap", gelap = true) {
+        Rapor(usahaRapor(terjual("x", duaMinggu, 7 to 40L, 8 to 60L)), Kelompok.NON_KOPI)
+    }
+
+    @Test fun potretRaporKosong() = potret("rapor-kosong") { Rapor(usahaRapor(isi = emptyArray())) }
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun potretMenuDenganRapor() = potret("menu-rapor") { IsiTab(Tab.MENU, usahaRapor()) }
+
+    @Test @Config(qualifiers = "w320dp-h1500dp-xhdpi", fontScale = 2f)
+    fun potretMenuDenganRaporHurufBesar() = potret("menu-rapor-320-huruf-200") { IsiTab(Tab.MENU, usahaRapor()) }
+
+    private fun simulasi(u: Usaha, nama: String): @Composable () -> Unit {
+        val r = susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar)
+        val n = r.hasil.menu.first { it.menu.nama == nama }
+        return { LembarSimulasi(n, r, n.menu.harga) {} }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun potretSimulasi() = potretJendela("lembar-simulasi", isi = simulasi(usahaRapor(), "Kopi susu gula aren"))
+
+    @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun potretSimulasiRugiGelap() {
+        val rugi = milikku.map { if (it.nama == "Cafe latte") it.copy(hargaJual = 8_000) else it }
+        val p = Penjualan("x", duaMinggu, saat, larisKopi.map { (i, n) -> Terjual(rugi[i].id, rugi[i].nama, n, rugi[i].hargaJual) })
+        potretJendela("lembar-simulasi-rugi-gelap", gelap = true, isi = simulasi(usahaRapor(p, menu = rugi), "Cafe latte"))
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1900dp-xhdpi", fontScale = 2f)
+    fun potretSimulasiHurufBesar() = potretJendela("lembar-simulasi-320-huruf-200", isi = simulasi(usahaRapor(), "Americano"))
+
+    @Test fun potretRentang() = potretJendela("lembar-rentang") { LembarRentang(duaMinggu, Rentang(des(5).minusDays(33), des(18)).hari, des(18), {}) {} }
+
+    @Test fun potretKalender() {
+        aturan.setContent { TemaKloply(true) { LembarRentang(duaMinggu, Rentang(des(5).minusDays(33), des(18)).hari, des(18), {}) {} } }
+        aturan.onNodeWithText("Pilih tanggal sendiri").performScrollTo().performClick()
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/lembar-kalender-gelap.png")
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1100dp-xhdpi", fontScale = 2f)
+    fun potretCaraMembacaHurufBesar() {
+        val u = usahaRapor()
+        potretJendela("lembar-cara-rapor-320-huruf-200") { LembarCaraRapor(susunRapor(Kelompok.KOPI, duaMinggu, u.jual.isi, u.daftar)) {} }
     }
 }

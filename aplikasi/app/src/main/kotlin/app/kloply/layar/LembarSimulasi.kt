@@ -1,0 +1,169 @@
+package app.kloply.layar
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.kloply.R
+import app.kloply.RaporKelompok
+import app.kloply.mesin.Golongan
+import app.kloply.mesin.NilaiMenu
+import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.batasAman
+import app.kloply.mesin.ribuan
+import app.kloply.mesin.rupiah
+import app.kloply.mesin.tanggalRentang
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianTeks
+import app.kloply.tema.Kloply
+import app.kloply.tema.Lembar
+import app.kloply.tema.Penggeser
+import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolKedua
+import app.kloply.tema.hurufBesar
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+
+@get:StringRes
+val Golongan.nama: Int
+    get() = when (this) {
+        Golongan.ANDALAN -> R.string.rapor_andalan
+        Golongan.LARIS_TIPIS -> R.string.rapor_laris
+        Golongan.UNTUNG_KURANG_LAKU -> R.string.rapor_untung
+        Golongan.KURANG_SEMUA -> R.string.rapor_kurang
+    }
+
+/** Arah yang disebut literatur untuk tiap golongan [S] (ilmu/02_menu_engineering.md §3); bukan perintah. */
+@get:StringRes
+private val Golongan.arah: Int
+    get() = when (this) {
+        Golongan.ANDALAN -> R.string.simulasi_arah_andalan
+        Golongan.LARIS_TIPIS -> R.string.simulasi_arah_laris
+        Golongan.UNTUNG_KURANG_LAKU -> R.string.simulasi_arah_untung
+        Golongan.KURANG_SEMUA -> R.string.simulasi_arah_kurang
+    }
+
+/** Bagaimana kalau harganya diganti. Semuanya hitungan; tidak ada tebakan berapa pembeli yang bertahan. */
+@Composable
+fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () -> Unit) {
+    val w = Kloply.warna
+    val m = n.menu
+    val rata = r.hasil.rataUntung.roundToLong()
+    val untungKini = hargaKini - m.modal
+    val perlu = if (r.belum == null) maxOf(0L, rata - untungKini) else 0L
+    val terbesar = maxOf(5_000f, ceil(perlu * 1.2 / 1000).toFloat() * 1000)
+    var geser by rememberSaveable { mutableFloatStateOf(if (perlu > 0) ceil(perlu / 500.0).toFloat() * 500 else 1_000f) }
+    var ketik by rememberSaveable { mutableStateOf("") }
+    val harga = bacaRupiah(ketik) ?: (hargaKini + (geser / 100).roundToInt() * 100L)
+    val beda = harga - hargaKini
+    val bedaTeks = (if (beda < 0) "−" else "+") + rupiah(abs(beda))
+    val judulHarga = stringResource(R.string.simulasi_harga)
+
+    val golongan = if (r.belum == null) stringResource(n.golongan.nama) else null
+    val terjual = stringResource(R.string.simulasi_terjual, ribuan(m.terjual.roundToLong()), tanggalRentang(r.rentang))
+    Lembar(
+        m.nama, if (golongan == null) terjual else stringResource(R.string.simulasi_ket, golongan, terjual), onTutup,
+        kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
+    ) {
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Nilai(stringResource(if (m.untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(m.untung)))
+            if (golongan != null) {
+                Nilai(
+                    stringResource(R.string.simulasi_rata, stringResource(r.kelompok.nama)), rupiah(rata),
+                    n.rasio?.takeIf { m.untung > 0 }?.let { stringResource(R.string.simulasi_rasio, (it * 100).roundToInt()) },
+                )
+                if (perlu > 0) Nilai(stringResource(R.string.simulasi_perlu), rupiah(perlu))
+            }
+        }
+        if (hargaKini != m.harga) {
+            Text(
+                stringResource(R.string.simulasi_harga_beda, rupiah(hargaKini), rupiah(m.harga)), Modifier.padding(top = 8.dp),
+                style = HurufKloply.keterangan, color = w.teks2,
+            )
+        }
+        if (golongan != null) {
+            Text(stringResource(R.string.simulasi_arah), Modifier.padding(top = 20.dp), style = HurufKloply.angka, color = w.teks)
+            Text(stringResource(n.golongan.arah), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2)
+        }
+
+        FlowRow(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(judulHarga, style = HurufKloply.angka, color = w.teks)
+            Text(bedaTeks, style = HurufKloply.angka, color = w.teksAksen)
+        }
+        Penggeser(
+            if (ketik.isBlank()) geser else beda.toFloat().coerceIn(0f, terbesar), terbesar, judulHarga, bedaTeks,
+            { geser = it; ketik = "" }, Modifier.padding(top = 4.dp),
+        )
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(rupiah(0), style = HurufKloply.keterangan, color = w.teks3)
+            Text(rupiah(terbesar.toLong()), style = HurufKloply.keterangan, color = w.teks3)
+        }
+        IsianTeks(
+            stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, papanUang, Modifier.padding(top = 16.dp),
+        )
+        Hasil(n, harga, harga - m.modal, beda)
+        Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
+    }
+}
+
+@Composable
+private fun Hasil(n: NilaiMenu, harga: Long, untung: Long, beda: Long) {
+    val w = Kloply.warna
+    val m = n.menu
+    val aman = batasAman(m.terjual, m.untung, untung)
+    Column(
+        Modifier.padding(top = 16.dp).fillMaxWidth().border(1.dp, w.garisTombol, SudutKartu).padding(20.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Nilai(stringResource(R.string.simulasi_harga_baru), rupiah(harga))
+        Nilai(stringResource(if (untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(untung)))
+        if (aman != null && m.terjual > 0) Nilai(stringResource(R.string.simulasi_aman), stringResource(R.string.jual_porsi, ribuan(aman)))
+        val penjelasan = when {
+            untung < 0 -> stringResource(R.string.simulasi_masih_rugi, rupiah(-untung))
+            untung == 0L -> stringResource(R.string.simulasi_balik_modal)
+            m.untung <= 0 -> stringResource(R.string.simulasi_mulai_untung, rupiah(untung))
+            aman == null || m.terjual <= 0 -> null
+            else -> stringResource(
+                if (beda < 0) R.string.simulasi_aman_turun else R.string.simulasi_aman_naik, ribuan(aman), ribuan(m.terjual.roundToLong()),
+            )
+        }
+        if (penjelasan != null) Text(penjelasan, style = HurufKloply.keterangan, color = if (untung < 0) w.sedangTeks else w.teks2)
+    }
+}
+
+/** Nama di kiri, angka di kanan; bertumpuk saat hurufnya besar. */
+@Composable
+private fun Nilai(nama: String, nilai: String, keterangan: String? = null) {
+    val w = Kloply.warna
+    FlowRow(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 2,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(nama, style = HurufKloply.kecil, color = w.teks2)
+            if (keterangan != null) Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+        }
+        Text(nilai, style = HurufKloply.angka, color = w.teks)
+    }
+}

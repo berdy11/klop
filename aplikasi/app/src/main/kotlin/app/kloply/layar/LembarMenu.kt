@@ -43,7 +43,7 @@ import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 
-private val papanUang = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+internal val papanUang = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
 private val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
 
 /** Satu hal yang kurang, di atas tombol utamanya (butir 62). */

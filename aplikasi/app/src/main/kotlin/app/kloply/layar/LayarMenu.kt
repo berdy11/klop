@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.kloply.BukuPenjualan
 import app.kloply.DaftarMenu
 import app.kloply.Kelompok
 import app.kloply.Menu
@@ -59,13 +61,24 @@ import app.kloply.tema.tanya
 import kotlinx.coroutines.launch
 
 @Composable
-fun LayarMenu(daftar: DaftarMenu, pesan: SnackbarHostState, ruang: PaddingValues, onResep: (String) -> Unit) {
+fun LayarMenu(
+    daftar: DaftarMenu,
+    jual: BukuPenjualan,
+    pesan: SnackbarHostState,
+    ruang: PaddingValues,
+    kelompok: Kelompok,
+    onKelompok: (Kelompok) -> Unit,
+    /** Id menu yang lembarnya langsung dibuka, misalnya dari Rapor Menu. */
+    bukaId: String?,
+    onTerbuka: () -> Unit,
+    onRapor: () -> Unit,
+    onResep: (String) -> Unit,
+) {
     val w = Kloply.warna
     val s = sisi()
     val tepi = Modifier.padding(horizontal = s)
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
-    var kelompok by rememberSaveable { mutableStateOf(Kelompok.KOPI) }
     var cari by rememberSaveable(kelompok) { mutableStateOf("") }
     var isian by rememberSaveable(stateSaver = IsianMenu.Penyimpan) { mutableStateOf<IsianMenu?>(null) }
 
@@ -76,6 +89,12 @@ fun LayarMenu(daftar: DaftarMenu, pesan: SnackbarHostState, ruang: PaddingValues
     fun buka(i: IsianMenu) {
         pesan.currentSnackbarData?.dismiss()
         isian = i
+    }
+
+    LaunchedEffect(bukaId) {
+        if (bukaId == null) return@LaunchedEffect
+        daftar.menu(bukaId)?.let { onKelompok(it.kelompok); buka(IsianMenu.dari(it, ubahNama = false)) }
+        onTerbuka()
     }
 
     fun tutup(i: IsianMenu) {
@@ -94,7 +113,7 @@ fun LayarMenu(daftar: DaftarMenu, pesan: SnackbarHostState, ruang: PaddingValues
         if (isian !== i) return
         isian = null
         val lama = i.id?.let(daftar::menu)
-        kelompok = i.kelompok
+        onKelompok(i.kelompok)
         when {
             lama == null -> onResep(daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual).id)
             !i.berubah(lama) -> Unit
@@ -126,7 +145,7 @@ fun LayarMenu(daftar: DaftarMenu, pesan: SnackbarHostState, ruang: PaddingValues
             Row(
                 Modifier.padding(top = 20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = s).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok) { kelompok = k } } }
+            ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok) { onKelompok(k) } } }
         }
         if (daftar.menu.any { it.contoh }) {
             item {
@@ -142,6 +161,7 @@ fun LayarMenu(daftar: DaftarMenu, pesan: SnackbarHostState, ruang: PaddingValues
                 }
             }
         }
+        item { KartuRapor(daftar, jual, kelompok, tepi.padding(top = 20.dp), onRapor) }
         item { JudulBagian(stringResource(R.string.menu_judul), tepi) }
         if (semua.size > 20) {
             item {

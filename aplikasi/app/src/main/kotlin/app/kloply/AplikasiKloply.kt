@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import app.kloply.layar.AksiRapor
 import app.kloply.layar.AksiRincian
 import app.kloply.layar.LayarBeranda
 import app.kloply.layar.LayarCatat
@@ -60,6 +61,7 @@ import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
+import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
@@ -86,7 +88,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN }
+private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR }
 
 @Composable
 fun AplikasiKloply() {
@@ -124,6 +126,9 @@ fun AlurUtama(usaha: Usaha) {
     // Beranda tetap di posisi gulirnya setelah rincian ditutup.
     val simpan = rememberSaveableStateHolder()
     var resepId by rememberSaveable { mutableStateOf("") }
+    // Tab Menu dan Rapor Menu membuka kelompok yang sama.
+    var kelompok by rememberSaveable { mutableStateOf(Kelompok.KOPI) }
+    var bukaMenu by rememberSaveable { mutableStateOf<String?>(null) }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
     var isianJual by rememberSaveable(stateSaver = IsianJual.Penyimpan) { mutableStateOf<IsianJual?>(null) }
@@ -222,6 +227,12 @@ fun AlurUtama(usaha: Usaha) {
         halaman = Halaman.TAB
     }
 
+    fun tutupRapor() {
+        simpan.removeState(Halaman.RAPOR)
+        tab = Tab.MENU
+        halaman = Halaman.TAB
+    }
+
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA) {
         when (halaman) {
@@ -232,6 +243,7 @@ fun AlurUtama(usaha: Usaha) {
             Halaman.RESEP -> tutupResep()
             Halaman.JUAL -> tutupJual()
             Halaman.RINCIAN -> tutupRincian()
+            Halaman.RAPOR -> tutupRapor()
         }
     }
 
@@ -245,7 +257,12 @@ fun AlurUtama(usaha: Usaha) {
                     rincianNama = nama
                     halaman = Halaman.RINCIAN
                 },
-                simpan = simpan,
+                simpan = simpan, kelompok = kelompok, onKelompok = { kelompok = it },
+                bukaMenu = bukaMenu, onMenuTerbuka = { bukaMenu = null },
+                onRapor = {
+                    pesan.currentSnackbarData?.dismiss()
+                    halaman = Halaman.RAPOR
+                },
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -278,6 +295,12 @@ fun AlurUtama(usaha: Usaha) {
                     menu = { pindahTab(Tab.MENU) }, hitung = { pindahTab(Tab.HITUNG) },
                 ),
             )
+            Halaman.RAPOR -> simpan.SaveableStateProvider(Halaman.RAPOR) {
+                LayarRapor(
+                    daftar, jual, kelompok, { kelompok = it },
+                    AksiRapor(::tutupRapor, { bukaJual(jual.mulai()) }) { id -> bukaMenu = id; tutupRapor() },
+                )
+            }
             Halaman.JUAL -> isianJual?.let { i ->
                 LayarPenjualan(jual, daftar, i, pesan, ::tutupJual) { p, urungkanJual ->
                     if (isianJual === i) {
@@ -303,6 +326,11 @@ fun KerangkaTab(
     jam: LocalTime = LocalTime.now(),
     onBahan: (String) -> Unit = {},
     simpan: SaveableStateHolder = rememberSaveableStateHolder(),
+    kelompok: Kelompok = Kelompok.KOPI,
+    onKelompok: (Kelompok) -> Unit = {},
+    bukaMenu: String? = null,
+    onMenuTerbuka: () -> Unit = {},
+    onRapor: () -> Unit = {},
     onUlang: () -> Unit,
 ) {
     val aman = WindowInsets.safeDrawing.asPaddingValues()
@@ -321,7 +349,9 @@ fun KerangkaTab(
                 usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
             )
             Tab.CATAT -> LayarCatat(usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual)
-            Tab.MENU -> LayarMenu(usaha.daftar, pesan, ruang, onResep)
+            Tab.MENU -> simpan.SaveableStateProvider(Tab.MENU) {
+                LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
+            }
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
