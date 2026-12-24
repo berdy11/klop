@@ -76,7 +76,7 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 - [x] Terpasang di proyek Kloply.
 - [x] Cara masuk dipilih pemilik, 23 Des 2026: Google dan email. Pengaturannya di bawah.
 - [x] `002_akun_cadangan.sql` disetujui pemilik dan dipasang (24 Des 2026).
-- [ ] Kunci server untuk aplikasi, lihat di bawah.
+- [x] Kunci server untuk aplikasi ditempel pemilik di GitHub (24 Des 2026).
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6).
 - [ ] `batas_cabang` diisi oleh verifikasi langganan.
