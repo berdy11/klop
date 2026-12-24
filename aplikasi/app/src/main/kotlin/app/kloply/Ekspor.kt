@@ -34,6 +34,7 @@ class Ekspor(u: Usaha) {
     val banyakCatatan = catatan.size
     val banyakPenjualan = penjualan.size
     val banyakMenu = menu.size
+    val banyakHarga = bahan.count { (_, harga) -> harga != null }
 
     /** "Kloply Kedai Teduh 2026-12-24.xlsx" */
     val namaBerkas: String

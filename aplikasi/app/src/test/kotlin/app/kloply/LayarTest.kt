@@ -125,8 +125,8 @@ class LayarTest {
         Catatan("d", saat.minusSeconds(21000), JenisCatatan.GAGAL, "Teh celup", 0.5, "pak", null),
     )
 
-    private fun potret(nama: String, gelap: Boolean = false, isi: @Composable () -> Unit) {
-        aturan.setContent { TemaKloply(gelap) { Box(Modifier.fillMaxSize().latarCahaya()) { isi() } } }
+    private fun potret(nama: String, gelap: Boolean = false, kaca: Boolean = true, isi: @Composable () -> Unit) {
+        aturan.setContent { TemaKloply(gelap, kaca) { Box(Modifier.fillMaxSize().latarCahaya()) { isi() } } }
         aturan.onRoot().captureRoboImage("build/tangkapan/$nama.png")
     }
 
@@ -1074,6 +1074,9 @@ class LayarTest {
 
     @Test @Config(qualifiers = "w360dp-h1900dp-xhdpi")
     fun potretRapor() = potret("rapor") { Rapor() }
+
+    @Test @Config(qualifiers = "w360dp-h1900dp-xhdpi")
+    fun potretRaporPolos() = potret("rapor-polos", kaca = false) { Rapor() }
 
     @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi")
     fun potretRaporSempitGelap() = potret("rapor-320-gelap", gelap = true) { Rapor(usahaRapor(menu = Contoh.menu)) }

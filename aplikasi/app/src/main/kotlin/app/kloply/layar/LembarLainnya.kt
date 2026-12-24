@@ -213,6 +213,7 @@ internal fun LembarEkspor(usaha: Usaha, onTutup: () -> Unit, onTersimpan: (Strin
             BarisIsiFile(R.string.ekspor_catatan, ekspor.banyakCatatan)
             BarisIsiFile(R.string.ekspor_penjualan, ekspor.banyakPenjualan)
             BarisIsiFile(R.string.ekspor_menu, ekspor.banyakMenu)
+            BarisIsiFile(R.string.ekspor_harga, ekspor.banyakHarga)
         }
         Text(stringResource(R.string.ekspor_catatan_file), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
     }
@@ -240,6 +241,15 @@ private enum class Lisensi(val nama: String, val jenis: String, val berkas: Stri
     PHOSPHOR("Phosphor Icons", "MIT License", "Phosphor-MIT.txt"),
 }
 
+/** Teks lisensi dipotong per 70-an huruf; barisnya disambung supaya mengikuti lebar layar. Kata-katanya tidak berubah. */
+internal fun sambungBaris(baris: Sequence<String>): String = buildString {
+    baris.map { it.trim() }.filterNot { it.length > 3 && it.all { c -> c == '-' } }.forEach { b ->
+        append(b)
+        // Baris pendek adalah judul atau akhir paragraf.
+        append(if (b.length < 50) '\n' else ' ')
+    }
+}.replace(Regex(" ?\n{2,}"), "\n\n").trim()
+
 @Composable
 internal fun LembarTentang(onTutup: () -> Unit) {
     val w = Kloply.warna
@@ -247,7 +257,7 @@ internal fun LembarTentang(onTutup: () -> Unit) {
     var dibuka by rememberSaveable { mutableStateOf<Lisensi?>(null) }
     val l = dibuka
     if (l != null) {
-        val isi = remember(l) { konteks.assets.open("lisensi/${l.berkas}").bufferedReader().use { it.readText() } }
+        val isi = remember(l) { konteks.assets.open("lisensi/${l.berkas}").bufferedReader().useLines(::sambungBaris) }
         Lembar(
             l.nama, l.jenis, onTutup,
             kaki = { TombolKedua(stringResource(R.string.umum_kembali), Modifier.fillMaxWidth()) { dibuka = null } },

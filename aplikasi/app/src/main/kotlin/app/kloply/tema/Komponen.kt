@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -337,19 +336,23 @@ fun Lembar(
         containerColor = if (w.gelap) w.kartu else w.latar,
         contentColor = w.teks,
     ) {
-        Column(Modifier.imePadding().padding(PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp))) {
+        // Jarak tepinya di dalam bagian yang tergulir, supaya bayangan kartu tidak terpotong.
+        val tepi = Modifier.padding(horizontal = 24.dp)
+        Column(Modifier.imePadding().padding(bottom = 28.dp)) {
             if (kaki == null) {
-                KepalaLembar(judul, keterangan, onTutup)
-                isi()
+                Column(tepi) {
+                    KepalaLembar(judul, keterangan, onTutup)
+                    isi()
+                }
             } else {
                 // Huruf besar: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
                 val besar = hurufBesar()
-                if (!besar) KepalaLembar(judul, keterangan, onTutup)
-                Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                if (!besar) Column(tepi) { KepalaLembar(judul, keterangan, onTutup) }
+                Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).then(tepi).padding(bottom = 24.dp)) {
                     if (besar) KepalaLembar(judul, keterangan, onTutup)
                     isi()
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
+                Column(tepi, verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
             }
         }
     }

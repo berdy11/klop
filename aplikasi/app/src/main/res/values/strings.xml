@@ -644,8 +644,8 @@
     <string name="lain_jam_jadi">Jam hitung stok jadi %1$s</string>
     <string name="lain_batas">Batas selisih besar</string>
     <string name="lain_batas_isi">%1$s per laporan</string>
-    <string name="lain_batas_awal">%1$s per laporan, angka awal dari Kloply</string>
-    <string name="lain_batas_ket">Bahan baru ditandai Selisih besar kalau selisihnya jauh di atas biasanya dan nilainya minimal sebesar ini. Berlaku setelah empat laporan pertama.</string>
+    <string name="lain_batas_awal">%1$s, angka awal dari Kloply</string>
+    <string name="lain_batas_ket">Sebuah bahan ditandai Selisih besar kalau selisihnya jauh di atas biasanya dan nilainya minimal sebesar ini. Berlaku setelah empat laporan pertama.</string>
     <string name="lain_batas_label">Batas per laporan</string>
     <string name="lain_batas_contoh">Contoh: Rp25.000</string>
     <string name="lain_batas_kurang">Isi batasnya dulu</string>
@@ -661,10 +661,10 @@
     <string name="mode_ikut">Ikuti HP</string>
     <string name="lain_gerak">Kurangi animasi</string>
     <string name="lain_gerak_aktif">layar berganti tanpa gerakan</string>
-    <string name="lain_gerak_mati">gerakan tampil seperti biasa</string>
+    <string name="lain_gerak_mati">gerakan seperti biasa</string>
     <string name="lain_gerak_hp">sudah dimatikan dari pengaturan HP</string>
     <string name="lain_getar">Getaran</string>
-    <string name="lain_getar_aktif">getar halus saat menekan tambah dan kurang</string>
+    <string name="lain_getar_aktif">getar halus di tombol + dan −</string>
     <string name="lain_getar_mati">semua tombol tanpa getar</string>
     <string name="lain_kaca">Efek kaca</string>
     <string name="lain_kaca_aktif">kartu tembus pandang</string>
@@ -673,7 +673,7 @@
     <string name="lain_data">Data</string>
     <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
     <string name="lain_ekspor">Ekspor data</string>
-    <string name="lain_ekspor_isi">Simpan catatanmu sebagai file Excel</string>
+    <string name="lain_ekspor_isi">Simpan catatan ke file Excel</string>
     <string name="ekspor_ket">Satu file Excel berisi catatanmu, bisa dibuka di HP atau laptop.</string>
     <string name="ekspor_catatan_file">Filenya untuk dibaca atau disimpan. Belum bisa dimasukkan lagi ke Kloply.</string>
     <string name="ekspor_bagikan">Bagikan file</string>

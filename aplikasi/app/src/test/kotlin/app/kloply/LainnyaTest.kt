@@ -29,6 +29,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.WindowCompat
+import app.kloply.layar.sambungBaris
 import app.kloply.mesin.Rentang
 import app.kloply.tema.Kloply
 import app.kloply.tema.TemaKloply
@@ -208,7 +209,7 @@ class LainnyaTest {
     @Test fun batasSelisihBerlakuDiLaporan() {
         val u = siap()
         buka(u)
-        ketuk("Rp25.000 per laporan, angka awal dari Kloply")
+        ketuk("Rp25.000, angka awal dari Kloply")
         val isian = aturan.onNodeWithContentDescription("Batas per laporan")
         isian.performTextReplacement("banyak")
         ketuk("Simpan")
@@ -286,6 +287,13 @@ class LainnyaTest {
         aturan.onNodeWithText("Copyright (c) 2023 Phosphor Icons", substring = true).assertIsDisplayed()
         ketuk("Kembali")
         aturan.onNodeWithText("Inter").assertIsDisplayed()
+    }
+
+    @Test fun barisLisensiDisambungTanpaMengubahKata() {
+        val teks = sequenceOf(
+            "-----------", "LISENSI", "-----------", "", "PEMBUKA", "Kalimat ini dipotong di tengah karena lebarnya hanya", "tujuh puluh huruf.", "", "", "Akhir",
+        )
+        assertEquals("LISENSI\n\nPEMBUKA\nKalimat ini dipotong di tengah karena lebarnya hanya tujuh puluh huruf.\n\nAkhir", sambungBaris(teks))
     }
 
     @Test fun penggunaLamaTanpaPersiapanTetapBisaMengisi() {

@@ -225,7 +225,7 @@ private fun BarisBuka(nama: String, isi: String, onClick: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(nama, style = HurufKloply.isi, color = w.teks)
-            Text(isi, style = HurufKloply.kecil, color = w.teks3)
+            Text(isi, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
         }
         Panah()
     }

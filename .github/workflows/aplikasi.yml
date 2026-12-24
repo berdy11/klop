@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths: ["aplikasi/**", ".github/workflows/aplikasi.yml"]
   workflow_dispatch:
+    inputs:
+      potret:
+        description: Pola potret layar yang disimpan, satu per baris (contoh aplikasi/app/build/tangkapan/lainnya*)
+        default: aplikasi/app/build/tangkapan/*
 
 permissions:
   contents: read
@@ -49,7 +53,7 @@ jobs:
           if-no-files-found: ignore
           path: |
             aplikasi/app/build/outputs/apk/debug/*.apk
-            aplikasi/app/build/tangkapan/*.png
+            ${{ inputs.potret || 'aplikasi/app/build/tangkapan/*' }}
             aplikasi/app/build/reports/lint-results-debug.txt
             aplikasi/*/build/reports/tests/**
           retention-days: 14

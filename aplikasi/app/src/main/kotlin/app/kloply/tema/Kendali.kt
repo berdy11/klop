@@ -112,7 +112,7 @@ fun BarisSakelar(
                     append(" · ")
                     append(keterangan)
                 },
-                style = HurufKloply.keterangan, color = w.teks3,
+                Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
             )
         }
         val mati = if (w.gelap) Color(0xFF948B80) else Color(0xFF8C847A)
