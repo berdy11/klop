@@ -212,7 +212,7 @@ class LaporanTest {
         assertEquals(baru.bahan.map { it.status }, lihat(18, 21)!!.bahan.map { it.status })
         assertTrue(baru.sendiri!!.terbaru)
         assertNull(lihat(3, 9))
-        assertNull(lihat(14, 13))
+        assertNull(lihat(10, 14))
     }
 
     @Test fun riwayatPanjangMenggeserGrafiknya() {

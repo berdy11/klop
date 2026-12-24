@@ -216,6 +216,9 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 176 | Simulation | **Simulasi** | Simulation | saran (untuk angka harga) | KON 01 §10 |
 | 177 | Safe sales floor | **Batas aman penjualan** | Break-even sales | — | KON |
 | 178 | Borderline | **Nyaris {kelompok}** bila sedikit lagi naik, **Rawan turun** bila sedikit lagi turun (bukan "di perbatasan") | Borderline | — | KON |
+| 179 | Report period | **Periode laporan** · **Laporan terbaru** · **Laporan sebelumnya** · **{n} laporan terakhir** | Report period | "minggu lalu", "{n} minggu" (hitung stok tidak selalu seminggu sekali) | [D] 24 Des 2026 |
+| 180 | Counted by (unit) | **Dihitung per** {pak, kotak, kg} | Counted by | satuan hitung | [D] 24 Des 2026 |
+| 181 | Start / stop counting an ingredient | **{bahan} ikut dihitung** / **{bahan} tidak dihitung lagi** | Counting / no longer counted | "dihapus" (bahannya tetap ada di resep) | [D] 24 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

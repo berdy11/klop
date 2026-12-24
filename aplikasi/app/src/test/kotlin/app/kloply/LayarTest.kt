@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -1092,7 +1093,7 @@ class LayarTest {
         var tuju = -1
         val u = usahaSeratusBahan()
         aturan.setContent { TemaKloply(false) { LayarIsiHitung(u.hitungan, 0, false, SnackbarHostState(), { tuju = it }, {}, {}) } }
-        aturan.onNodeWithContentDescription("Pilih bahan").performClick()
+        aturan.onNodeWithText("1 dari 100").performClick()
         aturan.onNodeWithContentDescription("Cari bahan").performTextReplacement("nomor 87")
         aturan.onNodeWithText("Bahan nomor 87").performClick()
         aturan.runOnIdle { assertEquals(86, tuju) }
@@ -1102,7 +1103,8 @@ class LayarTest {
         val u = usaha()
         val b = u.hitungan.bahan.first()
         aturan.setContent { TemaKloply(false) { LayarIsiHitung(u.hitungan, 0, false, SnackbarHostState(), {}, {}, {}) } }
-        val tambah = aturan.onNodeWithContentDescription("Tambah satu")
+        // Pil "1 utuh" memakai nama yang sama; yang pertama tombol bulatnya.
+        val tambah = aturan.onAllNodes(hasContentDescription("Tambah satu"))[0]
         repeat(5) { tambah.performClick() }
         aturan.runOnIdle { assertEquals(5.0, u.hitungan[b]) }
         aturan.onNodeWithText("Tahan tombolnya supaya lebih cepat").assertExists()

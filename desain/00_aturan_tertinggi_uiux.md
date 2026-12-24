@@ -382,6 +382,11 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Periode selalu dari hitung stok ke hitung stok berikutnya, karena selisih butuh stok awal dan stok akhir (`01_mekanisme.md` §2).
     - Di kalender, mengetuk satu tanggal memilih seluruh minggunya; mengetuk minggu lain memperpanjang. Tanggal tanpa laporan tidak bisa dipilih.
     - Kepala Beranda selalu menampilkan minggu terbaru. Bila periode lama dipilih, totalnya muncul di bagian laporan dan rentangnya ditandai di grafik.
+    - Di aplikasi Android (24 Des 2026, [D], perlu disetujui pemilik):
+      - kata "laporan" dipakai, bukan "minggu", karena jarak hitung stok bisa 3 hari atau 10 hari;
+      - bahan di periode lama membuka rincian penuh seperti laporan terbaru, bukan ringkasan pendek, karena catatannya masih bisa dibetulkan;
+      - beberapa laporan digabung dengan menghitung dari stok awal pertama ke stok akhir terakhir, bukan menjumlahkan angkanya; batas rupiah untuk warna status ikut dikalikan banyaknya laporan;
+      - tulisan periodenya bisa diketuk hanya bila ada dua laporan atau lebih.
 82. **Tidak ada elemen bawaan peramban atau sistem lama** (permintaan pemilik, 24 Des 2026).
     - Penanda gulir berupa garis tipis 3 dp yang muncul saat digulir lalu memudar. Tidak ada jalur, panah, atau batang tebal. Isi lembar yang masih berlanjut memudar di tepi bawah.
     - Jam dipilih dengan roda gulir, tanggal dengan kalender sendiri. Tidak ada gagang ubah ukuran di isian teks, dan tidak ada cincin fokus yang muncul sendiri saat lembar dibuka.

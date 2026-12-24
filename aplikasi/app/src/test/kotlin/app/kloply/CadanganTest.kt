@@ -126,7 +126,8 @@ class CadanganTest {
         u.setup.nama = "Kedai Senja"
         u.setelan.batasRp = 50_000
         u.daftar.tambahBahanHitung("Tisu", "lembar", "pak", 250.0)
-        u.daftar.hitungBahan(u.daftar.cariBahan("Es krim vanila")!!, false)
+        val dilewati = u.daftar.bahanDihitung.first()
+        u.daftar.hitungBahan(dilewati, false)
         lama.kirim(u)
         assertEquals(KeadaanCadangan.BERES, lama.cadangan.keadaan)
         assertEquals(lama.kini, lama.cadangan.terakhir)
@@ -142,7 +143,7 @@ class CadanganTest {
         assertEquals(1, baru.cadangan.dikembalikan)
         val kembali = baru.usaha().untukCadangan()
         assertEquals(semula.bahan, kembali.bahan)
-        assertEquals(listOf(false, true), listOf("Es krim vanila", "Tisu").map { n -> kembali.bahan.first { it.nama == n }.dihitung })
+        assertEquals(listOf(false, true), listOf(dilewati.nama, "Tisu").map { n -> kembali.bahan.first { it.nama == n }.dihitung })
         assertEquals(semula.menu, kembali.menu)
         assertEquals(semula, kembali)
         // Yang baru dikembalikan tidak dikirim lagi.
