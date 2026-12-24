@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), dan Lainnya (data usaha, tampilan, ekspor Excel, lisensi) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya baru berisi yang benar-benar berjalan; akun, cabang, langganan, dan bantuan menyusul bersama fiturnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Akun dan cadangan baru muncul di APK setelah kunci server diisi dan `server/usaha/002_akun_cadangan.sql` dipasang. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Belum dicoba di HP sungguhan.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -70,6 +70,9 @@ Cara memperbarui:
 - Rincian bahan ([D], perlu disetujui pemilik): (1) urutan sebab: yang ada petunjuknya di data lebih dulu, paling banyak tiga; (2) "Mungkin" berarti ada petunjuk di data, selain itu "Cek dulu"; (3) belanja dianggap mungkin dobel bila jumlah dan totalnya sama dalam 24 jam; (4) lonjakan berarti 2 kali biasanya; takaran dicurigai bila dua laporan sebelumnya juga lebih; (5) sebab tidak dicari bila selisihnya masih dalam batas biasanya.
 - Rapor Menu ([D], perlu disetujui pemilik): (1) 14 hari dihitung dari hari yang ada catatan penjualannya, bukan hari kalender; (2) minimal 3 menu yang terjual; (3) menu yang tidak pernah ditulis jumlahnya di rentang itu tidak ikut dibandingkan dan disebut namanya, yang ditulis 0 tetap ikut; (4) "nyaris" berarti kurang dari 25% di bawah batas laku atau 5% di bawah batas untung; (5) satu baris "Yang biasa dicoba" ditambahkan di lembar simulasi, isinya dari `ilmu/02_menu_engineering.md` §3; (6) paling banyak 10 gelembung, sisanya "+N lagi".
 - Persiapan pengguna baru ([D], perlu disetujui pemilik): (1) nama usaha dan jam hitung wajib diisi menurut butir 62, sedangkan `desain/04_perilaku_pengguna.md` §4 no. 6 dan §5 menyarankan boleh dilewati; aplikasi mengikuti butir 62; (2) harga contoh tidak dipasang, supaya angka contoh tidak terbaca sebagai hasil usaha pengguna; (3) menu contoh warung, kafe, dan bakeri tanpa takaran, karena belum ada sumbernya; (4) "Lihat contoh laporan" menggantikan laporan contoh yang dulu langsung tampil di Beranda; (5) roda jam mulai dari 22.00 dengan menit per 5; (6) hitungan berikutnya memakai jam yang dipilih, dan jam sebelum 15.00 jatuh sehari sesudah penjualan terakhirnya; (7) menu contoh yang sudah ada penjualannya tidak ikut terhapus saat contohnya dihapus.
+- **Supaya masuk bisa dipakai di HP:** (1) setujui pemasangan `server/usaha/002_akun_cadangan.sql` di database Kloply; (2) pemilik menempelkan kunci publishable Supabase sebagai rahasia GitHub `KLOPLY_SERVER_KUNCI` (langkahnya di `server/usaha/README.md`); (3) untuk tombol Google, atur Google Cloud. Jangan mengirim kunci lewat chat.
+- **Halaman web hapus akun (WAJIB sebelum rilis, PRV-6):** belum ada. Hapus akun di dalam aplikasi sudah ada.
+- Masuk dan cadangan ([D], perlu disetujui pemilik): (1) masuk tidak wajib; di perkenalan hanya teks kecil "Sudah punya akun? Masuk", selebihnya di Lainnya; (2) tombol Google disembunyikan sampai diatur; (3) catatan langsung dikembalikan hanya bila HP masih kosong dan cadangannya satu, selain itu pengguna memilih; (4) dikirim 3 detik setelah ada perubahan dan dicoba lagi tiap 60 detik, hanya selama aplikasinya terbuka; (5) keluar tidak menghapus catatan di HP; (6) dua HP dengan akun yang sama belum saling mengambil catatan; (7) usulan: menawarkan akun satu kali setelah laporan pertama jadi, saat manfaatnya sudah terasa.
 - **Kebijakan privasi (WAJIB sebelum rilis, `kebijakan/google_play.md` PRV-1 dan PRV-2):** belum ada halamannya, jadi tautannya belum dipasang di Lainnya. Perlu halaman web, misalnya di domain Kloply.
 - **Nomor WhatsApp untuk "Kirim masalah":** perlu nomor dari pemilik. Nomor itu akan terlihat oleh semua pengguna.
 - Lainnya ([D], perlu disetujui pemilik): (1) baris yang fiturnya belum ada disembunyikan, bukan ditulis "menyusul"; (2) jenis usaha, jam hitung, dan batas selisih dikumpulkan di kartu pertama bersama nama usaha, sedangkan di prototipe ada di Data; (3) mengganti jenis usaha ikut mengganti menu contoh yang belum disentuh, dan contoh yang sudah dihapus tidak muncul lagi; (4) ekspor mendahulukan "Bagikan file", lalu "Simpan di HP ini"; (5) sakelar Getaran hanya tampil di Android 14 ke atas, karena getar halusnya baru dipasang di sana; (6) "Kurangi animasi" tetap ada walau HIG menyarankan tidak menyalin pengaturan HP (`desain/00_desain_sistem.md`, baris Settings); (7) batas selisih di atas Rp1.000.000 diberi peringatan, tetapi tetap boleh disimpan.
@@ -78,7 +81,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan pemindahan prototipe ke Android: masuk dan persetujuan hitungan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Lanjutkan pemindahan prototipe ke Android: persetujuan hitungan. Setelah kunci server diisi, coba masuk dan ganti HP dengan APK sungguhan. Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang, pilihan periode, Kirim ke WA, link hitung, tambah bahan, kolom cari untuk lebih dari 20 bahan, tekan lama pada + dan −. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86).
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, belanja rutin, dan suara tambah atau hapus. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
@@ -87,9 +90,10 @@ Cara memperbarui:
 - Yang ditunda dari rincian bahan: Uji takar dengan hasil yang disimpan (3 atau 6 sampel, `01_mekanisme.md` §4 dan §8), catatan tim dan foto, jejak revisi (siapa dan kapan), serta peringatan bila bahan terbuang tercatat melonjak (`01_mekanisme.md` §3).
 - Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
 - Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu).
-- Yang ditunda dari Lainnya: akun, cadangan otomatis, keluar, dan hapus akun (menunggu cara masuk); cabang; langganan (menunggu perintah pemilik); suara (bunyinya belum ada di aplikasi); nama panggilan karyawan (menunggu link hitung); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
+- Yang ditunda dari Masuk: tombol Google; syarat dan kebijakan privasi; ganti email; pengiriman saat aplikasi tertutup; HP kedua yang ikut mengambil catatan (bersama fitur cabang dan undangan).
+- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); suara (bunyinya belum ada di aplikasi); nama panggilan karyawan (menunggu link hitung); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
-- Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
+- Rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
 - Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
@@ -100,6 +104,39 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: masuk, cadangan otomatis, dan hapus akun di aplikasi Android
+
+Permintaan pemilik ("Ya, lanjut masuk"). Dasar: `prototipe/index.html` (`#s-masuk`, `#s-pengaturan`); keputusan pemilik 23 Des 2026 tentang cara masuk; `desain/00_aturan_tertinggi_uiux.md` butir 60, 61, 86; `skills/backend-data/SKILL.md`; `kebijakan/google_play.md` PRV-1, PRV-6, PRV-7; HIG Managing accounts dan Text fields (dibaca 24 Des 2026, dicatat di `desain/00_desain_sistem.md`); dokumentasi Supabase Auth: [kode galat](https://supabase.com/docs/guides/auth/debugging/error-codes), [sesi](https://supabase.com/docs/guides/auth/sessions), [data pengguna](https://supabase.com/docs/guides/auth/managing-user-data), [batas permintaan](https://supabase.com/docs/guides/auth/rate-limits), dibuka 24 Des 2026. File: `aplikasi/`, `server/usaha/`, `desain/00_desain_sistem.md`, `.github/workflows/`.
+
+- **Masuk:** email, lalu kode 6 angka. Daftar memakai langkah yang sama. Kodenya bisa ditempel sekaligus. Kode yang baru dikirim tidak diminta dua kali.
+- **Bukan syarat:** semua fungsi tetap berjalan tanpa akun. Yang ganti HP bisa masuk dari perkenalan, sebelum persiapan.
+- **Cadangan otomatis:** setiap perubahan dikirim ke akun pengguna, dan keadaannya tertulis di Lainnya menurut yang benar-benar diterima server.
+- **Ganti HP:** catatan, resep, penjualan, hitungan, dan setelan kembali utuh. Catatan di HP tidak pernah diganti tanpa dipilih.
+- **Keluar dan hapus akun:** catatan di HP tetap ada. Hapus akun menghapus email dan semua catatannya di server.
+- **Izin baru:** `INTERNET`, alasannya tertulis di manifest. Tidak ada pustaka baru di aplikasi.
+- **Server:** `002_akun_cadangan.sql` ditulis dan diuji, **belum dipasang** di Supabase.
+- **Diuji:** kode cadangan aplikasi yang sebenarnya dijalankan ke PostgREST dan Postgres sementara di GitHub Actions; Supabase Auth ditiru.
+- **Ditemukan saat diuji:** alamat email terpotong di tengah dan tombol kode belum menyebut yang kurang. Keduanya sudah dibetulkan.
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: pemilik, sekali per HP; paling penting saat ganti HP.
+2. Di mana: duduk, sambil membuka email di HP yang sama.
+3. Tangan: tombol selebar layar di bawah, "Tempel kode" di kanan.
+4. Terburu: satu isian per layar.
+5. Ketukan: dari perkenalan, 5 ketukan dan satu email bila kodenya ditempel (perkiraan, dihitung dari alurnya).
+6. Malas: tidak masuk pun tidak apa-apa; Lainnya jujur menulis "catatan hanya di HP ini".
+7. Tidak membaca: judul, isian, dan tombol sudah cukup; tombol yang belum siap menyebut yang kurang.
+8. Mengingat: tidak ada kata sandi; email tujuan kode tetap tertulis.
+9. Terputus: email dan kode yang diketik tetap ada; kode yang sudah cocok tetap diproses walau layarnya ditutup.
+10. Salah: kode salah bisa langsung diketik ulang. Mengganti catatan HP dan menghapus akun diberi tahu akibatnya dulu, karena tidak bisa diurungkan.
+11. Kondisi buruk: tanpa sinyal ada penjelasan dan catatan menunggu di HP; diuji di 320 dp, huruf 200%, dan mode gelap.
+12. Percaya: manfaat dan data yang dikirim tertulis sebelum email diminta.
+13. Sering dipakai: sesinya diperbarui sendiri, jadi tidak perlu masuk lagi.
+14. Bukti: HIG Managing accounts. Jeda 3 dan 60 detik serta penempatan tawaran akun masih dugaan.
+
+**Belum diperiksa:** masuk ke Supabase yang sebenarnya dari APK, isian otomatis email dan kode dari papan ketik, TalkBack, dan HP sungguhan. Status: sudah di-commit ke `main`.
 
 ### 24 Des 2026: layar Lainnya di aplikasi Android
 

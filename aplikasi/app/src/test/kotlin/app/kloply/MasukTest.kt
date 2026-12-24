@@ -233,7 +233,7 @@ class MasukTest {
         val u = hp.berisi()
         runBlocking { hp.masuk(); hp.kirim(u) }
         buka(hp, u)
-        gulir("Cadangan otomatis")
+        gulirHabis()
         tampak("Semua sudah terkirim. Terakhir 18 Des, 21.30 WITA")
         server.putus = true
         u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
