@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,8 +22,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
@@ -92,6 +87,7 @@ import app.kloply.tema.GambarTab
 import app.kloply.tema.IkonTab
 import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
+import app.kloply.tema.bilahSistem
 import app.kloply.tema.diamSaatKeluar
 import app.kloply.tema.gantiHalaman
 import app.kloply.tema.gantiTab
@@ -459,7 +455,7 @@ fun KerangkaTab(
     onUlang: () -> Unit,
 ) {
     // Tanpa papan ketik: bilah tab dan pita pudarnya diam di tempatnya, di belakang papan ketik.
-    val aman = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+    val aman = bilahSistem()
     val atas = aman.calculateTopPadding()
     val bawah = aman.calculateBottomPadding()
     val ruang = PaddingValues(top = atas + 24.dp, bottom = bawah + 120.dp)

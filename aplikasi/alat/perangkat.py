@@ -211,6 +211,9 @@ def jalankan(n, apk):
         aksi()
         (HASIL / f"profil_{nama}_catatan.txt").write_bytes(p.communicate(timeout=120)[0])
         (HASIL / f"profil_{nama}_utas.txt").write_text(adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--sort", "comm", cek=False), encoding="utf-8")
+        (HASIL / f"profil_{nama}_gambar.txt").write_text(
+            adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--comms", "RenderThread", "--children",
+                "--sort", "symbol", "--percent-limit", "1", cek=False), encoding="utf-8")
         for jenis, tambahan in (("jumlah", ["--children"]), ("sendiri", [])):
             s = adb("shell", "simpleperf", "report", "-i", "/data/local/tmp/p.data", "--comms", PAKET[:15], *tambahan,
                     "--sort", "symbol", "--percent-limit", "0.4", cek=False)

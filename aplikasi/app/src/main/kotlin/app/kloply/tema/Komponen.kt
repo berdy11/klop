@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -78,6 +81,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.res.painterResource
@@ -96,6 +100,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.kloply.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -335,6 +341,31 @@ fun papanKetik(): WindowInsets {
     val ime = WindowInsets.ime
     val layar = LocalWindowInfo.current
     return remember(ime, layar) { PapanKetik(ime, layar) }
+}
+
+/**
+ * Tinggi bilah sistem dan lubang kamera sebagai angka, untuk layar yang membutuhkannya saat menyusun. Di bingkai pertama
+ * Compose belum menerimanya, jadi dibaca langsung dari jendela: kepala Beranda tidak melompat turun setelah tampil.
+ */
+@Composable
+fun bilahSistem(): PaddingValues {
+    val bilah = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val tampilan = LocalView.current
+    val kerapatan = LocalDensity.current
+    val awal = remember(tampilan) {
+        ViewCompat.getRootWindowInsets(tampilan)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+    }
+    val tiba = remember(tampilan) { booleanArrayOf(false) }
+    var atas = bilah.getTop(kerapatan)
+    var bawah = bilah.getBottom(kerapatan)
+    if (atas > 0 || bawah > 0) {
+        tiba[0] = true
+    } else if (!tiba[0] && awal != null) {
+        atas = awal.top
+        bawah = awal.bottom
+    }
+    return with(kerapatan) { PaddingValues(top = atas.toDp(), bottom = bawah.toDp()) }
 }
 
 private class PapanKetik(private val ime: WindowInsets, private val layar: WindowInfo) : WindowInsets {
