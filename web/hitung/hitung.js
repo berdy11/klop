@@ -194,6 +194,7 @@ function layarIsi() {
   const petunjuk = h('p', { class: 'kecil tengah petunjuk', 'aria-live': 'polite' });
   const utuh = h('b'), sisa = h('span', { class: 'angka' }), satuan = h('span', { class: 'kecil' });
   const isian = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off' });
+  const kotak = h('label', { class: 'jumlah' }, h('span', { class: 'tampil', 'aria-hidden': 'true' }, utuh, sisa, satuan), isian);
   const kurang = h('button', { type: 'button', class: 'bulat', 'aria-label': 'Kurangi satu' }, ikon('kurang'));
   const tambah = h('button', { type: 'button', class: 'bulat', 'aria-label': 'Tambah satu' }, ikon('tambah'));
   const mundur = tombol('Sebelumnya', () => pindah(posisi - 1));
@@ -223,6 +224,7 @@ function layarIsi() {
     satuan.textContent = b.kemasan;
     if (!ketik) isian.value = x === null ? '' : angka(x);
     isian.setAttribute('aria-label', `Jumlah ${b.nama} dalam ${b.kemasan}`);
+    kotak.classList.toggle('panjang', Math.max(isian.value.length, u.length) > 8);
     isian.enterKeyHint = membetulkan || akhir() ? 'done' : 'next';
     // Batasnya dari aplikasi. Angka hitungan lalu sendiri tidak ditampilkan (hitung buta, 01_mekanisme.md §7).
     const janggal = x !== null && b.wajar && x > b.wajar;
@@ -344,7 +346,7 @@ function layarIsi() {
     h('div', { class: 'hitung' },
       h('div', null, judul, dalam),
       h('div', null, petunjuk,
-        h('div', { class: 'langkah' }, kurang, h('label', { class: 'jumlah' }, h('span', { class: 'tampil', 'aria-hidden': 'true' }, utuh, sisa, satuan), isian), tambah),
+        h('div', { class: 'langkah' }, kurang, kotak, tambah),
         h('div', { class: 'grid4' }, cepat.map(([t, x, nama]) => h('button', { type: 'button', class: 'pilihan', 'aria-label': nama, onclick: () => atur((S.isi[posisi] ?? 0) + x) }, t))),
         h('div', { class: 'grid2' },
           h('button', { type: 'button', class: 'pilihan', onclick: habis }, 'Stoknya habis'),

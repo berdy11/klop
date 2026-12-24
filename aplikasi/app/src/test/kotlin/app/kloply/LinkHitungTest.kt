@@ -386,6 +386,7 @@ class LinkHitungTest {
         ketuk("Bagikan link hitung")
         // Membuka lembarnya saja belum membuat link.
         assertTrue(relay.terlihat.isEmpty())
+        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/link-bagikan.png")
         ketuk("Kirim ke WA")
         aturan.waitForIdle()
@@ -487,6 +488,7 @@ class LinkHitungTest {
         ketuk("Salin link")
         aturan.waitForIdle()
         aturan.onNodeWithText("Tidak ada koneksi internet. Link hitung butuh internet untuk dibuat. Coba lagi saat ada sinyal.").assertIsDisplayed()
+        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/link-ulang-putus.png")
         assertEquals(1, l.kiriman.size)
         relay.putus = false
@@ -496,6 +498,7 @@ class LinkHitungTest {
         assertFalse(lama == l.tautan())
         aturan.onNodeWithText("Link hitung aktif").assertIsDisplayed()
         ketuk("Batalkan")
+        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/link-batal.png")
         ketuk("Batalkan link")
         aturan.waitForIdle()
@@ -516,6 +519,7 @@ class LinkHitungTest {
         keTab("Lainnya")
         aturan.onNodeWithText("Nama panggilan karyawan").performScrollTo()
         ketuk("Nama panggilan karyawan")
+        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/link-panggilan.png")
         aturan.onNodeWithContentDescription("Hapus nama Rina").performClick()
         aturan.waitForIdle()

@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BahanHitung
@@ -98,7 +97,7 @@ fun LayarSetuju(
                     else stringResource(R.string.setuju_info, waktu(p.kiriman.single().saat.atZone(zona))),
                     if (kosong > 0) stringResource(R.string.setuju_kosong, kosong) else null,
                 ).joinToString("\n"),
-                Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
+                Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2,
             )
             if (banyak) {
                 Text(

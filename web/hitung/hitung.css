@@ -69,6 +69,8 @@ label { display: block; font-size: .875rem; line-height: 1.25rem; color: var(--t
 .jumlah:focus-within .tampil { visibility: hidden }
 .tampil { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 6px; padding: 4px 8px; pointer-events: none }
 .tampil b { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; font-variant-numeric: tabular-nums }
+.jumlah.panjang input, .panjang .tampil b { font-size: 1.125rem }
+.tampil b { min-width: 0; overflow-wrap: anywhere }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px }
 .pilihan { min-height: 48px; padding: 8px 4px; border: 1px solid var(--garis); border-radius: 12px; background: var(--kartu); transition: transform .25s }
