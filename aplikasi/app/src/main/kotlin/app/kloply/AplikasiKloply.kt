@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.kloply.layar.LayarBeranda
+import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
@@ -85,11 +86,12 @@ fun AplikasiKloply() {
     }
     val konteks = LocalContext.current.applicationContext
     val hitungan = remember { HitunganStok(Contoh.hitungan, SimpananHp(konteks)) }
-    AlurUtama(hitungan)
+    val buku = remember { BukuCatatan(CatatanHp(konteks)) }
+    AlurUtama(hitungan, buku)
 }
 
 @Composable
-fun AlurUtama(hitungan: HitunganStok) {
+fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan) {
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
     var halaman by rememberSaveable { mutableStateOf(Halaman.TAB) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
@@ -142,7 +144,7 @@ fun AlurUtama(hitungan: HitunganStok) {
 
     Box(Modifier.fillMaxSize().latarCahaya()) {
         when (halaman) {
-            Halaman.TAB -> KerangkaTab(tab, hitungan, pesan, { tab = it }, ::mulai) {
+            Halaman.TAB -> KerangkaTab(tab, hitungan, buku, pesan, { tab = it }, ::mulai) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
                 kabari(dikosongkan) { lama.forEach { (b, n) -> hitungan[b] = n } }
@@ -172,6 +174,7 @@ fun AlurUtama(hitungan: HitunganStok) {
 fun KerangkaTab(
     tab: Tab,
     hitungan: HitunganStok,
+    buku: BukuCatatan,
     pesan: SnackbarHostState,
     onPilih: (Tab) -> Unit,
     onMulai: () -> Unit,
@@ -182,13 +185,15 @@ fun KerangkaTab(
     val atas = aman.calculateTopPadding()
     val bawah = aman.calculateBottomPadding()
     val ruang = PaddingValues(top = atas + 24.dp, bottom = bawah + 120.dp)
+    var bukaBelanja by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
             Tab.BERANDA -> LayarBeranda(
                 Contoh.laporan, atas, bawah + 120.dp,
-                onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { onPilih(Tab.CATAT) }, jam = jam,
+                onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) }, jam = jam,
             )
             Tab.HITUNG -> LayarHitung(hitungan, Contoh.hitungBerikut, Contoh.riwayat, ruang, onMulai, onUlang)
+            Tab.CATAT -> LayarCatat(buku, pesan, ruang, bukaBelanja) { bukaBelanja = false }
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.

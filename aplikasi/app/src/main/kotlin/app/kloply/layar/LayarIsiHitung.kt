@@ -1,6 +1,5 @@
 package app.kloply.layar
 
-import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -29,13 +28,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -57,10 +54,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -86,11 +80,13 @@ import app.kloply.mesin.pecahan
 import app.kloply.mesin.terlaluBanyak
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianTeks
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
+import app.kloply.tema.TombolBulat
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolPilihan
 import app.kloply.tema.TombolUtama
@@ -400,26 +396,6 @@ private fun IsianJumlah(
 }
 
 @Composable
-private fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, onClick: () -> Unit) {
-    val w = Kloply.warna
-    val getar = LocalHapticFeedback.current
-    Box(
-        Modifier
-            .size(56.dp)
-            .alpha(if (aktif) 1f else 0.45f)
-            .clip(CircleShape)
-            .background(w.kartu)
-            .border(1.dp, w.garisIsian, CircleShape)
-            .clickable(enabled = aktif, role = Role.Button) {
-                // Getar halus hanya ada mulai Android 14; di bawahnya lebih baik tanpa getar (02_motion_interaksi.md).
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) getar.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                onClick()
-            },
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), tint = w.teks) }
-}
-
-@Composable
 private fun PilihBahan(hitungan: HitunganStok, onTutup: () -> Unit, onPilih: (Int) -> Unit) {
     val w = Kloply.warna
     Lembar(stringResource(R.string.isi_pilih), stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), onTutup) {
@@ -482,42 +458,5 @@ private fun TempatLain(b: BahanHitung, disini: Double, onTutup: () -> Unit, onTa
         TombolUtama(
             stringResource(R.string.lain_tambahkan), Modifier.padding(top = if (nilai == null) 8.dp else 24.dp).fillMaxWidth(), siap = nilai != null,
         ) { if (nilai == null) diminta = true else onTambah(tempat.trim(), nilai) }
-    }
-}
-
-@Composable
-private fun IsianTeks(
-    label: String,
-    contoh: String,
-    teks: String,
-    onUbah: (String) -> Unit,
-    papanKetik: KeyboardOptions,
-    modifier: Modifier,
-) {
-    val w = Kloply.warna
-    val bentuk = RoundedCornerShape(12.dp)
-    var fokus by remember { mutableStateOf(false) }
-    Column(modifier) {
-        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
-        BasicTextField(
-            teks, onUbah,
-            Modifier
-                .padding(top = 8.dp)
-                .fillMaxWidth()
-                .onFocusChanged { fokus = it.isFocused }
-                .semantics { contentDescription = label }
-                .background(w.kartu, bentuk)
-                .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, bentuk),
-            textStyle = HurufKloply.isi.copy(color = w.teks),
-            singleLine = true,
-            cursorBrush = SolidColor(w.aksen),
-            keyboardOptions = papanKetik,
-            decorationBox = { isi ->
-                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
-                    if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)
-                    isi()
-                }
-            },
-        )
     }
 }

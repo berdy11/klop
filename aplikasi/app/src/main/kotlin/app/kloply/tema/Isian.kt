@@ -1,0 +1,184 @@
+package app.kloply.tema
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.kloply.R
+import app.kloply.mesin.angka
+import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.gantiPecahan
+
+private val SudutIsian = RoundedCornerShape(16.dp)
+
+@Composable
+fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, onClick: () -> Unit) {
+    val w = Kloply.warna
+    val getar = LocalHapticFeedback.current
+    Box(
+        Modifier
+            .size(56.dp)
+            .alpha(if (aktif) 1f else 0.45f)
+            .clip(CircleShape)
+            .background(w.kartu)
+            .border(1.dp, w.garisIsian, CircleShape)
+            .clickable(enabled = aktif, role = Role.Button) {
+                // Getar halus hanya ada mulai Android 14; di bawahnya lebih baik tanpa getar (02_motion_interaksi.md).
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) getar.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                onClick()
+            },
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(ikon), nama, Modifier.size(24.dp), tint = w.teks) }
+}
+
+/**
+ * Jumlah di dalam lembar: selalu bisa diketik (butir 72), "+" dan "−" untuk koreksi kecil.
+ * Tidak pernah menjadi 0; ¼ ½ ¾ mengganti pecahannya. [baru]: angka 1 bawaan belum disentuh.
+ */
+@Composable
+fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String) -> Unit, modifier: Modifier = Modifier) {
+    val w = Kloply.warna
+    val nilai = bacaAngka(teks)?.takeIf { it > 0 }
+    val nama = stringResource(R.string.catat_jumlah)
+    var fokus by remember { mutableStateOf(false) }
+    var isian by remember { mutableStateOf(TextFieldValue(teks)) }
+    if (isian.text != teks) isian = TextFieldValue(teks, TextRange(teks.length))
+    LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TombolBulat(R.drawable.ic_kurang, stringResource(R.string.isi_kurang), nilai != null && nilai > 1) { onUbah(angka(nilai!! - 1)) }
+            BasicTextField(
+                isian, { isian = it; if (it.text != teks) onUbah(it.text) },
+                Modifier.weight(1f).onFocusChanged { fokus = it.isFocused }.semantics { contentDescription = nama }
+                    .background(w.kartu, SudutIsian)
+                    .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, SudutIsian),
+                textStyle = HurufKloply.angkaIsian.copy(color = w.teks, textAlign = TextAlign.Center),
+                singleLine = true, cursorBrush = SolidColor(w.aksen),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                decorationBox = { isi ->
+                    Column(
+                        Modifier.heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        isi()
+                        if (satuan.isNotEmpty()) {
+                            Text(satuan, Modifier.clearAndSetSemantics {}, style = HurufKloply.keterangan, color = w.teks2, maxLines = 1)
+                        }
+                    }
+                },
+            )
+            TombolBulat(R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true) { onUbah(angka((nilai ?: 0.0) + 1)) }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("¼" to 0.25, "½" to 0.5, "¾" to 0.75, stringResource(R.string.isi_utuh) to 0.0).forEach { (tulisan, bagian) ->
+                TombolPilihan(tulisan, Modifier.weight(1f)) {
+                    onUbah(angka(gantiPecahan(if (baru && bagian > 0) 0.0 else nilai ?: 0.0, bagian)))
+                }
+            }
+        }
+    }
+}
+
+/** Pilihan yang turun utuh ke baris berikutnya, tidak pernah pecah di tengah kata (butir 66). */
+@Composable
+fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
+    val w = Kloply.warna
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        pilihan.forEach { p ->
+            val aktif = p == terpilih
+            Box(
+                Modifier
+                    .clip(SudutPilihan)
+                    .background(if (aktif) w.aksenPucat else w.kartu)
+                    .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.5f) else w.garis, SudutPilihan)
+                    .selectable(aktif, role = Role.RadioButton) { onPilih(p) }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(p, style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks) }
+        }
+    }
+}
+
+@Composable
+fun IsianTeks(
+    label: String,
+    contoh: String,
+    teks: String,
+    onUbah: (String) -> Unit,
+    papanKetik: KeyboardOptions,
+    modifier: Modifier,
+) {
+    val w = Kloply.warna
+    val bentuk = RoundedCornerShape(12.dp)
+    var fokus by remember { mutableStateOf(false) }
+    Column(modifier) {
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        BasicTextField(
+            teks, onUbah,
+            Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+                .onFocusChanged { fokus = it.isFocused }
+                .semantics { contentDescription = label }
+                .background(w.kartu, bentuk)
+                .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, bentuk),
+            textStyle = HurufKloply.isi.copy(color = w.teks),
+            singleLine = true,
+            cursorBrush = SolidColor(w.aksen),
+            keyboardOptions = papanKetik,
+            decorationBox = { isi ->
+                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)
+                    isi()
+                }
+            },
+        )
+    }
+}

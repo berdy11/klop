@@ -19,14 +19,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
@@ -67,7 +71,7 @@ import app.kloply.R
 
 val SudutKartu = RoundedCornerShape(24.dp)
 private val SudutTombol = RoundedCornerShape(16.dp)
-private val SudutPilihan = RoundedCornerShape(12.dp)
+internal val SudutPilihan = RoundedCornerShape(12.dp)
 
 /** Satu sumber jarak tepi (butir 66 dan 80): 24 dp, 16 dp di HP sempit, kolom 600 dp di layar lebar. */
 @Composable
@@ -274,7 +278,14 @@ fun PesanBawah(keadaan: SnackbarHostState, modifier: Modifier = Modifier) {
 /** Lembar bawah: judul jelas, bisa ditarik, ditutup gestur kembali, dan mengikuti papan ketik. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Lembar(judul: String, keterangan: String?, onTutup: () -> Unit, isi: @Composable ColumnScope.() -> Unit) {
+fun Lembar(
+    judul: String,
+    keterangan: String?,
+    onTutup: () -> Unit,
+    /** Tombol keputusan yang tetap terlihat; hanya isinya yang tergulir. */
+    kaki: (@Composable ColumnScope.() -> Unit)? = null,
+    isi: @Composable ColumnScope.() -> Unit,
+) {
     val w = Kloply.warna
     ModalBottomSheet(
         onDismissRequest = onTutup,
@@ -285,11 +296,19 @@ fun Lembar(judul: String, keterangan: String?, onTutup: () -> Unit, isi: @Compos
         contentColor = w.teks,
     ) {
         Column(Modifier.imePadding().padding(PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp))) {
-            Text(judul, Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
-            if (keterangan != null) {
-                Text(keterangan, Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(judul, Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+                TombolIkon(R.drawable.ic_tutup, stringResource(R.string.umum_tutup), Modifier.offset(x = 12.dp), onClick = onTutup)
             }
-            isi()
+            if (keterangan != null) {
+                Text(keterangan, Modifier.padding(end = 40.dp), style = HurufKloply.kecil, color = w.teks2)
+            }
+            if (kaki == null) {
+                isi()
+            } else {
+                Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = isi)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
+            }
         }
     }
 }
@@ -310,7 +329,7 @@ fun BilahSub(@DrawableRes ikon: Int, namaTombol: String, onTombol: () -> Unit, i
 }
 
 @Composable
-private fun Modifier.garisWaktu(pertama: Boolean, terakhir: Boolean): Modifier {
+fun Modifier.garisWaktu(pertama: Boolean, terakhir: Boolean): Modifier {
     val w = Kloply.warna
     return drawBehind {
         val x = 28.dp.toPx()

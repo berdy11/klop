@@ -1,0 +1,344 @@
+package app.kloply.layar
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.kloply.BukuCatatan
+import app.kloply.Catatan
+import app.kloply.Contoh
+import app.kloply.JenisCatatan
+import app.kloply.R
+import app.kloply.mesin.angka
+import app.kloply.mesin.jam
+import app.kloply.mesin.rupiah
+import app.kloply.mesin.waktu
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.JudulBagian
+import app.kloply.tema.Kloply
+import app.kloply.tema.Panah
+import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolIkon
+import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolPilihan
+import app.kloply.tema.garisWaktu
+import app.kloply.tema.hurufBesar
+import app.kloply.tema.kaca
+import app.kloply.tema.sisi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.ZoneId
+
+private enum class Saring(val nama: Int) {
+    HARI(R.string.catat_hari), BELANJA(R.string.catat_belanja), TERBUANG(R.string.catat_terbuang)
+}
+
+private fun jumlahSatuan(c: Catatan) = "${angka(c.jumlah)}\u00A0${c.satuan}"
+
+@Composable
+fun LayarCatat(
+    buku: BukuCatatan,
+    pesan: SnackbarHostState,
+    ruang: PaddingValues,
+    /** Datang dari "Catat belanja" di Beranda: lembarnya langsung terbuka. */
+    bukaBelanja: Boolean = false,
+    onTerbuka: () -> Unit = {},
+) {
+    val w = Kloply.warna
+    val tepi = Modifier.padding(horizontal = sisi())
+    val teks = LocalResources.current
+    val lingkup = rememberCoroutineScope()
+    var borang by rememberSaveable(stateSaver = Borang.Penyimpan) { mutableStateOf<Borang?>(null) }
+    var saring by rememberSaveable { mutableStateOf(Saring.HARI) }
+    var banyak by rememberSaveable(saring) { mutableIntStateOf(20) }
+    var disorot by remember { mutableStateOf<String?>(null) }
+    // Catatan dari "Simpan, lalu catat lagi" selama lembarnya masih terbuka.
+    val beruntun = remember { mutableStateListOf<Catatan>() }
+
+    LaunchedEffect(bukaBelanja) {
+        if (bukaBelanja) {
+            borang = Borang(JenisCatatan.BELANJA)
+            onTerbuka()
+        }
+    }
+
+    fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
+        lingkup.launch {
+            pesan.currentSnackbarData?.dismiss()
+            if (pesan.showSnackbar(isi, teks.getString(tombol)) == SnackbarResult.ActionPerformed) aksi()
+        }
+    }
+
+    fun buka(b: Borang) {
+        pesan.currentSnackbarData?.dismiss()
+        beruntun.clear()
+        borang = b
+    }
+
+    fun simpanBaru(b: Borang): Catatan =
+        buku.tambah(b.jenis, b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir())
+
+    fun kabariBaru(semua: List<Catatan>) {
+        val c = semua.last()
+        saring = Saring.HARI
+        disorot = c.id
+        val isi = when {
+            semua.size > 1 -> teks.getString(R.string.catat_banyak_tersimpan, semua.size)
+            c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, rupiah(c.nilaiRp ?: 0))
+            else -> teks.getString(R.string.catat_tersimpan, c.nama, jumlahSatuan(c))
+        }
+        kabari(isi, R.string.umum_urungkan) { semua.forEach(buku::hapus) }
+    }
+
+    fun simpan(b: Borang) {
+        // Ketukan kedua saat lembarnya sedang menutup diabaikan (butir 86).
+        if (borang !== b || b.kurang != null) return
+        borang = null
+        val lama = buku.isi.find { it.id == b.ubahId }
+        if (lama != null) {
+            buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir()))
+            disorot = lama.id
+            kabari(teks.getString(R.string.catat_diperbarui), R.string.umum_urungkan) { buku.simpan(lama) }
+        } else {
+            val semua = beruntun.toList() + simpanBaru(b)
+            beruntun.clear()
+            kabariBaru(semua)
+        }
+    }
+
+    fun tutup(b: Borang) {
+        if (borang !== b) return
+        borang = null
+        val semua = beruntun.toList()
+        when {
+            b.berubah -> kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { borang = b }
+            semua.isNotEmpty() -> { beruntun.clear(); kabariBaru(semua) }
+        }
+    }
+
+    val zona = ZoneId.systemDefault()
+    val hariIni = buku.sekarang().atZone(zona).toLocalDate()
+    val tampil = buku.isi.filter {
+        when (saring) {
+            Saring.HARI -> it.saat.atZone(zona).toLocalDate() == hariIni
+            Saring.BELANJA -> it.jenis == JenisCatatan.BELANJA
+            Saring.TERBUANG -> it.jenis != JenisCatatan.BELANJA
+        }
+    }
+
+    LazyColumn(contentPadding = ruang) {
+        item {
+            Column(tepi) {
+                Text(stringResource(R.string.tab_catat), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+                Text(stringResource(R.string.catat_ket), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+            }
+        }
+        item {
+            Row(
+                tepi.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu)
+                    .clickable(role = Role.Button) { buka(Borang(JenisCatatan.BELANJA)) }.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_nota), null, Modifier.size(24.dp), tint = w.teks2)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.belanja_judul), style = HurufKloply.angka, color = w.teks)
+                    Text(stringResource(R.string.belanja_ket), style = HurufKloply.keterangan, color = w.teks3)
+                }
+                Panah()
+            }
+        }
+        item { JudulBagian(stringResource(R.string.catat_terbuang_judul), tepi) }
+        item {
+            Column(tepi.fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+                Kelompok(stringResource(R.string.catat_terbuang_ket), JenisCatatan.entries.filter { it.terbuang }) { buka(Borang(it)) }
+                Kelompok(
+                    stringResource(R.string.catat_dipakai_ket),
+                    listOf(JenisCatatan.MAKAN, JenisCatatan.PROMO, JenisCatatan.TESTER), Modifier.padding(top = 20.dp),
+                ) { buka(Borang(it)) }
+            }
+        }
+        item { PilihSaring(saring, { saring = it }, tepi.padding(top = 32.dp)) }
+        item {
+            Column(tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp).animateContentSize(tween(250))) {
+                if (tampil.isEmpty()) Kosong(saring)
+                val terlihat = tampil.take(banyak)
+                terlihat.forEachIndexed { i, c ->
+                    key(c.id) {
+                        BarisCatatan(
+                            c, zona, saring == Saring.HARI, i == 0, i == terlihat.lastIndex, c.id == disorot, { disorot = null },
+                            onUbah = { buka(Borang.dari(c)) },
+                            onHapus = {
+                                buku.hapus(c)
+                                kabari(teks.getString(R.string.catat_dihapus, c.nama), R.string.umum_urungkan) {
+                                    buku.simpan(c)
+                                    disorot = c.id
+                                }
+                            },
+                        )
+                    }
+                }
+                if (tampil.size > banyak) {
+                    TombolKedua(
+                        stringResource(R.string.catat_lihat_lagi, minOf(20, tampil.size - banyak)),
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                    ) { banyak += 20 }
+                }
+            }
+        }
+    }
+
+    borang?.let { b ->
+        val contoh = if (b.belanja) Contoh.belanja else Contoh.terbuang
+        LembarCatat(
+            b, remember(b) { buku.pilihan(b.belanja, contoh) },
+            beruntun.map { "${it.nama} ${jumlahSatuan(it)}" },
+            onTutup = { tutup(b) }, onSimpan = { simpan(b) },
+            onLagi = {
+                if (borang === b && b.kurang == null) {
+                    beruntun.add(simpanBaru(b))
+                    borang = Borang(b.jenis)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun Kelompok(judul: String, jenis: List<JenisCatatan>, modifier: Modifier = Modifier, onPilih: (JenisCatatan) -> Unit) {
+    Column(modifier) {
+        Text(judul, style = HurufKloply.keterangan.copy(lineBreak = LineBreak.Heading), color = Kloply.warna.teks3)
+        FlowRow(
+            Modifier.padding(top = 8.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) { jenis.forEach { j -> TombolPilihan(stringResource(j.nama), Modifier.weight(1f), HurufKloply.kecil) { onPilih(j) } } }
+    }
+}
+
+/** Pilihan aktif berlatar jingga muda; lebar tiap pilihan sama. */
+@Composable
+private fun PilihSaring(terpilih: Saring, onPilih: (Saring) -> Unit, modifier: Modifier) {
+    val w = Kloply.warna
+    Row(
+        modifier.fillMaxWidth().background(w.cekung, RoundedCornerShape(16.dp)).padding(4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Saring.entries.forEach { s ->
+            val aktif = s == terpilih
+            val latar by animateColorAsState(if (aktif) w.aksenPucat else w.aksenPucat.copy(alpha = 0f), tween(200), label = "saring")
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(latar)
+                    .selectable(aktif, role = Role.Tab) { onPilih(s) }.heightIn(min = 48.dp).padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(s.nama), style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Kosong(saring: Saring) {
+    val w = Kloply.warna
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(if (saring == Saring.HARI) R.string.catat_kosong_hari else R.string.catat_kosong),
+            style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(if (saring == Saring.TERBUANG) R.string.catat_kosong_terbuang else R.string.catat_kosong_ket),
+            Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun BarisCatatan(
+    c: Catatan,
+    zona: ZoneId,
+    hariIni: Boolean,
+    pertama: Boolean,
+    terakhir: Boolean,
+    disorot: Boolean,
+    onSudahDisorot: () -> Unit,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+) {
+    val w = Kloply.warna
+    val sorot by animateColorAsState(w.aksenPucat.copy(alpha = if (disorot) 0.6f else 0f), tween(400), label = "sorot")
+    if (disorot) LaunchedEffect(Unit) { delay(1200); onSudahDisorot() }
+    val saat = c.saat.atZone(zona)
+    val jenis = stringResource(c.jenis.nama)
+    val sebab = if (c.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.lowercase()) else jenis
+    val harga = c.nilaiRp?.let(::rupiah) ?: stringResource(R.string.catat_tanpa_harga)
+    val tumpuk = hurufBesar()
+    Row(Modifier.fillMaxWidth().background(sorot).garisWaktu(pertama, terakhir).padding(start = 40.dp, end = 8.dp)) {
+        Row(
+            Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.catat_ubah), role = Role.Button, onClick = onUbah)
+                .heightIn(min = 56.dp).padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(c.nama, style = HurufKloply.kecil, color = w.teks)
+                Text(
+                    "${if (hariIni) jam(saat.toLocalTime(), zona) else waktu(saat)} · $sebab · ${jumlahSatuan(c)}",
+                    style = HurufKloply.keterangan.copy(lineBreak = LineBreak.Heading), color = w.teks3,
+                )
+                if (tumpuk) Harga(harga, c.nilaiRp != null)
+            }
+            if (!tumpuk) Harga(harga, c.nilaiRp != null)
+        }
+        TombolIkon(R.drawable.ic_hapus, stringResource(R.string.catat_hapus, c.nama), onClick = onHapus)
+    }
+}
+
+@Composable
+private fun Harga(teks: String, ada: Boolean) {
+    val w = Kloply.warna
+    Text(teks, style = if (ada) HurufKloply.angka else HurufKloply.keterangan, color = if (ada) w.teks else w.teks3)
+}

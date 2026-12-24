@@ -83,7 +83,7 @@ object Contoh {
             ),
             BarisBahan(
                 "Es krim vanila", "bak",
-                PeriodeBahan(3.0, 145_000.0, stokAkhir = 2.0, seharusnya = 1.0), normal,
+                PeriodeBahan(3.0, 95_000.0, stokAkhir = 2.0, seharusnya = 1.0), normal,
             ),
         ),
     )
@@ -114,5 +114,14 @@ object Contoh {
         RiwayatHitung(Instant.parse("2026-12-18T14:34:00Z"), 15, "Rina"),
         RiwayatHitung(Instant.parse("2026-12-11T14:40:00Z"), 15, "Dimas"),
         RiwayatHitung(Instant.parse("2026-12-04T14:31:00Z"), 15, "Rina"),
+    )
+
+    val belanja = listOf(
+        PilihanCepat("Susu UHT full cream", "kotak", 18_500.0), PilihanCepat("Gula aren cair", "botol", 58_000.0),
+        PilihanCepat("Espresso blend", "pak", 210_000.0), PilihanCepat("Es krim vanila", "bak", 95_000.0),
+    )
+    val terbuang = listOf(
+        PilihanCepat("Susu UHT full cream", "kotak", 18_500.0), PilihanCepat("Kopi susu gula aren", "gelas", 9_405.0),
+        PilihanCepat("Es krim vanila", "bak", 95_000.0), PilihanCepat("Roti tawar", "bungkus", 16_000.0),
     )
 }

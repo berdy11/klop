@@ -1,0 +1,167 @@
+package app.kloply.layar
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.kloply.PilihanCepat
+import app.kloply.R
+import app.kloply.mesin.NilaiHarga
+import app.kloply.mesin.nilaiHarga
+import app.kloply.mesin.rupiah
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianTeks
+import app.kloply.tema.Kloply
+import app.kloply.tema.Lembar
+import app.kloply.tema.PengaturJumlah
+import app.kloply.tema.PilihanTunggal
+import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolUtama
+import kotlin.math.roundToLong
+
+private val satuanUmum = listOf("pak", "kg", "liter", "botol", "butir", "ikat")
+
+@Composable
+fun LembarCatat(
+    b: Borang,
+    pilihan: List<PilihanCepat>,
+    /** Yang sudah tersimpan lewat "Simpan, lalu catat lagi". */
+    tercatat: List<String>,
+    onTutup: () -> Unit,
+    onSimpan: () -> Unit,
+    onLagi: () -> Unit,
+) {
+    val w = Kloply.warna
+    val kurang = b.kurang
+    var diminta by remember(b) { mutableStateOf(false) }
+    val jenis = stringResource(b.jenis.nama)
+    Lembar(
+        when {
+            b.ubahId != null -> b.namaAkhir
+            b.belanja -> stringResource(R.string.belanja_judul)
+            b.jenis.terbuang -> stringResource(R.string.terbuang_judul, jenis.lowercase())
+            else -> stringResource(R.string.dipakai_judul, jenis.lowercase())
+        },
+        when {
+            b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.lowercase()) else jenis
+            b.belanja -> null
+            b.jenis.terbuang -> stringResource(R.string.catat_terbuang_ket)
+            else -> stringResource(R.string.catat_dipakai_ket)
+        },
+        onTutup,
+        kaki = {
+            if (kurang != null) {
+                Text(
+                    stringResource(
+                        when (kurang) {
+                            Kurang.BAHAN -> R.string.kurang_bahan
+                            Kurang.NAMA -> R.string.kurang_nama
+                            Kurang.SATUAN -> R.string.kurang_satuan
+                            Kurang.JUMLAH -> R.string.kurang_jumlah
+                            Kurang.TOTAL -> R.string.kurang_total
+                        },
+                    ),
+                    Modifier.fillMaxWidth().semantics { if (diminta) liveRegion = LiveRegionMode.Polite },
+                    style = HurufKloply.kecil, color = if (diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
+                )
+            }
+            val total = if (b.belanja) b.nilaiTotal else null
+            TombolUtama(
+                if (total != null) stringResource(R.string.catat_simpan_total, rupiah(total)) else stringResource(R.string.umum_simpan),
+                Modifier.fillMaxWidth(), siap = kurang == null,
+            ) { if (kurang == null) onSimpan() else diminta = true }
+            if (!b.belanja && b.ubahId == null) {
+                TombolKedua(stringResource(R.string.catat_lagi), Modifier.fillMaxWidth()) {
+                    if (kurang == null) onLagi() else diminta = true
+                }
+            }
+        },
+    ) {
+        if (tercatat.isNotEmpty()) {
+            Text(
+                stringResource(R.string.catat_tercatat, tercatat.size, tercatat.joinToString(", ")),
+                Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                style = HurufKloply.kecil, color = w.amanTeks,
+            )
+        }
+        if (b.ubahId == null) PilihNama(b, pilihan)
+        Label(stringResource(if (b.belanja) R.string.belanja_jumlah else R.string.catat_jumlah))
+        PengaturJumlah(b.jumlah, b.satuan, b.jumlahBaru, b::ubahJumlah)
+        if (b.belanja) {
+            IsianTeks(
+                stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh), b.total, b::ubahTotal,
+                KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
+            )
+            TanyaHarga(b)
+        }
+    }
+}
+
+@Composable
+private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
+    val lainnya = stringResource(R.string.catat_lainnya)
+    Label(stringResource(if (b.belanja) R.string.belanja_bahan else R.string.catat_bahan))
+    PilihanTunggal(
+        pilihan.map { it.nama } + lainnya,
+        if (b.lainnya) lainnya else b.pilihan?.nama,
+        { nama -> b.pilih(pilihan.find { it.nama == nama }) },
+    )
+    AnimatedVisibility(b.lainnya) {
+        Column {
+            IsianTeks(
+                stringResource(R.string.catat_nama), stringResource(R.string.catat_nama_contoh), b.nama, { b.nama = it },
+                KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
+            )
+            Label(stringResource(R.string.catat_satuan))
+            PilihanTunggal(satuanUmum, b.satuanLain, { b.satuanLain = it })
+        }
+    }
+}
+
+@Composable
+private fun Label(teks: String) =
+    Text(teks, Modifier.padding(top = 20.dp, bottom = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+
+/** Hanya bertanya; pengguna tetap boleh menyimpan angkanya. */
+@Composable
+private fun TanyaHarga(b: Borang) {
+    val w = Kloply.warna
+    val total = b.nilaiTotal ?: return
+    val jumlah = b.nilaiJumlah ?: return
+    if (b.satuan.isEmpty()) return
+    val lama = b.pilihan?.harga
+    val hargaLama = lama?.let { rupiah(it.roundToLong()) }.orEmpty()
+    val hasil = nilaiHarga(total, jumlah, lama)
+    Text(
+        when (hasil) {
+            NilaiHarga.Wajar -> stringResource(R.string.harga_per, rupiah((total / jumlah).roundToLong()), b.satuan)
+            is NilaiHarga.Naik -> stringResource(R.string.harga_naik, hasil.persen, hargaLama, b.satuan)
+            is NilaiHarga.Jauh ->
+                if (lama == null) stringResource(R.string.harga_kecil) else stringResource(R.string.harga_jauh, hargaLama, b.satuan)
+        },
+        Modifier.padding(top = 8.dp).semantics { if (hasil != NilaiHarga.Wajar) liveRegion = LiveRegionMode.Polite },
+        style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),
+        color = if (hasil == NilaiHarga.Wajar) w.teks3 else w.sedangTeks,
+    )
+    (hasil as? NilaiHarga.Jauh)?.usul?.let { usul ->
+        TombolKedua(stringResource(R.string.harga_usul, rupiah(usul)), Modifier.padding(top = 8.dp)) { b.ubahTotal(rupiah(usul)) }
+    }
+}
