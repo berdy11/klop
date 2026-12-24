@@ -1,4 +1,5 @@
 # Halaman karyawan di Safari iPhone (Simulator Xcode), termasuk papan ketiknya. Server palsu, tidak menghubungi server sungguhan.
+# GitHub kadang tidak punya mesin Apple yang kosong dan membatalkan ujinya; jalankan lagi saja.
 name: Halaman hitung di iPhone
 
 on:
@@ -15,42 +16,24 @@ concurrency:
 
 jobs:
   simulator:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Layar terkecil dengan iOS 18, yang masih banyak dipakai, dan iPhone berponi dengan iOS terbaru.
-          - { nama: layar-kecil, mesin: macos-15, pilih: 'map(select(.v[0] == 18 and (.name | test("SE")))) | max_by(.v)' }
-          - { nama: ios-terbaru, mesin: macos-26, pilih: 'map(select(.name | test("SE|Air|Max|Plus|e$") | not)) | max_by([.v, .name])' }
-    name: ${{ matrix.nama }}
-    runs-on: ${{ matrix.mesin }} # dua jenis, karena antreannya kadang penuh dan ujinya lalu dibatalkan GitHub
-    timeout-minutes: 45
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - name: Siapkan Xcode dan iPhone
-        env: { PILIH: "${{ matrix.pilih }}" }
+      - name: Siapkan Xcode
         run: |
           x=/Applications/Xcode_26.2.app; [ -d "$x" ] || x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
           sudo xcode-select -s "$x"; xcodebuild -version
           brew install --quiet xcodegen
+          (cd web/uji/iphone && xcodegen --quiet)
           xcrun simctl list devices available -j | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | (.key | capture("iOS-(?<a>[0-9]+)-(?<b>[0-9]+)") | [(.a | tonumber), (.b | tonumber)]) as $v | .value[] | select(.name | startswith("iPhone")) | {v: $v, name, udid}]' >hp.json
           jq -c 'map([.v, .name])' hp.json
-          jq -c "$PILIH" hp.json | tee pilihan.json
-          udid=$(jq -r .udid pilihan.json); echo "UDID=$udid" >>"$GITHUB_ENV"
-          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
-          # Perkenalan papan ketik iOS menutupi hurufnya saat pertama dibuka.
-          xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
-      - name: Mengisi hitungan
-        run: |
-          nohup node web/uji/ponsel.mjs >alamat.txt 2>&1 &
-          sleep 3; mkdir -p hasil; cat alamat.txt
-          (cd web/uji/iphone && xcodegen --quiet)
-          export TEST_RUNNER_ALAMAT="$(head -1 alamat.txt)" TEST_RUNNER_HASIL="$PWD/hasil"
-          xcodebuild test -project web/uji/iphone/Halaman.xcodeproj -scheme Halaman -destination "id=$UDID" -resultBundlePath uji.xcresult >xcode.txt 2>&1 || kode=$?
-          grep -E "^(LOLOS|GAGAL|CATATAN)|error:|\*\* TEST|Test Case" xcode.txt || true
-          echo "Yang diterima server uji:"; cat alamat.txt | tail -n +2
-          grep -q '^{"versi":1,"nama":"Rani","jumlah":\[12,3\]' alamat.txt || { echo "GAGAL kiriman tidak sama"; kode=1; }
-          exit ${kode:-0}
+      # Layar terkecil dengan iOS 18, yang masih banyak dipakai, dan iPhone berponi dengan iOS terbaru.
+      - name: iPhone layar kecil
+        run: sh web/uji/iphone/uji.sh layar-kecil 'map(select(.v[0] == 18 and (.name | test("SE")))) | max_by(.v)'
+      - name: iPhone dengan iOS terbaru
+        if: always()
+        run: sh web/uji/iphone/uji.sh ios-terbaru 'map(select(.name | test("SE|Air|Max|Plus|e$") | not)) | max_by([.v, .name])'
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "iphone-${{ matrix.nama }}", path: "hasil\nxcode.txt", retention-days: 14 }
+        with: { name: iphone, path: hasil, retention-days: 14 }
