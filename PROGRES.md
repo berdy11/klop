@@ -86,7 +86,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Link hitung: lancar dicoba pemilik lewat WhatsApp (25 Des 2026). Berikutnya: pemilik mencoba lagi kolom nama, dan melihat ketiga kartu link di WhatsApp dengan APK baru. iPhone sungguhan belum dicoba. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Link hitung: lancar dicoba pemilik lewat WhatsApp (25 Des 2026). Berikutnya: pemilik mencoba lagi kolom nama. Ketiga kartu link di WhatsApp sudah disetujui. iPhone sungguhan belum dicoba. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
@@ -114,8 +114,8 @@ Cara memperbarui:
 Permintaan pemilik: pakai ketiga kartu bergantian, tambahkan logo lengkap (dengan tulisan kloply) di semuanya tanpa mengubah yang lain di kartu ketiga, dan tanyakan apakah link bisa diganti tombol. Dasar: panduan Meta tentang pratinjau link, tombol link, dan harga (`server/relay/README.md` bagian Kartu di WhatsApp). File: `web/hitung/` (`index.html`, `sw.js`, `kartu-*.jpg`), `web/rakit.sh`, `web/uji/`, `aplikasi/` (`LinkHitung.kt`, `LembarLink.kt`), `desain/kartu-link/`.
 
 - **Bergantian:** kartu 1, 2, 3, lalu 1 lagi, setiap kali link dibagikan atau disalin. Urutannya diingat setelah aplikasinya ditutup. Link yang sama tetap membuka hitungan yang sama.
-- **Sudah terbit dan diperiksa:** ketiga alamat di `go.kloply.cloud` menyebut gambarnya masing-masing, dan ketiga gambarnya terbuka. APK: rakitan 51636506375 (commit `b963c12`), semua tes lolos. Tampilannya di WhatsApp sungguhan belum dilihat.
-- **Tombol:** tidak bisa di WhatsApp biasa. Sebagai gantinya, judul kartunya "Ketuk untuk mulai hitung" dan keterangannya "Cukup dari HP-mu, tanpa akun dan tanpa aplikasi." ([D], perlu disetujui pemilik).
+- **Sudah terbit dan diperiksa:** ketiga alamat di `go.kloply.cloud` menyebut gambarnya masing-masing, dan ketiga gambarnya terbuka. APK: rakitan 51636506375 (commit `b963c12`), semua tes lolos. Tampilannya di WhatsApp sudah dilihat pemilik: "sudah bagus" (25 Des 2026).
+- **Tombol:** tidak bisa di WhatsApp biasa. Sebagai gantinya, judul kartunya "Ketuk untuk mulai hitung" dan keterangannya "Cukup dari HP-mu, tanpa akun dan tanpa aplikasi." (ikut dilihat pemilik, 25 Des 2026).
 - **Kartu periksa perilaku:** (1) karyawan yang menerima chat; (2) di mana saja; (3) seluruh kartu bisa diketuk satu jempol; (4) dipahami sekali lirik; (5) satu ketukan, sama seperti sebelumnya; (6) dan (7) tanpa membaca pun kartunya bisa diketuk; (8) tidak ada yang perlu diingat; (9) dan (10) tidak berubah; (11) gambarnya sekitar 60 KB, dan bila tidak termuat, link di pesannya tetap ada; (12) logo dan alamatnya terlihat; (13) gambarnya berganti supaya tidak membosankan; (14) dasarnya panduan Meta, sedangkan apakah kartu tampil besar atau kecil ditentukan WhatsApp.
 
 ### 25 Des 2026: papan ketik di halaman karyawan, dan tiga ide kartu link
