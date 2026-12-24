@@ -24,7 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.kloply.R
+import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import kotlin.math.roundToInt
@@ -79,6 +80,7 @@ private object TahanSisa : NestedScrollConnection {
 @Composable
 private fun Roda(nilai: Int, banyak: Int, nama: String, baris: Dp, kali: Int = 1, onUbah: (Int) -> Unit) {
     val w = Kloply.warna
+    val umpan = Kloply.umpan
     val lingkup = rememberCoroutineScope()
     val keadaan = rememberLazyListState(nilai)
     val setengah = with(LocalDensity.current) { baris.toPx() / 2 }
@@ -86,7 +88,13 @@ private fun Roda(nilai: Int, banyak: Int, nama: String, baris: Dp, kali: Int = 1
         derivedStateOf { (keadaan.firstVisibleItemIndex + if (keadaan.firstVisibleItemScrollOffset > setengah) 1 else 0).coerceAtMost(banyak - 1) }
     }
     val kabari by rememberUpdatedState(onUbah)
-    LaunchedEffect(keadaan) { snapshotFlow { tengah }.collect { kabari(it) } }
+    LaunchedEffect(keadaan) {
+        // Yang pertama adalah letak awalnya, bukan gerakan jari.
+        snapshotFlow { tengah }.collectIndexed { i, t ->
+            if (i > 0) umpan(Bunyi.RODA)
+            kabari(t)
+        }
+    }
     LazyColumn(
         Modifier
             .width(96.dp)
@@ -108,7 +116,7 @@ private fun Roda(nilai: Int, banyak: Int, nama: String, baris: Dp, kali: Int = 1
                 Modifier.fillMaxWidth().height(baris).clickable(null, null) { lingkup.launch { keadaan.animateScrollToItem(i) } },
                 contentAlignment = Alignment.Center,
             ) {
-                val pas = i == tengah
+                val pas by remember { derivedStateOf { i == tengah } }
                 Text(duaAngka(i * kali), style = if (pas) HurufKloply.namaHitung else HurufKloply.layar, color = if (pas) w.teks else w.teks2)
             }
         }
@@ -118,10 +126,10 @@ private fun Roda(nilai: Int, banyak: Int, nama: String, baris: Dp, kali: Int = 1
 private fun duaAngka(n: Int) = n.toString().padStart(2, '0')
 
 private fun Modifier.pudarAtasBawah(): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
-        drawContent()
-        drawRect(
-            Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Black, 0.6f to Color.Black, 1f to Color.Transparent),
-            blendMode = BlendMode.DstIn,
-        )
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
+        val pudar = Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Black, 0.6f to Color.Black, 1f to Color.Transparent)
+        onDrawWithContent {
+            drawContent()
+            drawRect(pudar, blendMode = BlendMode.DstIn)
+        }
     }

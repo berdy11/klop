@@ -72,11 +72,15 @@ import app.kloply.mesin.tanggalRentang
 import app.kloply.susunRapor
 import app.kloply.tema.BilahSub
 import app.kloply.tema.ChipPilihan
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarBila
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
@@ -196,11 +200,11 @@ fun LayarRapor(daftar: DaftarMenu, jual: BukuPenjualan, kelompok: Kelompok, onKe
         }
     }
 
-    if (pilihRentang && rentang != null) {
-        LembarRentang(rentang, hari, jual.hariIni(), { pilihRentang = false }) { dipilih = it; pilihRentang = false }
+    LembarUntuk(rentang.takeIf { pilihRentang }) { r ->
+        LembarRentang(r, hari, jual.hariIni(), { pilihRentang = false }) { dipilih = it; pilihRentang = false }
     }
-    if (cara) LembarCaraRapor(rapor) { cara = false }
-    simulasi?.let { id ->
+    LembarBila(cara) { LembarCaraRapor(rapor) { cara = false } }
+    LembarUntuk(simulasi) { id ->
         val n = rapor.hasil.menu.find { it.menu.id == id }
         if (n != null) LembarSimulasi(n, rapor, daftar.menu(id)?.hargaJual ?: n.menu.harga) { simulasi = null }
     }
@@ -357,6 +361,7 @@ private fun BelumBisaRapor(r: RaporKelompok, belumPernah: Boolean, modifier: Mod
     val w = Kloply.warna
     val (judul, isi) = alasanRapor(r, belumPernah)
     Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 20.dp)) {
+        GambarKosong(Ilustrasi.RAPOR, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp))
         Text(judul, Modifier.padding(horizontal = 20.dp).semantics { heading() }, style = HurufKloply.kartu, color = w.teks)
         Text(isi, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = HurufKloply.kecil, color = w.teks2)
         when (r.belum) {

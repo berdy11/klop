@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,10 +40,14 @@ import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.waktu
+import app.kloply.tema.Bunyi
 import app.kloply.tema.ButirWaktu
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
@@ -126,6 +131,7 @@ fun LayarHitung(
                     Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
                 )
                 if (hitungan.total == 0) {
+                    GambarKosong(Ilustrasi.BAHAN, Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 4.dp))
                     TombolUtama(stringResource(R.string.lapor_buka_menu), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onMenu)
                     return@Column
                 }
@@ -184,8 +190,8 @@ fun LayarHitung(
         }
     }
 
-    dibuka?.let { i ->
-        val h = riwayat.isi.find { it.id == i.id } ?: return@let
+    LembarUntuk(dibuka) { i ->
+        val h = remember(i) { riwayat.isi.find { it.id == i.id } } ?: return@LembarUntuk
         LembarHitungan(
             h, i, waktu(h.saat.atZone(zona)),
             onTutup = {
@@ -199,6 +205,7 @@ fun LayarHitung(
                     dibuka = null
                     if (i.berubah(h)) {
                         riwayat.taruh(h.copy(isi = i.hasil(h)))
+                        umpan(Bunyi.SIMPAN)
                         kabari(teks.getString(R.string.hitung_diperbarui), R.string.umum_urungkan) { riwayat.taruh(h) }
                     }
                 }
@@ -207,6 +214,7 @@ fun LayarHitung(
                 if (dibuka === i) {
                     dibuka = null
                     riwayat.hapus(h)
+                    umpan(Bunyi.HAPUS)
                     kabari(teks.getString(R.string.hitung_dihapus, tanggal(h.sampai)), R.string.umum_urungkan) { riwayat.taruh(h) }
                 }
             },

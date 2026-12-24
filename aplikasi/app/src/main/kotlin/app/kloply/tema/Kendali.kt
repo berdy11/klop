@@ -91,6 +91,7 @@ fun BarisSakelar(
     bisaDiubah: Boolean = true,
 ) {
     val w = Kloply.warna
+    val umpan = Kloply.umpan
     val sumber = remember { MutableInteractionSource() }
     val ditekan by sumber.collectIsPressedAsState()
     val nyala by animateFloatAsState(if (aktif) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 500f), label = "sakelar")
@@ -98,7 +99,12 @@ fun BarisSakelar(
     Row(
         modifier
             .fillMaxWidth()
-            .toggleable(aktif, sumber, LocalIndication.current, bisaDiubah, Role.Switch, onUbah)
+            .toggleable(aktif, sumber, LocalIndication.current, bisaDiubah, Role.Switch) {
+                // Urutannya dibedakan supaya sakelar Suara sendiri tetap terdengar saat dinyalakan maupun dimatikan.
+                if (!it) umpan(Bunyi.MATI)
+                onUbah(it)
+                if (it) umpan(Bunyi.NYALA)
+            }
             .heightIn(min = 60.dp)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),

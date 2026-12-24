@@ -19,11 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
@@ -47,17 +46,17 @@ fun LayarPerkenalan(
     onMulai: () -> Unit,
 ) {
     val w = Kloply.warna
-    Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
+    Box(Modifier.fillMaxSize().cahayaTepi()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                val gambar = ImageBitmap.imageResource(R.drawable.hero_dua_wadah)
+                val gambar = ImageBitmap.imageResource(R.drawable.hero_dua_garis)
                 Image(
                     // Tepi transparan gambar 1024 px dipotong, supaya jaraknya diatur oleh layar.
-                    remember(gambar) { BitmapPainter(gambar, IntOffset(138, 205), IntSize(748, 639)) },
+                    remember(gambar) { BitmapPainter(gambar, IntOffset(90, 87), IntSize(845, 861)) },
                     contentDescription = null,
                     modifier = Modifier.widthIn(max = 240.dp).fillMaxWidth(),
                     contentScale = ContentScale.FillWidth,
@@ -81,17 +80,24 @@ fun LayarPerkenalan(
 }
 
 /** Cahaya jingga kecil di tepi, hanya untuk layar pembuka dan masuk (aturan pemilik butir 35). Diam, tanpa blur. */
-internal fun DrawScope.cahayaTepi(gelap: Boolean) {
-    fun titik(x: Float, y: Float, jari: Float, warna: Color) {
-        val pusat = Offset(size.width * x, size.height * y)
-        val r = size.width * jari
-        drawCircle(Brush.radialGradient(listOf(warna, warna.copy(alpha = 0f)), pusat, r), r, pusat)
+@Composable
+internal fun Modifier.cahayaTepi(): Modifier {
+    val w = Kloply.warna
+    val kuat = if (w.gelap) 0.45f else 0.8f
+    val koral = if (w.gelap) Color(0xFFC4581C) else Color(0xFFF5A46C)
+    val madu = if (w.gelap) Color(0xFFB0621E) else Color(0xFFFBC478)
+    return background(w.latar).drawWithCache {
+        fun titik(x: Float, y: Float, jari: Float, warna: Color): Triple<Brush, Float, Offset> {
+            val pusat = Offset(size.width * x, size.height * y)
+            val r = size.width * jari
+            return Triple(Brush.radialGradient(listOf(warna, warna.copy(alpha = 0f)), pusat, r), r, pusat)
+        }
+        val semua = listOf(
+            titik(1.05f, 0.63f, 0.34f, madu.copy(alpha = kuat * 0.8f)),
+            titik(1.05f, 0.71f, 0.34f, koral.copy(alpha = kuat)),
+            titik(-0.06f, 0.42f, 0.30f, madu.copy(alpha = kuat * 0.8f)),
+            titik(-0.06f, 0.50f, 0.30f, koral.copy(alpha = kuat)),
+        )
+        onDrawBehind { semua.forEach { (kuas, jari, pusat) -> drawCircle(kuas, jari, pusat) } }
     }
-    val kuat = if (gelap) 0.45f else 0.8f
-    val koral = if (gelap) Color(0xFFC4581C) else Color(0xFFF5A46C)
-    val madu = if (gelap) Color(0xFFB0621E) else Color(0xFFFBC478)
-    titik(1.05f, 0.63f, 0.34f, madu.copy(alpha = kuat * 0.8f))
-    titik(1.05f, 0.71f, 0.34f, koral.copy(alpha = kuat))
-    titik(-0.06f, 0.42f, 0.30f, madu.copy(alpha = kuat * 0.8f))
-    titik(-0.06f, 0.50f, 0.30f, koral.copy(alpha = kuat))
 }

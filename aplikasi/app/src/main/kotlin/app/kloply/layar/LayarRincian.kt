@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -62,10 +63,12 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.waktu
 import app.kloply.samaNama
 import app.kloply.tema.BilahSub
+import app.kloply.tema.Bunyi
 import app.kloply.tema.ButirWaktu
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
@@ -97,6 +100,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
     val w = Kloply.warna
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     val bahan = laporan.bahan.find { it.nama == nama }
     val belum = laporan.sendiri?.belumBisa?.find { it.nama == nama }
     val rincian = bahan?.rincian ?: belum?.rincian
@@ -150,10 +154,10 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
         PesanBawah(pesan, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = sisi(), vertical = 16.dp))
     }
 
-    if (cara && bahan != null) LembarCara(bahan, laporan.rentang, zona) { cara = false }
+    LembarUntuk(bahan.takeIf { cara }) { LembarCara(it, laporan.rentang, zona) { cara = false } }
 
-    borang?.let { b ->
-        val lama = b.ubahId?.let { id -> buku.isi.find { it.id == id } }
+    LembarUntuk(borang) { b ->
+        val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
         LembarCatat(
             b, emptyList(), emptyList(), untuk = stringResource(R.string.rincian_masuk, laporan.rentang),
             onTutup = {
@@ -167,10 +171,12 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     borang = null
                     if (lama != null) {
                         buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir()))
+                        umpan(Bunyi.SIMPAN)
                         kabari(teks.getString(R.string.catat_diperbarui)) { buku.simpan(lama) }
                     } else {
                         // Tepat saat stok dihitung: masih masuk laporan ini, bukan laporan berikutnya.
                         val c = buku.tambah(b.jenis, b.namaAkhir, b.nilaiJumlah!!, b.satuan, b.nilaiAkhir(), rincian?.akhir?.saat ?: buku.sekarang())
+                        umpan(Bunyi.TAMBAH)
                         kabari(teks.getString(R.string.catat_tersimpan, c.nama, jumlah(c.jumlah, c.satuan))) { buku.hapus(c) }
                     }
                 }
@@ -180,6 +186,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     if (borang === b) {
                         borang = null
                         buku.hapus(c)
+                        umpan(Bunyi.HAPUS)
                         kabari(teks.getString(R.string.catat_dihapus, c.nama)) { buku.simpan(c) }
                     }
                 }

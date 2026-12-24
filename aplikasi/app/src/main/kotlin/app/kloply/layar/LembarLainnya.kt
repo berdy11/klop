@@ -45,6 +45,7 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.tulisExcel
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
+import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
@@ -128,7 +129,7 @@ internal fun LembarBatas(batas: String, onUbah: (String) -> Unit, onTutup: () ->
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), kurang == null) { if (kurang == null) onSimpan() else diminta = true }
         },
     ) {
-        IsianTeks(stringResource(R.string.lain_batas_label), stringResource(R.string.lain_batas_contoh), batas, onUbah, papanUang, Modifier.padding(top = 20.dp))
+        IsianUang(stringResource(R.string.lain_batas_label), stringResource(R.string.lain_batas_contoh), batas, onUbah, Modifier.padding(top = 20.dp))
         UsulHarga(nilai, onUbah)
         if (nilai != null && nilai > BATAS_BESAR) {
             Text(stringResource(R.string.lain_batas_besar), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)

@@ -45,16 +45,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.gantiPecahan
+import app.kloply.mesin.rupiah
 
 private val SudutIsian = RoundedCornerShape(16.dp)
 
@@ -193,35 +199,97 @@ fun IsianTeks(
     jenisIsi: ContentType? = null,
 ) {
     val w = Kloply.warna
-    val bentuk = RoundedCornerShape(12.dp)
     var fokus by remember { mutableStateOf(false) }
     Column(modifier) {
         Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
         BasicTextField(
             teks, onUbah,
-            Modifier
-                .padding(top = 8.dp)
-                .fillMaxWidth()
-                .onFocusChanged { fokus = it.isFocused }
-                .semantics {
-                    contentDescription = namaBaca
-                    if (jenisIsi != null) contentType = jenisIsi
-                }
-                .background(w.kartu, bentuk)
-                .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, bentuk),
-            textStyle = HurufKloply.isi.copy(color = w.teks),
-            singleLine = true,
-            cursorBrush = SolidColor(w.aksen),
-            keyboardOptions = papanKetik,
-            decorationBox = { isi ->
-                Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                    if (teks.isEmpty()) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = w.teks3)
-                    isi()
-                }
+            Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics {
+                contentDescription = namaBaca
+                if (jenisIsi != null) contentType = jenisIsi
+            },
+            textStyle = HurufKloply.isi.copy(color = w.teks), singleLine = true, cursorBrush = SolidColor(w.aksen), keyboardOptions = papanKetik,
+            decorationBox = { IsiKotak(contoh.takeIf { teks.isEmpty() }, it) },
+        )
+    }
+}
+
+/**
+ * Isian harga: mengetik 3000 langsung tertulis "Rp3.000" (keputusan pemilik, 24 Des 2026). Yang dikirim ke [onUbah] hanya
+ * angkanya. "38rb" atau "Rp38.000" yang ditempel ikut dibaca.
+ */
+@Composable
+fun IsianUang(
+    label: String,
+    contoh: String,
+    teks: String,
+    onUbah: (String) -> Unit,
+    modifier: Modifier,
+    namaBaca: String = label,
+    terakhir: Boolean = true,
+) {
+    val w = Kloply.warna
+    val angka = angkaUang(teks)
+    var fokus by remember { mutableStateOf(false) }
+    var isian by remember { mutableStateOf(TextFieldValue(angka, TextRange(angka.length))) }
+    if (isian.text != angka) isian = TextFieldValue(angka, TextRange(angka.length))
+    Column(modifier) {
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        BasicTextField(
+            isian,
+            { baru ->
+                val bersih = angkaUang(baru.text)
+                // Kursornya tetap di depan angka yang sama.
+                val sisa = baru.text.substring(baru.selection.end).count { it in '0'..'9' }
+                isian = if (bersih == baru.text) baru else TextFieldValue(bersih, TextRange((bersih.length - sisa).coerceAtLeast(0)))
+                if (bersih != angka) onUbah(bersih)
+            },
+            Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics { contentDescription = namaBaca },
+            textStyle = HurufKloply.isi.copy(color = w.teks), singleLine = true, cursorBrush = SolidColor(w.aksen),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
+            visualTransformation = BentukRupiah,
+            decorationBox = { IsiKotak(contoh.takeIf { angka.isEmpty() }, it) },
+        )
+    }
+}
+
+/** Angkanya saja, paling banyak sebelas, tanpa nol di depan. */
+internal fun angkaUang(teks: String): String {
+    val angka = if (teks.all { it in '0'..'9' }) teks else bacaRupiah(teks)?.toString() ?: teks.filter { it in '0'..'9' }
+    return angka.trimStart('0').ifEmpty { angka.take(1) }.take(11)
+}
+
+/** Menulis "Rp" dan titik ribuan di layar tanpa mengubah angka yang diketik. */
+internal object BentukRupiah : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val nilai = text.text.toLongOrNull() ?: return TransformedText(text, OffsetMapping.Identity)
+        val hasil = rupiah(nilai)
+        val letak = hasil.indices.filter { hasil[it] in '0'..'9' }
+        // Angka yang tertulis harus sebanyak yang diketik; kalau tidak, letak kursornya meleset.
+        if (letak.size != text.length) return TransformedText(text, OffsetMapping.Identity)
+        return TransformedText(
+            AnnotatedString(hasil),
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int) = if (offset <= 0) letak.first() else letak[minOf(offset, letak.size) - 1] + 1
+                override fun transformedToOriginal(offset: Int) = letak.count { it < offset }
             },
         )
     }
 }
+
+@Composable
+private fun Modifier.kotakIsian(fokus: Boolean): Modifier {
+    val w = Kloply.warna
+    return padding(top = 8.dp).fillMaxWidth().background(w.kartu, SudutLangkah)
+        .border(if (fokus) 2.dp else 1.dp, if (fokus) w.aksen else w.garisIsian, SudutLangkah)
+}
+
+@Composable
+private fun IsiKotak(/** Null bila sudah ada isinya. */ contoh: String?, isi: @Composable () -> Unit) =
+    Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
+        if (contoh != null) Text(contoh, Modifier.clearAndSetSemantics {}, style = HurufKloply.isi, color = Kloply.warna.teks3)
+        isi()
+    }
 
 /** Terlihat seperti isian, tetapi isinya dipilih di lembar yang dibuka [onBuka]. */
 @Composable

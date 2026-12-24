@@ -1,5 +1,8 @@
 package app.kloply.layar
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +28,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -48,6 +53,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,10 +67,13 @@ import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggal
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarBila
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolTeks
@@ -124,8 +133,14 @@ fun LayarBeranda(
             }
         }
     }
-    if (lonceng) {
-        Lembar(stringResource(R.string.kepala_lonceng), stringResource(R.string.lonceng_kosong), { lonceng = false }) {}
+    LembarBila(lonceng) {
+        Lembar(stringResource(R.string.kepala_lonceng), null, { lonceng = false }) {
+            GambarKosong(Ilustrasi.PAS, Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp))
+            Text(
+                stringResource(R.string.lonceng_kosong), Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
+                style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -249,6 +264,13 @@ private fun Tren(l: Laporan, modifier: Modifier) {
     val ini = l.sendiri?.let { tanggal(it.rentang.sampai) } ?: stringResource(R.string.beranda_ini)
     val data = l.mingguLalu + (ini to l.hilangRp)
     val uraian = stringResource(if (l.sendiri == null) R.string.beranda_grafik else R.string.lapor_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
+    // Tergambar dari kiri satu kali; setelah itu diam, juga saat kembali dari tab lain (butir 17).
+    var sudah by rememberSaveable { mutableStateOf(false) }
+    val terbuka = remember { Animatable(if (sudah) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        terbuka.animateTo(1f, tween(500, 100, FastOutSlowInEasing))
+        sudah = true
+    }
     Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = uraian }) {
         Spacer(
             Modifier.fillMaxWidth().height(104.dp).drawWithCache {
@@ -263,10 +285,15 @@ private fun Tren(l: Laporan, modifier: Modifier) {
                 val bayangan = Brush.verticalGradient(listOf(w.aksen.copy(alpha = 0.2f), w.aksen.copy(alpha = 0f)))
                 val tebal = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
                 onDrawBehind {
-                    drawPath(bidang, bayangan)
-                    drawPath(garis, w.aksen, style = tebal)
-                    drawCircle(w.latar, 6.5.dp.toPx(), titik.last())
-                    drawCircle(w.aksen, 4.dp.toPx(), titik.last())
+                    val k = terbuka.value
+                    clipRect(-tebal.width, -tebal.width, (size.width + 2 * tebal.width) * k, size.height + tebal.width) {
+                        drawPath(bidang, bayangan)
+                        drawPath(garis, w.aksen, style = tebal)
+                    }
+                    // Titik minggu ini muncul setelah garisnya sampai.
+                    val muncul = ((k - 0.8f) / 0.2f).coerceIn(0f, 1f)
+                    drawCircle(w.latar, 6.5.dp.toPx() * muncul, titik.last())
+                    drawCircle(w.aksen, 4.dp.toPx() * muncul, titik.last())
                 }
             },
         )

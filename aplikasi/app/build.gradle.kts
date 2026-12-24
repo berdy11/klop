@@ -32,6 +32,14 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
+        // Untuk dicoba pemilik: seringan rilis. Versi debug memang lambat
+        // (https://developer.android.com/develop/ui/compose/performance), jadi tidak dipakai menilai kelancaran.
+        create("uji") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".uji"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {

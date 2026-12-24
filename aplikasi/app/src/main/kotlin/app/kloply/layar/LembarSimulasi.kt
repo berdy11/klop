@@ -32,7 +32,7 @@ import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.HurufKloply
-import app.kloply.tema.IsianTeks
+import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.Penggeser
@@ -119,9 +119,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () 
             Text(rupiah(0), style = HurufKloply.keterangan, color = w.teks3)
             Text(rupiah(terbesar.toLong()), style = HurufKloply.keterangan, color = w.teks3)
         }
-        IsianTeks(
-            stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, papanUang, Modifier.padding(top = 16.dp),
-        )
+        IsianUang(stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, Modifier.padding(top = 16.dp))
         Hasil(n, harga, harga - m.modal, beda)
         Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
     }

@@ -379,7 +379,7 @@
     <string name="bahan_harga_jadi">Harga %1$s jadi %2$s per %3$s</string>
 
     <string name="kurang_harga">Isi harganya dulu</string>
-    <string name="kurang_harga_angka">Tulis harganya dengan angka</string>
+    <string name="kurang_harga_angka">Harganya belum boleh Rp0</string>
     <string name="kurang_isi">Isi kemasannya dulu, dengan angka</string>
 
     <string name="jual_judul">Catat penjualan</string>
@@ -652,23 +652,25 @@
     <string name="lain_batas_label">Batas per laporan</string>
     <string name="lain_batas_contoh">Contoh: Rp25.000</string>
     <string name="lain_batas_kurang">Isi batasnya dulu</string>
-    <string name="lain_batas_angka">Tulis batasnya dengan angka</string>
+    <string name="lain_batas_angka">Batasnya belum boleh Rp0</string>
     <string name="lain_batas_besar">Batas ini besar sekali, jadi hampir tidak ada bahan yang ditandai.</string>
     <string name="lain_batas_kembali">Pakai angka awal, %1$s</string>
     <string name="lain_batas_jadi">Batas selisih besar jadi %1$s</string>
 
-    <string name="lain_tampilan">Tampilan</string>
-    <string name="lain_mode">Mode</string>
-    <string name="mode_terang">Terang</string>
-    <string name="mode_gelap">Gelap</string>
-    <string name="mode_ikut">Ikuti HP</string>
+    <string name="lain_tampilan">Tampilan dan suara</string>
+    <string name="lain_mode">Mode gelap</string>
+    <string name="lain_mode_terang">tampilan terang</string>
+    <string name="lain_mode_gelap">tampilan gelap</string>
+    <string name="lain_suara">Suara</string>
+    <string name="lain_suara_aktif">bunyi singkat, diam saat HP dibisukan</string>
+    <string name="lain_suara_mati">aplikasi tanpa bunyi</string>
     <string name="lain_gerak">Kurangi animasi</string>
     <string name="lain_gerak_aktif">layar berganti tanpa gerakan</string>
     <string name="lain_gerak_mati">gerakan seperti biasa</string>
     <string name="lain_gerak_hp">mengikuti pengaturan HP</string>
     <string name="lain_getar">Getaran</string>
-    <string name="lain_getar_aktif">getar halus di tombol + dan −</string>
-    <string name="lain_getar_mati">semua tombol tanpa getar</string>
+    <string name="lain_getar_aktif">getar halus saat ada aksi</string>
+    <string name="lain_getar_mati">aplikasi tanpa getar</string>
     <string name="lain_kaca">Efek kaca</string>
     <string name="lain_kaca_aktif">kartu tembus pandang</string>
     <string name="lain_kaca_mati">kartu berwarna polos</string>

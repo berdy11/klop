@@ -40,11 +40,12 @@ import app.kloply.mesin.jam
 import app.kloply.mesin.namaHari
 import app.kloply.mesin.rupiah
 import app.kloply.tema.BarisSakelar
+import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
-import app.kloply.tema.Segmen
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolBahaya
 import app.kloply.tema.TombolTeks
@@ -57,7 +58,7 @@ import kotlinx.coroutines.launch
 private enum class LembarLain { NAMA, JENIS, JAM, BATAS, CADANGAN, PILIH, EKSPOR, TENTANG, KELUAR, HAPUS }
 
 /**
- * Akun, usaha, tampilan, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, suara, bantuan,
+ * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang, langganan, bantuan,
  * dan kebijakan privasi menyusul bersama fiturnya.
  */
 @Composable
@@ -71,6 +72,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
     val zona = usaha.riwayat.zona
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var terbuka by rememberSaveable { mutableStateOf<LembarLain?>(null) }
     // Ketikan nama atau batas. Tetap ada setelah lembarnya tertutup, supaya bisa dibuka lagi (butir 86).
     var ketikan by rememberSaveable { mutableStateOf("") }
@@ -87,7 +89,8 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
 
     fun tutupIsian(l: LembarLain, awal: String) {
         terbuka = null
-        if (ketikan.trim() != awal) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { terbuka = l }
+        val sama = if (l == LembarLain.BATAS) bacaRupiah(ketikan) == bacaRupiah(awal) else ketikan.trim() == awal
+        if (!sama) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { terbuka = l }
     }
 
     /** Ketukan kedua saat lembarnya sedang menutup diabaikan (butir 86). */
@@ -95,6 +98,11 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
         if (terbuka != l) return
         terbuka = null
         aksi()
+    }
+
+    fun tersimpan(isi: String, urungkan: () -> Unit) {
+        umpan(Bunyi.SIMPAN)
+        kabari(isi, aksi = urungkan)
     }
 
     LazyColumn(contentPadding = ruang) {
@@ -124,11 +132,22 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
         item { JudulBagian(stringResource(R.string.lain_tampilan), tepi) }
         item {
             Wadah(tepi) {
-                Text(stringResource(R.string.lain_mode), Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp), style = HurufKloply.isi, color = w.teks)
-                Segmen(
-                    ModeTampilan.entries.map { stringResource(it.nama) }, setelan.mode.ordinal, { setelan.mode = ModeTampilan.entries[it] },
-                    Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 10.dp),
+                val gelap = setelan.mode == ModeTampilan.GELAP
+                BarisSakelar(
+                    stringResource(R.string.lain_mode), stringResource(if (gelap) R.string.lain_mode_gelap else R.string.lain_mode_terang),
+                    gelap, { setelan.mode = if (it) ModeTampilan.GELAP else ModeTampilan.TERANG },
                 )
+                BarisSakelar(
+                    stringResource(R.string.lain_suara), stringResource(if (setelan.suara) R.string.lain_suara_aktif else R.string.lain_suara_mati),
+                    setelan.suara, { setelan.suara = it },
+                )
+                // Di bawah Android 11 pola getarnya belum ada, jadi tidak ada yang bisa diatur (02_motion_interaksi.md §3).
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    BarisSakelar(
+                        stringResource(R.string.lain_getar), stringResource(if (setelan.getar) R.string.lain_getar_aktif else R.string.lain_getar_mati),
+                        setelan.getar, { setelan.getar = it },
+                    )
+                }
                 val dariHp = skalaGerakHp(LocalContext.current) == 0f
                 BarisSakelar(
                     stringResource(R.string.lain_gerak),
@@ -141,13 +160,6 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                     ),
                     setelan.kurangiGerak || dariHp, { setelan.kurangiGerak = it }, bisaDiubah = !dariHp,
                 )
-                // Di bawah Android 14 tidak ada getar halus, jadi tidak ada yang bisa diatur (02_motion_interaksi.md).
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    BarisSakelar(
-                        stringResource(R.string.lain_getar), stringResource(if (setelan.getar) R.string.lain_getar_aktif else R.string.lain_getar_mati),
-                        setelan.getar, { setelan.getar = it },
-                    )
-                }
                 BarisSakelar(
                     stringResource(R.string.lain_kaca), stringResource(if (setelan.kaca) R.string.lain_kaca_aktif else R.string.lain_kaca_mati),
                     setelan.kaca, { setelan.kaca = it },
@@ -184,15 +196,14 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
         }
     }
 
-    when (terbuka) {
-        null -> Unit
+    LembarUntuk(terbuka) { l -> when (l) {
         LembarLain.NAMA -> LembarNamaUsaha(ketikan, { ketikan = it }, { tutupIsian(LembarLain.NAMA, setup.nama) }) {
             simpan(LembarLain.NAMA) {
                 val lama = setup.nama
                 val baru = ketikan.trim()
                 if (baru != lama) {
                     setup.nama = baru
-                    kabari(teks.getString(R.string.lain_nama_jadi, setup.nama)) { setup.nama = lama }
+                    tersimpan(teks.getString(R.string.lain_nama_jadi, setup.nama)) { setup.nama = lama }
                 }
             }
         }
@@ -200,7 +211,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
             simpan(LembarLain.JENIS) {
                 if (jenis != setup.jenis || jenis == JenisUsaha.LAIN && tulisan.trim() != setup.jenisLain) {
                     val kembalikan = setup.gantiJenis(jenis, tulisan, usaha.daftar)
-                    kabari(teks.getString(R.string.lain_jenis_jadi, setup.jenisLain.ifEmpty { teks.getString(jenis.nama) }), aksi = kembalikan)
+                    tersimpan(teks.getString(R.string.lain_jenis_jadi, setup.jenisLain.ifEmpty { teks.getString(jenis.nama) }), kembalikan)
                 }
             }
         }
@@ -209,7 +220,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                 val lama = setup.jam
                 if (baru != lama) {
                     setup.jam = baru
-                    kabari(teks.getString(R.string.lain_jam_jadi, jam(baru, zona))) { setup.jam = lama }
+                    tersimpan(teks.getString(R.string.lain_jam_jadi, jam(baru, zona))) { setup.jam = lama }
                 }
             }
         }
@@ -219,7 +230,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
                 val baru = bacaRupiah(ketikan)
                 if (baru != null && baru != lama) {
                     setelan.batasRp = baru
-                    kabari(teks.getString(R.string.lain_batas_jadi, rupiah(baru))) { setelan.batasRp = lama }
+                    tersimpan(teks.getString(R.string.lain_batas_jadi, rupiah(baru))) { setelan.batasRp = lama }
                 }
             }
         }
@@ -248,7 +259,7 @@ fun LayarLainnya(usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, o
             lingkup.launch { pesan.showSnackbar(isi) }
         }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
-    }
+    } }
 }
 
 @Composable

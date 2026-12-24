@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -219,7 +218,9 @@ class LainnyaTest {
         val isian = aturan.onNodeWithContentDescription("Batas per laporan")
         isian.performTextReplacement("banyak")
         ketuk("Simpan")
-        aturan.onNodeWithText("Tulis batasnya dengan angka").assertIsDisplayed()
+        aturan.onNodeWithText("Isi batasnya dulu").assertIsDisplayed()
+        isian.performTextReplacement("0")
+        aturan.onNodeWithText("Batasnya belum boleh Rp0").assertIsDisplayed()
         isian.performTextReplacement("50")
         ketuk("Maksudnya Rp50.000?")
         ketuk("Simpan")
@@ -235,19 +236,30 @@ class LainnyaTest {
         val u = siap()
         buka(u)
         gulir("Efek kaca")
-        aturan.onNodeWithText("Ikuti HP").assertIsSelected()
-        ketuk("Gelap")
-        aturan.onNodeWithText("Gelap").assertIsSelected()
+        sakelar("Mode gelap").assertIsOff().performClick().assertIsOn()
+        aturan.onNodeWithText("tampilan gelap", substring = true).assertIsDisplayed()
+        sakelar("Suara").assertIsOn().performClick().assertIsOff()
         sakelar("Kurangi animasi").assertIsOff().performClick().assertIsOn()
         sakelar("Getaran").assertIsOn().performClick().assertIsOff()
         sakelar("Efek kaca").assertIsOn().performClick().assertIsOff()
         aturan.onNodeWithText("kartu berwarna polos", substring = true).assertIsDisplayed()
         setelan().run {
             assertEquals(ModeTampilan.GELAP, mode)
+            assertFalse(suara)
             assertTrue(kurangiGerak)
             assertFalse(getar)
             assertFalse(kaca)
         }
+    }
+
+    @Test fun terangSampaiPenggunaMemilihGelap() {
+        assertEquals(ModeTampilan.TERANG, setelan().mode)
+        assertTrue(setelan().suara)
+        // Pilihan dari versi yang masih punya "Ikuti HP".
+        DrafHp(konteks, "setelan").tulis(mapOf("mode" to "ikut"))
+        assertEquals(ModeTampilan.TERANG, setelan().mode)
+        setelan().mode = ModeTampilan.GELAP
+        assertEquals(ModeTampilan.GELAP, setelan().mode)
     }
 
     /** Gerakan yang dimatikan di HP tidak bisa dihidupkan dari sini. */
@@ -260,7 +272,7 @@ class LainnyaTest {
         assertFalse(setelan().kurangiGerak)
     }
 
-    @Test @Config(sdk = [33])
+    @Test @Config(sdk = [29])
     fun getaranTidakDitawarkanBilaHpTidakPunya() {
         buka(siap())
         gulir("Efek kaca")

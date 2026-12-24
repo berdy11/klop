@@ -61,11 +61,15 @@ import app.kloply.mesin.jumlah
 import app.kloply.mesin.namaZona
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianPilih
 import app.kloply.tema.IsianTeks
+import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarBila
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.RodaJam
@@ -128,7 +132,7 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
             ?: stringResource(R.string.setup_jam_ket, namaZona(zona)),
         Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3,
     )
-    if (pilihJam) LembarJam(setup.jam ?: AWAL_RODA, { pilihJam = false }) { setup.jam = it; pilihJam = false }
+    LembarBila(pilihJam) { LembarJam(setup.jam ?: AWAL_RODA, { pilihJam = false }) { setup.jam = it; pilihJam = false } }
 }
 
 @Composable
@@ -219,16 +223,27 @@ internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir
     TombolKedua(stringResource(R.string.menu_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
         menuBaru = IsianMenu(null, true, "", kelompokAwal(usaha.daftar), "")
     }
-    menuBaru?.let { i -> LembarMenuBaru(i, usaha.daftar, { menuBaru = null }) { menuBaru = null } }
+    LembarUntuk(menuBaru) { i -> LembarMenuBaru(i, usaha.daftar, { menuBaru = null }) { menuBaru = null } }
 }
 
 private fun kelompokAwal(daftar: DaftarMenu) = daftar.menu.lastOrNull { !it.contoh }?.kelompok ?: daftar.menu.firstOrNull()?.kelompok ?: Kelompok.MAKANAN
 
 @Composable
-private fun LembarMenuBaru(i: IsianMenu, daftar: DaftarMenu, onTutup: () -> Unit, onJadi: (Menu) -> Unit) = LembarNamaMenu(
-    i, daftar.cariMenu(i.nama) != null, onTutup,
-    onSimpan = { if (daftar.cariMenu(i.nama) == null) onJadi(daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual)) },
-)
+private fun LembarMenuBaru(i: IsianMenu, daftar: DaftarMenu, onTutup: () -> Unit, onJadi: (Menu) -> Unit) {
+    val umpan = Kloply.umpan
+    // Setelah disimpan namanya memang sudah ada; lembar yang sedang turun tidak ikut menegur.
+    var jadi by remember(i) { mutableStateOf(false) }
+    LembarNamaMenu(
+        i, !jadi && daftar.cariMenu(i.nama) != null, onTutup,
+        onSimpan = {
+            if (!jadi && daftar.cariMenu(i.nama) == null) {
+                jadi = true
+                umpan(Bunyi.TAMBAH)
+                onJadi(daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual))
+            }
+        },
+    )
+}
 
 /** Langkah 3: resep satu menu dulu, yang paling laris. */
 @Composable
@@ -256,7 +271,7 @@ internal fun LangkahResep(usaha: Usaha, menu: Menu?, pesan: SnackbarHostState) {
         }
         IsiResepMenu(daftar, menu, pesan, denganHarga = false)
     }
-    if (memilih) {
+    LembarBila(memilih) {
         val laku = setup.penjualan(usaha)?.isi.orEmpty().associate { it.menuId to it.jumlah }
         val urut = daftar.menu.sortedByDescending { laku[it.id] ?: 0 }
         Lembar(stringResource(R.string.setup_ganti_judul), stringResource(R.string.setup_ganti_ket), { memilih = false }) {
@@ -265,7 +280,7 @@ internal fun LangkahResep(usaha: Usaha, menu: Menu?, pesan: SnackbarHostState) {
             }
         }
     }
-    menuBaru?.let { i -> LembarMenuBaru(i, daftar, { menuBaru = null }) { menuBaru = null; setup.menuId = it.id } }
+    LembarUntuk(menuBaru) { i -> LembarMenuBaru(i, daftar, { menuBaru = null }) { menuBaru = null; setup.menuId = it.id } }
 }
 
 /** Langkah 4: harga belanja bahan di resep tadi. Semuanya boleh kosong. */
@@ -297,11 +312,9 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
             if (isiPasti(b.kemasan, b.takar) != null) stringResource(R.string.setup_harga_satu, b.kemasan)
             else stringResource(R.string.setup_harga_isi, b.kemasan, jumlah(b.isi, b.takar))
         val contoh = Contoh.bahan.find { it.id == b.id }?.harga
-        IsianTeks(
+        IsianUang(
             label, if (contoh != null) stringResource(R.string.setup_harga_contoh, rupiah(contoh)) else stringResource(R.string.setup_harga_kosong),
-            tulisan, ::ubah,
-            KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
-            Modifier.padding(top = 8.dp), namaBaca = "${b.nama}, $label",
+            tulisan, ::ubah, Modifier.padding(top = 8.dp), namaBaca = "${b.nama}, $label", terakhir = terakhir,
         )
         if (tulisan.isNotBlank() && harga == null) {
             Text(stringResource(R.string.kurang_harga_angka), Modifier.padding(top = 4.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
@@ -317,7 +330,7 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
             kemasan = IsianHarga.dari(b, harga?.toDouble())
         }
     }
-    kemasan?.let { i ->
+    LembarUntuk(kemasan) { i ->
         LembarHarga(
             b.nama, i,
             onTutup = {

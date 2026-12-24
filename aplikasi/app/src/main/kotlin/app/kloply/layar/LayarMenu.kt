@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,11 +47,15 @@ import app.kloply.R
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungUntung
 import app.kloply.mesin.rupiah
+import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
@@ -79,6 +84,7 @@ fun LayarMenu(
     val tepi = Modifier.padding(horizontal = s)
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var cari by rememberSaveable(kelompok) { mutableStateOf("") }
     var isian by rememberSaveable(stateSaver = IsianMenu.Penyimpan) { mutableStateOf<IsianMenu?>(null) }
 
@@ -115,11 +121,15 @@ fun LayarMenu(
         val lama = i.id?.let(daftar::menu)
         onKelompok(i.kelompok)
         when {
-            lama == null -> onResep(daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual).id)
+            lama == null -> {
+                umpan(Bunyi.TAMBAH)
+                onResep(daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual).id)
+            }
             !i.berubah(lama) -> Unit
             else -> {
                 val baru = lama.copy(nama = i.nama.trim(), kelompok = i.kelompok, hargaJual = i.hargaJual)
                 daftar.ubahMenu(baru)
+                umpan(Bunyi.SIMPAN)
                 val harga = baru.hargaJual
                 val isi = when {
                     i.ubahNama -> teks.getString(R.string.menu_diperbarui, baru.nama)
@@ -156,6 +166,7 @@ fun LayarMenu(
                     }
                     TombolTeks(stringResource(R.string.menu_hapus_contoh), Modifier.offset(x = 14.dp)) {
                         val kembalikan = daftar.hapusContoh()
+                        umpan(Bunyi.HAPUS)
                         kabari(teks.getString(R.string.menu_contoh_dihapus), R.string.umum_urungkan, kembalikan)
                     }
                 }
@@ -178,6 +189,7 @@ fun LayarMenu(
                         Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        if (semua.isEmpty()) GambarKosong(Ilustrasi.MENU, Modifier.padding(bottom = 16.dp))
                         Text(
                             stringResource(if (semua.isEmpty()) R.string.menu_kosong else R.string.menu_tidak_ketemu),
                             style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center,
@@ -200,10 +212,11 @@ fun LayarMenu(
         }
     }
 
-    isian?.let { i ->
-        val m = i.id?.let(daftar::menu)
+    LembarUntuk(isian) { i ->
+        val m = remember(i) { i.id?.let(daftar::menu) }
         if (i.ubahNama) {
-            val dipakai = daftar.cariMenu(i.nama).let { it != null && it.id != i.id }
+            // Setelah disimpan namanya memang sudah ada; lembar yang sedang turun tidak ikut menegur.
+            val dipakai = isian === i && daftar.cariMenu(i.nama).let { it != null && it.id != i.id }
             LembarNamaMenu(i, dipakai, { tutup(i) }, { simpan(i) })
         } else if (m != null) {
             LembarMenu(
@@ -214,6 +227,7 @@ fun LayarMenu(
                     if (isian === i) {
                         isian = null
                         daftar.hapusMenu(m)
+                        umpan(Bunyi.HAPUS)
                         kabari(teks.getString(R.string.menu_dihapus, m.nama), R.string.umum_urungkan) { daftar.taruh(m) }
                     }
                 },

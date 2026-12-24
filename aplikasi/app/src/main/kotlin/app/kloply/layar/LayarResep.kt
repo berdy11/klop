@@ -1,5 +1,9 @@
 package app.kloply.layar
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,11 +45,15 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.rupiah
 import app.kloply.samaNama
+import app.kloply.tema.BarisBergerak
 import app.kloply.tema.BilahSub
+import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianLangkah
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarBila
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
@@ -98,9 +107,12 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
     val w = Kloply.warna
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var menambah by rememberSaveable { mutableStateOf(false) }
     var namaBaru by rememberSaveable { mutableStateOf("") }
     var takarBaru by rememberSaveable { mutableStateOf<String?>(null) }
+    // Ketikannya baru dikosongkan saat lembarnya dibuka lagi, bukan saat sedang turun.
+    var terpakai by rememberSaveable { mutableStateOf(false) }
     var isianHarga by rememberSaveable(stateSaver = IsianHarga.Penyimpan) { mutableStateOf<IsianHarga?>(null) }
 
     fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
@@ -113,14 +125,15 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
 
     fun tambah(b: Bahan) {
         menambah = false
-        namaBaru = ""
-        takarBaru = null
+        terpakai = true
+        umpan(Bunyi.TAMBAH)
         ubahResep { r -> if (r.any { it.bahanId == b.id }) r else r + IsiResep(b.id, null) }
     }
 
     fun hapus(b: Bahan) {
         val lama = menu.resep
         ubahResep { r -> r.filter { it.bahanId != b.id } }
+        umpan(Bunyi.HAPUS)
         kabari(teks.getString(R.string.resep_dihapus, b.nama), R.string.umum_urungkan) { ubahResep { lama } }
     }
 
@@ -131,7 +144,7 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
 
     val isi = menu.resep.mapNotNull { r -> daftar.bahan(r.bahanId)?.let { it to r.jumlah } }
     Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 12.dp)) {
-        if (isi.isEmpty()) {
+        AnimatedVisibility(isi.isEmpty(), exit = fadeOut(tween(100)) + shrinkVertically(tween(180))) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.resep_kosong), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
                 Text(
@@ -140,8 +153,8 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
                 )
             }
         }
-        isi.forEachIndexed { i, (b, jumlah) ->
-            key(menu.id, b.id) {
+        key(menu.id) {
+            BarisBergerak(isi, { it.first.id }) { (b, jumlah), i ->
                 BarisTakaran(
                     b, jumlah, i == isi.lastIndex,
                     onUbah = { v -> ubahResep { r -> r.map { if (it.bahanId == b.id) it.copy(jumlah = v) else it } } },
@@ -153,24 +166,31 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
     }
     TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
         pesan.currentSnackbarData?.dismiss()
+        if (terpakai) {
+            namaBaru = ""
+            takarBaru = null
+            terpakai = false
+        }
         menambah = true
     }
     if (menu.kelompok == Kelompok.KOPI || menu.kelompok == Kelompok.NON_KOPI) {
         Text(stringResource(R.string.resep_es), Modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = w.teks3)
     }
 
-    if (menambah) {
-        val dipakai = menu.resep.map { it.bahanId }.toSet()
+    LembarBila(menambah) {
+        // Isi resepnya diingat sejak lembarnya dibuka, supaya pilihannya tidak berubah saat lembarnya turun.
+        val dipakai = remember { isi.map { (b, _) -> b } }
+        val tersedia = remember { daftar.bahan.filter { it !in dipakai }.map { it.nama } }
         LembarTambahBahan(
-            namaBaru, takarBaru, daftar.bahan.filter { it.id !in dipakai }.map { it.nama },
-            sudahAda = isi.any { (b, _) -> samaNama(b.nama, namaBaru) },
+            namaBaru, takarBaru, tersedia,
+            sudahAda = dipakai.any { samaNama(it.nama, namaBaru) },
             onNama = { namaBaru = it }, onTakar = { takarBaru = it }, onTutup = { menambah = false },
-            onPakai = { nama -> daftar.cariBahan(nama)?.let(::tambah) },
+            onPakai = { nama -> if (menambah) daftar.cariBahan(nama)?.let(::tambah) },
             onBaru = { if (menambah) takarBaru?.let { tambah(daftar.cariBahan(namaBaru) ?: daftar.tambahBahan(namaBaru.trim(), it)) } },
         )
     }
-    isianHarga?.let { i ->
-        val b = daftar.bahan(i.bahanId) ?: return@let
+    LembarUntuk(isianHarga) { i ->
+        val b = remember(i) { daftar.bahan(i.bahanId) } ?: return@LembarUntuk
         LembarHarga(
             b.nama, i,
             onTutup = {
@@ -188,6 +208,7 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
                     isianHarga = null
                     if (!i.sama(IsianHarga.dari(b, daftar.hargaKemasan(b)))) {
                         daftar.ubahHarga(b, i.kemasan, isiBaru, harga)
+                        umpan(Bunyi.SIMPAN)
                         kabari(teks.getString(R.string.bahan_harga_jadi, b.nama, rupiah(harga), i.kemasan), R.string.umum_urungkan) { daftar.taruh(b) }
                     }
                 }

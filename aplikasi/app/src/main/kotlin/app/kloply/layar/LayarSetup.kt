@@ -54,6 +54,7 @@ import app.kloply.mesin.Modal
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
@@ -234,7 +235,7 @@ fun LayarSetup(
         }
     }
 
-    if (bentrok.isNotEmpty()) {
+    LembarUntuk(bentrok.takeIf { it.isNotEmpty() }) { ada ->
         fun pakai(tambahkan: Boolean) {
             val b = bentrok
             if (b.isEmpty()) return
@@ -242,7 +243,7 @@ fun LayarSetup(
             simpanJual(b, tambahkan)
             keResep()
         }
-        LembarBentrok(bentrok, isian.rentang, porsi, { bentrok = emptyList() }, { pakai(false) }) { if (bentrok.size == 1) pakai(true) }
+        LembarBentrok(ada, isian.rentang, porsi, { bentrok = emptyList() }, { pakai(false) }) { if (bentrok.size == 1) pakai(true) }
     }
 }
 

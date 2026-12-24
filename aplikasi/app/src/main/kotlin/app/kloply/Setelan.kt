@@ -1,17 +1,12 @@
 package app.kloply
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.AturanStatus
 
 /** [kode] disimpan di HP. */
-enum class ModeTampilan(val kode: String, @param:StringRes val nama: Int) {
-    TERANG("terang", R.string.mode_terang),
-    GELAP("gelap", R.string.mode_gelap),
-    IKUT("ikut", R.string.mode_ikut),
-}
+enum class ModeTampilan(val kode: String) { TERANG("terang"), GELAP("gelap") }
 
 /** Pilihan pengguna di Lainnya. Setiap perubahan langsung berlaku dan tersimpan di HP. */
 class Setelan(private val simpanan: SimpananDraf) {
@@ -23,10 +18,15 @@ class Setelan(private val simpanan: SimpananDraf) {
         simpanan.tulis(isi)
     }
 
-    /** Bawaannya mengikuti HP (desain/01_visual_warna.md §2.3). */
+    /** Terang sampai pengguna memilih gelap (keputusan pemilik, 24 Des 2026). Pilihan lama "ikuti HP" dibaca sebagai terang. */
     var mode: ModeTampilan
-        get() = ModeTampilan.entries.find { it.kode == isi["mode"] } ?: ModeTampilan.IKUT
-        set(v) = tulis("mode", v.kode.takeIf { v != ModeTampilan.IKUT })
+        get() = ModeTampilan.entries.find { it.kode == isi["mode"] } ?: ModeTampilan.TERANG
+        set(v) = tulis("mode", v.kode.takeIf { v != ModeTampilan.TERANG })
+
+    /** Bunyi singkat saat ada aksi. HP dalam mode senyap tetap diam. */
+    var suara: Boolean
+        get() = isi["tanpa_suara"] == null
+        set(v) = tulis("tanpa_suara", if (v) null else "1")
 
     /** Menambah pengaturan HP, tidak pernah menghidupkan gerakan yang dimatikan di sana. */
     var kurangiGerak: Boolean

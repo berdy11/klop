@@ -31,7 +31,9 @@ import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlahBaca
 import app.kloply.mesin.ribuan
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
@@ -91,6 +93,9 @@ fun KartuLanjutkan(langkah: Int, modifier: Modifier, onLanjut: () -> Unit) {
 
 @Composable
 fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onHitung: () -> Unit, onContoh: () -> Unit) {
+    if (!p.adaStokAwal && p.langkah == null) {
+        GambarKosong(Ilustrasi.AWAL, modifier.fillMaxWidth().padding(top = 24.dp))
+    }
     JudulBagian(stringResource(R.string.siap_judul), modifier)
     Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
         BarisSiap(

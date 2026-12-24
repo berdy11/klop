@@ -51,18 +51,23 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
 import app.kloply.nilaiJual
 import app.kloply.tema.BilahSub
+import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.IsianLangkah
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.goyang
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
@@ -98,6 +103,7 @@ fun LayarPenjualan(
     val w = Kloply.warna
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var cari by rememberSaveable { mutableStateOf("") }
     var banyak by rememberSaveable { mutableIntStateOf(SEHALAMAN) }
     var diminta by remember { mutableStateOf(false) }
@@ -182,6 +188,7 @@ fun LayarPenjualan(
             if (lama == null && isian.teks.isNotEmpty()) {
                 TombolTeks(stringResource(R.string.jual_kosongkan), tepi.padding(top = 8.dp).offset(x = (-12).dp)) {
                     val semula = isian.teks.toMap()
+                    umpan(Bunyi.HAPUS)
                     ubah { isian.ganti(emptyMap()) }
                     lingkup.launch {
                         if (pesan.tanya(teks.getString(R.string.jual_dikosongkan), teks.getString(R.string.umum_urungkan))) ubah { isian.ganti(semula) }
@@ -192,7 +199,7 @@ fun LayarPenjualan(
         PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
         KakiLayar {
             Text(
-                kurang ?: ringkasan(porsi, nilaiJual(terjual)), Modifier.fillMaxWidth(), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),
+                kurang ?: ringkasan(porsi, nilaiJual(terjual)), Modifier.fillMaxWidth().goyang(kurang != null && diminta), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),
                 color = if (kurang != null && (diminta || salah != null)) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
             )
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null) {
@@ -206,22 +213,23 @@ fun LayarPenjualan(
         }
     }
 
-    if (bentrok.isNotEmpty()) {
+    LembarUntuk(bentrok.takeIf { it.isNotEmpty() }) { ada ->
         LembarBentrok(
-            bentrok, isian.rentang, porsi, onTutup = { bentrok = emptyList() },
+            ada, isian.rentang, porsi, onTutup = { bentrok = emptyList() },
             onGanti = { if (bentrok.isNotEmpty()) { val b = bentrok; bentrok = emptyList(); simpan(terjual, b) } },
             onTambah = {
                 bentrok.singleOrNull()?.let { b -> bentrok = emptyList(); simpan(gabungkan(b.isi, terjual), listOf(b)) }
             },
         )
     }
-    menuBaru?.let { i ->
+    LembarUntuk(menuBaru) { i ->
         LembarNamaMenu(
-            i, daftar.cariMenu(i.nama) != null, onTutup = { menuBaru = null },
+            i, menuBaru === i && daftar.cariMenu(i.nama) != null, onTutup = { menuBaru = null },
             onSimpan = {
                 if (menuBaru === i) {
                     menuBaru = null
                     daftar.tambahMenu(i.nama.trim(), i.kelompok, i.hargaJual)
+                    umpan(Bunyi.TAMBAH)
                     // Menu baru ada di akhir daftar, tepat di atas tombol yang tadi diketuk.
                     cari = ""
                     banyak = maxOf(banyak, daftar.menu.size)
@@ -260,6 +268,7 @@ private fun PilihTanggal(buku: BukuPenjualan, terpilih: Rentang, onPilih: (Renta
 internal fun KosongMenu(belumAda: Boolean) {
     val w = Kloply.warna
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (belumAda) GambarKosong(Ilustrasi.MENU, Modifier.padding(bottom = 16.dp))
         Text(
             stringResource(if (belumAda) R.string.jual_tanpa_menu else R.string.menu_tidak_ketemu),
             style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center,

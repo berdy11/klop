@@ -2,8 +2,13 @@ package app.kloply
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,19 +16,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,9 +51,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -70,10 +88,15 @@ import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.persiapan
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
+import app.kloply.tema.Bunyi
 import app.kloply.tema.GambarTab
 import app.kloply.tema.IkonTab
 import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
+import app.kloply.tema.diamSaatKeluar
+import app.kloply.tema.gantiHalaman
+import app.kloply.tema.gantiTab
+import app.kloply.tema.jarakBawah
 import app.kloply.tema.latarCahaya
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
@@ -89,7 +112,12 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { SETUP, TAB, ISI, KIRIM, TERKIRIM, RESEP, JUAL, RINCIAN, RAPOR, MASUK }
+/** [dalam] menentukan arah gerakannya: lebih dalam berarti maju. */
+private enum class Halaman(val dalam: Int) {
+    TAB(0), SETUP(1), ISI(1), KIRIM(2), TERKIRIM(3), RINCIAN(1), RAPOR(1), MASUK(1), RESEP(2), JUAL(2)
+}
+
+private enum class Pintu { KENAL, MASUK, UTAMA }
 
 @Composable
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }) {
@@ -121,11 +149,21 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?)
     }
     if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
     var masuk by rememberSaveable { mutableStateOf(false) }
-    when {
-        usaha.setup.kenal -> AlurUtama(usaha)
+    val pintu = when {
+        usaha.setup.kenal -> Pintu.UTAMA
         // Yang ganti HP bisa mengambil catatannya sebelum persiapan.
-        cadangan != null && masuk -> LayarMasuk(cadangan, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
-        else -> LayarPerkenalan(onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }))
+        cadangan != null && masuk -> Pintu.MASUK
+        else -> Pintu.KENAL
+    }
+    val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
+    AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
+        when (p) {
+            Pintu.UTAMA -> AlurUtama(usaha)
+            Pintu.MASUK -> cadangan?.let { c ->
+                LayarMasuk(c, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
+            }
+            Pintu.KENAL -> LayarPerkenalan(onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }))
+        }
     }
 }
 
@@ -161,6 +199,7 @@ fun AlurUtama(usaha: Usaha) {
     val tersimpan = stringResource(R.string.isi_tersimpan, hitungan.terisi)
     val dikosongkan = stringResource(R.string.hitung_dikosongkan)
     val urungkan = stringResource(R.string.umum_urungkan)
+    val umpan = Kloply.umpan
 
     fun kabari(teks: String, onUrungkan: (() -> Unit)? = null): Job = lingkup.launch {
         if (onUrungkan == null) {
@@ -213,6 +252,7 @@ fun AlurUtama(usaha: Usaha) {
         val lama = sebelumResep
         val kini = daftar.menu(resepId) ?: return
         if (lama == null || lama.resep == kini.resep) return
+        umpan(Bunyi.SIMPAN)
         kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
             daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, contoh = lama.contoh)) }
         }
@@ -255,7 +295,7 @@ fun AlurUtama(usaha: Usaha) {
         setup.ditunda = !selesai
         setup.selesai = selesai
         pindahTab(Tab.BERANDA)
-        if (!selesai) kabari(teks.getString(R.string.setup_tersimpan))
+        if (selesai) umpan(Bunyi.SETUJUI) else kabari(teks.getString(R.string.setup_tersimpan))
     }
 
     fun lanjutkanSetup() {
@@ -300,8 +340,11 @@ fun AlurUtama(usaha: Usaha) {
         }
     }
 
-    Box(Modifier.fillMaxSize().latarCahaya()) {
-        when (halaman) {
+    val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
+    AnimatedContent(
+        halaman, Modifier.fillMaxSize().latarCahaya(), { gantiHalaman(targetState.dalam >= initialState.dalam, geser) }, label = "halaman",
+    ) { h ->
+        Box(Modifier.fillMaxSize().diamSaatKeluar(h != halaman)) { when (h) {
             Halaman.SETUP -> LayarSetup(
                 usaha, pesan, onPerkenalan = { setup.kenal = false }, onNanti = { keluarSetup(false) }, onSelesai = { keluarSetup(true) },
             )
@@ -327,6 +370,7 @@ fun AlurUtama(usaha: Usaha) {
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
+                umpan(Bunyi.HAPUS)
                 kabari(dikosongkan) { lama.forEach { (b, n) -> hitungan[b] = n } }
             }
             Halaman.ISI -> LayarIsiHitung(
@@ -344,6 +388,7 @@ fun AlurUtama(usaha: Usaha) {
                     adaLaporan = usaha.riwayat.isi.size > 1
                     kosong = hitungan.total - hitungan.terisi
                     hitungan.kosongkan()
+                    umpan(Bunyi.KIRIM)
                     halaman = Halaman.TERKIRIM
                 },
             )
@@ -381,11 +426,12 @@ fun AlurUtama(usaha: Usaha) {
                     if (isianJual === i) {
                         isianJual = null
                         halaman = kembaliKe
+                        umpan(Bunyi.SIMPAN)
                         kabari(teks.getString(R.string.jual_tersimpan, tanggalRentang(p.rentang), ribuan(p.porsi)), urungkanJual)
                     }
                 }
             }
-        }
+        } }
     }
 }
 
@@ -412,27 +458,34 @@ fun KerangkaTab(
     onMasuk: () -> Unit = {},
     onUlang: () -> Unit,
 ) {
-    val aman = WindowInsets.safeDrawing.asPaddingValues()
+    // Tanpa papan ketik: bilah tab dan pita pudarnya diam di tempatnya, di belakang papan ketik.
+    val aman = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
     val atas = aman.calculateTopPadding()
     val bawah = aman.calculateBottomPadding()
     val ruang = PaddingValues(top = atas + 24.dp, bottom = bawah + 120.dp)
     var bukaBelanja by rememberSaveable { mutableStateOf(false) }
+    // Catatan baru terbang ke tab Catat (butir 69). Angkanya bertambah di setiap catatan.
+    var terbang by remember { mutableIntStateOf(0) }
+    var tiba by remember { mutableIntStateOf(0) }
+    var letakCatat by remember { mutableStateOf(Offset.Unspecified) }
     Box(Modifier.fillMaxSize()) {
-        when (tab) {
-            Tab.BERANDA -> simpan.SaveableStateProvider(Tab.BERANDA) { LayarBeranda(
-                usaha.laporan ?: Contoh.laporan, if (lihatContoh) null else persiapan(usaha), usaha.setup.nama, atas, bawah + 120.dp,
-                onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
-                onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
-                onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam,
-            ) }
-            Tab.HITUNG -> LayarHitung(
-                usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
-            )
-            Tab.CATAT -> LayarCatat(usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual)
-            Tab.MENU -> simpan.SaveableStateProvider(Tab.MENU) {
-                LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
-            }
-            Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)
+        AnimatedContent(tab, Modifier.fillMaxSize().imePadding(), { gantiTab() }, label = "tab") { t ->
+            Box(Modifier.fillMaxSize().diamSaatKeluar(t != tab)) { simpan.SaveableStateProvider(t) { when (t) {
+                Tab.BERANDA -> LayarBeranda(
+                    usaha.laporan ?: Contoh.laporan, if (lihatContoh) null else persiapan(usaha), usaha.setup.nama, atas, bawah + 120.dp,
+                    onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
+                    onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
+                    onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam,
+                )
+                Tab.HITUNG -> LayarHitung(
+                    usaha.hitungan, usaha.riwayat, usaha.daftar.bahanDipakai.any { it.contoh }, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
+                )
+                Tab.CATAT -> LayarCatat(
+                    usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ },
+                )
+                Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep)
+                Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)
+            } } }
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
         Box(
@@ -442,15 +495,58 @@ fun KerangkaTab(
                 .height(bawah + 104.dp)
                 .background(Brush.verticalGradient(0f to Kloply.warna.latar.copy(alpha = 0f), 0.6f to Kloply.warna.latar)),
         )
-        PesanBawah(pesan, Modifier.align(Alignment.BottomCenter).padding(start = sisi(), end = sisi(), bottom = bawah + 92.dp))
-        BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter))
+        PesanBawah(
+            pesan, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(jarakBawah(0.dp, 92.dp)).padding(horizontal = sisi()),
+        )
+        BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter), tiba) { letakCatat = it }
+        if (terbang > tiba && letakCatat.isSpecified) key(terbang) { CatatanTerbang(letakCatat) { tiba = terbang } }
     }
+}
+
+/** Catatan kecil yang terbang dari tombol simpan ke tab Catat, seperti barang yang masuk keranjang. Hanya hiasan. */
+@Composable
+private fun CatatanTerbang(tujuan: Offset, onTiba: () -> Unit) {
+    val w = Kloply.warna
+    val jalan = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        jalan.animateTo(1f, tween(460, easing = CubicBezierEasing(0.3f, 0f, 0.4f, 1f)))
+        onTiba()
+    }
+    val layar = LocalWindowInfo.current.containerSize
+    val setengah = with(LocalDensity.current) { 20.dp.toPx() }
+    val naik = with(LocalDensity.current) { 130.dp.toPx() }
+    Box(
+        Modifier
+            .graphicsLayer {
+                val k = jalan.value
+                val awal = Offset(layar.width / 2f, tujuan.y - setengah * 2)
+                val tengah = Offset((awal.x + tujuan.x) / 2, minOf(awal.y, tujuan.y) - naik)
+                val titik = awal * ((1 - k) * (1 - k)) + tengah * (2 * k * (1 - k)) + tujuan * (k * k)
+                translationX = titik.x - setengah
+                translationY = titik.y - setengah
+                val besar = if (k < 0.2f) 0.6f + k * 2 else 1f - (k - 0.2f) * 0.65f
+                scaleX = besar
+                scaleY = besar
+                alpha = if (k > 0.85f) 1f - (k - 0.85f) * 5 else 1f
+            }
+            .size(40.dp)
+            .background(w.aksen, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(R.drawable.ic_nota), null, Modifier.size(20.dp), tint = w.diAtasAksen) }
 }
 
 /** Ikon saja tanpa nama (aturan pemilik butir 24); namanya tetap dibacakan pembaca layar. */
 @Composable
-private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
+private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier, tiba: Int, onLetakCatat: (Offset) -> Unit) {
     val w = Kloply.warna
+    // Tab Catat berdenyut sekali saat catatan barunya tiba.
+    val denyut = remember { Animatable(1f) }
+    LaunchedEffect(tiba) {
+        if (tiba > 0) {
+            denyut.animateTo(1.3f, tween(90))
+            denyut.animateTo(1f, tween(150))
+        }
+    }
     BoxWithConstraints(
         modifier
             .navigationBarsPadding()
@@ -470,6 +566,9 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
             Tab.entries.forEach { t ->
                 val aktif = t == tab
                 val nama = stringResource(t.nama)
+                val warna by animateColorAsState(if (aktif) w.teksAksen else w.teks3, tween(200), label = "ikon tab")
+                val gerak = if (t != Tab.CATAT) Modifier else Modifier.graphicsLayer { scaleX = denyut.value; scaleY = denyut.value }
+                    .onGloballyPositioned { onLetakCatat(it.boundsInRoot().center) }
                 Box(
                     Modifier
                         .weight(1f)
@@ -478,7 +577,7 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier) {
                         .selectable(aktif, role = Role.Tab, onClick = { onPilih(t) })
                         .semantics { contentDescription = nama },
                     contentAlignment = Alignment.Center,
-                ) { GambarTab(t.ikon, if (aktif) w.teksAksen else w.teks3, w.aksen, Modifier.size(24.dp)) }
+                ) { GambarTab(t.ikon, warna, w.aksen, gerak.size(24.dp)) }
             }
         }
     }

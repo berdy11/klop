@@ -34,6 +34,7 @@ import app.kloply.mesin.rupiah
 import app.kloply.mesin.usulIsiKemasan
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
+import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.PilihanCari
@@ -41,9 +42,9 @@ import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.goyang
 import app.kloply.tema.hurufBesar
 
-internal val papanUang = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
 private val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
 
 /** Satu hal yang kurang, di atas tombol utamanya (butir 62). */
@@ -52,7 +53,7 @@ internal fun Kurangnya(teks: String?, diminta: Boolean) {
     val w = Kloply.warna
     if (teks != null) {
         Text(
-            teks, Modifier.fillMaxWidth(), style = HurufKloply.kecil,
+            teks, Modifier.fillMaxWidth().goyang(diminta), style = HurufKloply.kecil,
             color = if (diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
         )
     }
@@ -101,9 +102,9 @@ fun LembarMenu(
             ) { lanjut(onResep) }
         },
     ) {
-        IsianTeks(
+        IsianUang(
             stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_harga_contoh), isian.harga, { isian.harga = it },
-            papanUang, Modifier.padding(top = 20.dp),
+            Modifier.padding(top = 20.dp),
         )
         UsulHarga(isian.hargaJual) { isian.harga = it }
         val harga = isian.hargaJual
@@ -177,9 +178,9 @@ fun LembarNamaMenu(isian: IsianMenu, namaDipakai: Boolean, onTutup: () -> Unit, 
         val nama = Kelompok.entries.associateWith { stringResource(it.nama) }
         PilihanTunggal(nama.values.toList(), nama[isian.kelompok], { p -> isian.kelompok = nama.entries.first { it.value == p }.key })
         if (baru) {
-            IsianTeks(
+            IsianUang(
                 stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_menyusul), isian.harga, { isian.harga = it },
-                papanUang, Modifier.padding(top = 20.dp),
+                Modifier.padding(top = 20.dp),
             )
             UsulHarga(isian.hargaJual) { isian.harga = it }
         }
@@ -263,9 +264,9 @@ fun LembarHarga(
             }
         },
     ) {
-        IsianTeks(
+        IsianUang(
             stringResource(R.string.bahan_harga), stringResource(R.string.bahan_harga_contoh), isian.harga, { isian.harga = it },
-            papanUang, Modifier.padding(top = 20.dp),
+            Modifier.padding(top = 20.dp),
         )
         UsulHarga(isian.hargaRp) { isian.harga = it }
         JudulIsian(stringResource(R.string.bahan_kemasan))

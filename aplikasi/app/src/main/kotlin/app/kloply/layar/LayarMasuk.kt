@@ -2,7 +2,6 @@ package app.kloply.layar
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboard
@@ -52,12 +50,15 @@ import app.kloply.R
 import app.kloply.ambilKode
 import app.kloply.emailLengkap
 import app.kloply.tema.BilahSub
+import app.kloply.tema.Bunyi
+import app.kloply.tema.FokusSetelahTerbuka
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianKode
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarBila
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
@@ -86,6 +87,7 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
     val w = Kloply.warna
     val akun = cadangan.akun
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var email by rememberSaveable { mutableStateOf("") }
     var kode by rememberSaveable { mutableStateOf("") }
     // Alamat yang terakhir dikirimi kode, dan kapan boleh dikirimi lagi.
@@ -122,8 +124,10 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
             bolehUlang = cadangan.jam().toEpochMilli() + JEDA_KODE
             kode = ""
             lembarKode = true
+            umpan(Bunyi.KIRIM)
         } else {
             gangguan = g.teks
+            umpan(Bunyi.SALAH)
         }
     }
 
@@ -147,8 +151,10 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
             val g = withContext(NonCancellable) { akun.periksaKode(tujuan, kode) }
             if (g != null) {
                 gangguan = g.teks
+                umpan(Bunyi.SALAH)
                 return@kerjakan
             }
+            umpan(Bunyi.SETUJUI)
         }
         proses = Proses.SAMBUNG
         when (cadangan.setelahMasuk(isi())) {
@@ -160,7 +166,7 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
     }
 
     BackHandler(onBack = onTutup)
-    Box(Modifier.fillMaxSize().background(w.latar).drawBehind { cahayaTepi(w.gelap) }) {
+    Box(Modifier.fillMaxSize().cahayaTepi()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onTutup) {}
             Column(
@@ -197,7 +203,8 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
 
     if (cadangan.keadaan == KeadaanCadangan.MEMILIH && akun.masuk) {
         LembarPilih(cadangan, isi, onTutup = onSelesai, onSelesai = onSelesai)
-    } else if (lembarKode) {
+    }
+    LembarBila(lembarKode && !(cadangan.keadaan == KeadaanCadangan.MEMILIH && akun.masuk)) {
         LembarKode(
             tujuan, kode, { kode = it; gangguan = null }, bolehUlang, { cadangan.jam().toEpochMilli() }, proses, gangguan, akun.masuk,
             onTutup = {
@@ -288,7 +295,7 @@ private fun LembarKode(
             kode, { tanpaKode = false; onKode(ambilKode(it, kode)) }, stringResource(R.string.kode_baca), { if (siap) onMasuk() },
             Modifier.focusRequester(fokus),
         )
-        LaunchedEffect(Unit) { fokus.requestFocus() }
+        FokusSetelahTerbuka(fokus)
     }
 }
 

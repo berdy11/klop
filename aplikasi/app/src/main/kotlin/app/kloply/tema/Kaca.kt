@@ -5,11 +5,13 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
@@ -45,21 +48,21 @@ private val cahayaGelap = listOf(
 fun Modifier.latarCahaya(): Modifier {
     val w = Kloply.warna
     val sumber = if (w.gelap) cahayaGelap else cahayaTerang
-    return background(w.latar).drawBehind {
-        sumber.forEach { c ->
-            val jari = c.rx * size.width
-            val pusat = Offset(c.x * size.width, c.y * size.height)
-            scale(1f, c.ry * size.height / jari, pusat) {
-                drawCircle(
-                    Brush.radialGradient(
-                        0f to c.warna, 0.4f to c.warna.copy(alpha = c.warna.alpha * 0.5f), 1f to c.warna.copy(alpha = 0f),
-                        center = pusat, radius = jari,
-                    ),
-                    jari, pusat,
-                )
-            }
+    return background(w.latar).drawWithCache {
+        val kuas = sumber.map { c ->
+            c.kuas(size, 0f to c.warna, 0.4f to c.warna.copy(alpha = c.warna.alpha * 0.5f), 1f to c.warna.copy(alpha = 0f))
         }
+        onDrawBehind { sumber.forEachIndexed { i, c -> gambar(c, kuas[i], size) } }
     }
+}
+
+private fun Cahaya.kuas(bidang: Size, vararg henti: Pair<Float, Color>) =
+    Brush.radialGradient(*henti, center = Offset(x * bidang.width, y * bidang.height), radius = rx * bidang.width)
+
+private fun DrawScope.gambar(c: Cahaya, kuas: Brush, bidang: Size) {
+    val jari = c.rx * bidang.width
+    val pusat = Offset(c.x * bidang.width, c.y * bidang.height)
+    scale(1f, c.ry * bidang.height / jari, pusat) { drawCircle(kuas, jari, pusat) }
 }
 
 /**
@@ -132,18 +135,29 @@ private val maduGelap = Madu(
 @Composable
 fun Modifier.latarMadu(bentuk: Shape, tinggi: () -> Int): Modifier {
     val m = if (Kloply.warna.gelap) maduGelap else maduTerang
+    // Kepalanya mengecil di setiap bingkai guliran; kuasnya hanya dibuat ulang bila ukuran penuhnya berubah.
+    val simpanan = remember(m) { KuasMadu(m) }
     return clip(bentuk).drawBehind {
-        val t = tinggi().toFloat().coerceAtLeast(size.height)
-        drawRect(Brush.verticalGradient(listOf(m.atas, m.bawah), endY = t))
-        m.cahaya.forEach { c ->
-            val jari = c.rx * size.width
-            val pusat = Offset(c.x * size.width, c.y * t)
-            val henti = Array(lonceng.size) { i ->
-                i / (lonceng.size - 1f) to c.warna.copy(alpha = c.warna.alpha * lonceng[i])
-            }
-            scale(1f, c.ry * t / jari, pusat) {
-                drawCircle(Brush.radialGradient(*henti, center = pusat, radius = jari), jari, pusat)
-            }
+        simpanan.siapkan(Size(size.width, tinggi().toFloat().coerceAtLeast(size.height)))
+        drawRect(simpanan.dasar)
+        m.cahaya.forEachIndexed { i, c -> gambar(c, simpanan.cahaya[i], simpanan.bidang) }
+    }
+}
+
+private class KuasMadu(private val m: Madu) {
+    var bidang = Size.Unspecified
+        private set
+    lateinit var dasar: Brush
+        private set
+    var cahaya = emptyList<Brush>()
+        private set
+
+    fun siapkan(baru: Size) {
+        if (baru == bidang) return
+        bidang = baru
+        dasar = Brush.verticalGradient(listOf(m.atas, m.bawah), endY = baru.height)
+        cahaya = m.cahaya.map { c ->
+            c.kuas(baru, *Array(lonceng.size) { i -> i / (lonceng.size - 1f) to c.warna.copy(alpha = c.warna.alpha * lonceng[i]) })
         }
     }
 }

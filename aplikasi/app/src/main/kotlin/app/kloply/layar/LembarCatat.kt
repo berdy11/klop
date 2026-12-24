@@ -36,6 +36,7 @@ import app.kloply.mesin.nilaiHarga
 import app.kloply.mesin.rupiah
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
+import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.PengaturJumlah
@@ -44,6 +45,7 @@ import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.goyang
 import kotlin.math.roundToLong
 
 internal val satuanUmum = listOf("pak", "kg", "liter", "botol", "butir", "ikat")
@@ -92,7 +94,7 @@ fun LembarCatat(
                             Kurang.TOTAL -> R.string.kurang_total
                         },
                     ),
-                    Modifier.fillMaxWidth().semantics { if (diminta) liveRegion = LiveRegionMode.Polite },
+                    Modifier.fillMaxWidth().goyang(diminta).semantics { if (diminta) liveRegion = LiveRegionMode.Polite },
                     style = HurufKloply.kecil, color = if (diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
                 )
             }
@@ -119,9 +121,9 @@ fun LembarCatat(
         Label(stringResource(if (b.belanja) R.string.belanja_jumlah else R.string.catat_jumlah))
         PengaturJumlah(b.jumlah, b.satuan, b.jumlahBaru, b::ubahJumlah)
         if (b.belanja) {
-            IsianTeks(
+            IsianUang(
                 stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh), b.total, b::ubahTotal,
-                KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
+                Modifier.padding(top = 20.dp),
             )
             val lihat = remember { BringIntoViewRequester() }
             Column(Modifier.bringIntoViewRequester(lihat)) {

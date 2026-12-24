@@ -1,5 +1,8 @@
 package app.kloply.tema
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -7,10 +10,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -19,9 +24,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.kloply.R
+import kotlin.math.abs
 
 /** Token warna dari desain/01_visual_warna.md dan prototipe. */
 @Immutable
@@ -47,6 +54,8 @@ data class WarnaKloply(
     val sedangLatar: Color,
     val besarTeks: Color,
     val besarLatar: Color,
+    /** Isi tombol merah; tulisannya putih, 5,4:1. */
+    val bahaya: Color,
     /** Ujung atas gradasi tombol utama. */
     val aksenAtas: Color,
     val kepalaTeks: Color,
@@ -62,7 +71,7 @@ private val Terang = WarnaKloply(
     aksen = Color(0xFFE8650F), diAtasAksen = Color(0xFF1C1916), aksenPucat = Color(0xFFFCE3D2), teksAksen = Color(0xFF9A3D06),
     amanTeks = Color(0xFF16704D), amanLatar = Color(0xFFDDF1E7),
     sedangTeks = Color(0xFF7A4F00), sedangLatar = Color(0xFFFBEBC4),
-    besarTeks = Color(0xFFA3253C), besarLatar = Color(0xFFFADDE2),
+    besarTeks = Color(0xFFA3253C), besarLatar = Color(0xFFFADDE2), bahaya = Color(0xFFC4314B),
     aksenAtas = Color(0xFFF27A28),
     kepalaTeks = Color(0xFF1C1916), kepalaTeks2 = Color(0xD61C1916), kepalaKaca = Color(0x6BFFFFFF),
 )
@@ -75,13 +84,14 @@ private val Gelap = WarnaKloply(
     aksen = Color(0xFFFF8A3D), diAtasAksen = Color(0xFF1A1410), aksenPucat = Color(0xFF4A2A16), teksAksen = Color(0xFFFF8A3D),
     amanTeks = Color(0xFF7FDCAE), amanLatar = Color(0xFF173A2C),
     sedangTeks = Color(0xFFF4CF6E), sedangLatar = Color(0xFF3D3115),
-    besarTeks = Color(0xFFFF9EAB), besarLatar = Color(0xFF45202A),
+    besarTeks = Color(0xFFFF9EAB), besarLatar = Color(0xFF45202A), bahaya = Color(0xFFC4314B),
     aksenAtas = Color(0xFFFF9A57),
     kepalaTeks = Color(0xFFFFF3E6), kepalaTeks2 = Color(0xDBFFF3E6), kepalaKaca = Color(0x21FFF3E6),
 )
 
 private val LokalWarna = staticCompositionLocalOf { Terang }
 private val LokalKaca = staticCompositionLocalOf { true }
+private val LokalUmpan = staticCompositionLocalOf { Umpan({ _, _ -> }, null) }
 
 private object TanpaGetar : HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
@@ -141,19 +151,50 @@ object Kloply {
     /** False bila "Efek kaca" dimatikan di Lainnya: permukaannya menjadi polos. */
     val kaca: Boolean
         @Composable get() = LokalKaca.current
+
+    /** Bunyi dan getar untuk satu aksi, menurut setelan Suara dan Getaran. */
+    val umpan: Umpan
+        @Composable get() = LokalUmpan.current
 }
 
+/** Isian yang disentuh berhenti di luar pudaran tepi bawah, bukan di baliknya. Hitungannya sama dengan bawaan, ditambah [tepi]. */
+@OptIn(ExperimentalFoundationApi::class)
+private class BeriJarak(private val tepi: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val jarak = tepi.coerceAtMost(((containerSize - size) / 2).coerceAtLeast(0f))
+        val lewatAtas = offset - jarak
+        val lewatBawah = offset + size - (containerSize - jarak)
+        return when {
+            lewatAtas >= 0f && lewatBawah <= 0f -> 0f
+            lewatAtas < 0f && lewatBawah > 0f -> 0f
+            abs(lewatAtas) < abs(lewatBawah) -> lewatAtas
+            else -> lewatBawah
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TemaKloply(gelap: Boolean = isSystemInDarkTheme(), kaca: Boolean = true, getar: Boolean = true, isi: @Composable () -> Unit) {
+fun TemaKloply(
+    gelap: Boolean = isSystemInDarkTheme(),
+    kaca: Boolean = true,
+    getar: Boolean = true,
+    bunyi: (Bunyi, Int) -> Unit = { _, _ -> },
+    isi: @Composable () -> Unit,
+) {
     val w = if (gelap) Gelap else Terang
+    val getarHp = LocalHapticFeedback.current
+    val getarnya = if (getar) getarHp else TanpaGetar
+    val umpan = remember(bunyi, getarnya) { Umpan(bunyi, getarnya) }
     val skema = (if (gelap) darkColorScheme() else lightColorScheme()).copy(
         primary = w.aksen, onPrimary = w.diAtasAksen,
         background = w.latar, onBackground = w.teks,
         surface = w.kartu, onSurface = w.teks,
     )
+    val tepi = with(LocalDensity.current) { 32.dp.toPx() }
     CompositionLocalProvider(
-        LokalWarna provides w, LokalKaca provides kaca,
-        LocalHapticFeedback provides if (getar) LocalHapticFeedback.current else TanpaGetar,
+        LocalBringIntoViewSpec provides remember(tepi) { BeriJarak(tepi) },
+        LokalWarna provides w, LokalKaca provides kaca, LokalUmpan provides umpan, LocalHapticFeedback provides getarnya,
     ) {
         MaterialTheme(colorScheme = skema, content = isi)
     }

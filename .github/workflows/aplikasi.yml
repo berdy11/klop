@@ -31,7 +31,7 @@ jobs:
           - nama: layar
             tugas: ":app:testDebugUnitTest"
           - nama: apk
-            tugas: ":app:lintDebug :app:assembleDebug"
+            tugas: ":app:lintDebug :app:assembleUji"
     defaults:
       run:
         working-directory: aplikasi
@@ -55,7 +55,7 @@ jobs:
           name: hasil-${{ matrix.nama }}
           if-no-files-found: ignore
           path: |
-            aplikasi/app/build/outputs/apk/debug/*.apk
+            aplikasi/app/build/outputs/apk/uji/*.apk
             ${{ inputs.potret || 'aplikasi/app/build/tangkapan/*' }}
             aplikasi/app/build/reports/lint-results-debug.txt
             aplikasi/*/build/reports/tests/**

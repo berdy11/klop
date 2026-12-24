@@ -1,8 +1,14 @@
 package app.kloply.layar
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,9 +67,14 @@ import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
 import app.kloply.mesin.waktu
+import app.kloply.tema.BarisBergerak
+import app.kloply.tema.Bunyi
+import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
+import app.kloply.tema.Ilustrasi
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
+import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolIkon
@@ -101,11 +111,14 @@ fun LayarCatat(
     onTerbuka: () -> Unit = {},
     /** Null berarti penjualan baru. */
     onJual: (Penjualan?) -> Unit = {},
+    /** Setiap ada catatan baru, untuk gerakan terbang ke tab Catat. */
+    onTercatat: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
+    val umpan = Kloply.umpan
     var borang by rememberSaveable(stateSaver = Borang.Penyimpan) { mutableStateOf<Borang?>(null) }
     var saring by rememberSaveable { mutableStateOf(Saring.HARI) }
     var banyak by rememberSaveable(saring) { mutableIntStateOf(20) }
@@ -138,6 +151,8 @@ fun LayarCatat(
         val c = semua.last()
         saring = Saring.HARI
         disorot = c.id
+        umpan(Bunyi.TAMBAH)
+        onTercatat()
         val isi = when {
             semua.size > 1 -> teks.getString(R.string.catat_banyak_tersimpan, semua.size)
             c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, rupiah(c.nilaiRp ?: 0))
@@ -154,6 +169,7 @@ fun LayarCatat(
         if (lama != null) {
             buku.simpan(lama.copy(jumlah = b.nilaiJumlah!!, nilaiRp = b.nilaiAkhir()))
             disorot = lama.id
+            umpan(Bunyi.SIMPAN)
             kabari(teks.getString(R.string.catat_diperbarui), R.string.umum_urungkan) { buku.simpan(lama) }
         } else {
             val semua = beruntun.toList() + simpanBaru(b)
@@ -176,7 +192,7 @@ fun LayarCatat(
     val hariIni = buku.sekarang().atZone(zona).toLocalDate()
     val catatan = buku.isi.map { Entri(it.id, it.saat, it, null) }
     val penjualan = jual.isi.map { Entri(it.id, it.saat, null, it) }
-    val tampil = when (saring) {
+    fun saringan(s: Saring) = when (s) {
         Saring.HARI -> (catatan + penjualan).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
         Saring.BELANJA -> catatan.filter { it.catatan?.jenis == JenisCatatan.BELANJA }
         Saring.TERBUANG -> catatan.filter { it.catatan?.jenis != JenisCatatan.BELANJA }
@@ -217,23 +233,30 @@ fun LayarCatat(
         }
         item { PilihSaring(saring, { saring = it }, tepi.padding(top = 32.dp)) }
         item {
-            Column(tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp).animateContentSize(tween(250))) {
-                if (tampil.isEmpty()) Kosong(saring)
+            // Saringan lain adalah daftar lain: isinya berganti sekaligus, bukan satu per satu keluar.
+            AnimatedContent(
+                saring, tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp),
+                { fadeIn(tween(180, 60)) togetherWith fadeOut(tween(90)) using SizeTransform { _, _ -> tween(250) } }, label = "saringan",
+            ) { s ->
+                val tampil = saringan(s)
                 val terlihat = tampil.take(banyak)
-                terlihat.forEachIndexed { i, e ->
-                    key(e.id) {
+                Column {
+                    AnimatedVisibility(tampil.isEmpty(), exit = fadeOut(tween(100)) + shrinkVertically(tween(180))) { Kosong(s) }
+                    BarisBergerak(terlihat, { it.id }) { e, i ->
                         e.penjualan?.let { p ->
-                            BarisPenjualan(p, zona, saring == Saring.HARI, i == 0, i == terlihat.lastIndex, onBuka = { dilihat = p }) {
+                            BarisPenjualan(p, zona, s == Saring.HARI, i == 0, i == terlihat.lastIndex, onBuka = { dilihat = p }) {
                                 val kembalikan = jual.hapus(p)
+                                umpan(Bunyi.HAPUS)
                                 kabari(teks.getString(R.string.jual_dihapus, tanggalRentang(p.rentang)), R.string.umum_urungkan, kembalikan)
                             }
                         }
                         e.catatan?.let { c ->
                             BarisCatatan(
-                                c, zona, saring == Saring.HARI, i == 0, i == terlihat.lastIndex, c.id == disorot, { disorot = null },
+                                c, zona, s == Saring.HARI, i == 0, i == terlihat.lastIndex, c.id == disorot, { disorot = null },
                                 onUbah = { buka(Borang.dari(c)) },
                                 onHapus = {
                                     buku.hapus(c)
+                                    umpan(Bunyi.HAPUS)
                                     kabari(teks.getString(R.string.catat_dihapus, c.nama), R.string.umum_urungkan) {
                                         buku.simpan(c)
                                         disorot = c.id
@@ -242,19 +265,19 @@ fun LayarCatat(
                             )
                         }
                     }
-                }
-                if (tampil.size > banyak) {
-                    TombolKedua(
-                        stringResource(R.string.catat_lihat_lagi, minOf(20, tampil.size - banyak)),
-                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                    ) { banyak += 20 }
+                    if (tampil.size > banyak) {
+                        TombolKedua(
+                            stringResource(R.string.catat_lihat_lagi, minOf(20, tampil.size - banyak)),
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                        ) { banyak += 20 }
+                    }
                 }
             }
         }
     }
 
-    dilihat?.let { p -> LembarPenjualan(p, { dilihat = null }) { if (dilihat === p) { dilihat = null; onJual(p) } } }
-    borang?.let { b ->
+    LembarUntuk(dilihat) { p -> LembarPenjualan(p, { dilihat = null }) { if (dilihat === p) { dilihat = null; onJual(p) } } }
+    LembarUntuk(borang) { b ->
         LembarCatat(
             b, remember(b) { buku.pilihan(b.belanja, daftar.pilihanCatat(b.belanja)) },
             beruntun.map { "${it.nama} ${jumlahSatuan(it)}" },
@@ -262,6 +285,7 @@ fun LayarCatat(
             onLagi = {
                 if (borang === b && b.kurang == null) {
                     beruntun.add(simpanBaru(b))
+                    umpan(Bunyi.TAMBAH)
                     borang = Borang(b.jenis)
                 }
             },
@@ -335,8 +359,9 @@ private fun PilihSaring(terpilih: Saring, onPilih: (Saring) -> Unit, modifier: M
 private fun Kosong(saring: Saring) {
     val w = Kloply.warna
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        GambarKosong(Ilustrasi.CATATAN)
         Text(
-            stringResource(if (saring == Saring.HARI) R.string.catat_kosong_hari else R.string.catat_kosong),
+            stringResource(if (saring == Saring.HARI) R.string.catat_kosong_hari else R.string.catat_kosong), Modifier.padding(top = 16.dp),
             style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center,
         )
         Text(

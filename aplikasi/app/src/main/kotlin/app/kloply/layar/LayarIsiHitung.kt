@@ -84,6 +84,7 @@ import app.kloply.tema.IsianTeks
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LembarBila
 import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.TombolBulat
@@ -264,14 +265,15 @@ fun LayarIsiHitung(
         }
     }
 
-    if (daftar) {
+    LembarBila(daftar) {
         PilihBahan(hitungan, onTutup = { daftar = false }) { daftar = false; onPindah(it) }
     }
-    if (tempatLain) {
+    LembarBila(tempatLain) {
         val templat = stringResource(R.string.isi_gabungan)
         val bawaan = stringResource(R.string.isi_tempat_bawaan)
-        TempatLain(b, nilai ?: 0.0, onTutup = { tempatLain = false }) { tempat, disana ->
-            val disini = nilai ?: 0.0
+        val disini = remember { nilai ?: 0.0 }
+        TempatLain(b, disini, onTutup = { tempatLain = false }) { tempat, disana ->
+            if (!tempatLain) return@TempatLain
             tempatLain = false
             ubah(b, disini + disana)
             catatan = templat.format(angka(disini), angka(disana), tempat.ifBlank { bawaan }, jumlahKemasan(disini + disana, b))
