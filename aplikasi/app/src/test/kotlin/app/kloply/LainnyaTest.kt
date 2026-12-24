@@ -3,6 +3,7 @@ package app.kloply
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -246,6 +248,16 @@ class LainnyaTest {
             assertFalse(getar)
             assertFalse(kaca)
         }
+    }
+
+    /** Gerakan yang dimatikan di HP tidak bisa dihidupkan dari sini. */
+    @Test fun animasiYangDimatikanDiHpTetapMati() {
+        Settings.Global.putFloat(konteks.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        buka(siap())
+        gulir("Efek kaca")
+        sakelar("Kurangi animasi").assertIsOn().assertIsNotEnabled()
+        aturan.onNodeWithText("mengikuti pengaturan HP", substring = true).assertIsDisplayed()
+        assertFalse(setelan().kurangiGerak)
     }
 
     @Test @Config(sdk = [33])
