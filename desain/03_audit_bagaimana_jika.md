@@ -270,8 +270,8 @@ Semua **[D] (perlu disetujui pemilik)**. Ambang angkanya keputusan desain, bukan
 ## Perlu keputusan pemilik
 
 - Setelah masa coba, siapa yang memilih 15 bahan yang tetap dipantau?
-- Apakah link hitung wajib akun?
-- Bila dua orang mengisi link yang sama, hitungan mana yang dipakai?
+- ~~Apakah link hitung wajib akun?~~ Tidak (pemilik, 24 Des 2026).
+- ~~Bila dua orang mengisi link yang sama, hitungan mana yang dipakai?~~ Keduanya ditampilkan, pemilik yang memilih (pemilik, 24 Des 2026).
 - Apakah menempel catatan WhatsApp masuk versi pertama?
 - Bagaimana bakeri mengisi resep per adonan? Konsepnya ada di `01_mekanisme.md` §4, layarnya belum.
 

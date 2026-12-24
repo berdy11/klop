@@ -19,7 +19,7 @@ Cara memperbarui:
   - Panel peninjau: mode gelap, tingkat kaca (Penuh/Hemat), kurangi gerak, lebar ponsel, paket contoh.
 - **Status git:** pemilik mengizinkan commit dan push ke `main` pada 23 Des 2026, dan pengerjaan kode dirakit di GitHub Actions (tanpa alat Android di komputer pemilik).
 
-- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
+- **Aplikasi Android:** tema, perkenalan, persiapan pengguna baru (Setup), Beranda (kepala Madu), menu bar, alur Hitung stok sampai kirim, Catat (belanja, terbuang, dipakai sendiri), Penjualan (porsi per menu per tanggal), Menu (resep, harga bahan, modal per porsi), Lainnya (data usaha, tampilan, ekspor Excel, lisensi), dan Masuk (kode email, cadangan otomatis, keluar, hapus akun) sudah mengikuti prototipe dan lolos tes di GitHub Actions. Link hitung untuk karyawan sudah selesai di aplikasi dan halaman webnya, tetapi belum dipasang di server. Tab Lainnya baru berisi yang benar-benar berjalan; cabang, langganan, dan bantuan menyusul bersama fiturnya. Database dan kunci server sudah siap (24 Des 2026), jadi akun dan cadangan tampil di APK rakitan `ef904e5` dan sesudahnya. Laporan di Beranda dihitung dari data pengguna setelah dua kali hitung stok; setiap bahannya bisa dibuka rinciannya (cara menghitung, kemungkinan sebab, catatan yang dipakai). Sebelum stok pertama dihitung, Beranda menampilkan jadwal hitungan pertama dan apa saja yang masih kurang; laporan contohnya dibuka lewat "Lihat contoh laporan". Semua datanya tersimpan di HP. Suara, getaran, mode gelap, dan format Rupiah saat mengetik sudah ada. Pemilik sudah mencoba APK pertama di HP (24 Des 2026); catatannya sudah dikerjakan dan APK perbaikannya menunggu dicoba. APK untuk dicoba diambil dari jenis rakitan `uji`, bukan debug.
 
 ## Aturan UI/UX yang berlaku (ringkas; rinciannya di dokumen)
 
@@ -45,7 +45,9 @@ Cara memperbarui:
 
 ## Menunggu keputusan pemilik
 
-- Dari simulasi cabang dan tim: (1) bolehkah pemilik membetulkan satu angka hitungan karyawan; (2) bahan yang dicatat kepala cabang langsung mengubah stok atau menunggu cabang asal; (3) bolehkah karyawan melihat angka minggu lalu saat isiannya janggal; (4) hitungan yang terkirim setelah link habis diterima atau ditolak.
+- **Pasang link hitung:** (1) izin memasang `server/relay/001_relay.sql` dan `002_jadwal.sql` di proyek Supabase Kloply; (2) hosting halaman karyawan, usulan Cloudflare Pages paket gratis dengan akun pemilik sendiri dan `hitung.kloply.cloud` (`server/relay/README.md`).
+- Link hitung ([D], perlu disetujui pemilik): (1) satu link pada satu waktu; (2) link diisi paling banyak lima orang; (3) hitungan yang terlambat diterima sampai 24 jam, dan ditahan di server paling lama 7 hari; (4) karyawan tidak melihat angka lalu, hanya diminta mengecek lagi kalau isiannya lebih dari tiga kalinya; (5) pemilik belum bisa membetulkan satu angka sebelum menyetujui, hanya sesudahnya lewat Riwayat; (6) tidak ada pemberitahuan saat aplikasi tertutup; (7) setelah disetujui, hanya angka yang dipilih yang disimpan, sedangkan prototipe menulis keduanya tersimpan; (8) dua orang yang masing-masing menghitung sebagian dari satu bahan belum bisa dijumlahkan otomatis; (9) nama panggilan tidak ikut cadangan akun.
+- Dari simulasi cabang dan tim: bahan yang dicatat kepala cabang langsung mengubah stok, atau menunggu cabang asal?
 - Kepala Beranda: setujui daftar sapaannya (butir 76). Isi lonceng baru satu contoh.
 - **Database `server/usaha/`:** terpasang di Supabase 23 Des 2026 (proyek baru "Kloply", Singapura, gratis). Cara masuk: Google dan email (pemilik, 23 Des 2026). Berikutnya: selesaikan uji email masuk (`server/email/README.md` §3; SMTP dan email pendaftaran sudah jalan, 23 Des 2026) (`server/email/README.md`), atur Google (`server/usaha/README.md`), pasang relay (`server/relay/`), lalu sambungkan aplikasi Android.
 - Dapur pusat: disarankan setelah versi pertama.
@@ -84,8 +86,8 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Lanjutkan pemindahan prototipe ke Android: persetujuan hitungan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
-- Yang ditunda dari Beranda dan Hitung stok: link hitung dan ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
+- Link hitung: setelah pemilik mengizinkan, pasang SQL relay dan halamannya, isi `HITUNG_ALAMAT`, lalu coba lewat WhatsApp sungguhan. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
+- Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Yang ditunda dari Catat: Pindah bahan, Perlu dicocokkan, dan belanja rutin. Tombolnya belum dipasang.
 - Yang ditunda dari Menu: resep per adonan (sekali buat jadi banyak), hitung takaran sendok, sisa potongan bahan (yield, `01_mekanisme.md` §4), dan satuan yang ditulis sendiri.
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
@@ -94,9 +96,8 @@ Cara memperbarui:
 - Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
 - Yang ditunda dari persiapan: "Kamu catat penjualan di mana?" dan "Cocokkan nama menu" (menunggu impor file kasir), pertanyaan "satu adonan" dan takaran sendok (menunggu fiturnya di Menu).
 - Yang ditunda dari Masuk: tombol Google; syarat dan kebijakan privasi; ganti email; pengiriman saat aplikasi tertutup; HP kedua yang ikut mengambil catatan (bersama fitur cabang dan undangan).
-- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); nama panggilan karyawan (menunggu link hitung); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
+- Yang ditunda dari Lainnya: cabang; langganan (menunggu perintah pemilik); kirim masalah ke WhatsApp; kebijakan privasi dan syarat; serta memasukkan kembali data dari file ekspor.
 - Coba APK uji berikutnya di HP pemilik: papan ketik, volume suara, dan pembukaan aplikasi (log 24 Des 2026, "hasil coba di HP pemilik").
-- Rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
 - Paywall memakai harga rupiah.
 - Minta contoh file ekspor asli dari pengguna kasir; belum ada satu pun file asli yang diperiksa.
@@ -107,6 +108,38 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: link hitung untuk karyawan
+
+Permintaan pemilik ("Ya, link hitung"). Dasar: `01_mekanisme.md` §7, §9, §12; `prototipe/index.html` (layar Karyawan dan Setuju); `desain/03_audit_bagaimana_jika.md` (keputusan pemilik: tanpa akun, dan dua hitungan ditampilkan keduanya); `kebijakan/google_play.md` IZN-9; HIG Activity views; panduan salin-tempel Android (dibaca 24 Des 2026). Rinciannya di `server/relay/README.md`. File: `server/relay/`, `web/`, `aplikasi/`, `.github/workflows/relay.yml`, `bahasa/01_glosarium_ui.md` no. 184–188.
+
+- **Belum bisa dipakai.** SQL relay belum dipasang di Supabase dan halamannya belum punya hosting. Selama `HITUNG_ALAMAT` kosong, aplikasi tidak menampilkan apa pun tentang link hitung.
+- **Pemilik** mengetuk "Bagikan link hitung" di tab Hitung, lalu mengirimnya lewat lembar Bagikan atau menyalin linknya. Link berlaku 12 jam, bisa dibagikan ulang, dan bisa dibatalkan.
+- **Karyawan** membukanya di browser HP sendiri, tanpa aplikasi dan akun. Bahannya satu per satu, angka lalunya tidak ditampilkan, dan nama panggilannya boleh kosong. Tetap jalan tanpa sinyal, dan angkanya bisa dibetulkan setelah terkirim.
+- **Persetujuan:** hitungan menunggu di Hitung dan Beranda, lalu disetujui, diminta ulang, atau diurungkan. Sebelum disetujui tidak masuk laporan. Kalau diisi dua orang, pemilik hanya memilih bahan yang angkanya berbeda.
+- **Kerahasiaan:** isi link dan hasilnya disandikan di HP; server tidak bisa membacanya, dan kuncinya tidak pernah dikirim ke server.
+- **Nama panggilan** hanya disimpan di HP pemilik dan bisa dihapus lewat Lainnya. Database HP naik ke versi 7.
+- **Pustaka baru:** tidak ada di aplikasi maupun halaman. `playwright-core` (Apache-2.0) hanya untuk tes halaman di GitHub.
+- **Tes:** SQL di Postgres sungguhan, halaman di Chrome sungguhan, dan satu tes bersama (link dari aplikasi, diisi kode halaman, diambil aplikasi).
+
+**Kartu periksa perilaku (`desain/04_perilaku_pengguna.md` §3):**
+
+1. Siapa: karyawan yang menutup toko, dan pemilik yang tidak sedang di tempat.
+2. Di mana: karyawan di depan kulkas atau rak; pemilik di rumah atau di jalan.
+3. Tangan: angka, tombol, dan Lanjut ada di separuh bawah layar.
+4. Terburu: satu bahan satu layar; pemilik cukup melihat yang janggal di urutan atas.
+5. Ketukan: pemilik dua ketukan sampai lembar Bagikan.
+6. Malas: bahan bisa dilewati dan ditulis belum dihitung, bukan 0. Nama tidak wajib.
+7. Tidak membaca: tombol utamanya selalu langkah berikutnya.
+8. Mengingat: hitungan yang menunggu muncul sendiri di Beranda dan Hitung.
+9. Terputus: isian karyawan tersimpan di HP-nya dan terkirim sendiri saat ada sinyal.
+10. Salah: angka yang jauh dari hitungan lalu ditanyakan ke karyawan, lalu ditandai untuk pemilik. Persetujuan bisa diurungkan.
+11. Kondisi buruk: 320 piksel, huruf 200%, mode gelap, tanpa sinyal, dan link yang sudah mati.
+12. Percaya: karyawan membaca bahwa hasilnya dilihat per bahan, bukan per orang, dan bukan bukti untuk memotong gaji.
+13. Sering dipakai: nama diingat di HP karyawan, dan link yang masih berlaku dibagikan ulang.
+14. Bukti: apakah karyawan mau memakai HP dan kuotanya sendiri belum ada buktinya; dugaan [D].
+
+**Belum diperiksa:** link sungguhan lewat WhatsApp (server belum terpasang), Safari di iPhone, browser bawaan WhatsApp, TalkBack, dan HP sungguhan.
 
 ### 24 Des 2026: Kirim ke WA (kartu laporan)
 

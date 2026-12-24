@@ -147,7 +147,7 @@ test('tidak ada yang keluar layar di 320 dan 800 piksel, juga dengan huruf 200%'
   const l = await buatLink();
   for (const [nama, width, huruf] of [["320", 320, 100], ["800", 800, 100], ["320-huruf-200", 320, 200]]) {
     const h = await buka(l.alamat, await browser.newContext({ viewport: { width, height: 640 } }));
-    await h.addStyleTag({ content: `html { font-size: ${huruf}% }` });
+    await h.evaluate(p => { document.documentElement.style.fontSize = p; }, `${huruf}%`);
     const muat = async layar => assert.deepEqual(await h.evaluate(() => [...document.querySelectorAll("body, main *:not(input):not(.tampil):not(.tampil *)")]
       .filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map(e => e.className || e.tagName)), [], `${layar} di ${nama}`);
     await h.judul('Yuk, hitung 3 bahan');
