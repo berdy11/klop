@@ -16,4 +16,6 @@ kotlin {
 
 dependencies {
     testImplementation(kotlin("test-junit"))
+    // Hanya di tes: menulis berkas .xls dan .xlsx dengan pustaka lain (Apache 2.0), supaya pembacanya diuji sungguhan.
+    testImplementation(libs.poi)
 }

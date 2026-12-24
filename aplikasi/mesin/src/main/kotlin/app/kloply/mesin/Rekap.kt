@@ -1,0 +1,154 @@
+package app.kloply.mesin
+
+import java.time.LocalDate
+import kotlin.math.roundToLong
+
+/** Kenapa angkanya perlu dilihat lagi sebelum disimpan (butir 87). */
+sealed interface Ragu {
+    /** Angka besar di baris yang sama dianggap rupiah. */
+    data class Rupiah(val angka: Double) : Ragu
+    data object Besar : Ragu
+    data class DuaAngka(val dipakai: Long) : Ragu
+    data class Dibulatkan(val tertulis: Double) : Ragu
+    /** Tertulis lebih dari sekali, jadi dijumlahkan. */
+    data object Dijumlahkan : Ragu
+}
+
+/** Satu menu yang terbaca. [tanggal] null bila tidak tertulis. [kembali]: porsi yang dibatalkan atau uangnya dikembalikan. */
+data class JualTerbaca(
+    val nama: String,
+    val jumlah: Long,
+    val tanggal: LocalDate? = null,
+    val kembali: Long = 0,
+    /** Harga satu porsi yang tertulis di laporan. */
+    val harga: Long? = null,
+    /** Kelompok menu menurut laporan, apa adanya. */
+    val kelompok: String? = null,
+    val ragu: Ragu? = null,
+    /** Tulisan di dalam kurung, misalnya "1 buat anak2". */
+    val catatan: String = "",
+)
+
+/** [sisa]: baris yang tidak dibaca sebagai penjualan. Selalu ditampilkan, tidak pernah dibuang diam-diam. */
+class HasilBaca(val baris: List<JualTerbaca>, val sisa: List<String>, val rentang: Rentang? = null)
+
+private const val HARI_BACA = "senin|selasa|rabu|kamis|jum.?at|sabtu|minggu|ahad"
+private val POLA_JUDUL_HARI = Regex("^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari|shift|pagi|siang|sore|malam)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b)?[ ,.:-]*$", RegexOption.IGNORE_CASE)
+private val POLA_AWAL_TANGGAL = Regex(
+    "^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b[ ,]*)?" +
+        "(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[-/]\\d{1,2}(?:[-/]\\d{2,4})?(?=\\s|$|[,:;])|\\d{1,2} (?:jan|feb|mar|apr|mei|jun|jul|agu|agt|ags|sep|okt|nov|des)[a-z]*\\b(?: \\d{4})?)[ ,:;-]*",
+    RegexOption.IGNORE_CASE,
+)
+private val BUKAN_MENU = Regex(
+    "^(?:grand\\s*total|sub\\s?total|total|jumlah|jml|om[sz]et|setoran|pendapatan|pemasukan|kas|tunai|cash|qris|transfer|tf|gofood|grabfood|" +
+        "shopeefood|diskon|pajak|uang|modal|kembalian|struk|bill)\\b",
+    RegexOption.IGNORE_CASE,
+)
+private val POLA_JUMLAH = Regex(
+    "(?<![a-z\\d.,])(@\\s*)?(rp\\.?\\s*)?(?:x\\s*)?(\\d[\\d.]*(?:,\\d+)?)(?:\\s*(rb|ribu|jt|juta|k)\\b)?(,-)?" +
+        "(?:\\s*(pcs|pc|porsi|gelas|cup|buah|bks|bungkus|mangkok|mangkuk|piring|x)\\b)?(?![a-z\\d])",
+    RegexOption.IGNORE_CASE,
+)
+private val POLA_PENGIRIM = Regex("^\\s*\\[[^\\]]*]\\s*[^:]{1,40}:\\s*")
+private val POLA_KURUNG_ANGKA = Regex("\\(([^)]*\\d[^)]*)\\)")
+private val POLA_KURUNG_AKHIR = Regex("(?<=\\d)\\s*\\(([^)]*)\\)\\s*$")
+private val POLA_BUTIR = Regex("^[-•*]\\s*|^\\d+[.)]\\s+")
+
+/**
+ * Membaca rekap yang ditulis tangan, disalin dari WhatsApp, atau dibaca dari foto: satu "nama jumlah" per baris atau dipisah koma.
+ * Rekap beberapa hari sekaligus dibaca menurut tanggal di atasnya.
+ */
+fun bacaRekap(teks: String, hariIni: LocalDate): HasilBaca {
+    val baris = ArrayList<JualTerbaca>()
+    val sisa = ArrayList<String>()
+    var tanggal: LocalDate? = null
+    teks.lineSequence().forEach { asli ->
+        var l = bersihkan(asli)
+        POLA_AWAL_TANGGAL.find(l)?.let { m ->
+            val t = cariTanggal(m.groupValues[1], hariIni = hariIni).firstOrNull()
+            if (t != null) { tanggal = t; l = l.substring(m.range.last + 1).trim() }
+        }
+        if (l.isEmpty() || POLA_JUDUL_HARI.matches(l)) return@forEach
+        l = tanpaPemisahTabel(l)
+        val kurung = POLA_KURUNG_ANGKA.find(l) ?: POLA_KURUNG_AKHIR.find(l)
+        val catatan = kurung?.groupValues?.get(1)?.trim().orEmpty()
+        if (kurung != null) l = l.removeRange(kurung.range)
+        val bagian = l.split(Regex(",(?!\\d)|;")).map { it.trim().replace(POLA_BUTIR, "").trim() }.filter { it.isNotEmpty() }
+        bagian.forEachIndexed { i, p ->
+            val b = satuMenu(p)
+            if (b == null) { sisa += p; return@forEachIndexed }
+            val lengkap = b.copy(tanggal = tanggal, catatan = if (i == bagian.lastIndex) catatan else "")
+            val ada = baris.indexOfFirst { it.tanggal == tanggal && kunciKasir(it.nama) == kunciKasir(b.nama) }
+            if (ada < 0) baris += lengkap
+            else baris[ada] = baris[ada].let { a -> a.copy(jumlah = a.jumlah + b.jumlah, ragu = Ragu.Dijumlahkan, catatan = a.catatan.ifEmpty { lengkap.catatan }) }
+        }
+    }
+    val hari = baris.mapNotNull { it.tanggal }
+    return HasilBaca(baris, sisa, if (hari.isEmpty()) null else Rentang(hari.min(), hari.max()))
+}
+
+/** Emoji, tanda tebal WhatsApp, serta jam dan nama pengirim di pesan yang disalin tidak ikut dibaca. */
+private fun bersihkan(l: String): String = buildString {
+    POLA_PENGIRIM.replace(l, "").codePoints().forEach { c ->
+        val jenis = Character.getType(c).toByte()
+        when {
+            jenis == Character.OTHER_SYMBOL || jenis == Character.SURROGATE || jenis == Character.FORMAT || c in 0x1F000..0x1FAFF || c == 0xFE0F -> append(' ')
+            c == '*'.code || c == '_'.code || c == '~'.code -> append(' ')
+            else -> appendCodePoint(c)
+        }
+    }
+}.replace(Regex("\\s+"), " ").trim()
+
+/** Tabel yang disalin dari Excel: "nama;jumlah;rupiah" menjadi satu baris biasa. */
+private fun tanpaPemisahTabel(l: String): String {
+    val di = l.indexOfFirst { it == ';' || it == '|' }
+    if (di <= 0) return l
+    val nama = l.substring(0, di)
+    val angka = l.substring(di).replace("rp", "", ignoreCase = true)
+    return if (nama.any { it.isLetter() } && !nama.trimEnd().last().isDigit() && angka.none { it.isLetter() }) l.replace(Regex("[;|]+"), " ") else l
+}
+
+private class AngkaTertulis(val tempat: IntRange, val nilai: Double, val bersatuan: Boolean, var uang: Boolean, val polos: Boolean)
+
+/** Yang meragukan ditandai dengan alasannya; yang bukan menu menghasilkan null. */
+private fun satuMenu(p: String): JualTerbaca? {
+    if (BUKAN_MENU.containsMatchIn(p) || Regex("(^|\\s)-\\s?\\d").containsMatchIn(p) || Regex("\\d\\s*\\+\\s*\\d").containsMatchIn(p)) return null
+    val semua = POLA_JUMLAH.findAll(p).mapNotNull { m ->
+        val (at, rp, n, kali, strip, satuan) = m.destructured
+        val bersih = n.trimEnd('.')
+        val nilai = (bacaAngka(bersih) ?: return@mapNotNull null) *
+            when (kali.lowercase()) { "" -> 1.0; "jt", "juta" -> 1e6; else -> 1e3 }
+        val bertanda = at.isNotEmpty() || rp.isNotEmpty() || kali.isNotEmpty() || strip.isNotEmpty()
+        AngkaTertulis(m.range, nilai, satuan.isNotEmpty(), satuan.isEmpty() && (bertanda || Regex("\\.\\d{3}").containsMatchIn(bersih)), !bertanda)
+    }.toList()
+    if (semua.isEmpty()) return null
+    var ragu: Ragu? = null
+    var jumlah = semua.filter { !it.uang }
+    if (jumlah.isEmpty()) {
+        val satu = semua.singleOrNull()?.takeIf { it.polos && it.nilai < 10_000 } ?: return null
+        jumlah = listOf(satu)
+        ragu = Ragu.Besar
+    }
+    if (jumlah.size > 1 && jumlah.any { it.nilai < 1000 }) {
+        val besar = jumlah.filter { it.nilai >= 1000 }
+        if (besar.isNotEmpty()) {
+            ragu = Ragu.Rupiah(besar[0].nilai)
+            besar.forEach { it.uang = true }
+            jumlah = jumlah - besar.toSet()
+        }
+    }
+    val x = jumlah.find { it.bersatuan } ?: jumlah.last()
+    if (x.nilai >= 10_000) return null
+    if (x.nilai >= 1000 && ragu == null) ragu = Ragu.Besar
+    val bulat = x.nilai.roundToLong()
+    if (jumlah.size > 1 && !x.bersatuan) ragu = Ragu.DuaAngka(bulat)
+    if (bulat.toDouble() != x.nilai) ragu = Ragu.Dibulatkan(x.nilai)
+
+    val nama = StringBuilder()
+    var di = 0
+    semua.filter { it === x || it.uang }.forEach { a -> nama.append(p, di, a.tempat.first).append(' '); di = a.tempat.last + 1 }
+    nama.append(p, di, p.length)
+    val rapi = nama.toString().replace(Regex("\\s+"), " ").replace(Regex("^[\\s:=.,\\-–]+|[\\s:=.,\\-–@/]+$"), "").replace(Regex("\\s+x$", RegexOption.IGNORE_CASE), "").trim()
+    if (rapi.none { it.isLetter() } || BUKAN_MENU.containsMatchIn(rapi)) return null
+    return JualTerbaca(rapi.replaceFirstChar { it.uppercase() }, bulat, ragu = ragu)
+}

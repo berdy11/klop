@@ -62,7 +62,8 @@ def siapkan():
     ketuk("Mulai"); time.sleep(1); geser(1500, 500); time.sleep(1)
     isian(0); ketik("Kedai Uji"); tutup_papan()
     geser(700, 1700); time.sleep(1); ketuk("Kedai kopi"); time.sleep(1)
-    geser(1500, 700); time.sleep(1); ketuk("Lanjut", persis=True); time.sleep(1); potret("setup")
+    geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
+    ketuk("Lanjut", persis=True); time.sleep(1); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
 
 
