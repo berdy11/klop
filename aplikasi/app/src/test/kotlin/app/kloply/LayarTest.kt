@@ -909,6 +909,8 @@ class LayarTest {
         assertEquals(0L, lama.sudahJelasRp)
         aturan.onNodeWithText("Tumpah").performScrollTo().performClick()
         aturan.onNodeWithText("Tumpah. Masuk ke laporan 12–18\u00A0Des").assertIsDisplayed()
+        // Kurang dari selisihnya (0,48 kg): totalnya tetap, hanya pindah menjadi sudah jelas sebabnya.
+        aturan.onNodeWithContentDescription("Jumlah").performTextReplacement("0,2")
         aturan.onNodeWithText("Simpan").performClick()
         aturan.runOnIdle {
             val baru = u.laporan!!.bahan.first { it.nama == "Espresso blend" }.hasil
