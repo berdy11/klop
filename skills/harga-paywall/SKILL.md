@@ -28,9 +28,12 @@ description: Aturan paket dan harga Kloply (Gratis 15 bahan, Pro Rp39.000, Usaha
 - **Paywall lembut [D] (perlu disetujui pemilik):** muncul saat pengguna menyentuh batas (bahan ke-16, link karyawan, Rapor Menu), bukan saat membuka aplikasi. Selalu bisa ditutup, tanpa hitung mundur, tanpa menghapus data.
 - **Satu halaman jujur "Gratis vs Pro".** Tanpa sales.
 - **Jangan menyandingkan angka bahan hilang dengan harga Pro.** Temuan itu berasal dari fungsi gratis dan bisa terbaca sebagai janji hemat.
-- **Bentuk paywall (dipilih pemilik, 23 Des 2026):** arah C, "14 hari, jelas".
-  - Linimasa bertanggal: hari ini Rp0, diingatkan, lalu kembali ke Gratis tanpa tagihan. Harga hanya keterangan, tidak ada paket yang dipilihkan.
+- **Bentuk paywall (dipilih pemilik, 24 Des 2026; menggantikan layar linimasa 23 Des):** lembar singkat dari bawah, dengan tabel perbandingan di dalamnya.
+  - Judul dan butir pertama mengikuti fitur yang baru diketuk (link hitung, Rapor Menu, bahan ke-16).
+  - "Bandingkan Gratis dan Pro" membuka tabel di lembar yang sama; dari situ bisa ke halaman "Pilih paket".
+  - Belum pernah coba: harga hanya keterangan. Setelah masa coba dimulai, pengguna langsung dibawa ke fitur yang tadi diketuk.
   - Setelah masa coba: pilihan bulanan (terpilih) dan tahunan; nominal tertulis di tombol; "diperpanjang otomatis" dan cara berhenti di dekat tombol; ada "Pulihkan pembelian".
+  - Harga harus terlihat tanpa menggulir, juga di layar 320×640.
   - Halaman "Pilih paket" berisi Gratis, Pro, dan Usaha. Uji coba hanya untuk Pro.
   - Uji coba diatur aplikasi, bukan uji coba bawaan Google Play.
 - **Pembayaran hanya lewat Google Play Billing.** Untuk langganan, sebut hanya: kartu, e-wallet, pulsa operator tertentu, atau saldo Google Play. **QRIS, tunai, dan rekening virtual tidak bisa untuk langganan** (https://support.google.com/googleplay/answer/2651410?hl=id&co=GENIE.CountryCode%3DID, dibuka 23 Des 2026).

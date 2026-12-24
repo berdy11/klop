@@ -67,8 +67,7 @@ Cara memperbarui:
 
 ## Langkah berikutnya (usulan)
 
-- Pemilik memilih templat paywall (lima contoh sudah dikirim), lalu pasang di prototipe.
-- Setelah itu pindahkan butir 81–87 dan perbaikan simulasi ke aplikasi Android.
+- Pindahkan butir 81–87 dan perbaikan simulasi ke aplikasi Android.
 - Pindahkan butir 60–80 (`desain/00_aturan_tertinggi_uiux.md`) ke aplikasi Android.
 - Pindahkan perbaikan audit (temuan 1–34) ke aplikasi Android; temuan 35 (huruf besar) dikerjakan langsung di sana.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
@@ -84,6 +83,17 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 24 Des 2026: paywall lembar singkat dipasang di prototipe
+
+Pemilik memilih gabungan templat 4 (Lembar singkat) dan 2 (Bandingkan). Dasar: `riset/referensi_paywall.md` (lokal), `kebijakan/google_play.md` BYR-3 sampai BYR-7. File: `prototipe/index.html`, `skills/harga-paywall/SKILL.md`.
+
+- Layar penuh "Coba Pro" yang lama dihapus. Paywall sekarang lembar dari bawah sesuai fitur yang diketuk; tabel Gratis dan Pro terbuka di lembar yang sama.
+- Sesudah "Coba Pro gratis 14 hari", pengguna langsung sampai ke fitur yang tadi diketuk.
+- Dibetulkan juga: galat pemilih jam saat lembarnya ditutup ketika roda masih bergulir.
+- Uji tanpa galat. Dilihat di 390 (terang), 360 (gelap), dan 320×640 (terang). HP sungguhan dan huruf 200% belum.
+- Kartu periksa perilaku, ringkas: pemilik yang sedang bekerja; 1 ketukan untuk menutup, 1 untuk mencoba; tidak membaca pun tetap benar karena harga dan nominal ada di dekat tombol; salah tekan aman karena masa coba tidak menagih; bukti dari riset templat, belum dari pengguna.
+- Paywall di aplikasi Android tetap menunggu perintah pemilik.
 
 ### 24 Des 2026: temuan simulasi A, B, dan C diperbaiki di prototipe
 
