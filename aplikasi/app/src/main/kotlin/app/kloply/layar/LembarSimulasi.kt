@@ -55,10 +55,11 @@ val Golongan.nama: Int
 
 /** Arah yang disebut literatur untuk tiap golongan [S] (ilmu/02_menu_engineering.md §3); bukan perintah. */
 @get:StringRes
-private val Golongan.arah: Int
-    get() = when (this) {
+private val NilaiMenu.arah: Int
+    get() = when (golongan) {
         Golongan.ANDALAN -> R.string.simulasi_arah_andalan
-        Golongan.LARIS_TIPIS -> R.string.simulasi_arah_laris
+        // Terlalu jauh dari rata-rata untuk dikejar lewat harga saja, misalnya es teh (ilmu/02 §8c).
+        Golongan.LARIS_TIPIS -> if ((rasio ?: 0.0) < 0.6) R.string.simulasi_arah_jauh else R.string.simulasi_arah_laris
         Golongan.UNTUNG_KURANG_LAKU -> R.string.simulasi_arah_untung
         Golongan.KURANG_SEMUA -> R.string.simulasi_arah_kurang
     }
@@ -103,7 +104,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, onTutup: () 
         }
         if (golongan != null) {
             Text(stringResource(R.string.simulasi_arah), Modifier.padding(top = 20.dp), style = HurufKloply.angka, color = w.teks)
-            Text(stringResource(n.golongan.arah), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2)
+            Text(stringResource(n.arah), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2)
         }
 
         FlowRow(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.SpaceBetween) {

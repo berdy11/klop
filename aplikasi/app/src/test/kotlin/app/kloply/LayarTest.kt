@@ -1102,6 +1102,13 @@ class LayarTest {
         return { LembarSimulasi(n, r, n.menu.harga) {} }
     }
 
+    @Test fun untungYangTerlaluJauhTidakDisuruhNaikHarga() {
+        val teh = milikku.map { if (it.nama == "Cafe latte") it.copy(hargaJual = 13_000) else it }
+        val p = Penjualan("x", duaMinggu, saat, larisKopi.map { (i, n) -> Terjual(teh[i].id, teh[i].nama, n, teh[i].hargaJual) })
+        aturan.setContent { TemaKloply(false) { simulasi(usahaRapor(p, menu = teh), "Cafe latte")() } }
+        aturan.onNodeWithText("sulit dikejar lewat harga saja", substring = true).assertExists()
+    }
+
     @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
     fun potretSimulasi() = potretJendela("lembar-simulasi", isi = simulasi(usahaRapor(), "Kopi susu gula aren"))
 

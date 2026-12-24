@@ -81,7 +81,7 @@ Cara memperbarui:
 - Yang ditunda dari Penjualan: impor file kasir, tempel catatan WhatsApp, "Perlu dicocokkan", dan foto ringkasan (`01_mekanisme.md` §5).
 - Yang ditunda dari laporan: laporan periode lama, tempat simpan bahan, tanggal belanja yang bisa diubah dari tab Catat, dan nama usaha di kepala Beranda (menunggu Setup).
 - Yang ditunda dari rincian bahan: Uji takar dengan hasil yang disimpan (3 atau 6 sampel, `01_mekanisme.md` §4 dan §8), catatan tim dan foto, jejak revisi (siapa dan kapan), serta peringatan bila bahan terbuang tercatat melonjak (`01_mekanisme.md` §3).
-- Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
+- Yang ditunda dari Rapor Menu: potongan aplikasi pesan antar dan promo per menu, peringatan sebelum menu dipindah kelompok, serta pembatasan paket. Sementara terbuka untuk semua, karena paywall di aplikasi menunggu perintah pemilik.
 - Pasang APK dari GitHub Actions di HP pemilik dan catat masalahnya.
 - Sambungkan Supabase, lalu rancang relay link hitung (berlaku 12 jam, dihapus setelah diterima).
 - Backend: cegah uji coba berulang lewat pasang ulang tanpa mewajibkan akun; pengingat 2 hari sebelum masa coba selesai; masa tenggang saat gagal bayar.
@@ -105,6 +105,8 @@ Permintaan pemilik ("Rapor Menu"). Dasar: `01_mekanisme.md` §10; `ilmu/02_menu_
 - **Rentang waktu:** bawaannya 14 hari jualan terakhir. Ada panah, pilihan siap pakai, dan kalender sendiri.
 - **Kalau belum bisa dibandingkan,** alasannya ditulis dan jalannya diberikan: catat penjualan, lengkapi menu yang disebut namanya, atau pilih rentang lain. Jumlah terjual dan untungnya tetap tampil.
 - **Simulasi harga:** digeser atau diketik. Yang ditampilkan harga baru, untung per porsi, dan minimal porsi supaya untungnya tetap. Tidak ada tebakan omzet.
+
+**Keterbatasan:** resep yang diganti di tengah rentang tidak diketahui aplikasi. Modalnya memakai resep dan harga bahan yang sekarang untuk seluruh rentang; ini ditulis di "Cara membaca". `01_mekanisme.md` §10 juga meminta peringatan sebelum menu dipindah kelompok, dan itu belum dibuat.
 
 **Kartu periksa** (`desain/04_perilaku_pengguna.md` §3): (1) pemilik, sesekali, saat menimbang harga atau isi menu. (2) Duduk, tanpa sinyal. (3) Satu jempol; bidang sentuh minimal 48 dp, termasuk gelembung terkecil. (4) Satu kalimat di kartu tab Menu sudah cukup. (5) Dua ketukan dari tab Menu ke simulasi, tanpa mengetik. (6) Kalau semua bawaan diterima, rentangnya 14 hari jualan terakhir dan angkanya apa adanya. (7) Judul golongan dan ukuran gelembung cukup; cara membacanya disembunyikan. (8) Batas, rata-rata, dan jumlah hari ditampilkan. (9) Rentang dan kelompok yang dipilih bertahan saat layar diputar. (10) Simulasi tidak mengubah harga apa pun. (11) Dilihat di 320 dp, 800 dp, gelap, huruf 200%, dan 100 menu. (12) Tidak meminta apa pun. (13) Menu yang belum lengkap langsung membuka lembarnya. (14) Bukti di `ilmu/02_menu_engineering.md`; yang [D] ada di "Menunggu keputusan pemilik".
 

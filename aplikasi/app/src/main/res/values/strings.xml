@@ -504,6 +504,7 @@
     <string name="simulasi_arah">Yang biasa dicoba</string>
     <string name="simulasi_arah_andalan">Jaga takaran dan mutunya, tawarkan lebih dulu, lalu uji kenaikan harga kecil.</string>
     <string name="simulasi_arah_laris">Naikkan harga sedikit demi sedikit, atau kurangi biaya bahannya.</string>
+    <string name="simulasi_arah_jauh">Periksa takaran dan biaya bahannya dulu. Untungnya jauh di bawah rata-rata, jadi sulit dikejar lewat harga saja.</string>
     <string name="simulasi_arah_untung">Tonjolkan di daftar menu, tawarkan ke pelanggan, atau turunkan harganya sedikit.</string>
     <string name="simulasi_arah_kurang">Ganti dengan menu serupa, atau hapus kalau bahannya tidak dipakai menu lain.</string>
     <string name="simulasi_harga">Simulasi naik harga</string>
