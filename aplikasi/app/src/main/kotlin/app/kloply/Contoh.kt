@@ -116,12 +116,32 @@ object Contoh {
         RiwayatHitung(Instant.parse("2026-12-04T14:31:00Z"), 15, "Rina"),
     )
 
-    val belanja = listOf(
-        PilihanCepat("Susu UHT full cream", "kotak", 18_500.0), PilihanCepat("Gula aren cair", "botol", 58_000.0),
-        PilihanCepat("Espresso blend", "pak", 210_000.0), PilihanCepat("Es krim vanila", "bak", 95_000.0),
+    // Takaran dan harga contoh mengikuti prototipe; modalnya selalu dihitung, tidak ditulis tangan.
+    private fun bahan(id: String, nama: String, takar: String, kemasan: String, isi: Double, harga: Long) =
+        Bahan("contoh-$id", nama, takar, kemasan, isi, harga, Instant.EPOCH, contoh = true)
+
+    val bahan = listOf(
+        bahan("espresso", "Espresso blend", "gram", "pak", 1000.0, 210_000),
+        bahan("susu", "Susu UHT full cream", "ml", "kotak", 1000.0, 18_500),
+        bahan("aren", "Gula aren cair", "ml", "botol", 1000.0, 58_000),
+        bahan("pandan", "Sirup pandan", "ml", "botol", 1000.0, 61_800),
+        bahan("eskrim", "Es krim vanila", "ml", "bak", 5000.0, 95_000),
+        bahan("gelas", "Gelas, tutup, sedotan", "set", "set", 1.0, 1_400),
     )
-    val terbuang = listOf(
-        PilihanCepat("Susu UHT full cream", "kotak", 18_500.0), PilihanCepat("Kopi susu gula aren", "gelas", 9_405.0),
-        PilihanCepat("Es krim vanila", "bak", 95_000.0), PilihanCepat("Roti tawar", "bungkus", 16_000.0),
+
+    private fun menu(urutan: Int, nama: String, kelompok: Kelompok, harga: Long?, vararg resep: Pair<String, Double>) =
+        Menu("contoh-menu-$urutan", nama, kelompok, harga, resep.map { IsiResep("contoh-${it.first}", it.second) }, urutan, contoh = true)
+
+    val menu = listOf(
+        menu(1, "Kopi susu gula aren", Kelompok.KOPI, 20_000, "espresso" to 18.0, "susu" to 150.0, "aren" to 25.0, "gelas" to 1.0),
+        menu(2, "Cafe latte", Kelompok.KOPI, 25_000, "espresso" to 18.0, "susu" to 200.0, "gelas" to 1.0),
+        menu(3, "Cappuccino", Kelompok.KOPI, 25_000, "espresso" to 18.0, "susu" to 150.0, "gelas" to 1.0),
+        menu(4, "Americano", Kelompok.KOPI, 18_000, "espresso" to 18.0, "gelas" to 1.0),
+        menu(5, "Es kopi pandan", Kelompok.KOPI, 28_000, "espresso" to 18.0, "susu" to 150.0, "pandan" to 25.0, "gelas" to 1.0),
+        menu(6, "Kopi tubruk", Kelompok.KOPI, 12_000, "espresso" to 12.0, "gelas" to 1.0),
+        menu(7, "Affogato", Kelompok.KOPI, 30_000, "espresso" to 18.0, "eskrim" to 120.0, "gelas" to 1.0),
+        menu(8, "Cokelat susu", Kelompok.NON_KOPI, null),
+        menu(9, "Matcha latte", Kelompok.NON_KOPI, null),
+        menu(10, "Roti bakar cokelat", Kelompok.MAKANAN, null),
     )
 }

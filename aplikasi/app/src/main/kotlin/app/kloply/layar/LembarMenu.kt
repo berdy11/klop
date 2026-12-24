@@ -1,0 +1,283 @@
+package app.kloply.layar
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.kloply.Kelompok
+import app.kloply.R
+import app.kloply.samaNama
+import app.kloply.mesin.Modal
+import app.kloply.mesin.isiPasti
+import app.kloply.mesin.angka
+import app.kloply.mesin.hitungUntung
+import app.kloply.mesin.jumlah
+import app.kloply.mesin.rupiah
+import app.kloply.mesin.usulIsiKemasan
+import app.kloply.tema.HurufKloply
+import app.kloply.tema.IsianTeks
+import app.kloply.tema.Kloply
+import app.kloply.tema.Lembar
+import app.kloply.tema.PilihanCari
+import app.kloply.tema.PilihanTunggal
+import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTeks
+import app.kloply.tema.TombolUtama
+import app.kloply.tema.hurufBesar
+
+private val papanUang = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+private val papanNama = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done)
+
+/** Satu hal yang kurang, di atas tombol utamanya (butir 62). */
+@Composable
+private fun Kurangnya(teks: String?, diminta: Boolean) {
+    val w = Kloply.warna
+    if (teks != null) {
+        Text(
+            teks, Modifier.fillMaxWidth(), style = HurufKloply.kecil,
+            color = if (diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun JudulIsian(teks: String) =
+    Text(teks, Modifier.padding(top = 20.dp, bottom = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+
+/** Harga di bawah Rp500 hampir pasti kurang tiga nol (butir 87) [D]; tetap boleh disimpan. */
+@Composable
+private fun UsulHarga(harga: Long?, onPakai: (String) -> Unit) {
+    if (harga != null && harga < 500) {
+        TombolKedua(stringResource(R.string.harga_usul, rupiah(harga * 1000)), Modifier.padding(top = 8.dp)) { onPakai(rupiah(harga * 1000)) }
+    }
+}
+
+/** Rincian satu menu: harga jual, untung, dan dari mana modalnya. */
+@Composable
+fun LembarMenu(
+    isian: IsianMenu,
+    modal: Modal,
+    onTutup: () -> Unit,
+    onSimpan: () -> Unit,
+    onResep: () -> Unit,
+    onNama: () -> Unit,
+    onHapus: () -> Unit,
+) {
+    val w = Kloply.warna
+    var diminta by remember(isian) { mutableStateOf(false) }
+    val salah = isian.hargaSalah
+    fun lanjut(aksi: () -> Unit) = if (salah) diminta = true else aksi()
+    Lembar(
+        isian.nama,
+        when (modal) {
+            is Modal.Ada -> stringResource(R.string.menu_modal_porsi, rupiah(modal.rp))
+            is Modal.HargaKurang -> stringResource(R.string.menu_harga_kurang)
+            Modal.BelumAda -> stringResource(R.string.menu_tanpa_resep)
+        },
+        onTutup,
+        kaki = {
+            Kurangnya(if (salah) stringResource(R.string.kurang_harga_angka) else null, diminta)
+            TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = !salah) { lanjut(onSimpan) }
+            TombolKedua(
+                stringResource(if (modal == Modal.BelumAda) R.string.menu_isi_resep else R.string.menu_ubah_resep), Modifier.fillMaxWidth(),
+            ) { lanjut(onResep) }
+        },
+    ) {
+        IsianTeks(
+            stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_harga_contoh), isian.harga, { isian.harga = it },
+            papanUang, Modifier.padding(top = 20.dp),
+        )
+        UsulHarga(isian.hargaJual) { isian.harga = it }
+        val harga = isian.hargaJual
+        if (harga != null && modal is Modal.Ada) {
+            val u = hitungUntung(harga, modal.rp)
+            Text(
+                stringResource(if (u.rugi) R.string.menu_rugi else R.string.menu_untung, rupiah(u.besarnya), u.persenModal),
+                Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = if (u.rugi) w.sedangTeks else w.teks2,
+            )
+        }
+        if (modal is Modal.HargaKurang) {
+            Text(
+                stringResource(R.string.menu_harga_kurang_isi, modal.bahan.joinToString(", ")),
+                Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks2,
+            )
+        }
+        if (modal is Modal.Ada) {
+            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), rupiah(r.nilaiRp)) }
+                BarisModal(stringResource(R.string.menu_modal), null, rupiah(modal.rp))
+            }
+        }
+        FlowRow(Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
+            TombolTeks(stringResource(R.string.menu_ubah_nama)) { lanjut(onNama) }
+            TombolTeks(stringResource(R.string.menu_hapus), onClick = onHapus)
+        }
+    }
+}
+
+/** Baris jumlah ([takaran] null) ditulis lebih tebal. */
+@Composable
+private fun BarisModal(nama: String, takaran: String?, nilai: String) {
+    val w = Kloply.warna
+    val gaya = if (takaran == null) HurufKloply.angka else HurufKloply.kecil
+    val tumpuk = hurufBesar()
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(nama, style = gaya, color = w.teks)
+            if (takaran != null) Text(takaran, style = HurufKloply.keterangan, color = w.teks3)
+            if (tumpuk) Text(nilai, style = gaya, color = w.teks)
+        }
+        if (!tumpuk) Text(nilai, style = gaya, color = w.teks)
+    }
+}
+
+/** Menu baru, atau mengubah nama dan kelompok menu yang sudah ada. */
+@Composable
+fun LembarNamaMenu(isian: IsianMenu, namaDipakai: Boolean, onTutup: () -> Unit, onSimpan: () -> Unit) {
+    var diminta by remember(isian) { mutableStateOf(false) }
+    val baru = isian.id == null
+    val kurang = when {
+        isian.nama.isBlank() -> R.string.kurang_nama
+        namaDipakai -> R.string.menu_nama_dipakai
+        baru && isian.hargaSalah -> R.string.kurang_harga_angka
+        else -> null
+    }
+    Lembar(
+        stringResource(if (baru) R.string.menu_tambah else R.string.menu_ubah_nama), null, onTutup,
+        kaki = {
+            Kurangnya(kurang?.let { stringResource(it) }, diminta || kurang == R.string.menu_nama_dipakai)
+            TombolUtama(
+                stringResource(if (baru) R.string.umum_tambah else R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null,
+            ) { if (kurang == null) onSimpan() else diminta = true }
+        },
+    ) {
+        IsianTeks(
+            stringResource(R.string.menu_nama), stringResource(R.string.menu_nama_contoh), isian.nama, { isian.nama = it },
+            papanNama, Modifier.padding(top = 20.dp),
+        )
+        JudulIsian(stringResource(R.string.menu_kelompok))
+        val nama = Kelompok.entries.associateWith { stringResource(it.nama) }
+        PilihanTunggal(nama.values.toList(), nama[isian.kelompok], { p -> isian.kelompok = nama.entries.first { it.value == p }.key })
+        if (baru) {
+            IsianTeks(
+                stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_menyusul), isian.harga, { isian.harga = it },
+                papanUang, Modifier.padding(top = 20.dp),
+            )
+            UsulHarga(isian.hargaJual) { isian.harga = it }
+        }
+    }
+}
+
+private val satuanTakar = listOf("gram", "ml", "butir", "potong", "lembar", "ikat", "set")
+
+/** Mengetik nama sekaligus mencari: bahan yang sudah ada cukup diketuk sekali. */
+@Composable
+fun LembarTambahBahan(
+    nama: String,
+    takar: String?,
+    /** Bahan yang sudah pernah dipakai dan belum ada di resep ini. */
+    tersedia: List<String>,
+    sudahAda: Boolean,
+    onNama: (String) -> Unit,
+    onTakar: (String) -> Unit,
+    onTutup: () -> Unit,
+    onPakai: (String) -> Unit,
+    onBaru: () -> Unit,
+) {
+    var diminta by remember { mutableStateOf(false) }
+    val cocok = tersedia.filter { it.contains(nama.trim(), ignoreCase = true) }
+    val sama = tersedia.find { samaNama(it, nama) }
+    val kurang = when {
+        nama.isBlank() -> if (tersedia.isEmpty()) R.string.kurang_nama else R.string.bahan_pilih
+        sudahAda -> R.string.bahan_sudah_ada
+        sama == null && takar == null -> R.string.kurang_satuan
+        else -> null
+    }
+    Lembar(
+        stringResource(R.string.resep_tambah), null, onTutup,
+        kaki = {
+            Kurangnya(kurang?.let { stringResource(it) }, diminta || kurang == R.string.bahan_sudah_ada)
+            TombolUtama(stringResource(R.string.umum_tambah), Modifier.fillMaxWidth(), siap = kurang == null) {
+                if (kurang != null) diminta = true else if (sama != null) onPakai(sama) else onBaru()
+            }
+        },
+    ) {
+        IsianTeks(
+            stringResource(R.string.bahan_nama), stringResource(R.string.bahan_nama_contoh), nama, onNama,
+            papanNama, Modifier.padding(top = 20.dp),
+        )
+        if (cocok.isNotEmpty()) {
+            JudulIsian(stringResource(R.string.bahan_tersedia))
+            PilihanCari(cocok, null, onPakai, cari = false)
+        }
+        if (nama.isNotBlank() && sama == null && !sudahAda) {
+            JudulIsian(stringResource(R.string.bahan_takar))
+            PilihanTunggal(satuanTakar, takar, onTakar)
+        }
+    }
+}
+
+/** Harga belanja satu bahan, dipakai di semua resep yang memakainya. */
+@Composable
+fun LembarHarga(nama: String, isian: IsianHarga, onTutup: () -> Unit, onSimpan: () -> Unit, onHapus: () -> Unit) {
+    val w = Kloply.warna
+    var diminta by remember(isian) { mutableStateOf(false) }
+    val pasti = isiPasti(isian.kemasan, isian.takar) != null
+    val kurang = when {
+        isian.harga.isBlank() -> R.string.kurang_harga
+        isian.hargaRp == null -> R.string.kurang_harga_angka
+        isian.isiKemasan == null -> R.string.kurang_isi
+        else -> null
+    }
+    Lembar(
+        nama, stringResource(R.string.bahan_harga_ket), onTutup,
+        kaki = {
+            Kurangnya(kurang?.let { stringResource(it) }, diminta)
+            TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null) {
+                if (kurang == null) onSimpan() else diminta = true
+            }
+        },
+    ) {
+        IsianTeks(
+            stringResource(R.string.bahan_harga), stringResource(R.string.bahan_harga_contoh), isian.harga, { isian.harga = it },
+            papanUang, Modifier.padding(top = 20.dp),
+        )
+        UsulHarga(isian.hargaRp) { isian.harga = it }
+        JudulIsian(stringResource(R.string.bahan_kemasan))
+        PilihanTunggal((listOf(isian.kemasan) + satuanUmum).distinct().sorted(), isian.kemasan, { isian.kemasan = it })
+        if (!pasti) {
+            IsianTeks(
+                stringResource(R.string.bahan_isi, isian.kemasan, isian.takar), stringResource(R.string.bahan_isi_contoh), isian.isi,
+                { isian.isi = it }, KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
+            )
+            isian.isiKemasan?.let { usulIsiKemasan(it, isian.takar) }?.let { usul ->
+                TombolKedua(stringResource(R.string.harga_usul, jumlah(usul, isian.takar)), Modifier.padding(top = 8.dp)) { isian.isi = angka(usul) }
+            }
+        }
+        isian.perSatuan?.let {
+            Text(
+                stringResource(R.string.harga_per, "Rp" + angka(it), isian.takar), Modifier.padding(top = 12.dp),
+                style = HurufKloply.kecil, color = w.teks3,
+            )
+        }
+        TombolTeks(stringResource(R.string.resep_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
+    }
+}

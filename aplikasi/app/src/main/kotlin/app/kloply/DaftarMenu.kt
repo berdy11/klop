@@ -1,0 +1,143 @@
+package app.kloply
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.BahanResep
+import app.kloply.mesin.Modal
+import app.kloply.mesin.hitungModal
+import app.kloply.mesin.isiPasti
+import java.time.Instant
+import java.util.UUID
+
+/** [kode] disimpan di basis data. Rapor Menu dihitung per kelompok (01_mekanisme.md §9). */
+enum class Kelompok(val kode: String, @param:StringRes val nama: Int) {
+    KOPI("kopi", R.string.kelompok_kopi),
+    NON_KOPI("non_kopi", R.string.kelompok_non_kopi),
+    MAKANAN("makanan", R.string.kelompok_makanan),
+    CAMILAN("camilan", R.string.kelompok_camilan),
+}
+
+/** Bahan ditakar dalam [takar] (gram) dan dibeli per [kemasan] (pak) yang isinya [isi] satuan takar. */
+data class Bahan(
+    val id: String,
+    val nama: String,
+    val takar: String,
+    val kemasan: String,
+    val isi: Double,
+    val harga: Long?,
+    val hargaSaat: Instant,
+    val contoh: Boolean = false,
+)
+
+data class IsiResep(val bahanId: String, val jumlah: Double?)
+
+data class Menu(
+    val id: String,
+    val nama: String,
+    val kelompok: Kelompok,
+    /** Tanpa pajak. Null bila belum diisi. */
+    val hargaJual: Long?,
+    val resep: List<IsiResep>,
+    val urutan: Int,
+    val contoh: Boolean = false,
+)
+
+interface SimpananMenu {
+    fun bacaBahan(): List<Bahan>
+    fun bacaMenu(): List<Menu>
+    fun simpanBahan(b: Bahan)
+    fun hapusBahan(id: String)
+    fun simpanMenu(m: Menu)
+    fun hapusMenu(id: String)
+}
+
+/** Huruf besar dan spasi ganda tidak membuat nama menjadi berbeda (butir 87). */
+fun samaNama(a: String, b: String) = kunciNama(a) == kunciNama(b)
+
+private fun kunciNama(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
+
+/** Menu, resep, dan bahan. Setiap perubahan langsung tersimpan di HP. */
+class DaftarMenu(private val simpanan: SimpananMenu, private val catatan: BukuCatatan) {
+    private val daftarBahan = mutableStateListOf<Bahan>().apply { addAll(simpanan.bacaBahan()) }
+    private val daftarMenu = mutableStateListOf<Menu>().apply { addAll(simpanan.bacaMenu().sortedBy { it.urutan }) }
+    val bahan: List<Bahan> get() = daftarBahan
+    val menu: List<Menu> get() = daftarMenu
+
+    fun bahan(id: String) = daftarBahan.find { it.id == id }
+    fun menu(id: String) = daftarMenu.find { it.id == id }
+    fun cariBahan(nama: String) = daftarBahan.find { samaNama(it.nama, nama) }
+    fun cariMenu(nama: String) = daftarMenu.find { samaNama(it.nama, nama) }
+
+    /** Harga per kemasan: dari belanja di Catat bila lebih baru daripada harga yang ditulis di resep. */
+    fun hargaKemasan(b: Bahan): Double? {
+        val beli = catatan.belanjaTerakhir(b.nama, b.kemasan)
+        return if (beli != null && (b.harga == null || beli.saat > b.hargaSaat)) beli.nilaiRp!! / beli.jumlah else b.harga?.toDouble()
+    }
+
+    fun modal(m: Menu): Modal = hitungModal(
+        m.resep.mapNotNull { i -> bahan(i.bahanId)?.let { b -> BahanResep(b.nama, i.jumlah, b.takar, hargaKemasan(b)?.div(b.isi)) } },
+    )
+
+    fun tambahMenu(nama: String, kelompok: Kelompok, hargaJual: Long?): Menu =
+        Menu(UUID.randomUUID().toString(), nama, kelompok, hargaJual, emptyList(), (daftarMenu.maxOfOrNull { it.urutan } ?: 0) + 1)
+            .also(::taruh)
+
+    /** Mengubah menu contoh membuatnya menjadi milik pengguna, jadi tidak ikut terhapus bersama contoh lain. */
+    fun ubahMenu(m: Menu) = taruh(m.copy(contoh = false))
+
+    /** Menyimpan apa adanya, juga untuk mengembalikan yang baru dihapus. */
+    fun taruh(m: Menu) {
+        simpanan.simpanMenu(m)
+        val di = daftarMenu.indexOfFirst { it.id == m.id }
+        if (di >= 0) {
+            daftarMenu[di] = m
+        } else {
+            val sesudah = daftarMenu.indexOfFirst { it.urutan > m.urutan }
+            if (sesudah < 0) daftarMenu.add(m) else daftarMenu.add(sesudah, m)
+        }
+    }
+
+    fun hapusMenu(m: Menu) {
+        simpanan.hapusMenu(m.id)
+        daftarMenu.removeAll { it.id == m.id }
+    }
+
+    /** Yang ditakar gram dianggap dibeli per kg, ml per liter; bisa diganti saat mengisi harganya. */
+    fun tambahBahan(nama: String, takar: String): Bahan {
+        val kemasan = when (takar) { "gram" -> "kg"; "ml" -> "liter"; else -> takar }
+        return Bahan(UUID.randomUUID().toString(), nama, takar, kemasan, isiPasti(kemasan, takar) ?: 1.0, null, Instant.EPOCH).also(::taruh)
+    }
+
+    fun ubahHarga(b: Bahan, kemasan: String, isi: Double, harga: Long?) = taruh(
+        b.copy(kemasan = kemasan, isi = isi, harga = harga, hargaSaat = Instant.ofEpochMilli(catatan.sekarang().toEpochMilli()), contoh = false),
+    )
+
+    fun taruh(b: Bahan) {
+        simpanan.simpanBahan(b)
+        val di = daftarBahan.indexOfFirst { it.id == b.id }
+        if (di >= 0) daftarBahan[di] = b else daftarBahan.add(b)
+    }
+
+    /** Menghapus semua contoh yang belum diubah. Bahan contoh yang masih dipakai menu pengguna tetap ada. */
+    fun hapusContoh(): () -> Unit {
+        val menuContoh = daftarMenu.filter { it.contoh }
+        menuContoh.forEach(::hapusMenu)
+        val dipakai = daftarMenu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
+        val bahanContoh = daftarBahan.filter { it.contoh && it.id !in dipakai }
+        bahanContoh.forEach { b ->
+            simpanan.hapusBahan(b.id)
+            daftarBahan.removeAll { it.id == b.id }
+        }
+        return {
+            bahanContoh.forEach(::taruh)
+            menuContoh.forEach(::taruh)
+        }
+    }
+
+    /** Pilihan di Catat: bahan sendiri, dan untuk bahan terbuang juga menu yang sudah jadi. */
+    fun pilihanCatat(belanja: Boolean): List<PilihanCepat> {
+        val bahan = daftarBahan.map { PilihanCepat(it.nama, it.kemasan, hargaKemasan(it)) }
+        if (belanja) return bahan
+        return bahan + daftarMenu.map { PilihanCepat(it.nama, "porsi", (modal(it) as? Modal.Ada)?.rp?.toDouble()) }
+    }
+}

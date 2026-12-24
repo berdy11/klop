@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,24 +126,53 @@ fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String)
 /** Pilihan yang turun utuh ke baris berikutnya, tidak pernah pecah di tengah kata (butir 66). */
 @Composable
 fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
-    val w = Kloply.warna
     FlowRow(
         modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        pilihan.forEach { p ->
-            val aktif = p == terpilih
-            Box(
-                Modifier
-                    .clip(SudutPilihan)
-                    .background(if (aktif) w.aksenPucat else w.kartu)
-                    .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.5f) else w.garis, SudutPilihan)
-                    .selectable(aktif, role = Role.RadioButton) { onPilih(p) }
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text(p, style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks) }
-        }
+        pilihan.forEach { p -> ChipPilihan(p, p == terpilih) { onPilih(p) } }
+    }
+}
+
+@Composable
+fun ChipPilihan(teks: String, aktif: Boolean, onPilih: () -> Unit) {
+    val w = Kloply.warna
+    Box(
+        Modifier
+            .clip(SudutPilihan)
+            .background(if (aktif) w.aksenPucat else w.kartu)
+            .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.5f) else w.garis, SudutPilihan)
+            .selectable(aktif, role = Role.RadioButton, onClick = onPilih)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(teks, style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks) }
+}
+
+/** Pilihan panjang: delapan dulu [D], sisanya lewat kolom cari (butir 87). [akhir] selalu terlihat, misalnya "Lainnya". */
+@Composable
+fun PilihanCari(
+    pilihan: List<String>,
+    terpilih: String?,
+    onPilih: (String) -> Unit,
+    akhir: String? = null,
+    cari: Boolean = true,
+) {
+    var kunci by rememberSaveable { mutableStateOf("") }
+    val cocok = pilihan.filter { it.contains(kunci.trim(), ignoreCase = true) }
+    val tampil = (cocok.take(8) + listOfNotNull(terpilih?.takeIf { it in pilihan })).distinct() + listOfNotNull(akhir)
+    if (cari && pilihan.size > 8) {
+        IsianTeks(
+            stringResource(R.string.umum_cari), stringResource(R.string.umum_cari_contoh), kunci, { kunci = it },
+            KeyboardOptions(imeAction = ImeAction.Search), Modifier.padding(bottom = 12.dp),
+        )
+    }
+    PilihanTunggal(tampil, terpilih, onPilih)
+    if (cocok.size > 8) {
+        Text(
+            stringResource(R.string.umum_masih_ada, cocok.size - 8), Modifier.padding(top = 8.dp),
+            style = HurufKloply.keterangan, color = Kloply.warna.teks3,
+        )
     }
 }
 

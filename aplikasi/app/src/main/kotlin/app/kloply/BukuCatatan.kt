@@ -1,9 +1,5 @@
 package app.kloply
 
-import android.content.ContentValues
-import android.content.Context
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import androidx.annotation.StringRes
 import androidx.compose.runtime.mutableStateListOf
 import java.time.Instant
@@ -44,50 +40,6 @@ interface SimpananCatatan {
     fun hapus(id: String)
 }
 
-/** SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63). */
-class CatatanHp(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 1), SimpananCatatan {
-    override fun onCreate(db: SQLiteDatabase) = db.execSQL(
-        """CREATE TABLE catatan(
-            id TEXT PRIMARY KEY, saat INTEGER NOT NULL, jenis TEXT NOT NULL, nama TEXT NOT NULL,
-            jumlah REAL NOT NULL CHECK(jumlah > 0), satuan TEXT NOT NULL, nilai_rp INTEGER)""",
-    )
-
-    override fun onUpgrade(db: SQLiteDatabase, lama: Int, baru: Int) = Unit
-
-    override fun baca(): List<Catatan> =
-        readableDatabase.rawQuery("SELECT id, saat, jenis, nama, jumlah, satuan, nilai_rp FROM catatan", null).use { k ->
-            buildList {
-                while (k.moveToNext()) {
-                    val jenis = JenisCatatan.entries.find { it.kode == k.getString(2) } ?: continue
-                    add(
-                        Catatan(
-                            k.getString(0), Instant.ofEpochMilli(k.getLong(1)), jenis, k.getString(3),
-                            k.getDouble(4), k.getString(5), if (k.isNull(6)) null else k.getLong(6),
-                        ),
-                    )
-                }
-            }
-        }
-
-    override fun simpan(c: Catatan) {
-        val isi = ContentValues().apply {
-            put("id", c.id)
-            put("saat", c.saat.toEpochMilli())
-            put("jenis", c.jenis.kode)
-            put("nama", c.nama)
-            put("jumlah", c.jumlah)
-            put("satuan", c.satuan)
-            put("nilai_rp", c.nilaiRp)
-        }
-        writableDatabase.insertWithOnConflict("catatan", null, isi, SQLiteDatabase.CONFLICT_REPLACE)
-            .also { check(it >= 0) { "Catatan gagal disimpan" } }
-    }
-
-    override fun hapus(id: String) {
-        writableDatabase.delete("catatan", "id = ?", arrayOf(id))
-    }
-}
-
 /** Bahan atau menu yang bisa dipilih cepat, dengan harga terakhir per satuan bila diketahui. */
 data class PilihanCepat(val nama: String, val satuan: String, val harga: Double?)
 
@@ -115,19 +67,16 @@ class BukuCatatan(private val simpanan: SimpananCatatan, private val jam: () -> 
     }
 
     /** Harga per satuan dari belanja terakhir. Satuan yang berbeda tidak dibandingkan. */
-    fun hargaTerakhir(nama: String, satuan: String): Double? =
-        daftar.firstOrNull { it.jenis == JenisCatatan.BELANJA && it.nama.equals(nama, true) && it.satuan == satuan && it.nilaiRp != null }
-            ?.let { it.nilaiRp!! / it.jumlah }
+    fun hargaTerakhir(nama: String, satuan: String): Double? = belanjaTerakhir(nama, satuan)?.let { it.nilaiRp!! / it.jumlah }
 
-    /** Yang baru dipakai di depan, supaya yang sering dicatat tidak perlu dicari. Paling banyak delapan [D]. */
+    fun belanjaTerakhir(nama: String, satuan: String): Catatan? =
+        daftar.firstOrNull { it.jenis == JenisCatatan.BELANJA && samaNama(it.nama, nama) && it.satuan == satuan && it.nilaiRp != null }
+
+    /** Yang baru dipakai di depan, supaya yang sering dicatat tidak perlu dicari. Satuan dan harga [bawaan] sudah yang terbaru. */
     fun pilihan(belanja: Boolean, bawaan: List<PilihanCepat>): List<PilihanCepat> =
         (daftar.filter { (it.jenis == JenisCatatan.BELANJA) == belanja }.map { PilihanCepat(it.nama, it.satuan, null) } + bawaan)
-            .distinctBy { it.nama.lowercase() }.take(8)
-            .map { p ->
-                val harga = hargaTerakhir(p.nama, p.satuan)
-                    ?: bawaan.find { it.nama.equals(p.nama, true) && it.satuan == p.satuan }?.harga
-                p.copy(harga = harga)
-            }
+            .distinctBy { it.nama.lowercase() }
+            .map { p -> bawaan.find { samaNama(it.nama, p.nama) } ?: p.copy(harga = hargaTerakhir(p.nama, p.satuan)) }
 }
 
 fun nilai(harga: Double?, jumlah: Double): Long? = harga?.let { (it * jumlah).roundToLong() }

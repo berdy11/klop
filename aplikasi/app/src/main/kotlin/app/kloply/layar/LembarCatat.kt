@@ -38,12 +38,13 @@ import app.kloply.tema.IsianTeks
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.PengaturJumlah
+import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
 import kotlin.math.roundToLong
 
-private val satuanUmum = listOf("pak", "kg", "liter", "botol", "butir", "ikat")
+internal val satuanUmum = listOf("pak", "kg", "liter", "botol", "butir", "ikat")
 
 @Composable
 fun LembarCatat(
@@ -128,10 +129,10 @@ fun LembarCatat(
 private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
     val lainnya = stringResource(R.string.catat_lainnya)
     Label(stringResource(if (b.belanja) R.string.belanja_bahan else R.string.catat_bahan))
-    PilihanTunggal(
-        pilihan.map { it.nama } + lainnya,
+    PilihanCari(
+        pilihan.map { it.nama },
         if (b.lainnya) lainnya else b.pilihan?.nama,
-        { nama -> b.pilih(pilihan.find { it.nama == nama }) },
+        { nama -> b.pilih(pilihan.find { it.nama == nama }) }, akhir = lainnya,
     )
     AnimatedVisibility(b.lainnya) {
         Column {

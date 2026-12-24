@@ -34,7 +34,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -158,6 +160,21 @@ fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle =
             .padding(horizontal = 4.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Text(teks, style = gaya, color = w.teks, textAlign = TextAlign.Center) }
+}
+
+/** Aksi kecil di dalam isi, misalnya "Ubah nama". Bidang sentuhnya tetap 48 dp. */
+@Composable
+fun TombolTeks(teks: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.clip(SudutPilihan).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) { Text(teks, style = HurufKloply.angka, color = Kloply.warna.teksAksen) }
+}
+
+/** Menampilkan pesan sekitar 10 detik; true bila tombolnya ditekan. */
+suspend fun SnackbarHostState.tanya(teks: String, tombol: String): Boolean {
+    currentSnackbarData?.dismiss()
+    return showSnackbar(teks, tombol, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed
 }
 
 @Composable

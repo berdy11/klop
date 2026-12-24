@@ -27,7 +27,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +54,9 @@ import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
+import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPerkenalan
+import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarTerkirim
 import app.kloply.tema.GambarTab
 import app.kloply.tema.HurufKloply
@@ -63,6 +65,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.latarCahaya
 import app.kloply.tema.sisi
+import app.kloply.tema.tanya
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -75,7 +78,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
     LAINNYA(R.string.tab_lainnya, IkonTab.LAINNYA),
 }
 
-private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM }
+private enum class Halaman { TAB, ISI, KIRIM, TERKIRIM, RESEP }
 
 @Composable
 fun AplikasiKloply() {
@@ -86,27 +89,36 @@ fun AplikasiKloply() {
     }
     val konteks = LocalContext.current.applicationContext
     val hitungan = remember { HitunganStok(Contoh.hitungan, SimpananHp(konteks)) }
-    val buku = remember { BukuCatatan(CatatanHp(konteks)) }
-    AlurUtama(hitungan, buku)
+    val basis = remember { BasisData(konteks) }
+    val buku = remember { BukuCatatan(basis) }
+    val daftar = remember { DaftarMenu(basis, buku) }
+    AlurUtama(hitungan, buku, daftar)
 }
 
 @Composable
-fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan) {
+fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan, daftar: DaftarMenu) {
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
     var halaman by rememberSaveable { mutableStateOf(Halaman.TAB) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
     var membetulkan by rememberSaveable { mutableStateOf(false) }
     var kosong by rememberSaveable { mutableIntStateOf(0) }
+    var resepId by rememberSaveable { mutableStateOf("") }
+    // Menu sebelum resepnya dibuka, untuk "Urungkan".
+    var sebelumResep by remember { mutableStateOf<Menu?>(null) }
     val pesan = remember { SnackbarHostState() }
+    val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
     val tersimpan = stringResource(R.string.isi_tersimpan, hitungan.terisi)
     val dikosongkan = stringResource(R.string.hitung_dikosongkan)
     val urungkan = stringResource(R.string.umum_urungkan)
 
     fun kabari(teks: String, onUrungkan: (() -> Unit)? = null): Job = lingkup.launch {
-        pesan.currentSnackbarData?.dismiss()
-        val hasil = pesan.showSnackbar(teks, if (onUrungkan == null) null else urungkan)
-        if (hasil == SnackbarResult.ActionPerformed) onUrungkan?.invoke()
+        if (onUrungkan == null) {
+            pesan.currentSnackbarData?.dismiss()
+            pesan.showSnackbar(teks)
+        } else if (pesan.tanya(teks, urungkan)) {
+            onUrungkan()
+        }
     }
 
     fun mulai() {
@@ -132,6 +144,23 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan) {
         halaman = Halaman.TAB
     }
 
+    fun bukaResep(id: String) {
+        pesan.currentSnackbarData?.dismiss()
+        resepId = id
+        sebelumResep = daftar.menu(id)
+        halaman = Halaman.RESEP
+    }
+
+    fun tutupResep() {
+        halaman = Halaman.TAB
+        val lama = sebelumResep
+        val kini = daftar.menu(resepId) ?: return
+        if (lama == null || lama.resep == kini.resep) return
+        kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
+            daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, contoh = lama.contoh)) }
+        }
+    }
+
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA) {
         when (halaman) {
@@ -139,12 +168,13 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan) {
             Halaman.ISI -> tutupIsi()
             Halaman.KIRIM -> { membetulkan = false; halaman = Halaman.ISI }
             Halaman.TERKIRIM -> selesai()
+            Halaman.RESEP -> tutupResep()
         }
     }
 
     Box(Modifier.fillMaxSize().latarCahaya()) {
         when (halaman) {
-            Halaman.TAB -> KerangkaTab(tab, hitungan, buku, pesan, { tab = it }, ::mulai) {
+            Halaman.TAB -> KerangkaTab(tab, hitungan, buku, daftar, pesan, { tab = it }, ::mulai, ::bukaResep) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
                 kabari(dikosongkan) { lama.forEach { (b, n) -> hitungan[b] = n } }
@@ -166,6 +196,7 @@ fun AlurUtama(hitungan: HitunganStok, buku: BukuCatatan) {
                 },
             )
             Halaman.TERKIRIM -> LayarTerkirim(kosong, ::selesai)
+            Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
         }
     }
 }
@@ -175,9 +206,11 @@ fun KerangkaTab(
     tab: Tab,
     hitungan: HitunganStok,
     buku: BukuCatatan,
+    daftar: DaftarMenu,
     pesan: SnackbarHostState,
     onPilih: (Tab) -> Unit,
     onMulai: () -> Unit,
+    onResep: (String) -> Unit,
     jam: LocalTime = LocalTime.now(),
     onUlang: () -> Unit,
 ) {
@@ -193,7 +226,8 @@ fun KerangkaTab(
                 onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) }, jam = jam,
             )
             Tab.HITUNG -> LayarHitung(hitungan, Contoh.hitungBerikut, Contoh.riwayat, ruang, onMulai, onUlang)
-            Tab.CATAT -> LayarCatat(buku, pesan, ruang, bukaBelanja) { bukaBelanja = false }
+            Tab.CATAT -> LayarCatat(buku, daftar, pesan, ruang, bukaBelanja) { bukaBelanja = false }
+            Tab.MENU -> LayarMenu(daftar, pesan, ruang, onResep)
             else -> LayarSegera(tab, Modifier.padding(ruang).padding(horizontal = sisi()))
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.

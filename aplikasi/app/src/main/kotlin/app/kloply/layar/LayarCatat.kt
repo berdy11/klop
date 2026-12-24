@@ -23,9 +23,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BukuCatatan
 import app.kloply.Catatan
-import app.kloply.Contoh
+import app.kloply.DaftarMenu
 import app.kloply.JenisCatatan
 import app.kloply.R
 import app.kloply.mesin.angka
@@ -71,6 +69,7 @@ import app.kloply.tema.garisWaktu
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
+import app.kloply.tema.tanya
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -84,6 +83,7 @@ private fun jumlahSatuan(c: Catatan) = "${angka(c.jumlah)}\u00A0${c.satuan}"
 @Composable
 fun LayarCatat(
     buku: BukuCatatan,
+    daftar: DaftarMenu,
     pesan: SnackbarHostState,
     ruang: PaddingValues,
     /** Datang dari "Catat belanja" di Beranda: lembarnya langsung terbuka. */
@@ -109,10 +109,7 @@ fun LayarCatat(
     }
 
     fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
-        lingkup.launch {
-            pesan.currentSnackbarData?.dismiss()
-            if (pesan.showSnackbar(isi, teks.getString(tombol), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) aksi()
-        }
+        lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
     }
 
     fun buka(b: Borang) {
@@ -234,9 +231,8 @@ fun LayarCatat(
     }
 
     borang?.let { b ->
-        val contoh = if (b.belanja) Contoh.belanja else Contoh.terbuang
         LembarCatat(
-            b, remember(b) { buku.pilihan(b.belanja, contoh) },
+            b, remember(b) { buku.pilihan(b.belanja, daftar.pilihanCatat(b.belanja)) },
             beruntun.map { "${it.nama} ${jumlahSatuan(it)}" },
             onTutup = { tutup(b) }, onSimpan = { simpan(b) },
             onLagi = {
