@@ -1738,7 +1738,7 @@ class LayarTest {
         return Usaha(HitunganStok(SimpananUji()) { bahanHitung(d, r) }, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1", "nama" to "Kedai Teduh"))), Setelan(DrafUji()))
     }
 
-    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test @Config(qualifiers = "w360dp-h605dp-xxhdpi")
     fun tokoBeranda() = potret("toko-beranda") { IsiTab(Tab.BERANDA, usahaToko()) }
 
     @Test @Config(qualifiers = "w360dp-h1500dp-xxhdpi")
@@ -1747,15 +1747,15 @@ class LayarTest {
     @Test @Config(qualifiers = "w360dp-h2000dp-xxhdpi")
     fun tokoRincian() = potret("toko-rincian") { Rincian("Gula aren cair", usahaToko()) }
 
-    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test @Config(qualifiers = "w360dp-h605dp-xxhdpi")
     fun tokoHitung() = potret("toko-hitung") { Isi(0, sebagian) }
 
-    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test @Config(qualifiers = "w360dp-h605dp-xxhdpi")
     fun tokoPenjualan() = potret("toko-penjualan") {
         Jual(IsianJual(null, minggu2, larisKopi.associate { (m, n) -> "contoh-menu-${m + 1}" to "${n / 2}" }))
     }
 
-    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test @Config(qualifiers = "w360dp-h605dp-xxhdpi")
     fun tokoKartu() {
         val l = usahaToko().laporan!!
         aturan.setContent { TemaKloply(false) { LembarKartu("Kedai Teduh", l, l.sendiri!!) {} } }
@@ -1763,7 +1763,7 @@ class LayarTest {
         captureScreenRoboImage("build/tangkapan/toko-kartu.png")
     }
 
-    @Test @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test @Config(qualifiers = "w360dp-h605dp-xxhdpi")
     fun tokoCara() {
         val l = usahaToko().laporan!!
         potretJendela("toko-cara") { LembarCara(l.bahan.first { it.nama == "Gula aren cair" }, l.rentang, ZoneId.of("Asia/Makassar")) {} }

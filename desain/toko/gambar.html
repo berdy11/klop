@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Gambar toko Kloply</title>
+<!-- Satu berkas untuk semua screenshot toko: gambar.html?n=1 sampai 8. Teksnya dari bahasa/04_listing_play_store.md §6. -->
+<style>
+@font-face{font-family:Inter;src:url(../../aplikasi/app/src/main/res/font/inter.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:Inter,sans-serif;color:#1C1916;
+ background:
+ radial-gradient(75% 38% at 104% 4%,#ffb05cd9,#ffb05c55 45%,transparent),
+ radial-gradient(70% 34% at -6% 34%,#ff9e68b3,#ff9e6844 45%,transparent),
+ radial-gradient(80% 36% at 106% 92%,#ff9254a6,#ff925440 45%,transparent),
+ linear-gradient(#ffe6c6,#ffd9b0)}
+h1{position:absolute;left:72px;right:72px;top:0;height:348px;display:flex;align-items:center;font-size:84px;line-height:1.1;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+.layar{position:absolute;left:72px;top:348px;width:936px;height:1700px;border-radius:52px;overflow:hidden;background:#F8F5EC;box-shadow:0 30px 70px #8a3b0640,0 4px 14px #8a3b0626}
+.layar img{position:absolute;left:0;width:936px}
+/* Lembar sudah punya sudut sendiri; sudut kartunya disamakan supaya sisa layar di belakangnya tidak terlihat. */
+.lembar{border-radius:78px 78px 0 0}
+.contoh{position:absolute;right:72px;top:286px;font-size:27px;font-weight:500;color:#5b4a3c}
+</style>
+<h1></h1><div class=layar><img></div><div class=contoh>Contoh data</div>
+<script>
+// geser: bagian atas layar yang dilewati, dalam piksel gambar aslinya (lebar 1080).
+const isi={
+ 1:['Bahan hilang minggu ini, dalam rupiah','toko-beranda',0],
+ 2:['Tahu bahan mana yang bocor','toko-beranda-panjang',1735],
+ 3:['Petunjuk sebab, bukan tuduhan','toko-rincian',0],
+ 4:['Hitung stok cukup dari HP','toko-hitung',0],
+ 5:['Dari file kasir, foto, atau catatan','toko-penjualan',0],
+ 6:['Kirim ringkasan lewat WhatsApp','toko-kartu',0],
+ 7:['Angka bisa dicek, rumus terbuka','toko-cara',0],
+ 8:['Menu laris belum tentu untung','toko-rapor',0],
+};
+const [judul,layar,geser]=isi[new URLSearchParams(location.search).get('n')||1];
+document.querySelector('h1').textContent=judul;
+document.querySelector('.layar').classList.toggle('lembar',/kartu|cara/.test(layar));
+const g=document.querySelector('img');g.src='layar/'+layar+'.png';g.style.top=-geser*936/1080+'px';
+</script>
