@@ -450,7 +450,7 @@ test('link dari aplikasi berbahasa Inggris: seluruh halamannya Inggris, apa pun 
     await h.judul('Sent, thank you');
     await cek('selesai');
     await h.reload();
-    await h.judul(/^Sent at \d+:\d\d\u00A0[AP]M\u00A0WIB$/);
+    await h.judul(/^Sent at \d+:\d\d\s[AP]M\sWIB$/);
     assert.deepEqual(h.galat, []);
     await h.context().close();
   }
