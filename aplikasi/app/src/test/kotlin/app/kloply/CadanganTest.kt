@@ -3,12 +3,16 @@ package app.kloply
 import app.kloply.mesin.Rentang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
 import java.net.ServerSocket
 import java.time.Instant
 import java.time.LocalDate
@@ -26,9 +30,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Satu HP: isi, akun, dan cadangannya dibaca dari simpanan yang sama seperti di aplikasi. */
-internal class Hp(server: Sambungan) {
-    private val konteks = RuntimeEnvironment.getApplication()
+/** Simpanan yang terpisah untuk tiap HP di dalam satu pengujian. */
+internal class KonteksHp(asal: Context, private val nama: String) : ContextWrapper(asal) {
+    override fun getDatabasePath(name: String): File = super.getDatabasePath(nama + name)
+    override fun deleteDatabase(name: String): Boolean = super.deleteDatabase(nama + name)
+    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = super.getSharedPreferences(nama + name, mode)
+    override fun deleteSharedPreferences(name: String): Boolean = super.deleteSharedPreferences(nama + name)
+}
+
+/** Satu HP: isi, akun, dan cadangannya dibaca dari simpanan yang sama seperti di aplikasi. [nama] membedakan HP di pengujian yang sama. */
+internal class Hp(server: Sambungan, nama: String = "") {
+    private val konteks: Context = RuntimeEnvironment.getApplication().let { if (nama.isEmpty()) it else KonteksHp(it, nama) }
     private val zona = ZoneId.of("Asia/Makassar")
 
     // Jumat 18 Des 2026, 21.30 WITA.
@@ -38,15 +50,19 @@ internal class Hp(server: Sambungan) {
     val cadangan = Cadangan(
         Akun(server, DrafHp(konteks, "akun")) { kini }, DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
         latar = Dispatchers.Unconfined, jam = { kini },
+        kosongkanDraf = { listOf("draf_penjualan", "hitungan").forEach { DrafHp(konteks, it).tulis(emptyMap()) } },
     )
 
-    fun usaha(): Usaha {
-        val buku = BukuCatatan(basis) { kini }
-        val jual = BukuPenjualan(basis, DrafHp(konteks), zona) { kini }
+    fun usaha(cabang: String = Cabang.PERTAMA): Usaha {
+        val buku = BukuCatatan(basis, cabang) { kini }
+        val jual = BukuPenjualan(basis, DrafHp(konteks), zona, cabang) { kini }
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
-        val riwayat = BukuHitungan(basis, zona, { setup.jam }) { kini }
-        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan)
+        val riwayat = BukuHitungan(basis, zona, { setup.jam }, cabang) { kini }
+        return Usaha(
+            HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan,
+            tambahan = BukuTambahan(basis, cabang) { kini },
+        )
     }
 
     /** Usaha yang sudah berjalan: satu belanja, satu bahan terbuang, satu penjualan, dan satu hitungan. */
