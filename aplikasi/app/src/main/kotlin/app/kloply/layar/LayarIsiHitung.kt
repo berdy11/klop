@@ -47,12 +47,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -384,9 +384,9 @@ private fun IsianJumlah(
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .onFocusChanged { fokus = it.isFocused }
-                .alpha(if (fokus) 1f else 0f)
                 .semantics { contentDescription = nama },
-            textStyle = HurufKloply.angkaIsian.copy(color = w.teks, textAlign = TextAlign.Center),
+            // Hurufnya yang dibuat bening, bukan isiannya: isian dengan alpha 0 dianggap tidak ada oleh TalkBack.
+            textStyle = HurufKloply.angkaIsian.copy(color = if (fokus) w.teks else Color.Transparent, textAlign = TextAlign.Center),
             singleLine = true,
             cursorBrush = SolidColor(w.aksen),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = aksi),

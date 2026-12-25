@@ -28,6 +28,8 @@ fun SemanticsNodeInteractionsProvider.terbaca(layar: String) {
             val terpotong = n.boundsInRoot.width < n.size.width - 1 || n.boundsInRoot.height < n.size.height - 1
             val sebutan = nama(n).ifEmpty { "(tanpa nama) di ${n.boundsInRoot}" }
             if (nama(n).isEmpty()) salah += "$layar: $sebutan"
+            // Android menganggap yang alpha-nya 0 tidak ada, jadi TalkBack melewatkannya walau masih bisa diketuk.
+            if (n.layoutInfo.getModifierInfo().any { "alpha=0.0," in it.modifier.toString() }) salah += "$layar: \"$sebutan\" tembus pandang"
             if (!terpotong && (l < 47.5f || t < 47.5f)) salah += "$layar: \"$sebutan\" ${"%.0f×%.0f dp".format(l, t)}"
         }
         n.children.forEach(::telusur)
