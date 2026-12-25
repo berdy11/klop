@@ -1,11 +1,15 @@
 -- Dijalankan di Postgres kosong oleh .github/workflows/usaha.yml, bukan di proyek Supabase.
 \set ON_ERROR_STOP on
-create role anon nologin; create role authenticated nologin;
+-- Dengan -v tiga=1, seluruh tes ini diulang di atas 003 (dipanggil tes_003.sql).
+select format('create role %I nologin', r) from unnest(array['anon', 'authenticated', 'service_role']) r where not exists (select from pg_roles where rolname = r) \gexec
 create schema auth; grant usage on schema auth to anon, authenticated;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('tes.saya', true), '')::uuid $$;
 \ir 001_usaha.sql
 \ir 002_akun_cadangan.sql
+\if :{?tiga}
+\ir 003_batas_dan_langganan.sql
+\endif
 create function public.cek(benar boolean, nama text) returns void language plpgsql as $$
 begin if benar is not true then raise exception 'GAGAL: %', nama; end if; raise notice 'lolos: %', nama; end $$;
 create function public.tolak(perintah text, pesan text, nama text) returns void language plpgsql as $$

@@ -122,3 +122,7 @@ dialog .isi-lembar { display: flex; flex-direction: column; gap: 16px; padding-t
 .naskah form { display: flex; flex-direction: column; gap: 12px }
 .naskah form .awas:empty { display: none }
 .bahaya { border: 0; color: #FFF; background: #C4314B }
+/* Dua bahasa di satu alamat (bahasa.js). */
+.naskah article { display: flex; flex-direction: column; gap: 12px }
+:root[data-satu][lang=id] article[lang=en], :root[data-satu][lang=en] article[lang=id] { display: none }
+.naskah .ganti { align-self: flex-end; display: flex; align-items: center; min-height: 48px; margin: -16px 0 -8px; padding: 0 4px }
