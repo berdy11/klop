@@ -143,7 +143,7 @@ internal fun LembarPilih(c: Cadangan, isi: () -> IsiCadangan, zona: ZoneId = Zon
         Column(Modifier.padding(top = 20.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             c.pilihan.forEach { ada ->
                 KartuPilih(
-                    ada.nama, ada.terakhir?.let { stringResource(R.string.pilih_terakhir, saatPendek(it, zona)) } ?: stringResource(R.string.pilih_cadangan),
+                    ada.namaCabang?.let { stringResource(R.string.undang_sebut_cabang, ada.nama, it) } ?: ada.nama, ada.terakhir?.let { stringResource(R.string.pilih_terakhir, saatPendek(it, zona)) } ?: stringResource(R.string.pilih_cadangan),
                     pilih == ada.id,
                 ) { if (!proses) pilih = ada.id }
             }
@@ -188,14 +188,14 @@ private fun Galat(teks: Int) = Text(
 @Composable
 internal fun LembarKeluar(c: Cadangan, onTutup: () -> Unit, onKeluar: () -> Unit) {
     Lembar(
-        stringResource(R.string.keluar_judul), stringResource(R.string.keluar_isi), onTutup,
+        stringResource(R.string.keluar_judul), stringResource(if (c.kepala != null) R.string.kepala_keluar_isi else R.string.keluar_isi), onTutup,
         kaki = {
             TombolBahaya(stringResource(R.string.keluar_tombol), Modifier.fillMaxWidth(), onClick = onKeluar)
             TombolKedua(stringResource(R.string.umum_batal), Modifier.fillMaxWidth(), onClick = onTutup)
         },
     ) {
         if (c.tertunda > 0) {
-            Text(stringResource(R.string.keluar_tertunda, c.tertunda), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+            Text(stringResource(if (c.kepala != null) R.string.kepala_keluar_tertunda else R.string.keluar_tertunda, c.tertunda), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
         }
     }
 }
@@ -206,7 +206,7 @@ internal fun LembarHapusAkun(c: Cadangan, onTutup: () -> Unit, onTerhapus: () ->
     var proses by remember { mutableStateOf(false) }
     var gangguan by remember { mutableStateOf<Int?>(null) }
     Lembar(
-        stringResource(R.string.hapus_akun_judul), stringResource(R.string.hapus_akun_isi), onTutup,
+        stringResource(R.string.hapus_akun_judul), stringResource(if (c.kepala != null) R.string.kepala_hapus_akun_isi else R.string.hapus_akun_isi), onTutup,
         kaki = {
             gangguan?.let { Galat(it) }
             TombolBahaya(stringResource(if (proses) R.string.hapus_akun_proses else R.string.hapus_akun), Modifier.fillMaxWidth(), proses) {

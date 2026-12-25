@@ -108,12 +108,13 @@ fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu
             // Penjualan sebelum stok awal tidak masuk selisih, jadi belum diberi centang.
             p.porsi > 0 && p.adaStokAwal, onJual,
         )
-        BarisSiap(
+        // Resep dan harga awal diisi pemilik.
+        if (!LokalKepala.current) BarisSiap(
             stringResource(R.string.siap_resep),
             if (p.menuResep > 0) stringResource(R.string.siap_resep_isi, p.menuResep) else stringResource(R.string.siap_resep_kosong),
             p.menuResep > 0, onMenu,
         )
-        BarisSiap(
+        if (!LokalKepala.current) BarisSiap(
             stringResource(R.string.siap_harga),
             if (p.bahan > 0) stringResource(R.string.siap_harga_isi, p.bahanBerharga, p.bahan) else stringResource(R.string.siap_belum),
             p.bahan > 0 && p.bahanBerharga == p.bahan, onMenu,
@@ -152,6 +153,7 @@ private fun BarisSiap(nama: String, keterangan: String, sudah: Boolean, onClick:
 /** Yang membuat angkanya kurang tepat, ditulis sebelum angkanya dibaca, dengan jalan membetulkannya. */
 @Composable
 fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onCocok: () -> Unit) {
+    val kepala = LokalKepala.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (l.belumCocok.isNotEmpty()) CatatanInfo(stringResource(R.string.lapor_belum_cocok, sebut(l.belumCocok)), R.string.impor_tertinggal, onCocok)
         if (l.hariKosong.isNotEmpty()) {
@@ -160,9 +162,9 @@ fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJ
             CatatanInfo(stringResource(R.string.lapor_periksa), R.string.jual_judul, onJual)
         }
         if (l.tanpaResep.isNotEmpty()) {
-            CatatanInfo(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep, onMenu)
+            CatatanInfo(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep.takeIf { !kepala }, onMenu)
         }
-        if (l.resepContoh) CatatanInfo(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu, onMenu)
+        if (l.resepContoh) CatatanInfo(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu.takeIf { !kepala }, onMenu)
         if (l.dibagiRata) CatatanInfo(stringResource(R.string.lapor_dibagi), null) {}
     }
 }

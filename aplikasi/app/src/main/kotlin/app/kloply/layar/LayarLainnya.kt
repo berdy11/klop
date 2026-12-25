@@ -84,8 +84,11 @@ private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PI
 fun LayarLainnya(
     usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA,
     kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+    onUndangan: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
+    // Nama, jenis, jam, dan batas selisih berlaku untuk semua cabang, jadi hanya diatur pemilik. File ekspornya juga memuat menu.
+    val kepala = usaha.kepalaCabang
     val tepi = Modifier.padding(horizontal = sisi())
     val setup = usaha.setup
     val setelan = usaha.setelan
@@ -160,18 +163,21 @@ fun LayarLainnya(
         }
         item {
             Wadah(tepi.padding(top = 20.dp)) {
-                BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
+                if (kepala) {
+                    BarisBuka(stringResource(R.string.kepala_cabangmu), stringResource(R.string.undang_sebut_cabang, setup.nama, cadangan?.namaKepala.orEmpty()), null)
+                } else BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
                 if (akun != null) {
                     BarisBuka(
                         stringResource(R.string.akun_judul), akun.email.takeIf { akun.masuk } ?: stringResource(R.string.akun_belum),
                         if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
                 }
-                BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
-                BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
+                if (onUndangan != null && !kepala) BarisBuka(stringResource(R.string.kenal_undangan), stringResource(R.string.undang_buka_isi), onUndangan)
+                if (!kepala) BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
+                if (!kepala) BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
                 BarisPengingat(setelan)
                 if (usaha.link != null) BarisKabari(setelan)
-                BarisBuka(
+                if (!kepala) BarisBuka(
                     stringResource(R.string.lain_batas),
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
                 ) { buka(LembarLain.BATAS, rupiah(setelan.batasRp)) }
@@ -239,8 +245,8 @@ fun LayarLainnya(
                         buka(if (cadangan.keadaan == KeadaanCadangan.MEMILIH) LembarLain.PILIH else LembarLain.CADANGAN)
                     }
                 }
-                BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
-                if (usaha.isiHp != null) {
+                if (!kepala) BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
+                if (usaha.isiHp != null && !kepala) {
                     BarisBuka(stringResource(R.string.lain_masukkan), stringResource(R.string.lain_masukkan_isi)) { pilihEkspor.launch(arrayOf("*/*")) }
                 }
                 if (usaha.tambahan.perubahan.isNotEmpty()) {
@@ -383,7 +389,7 @@ private fun sebutJam(u: Usaha): String {
 }
 
 @Composable
-private fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
+internal fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
     Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) { isi() }
 
 internal const val ALAMAT_PRIVASI = BuildConfig.HITUNG_ALAMAT + "/privacy"

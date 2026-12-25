@@ -78,6 +78,10 @@ internal enum class Proses(val teks: Int) {
     PERIKSA(R.string.masuk_memeriksa),
     ULANG(R.string.masuk_mengirim_ulang),
     SAMBUNG(R.string.masuk_menyambung),
+    LIHAT(R.string.undang_membuka),
+    TERIMA(R.string.undang_menerima),
+    UNDANG(R.string.kepala_membuat),
+    KELUARKAN(R.string.kepala_mengeluarkan),
 }
 
 internal const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan butir 61
@@ -87,7 +91,12 @@ internal const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan 
  * tombol yang belum berfungsi tidak ditampilkan (butir 86).
  */
 @Composable
-fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, kebijakan: Boolean = BuildConfig.KEBIJAKAN, onSelesai: () -> Unit) {
+fun LayarMasuk(
+    cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+    /** Masuk untuk menerima undangan cabang: cadangan lama di akunnya tidak ditawarkan, karena yang dibuka cabangnya. */
+    undangan: Boolean = false,
+    onSelesai: () -> Unit,
+) {
     val w = Kloply.warna
     val konteks = LocalContext.current
     val akun = cadangan.akun
@@ -161,6 +170,7 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
             }
             umpan(Bunyi.SETUJUI)
         }
+        if (undangan) return@kerjakan onSelesai()
         proses = Proses.SAMBUNG
         when (cadangan.setelahMasuk(isi())) {
             HasilSambung.DICADANGKAN -> onSelesai()
@@ -183,10 +193,10 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
                     stringResource(R.string.app_name), Modifier.width(112.dp),
                 )
                 Text(
-                    stringResource(R.string.masuk_judul), Modifier.padding(top = 20.dp).semantics { heading() },
+                    stringResource(if (undangan) R.string.undang_masuk_judul else R.string.masuk_judul), Modifier.padding(top = 20.dp).semantics { heading() },
                     style = HurufKloply.layar, color = w.teks,
                 )
-                Text(stringResource(R.string.masuk_isi), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
+                Text(stringResource(if (undangan) R.string.undang_masuk_isi else R.string.masuk_isi), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
                 IsianTeks(
                     stringResource(R.string.masuk_email), stringResource(R.string.masuk_email_contoh), email, { email = it; gangguan = null },
                     KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
@@ -209,10 +219,11 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
         }
     }
 
-    if (cadangan.keadaan == KeadaanCadangan.MEMILIH && akun.masuk) {
+    val memilih = !undangan && cadangan.keadaan == KeadaanCadangan.MEMILIH && akun.masuk
+    if (memilih) {
         LembarPilih(cadangan, isi, onTutup = onSelesai, onSelesai = onSelesai)
     }
-    LembarBila(lembarKode && !(cadangan.keadaan == KeadaanCadangan.MEMILIH && akun.masuk)) {
+    LembarBila(lembarKode && !memilih) {
         LembarKode(
             tujuan, kode, { kode = it; gangguan = null }, bolehUlang, { cadangan.jam().toEpochMilli() }, proses, gangguan, akun.masuk,
             onTutup = {

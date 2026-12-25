@@ -94,6 +94,8 @@ fun LayarHitung(
     setelan: Setelan? = null,
 ) {
     val w = Kloply.warna
+    // Daftar bahan dan tempatnya sama untuk semua cabang, jadi hanya diatur pemilik.
+    val kepala = LokalKepala.current
     val tepi = Modifier.padding(horizontal = sisi())
     val zona = riwayat.zona
     val teks = LocalResources.current
@@ -166,7 +168,7 @@ fun LayarHitung(
                 )
                 Text(
                     when {
-                        hitungan.total == 0 -> stringResource(R.string.hitung_tanpa_bahan_ket)
+                        hitungan.total == 0 -> stringResource(if (kepala) R.string.kepala_tanpa_bahan else R.string.hitung_tanpa_bahan_ket)
                         hitungan.terisi > 0 -> stringResource(R.string.hitung_tersimpan, hitungan.terisi, hitungan.total)
                         else -> listOfNotNull(
                             stringResource(R.string.hitung_perkiraan, hitungan.total, menit(hitungan.total)),
@@ -178,6 +180,7 @@ fun LayarHitung(
                 )
                 if (hitungan.total == 0) {
                     GambarKosong(Ilustrasi.BAHAN, Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 4.dp))
+                    if (kepala) return@Column
                     TombolUtama(stringResource(R.string.lapor_buka_menu), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onMenu)
                     TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 8.dp).fillMaxWidth()) { bukaTambah(IsianBahanHitung()) }
                     return@Column
@@ -209,11 +212,11 @@ fun LayarHitung(
                 Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     if (cocok.isEmpty()) TidakKetemu(Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
                     val (tersebar, berkelompok) = cocok.partition { it.tempat == null }
-                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi, kunci.isNotEmpty(), ::hapusBahan) }
+                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi, kunci.isNotEmpty(), if (kepala) null else ::hapusBahan) }
                     // Hasil cari langsung berganti; gerakan masuk dan keluar hanya untuk bahan yang ditambah atau dihapus.
                     key(kunci) {
                         BarisBergerak(tersebar.take(banyakBahan), { it.id }) { b, _ ->
-                            BarisBahanHitung(b) { hapusBahan(b) }
+                            BarisBahanHitung(b, if (kepala) null else ({ hapusBahan(b) }))
                         }
                     }
                     if (tersebar.size > banyakBahan) {
@@ -223,7 +226,7 @@ fun LayarHitung(
                     }
                 }
             }
-            item {
+            if (!kepala) item {
                 TombolKedua(stringResource(R.string.resep_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
                     // Yang dicari tetapi tidak ada tidak perlu diketik lagi.
                     val dicari = cari.trim().takeIf { c -> hitungan.total > BANYAK_CARI && hitungan.bahan.none { it.nama.contains(c, ignoreCase = true) } }
@@ -395,19 +398,19 @@ internal fun TidakKetemu(modifier: Modifier) = Text(
 )
 
 @Composable
-private fun BarisBahanHitung(b: BahanHitung, onHapus: () -> Unit) {
+private fun BarisBahanHitung(b: BahanHitung, onHapus: (() -> Unit)?) {
     val w = Kloply.warna
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(b.nama, style = HurufKloply.isi, color = w.teks)
             Text(stringResource(R.string.hitung_per, b.kemasanLengkap), style = HurufKloply.kecil, color = w.teks3)
         }
-        TombolIkon(R.drawable.ic_hapus, stringResource(R.string.hitung_hapus_bahan, b.nama), onClick = onHapus)
+        if (onHapus != null) TombolIkon(R.drawable.ic_hapus, stringResource(R.string.hitung_hapus_bahan, b.nama), onClick = onHapus)
     }
 }
 
 @Composable
-private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean, onHapus: (BahanHitung) -> Unit) {
+private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean, onHapus: ((BahanHitung) -> Unit)?) {
     val w = Kloply.warna
     var dibuka by rememberSaveable(tempat) { mutableStateOf(false) }
     // Yang dicari selalu terlihat, juga bila kelompoknya sedang tertutup.
@@ -432,7 +435,7 @@ private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean,
             Panah(putar = putar)
         }
         AnimatedVisibility(buka) {
-            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { bahan.forEach { b -> BarisBahanHitung(b) { onHapus(b) } } }
+            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { bahan.forEach { b -> BarisBahanHitung(b, onHapus?.let { hapus -> { hapus(b) } }) } }
         }
     }
 }

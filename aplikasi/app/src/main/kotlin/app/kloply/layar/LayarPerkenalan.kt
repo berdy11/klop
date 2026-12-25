@@ -43,6 +43,7 @@ import app.kloply.tema.TombolUtama
 fun LayarPerkenalan(
     /** Null bila akunnya belum tersedia. */
     onMasuk: (() -> Unit)? = null,
+    onUndangan: (() -> Unit)? = null,
     onMulai: () -> Unit,
 ) {
     val w = Kloply.warna
@@ -75,6 +76,7 @@ fun LayarPerkenalan(
             }
             TombolUtama(stringResource(R.string.kenal_mulai), Modifier.fillMaxWidth(), onClick = onMulai)
             if (onMasuk != null) TombolTeks(stringResource(R.string.kenal_masuk), Modifier.padding(top = 4.dp).align(Alignment.CenterHorizontally), onMasuk)
+            if (onUndangan != null) TombolTeks(stringResource(R.string.kenal_undangan), Modifier.align(Alignment.CenterHorizontally), onUndangan)
         }
     }
 }

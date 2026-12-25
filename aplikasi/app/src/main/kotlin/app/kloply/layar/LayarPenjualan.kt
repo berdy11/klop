@@ -194,7 +194,7 @@ fun LayarPenjualan(
                     ) { banyak += SEHALAMAN }
                 }
             }
-            TombolKedua(stringResource(R.string.menu_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
+            if (!LokalKepala.current) TombolKedua(stringResource(R.string.menu_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
                 pesan.currentSnackbarData?.dismiss()
                 menuBaru = IsianMenu(null, true, "", Kelompok.KOPI, "")
             }
@@ -254,7 +254,7 @@ fun LayarPenjualan(
 
 @Composable
 private fun ringkasan(porsi: Long, nilai: Long?) =
-    if (nilai == null) stringResource(R.string.jual_porsi, ribuan(porsi))
+    if (nilai == null || LokalKepala.current) stringResource(R.string.jual_porsi, ribuan(porsi))
     else stringResource(R.string.jual_porsi_nilai, ribuan(porsi), rupiah(nilai))
 
 /** Hari ini, kemarin, total seminggu, lalu hari lain dalam seminggu terakhir, untuk rekap yang tertinggal. */

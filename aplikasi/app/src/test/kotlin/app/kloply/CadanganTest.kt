@@ -74,7 +74,7 @@ internal class Hp(server: Sambungan) {
     fun tinggalkan() {
         basis.close()
         konteks.deleteDatabase("kloply.db")
-        listOf("setelan", "akun", "cadangan", "setup", "draf_penjualan", "hitungan").forEach(konteks::deleteSharedPreferences)
+        listOf("setelan", "akun", "cadangan", "setup", "draf_penjualan", "hitungan", "undangan").forEach(konteks::deleteSharedPreferences)
     }
 }
 

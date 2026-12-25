@@ -12,6 +12,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
@@ -24,8 +25,14 @@ import java.util.UUID
  * [cabang] dan [ke] diingat supaya kabar penghapusannya sampai di cabang yang sama. */
 data class Tanda(val sidik: String, val versi: Int, val cabang: String? = null, val ke: String? = null)
 
-/** Cadangan yang sudah ada di akun. [terakhir] null bila waktunya belum sempat dibaca. */
-data class CadanganAda(val id: String, val nama: String, val terakhir: Instant?)
+/**
+ * Cadangan yang sudah ada di akun. [terakhir] null bila waktunya belum sempat dibaca. [cabang]: id cabang yang dipegang akun ini di
+ * usaha orang lain; null berarti usahanya sendiri.
+ */
+data class CadanganAda(val id: String, val nama: String, val terakhir: Instant?, val cabang: String? = null, val namaCabang: String? = null)
+
+/** Salinan catatan cabang yang sudah dihapus dari HP ini. [hilang]: catatan yang belum sempat terkirim. */
+data class SalinanDilepas(val usaha: String, val cabang: String, val hilang: Int)
 
 enum class KeadaanCadangan {
     /** Tidak ada yang menunggu. */
@@ -86,6 +93,21 @@ class Cadangan(
     /** Catatan di HP ini sudah punya tempat di akun yang sedang masuk. */
     private val tersambung get() = ingatan["siap"] != null && ingatan["orang"] == akun.orang
 
+    /** Id usaha di server, setelah catatannya punya tempat di sana. */
+    val tempat: String? get() = if (tersambung) ingatan["usaha"] else null
+
+    /** Id cabang di server yang dipegang akun ini di usaha orang lain. Null berarti pemilik. */
+    val kepala: String? get() = ingatan["kepala"]
+
+    val namaKepala: String? get() = ingatan["nama_cabang"]
+
+    /** Dikabarkan sampai dibaca, juga setelah aplikasinya ditutup. */
+    val dilepas: SalinanDilepas? get() = ingatan["lepas"]?.let { SalinanDilepas(it, ingatan["lepas_cabang"].orEmpty(), ingatan["lepas_hilang"]?.toIntOrNull() ?: 0) }
+
+    fun idServer(cabang: String): String? = if (cabang == Cabang.PERTAMA) ingatan["cabang"] else cabang
+
+    fun sudahDibaca() = ingat(ingatan - setOf("lepas", "lepas_cabang", "lepas_hilang"))
+
     private fun ingat(baru: Map<String, String>) {
         ingatan = baru
         simpanan.tulis(baru)
@@ -96,9 +118,11 @@ class Cadangan(
         antre.lock()
         try {
             if (tersambung) return HasilSambung.DICADANGKAN
+            // Catatan cabang milik akun sebelumnya tidak ikut ke akun ini.
+            val kosong = kepala != null && lepaskan(isi)
             val ada = cari() ?: return HasilSambung.TERTUNDA
             if (ada.isEmpty()) return HasilSambung.DICADANGKAN
-            if (ada.size == 1 && !isi.milikSendiri) {
+            if (ada.size == 1 && (kosong || !isi.milikSendiri)) {
                 return if (ambil(ada.single()) == null) HasilSambung.DIKEMBALIKAN else HasilSambung.TERTUNDA
             }
             tawarkan(ada)
@@ -113,6 +137,10 @@ class Cadangan(
         // Yang sedang berjalan akan disusul oleh pemanggilnya sendiri.
         if (!akun.masuk || keadaan == KeadaanCadangan.MEMILIH || !antre.tryLock()) return
         try {
+            if (kepala != null && !(tersambung && masihKepala(isi))) {
+                if (!tersambung) lepaskan(isi)
+                return
+            }
             if (!tersambung) {
                 val ada = cari()
                 if (ada == null) return
@@ -152,7 +180,12 @@ class Cadangan(
             gagal(j)
             return null
         }
-        return daftar.map { CadanganAda(it.getString("id"), it.getString("nama"), null) }
+        val dipegang = akun.cabangDipegang()
+        if (dipegang.gagal != null) {
+            gagal(dipegang.gagal)
+            return null
+        }
+        return daftar.map { CadanganAda(it.getString("id"), it.getString("nama"), null) } + dipegang.isi
     }
 
     private suspend fun tawarkan(ada: List<CadanganAda>) {
@@ -187,7 +220,7 @@ class Cadangan(
 
     private suspend fun kirim(isi: IsiCadangan) {
         val hp = ingatan.getValue("hp")
-        val kiriman = withContext(latar) { susun(isi, basis.bacaTanda(), hp, jam()) }
+        val kiriman = perluKirim(isi, hp)
         tertunda = kiriman.size
         if (kiriman.isEmpty() && !namaBerubah(isi)) {
             keadaan = KeadaanCadangan.BERES
@@ -211,7 +244,12 @@ class Cadangan(
         keadaan = KeadaanCadangan.BERES
     }
 
-    private fun namaBerubah(isi: IsiCadangan) = isi.namaUsaha.isNotEmpty() && isi.namaUsaha != ingatan["nama"]
+    /** Menu, resep, dan setelan usaha hanya dikirim pemilik; dari kepala cabang ditolak server bersama catatan lainnya. */
+    private suspend fun perluKirim(isi: IsiCadangan, hp: String): List<Kiriman> = withContext(latar) {
+        susun(isi, basis.bacaTanda(), hp, jam()).filter { kepala == null || it.milikCabang }
+    }
+
+    private fun namaBerubah(isi: IsiCadangan) = kepala == null && isi.namaUsaha.isNotEmpty() && isi.namaUsaha != ingatan["nama"]
 
     /** Memakai salah satu cadangan. Catatan yang ada di HP ini diganti. */
     suspend fun kembalikan(c: CadanganAda): Gangguan? {
@@ -241,7 +279,8 @@ class Cadangan(
 
     private suspend fun ambil(c: CadanganAda): Gangguan? {
         val orang = akun.orang ?: return Gangguan.SESI
-        val cabang = akun.panggil("GET", "/rest/v1/cabang?select=id&usaha_id=eq.${c.id}&ditutup=is.null&order=dibuat&limit=1")
+        // Yang tertua, walau sudah ditutup: catatannya ditulis tanpa id cabang ([Cabang.PERTAMA]).
+        val cabang = akun.panggil("GET", "/rest/v1/cabang?select=id&usaha_id=eq.${c.id}&order=dibuat,id&limit=1")
         val cabangId = (cabang.larik() ?: return cabang.gangguan() ?: Gangguan.SERVER).firstOrNull()?.getString("id") ?: return Gangguan.SERVER
         val data = LinkedHashMap<String, JSONObject>()
         var urut = 0L
@@ -269,11 +308,12 @@ class Cadangan(
             kosongkanDraf()
             setup.tulis(isi.setup + ("kenal" to "1"))
             setelan.batasRp = isi.batasRp
+            setelan.cabang = if (c.cabang == null || c.cabang == cabangId) Cabang.PERTAMA else c.cabang
             ingat(
                 mapOf(
                     "orang" to orang, "hp" to acak(), "usaha" to c.id, "cabang" to cabangId, "nama" to c.nama, "siap" to "1",
                     "terakhir" to jam().toEpochMilli().toString(),
-                ),
+                ) + if (c.cabang == null) emptyMap() else mapOf("kepala" to c.cabang, "nama_cabang" to c.namaCabang.orEmpty()),
             )
             pilihan = emptyList()
             tertunda = 0
@@ -284,14 +324,61 @@ class Cadangan(
         }
     }
 
-    /** Berhenti mencadangkan. Tempatnya diingat, supaya masuk lagi dengan akun yang sama langsung melanjutkan. */
+    // ---------- Kepala cabang ----------
+
+    /** Pemilik bisa mengeluarkan kepala cabang kapan saja, jadi haknya dicek setiap kali tersambung. False bila tidak boleh lanjut mengirim. */
+    private suspend fun masihKepala(isi: IsiCadangan): Boolean {
+        val j = akun.panggil("GET", "/rest/v1/anggota?select=usaha_id,cabang_id&usaha_id=eq.${ingatan["usaha"]}&orang=eq.${akun.orang}")
+        val saya = j.larik()
+        if (saya == null) {
+            gagal(j)
+            return false
+        }
+        val kini = saya.firstOrNull()?.getString("cabang_id")
+        if (kini == kepala) return true
+        lepaskan(isi)
+        return false
+    }
+
+    /**
+     * Menghapus salinan catatan cabang dari HP ini. Yang sudah terkirim tetap ada di server, milik usahanya. False bila gagal, dan
+     * dicoba lagi saat tersambung berikutnya.
+     */
+    private suspend fun lepaskan(isi: IsiCadangan?): Boolean = withContext(NonCancellable) {
+        val hilang = if (isi == null) 0 else perluKirim(isi, ingatan["hp"].orEmpty()).size
+        // Sebelum isinya dihapus, karena isian yang tertunda disimpan per cabang.
+        kosongkanDraf()
+        try {
+            withContext(latar) { basis.gantiSemua(IsiCadangan(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), Setelan.BATAS_AWAL), emptyMap()) }
+        } catch (_: SQLException) {
+            keadaan = KeadaanCadangan.MASALAH
+            return@withContext false
+        }
+        setup.tulis(emptyMap())
+        setelan.batasRp = Setelan.BATAS_AWAL
+        setelan.cabang = Cabang.PERTAMA
+        ingat(
+            if (isi == null) emptyMap()
+            else mapOf("lepas" to ingatan["nama"].orEmpty(), "lepas_cabang" to ingatan["nama_cabang"].orEmpty(), "lepas_hilang" to hilang.toString()),
+        )
+        bersihkan()
+        dikembalikan++
+        true
+    }
+
+    /**
+     * Berhenti mencadangkan. Tempatnya diingat, supaya masuk lagi dengan akun yang sama langsung melanjutkan. Di HP kepala cabang,
+     * salinan catatan cabangnya ikut dihapus.
+     */
     suspend fun keluar() {
+        if (kepala != null) antre.withLock { lepaskan(null) }
         bersihkan()
         akun.keluar()
     }
 
     suspend fun hapusAkun(): Gangguan? {
         akun.hapus()?.let { return it }
+        if (kepala != null) antre.withLock { lepaskan(null) }
         ingat(emptyMap())
         withContext(latar) { basis.kosongkanTanda() }
         bersihkan()
@@ -316,11 +403,14 @@ class Cadangan(
 
 private fun acak() = UUID.randomUUID().toString()
 
-private fun Jawaban.larik(): List<JSONObject>? =
+internal fun Jawaban.larik(): List<JSONObject>? =
     if (!beres) null else try { JSONArray(isi).let { a -> List(a.length()) { a.getJSONObject(it) } } } catch (_: JSONException) { null }
 
 /** Satu kejadian untuk server. [data] null berarti yang lama dihapus. */
 internal class Kiriman(val kunci: String, val saat: Instant, val data: JSONObject?, val tanda: Tanda, private val hp: String) {
+    /** Boleh dikirim kepala cabang. */
+    val milikCabang: Boolean get() = kunci.substringBefore(':').let { it !in IsiCadangan.BERSAMA || it == "setelan" && tanda.cabang != null }
+
     /** [pertama]: id cabang pertama di server; cabang lain memakai id yang sama di HP dan di server. */
     fun json(pertama: String): JSONObject {
         val asal = kunci.substringBefore(':')

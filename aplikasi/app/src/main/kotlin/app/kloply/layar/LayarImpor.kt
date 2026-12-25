@@ -244,7 +244,7 @@ fun LayarImpor(
                         if (isian.nama.isNotEmpty()) Text(isian.nama, Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
                     }
                     KakiLayar {
-                        if (usaha.isiHp != null) TombolUtama(stringResource(R.string.impor_kloply_lihat), Modifier.fillMaxWidth()) { melihat = true }
+                        if (usaha.isiHp != null && !usaha.kepalaCabang) TombolUtama(stringResource(R.string.impor_kloply_lihat), Modifier.fillMaxWidth()) { melihat = true }
                         TombolKedua(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = pilihFile)
                     }
                     if (melihat) LembarMasukkan(usaha, tahap.hasil, { melihat = false }, pilihFile)
@@ -588,10 +588,11 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
         if (belum) {
             // Mengubah di kiri, mengiyakan di kanan (butir 86).
             val kiri = stringResource(if (b.tebakan == null) R.string.impor_pilih_menu else R.string.impor_pilih_lain)
+            val hanyaPilih = b.tebakan == null && LokalKepala.current
             val kanan = stringResource(if (b.tebakan == null) R.string.impor_menu_baru else R.string.impor_ya_cocok)
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TombolPilihan(kiri, Modifier.weight(1f), HurufKloply.kecil, onBuka)
-                TombolPilihan(kanan, Modifier.weight(1f), HurufKloply.kecil) {
+                if (!hanyaPilih) TombolPilihan(kanan, Modifier.weight(1f), HurufKloply.kecil) {
                     umpan(Bunyi.SIMPAN)
                     b.tebakan?.let(b::cocok) ?: b.baru()
                 }
@@ -694,12 +695,13 @@ internal fun LembarPilihMenu(
         },
     ) {
         atas()
-        Column(Modifier.padding(top = 20.dp).fillMaxWidth().selectableGroup()) {
+        // Menu baru dan nama yang diabaikan berlaku untuk semua cabang, jadi diputuskan pemilik.
+        if (!LokalKepala.current) Column(Modifier.padding(top = 20.dp).fillMaxWidth().selectableGroup()) {
             BarisPutusan(stringResource(R.string.impor_menu_baru), stringResource(R.string.impor_menu_baru_ket), putusan == Putusan.BARU) { putusan = Putusan.BARU }
             BarisPutusan(stringResource(R.string.impor_bukan_menu), stringResource(R.string.impor_bukan_menu_ket), putusan == Putusan.ABAIKAN) { putusan = Putusan.ABAIKAN }
         }
         if (daftar.menu.isNotEmpty()) {
-            JudulIsian(stringResource(R.string.impor_atau_menu))
+            JudulIsian(stringResource(if (LokalKepala.current) R.string.kepala_pilih_menu else R.string.impor_atau_menu))
             PilihanCari(daftar.menu.map { it.nama }, terpilih?.nama?.takeIf { putusan == Putusan.COCOK }, { n ->
                 menu = daftar.menu.first { it.nama == n }.id
                 putusan = Putusan.COCOK
