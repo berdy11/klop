@@ -1638,11 +1638,13 @@ class LayarTest {
     /** Kolomnya baru muncul di atas 20 menu yang resep dan harganya lengkap, jadi tidak terjangkau uji emulator. */
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun cariDiRaporNaikSaatPapanKetikTerbuka() {
-        val banyak = milikku + (1..22).map { milikku[0].copy(id = "racikan$it", nama = "Kopi racikan $it") }
+        val racikan = (1..22).map { milikku[0].copy(id = "racikan$it", nama = "Kopi racikan $it") }
+        val laku = terjual("x", duaMinggu, *larisKopi).let { p -> p.copy(isi = p.isi + racikan.map { Terjual(it.id, it.nama, 50, it.hargaJual) }) }
+        val u = usahaRapor(laku, menu = milikku + racikan)
         lateinit var layar: View
         aturan.setContent {
             layar = LocalView.current
-            TemaKloply(false) { Rapor(usahaRapor(menu = banyak)) }
+            TemaKloply(false) { Rapor(u) }
         }
         aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Cari menu"))
         val isian = aturan.onNodeWithContentDescription("Cari menu").performClick()
