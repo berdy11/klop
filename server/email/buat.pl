@@ -2,9 +2,9 @@
 # Ubah tampilan di rangka.html dan kalimat di bawah, jangan di templat/*.html.
 use strict; use warnings; use FindBin;
 my $d = $FindBin::Bin;
-# Tempat gambar. Sementara memakai repo publik; ganti ke domain sendiri sebelum rilis, lalu rakit dan pasang ulang.
-my $gambar = 'https://raw.githubusercontent.com/berdy11/klop/main/server/email/gambar';
-my $hero = qq{<img src="$gambar/pembuka.png" width="180" height="154" alt="" style="display:block;border:0;margin:0 auto 20px">};
+# Gambarnya di web/hitung/mail, terbit bersama halaman hitung (web/rakit.sh). Disimpan lama oleh aplikasi email: gambar yang berubah memakai nama baru.
+my $gambar = 'https://go.kloply.cloud/mail';
+my $hero = qq{<img src="$gambar/pembuka-1.png" width="180" height="154" alt="" style="display:block;border:0;margin:0 auto 20px">};
 my $kode = <<'T';
 <p style="margin:28px 0 0;padding:0 0 0 8px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:8px;font-variant-numeric:tabular-nums;color:#1C1916">{{ .Token }}</p>
 <p style="margin:16px 0 0"><span style="display:inline-block;padding:7px 16px;border-radius:999px;background-color:#FCE3D2;font-size:14px;line-height:20px;font-weight:500;color:#9A3D06">Berlaku 10 menit</span></p>

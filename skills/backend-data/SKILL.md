@@ -5,7 +5,7 @@ description: Aturan data dan backend Kloply: offline-first, data sebagai event a
 
 # Skill: backend dan data
 
-> **Status:** proyek Supabase "Kloply" (Singapura, gratis) sudah berjalan sejak Des 2026. Akun, cadangan, dan link hitung menyala; langganan dan cabang belum. Rinciannya di `server/usaha/README.md`, `server/relay/README.md`, dan `server/email/README.md`. Berkas SQL yang sudah terpasang tidak diubah: perubahan ditulis sebagai berkas baru, dan dipasang hanya dengan izin pemilik.
+> **Status:** proyek Supabase "Kloply" (Singapura, gratis) sudah berjalan sejak Des 2026. Akun, cadangan, dan link hitung menyala; langganan dan cabang belum. Rinciannya di `server/usaha/README.md`, `server/relay/README.md`, `server/langganan/README.md`, dan `server/email/README.md`. Berkas SQL yang sudah terpasang tidak diubah: perubahan ditulis sebagai berkas baru, dan dipasang hanya dengan izin pemilik.
 
 ## Baca dulu
 

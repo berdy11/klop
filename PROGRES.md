@@ -36,12 +36,11 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 9. Cek merek "Kloply" di DJKI dan WIPO, dan kemiripan logonya. `kloply.com` milik pihak lain.
 10. Supabase berbayar sebelum ada pelanggan, karena proyek gratis dijeda bila sepi seminggu.
 
-## Sedang dikerjakan (26 Des 2026, terhenti karena batas pemakaian)
+## Sedang dikerjakan (26 Des 2026)
 
-- **Cabang git `lanjut`:** tujuh fitur kecil sudah ditulis: ajakan akun, ganti email, membetulkan dan menjumlahkan hitungan karyawan, kabar hitungan masuk, tanda resep diganti, dan grafik huruf besar. Rakitan 51828131066: APK dan mesin lolos, satu tes layar gagal karena data tesnya salah. Tesnya sudah dibetulkan, tetapi belum dirakit ulang. Sisanya: rakit ulang, lihat potretnya, jalankan `fitur.yml` lengkap, gabungkan ke `main`, lalu hapus tujuh butirnya di "Lebih kecil" (termasuk "Tawarkan akun").
-- **Tiga cabang agen, belum ditinjau dan belum digabung:** `bahasa-inggris`, `kebijakan-terbit`, dan `server-langganan`. Agennya dihentikan di tengah jalan, jadi tidak satu pun dianggap selesai; `bahasa-inggris` belum pernah dirakit. Semuanya sudah di-commit di komputer pemilik (`.claude/worktrees/`); `bahasa-inggris` hanya ada di sana. Riset kata kunci toko ada di `riset/` di folder agen kebijakan dan diabaikan git: salin dulu ke `G:/Klop/riset/` sebelum foldernya dihapus. Mendorong `web/**` ke `main` langsung menerbitkan halaman kebijakan, jadi baca dulu. Teks baru di `lanjut` belum ada bahasa Inggrisnya.
+- **Tujuh agen bekerja paralel (26 Des 2026)**, masing-masing di cabang git sendiri dan di `.claude/worktrees/`: `bahasa-inggris`, `kebijakan-terbit`, `server-langganan`, `paywall`, `kepala-cabang`, `sinkron` (dua HP), dan `layar-cabang`. Fondasi datanya di `cabang`. Setelah semuanya selesai: tinjau, gabungkan ke `main`, jalankan `fitur.yml` lengkap, lalu rakit APK akhir.
+- **Sebelum menggabungkan:** mendorong `web/**` ke `main` langsung menerbitkan halaman kebijakan, jadi baca dulu. Semua teks baru butuh bahasa Inggris (`aplikasi/terjemahan_*_en.xml`). Riset kata kunci toko ada di `riset/` di folder agen kebijakan dan diabaikan git: salin dulu ke `G:/Klop/riset/` sebelum foldernya dihapus.
 - **SQL 003 dan fungsi server** hanya dipasang dengan izin pemilik.
-- **Cabang dan dua HP:** rancangan datanya di `desain/04_banyak_cabang.md`; kodenya belum dimulai.
 
 ## Bisa dikerjakan agen
 
@@ -50,15 +49,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - **Langganan:** setelah ada perintah pemilik. Termasuk verifikasi di server, `batas_cabang`, cegah uji coba berulang, pengingat 2 hari sebelum masa coba selesai, dan masa tenggang.
 - **Dua HP dengan satu akun** saling mengambil catatan. Dikerjakan bersama cabang.
 - **Bahasa lain:** teks aplikasi dan halaman karyawan, tanda desimal, uang berdesimal (`Format.kt`), nama zona waktu, dan tombol "minta link baru" selain WhatsApp.
-
-**Lebih kecil**
-- Tawarkan akun satu kali setelah laporan pertama jadi.
-- Ganti alamat email akun.
-- Membetulkan satu angka karyawan sebelum disetujui; sekarang hanya sesudahnya lewat Riwayat.
-- Menjumlahkan hitungan dua orang yang masing-masing menghitung sebagian dari satu bahan.
-- Pemberitahuan hitungan masuk saat aplikasi tertutup.
-- Rapor Menu: resep yang diganti di tengah rentang belum diketahui aplikasi; modalnya memakai resep sekarang.
-- Grafik batang mendatar untuk huruf sangat besar.
 
 **Sebelum rilis**
 - Email: uji "Magic link or OTP" dan templat lain, SPF/DKIM/DMARC, dan pindahkan gambarnya dari repo ke domain sendiri (`server/email/README.md` §3).
