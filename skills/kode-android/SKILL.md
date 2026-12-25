@@ -37,7 +37,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 
 - Untuk dicoba, ambil jenis rakitan `uji`, bukan debug (debug memang lambat).
 - Kunci APK uji tetap, disimpan di luar repo dan sebagai rahasia GitHub. Jangan diganti, supaya APK baru bisa dipasang di atas yang lama.
-- Izin rakitan rilis hanya `INTERNET`, `POST_NOTIFICATIONS`, dan `RECEIVE_BOOT_COMPLETED`. Izin baru harus lolos `kebijakan/google_play.md`.
+- Izin rakitan rilis hanya `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, dan `VIBRATE`. Izin baru harus lolos `kebijakan/google_play.md`.
 
 ## Papan ketik
 
