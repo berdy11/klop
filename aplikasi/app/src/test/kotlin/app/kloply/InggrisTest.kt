@@ -1,6 +1,8 @@
 package app.kloply
 
+import android.app.Activity
 import android.app.LocaleManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
@@ -108,7 +110,12 @@ class PilihBahasaTest {
 
     @Test fun bahasaDipilihDariLainnya() {
         val u = usahaInggris()
-        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        // LocaleManager tiruan mengingat pilihannya per layar, bukan per aplikasi seperti di HP.
+        lateinit var layar: Activity
+        aturan.setContent {
+            layar = LocalActivity.current!!
+            TemaKloply(false) { AlurUtama(u) }
+        }
         aturan.onNodeWithContentDescription("Lainnya").performClick()
         aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Bahasa"))
         aturan.onNodeWithText("Bahasa").performScrollTo().performClick()
@@ -117,9 +124,8 @@ class PilihBahasaTest {
         captureScreenRoboImage("build/tangkapan/lembar-bahasa.png")
         aturan.onNodeWithText("English").performClick()
         aturan.waitForIdle()
-        val dipilih = RuntimeEnvironment.getApplication().getSystemService(LocaleManager::class.java).applicationLocales
-        assertEquals("en", dipilih.toLanguageTags())
-        assertEquals(Bahasa.EN, bahasaAplikasi(RuntimeEnvironment.getApplication()))
+        assertEquals("en", layar.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags())
+        assertEquals(Bahasa.EN, bahasaAplikasi(layar))
         assertNull(u.setelan.bahasa)
     }
 
