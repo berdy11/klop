@@ -10,16 +10,22 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-private val HARI = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
-private val BULAN = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+private val HARI_ID = listOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+private val HARI_EN = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+private val BULAN_ID = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+private val BULAN_EN = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+private val inggris get() = bahasa == Bahasa.EN
 
 private fun Int.dua() = toString().padStart(2, '0')
 
-/** "18 Des" */
-fun tanggal(t: LocalDate): String = "${t.dayOfMonth}\u00A0${BULAN[t.monthValue - 1]}"
+private fun bulan(t: LocalDate) = (if (inggris) BULAN_EN else BULAN_ID)[t.monthValue - 1]
+
+/** "18 Des", atau "Dec 18" */
+fun tanggal(t: LocalDate): String = if (inggris) "${bulan(t)}\u00A0${t.dayOfMonth}" else "${t.dayOfMonth}\u00A0${bulan(t)}"
 
 /** "Jumat" */
-fun namaHari(t: LocalDate): String = HARI[t.dayOfWeek.value - 1]
+fun namaHari(t: LocalDate): String = (if (inggris) HARI_EN else HARI_ID)[t.dayOfWeek.value - 1]
 
 /** "Jumat, 25 Des" */
 fun hariTanggal(t: LocalDate): String = "${namaHari(t)}, ${tanggal(t)}"
@@ -35,8 +41,12 @@ fun namaZona(zona: ZoneId): String = when (zona.id) {
     else -> zona.getDisplayName(TextStyle.SHORT, Locale.ROOT)
 }
 
+/** "21.30", atau "9:30 PM" */
+private fun pukul(t: LocalTime): String =
+    if (inggris) "${(t.hour + 11) % 12 + 1}:${t.minute.dua()}\u00A0${if (t.hour < 12) "AM" else "PM"}" else "${t.hour.dua()}.${t.minute.dua()}"
+
 /** "21.30 WITA" */
-fun jam(t: LocalTime, zona: ZoneId): String = "${t.hour.dua()}.${t.minute.dua()}\u00A0${namaZona(zona)}"
+fun jam(t: LocalTime, zona: ZoneId): String = "${pukul(t)}\u00A0${namaZona(zona)}"
 
 /** "Jum 18 Des, 22.48 WITA" */
 fun waktu(t: ZonedDateTime): String = "${hariTanggalPendek(t.toLocalDate())}, ${jam(t.toLocalTime(), t.zone)}"
@@ -70,10 +80,11 @@ data class Rentang(val dari: LocalDate, val sampai: LocalDate = dari) {
     fun irisan(lain: Rentang): Long = if (bentrok(lain)) Rentang(maxOf(dari, lain.dari), minOf(sampai, lain.sampai)).lama else 0
 }
 
-/** "Kam 24 Des", "18–24 Des", atau "29 Nov–5 Des" */
+/** "Kam 24 Des", "18–24 Des", atau "29 Nov–5 Des"; dalam bahasa Inggris "Dec 18–24" */
 fun tanggalRentang(r: Rentang): String = when {
     r.dari == r.sampai -> hariTanggalPendek(r.dari)
-    r.dari.year == r.sampai.year && r.dari.month == r.sampai.month -> "${r.dari.dayOfMonth}–${tanggal(r.sampai)}"
+    r.dari.year == r.sampai.year && r.dari.month == r.sampai.month ->
+        if (inggris) "${tanggal(r.dari)}–${r.sampai.dayOfMonth}" else "${r.dari.dayOfMonth}–${tanggal(r.sampai)}"
     else -> "${tanggal(r.dari)}–${tanggal(r.sampai)}"
 }
 
@@ -99,18 +110,23 @@ fun jadwalBerikut(sampai: LocalDate, jam: LocalTime): LocalDateTime =
 fun jadwalPertama(kini: ZonedDateTime, jam: LocalTime): ZonedDateTime =
     kini.toLocalDate().plusDays(if (kini.toLocalTime() < jam) 0 else 1).atTime(jam).atZone(kini.zone)
 
-private val BULAN_PANJANG = listOf(
+private val BULAN_PANJANG_ID = listOf(
     "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 )
+private val BULAN_PANJANG_EN = listOf(
+    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+)
+private val BULAN_PANJANG get() = if (inggris) BULAN_PANJANG_EN else BULAN_PANJANG_ID
 
 /** "Desember 2026" */
 fun bulanTahun(b: YearMonth): String = "${BULAN_PANJANG[b.monthValue - 1]} ${b.year}"
 
 /** "24 Desember", untuk pembaca layar. */
-fun tanggalPanjang(t: LocalDate): String = "${t.dayOfMonth} ${BULAN_PANJANG[t.monthValue - 1]}"
+fun tanggalPanjang(t: LocalDate): String =
+    if (inggris) "${BULAN_PANJANG[t.monthValue - 1]} ${t.dayOfMonth}" else "${t.dayOfMonth} ${BULAN_PANJANG[t.monthValue - 1]}"
 
 /** "Sen" sampai "Min", kepala kolom kalender. */
-val HARI_PENDEK: List<String> = HARI.map { it.take(3) }
+val HARI_PENDEK: List<String> get() = (if (inggris) HARI_EN else HARI_ID).map { it.take(3) }
 
 /**
  * Rentang yang berisi [n] hari penjualan terakhir. Hari libur tidak dihitung, jadi rentangnya bisa lebih panjang dari [n] hari.

@@ -128,7 +128,7 @@ internal fun satuMenu(p: String): JualTerbaca? {
     val semua = POLA_JUMLAH.findAll(p).mapNotNull { m ->
         val (at, rp, n, kali, strip, satuan) = m.destructured
         val bersih = n.trimEnd('.')
-        val nilai = (bacaAngka(bersih) ?: return@mapNotNull null) *
+        val nilai = (bacaAngka(bersih, Bahasa.ID) ?: return@mapNotNull null) *
             when (kali.lowercase()) { "" -> 1.0; "jt", "juta" -> 1e6; else -> 1e3 }
         val bertanda = at.isNotEmpty() || rp.isNotEmpty() || kali.isNotEmpty() || strip.isNotEmpty()
         AngkaTertulis(m.range, nilai, satuan.isNotEmpty(), satuan.isEmpty() && (bertanda || Regex("\\.\\d{3}").containsMatchIn(bersih)), !bertanda)
