@@ -90,7 +90,8 @@ test('tidak ada tautan mati di halaman kebijakan', async () => {
   let banyak = 0;
   for (const n of ['privacy', 'terms', 'delete-account']) for (const bahasa of ['id', 'en']) {
     const h = await buka(`${situs.alamat}${n}#${bahasa}`, konteks);
-    await h.waitForSelector('a');
+    // Tautan pertama bisa milik bahasa yang disembunyikan, jadi cukup ada.
+    await h.waitForSelector('a', { state: 'attached' });
     const tautan = await h.$$eval('a', a => a.map(x => ({ tulis: x.getAttribute('href'), penuh: x.href })));
     for (const { tulis, penuh } of tautan) {
       banyak++;
