@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -18,9 +19,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
@@ -127,9 +128,10 @@ class MasukTest {
     fun kotakKodeTerlihatDiAtasPapanKetik() {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
-        aturan.onNodeWithText("Sudah punya akun? Masuk").performScrollTo().performClick()
-        aturan.onNodeWithContentDescription("Email").performScrollTo().performTextReplacement("nama@contoh.id")
-        ketuk("Kirim kode masuk")
+        // Layar sependek ini hanya untuk lembarnya; layar di belakangnya dilewati tanpa menyentuh letaknya.
+        aturan.onNodeWithText("Sudah punya akun? Masuk").performSemanticsAction(SemanticsActions.OnClick)
+        email("nama@contoh.id")
+        aturan.onNodeWithText("Kirim kode masuk").performSemanticsAction(SemanticsActions.OnClick)
         aturan.waitForIdle()
         val kotak = aturan.onNodeWithContentDescription("Kode masuk, 6 angka")
         val layar = (kotak.fetchSemanticsNode().root as ViewRootForTest).view
