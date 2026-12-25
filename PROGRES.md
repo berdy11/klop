@@ -47,7 +47,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - **Bahasa lain:** teks aplikasi dan halaman karyawan, tanda desimal, uang berdesimal (`Format.kt`), nama zona waktu, dan tombol "minta link baru" selain WhatsApp.
 
 **Lebih kecil**
-- Takaran contoh untuk menu warung, bakeri, dan makanan kafe: belum ada sumber yang bisa dibuka, jangan dikarang. Dicoba 25 Des 2026: buku SMK Restoran di `mirror.unpad.ac.id` sudah hilang; PDF "Roti manis" di `repository.ipb.ac.id` servernya sedang mati, coba lagi. Selesai bila tiap takaran punya sumber dan jumlah porsinya, atau pemilik memilih tetap kosong (M3).
 - Tawarkan akun satu kali setelah laporan pertama jadi.
 - Ganti alamat email akun.
 - Membetulkan satu angka karyawan sebelum disetujui; sekarang hanya sesudahnya lewat Riwayat.
@@ -75,3 +74,5 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Mengurungkan "Masukkan file ekspor" mengembalikan semua catatan, tetapi link hitung yang sedang dibagikan harus dibuat lagi.
 - Di emulator ada jeda gelap sekitar satu detik setelah logo pembuka; penyebabnya kartu grafis tiruan. Perlu dilihat di HP.
 - Yang masih terbuka di rumus: `01_mekanisme.md` §13.
+- Papan ketik tertentu bisa "membetulkan" nama usaha saat diketik ("Kedai" menjadi "Kendal", terlihat di emulator Android 16). Compose tidak punya cara mematikannya sepenuhnya.
+- Saat pertama kali dibuka di HP bertema gelap, logo pembukanya sempat berlatar gelap sebelum aplikasi tampil terang. Berikutnya sudah mengikuti pilihan di aplikasi.
