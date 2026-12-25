@@ -41,7 +41,7 @@ Sandinya AES-GCM 128 bit, ditulis sebagai base64 dari 12 byte acak, isi tersandi
 | Waktu dibuat dan dikirim | terbaca | sama dengan barisnya |
 | Alamat IP, untuk pembatas | hash bergaram; garamnya diganti setiap jam | paling lama sekitar satu jam |
 
-Angka "seharusnya" tidak pernah ikut dikirim. Alamat IP juga bisa tercatat di log Supabase dan hosting; lama simpannya belum dicek.
+Angka "seharusnya" tidak pernah ikut dikirim. Alamat IP juga bisa tercatat di log Supabase dan hosting; lama simpannya di `kebijakan/google_play.md` §13.
 
 Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut cadangan akun, supaya "Hapus nama" di Lainnya benar-benar menghapusnya [D].
 
@@ -84,7 +84,7 @@ Teks di layar hitung tidak bisa diseleksi (`user-select: none`, kecuali isiannya
 
 ## Halaman lain di alamat yang sama
 
-`privacy.html`, `terms.html`, dan `delete-account.html` ikut terbit di `go.kloply.cloud`, tetapi hanya setelah pemilik mengisi ketiga baris di `web/identitas.properties`. Selama ada yang kosong, `web/rakit.sh` membuang ketiganya dan aplikasi tidak menampilkan tautannya.
+`privacy.html`, `terms.html`, dan `delete-account.html` ikut terbit di `go.kloply.cloud`, tetapi hanya kalau `pengembang`, `kontak`, dan `berlaku` di `web/identitas.properties` terisi. Selama ada yang kosong, `web/rakit.sh` membuang ketiganya dan aplikasi tidak menampilkan tautannya. Tiap halaman berisi dua bahasa di satu alamat; `web/hitung/bahasa.js` memilihnya dari `#id` atau `#en`, lalu dari bahasa browser. Kalau isinya diubah, ubah kedua bahasa dan tanggalnya.
 
 ## Memasang
 

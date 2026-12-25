@@ -23,12 +23,14 @@ sed -i "s|__VERSI__|$versi|" keluar/sw.js
 
 # Kebijakan privasi, syarat, dan hapus akun hanya terbit kalau nama pengembang dan kontaknya sudah diisi.
 isi() { sed -n "s/^$1=[[:space:]]*//p" "${IDENTITAS:-identitas.properties}" | tr -d "\r" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/"/\&quot;/g; s/[&|\\]/\\&/g'; }
-pengembang=$(isi pengembang); kontak=$(isi kontak); berlaku=$(isi berlaku)
+pengembang=$(isi pengembang); badan=$(isi badan); kontak=$(isi kontak); berlaku=$(isi berlaku)
+# Bulan yang ejaannya sama di kedua bahasa (April, September, November) tidak perlu diganti.
+berlaku_en=$(printf %s "$berlaku" | sed 's/Januari/January/; s/Februari/February/; s/Maret/March/; s/Mei/May/; s/Juni/June/; s/Juli/July/; s/Agustus/August/; s/Oktober/October/; s/Desember/December/')
 naskah="keluar/privacy.html keluar/terms.html keluar/delete-account.html"
 if [ -n "$pengembang" ] && [ -n "$kontak" ] && [ -n "$berlaku" ]; then
-  sed -i "s|__PENGEMBANG__|$pengembang|g; s|__KONTAK__|$kontak|g; s|__BERLAKU__|$berlaku|g" $naskah
+  sed -i "s|__PENGEMBANG__|$pengembang|g; s|__BADAN__|${badan:-$pengembang}|g; s|__BERLAKU_EN__|$berlaku_en|g; s|__KONTAK__|$kontak|g; s|__BERLAKU__|$berlaku|g" $naskah
 else
-  rm -f $naskah keluar/hapus.js
+  rm -f $naskah keluar/hapus.js keluar/bahasa.js
   echo "Kebijakan privasi, syarat, dan hapus akun belum diterbitkan: isi web/identitas.properties"
 fi
 echo "web/keluar siap, versi $versi"
