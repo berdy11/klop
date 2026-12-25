@@ -180,8 +180,8 @@ def pindahHp():
     periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
 
 
-def fotoLaporan():
-    """Pembaca foto yang sebenarnya, dengan tangkapan layar tiruan dari foto_uji.py."""
+def bacaFoto():
+    """Dari Beranda sampai layar pemeriksaan, dengan tangkapan layar tiruan dari foto_uji.py. Hasilnya lama membaca dalam detik."""
     adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png")
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Download/laporan.png", cek=False); time.sleep(4)
     tab("Beranda"); ketuk("Penjualan"); time.sleep(1); potret("foto_pintu")
@@ -190,7 +190,13 @@ def fotoLaporan():
     mulai = time.time()
     while time.time() - mulai < 120 and not cari("Sudah benar?") and not cari("Pakai foto lain"):
         time.sleep(.5)
-    tulis(f"foto terbaca dalam {time.time() - mulai:.0f} detik, termasuk jeda alat uji"); potret("foto_cek")
+    potret("foto_cek")
+    return time.time() - mulai
+
+
+def fotoLaporan():
+    """Pembaca foto yang sebenarnya."""
+    tulis(f"foto terbaca dalam {bacaFoto():.0f} detik, termasuk jeda alat uji")
     # Angka yang terbaca sebagai huruf ditanyakan, tidak didiamkan.
     semua = set()
     for i in range(7):
@@ -419,6 +425,14 @@ def papanKetikMenutupi():
     def rapor():
         tab("Menu"); gulirCari("Rapor Menu"); potret("rapor")
 
+    def banyakMenu():
+        """Rekap WhatsApp dengan 22 nama yang belum ada, dijadikan menu baru sekaligus."""
+        nama = ["Nasi goreng kampung", "Mie ayam bakso", "Soto betawi", "Rawon", "Gado gado", "Ketoprak", "Bubur ayam", "Lontong sayur", "Pempek kapal selam", "Siomay bandung",
+                "Batagor kuah", "Tahu gejrot", "Pisang goreng", "Singkong keju", "Cireng rujak", "Risoles mayo", "Wedang jahe", "Bajigur", "Es cendol", "Es campur", "Jus alpukat", "Jus mangga"]
+        bersih(); tab("Beranda"); gulirCari("Penjualan"); gulirCari("Tempel catatan WhatsApp"); isian(0)
+        ketik(", ".join(f"{n} {i + 3}" for i, n in enumerate(nama))); tutup_papan(); ketuk("Baca catatan", tunggu=4); potret("banyak_menu_cek")
+        ketuk("Hari ini", wajib=False, kali=1); gulirCari("ini menu baru"); potret("banyak_menu_baru"); ketuk("Simpan", persis=True, tunggu=3); potret("banyak_menu")
+
     def dilewati(nama):
         return bool(HANYA) and not re.search(HANYA, nama)
 
@@ -481,6 +495,13 @@ def papanKetikMenutupi():
         bagian("papan ketik buat laporan", buatLaporan)
     semua("catatan tim", rincian, "Tambah catatan")
     semua("uji takar", rincian, "Mulai Uji takar")
+    # Kolom pencarian baru muncul di atas 20 menu.
+    if not dilewati("cari angka di foto"):
+        bagian("papan ketik menu dibuat banyak", banyakMenu)
+    semua("cari menu", di("Menu"), turun=6)
+    semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=0)
+    semua("cari di Rapor Menu", rapor, turun=6)
+    semua("angka di foto", bacaFoto, "Americano")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 
 

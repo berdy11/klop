@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +22,10 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.kloply.layar.LayarMasuk
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.tema.TemaKloply
@@ -111,6 +116,32 @@ class MasukTest {
         tampak("Kedai Teduh")
         tampak("nama@contoh.id")
         assertEquals(0, server.panggilan.count { it == "kejadian_kirim" })
+    }
+
+    /** Di HP sungguhan membuka lembar ini mengirim email, jadi papan ketiknya ditirukan di sini. */
+    @Test @Config(sdk = [36], qualifiers = "w360dp-h640dp-xhdpi")
+    fun kotakKodeTerlihatDiAtasPapanKetik() {
+        val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
+        aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
+        ketuk("Sudah punya akun? Masuk")
+        email("nama@contoh.id")
+        ketuk("Kirim kode masuk")
+        tampak("6 angka yang dikirim ke\nnama@contoh.id")
+        val kotak = aturan.onNodeWithContentDescription("Kode masuk, 6 angka")
+        val layar = (kotak.fetchSemanticsNode().root as ViewRootForTest).view
+        val papan = with(aturan.density) { 260.dp.roundToPx() }
+        aturan.runOnUiThread {
+            val jenis = WindowInsetsCompat.Type.ime()
+            ViewCompat.dispatchApplyWindowInsets(layar, WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, papan)).setVisible(jenis, true).build())
+        }
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/masuk_kode_papan_ketik.png")
+        // Keterangannya menyingkir, tanda papan ketiknya benar-benar terbaca oleh lembarnya.
+        aturan.onNodeWithText("6 angka yang dikirim ke\nnama@contoh.id").assertDoesNotExist()
+        kotak.assertIsFocused().assertIsDisplayed()
+        val isian = kotak.fetchSemanticsNode().boundsInWindow
+        val judul = aturan.onNodeWithText("Masukkan kode").fetchSemanticsNode().boundsInWindow
+        assertTrue(isian.height >= with(aturan.density) { 48.dp.toPx() } && isian.top >= judul.bottom && isian.bottom <= layar.height - papan, "kotak $isian, judul $judul, layar ${layar.height}, papan $papan")
     }
 
     @Test fun akunBaruDariPerkenalanLanjutKePersiapan() {
