@@ -64,7 +64,7 @@ select public.cek(public.kejadian_kirim(:A, jsonb_build_array(
   k(110, 'bahan') || '{"isi": {"kunci": "bahan:1", "data": {"nama": "Susu", "harga": 18500}}}', k(111, 'menu') || '{"isi": {"kunci": "menu:1", "data": {"nama": "Kopi susu"}}}',
   b(112, 'harga_jual:menu:1', null, null, 'harga_jual'), b(113, 'harga_jual:promo:1', '2', null, 'harga_jual'), b(114, 'setelan:promo:1', null, null, 'setelan'),
   b(115, 'setelan:antar:1', '2', null, 'setelan'), b(116, 'setelan:ubah:1', null, null, 'setelan'), b(117, 'setelan:usaha', null, null, 'setelan'),
-  b(118, 'setelan:ubah:2', '2', null, 'setelan'), b(119, 'setelan:rutin:2', '1', null, 'setelan'), k(120, 'belanja', '2') || '{"isi": {"kunci": "belanja:3", "data": {"nilai_rp": 111000}}}'))) = 17,
+  b(118, 'setelan:ubah:2', '2', null, 'setelan'), b(119, 'setelan:rutin:2', '1', null, 'setelan'), k(120, 'belanja', '2') || '{"isi": {"kunci": "belanja:3", "data": {"nilai_rp": 111000}}}')) = 17,
   'pemilik menulis setelan bersama dan setelan cabang');
 select public.cek((select count(*) from public.kejadian where usaha_id = :A) = 17, 'pemilik membaca semuanya');
 select set_config('tes.saya', :dewi, false);

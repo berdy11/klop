@@ -14,7 +14,7 @@ jobs:
           sudo apt-get install -y -qq pngquant optipng >/dev/null
           mkdir keluar
           for f in kloply pembuka; do for q in 70-85 80-95; do
-            pngquant --quality "$q" --speed 1 --strip --output "keluar/$f-$q.png" "server/email/gambar/$f.png"
+            pngquant --quality "0-${q#*-}" --speed 1 --strip --output "keluar/$f-$q.png" "server/email/gambar/$f.png"
             optipng -quiet -o5 "keluar/$f-$q.png"
           done; done
           ls -l keluar

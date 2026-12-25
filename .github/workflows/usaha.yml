@@ -35,7 +35,7 @@ jobs:
       - name: Batas, langganan, dan cabang (001 + 002 + 003)
         run: |
           createdb -h localhost -U postgres tiga
-          psql -h localhost -U postgres -d tiga -f server/usaha/tes_003.sql
+          psql -q -o /dev/null -h localhost -U postgres -d tiga -f server/usaha/tes_003.sql
       - name: Nyalakan PostgREST
         # Server HTTP yang dipakai Supabase (lisensi MIT), hanya untuk pengujian ini.
         run: |
