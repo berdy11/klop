@@ -78,11 +78,11 @@ Analitik dari server sendiri tetap termasuk pengumpulan. Dasar hukum per negara 
 |---|---|---|---|---|
 | IZN-1 | MUTU | Izin diminta saat fiturnya dipakai, bukan saat aplikasi dibuka | Pasang baru; tidak ada dialog izin di awal | [M1][I1] |
 | IZN-2 | MUTU | Penolakan tidak memblokir aplikasi. Sebut fitur mana yang tidak jalan. Setelah dua kali ditolak, dialog sistem tidak muncul lagi | Tolak dua kali | [I1] |
-| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti. Kloply memakai `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, dan `VIBRATE`; tidak pernah lokasi; alasannya di `AndroidManifest.xml` | Baca manifest **gabungan** versi rilis (`rilis.txt` di hasil "Uji di beberapa Android") | [I2] |
+| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti. Kloply memakai `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, dan `VIBRATE`; tidak pernah lokasi; alasannya di `AndroidManifest.xml`. `RECEIVE_BOOT_COMPLETED` dipakai pengingat dan pengecekan hitungan karyawan (`JobScheduler`), keduanya mati sejak awal | Baca manifest **gabungan** versi rilis (`rilis.txt` di hasil "Uji di beberapa Android") | [I2] |
 | IZN-4 | WAJIB | Berkas umum: pakai pemilih berkas sistem. `MANAGE_EXTERNAL_STORAGE` hanya bila pemilih sistem tidak cukup, dengan deklarasi | Izin itu tidak ada di manifest | [I2][I3] |
 | IZN-5 | WAJIB | Foto sesekali: pakai pemilih foto. `READ_MEDIA_IMAGES/VIDEO` hanya untuk akses luas yang jadi fungsi inti, dengan deklarasi | Izin itu tidak ada di manifest | [I2] |
 | IZN-6 | MUTU | Ambil foto lewat aplikasi kamera bawaan (`ACTION_IMAGE_CAPTURE`) tanpa izin CAMERA. Bila izin CAMERA ditulis di manifest, izinnya harus diminta | Uji foto tanpa izin | [I4] |
-| IZN-7 | MUTU | Notifikasi (Android 13+): mati secara bawaan. Tunggu pengguna mengenal aplikasi, lalu minta saat ia menyalakan pengingat. Cek `areNotificationsEnabled()` | Tolak, lalu pastikan ada pengingat di dalam aplikasi | [I5] |
+| IZN-7 | MUTU | Notifikasi (Android 13+): mati secara bawaan. Tunggu pengguna mengenal aplikasi, lalu minta saat ia menyalakan pengingat atau kabar hitungan karyawan. Cek `areNotificationsEnabled()` | Tolak, lalu pastikan ada pengingat di dalam aplikasi | [I5] |
 | IZN-8 | WAJIB | `USE_EXACT_ALARM` hanya untuk alarm, timer, atau kalender. Pengingat biasa memakai alarm tidak tepat | Izin itu tidak ada di manifest | [I2][I6] |
 | IZN-9 | WAJIB | Pesan atas nama pengguna selalu memberi kesempatan melihat isi dan penerima. Pakai lembar Bagikan | Ketuk Bagikan; tidak ada yang terkirim otomatis | [K1][M1] |
 
@@ -299,11 +299,11 @@ Pemilik memakai akun Google Play **organisasi** milik PT Vitalog Digital Nusanta
 
 ## 13. Halaman privasi, syarat, dan hapus akun
 
-Halamannya `web/hitung/privacy.html`, `terms.html`, dan `delete-account.html`. Isinya dicocokkan dengan kode dan SQL, 26 Des 2026.
+Halamannya `web/hitung/privacy.html`, `terms.html`, dan `delete-account.html`. Isinya dicocokkan dengan SQL di server dan kode aplikasi, termasuk cabang `lanjut`, 26 Des 2026. Belum dibaca orang hukum, jadi tabel di bawah hanya menunjukkan letak kalimatnya, bukan pernyataan bahwa hukumnya sudah terpenuhi.
 
 **Yang diminta Google (dibuka 26 Des 2026):**
 
-| Syarat | Dipenuhi di |
+| Syarat | Ditulis di |
 |---|---|
 | Diberi label kebijakan privasi, menyebut nama aplikasi atau pengembang, kontak, jenis data, penerima, keamanan, lama simpan, dan cara hapus [D1] | `privacy` |
 | Alamatnya aktif, terbuka tanpa masuk, tidak dibatasi wilayah, bukan PDF, tidak bisa diedit umum [D1] | Cloudflare Pages |
@@ -319,14 +319,18 @@ Halamannya `web/hitung/privacy.html`, `terms.html`, dan `delete-account.html`. I
 | Supabase, log API dan masuk | IP, tipe HP (user agent), dan perkiraan kota dari IP | paket gratis 1 hari, Pro 7 hari, Team 28 hari | https://supabase.com/pricing, https://supabase.com/docs/guides/telemetry/logs, https://supabase.com/docs/guides/observability/log-field-reference |
 | Supabase, cadangan database | seluruh isi | paket gratis tidak ada, Pro 7 hari, Team 14 hari | https://supabase.com/docs/guides/platform/backups |
 | Supabase, sesi masuk (`auth.sessions`) | IP dan user agent | sampai keluar atau akunnya dihapus; ikut terhapus bersama akun (dicek di database) | https://supabase.com/docs/guides/auth/audit-logs |
-| Resend | email yang terkirim | 30 hari di semua paket selain Enterprise | https://resend.com/pricing |
+| Supabase, email lama setelah ganti email (`raw_user_meta_data`) | alamat lama. Kode Supabase memperbarui `email` dan identitasnya, tetapi tidak menyentuh kolom itu; belum dicoba dengan akun sungguhan | sampai akunnya dihapus | https://github.com/supabase/auth/blob/master/internal/api/verify.go, https://github.com/supabase/auth/blob/master/internal/models/user.go |
+| Resend | email yang terkirim, juga ke alamat lama saat ganti email | 30 hari di semua paket selain Enterprise | https://resend.com/pricing |
 | Cloudflare Pages | log pembukaan halaman, termasuk IP | **tidak ditemukan angka resmi yang masih berlaku.** Tulisan blog tahun 2013 menyebut kurang dari 4 jam | https://www.cloudflare.com/privacypolicy/, https://www.cloudflare.com/cloudflare-customer-dpa/, https://blog.cloudflare.com/what-cloudflare-logs/ |
 
 Karena itu halamannya menulis "paling lama 7 hari" untuk Supabase dan "waktu terbatas" untuk Cloudflare. **Kalau pindah ke paket Team, angka 7 hari harus diganti.** Tabel `auth.audit_log_entries` kosong; biarkan "Write audit logs to the database" mati, supaya email tidak tertinggal setelah akun dihapus.
 
 **Janji di halaman yang harus dijaga saat fiturnya dibuat:**
-- Langganan: tanda pembelian, paket, status, dan masa berlaku ikut terhapus oleh `akun_hapus`, dan aplikasinya punya tautan kelola langganan (BYR-9).
+- Langganan: halamannya mengikuti rancangan di cabang `server-langganan` yang belum dipasang (tanda pembelian hanya disimpan sebagai hash, awal masa coba disimpan per akun, nomor usaha dan hash nomor akun dititipkan ke Google Play). Cocokkan lagi sebelum langganan dibuka. Semuanya harus ikut terhapus oleh `akun_hapus`, dan aplikasinya punya tautan kelola langganan (BYR-9).
 - Cabang: hak baca tetap seperti `server/usaha/001_usaha.sql`. Catatan tim dan riwayat perubahan memakai jenis `setelan` tanpa cabang, jadi terbaca kepala cabang; halamannya menulis begitu. Kalau itu tidak diinginkan, ubah SQL-nya sebelum fitur cabang dibuka. Kalimat `masuk_data` di aplikasi ("Pengguna lain tidak bisa melihatnya") juga perlu diubah saat itu.
+- Pembatas permintaan per akun (`003`, belum dipasang) menyimpan jumlah permintaan selama sekitar 2 hari. Tambahkan ke "Catatan teknis" saat dipasang.
+- Kabar hitungan karyawan: mati sejak awal, hanya mengecek selama linknya masih menerima hitungan (24 jam), dan notifikasinya tanpa nama dan angka (`KabarLink.kt`).
+- Ganti email: "Secure email change" di Supabase harus tetap menyala, karena halamannya menulis bahwa kodenya dikirim ke email baru dan email lama.
 - Email bantuan dijawab paling lambat 3 × 24 jam.
 
 **Hukum Indonesia, perlu dicek ahli [AHLI].** Dibaca dari naskah UU dan ringkasan pihak lain, bukan nasihat hukum:

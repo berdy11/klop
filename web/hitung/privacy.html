@@ -41,6 +41,7 @@
 <li><b>Tanda masuk di tiap HP:</b> alamat internet (IP), tipe HP, dan versi Android yang dipakai.</li>
 </ul>
 <p>Gunanya untuk mengirim kode masuk, menjaga akunmu, menyimpan salinan catatan, dan menyamakan catatan kalau akunmu dipakai di lebih dari satu HP. Catatan yang kamu ubah atau hapus di aplikasi tetap ada di server sebagai riwayat, sampai akunmu dihapus.</p>
+<p>Kalau kamu mengganti email, kodenya dikirim ke email baru dan email lama. Setelah keduanya cocok, akunmu memakai email baru. Email lama bisa masih tercatat di data akunmu sampai akunnya dihapus.</p>
 <p>Berbeda dengan link hitung, catatan ini bisa dibaca di server, jadi pengelola server Kloply bisa membukanya. Kami hanya melakukannya kalau kamu meminta bantuan, untuk membetulkan gangguan, atau kalau diwajibkan hukum.</p>
 <p>Kalau tombol masuk dengan Google tersedia dan kamu memakainya, Google memberi kami email, nama, dan alamat foto profilmu.</p>
 
@@ -57,11 +58,12 @@
 <h2>Link hitung untuk karyawan</h2>
 <p>Karyawan yang membuka link hitung tidak perlu akun. Daftar bahan, nama panggilan, dan angka hitungannya disandikan di HP sebelum dikirim, jadi server tidak bisa membacanya. Yang bisa membukanya hanya HP pemilik dan orang yang memegang linknya.</p>
 <p>Salinan di server dihapus setelah pemilik menyetujui atau membatalkannya. Kalau tidak ada yang mengisi, dihapus setelah 24 jam. Kalau sudah diisi tetapi belum disetujui, dihapus paling lama setelah 7 hari.</p>
+<p>Kalau pemilik menyalakan Kabari hitungan karyawan, HP-nya juga mengecek ke server saat Kloply tertutup. Ini hanya berjalan selama ada link yang masih menerima hitungan, paling lama 24 jam sejak linknya dibuat, dan paling sering sekitar 15 menit sekali. Notifikasinya hanya memberi tahu bahwa hitungan sudah masuk, tanpa nama dan angka.</p>
 <p>Nama panggilan lalu tersimpan di HP pemilik, tidak ikut cadangan akun, dan bisa dihapus pemilik di Lainnya. Halaman hitung juga menyimpan isiannya di browser karyawan supaya tidak hilang saat sinyal putus. Isian itu bisa dihapus lewat pengaturan browser.</p>
 
 <h2>Kalau kamu berlangganan</h2>
 <p>Bagian ini berlaku setelah langganan tersedia di aplikasimu dan kamu membelinya. Pembayarannya diurus Google Play. Kami tidak menerima nomor kartu atau rekeningmu.</p>
-<p>Server kami menyimpan tanda pembelian dari Google, paket, status, dan masa berlakunya. Tanda itu dikirim lagi ke Google untuk memastikan langgananmu masih aktif.</p>
+<p>Server kami menyimpan paket, status, masa berlaku, kapan masa cobamu dimulai, dan bentuk acak dari tanda pembelian Google. Tanda aslinya dikirim ke Google untuk memastikan langgananmu masih aktif. Supaya pembeliannya cocok dengan usahamu, nomor usaha dan bentuk acak dari nomor akunmu ikut dikirim ke Google Play.</p>
 
 <h2>Catatan teknis</h2>
 <ul>
@@ -72,9 +74,9 @@
 
 <h2>Izin di HP</h2>
 <ul>
-<li><b>Internet:</b> untuk masuk, cadangan, dan link hitung.</li>
-<li><b>Notifikasi:</b> untuk pengingat hitung stok, hanya kalau kamu menyalakannya.</li>
-<li><b>Berjalan saat HP dinyalakan:</b> untuk memasang lagi pengingat itu.</li>
+<li><b>Internet:</b> untuk masuk, cadangan, dan link hitung, termasuk mengecek hitungan yang masuk.</li>
+<li><b>Notifikasi:</b> untuk pengingat hitung stok dan kabar hitungan karyawan, masing-masing hanya kalau kamu menyalakannya.</li>
+<li><b>Berjalan saat HP dinyalakan:</b> untuk memasang lagi jadwal pengingat dan pengecekan itu.</li>
 <li><b>Getar:</b> untuk getaran saat tombol disentuh.</li>
 </ul>
 <p>Kloply tidak meminta izin lokasi, kontak, kamera, atau seluruh file di HP-mu. Foto dan file dipilih olehmu satu per satu.</p>
@@ -82,7 +84,7 @@
 <h2>Pihak yang ikut memproses</h2>
 <ul>
 <li><b>Supabase:</b> menyimpan akun, catatan, dan hitungan yang disandikan. Servernya di Singapura.</li>
-<li><b>Resend:</b> mengirim email kode masuk dan pemberitahuan akun. Email yang terkirim tersimpan di sana 30 hari.</li>
+<li><b>Resend:</b> mengirim email kode masuk, kode ganti email, dan pemberitahuan akun. Email yang terkirim tersimpan di sana 30 hari.</li>
 <li><b>Cloudflare:</b> menampilkan halaman go.kloply.cloud.</li>
 <li><b>Google:</b> menyediakan aplikasinya di Google Play, dan mengurus pembayaran atau masuk dengan Google kalau kamu memakainya.</li>
 </ul>
@@ -108,7 +110,7 @@
 <p>Akun, usaha, dan semua catatannya langsung terhapus dari server, termasuk yang dicatat kepala cabang di usahamu. Yang hilang belakangan:</p>
 <ul>
 <li>cadangan milik penyedia server, kalau ada, dan catatan sambungannya, paling lama 7 hari kemudian;</li>
-<li>email kode yang pernah terkirim, 30 hari setelah dikirim.</li>
+<li>salinan email kode dan pemberitahuan di Resend, 30 hari setelah dikirim.</li>
 </ul>
 <p>Catatan di HP tetap ada sampai aplikasinya kamu hapus. Menghapus akun tidak menghentikan langganan. Hentikan langganannya di Google Play.</p>
 
@@ -158,6 +160,7 @@
 <li><b>Your session on each phone:</b> internet (IP) address, phone model, and Android version in use.</li>
 </ul>
 <p>We use this to send sign-in codes, protect your account, keep a copy of your records, and keep records in step if you use your account on more than one phone. Records you change or delete in the app remain on the server as history until your account is deleted.</p>
+<p>If you change your email, codes go to both the new and the old address. Once both match, your account uses the new one. The old address may remain in your account data until the account is deleted.</p>
 <p>Unlike count links, these records are readable on the server, so the people who run Kloply's server are able to open them. We only do that when you ask for help, to fix a fault, or when the law requires it.</p>
 <p>If signing in with Google is available and you use it, Google gives us your email, name, and profile photo address.</p>
 
@@ -174,11 +177,12 @@
 <h2>Count links for staff</h2>
 <p>Staff who open a count link don't need an account. The ingredient list, their nickname, and their counts are encrypted on the phone before being sent, so the server can't read them. Only the owner's phone and people who hold the link can open them.</p>
 <p>The copy on the server is deleted once the owner approves or cancels the count. If nobody fills it in, it's deleted after 24 hours. If it's filled in but not approved, it's deleted after 7 days at the latest.</p>
+<p>If the owner turns on Kabari hitungan karyawan (Notify me about staff counts), their phone also checks the server while Kloply is closed. This only runs while a link still accepts counts, for up to 24 hours after the link was made, and about every 15 minutes at most. The notification only says that a count has arrived, without names or numbers.</p>
 <p>The nickname is then kept on the owner's phone, isn't part of the account backup, and can be deleted by the owner under Lainnya (More). The count page also keeps entries in the staff member's browser so they aren't lost when the signal drops. Those can be cleared in the browser settings.</p>
 
 <h2>If you subscribe</h2>
 <p>This section applies once subscriptions are available in your app and you buy one. Google Play handles the payment. We don't receive your card or bank account number.</p>
-<p>Our server stores the purchase token from Google, the plan, its status, and its expiry date. The token is sent back to Google to check that your subscription is still active.</p>
+<p>Our server stores the plan, its status, its expiry date, when your trial started, and a scrambled form of the purchase token from Google. The original token is sent to Google to check that your subscription is still active. To match the purchase to your business, your business number and a scrambled form of your account number are also sent to Google Play.</p>
 
 <h2>Technical logs</h2>
 <ul>
@@ -189,9 +193,9 @@
 
 <h2>Phone permissions</h2>
 <ul>
-<li><b>Internet:</b> for signing in, backups, and count links.</li>
-<li><b>Notifications:</b> for stock count reminders, only if you turn them on.</li>
-<li><b>Run at startup:</b> to set those reminders again.</li>
+<li><b>Internet:</b> for signing in, backups, and count links, including checking for counts that arrive.</li>
+<li><b>Notifications:</b> for stock count reminders and news of staff counts, each only if you turn it on.</li>
+<li><b>Run at startup:</b> to schedule those reminders and checks again.</li>
 <li><b>Vibration:</b> for touch feedback.</li>
 </ul>
 <p>Kloply doesn't ask for access to your location, contacts, camera, or all files. You pick photos and files one at a time.</p>
@@ -199,7 +203,7 @@
 <h2>Who processes data with us</h2>
 <ul>
 <li><b>Supabase:</b> stores accounts, records, and encrypted counts. The server is in Singapore.</li>
-<li><b>Resend:</b> sends sign-in codes and account notices. Sent emails are kept there for 30 days.</li>
+<li><b>Resend:</b> sends sign-in codes, email change codes, and account notices. Sent emails are kept there for 30 days.</li>
 <li><b>Cloudflare:</b> serves the go.kloply.cloud pages.</li>
 <li><b>Google:</b> provides the app on Google Play, and handles payment or Google sign-in if you use them.</li>
 </ul>
@@ -225,7 +229,7 @@
 <p>Your account, business, and all its records are removed from the server right away, including what branch heads recorded in your business. These take longer to disappear:</p>
 <ul>
 <li>our server provider's backups, if there are any, and its connection logs, within 7 days;</li>
-<li>sign-in code emails already sent, 30 days after sending.</li>
+<li>copies of code and notice emails at Resend, 30 days after sending.</li>
 </ul>
 <p>Records on your phone stay until you remove the app. Deleting your account doesn't cancel a subscription. Cancel it in Google Play.</p>
 

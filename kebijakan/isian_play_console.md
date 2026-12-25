@@ -69,7 +69,7 @@ Dasar: halaman bantuan Google tentang Data safety, https://support.google.com/go
 
 **Tidak dinyatakan, dengan alasannya:**
 - File kasir, foto laporan, dan foto di Catatan tim: hanya diproses atau disimpan di HP.
-- Nama panggilan dan angka dari link hitung: disandikan di HP karyawan, dan server tidak memegang kuncinya.
+- Nama panggilan dan angka dari link hitung: disandikan di HP karyawan, dan server tidak memegang kuncinya. Pengecekan hitungan masuk saat aplikasi tertutup hanya mengirim tanda link milik pemilik, tanpa data usaha, dan hanya kalau dinyalakan.
 - Alamat IP, tipe HP, dan perkiraan kota dari IP: tercatat di log dan sesi masuk Supabase, paling lama 7 hari untuk log dan selama masuk untuk sesi (`google_play.md` §13). Kloply tidak memakainya untuk mengetahui lokasi. Google menganggap data yang keluar dari HP sebagai dikumpulkan, jadi pertimbangkan menyatakan **Approximate location** dan **Device or other IDs** bila ragu. **[AHLI]**
 - Lokasi, kontak, kalender, daftar aplikasi, data kerusakan, dan pelacak: tidak diambil.
 

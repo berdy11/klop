@@ -84,6 +84,35 @@ test('identitas yang tersimpan lengkap, dan sama di kedua bahasa', async () => {
   }
 });
 
+test('tidak ada tautan mati di halaman kebijakan', async () => {
+  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
+  const konteks = await browser.newContext();
+  let banyak = 0;
+  for (const n of ['privacy', 'terms', 'delete-account']) for (const bahasa of ['id', 'en']) {
+    const h = await buka(`${situs.alamat}${n}#${bahasa}`, konteks);
+    await h.waitForSelector('a');
+    const tautan = await h.$$eval('a', a => a.map(x => ({ tulis: x.getAttribute('href'), penuh: x.href })));
+    for (const { tulis, penuh } of tautan) {
+      banyak++;
+      // Alamat emailnya baru diisi rakit.sh, jadi diperiksa di hasil rakitannya, di bawah.
+      if (tulis.startsWith('mailto:')) continue;
+      const u = new URL(penuh);
+      assert.equal(u.origin + '/', situs.alamat, `${n}: ${tulis}`);
+      const nama = u.pathname.slice(1);
+      const isi = await readFile(new URL(`../keluar/${nama}.html`, import.meta.url), 'utf8');
+      // Halaman hapus akun ditulis oleh hapus.js, dan memilih bahasanya dari # yang sama.
+      if (u.hash) assert.ok(nama === 'delete-account' ? /^#(id|en)$/.test(u.hash) : isi.includes(`id="${u.hash.slice(1)}"`), `${n}: ${tulis}`);
+    }
+    await h.close();
+  }
+  await konteks.close();
+  for (const n of ['privacy', 'terms', 'delete-account']) {
+    const surat = [...(await readFile(new URL(`../keluar/${n}.html`, import.meta.url), 'utf8')).matchAll(/mailto:([^"]*)/g)].map(m => m[1]);
+    assert.ok(surat.length > 0 && surat.every(x => /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(x)), n);
+  }
+  assert.ok(banyak >= 18, String(banyak));
+});
+
 test('kebijakan privasi hanya terbit dengan nama pengembang dan kontak', async () => {
   const rakit = async isi => {
     await writeFile('potret/identitas', isi);

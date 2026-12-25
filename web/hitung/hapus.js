@@ -9,7 +9,7 @@ const TEKS = {
   id: {
     ganti: 'Read in English', judul: 'Hapus akun · Kloply', awal: 'Hapus akun Kloply', kirim: 'Kirim kode',
     terhapus: 'Yang terhapus: akun, usaha, dan semua catatannya di server Kloply, termasuk yang dicatat kepala cabang. Tidak bisa dikembalikan.',
-    tetap: 'Yang tetap ada: catatan di HP yang masih memasang Kloply. Email kode yang sudah terkirim hilang sendiri 30 hari setelah dikirim.',
+    tetap: 'Yang tetap ada: catatan di HP yang masih memasang Kloply. Salinan email yang pernah kami kirim terhapus dari penyedia emailnya 30 hari setelah dikirim, dan catatan sambungan ke server paling lama 7 hari kemudian.',
     langganan: 'Kalau kamu berlangganan, hentikan dulu di Google Play. Menghapus akun tidak menghentikan tagihannya.',
     email: 'Email akunmu', emailKurang: 'Tulis email lengkapnya, misalnya nama@contoh.com.',
     bantuan: 'Tidak bisa membuka emailnya? Tulis ke ', privasi: 'Kebijakan privasi',
@@ -25,7 +25,7 @@ const TEKS = {
   en: {
     ganti: 'Baca dalam bahasa Indonesia', judul: 'Delete account · Kloply', awal: 'Delete your Kloply account', kirim: 'Send code',
     terhapus: 'What’s deleted: your account, business, and all its records on Kloply’s server, including what branch heads recorded. This can’t be undone.',
-    tetap: 'What stays: records on phones that still have Kloply installed. Code emails already sent disappear 30 days after sending.',
+    tetap: 'What stays: records on phones that still have Kloply installed. Copies of emails we sent are deleted at our email provider 30 days after sending, and server connection logs within 7 days.',
     langganan: 'If you have a subscription, cancel it in Google Play first. Deleting your account doesn’t stop the charges.',
     email: 'Your account email', emailKurang: 'Enter the full email address, for example name@example.com.',
     bantuan: 'Can’t open that inbox? Write to ', privasi: 'Privacy policy',
