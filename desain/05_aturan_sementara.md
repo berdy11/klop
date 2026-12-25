@@ -10,6 +10,13 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 |---|---|
 | P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
 | P2 | Bunyi Kloply diam selama HP memutar musik, supaya tidak ikut keluar di pengeras suara kafe |
+| P3 | Paket Gratis memantau 15 bahan. Setelah masa coba, 15 bahan dengan belanja 3 bulan terakhir terbesar terpilih sendiri (yang tanpa belanja diurutkan menurut harga kemasannya), lalu pengguna bebas menggantinya kapan saja. Hitung stok dan semua laporan, termasuk yang lama, hanya memakai bahan yang dipantau. Yang lain hanya tidak dihitung, tidak dihapus |
+| P4 | Riwayat 3 bulan di paket Gratis hanya menyaring yang tampil. Laporan terbaru selalu bisa dibuka, ekspor data tetap lengkap, dan semuanya tampil lagi setelah berlangganan |
+| P5 | Tanpa internet, langganan yang terakhir diketahui aktif tetap berlaku 7 hari. Jam HP yang dimundurkan tidak memperpanjang masa coba |
+| P6 | Masa coba Pro 14 hari dimulai dari ketukan pengguna, sekali per akun. Tanpa akun dihitung per HP, jadi bisa terulang bila aplikasinya dipasang ulang. Kartu di Beranda muncul 2 hari sebelum habis, sesudah habis, dan saat pembayaran gagal; semuanya bisa ditutup |
+| P7 | Yang tidak pernah tertahan paywall: baca foto selama persiapan awal, link hitung yang sudah dibagikan sampai habis waktunya, dan menutup paywall. Paywall hanya muncul karena ketukan |
+| P8 | Langganan bisa dibeli tanpa akun Kloply. Bila masuk akun, langganannya tercatat untuk usahanya di server. Bila server tidak menjawab selama sehari, HP sendiri yang mengakui pembeliannya ke Google supaya uangnya tidak dikembalikan otomatis |
+| P9 | Naik ke Usaha berlaku saat itu juga dan Google Play menagih selisihnya. Turun ke Pro berlaku di perpanjangan berikutnya. Paket Usaha tidak ditampilkan selama produknya belum dijual |
 
 ## Sudah disetujui
 

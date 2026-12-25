@@ -72,7 +72,6 @@
     <string name="pulih_jadi">Your %1$s subscription is restored</string>
     <string name="pulih_kosong">There\'s no active subscription on this Google Play account. If you subscribed with another Google account, switch to it in the Google Play app.</string>
 
-    <string name="banding_isi">What you get</string>
     <string name="banding_selisih">Check stock gaps</string>
     <string name="banding_bahan">Ingredients tracked</string>
     <string name="banding_riwayat">History</string>

@@ -67,7 +67,7 @@ class Langganan(
     val berbayar: Berbayar? get() = catatan.langganan(kini)
     val cobaSampai: LocalDate? get() = catatan.cobaSampai?.atZone(zona)?.toLocalDate()
     val hariIni: LocalDate by derivedStateOf { kini.atZone(zona).toLocalDate() }
-    
+
     /** Hari terlama yang ditampilkan. Null: semuanya. */
     val sejak: LocalDate? by derivedStateOf { hak.riwayatSejak(hariIni) }
 
