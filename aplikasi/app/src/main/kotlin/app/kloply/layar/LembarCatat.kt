@@ -180,7 +180,8 @@ private fun TanyaHarga(b: Borang, lihat: BringIntoViewRequester) {
     if (b.satuan.isEmpty()) return
     val lama = b.pilihan?.harga
     val hargaLama = lama?.let { rupiah(it.roundToLong()) }.orEmpty()
-    val hasil = nilaiHarga(total, jumlah, lama)
+    // Peringatan harga naik ada di paket Pro. Angka yang janggal tetap ditanyakan di semua paket.
+    val hasil = nilaiHarga(total, jumlah, lama).let { if (it is NilaiHarga.Naik && LokalPaket.current?.langganan?.hak?.peringatanHarga == false) NilaiHarga.Wajar else it }
     // Pertanyaannya tidak boleh tersembunyi di bawah tombol simpan atau papan ketik.
     if (hasil != NilaiHarga.Wajar) LaunchedEffect(hasil) { withFrameNanos {}; lihat.bringIntoView() }
     Text(

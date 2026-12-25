@@ -85,6 +85,9 @@ class Cadangan(
     /** Catatan di HP ini sudah punya tempat di akun yang sedang masuk. */
     private val tersambung get() = ingatan["siap"] != null && ingatan["orang"] == akun.orang
 
+    /** Id usaha ini di server, setelah catatannya punya tempat di akun yang sedang masuk. */
+    val usahaId: String? get() = ingatan["usaha"].takeIf { tersambung }
+
     private fun ingat(baru: Map<String, String>) {
         ingatan = baru
         simpanan.tulis(baru)

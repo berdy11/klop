@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.Hak
 import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
@@ -123,12 +124,12 @@ class BukuHitungan(
         daftar.filter { nama in it.oleh }.onEach { taruh(it.copy(oleh = it.oleh - nama)) }
 }
 
-/** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
-fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan): List<BahanHitung> {
+/** Bahan yang dihitung di rak, beserta hitungan terakhirnya. [dipantau] null: semuanya. */
+fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan, dipantau: Set<String>? = null): List<BahanHitung> {
     val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
     // Yang disimpan di tempat yang sama dihitung berurutan; yang belum ditentukan paling akhir (01_mekanisme.md §7).
     val tempat = daftar.tempatDipakai
-    return daftar.bahanDihitung.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
+    return daftar.bahanDihitung.filter { dipantau == null || it.id in dipantau }.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
         BahanHitung(
             b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, b.tempat,
             lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),
@@ -153,14 +154,27 @@ class Usaha(
     /** Null di contoh layar: isinya tidak bisa diganti. */
     val isiHp: IsiHp? = null,
 ) {
+    /** Yang boleh dipakai di paket sekarang. */
+    val hak: Hak get() = pantauan?.langganan?.hak ?: Hak.TERBUKA
+
+    /** Hari terlama yang ditampilkan paketnya. Null: semuanya. */
+    private val sejak: LocalDate? get() = pantauan?.langganan?.sejak
+
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
-    val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }
+    val laporan: Laporan? by derivedStateOf {
+        susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan, dipantau = pantauan?.dipantau, sejak = sejak)
+    }
 
     /** Periode yang bisa dipilih di Beranda, dari yang terlama. */
-    val periode: List<Rentang> by derivedStateOf { periodeLaporan(riwayat.isi) }
+    val periode: List<Rentang> by derivedStateOf {
+        val semua = periodeLaporan(riwayat.isi)
+        // Laporan terbaru selalu bisa dilihat, walau sudah lama tidak menghitung.
+        sejak?.let { s -> semua.filterIndexed { i, r -> i == semua.lastIndex || r.sampai >= s } } ?: semua
+    }
 
     /** Satu periode lama, atau beberapa periode digabung. Null bila hitungannya sudah dihapus. */
-    fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan)
+    fun laporanUntuk(r: Rentang): Laporan? =
+        susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan, pantauan?.dipantau, sejak)
 
     /** Menu yang mungkin dimaksud nama di laporan kasir. */
     fun tebakan(nama: String): Menu? = tebakMenu(nama, daftar.menu.map { it.nama to it })?.isi

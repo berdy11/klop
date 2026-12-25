@@ -208,8 +208,10 @@ fun LayarCatat(
         }
     }
 
-    val catatan = buku.isi.map { Entri(it.id, it.saat, it, emptyList()) }
-    val penjualan = jual.isi.groupBy { it.saat }.map { (saat, l) -> l.sortedBy { it.rentang.dari }.let { Entri(it.first().id, saat, null, it) } }
+    val sejak = LokalPaket.current?.langganan?.sejak
+    fun tampil(hari: LocalDate) = sejak == null || hari >= sejak
+    val catatan = buku.isi.filter { tampil(it.saat.atZone(zona).toLocalDate()) }.map { Entri(it.id, it.saat, it, emptyList()) }
+    val penjualan = jual.isi.filter { tampil(it.rentang.sampai) }.groupBy { it.saat }.map { (saat, l) -> l.sortedBy { it.rentang.dari }.let { Entri(it.first().id, saat, null, it) } }
     fun saringan(s: Saring) = when (s) {
         Saring.HARI -> (catatan + penjualan).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
         Saring.BELANJA -> catatan.filter { it.catatan?.jenis == JenisCatatan.BELANJA }
@@ -309,6 +311,7 @@ fun LayarCatat(
                 }
             }
         }
+        if (sejak != null) item { CatatanRiwayat(tepi.padding(top = 16.dp)) }
     }
 
     LembarUntuk(dilihat) { l ->

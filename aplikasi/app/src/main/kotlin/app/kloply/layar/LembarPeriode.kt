@@ -75,5 +75,6 @@ fun LembarPeriode(kini: Rentang, /** Dari yang terlama, tidak pernah kosong. */ 
             pilihan.forEach { (nama, r) -> BarisRentang(nama, r, r == kini) { onPilih(r) } }
         }
         BarisTanggalSendiri(kini.takeIf { r -> pilihan.none { it.second == r } }) { kalender = true }
+        CatatanRiwayat(Modifier.padding(top = 16.dp), tombol = false)
     }
 }

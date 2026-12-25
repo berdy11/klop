@@ -77,8 +77,8 @@ import kotlinx.coroutines.withContext
 private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS }
 
 /**
- * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang dan langganan menyusul
- * bersama fiturnya; bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
+ * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang menyusul
+ * bersama fiturnya, langganan tampil bila dinyalakan (KLOPLY_LANGGANAN); bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
  */
 @Composable
 fun LayarLainnya(
@@ -166,6 +166,9 @@ fun LayarLainnya(
                         stringResource(R.string.akun_judul), akun.email.takeIf { akun.masuk } ?: stringResource(R.string.akun_belum),
                         if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
+                }
+                LokalPaket.current?.let { p ->
+                    BarisBuka(stringResource(R.string.paket_langganan), sebutLangganan(p)) { pesan.currentSnackbarData?.dismiss(); p.lembar = LembarPaket.LANGGANAN }
                 }
                 BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
                 BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }

@@ -32,6 +32,9 @@ jobs:
             tugas: ":app:testDebugUnitTest"
           - nama: apk
             tugas: ":app:lintDebug :app:assembleUji"
+          # Kode yang sama dengan saklar langganan menyala. Tidak dibagikan; hanya memastikan pembayarannya tetap bisa dirakit.
+          - nama: langganan
+            tugas: ":app:lintDebug :app:assembleUji"
     defaults:
       run:
         working-directory: aplikasi
@@ -56,6 +59,7 @@ jobs:
         env:
           KLOPLY_UJI_SANDI: ${{ matrix.nama == 'apk' && secrets.KLOPLY_UJI_SANDI || '' }}
           KLOPLY_NOMOR: ${{ github.run_number }}
+          KLOPLY_LANGGANAN: ${{ matrix.nama == 'langganan' && '1' || '' }}
           # Bukan rahasia, tetapi tidak ditulis di repo: variabel GitHub Actions.
           KLOPLY_BANTUAN_WA: ${{ vars.KLOPLY_BANTUAN_WA }}
           KLOPLY_ABI: ${{ matrix.nama == 'apk' && 'arm64-v8a,armeabi-v7a' || '' }}
@@ -68,6 +72,15 @@ jobs:
           "$alat/apksigner" verify --print-certs app/build/outputs/apk/uji/app-uji.apk | grep SHA-256 | tee /dev/stderr |
             grep -q bced6fd9cb64e474ea61f574f5cfb82349be83ae2e9d995cf4c2a9ed3ac7bf13 ||
             { [ -z "$KLOPLY_UJI_BERKAS" ] && echo "Memakai kunci debug"; }
+      # Izin baru tidak boleh ikut diam-diam lewat pustaka, dan izin pembayaran hanya ada bila langganannya dinyalakan.
+      - name: Periksa izin APK
+        if: matrix.nama == 'apk' || matrix.nama == 'langganan'
+        run: |
+          alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$alat/aapt2" dump permissions app/build/outputs/apk/uji/app-uji.apk | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" |
+            grep -v DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort | tee ada.txt
+          printf "android.permission.%s\n" INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED VIBRATE | sort > boleh.txt
+          if [ "${{ matrix.nama }}" = apk ]; then diff boleh.txt ada.txt; else grep -q com.android.vending.BILLING ada.txt; fi
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v7

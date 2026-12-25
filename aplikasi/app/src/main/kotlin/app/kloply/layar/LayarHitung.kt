@@ -109,6 +109,7 @@ fun LayarHitung(
     val kiriman = link?.kiriman.orEmpty()
     val linkBerlaku = link?.berlaku == true
     val berikut = riwayat.berikut
+    val paket = LokalPaket.current
     val terlewat = berikut != null && berikut < riwayat.sekarang()
 
     fun kabari(isi: String, tombol: Int, aksi: () -> Unit) {
@@ -117,7 +118,7 @@ fun LayarHitung(
 
     fun bukaTambah(i: IsianBahanHitung) {
         pesan.currentSnackbarData?.dismiss()
-        menambah = i
+        paket.jaga(Pemicu.BAHAN) { menambah = i }
     }
 
     /** Mengurungkan mengembalikan pilihan lamanya, bukan perubahan lain pada bahannya. */
@@ -234,6 +235,7 @@ fun LayarHitung(
                     menempatkan = IsianTempat.dari(daftar.bahanDihitung)
                 }
             }
+            if (paket != null && paket.pantauan.terkunci > 0) item { CatatanPantau(tepi.padding(top = 16.dp)) }
             if (daftar.bahanDihitung.any { it.contoh }) {
                 item {
                     Text(
@@ -247,7 +249,7 @@ fun LayarHitung(
             item { JudulBagian(stringResource(R.string.hitung_riwayat), tepi) }
             item {
                 Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-                    val urut = riwayat.isi.asReversed()
+                    val urut = paket?.langganan?.sejak?.let { s -> riwayat.isi.filter { it.sampai >= s || it === riwayat.terakhir }.asReversed() } ?: riwayat.isi.asReversed()
                     val tampil = urut.take(banyak)
                     tampil.forEachIndexed { i, h ->
                         ButirWaktu(
@@ -269,6 +271,7 @@ fun LayarHitung(
                     }
                 }
             }
+            if (paket?.adaLama == true) item { CatatanRiwayat(tepi.padding(top = 16.dp)) }
         }
     }
 
@@ -291,6 +294,7 @@ fun LayarHitung(
         fun jadi(b: Bahan, batalkan: () -> Unit) {
             menambah = null
             umpan(Bunyi.TAMBAH)
+            paket?.pantauan?.tambah(b.id)
             kabari(teks.getString(R.string.hitung_ikut, b.nama), R.string.umum_urungkan, batalkan)
         }
         LembarBahanHitung(

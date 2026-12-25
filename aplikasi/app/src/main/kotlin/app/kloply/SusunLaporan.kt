@@ -110,13 +110,17 @@ fun susunLaporan(
     pilihan: Rentang? = null,
     /** Nama di laporan kasir yang sengaja diabaikan pengguna. */
     diabaikan: (String) -> Boolean = { false },
+    /** Bahan yang dipantau di paket ini. Null: semuanya. Semua laporan memakai daftar yang sama, supaya angkanya bisa dibandingkan. */
+    dipantau: Set<String>? = null,
+    /** Hari terlama yang ditampilkan di grafik. Null: semuanya. */
+    sejak: LocalDate? = null,
 ): Laporan? {
     val periode = periodeLaporan(riwayat)
     val awal = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.dari == pilihan.dari }
     val akhir = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.sampai == pilihan.sampai }
     if (awal < 0 || akhir < awal) return null
     val banyak = akhir - awal + 1
-    val data = DataPeriode(catatan, penjualan, daftar, aturan, diabaikan)
+    val data = DataPeriode(catatan, penjualan, daftar, aturan, diabaikan, dipantau)
 
     // Grafiknya tetap sampai laporan terbaru selama periodenya masih di dalamnya; yang lebih lama digeser ke periode itu.
     val trenAkhir = if (awal > periode.lastIndex - BATAS_TREN) periode.lastIndex else akhir
@@ -128,7 +132,7 @@ fun susunLaporan(
     val tren = ArrayList<TitikTren>()
     for (i in minOf(trenAwal, biasa.first)..trenAkhir) {
         val p = data.hitung(riwayat[i], riwayat[i + 1], emptyMap())
-        if (i >= trenAwal && p.bahan.isNotEmpty()) tren += TitikTren(p.rentang, p.hilangRp)
+        if (i >= trenAwal && p.bahan.isNotEmpty() && (sejak == null || i == trenAkhir || p.rentang.sampai >= sejak)) tren += TitikTren(p.rentang, p.hilangRp)
         if (i in biasa) p.bahan.forEach { (id, b) ->
             b.hasil.rasio?.let { rasio.getOrPut(id) { ArrayList() } += it }
             terbuang.getOrPut(id) { ArrayList() } += TerbuangTercatat(b.hasil.sudahJelasRp ?: 0, p.rentang.lama)
@@ -171,6 +175,7 @@ private class DataPeriode(
     private val daftar: DaftarMenu,
     private val aturan: AturanStatus,
     private val diabaikan: (String) -> Boolean,
+    private val dipantau: Set<String>?,
 ) {
     private val belanja = catatan.filter { it.jenis == JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
     private val keluar = catatan.filter { it.jenis != JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
@@ -214,7 +219,7 @@ private class DataPeriode(
         val akhir = b.isi.associateBy { it.bahanId }
         val siap = ArrayList<Pair<String, BarisBahan>>()
         val belum = ArrayList<BelumBisa>()
-        (daftar.bahanDihitung.map { it.id } + akhir.keys.filter { it in awal }).distinct().forEach { id ->
+        (daftar.bahanDihitung.map { it.id } + akhir.keys.filter { it in awal }).distinct().filter { dipantau == null || it in dipantau }.forEach { id ->
             val x = awal[id]
             val y = akhir[id]
             // Wadah yang baru sekali dihitung membuat bahan mentahnya tampak hilang atau bertambah, padahal hanya berpindah.
