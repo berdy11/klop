@@ -54,6 +54,7 @@ import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
 import app.kloply.nilaiJual
+import app.kloply.teksPorsi
 import app.kloply.tema.BilahSub
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
@@ -254,7 +255,7 @@ fun LayarPenjualan(
 
 @Composable
 private fun ringkasan(porsi: Long, nilai: Long?) =
-    if (nilai == null) stringResource(R.string.jual_porsi, ribuan(porsi))
+    if (nilai == null) teksPorsi(porsi)
     else stringResource(R.string.jual_porsi_nilai, ribuan(porsi), rupiah(nilai))
 
 /** Hari ini, kemarin, total seminggu, lalu hari lain dalam seminggu terakhir, untuk rekap yang tertinggal. */
@@ -389,7 +390,7 @@ fun LembarRombongan(isi: List<Penjualan>, onTutup: () -> Unit, onLihat: (Penjual
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(tanggalRentang(p.rentang), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
-                    Text(stringResource(R.string.jual_porsi, ribuan(p.porsi)), style = HurufKloply.angka, color = w.teks)
+                    Text(teksPorsi(p.porsi), style = HurufKloply.angka, color = w.teks)
                     Panah()
                 }
             }
@@ -402,6 +403,6 @@ internal fun BarisPorsi(nama: String, porsi: Long) {
     val w = Kloply.warna
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
-        Text(stringResource(R.string.jual_porsi, ribuan(porsi)), style = HurufKloply.angka, color = w.teks)
+        Text(teksPorsi(porsi), style = HurufKloply.angka, color = w.teks)
     }
 }

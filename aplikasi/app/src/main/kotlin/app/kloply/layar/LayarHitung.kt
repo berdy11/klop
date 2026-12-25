@@ -49,6 +49,7 @@ import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.waktu
 import app.kloply.samaNama
+import app.kloply.teksBanyak
 import app.kloply.tema.BarisBergerak
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ButirWaktu
@@ -135,7 +136,7 @@ fun LayarHitung(
             Column(tepi) {
                 Text(stringResource(R.string.hitung_judul), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
                 if (hitungan.total > 0) Text(
-                    stringResource(R.string.hitung_opname, hitungan.total),
+                    teksBanyak(R.plurals.hitung_opname, hitungan.total),
                     Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
                 )
             }
@@ -167,7 +168,7 @@ fun LayarHitung(
                         hitungan.total == 0 -> stringResource(R.string.hitung_tanpa_bahan_ket)
                         hitungan.terisi > 0 -> stringResource(R.string.hitung_tersimpan, hitungan.terisi, hitungan.total)
                         else -> listOfNotNull(
-                            stringResource(R.string.hitung_perkiraan, hitungan.total, menit(hitungan.total)),
+                            teksBanyak(R.plurals.hitung_perkiraan, hitungan.total, menit(hitungan.total)),
                             hitungan.bahan.mapNotNull { it.tempat }.distinct().joinToString(", ").ifEmpty { null },
                             if (berikut == null) stringResource(R.string.hitung_pertama_ket) else null,
                         ).joinToString("\n")
@@ -250,7 +251,7 @@ fun LayarHitung(
                     tampil.forEachIndexed { i, h ->
                         ButirWaktu(
                             waktu(h.saat.atZone(zona)),
-                            stringResource(R.string.hitung_riwayat_isi, h.isi.size, tanggal(h.sampai)) +
+                            teksBanyak(R.plurals.hitung_riwayat_isi, h.isi.size, tanggal(h.sampai)) +
                                 if (h.oleh.isEmpty()) "" else "\n" + stringResource(R.string.hitung_riwayat_oleh, sebutNama(teks, h.oleh)),
                             if (i == urut.lastIndex) stringResource(R.string.hitung_stok_awal) else "",
                             pertama = i == 0, terakhir = i == tampil.lastIndex, namaBuka = stringResource(R.string.hitung_lihat),
@@ -425,7 +426,7 @@ private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(tempat, style = HurufKloply.kecil, color = w.teks)
-                Text(stringResource(R.string.umum_bahan, bahan.size), style = HurufKloply.keterangan, color = w.teks3)
+                Text(teksBanyak(R.plurals.umum_bahan, bahan.size), style = HurufKloply.keterangan, color = w.teks3)
             }
             Panah(putar = putar)
         }

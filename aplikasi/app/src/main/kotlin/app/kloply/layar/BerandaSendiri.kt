@@ -31,6 +31,7 @@ import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlahBaca
 import app.kloply.mesin.ribuan
+import app.kloply.teksBanyak
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Ilustrasi
@@ -110,7 +111,7 @@ fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu
         )
         BarisSiap(
             stringResource(R.string.siap_resep),
-            if (p.menuResep > 0) stringResource(R.string.siap_resep_isi, p.menuResep) else stringResource(R.string.siap_resep_kosong),
+            if (p.menuResep > 0) teksBanyak(R.plurals.siap_resep_isi, p.menuResep) else stringResource(R.string.siap_resep_kosong),
             p.menuResep > 0, onMenu,
         )
         BarisSiap(

@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.kloply.R
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -63,7 +65,8 @@ fun RodaJam(jam: LocalTime, onUbah: (LocalTime) -> Unit, modifier: Modifier = Mo
         Box(Modifier.width(208.dp).height(baris).background(w.aksenPucat, SudutPilihan))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Roda(jam.hour, 24, stringResource(R.string.roda_jam), baris) { onUbah(jam.withHour(it)) }
-            Text(".", Modifier.clearAndSetSemantics {}, style = HurufKloply.angkaBesar, color = w.teks)
+            // Rodanya tetap 24 jam di semua bahasa [D] (perlu disetujui pemilik).
+            Text(if (bahasa == Bahasa.EN) ":" else ".", Modifier.clearAndSetSemantics {}, style = HurufKloply.angkaBesar, color = w.teks)
             Roda((jam.minute / LANGKAH_MENIT), 60 / LANGKAH_MENIT, stringResource(R.string.roda_menit), baris, LANGKAH_MENIT) {
                 onUbah(jam.withMinute(it * LANGKAH_MENIT))
             }

@@ -32,6 +32,7 @@ import app.kloply.mesin.batasAman
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.teksPorsi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
@@ -146,7 +147,7 @@ private fun Hasil(n: NilaiMenu, harga: Long, untung: Long, beda: Long) {
     ) {
         Nilai(stringResource(R.string.simulasi_harga_baru), rupiah(harga))
         Nilai(stringResource(if (untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(untung)))
-        if (aman != null && m.terjual > 0) Nilai(stringResource(R.string.simulasi_aman), stringResource(R.string.jual_porsi, ribuan(aman)))
+        if (aman != null && m.terjual > 0) Nilai(stringResource(R.string.simulasi_aman), teksPorsi(aman))
         val penjelasan = when {
             untung < 0 -> stringResource(R.string.simulasi_masih_rugi, rupiah(-untung))
             untung == 0L -> stringResource(R.string.simulasi_balik_modal)

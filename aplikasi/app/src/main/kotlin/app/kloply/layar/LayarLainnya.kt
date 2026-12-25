@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,9 +50,11 @@ import app.kloply.SetupAwal
 import app.kloply.Usaha
 import app.kloply.bukaEkspor
 import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.jam
 import app.kloply.mesin.namaHari
 import app.kloply.mesin.rupiah
+import app.kloply.pakaiBahasa
 import app.kloply.tema.BarisSakelar
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
@@ -75,7 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, KELUAR, HAPUS }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, KELUAR, HAPUS, BAHASA }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang dan langganan menyusul
@@ -95,6 +98,7 @@ fun LayarLainnya(
     val zona = usaha.riwayat.zona
     val teks = LocalResources.current
     val konteks = LocalContext.current
+    val layar = LocalActivity.current
     val lingkup = rememberCoroutineScope()
     val umpan = Kloply.umpan
     val versiAplikasi = versiAplikasi()
@@ -227,6 +231,7 @@ fun LayarLainnya(
                     stringResource(R.string.lain_kaca), stringResource(if (setelan.kaca) R.string.lain_kaca_aktif else R.string.lain_kaca_mati),
                     setelan.kaca, { setelan.kaca = it },
                 )
+                BarisBuka(stringResource(R.string.lain_bahasa), stringResource(bahasa.nama)) { buka(LembarLain.BAHASA) }
             }
         }
         item { JudulBagian(stringResource(R.string.lain_data), tepi) }
@@ -352,6 +357,7 @@ fun LayarLainnya(
         LembarLain.MASUKKAN -> LembarMasukkan(usaha, dibaca, { terbuka = null }) { pilihEkspor.launch(arrayOf("*/*")) }
         LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
+        LembarLain.BAHASA -> LembarBahasa({ terbuka = null }) { baru -> simpan(LembarLain.BAHASA) { layar?.pakaiBahasa(baru, setelan) } }
     } }
 }
 

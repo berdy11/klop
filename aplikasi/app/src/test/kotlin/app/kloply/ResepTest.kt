@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -47,7 +46,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h1000dp-xhdpi")
 class ResepTest {
-    @get:Rule val aturan = createComposeRule()
+    @get:Rule val aturan = aturanLayar()
 
     private val konteks get() = RuntimeEnvironment.getApplication()
     private val basis by lazy { konteks.deleteDatabase("kloply.db"); BasisData(konteks) }

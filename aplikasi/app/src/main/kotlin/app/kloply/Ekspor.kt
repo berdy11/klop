@@ -6,6 +6,7 @@ import app.kloply.mesin.Sel
 import app.kloply.mesin.Tabel
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.lembarSalinan
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.tulisExcel
 import java.io.File
 import java.time.LocalDate
@@ -52,7 +53,7 @@ class Ekspor(u: Usaha) {
                     h.isi.map {
                         listOf(
                             Sel.Waktu(it.saat.atZone(zona).toLocalDateTime()), Sel.Tanggal(h.sampai), teks(it.nama), angka(it.jumlah),
-                            teks(it.kemasan), angka(it.isi), teks(it.takar), uang(it.harga?.roundToLong()),
+                            teks(satuanTampil(it.kemasan)), angka(it.isi), teks(satuanTampil(it.takar)), uang(it.harga?.roundToLong()),
                         )
                     }
                 },
@@ -62,7 +63,7 @@ class Ekspor(u: Usaha) {
                 catatan.map {
                     listOf(
                         Sel.Waktu(it.saat.atZone(zona).toLocalDateTime()), teks(r.getString(it.jenis.nama)), teks(it.nama), angka(it.jumlah),
-                        teks(it.satuan), uang(it.nilaiRp),
+                        teks(satuanTampil(it.satuan)), uang(it.nilaiRp),
                     )
                 },
             ),
@@ -80,11 +81,11 @@ class Ekspor(u: Usaha) {
                     val awal: List<Sel?> = listOf(teks(m.nama), teks(r.getString(m.kelompok.nama)), uang(m.hargaJual))
                     val akhir = contoh.takeIf { m.contoh }
                     if (m.resep.isEmpty()) listOf(awal + listOf(null, null, null, null, akhir))
-                    else m.resep.map { i -> perBahan[i.bahanId].let { b -> awal + listOf(teks(b?.nama), angka(i.jumlah), teks(b?.takar), angka((m.hasil ?: 1.0).takeIf { it > 0 }), akhir) } }
+                    else m.resep.map { i -> perBahan[i.bahanId].let { b -> awal + listOf(teks(b?.nama), angka(i.jumlah), teks(b?.takar?.let { satuanTampil(it) }), angka((m.hasil ?: 1.0).takeIf { it > 0 }), akhir) } }
                 } + bahan.flatMap { (x, _) ->
                     val ket = x.buatan?.let { teks(it.hasil?.let { n -> r.getString(R.string.buatan_jadi, jumlah(n, x.takar)) } ?: r.getString(R.string.buatan_lengkapi)) }
                     x.buatan?.resep.orEmpty().map { i ->
-                        perBahan[i.bahanId].let { b -> listOf(teks(x.nama), teks(r.getString(R.string.ekspor_buatan)), null, teks(b?.nama), angka(i.jumlah), teks(b?.takar), null, ket) }
+                        perBahan[i.bahanId].let { b -> listOf(teks(x.nama), teks(r.getString(R.string.ekspor_buatan)), null, teks(b?.nama), angka(i.jumlah), teks(b?.takar?.let { satuanTampil(it) }), null, ket) }
                     }
                 },
             ),
@@ -93,7 +94,7 @@ class Ekspor(u: Usaha) {
                 bahan.map { (b, harga) ->
                     // Yang sudah ada harganya berasal dari catatan pengguna, walau bahannya dulu contoh.
                     val ket = if (b.buatan != null) teks(r.getString(R.string.ekspor_buatan)) else contoh.takeIf { b.contoh && harga == null }
-                    listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), angka(b.bersih?.let { (it * 1000).roundToLong() / 10.0 }), ket)
+                    listOf(teks(b.nama), teks(satuanTampil(b.kemasan)), angka(b.isi), teks(satuanTampil(b.takar)), uang(harga?.roundToLong()), angka(b.bersih?.let { (it * 1000).roundToLong() / 10.0 }), ket)
                 },
             ),
             lembarSalinan(r.getString(R.string.ekspor_salinan), r.getString(R.string.ekspor_salinan_ket), salinan.jadiTeks(dibuat)),

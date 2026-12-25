@@ -9,8 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import app.kloply.mesin.Bahasa
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.kunciKasir
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalJual
@@ -139,7 +142,7 @@ class BukuPenjualan(
     private val daftar = mutableStateListOf<Penjualan>().apply { addAll(simpanan.bacaPenjualan().sortedByDescending { it.saat }) }
     val isi: List<Penjualan> get() = daftar
 
-    private var draf by mutableStateOf(simpananDraf.baca())
+    private var draf by mutableStateOf(kiniBahasanya(simpananDraf.baca()))
 
     fun pernah(menuId: String) = daftar.any { p -> p.isi.any { it.menuId == menuId } }
 
@@ -166,7 +169,9 @@ class BukuPenjualan(
         draf = if (i.teks.isEmpty()) {
             emptyMap()
         } else {
-            i.teks.mapKeys { MENU + it.key } + mapOf("dari" to i.rentang.dari.toString(), "sampai" to i.rentang.sampai.toString())
+            i.teks.mapKeys { MENU + it.key } + listOfNotNull(
+                "dari" to i.rentang.dari.toString(), "sampai" to i.rentang.sampai.toString(), ("bahasa" to bahasa.kode).takeIf { bahasa != Bahasa.ID },
+            )
         }
         simpananDraf.tulis(draf)
     }
@@ -255,7 +260,16 @@ class BukuPenjualan(
         daftar.sortByDescending { it.saat }
     }
 
-    private companion object { const val MENU = "menu:" }
+    private companion object {
+        const val MENU = "menu:"
+
+        /** "1.250" yang diketik dalam bahasa Indonesia menjadi "1,250" setelah aplikasinya berbahasa Inggris, dan sebaliknya. */
+        fun kiniBahasanya(isi: Map<String, String>): Map<String, String> {
+            val lama = Bahasa.entries.find { it.kode == isi["bahasa"] } ?: Bahasa.ID
+            if (lama == bahasa) return isi
+            return isi.mapValues { (k, v) -> if (k.startsWith(MENU)) bacaAngka(v, lama)?.let { angka(it) } ?: v else v }
+        }
+    }
 }
 
 /** Shift kedua ditambahkan ke yang pertama, menu per menu. */

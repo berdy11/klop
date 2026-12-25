@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.AturanStatus
+import app.kloply.mesin.Bahasa
 
 /** [kode] disimpan di HP. */
 enum class ModeTampilan(val kode: String) { TERANG("terang"), GELAP("gelap") }
@@ -64,6 +65,11 @@ class Setelan(private val simpanan: SimpananDraf) {
     var batasRp: Long
         get() = isi["batas_rp"]?.toLongOrNull() ?: BATAS_AWAL
         set(v) = tulis("batas_rp", v.toString().takeIf { v != BATAS_AWAL })
+
+    /** Hanya terisi di Android 12 ke bawah; sejak Android 13 pilihannya disimpan sistem (BahasaHp.kt). */
+    var bahasa: Bahasa?
+        get() = Bahasa.entries.find { it.kode == isi["bahasa"] }
+        set(v) = tulis("bahasa", v?.kode)
 
     val aturan: AturanStatus get() = AturanStatus(batasRp = batasRp)
 

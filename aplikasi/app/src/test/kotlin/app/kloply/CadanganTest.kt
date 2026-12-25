@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -105,6 +106,8 @@ private class ServerUji(alamat: String) : Sambungan {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class CadanganTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private val server = ServerTiruan()
 
     private fun jumlahKirim() = server.panggilan.count { it == "kejadian_kirim" }

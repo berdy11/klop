@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Kloply</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
+    <string name="app_name" translatable="false">Kloply</string>
 
     <string name="tab_beranda">Beranda</string>
     <string name="tab_hitung">Hitung</string>
@@ -50,9 +50,13 @@
     <string name="lonceng_kosong">Belum ada pemberitahuan.</string>
 
     <string name="hitung_judul">Hitung stok</string>
-    <string name="hitung_opname">Stok opname, %1$d bahan</string>
+    <plurals name="hitung_opname">
+        <item quantity="other">Stok opname, %1$d bahan</item>
+    </plurals>
     <string name="hitung_berikut">Hitung berikutnya</string>
-    <string name="hitung_perkiraan">%1$d bahan · sekitar %2$d menit</string>
+    <plurals name="hitung_perkiraan">
+        <item quantity="other">%1$d bahan · sekitar %2$d menit</item>
+    </plurals>
     <string name="hitung_tersimpan">%1$d dari %2$d bahan sudah dihitung dan tersimpan.</string>
     <string name="hitung_mulai">Mulai hitung</string>
     <string name="hitung_lanjutkan">Lanjutkan hitungan</string>
@@ -60,7 +64,9 @@
     <string name="hitung_dikosongkan">Hitungan dikosongkan</string>
     <string name="hitung_wajib">Bahan yang wajib dihitung</string>
     <string name="hitung_riwayat">Riwayat</string>
-    <string name="hitung_riwayat_isi">%1$d bahan · penjualan sampai %2$s</string>
+    <plurals name="hitung_riwayat_isi">
+        <item quantity="other">%1$d bahan · penjualan sampai %2$s</item>
+    </plurals>
     <string name="hitung_riwayat_oleh">Dihitung %1$s</string>
     <string name="hitung_stok_awal">Stok awal</string>
     <string name="hitung_lihat">Lihat atau betulkan</string>
@@ -112,7 +118,9 @@
     <string name="siap_porsi_kosong">Belum ada sejak hitungan pertama</string>
     <string name="siap_belum">Belum ada</string>
     <string name="siap_resep">Resep</string>
-    <string name="siap_resep_isi">%1$d menu sudah ada resepnya</string>
+    <plurals name="siap_resep_isi">
+        <item quantity="other">%1$d menu sudah ada resepnya</item>
+    </plurals>
     <string name="siap_resep_kosong">Belum ada resep</string>
     <string name="siap_harga">Harga bahan</string>
     <string name="siap_harga_isi">%1$d dari %2$d bahan sudah diisi</string>
@@ -146,7 +154,9 @@
     <string name="periode_terakhir">%1$d laporan terakhir</string>
     <string name="periode_semua">Semua, %1$d laporan</string>
     <string name="periode_kalender_ket">Ketuk satu tanggal, seluruh periodenya ikut terpilih.</string>
-    <string name="periode_ringkas">%1$s, %2$d laporan</string>
+    <plurals name="periode_ringkas">
+        <item quantity="other">%1$s, %2$d laporan</item>
+    </plurals>
     <string name="periode_perpanjang">Ketuk tanggal lain untuk memperpanjang.</string>
     <string name="periode_turun">Turun %1$s dari %2$d laporan sebelumnya</string>
     <string name="periode_naik">Naik %1$s dari %2$d laporan sebelumnya</string>
@@ -182,11 +192,15 @@
     <string name="cara_di_wadah">Termasuk %1$s di %2$s</string>
     <string name="cara_awal_wadah">Stok awal di %1$s</string>
     <string name="cara_akhir_wadah">Stok akhir di %1$s</string>
-    <string name="cara_kali">%1$d kali belanja</string>
+    <plurals name="cara_kali">
+        <item quantity="other">%1$d kali belanja</item>
+    </plurals>
     <string name="cara_terpakai">Terpakai</string>
     <string name="cara_jumlah">Seharusnya</string>
     <string name="cara_porsi">%1$s porsi × %2$s</string>
-    <string name="cara_menu_lain">%1$d menu lainnya</string>
+    <plurals name="cara_menu_lain">
+        <item quantity="other">%1$d menu lainnya</item>
+    </plurals>
     <string name="cara_selisih">Selisihnya</string>
     <string name="cara_terbuang">Terbuang, sudah dicatat</string>
     <string name="cara_kurang">Kurang</string>
@@ -343,7 +357,9 @@
     <string name="link_bagikan">Bagikan link hitung</string>
     <string name="link_bagikan_lagi">Bagikan lagi link hitung</string>
     <string name="link_ket">Karyawan menghitung dari HP sendiri, tanpa akun dan tanpa aplikasi. Link berlaku 12 jam.</string>
-    <string name="link_isi">%1$d bahan, sekitar %2$d menit. Hasilnya baru masuk laporan setelah kamu setujui.</string>
+    <plurals name="link_isi">
+        <item quantity="other">%1$d bahan, sekitar %2$d menit. Hasilnya baru masuk laporan setelah kamu setujui.</item>
+    </plurals>
     <string name="link_masih">Ini link yang sama, berlaku sampai %1$s. Boleh dikirim ke lebih dari satu orang.</string>
     <string name="link_berubah">Daftar bahanmu berubah setelah link ini dibuat. Kalau karyawan perlu daftar yang baru, batalkan dulu link ini.</string>
     <string name="link_proses">Membuat link…</string>
@@ -351,6 +367,7 @@
     <string name="link_disalin">Link disalin</string>
     <string name="link_putus">Tidak ada koneksi internet. Link hitung butuh internet untuk dibuat. Coba lagi saat ada sinyal.</string>
     <string name="link_tanpa_aplikasi">Tidak ada aplikasi untuk mengirim pesan. Salin linknya saja.</string>
+    <string name="link_untuk">" %1$s"</string>
     <string name="link_pesan">Halo, tolong hitung stok%1$s, ya. Ada %2$d bahan, sekitar %3$d menit. Buka link ini dari HP-mu:\n%4$s\n\nBerlaku sampai %5$s.</string>
     <string name="link_aktif">Link hitung aktif</string>
     <string name="link_sampai">Sampai %1$s</string>
@@ -366,19 +383,27 @@
     <string name="setuju_judul">Hitungan %1$s</string>
     <string name="setuju_tanpa_nama">Hitungan karyawan</string>
     <string name="setuju_banyak">Ada %1$d hitungan</string>
-    <string name="setuju_menunggu">Menunggu disetujui · %1$d bahan</string>
+    <plurals name="setuju_menunggu">
+        <item quantity="other">Menunggu disetujui · %1$d bahan</item>
+    </plurals>
     <string name="setuju_menunggu_banyak">Dari %1$s. Pilih yang dipakai.</string>
     <string name="setuju_info">Dihitung %1$s lewat link, tanpa melihat hitungan lalu.</string>
     <string name="setuju_info_banyak">%1$s mengisi link yang sama. Pilih yang dipakai untuk laporan.</string>
-    <string name="setuju_saat">%1$s: %2$s, %3$d bahan</string>
-    <string name="setuju_kosong">%1$d bahan belum dihitung dan tidak dianggap 0.</string>
+    <plurals name="setuju_saat">
+        <item quantity="other">%1$s: %2$s, %3$d bahan</item>
+    </plurals>
+    <plurals name="setuju_kosong">
+        <item quantity="other">%1$d bahan belum dihitung dan tidak dianggap 0.</item>
+    </plurals>
     <string name="setuju_ganti">Hitungan sampai %1$s sudah ada. Yang kamu setujui menggantikan angka lamanya.</string>
     <string name="setuju_jauh">Jauh dari hitungan lalu, %1$s. Mungkin salah ketik.</string>
     <string name="setuju_lalu">Hitungan lalu %1$s</string>
     <string name="setuju_beda">Yang berbeda</string>
     <string name="setuju_semua">Pakai semua angka dari</string>
     <string name="setuju_lainnya">Bahan lainnya</string>
-    <string name="setuju_kurang">Pilih dulu angka untuk %1$d bahan</string>
+    <plurals name="setuju_kurang">
+        <item quantity="other">Pilih dulu angka untuk %1$d bahan</item>
+    </plurals>
     <string name="setuju_tanpa_isi">Belum ada bahan yang dihitung</string>
     <string name="setuju_tombol">Setujui hitungan</string>
     <string name="setuju_ulang">Minta hitung ulang</string>
@@ -420,7 +445,9 @@
     <string name="catat_diperbarui">Catatan diperbarui</string>
     <string name="catat_tersimpan">Tercatat: %1$s %2$s</string>
     <string name="catat_belanja_tersimpan">Belanja %1$s dicatat: %2$s</string>
-    <string name="catat_banyak_tersimpan">%1$d catatan tersimpan</string>
+    <plurals name="catat_banyak_tersimpan">
+        <item quantity="other">%1$d catatan tersimpan</item>
+    </plurals>
     <string name="catat_belum_disimpan">Isianmu belum disimpan</string>
     <string name="catat_buka_lagi">Buka lagi</string>
     <string name="catat_lihat_lagi">Lihat %1$d lagi</string>
@@ -439,7 +466,9 @@
     <string name="belanja_judul">Belanja cepat</string>
     <string name="belanja_ket">Pakai harga terakhir</string>
     <string name="rutin_judul">Belanja rutin</string>
-    <string name="rutin_baris">%1$d bahan yang sering dibeli</string>
+    <plurals name="rutin_baris">
+        <item quantity="other">%1$d bahan yang sering dibeli</item>
+    </plurals>
     <string name="rutin_ket">Lepas centang yang tidak dibeli, lalu sesuaikan jumlahnya.</string>
     <string name="rutin_harga">Memakai harga belanja terakhir. Kalau ada yang berubah, betulkan dari daftar di Catat.</string>
     <string name="rutin_lewati">Tidak dibeli kali ini</string>
@@ -522,7 +551,9 @@
     <string name="resep_kurangi">Kurangi %1$s</string>
     <string name="resep_tambahkan">Tambah %1$s</string>
     <string name="resep_es">Es batu tidak dihitung; masuk biaya lain-lain.</string>
-    <string name="resep_harga_kurang">Harga %1$d bahan belum diisi</string>
+    <plurals name="resep_harga_kurang">
+        <item quantity="other">Harga %1$d bahan belum diisi</item>
+    </plurals>
     <string name="resep_belum_diisi">Belum ada takaran</string>
     <string name="resep_simpan">Simpan resep</string>
     <string name="resep_nanti">Isi nanti</string>
@@ -612,7 +643,9 @@
 
     <string name="jual_judul">Catat penjualan</string>
     <string name="jual_judul_ket">Jumlah porsi per menu</string>
-    <string name="jual_lanjutkan">Lanjutkan, %1$d menu sudah terisi</string>
+    <plurals name="jual_lanjutkan">
+        <item quantity="other">Lanjutkan, %1$d menu sudah terisi</item>
+    </plurals>
     <string name="jual_bilah">Penjualan</string>
     <string name="jual_tanya">Berapa yang terjual?</string>
     <string name="jual_ket">Cukup menu yang kamu tahu jumlahnya. Kalau tidak yakin, lebih baik kosongkan daripada menebak.</string>
@@ -626,9 +659,13 @@
     <string name="jual_banyak_sekali">%1$s porsi untuk satu menu, sudah benar?</string>
     <string name="jual_kurang_isi">Isi jumlah satu menu dulu</string>
     <string name="jual_kurang_angka">Betulkan jumlah %1$s dulu</string>
-    <string name="jual_porsi">%1$s porsi</string>
+    <plurals name="jual_porsi">
+        <item quantity="other">%1$s porsi</item>
+    </plurals>
     <string name="jual_porsi_nilai">%1$s porsi, sekitar %2$s tanpa pajak</string>
-    <string name="jual_menu">%1$d menu</string>
+    <plurals name="jual_menu">
+        <item quantity="other">%1$d menu</item>
+    </plurals>
     <string name="jual_kosongkan">Kosongkan semua</string>
     <string name="jual_dikosongkan">Semua jumlah dikosongkan</string>
     <string name="jual_tanpa_menu">Belum ada menu</string>
@@ -643,14 +680,18 @@
     <string name="jual_ganti">Ganti yang lama</string>
     <string name="jual_tambahkan">Tambahkan ke yang lama</string>
     <string name="jual_tersimpan">Penjualan %1$s tersimpan, %2$s porsi</string>
-    <string name="jual_tertunda">%1$d menu terisi, belum disimpan. Lanjutkan kapan saja.</string>
+    <plurals name="jual_tertunda">
+        <item quantity="other">%1$d menu terisi, belum disimpan. Lanjutkan kapan saja.</item>
+    </plurals>
     <string name="jual_dihapus">Penjualan %1$s dihapus</string>
 
     <string name="umum_tambah">Tambah</string>
     <string name="umum_cari">Cari</string>
     <string name="umum_cari_contoh">Ketik sebagian namanya</string>
     <string name="umum_masih_ada">Masih ada %1$d lagi. Ketik namanya untuk mencari.</string>
-    <string name="umum_bahan">%1$d bahan</string>
+    <plurals name="umum_bahan">
+        <item quantity="other">%1$d bahan</item>
+    </plurals>
     <string name="umum_kembali">Kembali</string>
     <string name="umum_lanjut">Lanjut</string>
     <string name="umum_simpan">Simpan</string>
@@ -685,7 +726,9 @@
     <string name="rapor_baris_rugi">%1$s terjual, rugi %2$s per porsi</string>
     <string name="rapor_sebutan">%1$s, %2$s, %3$s terjual</string>
     <string name="rapor_lagi">+%1$d lagi</string>
-    <string name="rapor_lagi_sebutan">%1$d menu lagi, lihat di daftar</string>
+    <plurals name="rapor_lagi_sebutan">
+        <item quantity="other">%1$d menu lagi, lihat di daftar</item>
+    </plurals>
     <string name="rapor_lihat_semua">Lihat semua %1$d menu</string>
     <string name="rapor_semua">Semua menu</string>
     <string name="rapor_ukuran">Makin besar gelembungnya, makin banyak untungnya.</string>
@@ -706,13 +749,17 @@
     <string name="rapor_nol_kelompok_isi">Di rentang ini belum ada jumlah terjualnya. Pilih rentang atau kelompok lain, atau catat penjualannya.</string>
     <string name="rapor_tanpa_menu">Belum ada menu %1$s</string>
     <string name="rapor_tanpa_menu_isi">Tambahkan menunya dulu, lengkap dengan resep dan harga jual.</string>
-    <string name="rapor_belum_lengkap">Lengkapi %1$d menu dulu</string>
+    <plurals name="rapor_belum_lengkap">
+        <item quantity="other">Lengkapi %1$d menu dulu</item>
+    </plurals>
     <string name="rapor_belum_lengkap_isi">Kalau ada yang belum lengkap, rata-rata kelompoknya ikut meleset.</string>
     <string name="rapor_sedikit">Belum cukup untuk dibandingkan</string>
     <string name="rapor_sedikit_isi">Menu baru bisa dibandingkan setelah ada 3 yang terjual.</string>
     <string name="rapor_harga">Harganya berubah di rentang ini</string>
     <string name="rapor_harga_isi">Harga %1$s berganti, jadi untungnya dirata-rata. Perbandingannya muncul lagi setelah %2$d hari jualan dengan harga yang sama.</string>
-    <string name="rapor_pendek">Baru %1$d hari jualan</string>
+    <plurals name="rapor_pendek">
+        <item quantity="other">Baru %1$d hari jualan</item>
+    </plurals>
     <string name="rapor_pendek_isi">Mana yang andalan dan mana yang kurang laku baru terlihat mulai %1$d hari jualan, supaya dua akhir pekan ikut terhitung. Jumlah terjual dan untungnya sudah ada di bawah.</string>
     <string name="rapor_sama">Belum ada beda yang jelas</string>
     <string name="rapor_sama_isi">Semua menu sama larisnya dan sama untungnya.</string>
@@ -793,8 +840,12 @@
     <!-- Rentang waktu -->
     <string name="rentang_judul">Rentang waktu</string>
     <string name="rentang_data">Penjualan tercatat %1$s.</string>
-    <string name="rentang_hari">%1$d hari jualan</string>
-    <string name="rentang_nama">Rentang waktu %1$s, %2$d hari jualan</string>
+    <plurals name="rentang_hari">
+        <item quantity="other">%1$d hari jualan</item>
+    </plurals>
+    <plurals name="rentang_nama">
+        <item quantity="other">Rentang waktu %1$s, %2$d hari jualan</item>
+    </plurals>
     <string name="rentang_ubah">Ubah rentang waktu</string>
     <string name="rentang_sebelumnya">Rentang sebelumnya</string>
     <string name="rentang_berikutnya">Rentang berikutnya</string>
@@ -808,7 +859,9 @@
     <string name="rentang_bulan_mundur">Bulan sebelumnya</string>
     <string name="rentang_bulan_maju">Bulan berikutnya</string>
     <string name="rentang_mulai">Mulai %1$s</string>
-    <string name="rentang_ringkas">%1$s, %2$d hari jualan</string>
+    <plurals name="rentang_ringkas">
+        <item quantity="other">%1$s, %2$d hari jualan</item>
+    </plurals>
     <string name="rentang_ketuk_akhir">Sekarang ketuk tanggal akhirnya.</string>
     <string name="rentang_pendek">Terjual dan untungnya tetap tampil. Perbandingan antarmenu muncul mulai %1$d hari jualan.</string>
 
@@ -871,7 +924,9 @@
     <string name="hasil_dan">" dan "</string>
     <string name="hasil_dari">Dari %1$s porsi terjual</string>
     <string name="hasil_dari_perkiraan">Dari %1$s porsi terjual. Takarannya masih perkiraan.</string>
-    <string name="hasil_tercatat">%1$s porsi dari %2$d menu sudah tercatat.</string>
+    <plurals name="hasil_tercatat">
+        <item quantity="other">%1$s porsi dari %2$d menu sudah tercatat.</item>
+    </plurals>
     <string name="hasil_isi_resep">Isi takaran satu menu supaya Kloply bisa menghitung bahan yang seharusnya terpakai.</string>
     <string name="hasil_tanpa_jual">Hitungan pertamamu menjadi stok awal.</string>
     <!-- Memasukkan penjualan dari file kasir atau catatan -->
@@ -910,8 +965,12 @@
     <string name="impor_kolom_ke">Kolom ke-%1$d</string>
     <string name="impor_ganti_kolom">Ganti kolom jumlah</string>
     <string name="impor_cek_judul">Sudah benar?</string>
-    <string name="impor_terbaca">%1$d nama menu terbaca. Ketuk barisnya untuk membetulkan.</string>
-    <string name="impor_terbaca_tanggal">%1$d nama menu terbaca untuk %2$s. Ketuk barisnya untuk membetulkan.</string>
+    <plurals name="impor_terbaca">
+        <item quantity="other">%1$d nama menu terbaca. Ketuk barisnya untuk membetulkan.</item>
+    </plurals>
+    <plurals name="impor_terbaca_tanggal">
+        <item quantity="other">%1$d nama menu terbaca untuk %2$s. Ketuk barisnya untuk membetulkan.</item>
+    </plurals>
     <string name="impor_beda_total">Total di laporan %1$s porsi, yang terbaca %2$s porsi. Cek lagi barisnya, ya.</string>
     <string name="impor_kembali">%1$s porsi dibatalkan atau uangnya dikembalikan. Terlanjur dibuat?</string>
     <string name="impor_belum_dibuat">Belum dibuat</string>
@@ -919,12 +978,18 @@
     <string name="impor_belum_dibuat_ket">Bahannya tidak terpakai, jadi porsinya dikurangkan.</string>
     <string name="impor_sudah_dibuat_ket">Bahannya sudah terpakai, jadi porsinya tetap dihitung.</string>
     <string name="impor_perlu">Perlu dicocokkan</string>
-    <string name="impor_perlu_ket">%1$d nama belum ada di daftar menumu. Yang belum dijawab tetap tersimpan, tetapi belum dihitung.</string>
+    <plurals name="impor_perlu_ket">
+        <item quantity="other">%1$d nama belum ada di daftar menumu. Yang belum dijawab tetap tersimpan, tetapi belum dihitung.</item>
+    </plurals>
     <string name="impor_perlu_beres">Semua nama sudah dijawab.</string>
-    <string name="impor_semua_baru">Jadikan %1$d nama ini menu baru</string>
+    <plurals name="impor_semua_baru">
+        <item quantity="other">Jadikan %1$d nama ini menu baru</item>
+    </plurals>
     <string name="impor_cocok">Sudah cocok</string>
     <string name="impor_sisa">Tidak ikut dihitung</string>
-    <string name="impor_sisa_lagi">dan %1$d baris lagi</string>
+    <plurals name="impor_sisa_lagi">
+        <item quantity="other">dan %1$d baris lagi</item>
+    </plurals>
     <string name="impor_ringkas">%1$s porsi ikut dihitung</string>
     <string name="impor_ringkas_tahan">%1$s porsi ikut dihitung, %2$s menunggu dicocokkan</string>
     <string name="impor_ringkas_kosong">%1$s porsi ikut dihitung, %2$d menu belum ada angkanya</string>
@@ -952,7 +1017,6 @@
     <string name="impor_bukan_menu_ket">Tidak dihitung dan tidak ditanyakan lagi</string>
     <string name="impor_atau_menu">Atau masukkan ke menu yang sudah ada</string>
     <string name="impor_jumlah">Jumlah terjual</string>
-    <string name="impor_satuan">porsi</string>
     <string name="impor_di_laporan">%1$s porsi di laporan</string>
     <string name="impor_ragu_rupiah">%1$s dianggap rupiah, bukan jumlah</string>
     <string name="impor_ragu_besar">Jumlahnya besar. Ini porsi atau rupiah?</string>
@@ -967,10 +1031,16 @@
     <string name="impor_tersimpan_tahan">Penjualan %1$s tersimpan. %2$s porsi menunggu dicocokkan.</string>
     <string name="impor_belum_disimpan">Hasil bacanya belum disimpan</string>
     <string name="impor_tertinggal">Cocokkan nama menu</string>
-    <string name="impor_tertinggal_baris">%1$d nama, %2$s porsi belum dihitung</string>
+    <plurals name="impor_tertinggal_baris">
+        <item quantity="other">%1$d nama, %2$s porsi belum dihitung</item>
+    </plurals>
     <string name="impor_tertinggal_ket">Penjualannya sudah tersimpan. Setelah cocok, langsung ikut dihitung.</string>
-    <string name="impor_nama_beres">%1$d nama sudah dicocokkan</string>
-    <string name="impor_banyak_hari">%1$d hari</string>
+    <plurals name="impor_nama_beres">
+        <item quantity="other">%1$d nama sudah dicocokkan</item>
+    </plurals>
+    <plurals name="impor_banyak_hari">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
     <string name="impor_lihat_hari">Ketuk satu tanggal untuk melihat atau mengubahnya.</string>
     <string name="impor_gagal_pdf">File PDF belum bisa dibaca</string>
     <string name="impor_gagal_pdf_ket">Buka lagi laporannya di aplikasi kasir, lalu unduh sebagai Excel atau CSV.</string>
@@ -996,10 +1066,14 @@
     <string name="hasil_tanpa_jual_ket">Selisihnya bisa dihitung setelah jumlah yang terjual ikut dicatat.</string>
     <string name="hasil_modal">Modal per porsi</string>
     <string name="hasil_dari_harga">%1$s dari harga jual</string>
-    <string name="hasil_harga_kurang">%1$d harga belum diisi</string>
+    <plurals name="hasil_harga_kurang">
+        <item quantity="other">%1$d harga belum diisi</item>
+    </plurals>
     <string name="hasil_belum_resep">Belum ada resep</string>
     <string name="hasil_berikutnya">Hitungan pertamamu</string>
-    <string name="hasil_ajakan">%1$s, hitung %2$d bahan, sekitar %3$d menit. Catat yang terjual sampai %4$s, lalu hitung lagi. Setelah itu selisih pertamamu muncul.</string>
+    <plurals name="hasil_ajakan">
+        <item quantity="other">%1$s, hitung %2$d bahan, sekitar %3$d menit. Catat yang terjual sampai %4$s, lalu hitung lagi. Setelah itu selisih pertamamu muncul.</item>
+    </plurals>
     <string name="hasil_tanpa_bahan">Tulis bahan yang paling mahal di resep satu menu, lalu hitung stoknya. Seminggu kemudian hitung lagi, dan selisih pertamamu muncul.</string>
     <string name="hasil_kapan_saja">Kapan saja</string>
     <string name="hasil_beranda">Ke Beranda</string>
@@ -1031,7 +1105,9 @@
     <string name="lain_ingat_mati">tidak ada notifikasi</string>
     <string name="lain_ingat_tertahan">notifikasi Kloply dimatikan di HP. Ketuk untuk membuka pengaturannya.</string>
     <string name="ingat_judul">Waktunya hitung stok</string>
-    <string name="ingat_isi">Ada %1$d bahan yang perlu dihitung.</string>
+    <plurals name="ingat_isi">
+        <item quantity="other">Ada %1$d bahan yang perlu dihitung.</item>
+    </plurals>
     <string name="lain_nama_ket">Tampil di Beranda dan di nama file ekspor.</string>
     <string name="lain_nama_jadi">Nama usaha jadi %1$s</string>
     <string name="lain_jenis">Jenis usaha</string>
@@ -1075,6 +1151,10 @@
     <string name="lain_kaca">Efek kaca</string>
     <string name="lain_kaca_aktif">kartu tembus pandang</string>
     <string name="lain_kaca_mati">kartu berwarna polos</string>
+    <string name="lain_bahasa">Bahasa</string>
+    <string name="lain_bahasa_ket">Catatan dan nama yang kamu tulis sendiri tidak ikut diterjemahkan.</string>
+    <string name="bahasa_id" translatable="false">Bahasa Indonesia</string>
+    <string name="bahasa_en" translatable="false">English</string>
 
     <string name="lain_data">Data</string>
     <string name="lain_data_ket">Semua catatanmu hanya ada di HP ini. Simpan salinannya sesekali, jaga-jaga kalau HP hilang atau rusak.</string>
@@ -1213,7 +1293,9 @@
     <string name="kode_tempel">Tempel kode</string>
     <string name="kode_tidak_ada">Belum ada kode yang disalin. Salin dulu dari emailmu.</string>
     <string name="kode_ulang">Kirim ulang</string>
-    <string name="kode_tunggu">Kirim ulang dalam %1$d detik</string>
+    <plurals name="kode_tunggu">
+        <item quantity="other">Kirim ulang dalam %1$d detik</item>
+    </plurals>
     <string name="ganggu_sambungan">Tidak tersambung. Cek internetmu, lalu coba lagi.</string>
     <string name="ganggu_sering">Terlalu sering dicoba. Tunggu beberapa menit, lalu coba lagi.</string>
     <string name="ganggu_kode">Kodenya salah atau sudah lewat 10 menit. Cek lagi, atau kirim ulang.</string>
@@ -1227,7 +1309,9 @@
     <string name="cadang_mengirim">Mengirim catatan…</string>
     <string name="cadang_masalah">Belum terkirim. Server sedang bermasalah.</string>
     <string name="cadang_menunggu">Menunggu internet</string>
-    <string name="cadang_menunggu_isi">%1$d perubahan menunggu internet</string>
+    <plurals name="cadang_menunggu_isi">
+        <item quantity="other">%1$d perubahan menunggu internet</item>
+    </plurals>
     <string name="cadang_beres">Semua sudah terkirim. Terakhir %1$s</string>
     <string name="cadang_kosong">Belum ada yang dicadangkan</string>
     <string name="cadang_ket">Setiap perubahan dikirim saat ada internet. Kalau ganti HP, masuk dengan akun yang sama dan catatanmu kembali.</string>
@@ -1247,7 +1331,9 @@
     <string name="pilih_akibat">Catatan yang sekarang ada di HP ini diganti dan tidak bisa dikembalikan.</string>
     <string name="keluar_judul">Keluar dari akun?</string>
     <string name="keluar_isi">Catatan di HP ini tetap ada. Cadangan berhenti sampai kamu masuk lagi.</string>
-    <string name="keluar_tertunda">%1$d perubahan belum terkirim. Kirim dulu kalau HP ini tidak akan kamu pakai lagi.</string>
+    <plurals name="keluar_tertunda">
+        <item quantity="other">%1$d perubahan belum terkirim. Kirim dulu kalau HP ini tidak akan kamu pakai lagi.</item>
+    </plurals>
     <string name="keluar_tombol">Keluar</string>
     <string name="keluar_jadi">Kamu sudah keluar. Catatan di HP ini tetap ada.</string>
     <string name="hapus_akun">Hapus akun</string>

@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -50,6 +51,7 @@ import app.kloply.mesin.bulanTahun
 import app.kloply.mesin.rentangHari
 import app.kloply.mesin.tanggalPanjang
 import app.kloply.mesin.tanggalRentang
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -83,7 +85,7 @@ fun geserRentang(r: Rentang, hari: List<LocalDate>, arah: Int): Rentang? {
 @Composable
 fun BilahRentang(r: Rentang, hari: List<LocalDate>, onUbah: (Rentang) -> Unit, onBuka: () -> Unit, modifier: Modifier = Modifier) {
     val w = Kloply.warna
-    val nama = stringResource(R.string.rentang_nama, tanggalRentang(r), hari.didalam(r))
+    val nama = hari.didalam(r).let { pluralStringResource(R.plurals.rentang_nama, it, tanggalRentang(r), it) }
     val ubah = stringResource(R.string.rentang_ubah)
     Row(
         modifier.fillMaxWidth().background(w.cekung, RoundedCornerShape(16.dp)).padding(4.dp),
@@ -103,7 +105,7 @@ fun BilahRentang(r: Rentang, hari: List<LocalDate>, onUbah: (Rentang) -> Unit, o
         ) {
             Column(Modifier.weight(1f, fill = false).clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(tanggalRentang(r), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
-                Text(stringResource(R.string.rentang_hari, hari.didalam(r)), style = HurufKloply.keterangan, color = w.teks3, textAlign = TextAlign.Center)
+                Text(teksBanyak(R.plurals.rentang_hari, hari.didalam(r)), style = HurufKloply.keterangan, color = w.teks3, textAlign = TextAlign.Center)
             }
             Panah(putar = 90f)
         }
@@ -155,7 +157,7 @@ fun LembarRentang(kini: Rentang, hari: List<LocalDate>, hariIni: LocalDate, onTu
                 val n = sampai?.let { hari.didalam(Rentang(dari, it)) }
                 KakiKalender(
                     if (n == null) stringResource(R.string.rentang_mulai, tanggalRentang(Rentang(dari)))
-                    else stringResource(R.string.rentang_ringkas, tanggalRentang(Rentang(dari, sampai)), n),
+                    else pluralStringResource(R.plurals.rentang_ringkas, n, tanggalRentang(Rentang(dari, sampai)), n),
                     when {
                         n == null -> stringResource(R.string.rentang_ketuk_akhir)
                         n < HARI_RAPOR -> stringResource(R.string.rentang_pendek, HARI_RAPOR)

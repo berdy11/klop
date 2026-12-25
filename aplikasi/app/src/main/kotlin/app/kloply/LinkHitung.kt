@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.duaDesimal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -266,7 +267,8 @@ class LinkHitung(
 
         /** Batas wajarnya hanya untuk menanyakan "Yakin?". Angka hitungan lalu sendiri tidak dikirim sebagai angka lalu (hitung buta). */
         private fun tugas(usaha: String, bahan: List<BahanHitung>) = JSONObject()
-            .put("versi", 1).put("usaha", usaha)
+            // Halaman karyawan memakai bahasa pemilik; link lama tanpa isian ini mengikuti bahasa HP karyawan.
+            .put("versi", 1).put("bahasa", bahasa.kode).put("usaha", usaha)
             .put(
                 "bahan",
                 JSONArray(

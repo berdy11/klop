@@ -32,6 +32,7 @@ class Pengingat(private val konteks: Context, private val jam: () -> Instant = I
     private val simpanan = DrafHp(konteks, "pengingat")
     private val alarm = konteks.getSystemService(AlarmManager::class.java)
     private val notifikasi = konteks.getSystemService(NotificationManager::class.java)
+    private val teks get() = teksBerbahasa(konteks)
 
     /** Mengikuti jadwal terbaru. [saat] null: pengingatnya dimatikan, atau jam hitungnya belum dipilih. */
     fun atur(saat: Instant?, bahan: Int) {
@@ -66,7 +67,7 @@ class Pengingat(private val konteks: Context, private val jam: () -> Instant = I
         notifikasi.notify(
             NOMOR,
             Notification.Builder(konteks, KANAL).setSmallIcon(R.drawable.ic_notifikasi).setColor(konteks.getColor(R.color.jingga))
-                .setContentTitle(konteks.getString(R.string.ingat_judul)).setContentText(konteks.getString(R.string.ingat_isi, bahan))
+                .setContentTitle(teks.getString(R.string.ingat_judul)).setContentText(teks.teksBanyak(R.plurals.ingat_isi, bahan))
                 .setCategory(Notification.CATEGORY_REMINDER).setContentIntent(buka).setAutoCancel(true).build(),
         )
     }
@@ -82,7 +83,7 @@ class Pengingat(private val konteks: Context, private val jam: () -> Instant = I
 
     /** Dibuat saat pertama dipakai, supaya namanya muncul di pengaturan HP hanya bila memang berguna. */
     fun buatKanal() = notifikasi.createNotificationChannel(
-        NotificationChannel(KANAL, konteks.getString(R.string.lain_ingat), NotificationManager.IMPORTANCE_DEFAULT),
+        NotificationChannel(KANAL, teks.getString(R.string.lain_ingat), NotificationManager.IMPORTANCE_DEFAULT),
     )
 
     companion object {

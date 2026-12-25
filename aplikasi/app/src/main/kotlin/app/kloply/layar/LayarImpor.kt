@@ -79,6 +79,8 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
+import app.kloply.teksBanyak
+import app.kloply.teksPorsi
 import app.kloply.tema.BilahSub
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
@@ -383,13 +385,13 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
         if (perlu.isNotEmpty()) {
             JudulBagian(stringResource(R.string.impor_perlu))
             Text(
-                if (menunggu == 0) stringResource(R.string.impor_perlu_beres) else stringResource(R.string.impor_perlu_ket, menunggu), Modifier.padding(bottom = 12.dp),
+                if (menunggu == 0) stringResource(R.string.impor_perlu_beres) else teksBanyak(R.plurals.impor_perlu_ket, menunggu), Modifier.padding(bottom = 12.dp),
                 style = HurufKloply.kecil, color = w.teks2,
             )
             val asing = perlu.filter { it.putusan == Putusan.BELUM && it.tebakan == null }
             // Pengguna baru: semua menunya belum ada di daftar. Di atas barisnya, supaya tidak perlu digulir melewati puluhan nama dulu.
             if (asing.size > 1) {
-                TombolKedua(stringResource(R.string.impor_semua_baru, asing.size), Modifier.padding(bottom = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
+                TombolKedua(teksBanyak(R.plurals.impor_semua_baru, asing.size), Modifier.padding(bottom = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
             }
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
                 perlu.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
@@ -418,7 +420,7 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
             JudulBagian(stringResource(R.string.impor_sisa))
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 cek.sisa.take(banyak).forEach { Text(it, style = HurufKloply.kecil, color = w.teks2) }
-                if (cek.sisa.size > banyak) Text(stringResource(R.string.impor_sisa_lagi, cek.sisa.size - banyak), style = HurufKloply.keterangan, color = w.teks3)
+                if (cek.sisa.size > banyak) Text(teksBanyak(R.plurals.impor_sisa_lagi, cek.sisa.size - banyak), style = HurufKloply.keterangan, color = w.teks3)
             }
         }
     }
@@ -497,8 +499,8 @@ private fun LihatLagi(semua: Int, banyak: Int, onLagi: () -> Unit) {
 private fun ringkasBaca(cek: CekImpor): String {
     val menu = cek.baris.size
     val r = cek.semuaRentang()
-    return if (r.isEmpty()) stringResource(R.string.impor_terbaca, menu)
-    else stringResource(R.string.impor_terbaca_tanggal, menu, tanggalRentang(Rentang(r.minOf { it.dari }, r.maxOf { it.sampai })))
+    return if (r.isEmpty()) teksBanyak(R.plurals.impor_terbaca, menu)
+    else teksBanyak(R.plurals.impor_terbaca_tanggal, menu, tanggalRentang(Rentang(r.minOf { it.dari }, r.maxOf { it.sampai })))
 }
 
 /** Tanggal untuk catatan yang tidak menulis tanggalnya. Tidak ditebak, karena salah tanggal membuat selisihnya meleset. */
@@ -557,7 +559,7 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
     val bertumpuk = hurufBesar()
     val porsi: @Composable () -> Unit = {
         Text(
-            if (b.tanpaAngka) "–" else stringResource(R.string.jual_porsi, ribuan(b.porsi(cek.kembaliDibuat))), style = HurufKloply.angka,
+            if (b.tanpaAngka) "–" else teksPorsi(b.porsi(cek.kembaliDibuat)), style = HurufKloply.angka,
             color = if (belum || b.putusan == Putusan.ABAIKAN) w.teks3 else w.teks,
         )
     }
@@ -645,7 +647,7 @@ private fun LembarBarisImpor(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, o
             if (b.bisaDibetulkan) {
                 Text(stringResource(R.string.impor_jumlah), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
                 IsianLangkah(
-                    teks, { teks = it }, stringResource(R.string.jual_terjual, b.nama), stringResource(R.string.impor_satuan),
+                    teks, { teks = it }, stringResource(R.string.jual_terjual, b.nama), "porsi",
                     stringResource(R.string.resep_kurangi, b.nama), stringResource(R.string.resep_tambahkan, b.nama),
                     { arah -> teks = ribuan(((jumlah ?: 0) + arah).coerceAtLeast(0)) }, Modifier.padding(top = 8.dp), bisaKurang = (jumlah ?: 0) > 0,
                     papan = KeyboardType.Number, terakhir = true,
@@ -747,7 +749,7 @@ fun LembarPerluCocok(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(p.nama, style = HurufKloply.isi, color = w.teks)
-                            Text(stringResource(R.string.jual_porsi, ribuan(p.jumlah)), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
+                            Text(teksPorsi(p.jumlah), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
                         }
                         Panah()
                     }

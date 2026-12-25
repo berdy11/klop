@@ -69,6 +69,7 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanTampil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -172,7 +173,7 @@ fun PengaturJumlah(teks: String, satuan: String, onUbah: (String) -> Unit, modif
                     ) {
                         isi()
                         if (satuan.isNotEmpty()) {
-                            Text(satuan, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                            Text(satuanTampil(satuan, nilai ?: 0.0), Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                         }
                     }
                 },
@@ -193,12 +194,12 @@ fun PengaturJumlah(teks: String, satuan: String, onUbah: (String) -> Unit, modif
 
 /** Pilihan yang turun utuh ke baris berikutnya, tidak pernah pecah di tengah kata (butir 66). */
 @Composable
-fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier, tulisan: (String) -> String = { it }) {
     FlowRow(
         modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        pilihan.forEach { p -> ChipPilihan(p, p == terpilih) { onPilih(p) } }
+        pilihan.forEach { p -> ChipPilihan(tulisan(p), p == terpilih) { onPilih(p) } }
     }
 }
 
@@ -222,7 +223,7 @@ fun PilihanSatuan(
     Column(modifier) {
         PilihanTunggal(pilihan + lain, if (menulis) lain else terpilih, { p ->
             if (p == lain) { if (!menulis) { menulis = true; baruDibuka = true; onPilih("") } } else { menulis = false; onPilih(p) }
-        })
+        }, tulisan = { satuanTampil(it) })
         if (menulis) {
             LaunchedEffect(Unit) { if (baruDibuka) fokus.requestFocus() }
             IsianTeks(
@@ -464,6 +465,7 @@ fun IsianLangkah(
     var fokus by remember { mutableStateOf(false) }
     // Huruf besar: satuannya di bawah angka, supaya "1.000" tidak terpotong menjadi "1.00".
     val tumpuk = satuan != null && hurufBesar()
+    val tulisanSatuan = satuan?.let { satuanTampil(it, bacaAngka(teks) ?: 0.0) }.orEmpty()
     val tengah = satuan == null || tumpuk
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (satuan == null) 0.dp else 4.dp)) {
@@ -490,7 +492,7 @@ fun IsianLangkah(
                         if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
                         kotak()
                     }
-                    Text(satuan.orEmpty(), Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                    Text(tulisanSatuan, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                 } else Row(
                     Modifier.heightIn(min = 48.dp).padding(horizontal = if (satuan == null) 6.dp else 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -500,7 +502,7 @@ fun IsianLangkah(
                         kotak()
                     }
                     if (satuan != null) {
-                        Text(satuan, Modifier.weight(1f).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                        Text(tulisanSatuan, Modifier.weight(1f).clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                     }
                 }
             },

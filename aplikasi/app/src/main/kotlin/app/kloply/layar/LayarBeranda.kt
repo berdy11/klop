@@ -78,6 +78,7 @@ import app.kloply.mesin.persen
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggal
 import app.kloply.teksBanding
+import app.kloply.teksBanyak
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Ilustrasi
@@ -219,7 +220,7 @@ private fun kepalaBaru(p: Persiapan, usaha: String?): IsiKepala {
         p.terisi > 0 -> stringResource(R.string.baru_terputus) to stringResource(R.string.isi_sudah, p.terisi, p.bahan)
         p.bahan == 0 -> stringResource(R.string.hitung_tanpa_bahan_judul) to stringResource(R.string.hitung_tanpa_bahan_ket)
         else -> (p.berikut ?: stringResource(R.string.baru_hitung)) to
-            stringResource(R.string.hitung_perkiraan, p.bahan, menit(p.bahan)) + "\n" + stringResource(R.string.hitung_pertama_ket)
+            teksBanyak(R.plurals.hitung_perkiraan, p.bahan, menit(p.bahan)) + "\n" + stringResource(R.string.hitung_pertama_ket)
     }
     return IsiKepala(usaha, stringResource(R.string.hitung_pertama), utama, angka = false, keterangan = keterangan)
 }

@@ -51,6 +51,7 @@ import app.kloply.KeadaanCadangan
 import app.kloply.R
 import app.kloply.ambilKode
 import app.kloply.emailLengkap
+import app.kloply.teksBanyak
 import app.kloply.tema.BilahSub
 import app.kloply.tema.Bunyi
 import app.kloply.tema.FokusSetelahTerbuka
@@ -279,7 +280,7 @@ private fun LembarKode(
                 TombolKedua(
                     when {
                         proses == Proses.ULANG -> stringResource(Proses.ULANG.teks)
-                        sisa > 0 -> stringResource(R.string.kode_tunggu, sisa)
+                        sisa > 0 -> teksBanyak(R.plurals.kode_tunggu, sisa)
                         else -> stringResource(R.string.kode_ulang)
                     },
                     Modifier.fillMaxWidth(), aktif = sisa == 0L && proses == null, onClick = onUlang,

@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -29,6 +30,7 @@ import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalHitung
 import app.kloply.mesin.tanggalRentang
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
@@ -72,7 +74,7 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
                 Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks3,
             )
         } else if (penjualan != null) {
-            Text(stringResource(R.string.hasil_tercatat, ribuan(penjualan.porsi), laku.size), style = HurufKloply.kartu, color = w.teks)
+            Text(pluralStringResource(R.plurals.hasil_tercatat, laku.size, ribuan(penjualan.porsi), laku.size), style = HurufKloply.kartu, color = w.teks)
             Text(stringResource(R.string.hasil_isi_resep), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
             TombolKedua(stringResource(R.string.menu_isi_resep), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onResep)
         } else {
@@ -103,7 +105,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
     val tumpuk = hurufBesar()
     val nilai = when (modal) {
         is Modal.Ada -> rupiah(modal.rp)
-        is Modal.HargaKurang -> stringResource(R.string.hasil_harga_kurang, modal.bahan.size)
+        is Modal.HargaKurang -> teksBanyak(R.plurals.hasil_harga_kurang, modal.bahan.size)
         Modal.BelumAda -> stringResource(R.string.hasil_belum_resep)
     }
     val tulis: @Composable () -> Unit = {
@@ -135,8 +137,8 @@ private fun ajakanHitung(usaha: Usaha): String {
     if (total == 0) return stringResource(R.string.hasil_tanpa_bahan)
     val pertama = usaha.riwayat.pertama
     val kedua = jadwalBerikut(tanggalHitung(pertama ?: usaha.riwayat.sekarang()), (pertama ?: usaha.riwayat.sekarang()).toLocalTime())
-    return stringResource(
-        R.string.hasil_ajakan, kapanPertama(usaha.riwayat) ?: stringResource(R.string.hasil_kapan_saja), total, menit(total), hariTanggal(kedua.toLocalDate()),
+    return pluralStringResource(
+        R.plurals.hasil_ajakan, total, kapanPertama(usaha.riwayat) ?: stringResource(R.string.hasil_kapan_saja), total, menit(total), hariTanggal(kedua.toLocalDate()),
     )
 }
 

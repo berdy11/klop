@@ -31,6 +31,7 @@ import app.kloply.KeadaanCadangan
 import app.kloply.R
 import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -58,7 +59,7 @@ internal fun sebutCadangan(c: Cadangan, zona: ZoneId): String {
         c.keadaan == KeadaanCadangan.MENGIRIM -> stringResource(R.string.cadang_mengirim)
         c.keadaan == KeadaanCadangan.MASALAH -> stringResource(R.string.cadang_masalah)
         c.keadaan == KeadaanCadangan.MENUNGGU ->
-            if (c.tertunda > 0) stringResource(R.string.cadang_menunggu_isi, c.tertunda) else stringResource(R.string.cadang_menunggu)
+            if (c.tertunda > 0) teksBanyak(R.plurals.cadang_menunggu_isi, c.tertunda) else stringResource(R.string.cadang_menunggu)
         terakhir != null -> stringResource(R.string.cadang_beres, saatPendek(terakhir, zona))
         else -> stringResource(R.string.cadang_kosong)
     }
@@ -195,7 +196,7 @@ internal fun LembarKeluar(c: Cadangan, onTutup: () -> Unit, onKeluar: () -> Unit
         },
     ) {
         if (c.tertunda > 0) {
-            Text(stringResource(R.string.keluar_tertunda, c.tertunda), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+            Text(teksBanyak(R.plurals.keluar_tertunda, c.tertunda), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
         }
     }
 }

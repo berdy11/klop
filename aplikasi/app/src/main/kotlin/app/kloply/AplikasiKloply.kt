@@ -360,7 +360,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             lingkup.launch { if (pesan.tanya(teks.getString(R.string.catat_belum_disimpan), teks.getString(R.string.catat_buka_lagi))) bukaJual(i) }
         } else {
             val terisi = jual.terisiDraf { daftar.menu(it) != null }
-            if (terisi > 0) kabari(teks.getString(R.string.jual_tertunda, terisi))
+            if (terisi > 0) kabari(teks.teksBanyak(R.plurals.jual_tertunda, terisi))
         }
     }
 
@@ -669,7 +669,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         LembarPerluCocok(usaha) { dijawab ->
             if (mencocokkan) {
                 mencocokkan = false
-                if (dijawab.isNotEmpty()) kabari(teks.getString(R.string.impor_nama_beres, dijawab.size)) { dijawab.reversed().forEach { it() } }
+                if (dijawab.isNotEmpty()) kabari(teks.teksBanyak(R.plurals.impor_nama_beres, dijawab.size)) { dijawab.reversed().forEach { it() } }
             }
         }
     }

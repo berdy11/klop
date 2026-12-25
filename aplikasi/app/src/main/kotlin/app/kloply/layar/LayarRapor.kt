@@ -77,6 +77,7 @@ import app.kloply.Promo
 import app.kloply.SetelanAntar
 import app.kloply.BukuTambahan
 import app.kloply.susunRapor
+import app.kloply.teksBanyak
 import app.kloply.tema.Bunyi
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.tanya
@@ -342,7 +343,7 @@ private fun Peta(r: RaporKelompok, bergerak: Boolean, modifier: Modifier, onPili
         val golongan = stringResource(n.golongan.nama)
         IsiBalon(n.menu.id, n.menu.nama, stringResource(R.string.rapor_sebutan, n.menu.nama, golongan, ribuan(n.menu.terjual.roundToLong())), n.golongan, n.menu.untungTotal)
     } + if (sisa == 0) emptyList() else listOf(
-        IsiBalon("", stringResource(R.string.rapor_lagi, sisa), stringResource(R.string.rapor_lagi_sebutan, sisa), null, 0.0),
+        IsiBalon("", stringResource(R.string.rapor_lagi, sisa), teksBanyak(R.plurals.rapor_lagi_sebutan, sisa), null, 0.0),
     )
     Column(modifier.fillMaxWidth().kaca(SudutKartu).padding(8.dp)) {
         // Ganti kelompok: menunya berbeda, jadi memudar masuk lagi, bukan bergerak.
@@ -471,11 +472,11 @@ private fun alasanRapor(r: RaporKelompok, belumPernah: Boolean): Pair<String, St
     val nama = stringResource(r.kelompok.nama)
     return when (r.belum) {
         BelumRapor.TANPA_MENU -> stringResource(R.string.rapor_tanpa_menu, nama) to stringResource(R.string.rapor_tanpa_menu_isi)
-        BelumRapor.BELUM_LENGKAP -> stringResource(R.string.rapor_belum_lengkap, r.belumLengkap.size) to stringResource(R.string.rapor_belum_lengkap_isi)
+        BelumRapor.BELUM_LENGKAP -> teksBanyak(R.plurals.rapor_belum_lengkap, r.belumLengkap.size) to stringResource(R.string.rapor_belum_lengkap_isi)
         BelumRapor.SEDIKIT -> stringResource(R.string.rapor_sedikit) to stringResource(R.string.rapor_sedikit_isi)
         BelumRapor.HARGA_BERUBAH ->
             stringResource(R.string.rapor_harga) to stringResource(R.string.rapor_harga_isi, sebut(r.hargaBerubah), HARI_RAPOR)
-        BelumRapor.PENDEK -> stringResource(R.string.rapor_pendek, r.hariJualan) to stringResource(R.string.rapor_pendek_isi, HARI_RAPOR)
+        BelumRapor.PENDEK -> teksBanyak(R.plurals.rapor_pendek, r.hariJualan) to stringResource(R.string.rapor_pendek_isi, HARI_RAPOR)
         BelumRapor.SAMA -> stringResource(R.string.rapor_sama) to stringResource(R.string.rapor_sama_isi)
         BelumRapor.NOL, null ->
             if (belumPernah) stringResource(R.string.rapor_nol) to stringResource(R.string.rapor_nol_isi)
