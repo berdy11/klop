@@ -310,7 +310,8 @@ def papanKetikMenutupi():
                         break
                     n = ada[ke]; ke += 1
                     sebut = n.get("content-desc") or n.get("hint") or f"{putaran + 1}.{ke}"
-                    if sebut in sudah:
+                    # Yang masih terpilih sudah diuji di putaran sebelumnya: menyentuhnya lagi tidak menggulir, mengetiknya ya (GulirIsianTest).
+                    if sebut in sudah or (putaran and n.get("focused") == "true"):
                         continue
                     k = kotak(n)
                     adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(2)
@@ -384,7 +385,7 @@ def papanKetikMenutupi():
     def bahanBuatan():
         """Resep masak bahan setengah jadi: jumlah jadinya, lalu satu bahan mentah beserta takarannya."""
         resep(); gulirCari("Espresso blend"); gulirCari("Dibuat sendiri"); potret("buatan_kosong")
-        gulirCari("Tambah bahan"); gulirCari("Bubuk cokelat"); potret("buatan_berisi")
+        gulirCari("Tambah bahan"); gulirCari("Susu UHT full cream"); potret("buatan_berisi")
 
     def buatLaporan():
         """Laporan pertama butuh dua hitungan, jadi jam HP dimajukan seminggu."""
@@ -513,7 +514,7 @@ def papanKetikMenutupi():
         bagian("papan ketik menu dibuat banyak", banyakMenu)
     semua("cari menu", di("Menu"), "Makanan", turun=6)
     semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=1)
-    semua("cari di Rapor Menu", lambda: (tab("Menu"), gulirCari("Makanan"), gulirCari("Rapor Menu")), turun=8)
+    # "Cari" di Rapor Menu butuh 21 menu lengkap, jadi diuji di LayarTest.
     semua("angka di foto", lambda: bacaFoto(gulirCari), "Americano")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 

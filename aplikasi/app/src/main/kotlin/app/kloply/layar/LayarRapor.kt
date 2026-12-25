@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -98,6 +99,7 @@ import app.kloply.tema.TombolUtama
 import app.kloply.tema.bolehBergerak
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
+import app.kloply.tema.papanKetik
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
 import kotlinx.coroutines.launch
@@ -158,7 +160,8 @@ fun LayarRapor(
         lingkup.launch { if (pesan.tanya(teks.getString(isi), teks.getString(R.string.umum_urungkan))) urungkan() }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    // Kolom "Cari menu" ada di tengah daftar, jadi daftarnya menyempit saat papan ketik terbuka.
+    Column(Modifier.fillMaxSize().statusBarsPadding().windowInsetsPadding(papanKetik())) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), aksi.kembali) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.rapor_judul), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)

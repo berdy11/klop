@@ -3,17 +3,20 @@ package app.kloply
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -33,6 +36,10 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.kloply.layar.AksiRapor
 import app.kloply.layar.AksiRincian
 import app.kloply.layar.Borang
@@ -1626,6 +1633,32 @@ class LayarTest {
         aturan.onNodeWithContentDescription("Rentang waktu 2–17\u00A0Des, 16 hari jualan").assertExists()
         // Sebagian total 14 harinya terpotong rentang, jadi ditulis sebagai perkiraan.
         gulirKe("dibagi rata per hari (perkiraan)").assertExists()
+    }
+
+    /** Kolomnya baru muncul di atas 20 menu yang resep dan harganya lengkap, jadi tidak terjangkau uji emulator. */
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun cariDiRaporNaikSaatPapanKetikTerbuka() {
+        val banyak = milikku + (1..22).map { milikku[0].copy(id = "racikan$it", nama = "Kopi racikan $it") }
+        lateinit var layar: View
+        aturan.setContent {
+            layar = LocalView.current
+            TemaKloply(false) { Rapor(usahaRapor(menu = banyak)) }
+        }
+        aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Cari menu"))
+        val isian = aturan.onNodeWithContentDescription("Cari menu").performClick()
+        val sisa = 640.dp - 260.dp
+        assertTrue(isian.getUnclippedBoundsInRoot().bottom > sisa, "tempatnya sudah aman sebelum papan ketiknya terbuka, jadi tidak menguji apa-apa")
+        aturan.runOnUiThread {
+            val jenis = WindowInsetsCompat.Type.ime()
+            val papan = WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, 520)).setVisible(jenis, true).build()
+            ViewCompat.dispatchApplyWindowInsets(layar, papan)
+        }
+        aturan.waitForIdle()
+        val letak = isian.getUnclippedBoundsInRoot()
+        assertTrue(letak.bottom <= sisa && letak.top >= 56.dp, "isian $letak, sisa layar $sisa")
+        isian.performTextReplacement("racikan 17")
+        aturan.onNodeWithText("Kopi racikan 17").assertExists()
+        aturan.onNodeWithText("Kopi racikan 16").assertDoesNotExist()
     }
 
     @Test @Config(qualifiers = "w360dp-h1900dp-xhdpi")

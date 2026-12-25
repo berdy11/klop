@@ -166,9 +166,13 @@ class SetupTest {
         // Keluar sebelum menekan "Lanjut" tetap menyimpan pembetulannya.
         ketuk("Nanti")
         assertEquals(mapOf("Kopi susu gula aren" to 312L, "Cafe latte" to 400L, "Matcha latte" to 20L), u.jual.isi.single().isi.associate { it.nama to it.jumlah })
+        // Angka yang sudah tersimpan tidak pernah berganti diam-diam.
+        fun jejak() = u.tambahan.isi.filterIsInstance<Perubahan>()
+        assertEquals(listOf(477.0 to 732.0), jejak().map { it.lama.jumlah to it.baru?.jumlah })
         ketuk("Lanjutkan")
         ketuk("Belum pernah dicatat")
         ketuk("Lanjut")
+        assertEquals(1, jejak().count { it.baru == null })
         // Angkanya kembali menjadi isian yang bisa dilanjutkan dari tab Catat.
         assertEquals(0, u.jual.isi.size)
         assertEquals(3, u.jual.terisiDraf { true })
