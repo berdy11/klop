@@ -318,10 +318,10 @@ def papanKetikMenutupi():
         gulirCari("Tambahkan ke belanja rutin"); potret("rutin_dicentang"); ketuk("Simpan, ", tunggu=2)
         bersih(); tab("Catat")
 
-    def buatHitungan():
+    def buatHitungan(jumlah="Utuh"):
         tab("Hitung"); gulirCari("Mulai hitung")
         for _ in range(5):
-            ketuk("Utuh"); ketuk("Selesai", persis=True, wajib=False, kali=1) or ketuk("Lanjut", persis=True)
+            ketuk(jumlah); ketuk("Selesai", persis=True, wajib=False, kali=1) or ketuk("Lanjut", persis=True)
         ketuk("Kirim hitungan", tunggu=3); bersih(); tab("Hitung")
 
     def bahanBaru():
@@ -346,12 +346,19 @@ def papanKetikMenutupi():
     def bahanResep():
         resep(); gulirCari("Tambah bahan"); isian(0); ketik("teh"); tutup_papan(); gulirCari("Satuan lain")
 
-    def rincianContoh():
-        tab("Beranda"); gulirCari("Lihat contoh laporan"); gulirCari("Susu UHT full cream")
+    def buatLaporan():
+        """Laporan pertama butuh dua hitungan, jadi jam HP dimajukan seminggu."""
+        adb("root", cek=False); time.sleep(4); adb("wait-for-device"); adb("shell", "settings", "put", "global", "auto_time", "0")
+        kini = int(adb("shell", "date", "+%s")); adb("shell", "date", f"@{kini + 7 * 86400}"); time.sleep(2)
+        bersih(); buatHitungan("Tambah setengah"); tab("Beranda"); potret("laporan_pertama")
+
+    def rincian():
+        tab("Beranda"); gulirCari("Susu UHT full cream")
 
     def keHarga():
         """Persiapan dilanjutkan dari langkah terakhirnya, jadi langkah yang sudah lewat tidak muncul lagi."""
-        gulirCari("Lanjutkan", persis=True)
+        if not cari("Berapa harga belanjamu"):
+            gulirCari("Lanjutkan", persis=True)
         for _ in range(3):
             if cari("Berapa harga belanjamu"):
                 return
@@ -363,7 +370,7 @@ def papanKetikMenutupi():
     def isiHarga():
         """Harga belanja, harga jual, dan penjualan diisi, supaya Rapor Menu ada isinya."""
         bersih(); keHarga()
-        for _ in range(5):
+        for _ in range(12):
             for n in [n for n in pohon().iter("node") if "EditText" in n.get("class", "")]:
                 k = kotak(n)
                 if "Rp" in (n.get("text") or "") and not (n.get("text") or "").startswith("Contoh") or k[3] >= 1035:
@@ -372,7 +379,7 @@ def papanKetikMenutupi():
                 break
             else:
                 geser(800, 500, 400, 360); time.sleep(1)
-        potret("harga_terisi"); ketuk("Lihat hasil", wajib=False, tunggu=2)
+        potret("harga_terisi"); ketuk("Lihat hasil", tunggu=2); potret("hasil_persiapan"); ketuk("Ke Beranda", wajib=False, kali=1)
         bersih(); tab("Menu"); gulirCari("Kopi susu gula aren"); isian(0); ketik("20000"); tutup_papan(); ketuk("Simpan", persis=True, tunggu=2)
         bersih(); tab("Beranda"); gulirCari("Penjualan"); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
 
@@ -429,8 +436,6 @@ def papanKetikMenutupi():
     semua("tempat simpan", di("Hitung"), "Atur tempat simpan", "Di tempat lain")
     semua("stok di tempat lain", di("Hitung"), "Mulai hitung", "Di tempat lain")
     semua("tempel catatan", di("Beranda"), "Penjualan", "Tempel catatan WhatsApp")
-    semua("catatan tim", rincianContoh, "Tambah catatan")
-    semua("uji takar", rincianContoh, "Mulai Uji takar")
     semua("harga di persiapan", keHarga)
     if not dilewati("pesan antar simulasi harga promo"):
         bagian("papan ketik isi harga", isiHarga)
@@ -439,12 +444,21 @@ def papanKetikMenutupi():
     semua("promo", rapor, "Kopi susu gula aren", "Catat promo")
     semua("belanja rutin", buatRutin, "Belanja rutin")
     semua("hitungan lama", buatHitungan, "Stok awal")
+    if not dilewati("catatan tim uji takar"):
+        bagian("papan ketik buat laporan", buatLaporan)
+    semua("catatan tim", rincian, "Tambah catatan")
+    semua("uji takar", rincian, "Mulai Uji takar")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 
 
 def contohLaporan():
-    """Laporan contoh dibuka dan digulir sampai bawah, lalu satu bahannya dibuka."""
-    tab("Beranda"); gulirSampai(lambda: cari("Lihat contoh laporan")); ketuk("Lihat contoh laporan", tunggu=3); potret("contoh_laporan")
+    """Laporan contoh dibuka dan digulir sampai bawah."""
+    tab("Beranda")
+    for _ in range(3):
+        gulirSampai(lambda: cari("Lihat contoh laporan")); time.sleep(1); ketuk("Lihat contoh laporan", wajib=False, tunggu=3)
+        if cari("Data contoh"):
+            break
+    potret("contoh_laporan")
     periksa("laporan contoh terbuka", cari("Data contoh") is not None)
     for i in range(5):
         geser(1700, 700); time.sleep(1.2)
