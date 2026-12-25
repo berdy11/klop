@@ -94,7 +94,7 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     if VERSI < 30:
         # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
         time.sleep(1); bersih()
-    geser(1500, 700); time.sleep(1); gulirSampai(lambda: cari("Pilih jam")); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
+    geser(1500, 700); time.sleep(1); jam = "Jam hitung stok, biasanya"; gulirSampai(lambda: cari(jam)); ketuk("Pilih jam", wajib=False, persis=True, kali=1) or ketuk(jam); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
 
@@ -379,7 +379,11 @@ def papanKetikMenutupi():
                 break
             else:
                 geser(800, 500, 400, 360); time.sleep(1)
-        potret("harga_terisi"); ketuk("Lihat hasil", tunggu=2); potret("hasil_persiapan"); gulirCari("Ke Beranda")
+        potret("harga_terisi"); ketuk("Lihat hasil", tunggu=2); potret("hasil_persiapan")
+        # Tombolnya di akhir isi, dan layar ini tanpa bilah menu.
+        for _ in range(3):
+            geser(900, 400, 400, 360); time.sleep(1)
+        ketuk("Ke Beranda", persis=True, tunggu=2)
         bersih(); tab("Menu"); gulirCari("Kopi susu gula aren"); isian(0); ketik("20000"); tutup_papan(); ketuk("Simpan", persis=True, tunggu=2)
         bersih(); tab("Beranda"); gulirCari("Penjualan"); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
 

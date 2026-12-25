@@ -101,7 +101,8 @@ jobs:
           fi
           export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
           # swiftshader_indirect mati saat laporan contoh dibuka di layar 720 x 1280; swangle, lavapipe, dan guest tidak (25 Des 2026).
-          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+          # swangle lebih lambat, sehingga geseran di layar penuh meleset. Jadi hanya dipakai untuk layar kecil.
+          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.bagian == 'isian' && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 4096 -cores 4 >emulator.log 2>&1 &
           sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15

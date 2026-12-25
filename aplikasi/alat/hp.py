@@ -135,8 +135,11 @@ LAYAR = ukuranLayar()
 
 
 def tutup_papan():
-    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-        adb("shell", "input", "keyevent", "4"); time.sleep(1)
+    """Di emulator yang lambat papan ketiknya bisa baru tercatat terbuka sedetik kemudian, jadi dilihat dua kali."""
+    for _ in range(2):
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            adb("shell", "input", "keyevent", "4")
+        time.sleep(1)
 
 
 def papan(n, nama, ketukan):
