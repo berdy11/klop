@@ -11,12 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          sudo apt-get install -y -qq pngquant optipng >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq pngquant
           mkdir keluar
-          for f in kloply pembuka; do for q in 70-85 80-95; do
-            pngquant --quality "0-${q#*-}" --speed 1 --strip --output "keluar/$f-$q.png" "server/email/gambar/$f.png"
-            optipng -quiet -o5 "keluar/$f-$q.png"
-          done; done
+          for f in kloply pembuka; do pngquant --speed 1 --strip --output "keluar/$f.png" 128 "server/email/gambar/$f.png"; done
+          pngquant --speed 1 --strip --output keluar/pembuka-256.png 256 server/email/gambar/pembuka.png
           ls -l keluar
       - uses: actions/upload-artifact@v7
-        with: { name: gambar, path: keluar, retention-days: 1 }
+        with:
+          name: gambar
+          path: keluar
+          retention-days: 1

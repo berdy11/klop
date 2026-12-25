@@ -4,6 +4,8 @@
 reset role;
 create function public.b(n int, kunci text, c text, ke text default null, jenis text default 'batal') returns jsonb language sql as $$
   select public.k(n, jenis, c, ke) || jsonb_build_object('isi', jsonb_build_object('kunci', kunci)) $$;
+create function public.hapus(n int, kunci text, c text, ke text default null, jenis text default 'pindah') returns jsonb language sql as $$
+  select public.b(n, kunci, c, ke, jenis) || jsonb_build_object('isi', jsonb_build_object('kunci', kunci, 'hapus', true)) $$;
 create function public.gagal(perintah text, keadaan text, nama text) returns void language plpgsql as $$
 begin
   begin execute perintah; exception when others then
@@ -72,6 +74,25 @@ select public.cek((select array_agg(isi ->> 'kunci' order by urut) from public.k
   'kepala cabang tidak menerima harga jual, promo, potongan antar, dan jejak pembetulan bersama');
 select public.cek((select isi -> 'data' ->> 'harga' from public.kejadian where isi ->> 'kunci' = 'bahan:1') = '18500', 'kepala cabang menerima harga beli bahan');
 select public.cek(public.cabang_aktif(:A) = array[:D1, :D2, :D3]::uuid[], 'kepala cabang tahu cabang yang aktif');
+
+-- Bentuk yang dikirim aplikasi (kesepakatan 26 Des 2026): pindah dan terima dihapus dengan jenis aslinya dan "hapus": true, bukan "batal".
+select set_config('tes.saya', :dewi, false);
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(hapus(121, 'pindah:1', '2', '3'), hapus(122, 'terima:9', '1', '2', 'terima'))) = 19, 'pindah dan terima dihapus dengan jenis aslinya');
+select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(hapus(123, 'pindah:9', '1', '2'))), 'bukan cabangmu', 'cabang tujuan tidak menghapus "pindah" cabang asal');
+select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(hapus(123, 'terima:8', '2', '3', 'terima'))), 'bukan cabangmu', 'cabang asal tidak menghapus "terima" cabang tujuan');
+select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(b(123, u || ':1', '2', null, 'harga_jual'))), 'hanya pemilik', 'kepala cabang tidak mengirim ' || u)
+  from unnest(array['harga_jual:promo', 'harga_jual:antar', 'harga_jual:ubah']) u;
+select set_config('tes.saya', :ibu, false);
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(b(123, 'harga_jual:promo:2', null, null, 'harga_jual'), b(124, 'harga_jual:antar:usaha', null, null, 'harga_jual'),
+  b(125, 'harga_jual:ubah:3', null, null, 'harga_jual'), b(126, 'harga_jual:ubah:4', '2', null, 'harga_jual'), hapus(127, 'harga_jual:promo:2', null, null, 'harga_jual'),
+  hapus(128, 'pindah:5', '1', '2'))) = 25, 'pemilik mengirim promo, pesan antar, dan jejak perubahan penjualan');
+select public.cek((select count(*) from public.kejadian where isi ->> 'kunci' ~ '^harga_jual:(promo|antar|ubah):') = 6, 'pemilik membacanya kembali');
+select set_config('tes.saya', :dewi, false);
+select public.cek((select array_agg(isi ->> 'kunci' order by urut) from public.kejadian where urut > 17) = array['pindah:1', 'terima:9', 'pindah:5'],
+  'kepala cabang menerima penghapusan pindah yang menyangkut cabangnya, tanpa satu pun yang memuat harga jual');
+select public.cek(not exists (select from public.kejadian where jenis = 'harga_jual'), 'tidak ada jenis harga_jual di HP kepala cabang');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(b(129, 'setelan:tim:7', '2', null, 'setelan'), b(140, 'setelan:rutin:7', '2', null, 'setelan'), b(141, 'setelan:ubah:7', '2', null, 'setelan'))) = 28,
+  'kepala cabang mengirim catatan tim, belanja rutin, dan jejak perubahannya sendiri');
 select public.tolak(format('select public.langganan_baca(%L)', :A), 'bukan pemilik', 'kepala cabang tidak membaca langganan');
 select public.tolak(format('select public.cabang_pilih(%L, %L)', :A, :D2), 'bukan pemilik', 'kepala cabang tidak memilih cabang aktif');
 select public.cek((select count(*) from public.anggota) = 1 and (select panggilan from public.anggota) = 'Dewi', 'kepala cabang hanya melihat dirinya di daftar anggota');
@@ -110,9 +131,9 @@ do $$ declare p int; d jsonb; begin
     perform public.kejadian_kirim('b1000000-0000-0000-0000-000000000000', d);
   end loop;
 end $$;
-select public.cek((select urut from public.usaha where id = :A) = 20017, 'antrean 20.000 catatan terkirim tanpa ditahan');
+select public.cek((select urut from public.usaha where id = :A) = 20028, 'antrean 20.000 catatan terkirim tanpa ditahan');
 reset role;
-select public.cek((select banyak from inti.pakai where orang = :ibu and hal = 'catatan') = 20011 and (select banyak from inti.pakai where orang = :ibu and hal = 'kirim') = 41, 'yang dihitung hanya kiriman yang diterima');
+select public.cek((select banyak from inti.pakai where orang = :ibu and hal = 'catatan') = 20017 and (select banyak from inti.pakai where orang = :ibu and hal = 'kirim') = 42, 'yang dihitung hanya kiriman yang diterima');
 update inti.pakai set banyak = 3000 where orang = :ibu and hal = 'kirim';
 set role authenticated;
 select public.gagal(format('select public.kejadian_kirim(%L, %L)', :A, '[]'), 'PT429', 'panggilan berlebihan dijawab 429');
@@ -131,7 +152,7 @@ select public.gagal(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_bui
 reset role;
 update inti.pakai set mulai = mulai - interval '1 day' where orang = :ibu and hal = 'isi';
 set role authenticated;
-select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(130, 'belanja', '1'))) = 20018, 'lancar lagi di jendela berikutnya');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(130, 'belanja', '1'))) = 20029, 'lancar lagi di jendela berikutnya');
 reset role;
 update inti.pakai set banyak = 120 where orang = :ibu and hal = 'atur';
 set role authenticated;
@@ -162,8 +183,8 @@ set role authenticated;
 select public.cek((select berlaku and paket = 'pro' and batas_cabang = 1 and cabang_aktif = array[:D1]::uuid[] from public.langganan_baca(:A)), 'masa coba Pro: satu cabang, yang tertua tetap aktif');
 select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(k(131, 'belanja', '2'))), 'cabang dikunci', 'cabang lain hanya bisa dibaca');
 select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(b(131, 'setelan:tim:9', '2', null, 'setelan'))), 'cabang dikunci', 'setelan cabang terkunci ikut ditolak');
-select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(120, 'belanja', '2'))) = 20018, 'kiriman ulang ke cabang terkunci tidak ditolak');
-select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(131, 'belanja', '1'), k(132, 'bahan'), k(133, 'pindah', '1', '2'))) = 20021, 'cabang aktif dan menu bersama tetap bisa dicatat');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(120, 'belanja', '2'))) = 20029, 'kiriman ulang ke cabang terkunci tidak ditolak');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(131, 'belanja', '1'), k(132, 'bahan'), k(133, 'pindah', '1', '2'))) = 20032, 'cabang aktif dan menu bersama tetap bisa dicatat');
 select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(b(134, 'terima:5', '1', '2', 'terima'))), 'cabang dikunci', 'cabang terkunci tidak menerima bahan');
 select public.cek((select count(*) from public.kejadian where cabang_id = :D2) > 0, 'catatan cabang terkunci tetap terbaca');
 select public.gagal(format('select public.cabang_tambah(%L, %L, %L)', :A, :D2, 'Timur'), '23505', 'kiriman ulang cabang tetap dikenali setelah paket habis');
@@ -173,7 +194,7 @@ select public.cek(public.cabang_aktif(:A) = array[:D2]::uuid[], 'pemilik memilih
 select public.tolak(format('select public.kejadian_kirim(%L, %L)', :A, jsonb_build_array(k(135, 'belanja', '1'))), 'cabang dikunci', 'cabang yang tidak dipilih menjadi terkunci');
 select public.tolak(format('select public.cabang_pilih(%L, %L)', :A, gen_random_uuid()), 'cabang tidak ada', 'memilih cabang yang tidak ada ditolak');
 select set_config('tes.saya', :dewi, false);
-select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(136, 'hitung', '2'))) = 20022, 'kepala cabang yang dipilih tetap mencatat');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(136, 'hitung', '2'))) = 20033, 'kepala cabang yang dipilih tetap mencatat');
 select set_config('tes.saya', :ibu, false);
 select public.cabang_pilih(:A, :D3);
 select set_config('tes.saya', :dewi, false);
@@ -189,7 +210,7 @@ select set_config('tes.saya', :ibu, false);
 select public.cek((select paket = 'usaha' and keadaan = 'aktif' and berakhir > now() and batas_cabang = 3 and cardinality(cabang_aktif) = 3 and produk = 'kloply_usaha' and paket_dasar = 'monthly'
   from public.langganan_baca(:A)), 'paket Usaha membuka tiga cabang lagi');
 select public.cek((select batas_cabang from public.usaha where id = :A) = 3, 'batas_cabang ikut ditulis');
-select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(138, 'belanja', '1'))) = 20023, 'cabang yang tadinya terkunci langsung bisa dicatat');
+select public.cek(public.kejadian_kirim(:A, jsonb_build_array(k(138, 'belanja', '1'))) = 20034, 'cabang yang tadinya terkunci langsung bisa dicatat');
 select public.usaha_buat(:B, 'Kopi Ibu 2', 'c8000000-0000-0000-0000-000000000000', 'Pusat');
 set role service_role;
 select public.cek(tulis(:B, :ibu, 'beli-1', 'usaha', 'aktif', 30) = 'usaha lain', 'satu langganan tidak dipakai dua usaha');
@@ -223,7 +244,7 @@ select public.cek((select paket = 'gratis' and keadaan = 'habis' from inti.paket
 set role service_role; select public.cek(tulis(null, null, 'beli-4', 'usaha', 'tenggang', 3) = 'tersimpan', 'masa tenggang'); reset role;
 select public.cek((select paket = 'usaha' and keadaan = 'tenggang' from inti.paket(:A)), 'masa tenggang tetap terbuka');
 set role service_role; select public.cek(tulis(null, null, 'beli-4', 'usaha', 'ditahan', -1) = 'tersimpan', 'pembayaran gagal'); reset role;
-select public.cek((select paket = 'gratis' and keadaan = 'ditahan' from inti.paket(:A)) and (select count(*) from public.kejadian where usaha_id = :A) = 20023, 'langganan ditahan: kembali gratis, tidak ada catatan yang hilang');
+select public.cek((select paket = 'gratis' and keadaan = 'ditahan' from inti.paket(:A)) and (select count(*) from public.kejadian where usaha_id = :A) = 20034, 'langganan ditahan: kembali gratis, tidak ada catatan yang hilang');
 insert into inti.uji_coba values (:ibu, now() - interval '15 days');
 select public.cek((select paket from inti.paket(:A)) = 'gratis', 'masa coba yang lewat tidak dihitung');
 
