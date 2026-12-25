@@ -29,15 +29,14 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 2. Akun pengembang Google Play (pribadi atau organisasi), lalu kunci unggah sebagai rahasia GitHub `KLOPLY_RILIS_KUNCI` dan `KLOPLY_RILIS_SANDI`.
 3. Google Cloud untuk tombol Google (`server/usaha/README.md`). Peninjau Play juga memakainya untuk masuk (AKN-7).
 4. Nomor WhatsApp bantuan sebagai variabel GitHub `KLOPLY_BANTUAN_WA`. Nomornya terlihat semua pengguna. Tanpa itu, "Kirim masalah" tidak tampil.
-5. Coba APK di HP: suara, getar, papan ketik, ganti HP lewat masuk email. Coba kolom nama di link hitung, juga di iPhone bila ada.
-6. Kumpulkan file ekspor dan foto laporan dari kasir asli, lalu pakai di satu kafe.
-7. Uji tertutup: 12 penguji selama 14 hari (AKN-1).
-8. Cek merek "Kloply" di DJKI dan WIPO, dan kemiripan logonya. `kloply.com` milik pihak lain.
-9. Supabase berbayar sebelum ada pelanggan, karena proyek gratis dijeda bila sepi seminggu.
+5. Bunyi dan getar tidak terasa di HP pemilik (dilaporkan 25 Des 2026). Getarnya sudah dibuat sendiri dan sakelarnya diperbaiki; bunyinya belum diketahui sebabnya. Dibutuhkan: merek HP dan tulisan di bawah "Suara" dan "Getaran" di tab Lainnya. Selesai bila keduanya terasa di HP itu.
+6. Coba APK di HP: papan ketik, dan ganti HP lewat masuk email. Coba kolom nama di link hitung, juga di iPhone bila ada.
+7. Kumpulkan file ekspor dan foto laporan dari kasir asli, lalu pakai di satu kafe.
+8. Uji tertutup: 12 penguji selama 14 hari (AKN-1).
+9. Cek merek "Kloply" di DJKI dan WIPO, dan kemiripan logonya. `kloply.com` milik pihak lain.
+10. Supabase berbayar sebelum ada pelanggan, karena proyek gratis dijeda bila sepi seminggu.
 
 ## Bisa dikerjakan agen
-
-**Sedang berjalan:** getar milik Kloply sendiri di cabang `getar-sendiri` (laporan pemilik: getar dan bunyi tidak terasa di HP). Selesai bila lolos uji, digabung ke `main`, dan APK-nya dikirim.
 
 **Fitur besar yang belum ada**
 - **Cabang dan kepala cabang:** ganti cabang, Pindah bahan, undangan. Rancangan di `desain/04_banyak_cabang.md`. Butuh data per cabang di HP dan server; cabang dirujuk dengan ID dan ditandai tutup, bukan dihapus. Belum diputuskan: catatan kepala cabang langsung mengubah stok, atau menunggu cabang asal? Membukanya bergantung pada paket.

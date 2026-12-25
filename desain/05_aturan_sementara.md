@@ -90,11 +90,11 @@ Bukti di `desain/04_perilaku_pengguna.md` berbeda dengan yang berjalan sekarang.
 | A2 | Catatan langsung dikembalikan hanya bila HP masih kosong dan cadangannya satu; selain itu pengguna memilih. Keluar tidak menghapus catatan di HP |
 | A3 | Cadangan dikirim 3 detik setelah ada perubahan dan dicoba lagi tiap 60 detik, selama aplikasinya terbuka. Foto di Catatan tim tidak ikut |
 | A4 | Baris yang fiturnya belum ada disembunyikan, bukan ditulis "menyusul" |
-| A5 | Sakelar Getaran tampil di HP yang punya motor getar. "Kurangi animasi" tetap ada, dan bila dimatikan mengikuti HP |
+| A5 | Sakelar Getaran tampil di HP yang punya motor getar. Sampai disentuh, ia mengikuti getar sentuhan HP; dinyalakan sendiri, Kloply tetap bergetar walau getar sentuhan HP mati. "Kurangi animasi" tetap ada, dan bila dimatikan mengikuti HP |
 | A6 | Batas selisih di atas Rp1.000.000 diberi peringatan, tetapi boleh disimpan |
 | A7 | Nama tab kelima "Lainnya". Kata status: Aman, Selisih sedang, Selisih besar. Setelah disetujui, perbarui `00_konsep.md` §6 |
 | A8 | Huruf Inter. Android 8.0 ke atas. Gestur kembali, bilah sistem, dan pemilih file mengikuti Android |
-| A9 | Suara aktif sejak awal; volume, nada, dan lama geraknya masih dugaan sampai dicoba di HP |
+| A9 | Suara aktif sejak awal, tetapi selalu diam saat HP mode senyap atau getar, supaya tidak mengganggu di kafe atau rapat; volume, nada, dan lama geraknya masih dugaan sampai dicoba di HP |
 | A10 | Daftar sapaan di kepala Beranda (butir 76) |
 
 ## Sudah disetujui
