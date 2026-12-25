@@ -112,7 +112,7 @@ jobs:
           mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
           python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk ${{ matrix.bagian }} || kode=$?
           # Emulatornya kadang mati sendiri; catatannya membedakan itu dari kesalahan Kloply.
-          [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; grep -iE "gpu|render|vulkan|angle|ERROR" emulator.log | tail -40; adb logcat -d -b crash | tail -40; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
+          [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; grep -iE "gpu|render|vulkan|angle|ERROR" emulator.log | tail -40; timeout 20 adb logcat -d -b crash | tail -40; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
           exit ${kode:-0}
       - uses: actions/upload-artifact@v7
         if: always()
