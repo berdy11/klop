@@ -505,8 +505,8 @@ fun FokusSetelahTerbuka(fokus: FocusRequester) {
 }
 
 /**
- * True selama papan ketik terbuka di layar pendek. Kepala [Lembar] ikut tergulir dan tombol kedua menyingkir, supaya isian yang
- * sedang diketik tetap terlihat di atas tombol utamanya (butir 72).
+ * True selama papan ketik terbuka di layar pendek. Keterangan di bawah judul [Lembar] dan tombol keduanya menyingkir, supaya
+ * isian yang sedang diketik tetap terlihat di atas tombol utamanya (butir 72).
  */
 val LokalSempit = compositionLocalOf { false }
 
@@ -562,12 +562,13 @@ fun Lembar(
                     isi()
                 }
             } else {
-                // Huruf besar atau tempatnya sempit: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
+                // Huruf besar: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
+                val besar = hurufBesar()
+                // Judulnya tidak ikut pindah ke dalam guliran: isiannya terdorong keluar layar dan tidak digulir kembali.
                 val sempit = pendek && WindowInsets.isImeVisible
-                val gulirKepala = hurufBesar() || sempit
-                if (!gulirKepala) Column(tepi) { KepalaLembar(judul, keterangan, onTutup) }
+                if (!besar) Column(tepi) { KepalaLembar(judul, keterangan.takeUnless { sempit }, onTutup) }
                 Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).then(tepi).padding(bottom = 24.dp)) {
-                    if (gulirKepala) KepalaLembar(judul, keterangan, onTutup)
+                    if (besar) KepalaLembar(judul, keterangan, onTutup)
                     isi()
                 }
                 CompositionLocalProvider(LokalSempit provides sempit) {

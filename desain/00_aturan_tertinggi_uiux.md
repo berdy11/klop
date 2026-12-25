@@ -356,7 +356,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Tombol papan ketik "berikutnya" pindah ke isian angka berikutnya; di Hitung stok langsung ke bahan berikutnya tanpa menutup papan ketik. Isian terakhir memakai "selesai". Dasar: MDN, enterkeyhint [S].
     - Kosong atau bukan angka tidak pernah diam-diam menjadi angka lama; tombol simpan menyebut yang kurang (butir 62).
     - Isian yang sedang diketik dan tombol utamanya tidak boleh tertutup papan ketik (Compose `imePadding`).
-    - Di layar yang tingginya di bawah 720 dp, selama papan ketik terbuka: judul lembar ikut tergulir dan tombol kedua menyingkir, supaya isiannya tetap terlihat utuh. Keduanya kembali saat papan ketik ditutup. Batas 720 dp [D] (perlu disetujui pemilik).
+    - Di layar yang tingginya di bawah 720 dp, selama papan ketik terbuka: keterangan di bawah judul lembar dan tombol kedua menyingkir, supaya isiannya tetap terlihat utuh. Judul dan tombol utama tetap. Keduanya kembali saat papan ketik ditutup. Batas 720 dp [D] (perlu disetujui pemilik).
 73. **Sakelar di kanan, seluruh baris bisa diketuk** (temuan pemilik, 24 Des 2026). Tulisan di kiri, sakelar di ujung kanan, dekat jempol kanan.
 74. **Atur jarak tepi, bukan mengunci ukuran isi** (koreksi pemilik, 24 Des 2026).
     - Gambar, grafik, kartu, dan isian mengisi lebar yang tersisa setelah jarak kiri-kanan. Ukuran mati dalam px tidak dipakai untuk isi.
