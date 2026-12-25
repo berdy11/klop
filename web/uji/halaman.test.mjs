@@ -392,7 +392,7 @@ async function halamanUndangan({ hash = '#' + KODE, locale = 'id-ID', userAgent 
 
 test('undangan cabang: kodenya sampai ke aplikasi, tidak ke server mana pun', async () => {
   const { h, minta } = await halamanUndangan();
-  await h.judul('Kamu diajak memegang satu cabang');
+  await h.judul('Kamu diajak jadi kepala cabang');
   assert.equal(await h.getByRole('link', { name: 'Buka di Kloply' }).getAttribute('href'), `kloply://join/${KODE}`);
   await h.tekan('Salin kode');
   await h.getByText('Kode disalin').waitFor();

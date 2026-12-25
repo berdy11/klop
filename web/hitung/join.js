@@ -4,7 +4,7 @@
 // Nama tombolnya di aplikasi: kenal_undangan di strings.xml dan terjemahan_undangan_en.xml.
 const TEKS = {
   id: {
-    judul: 'Undangan cabang · Kloply', awal: 'Kamu diajak memegang satu cabang',
+    judul: 'Undangan cabang · Kloply', awal: 'Kamu diajak jadi kepala cabang',
     isi: 'Buka undangannya di aplikasi Kloply. Kamu bisa melihat siapa yang mengajak sebelum menerimanya.',
     buka: 'Buka di Kloply', salin: 'Salin kode', disalin: 'Kode disalin', gagalSalin: 'Belum tersalin. Tahan kodenya untuk menyalin sendiri.',
     belum: 'Belum ada Kloply di HP ini?', belumIsi: 'Pasang Kloply, lalu buka link ini lagi. Atau salin kodenya, dan di layar pertama Kloply pilih “Punya undangan cabang?”.',
