@@ -3,6 +3,8 @@
 > Status: **terpasang di Supabase** sejak 23 Des 2026 (proyek Kloply, Singapura, paket gratis) sebagai migrasi `001_usaha`, dan `002_akun_cadangan` sejak 24 Des 2026. SQL diuji lebih dulu di Postgres sementara (`tes.sql`, GitHub Actions). Perubahan berikutnya ditulis sebagai file baru; jangan mengubah file yang sudah terpasang.
 >
 > `002_akun_cadangan.sql` berisi ganti nama usaha, hapus akun, jenis catatan `setelan`, dan indeks `kejadian.oleh`. Disetujui pemilik dan dipasang 24 Des 2026.
+>
+> **`003_batas_dan_langganan.sql` belum dipasang** (menunggu izin pemilik). Isinya pembatas permintaan, langganan, masa coba, dan kebutuhan cabang. Lolos tes 26 Des 2026.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -25,6 +27,8 @@ Pembatasan ada di database (RLS dan fungsi), bukan hanya di tampilan.
 3. Pemilik membuat undangan untuk satu cabang. Kode acak dikirim lewat WA, berlaku 3 hari [D], sekali pakai. Server hanya menyimpan hash-nya.
 4. Kepala cabang masuk dengan akunnya, melihat undangan, lalu menerima.
 5. Tiap HP meminta catatan "setelah nomor sekian". Nomor urut dibuat server per usaha.
+
+Bentuk permintaannya ada di "Kontrak untuk aplikasi" di bawah.
 
 ## Cadangan dari HP
 
@@ -51,9 +55,72 @@ Dikerjakan `aplikasi/app/src/main/kotlin/app/kloply/` (`Sambungan.kt`, `Akun.kt`
 | Server dijeda atau rusak | Aplikasi tetap berjalan; catatan menunggu di HP dan keadaannya tertulis di Lainnya |
 | Sesi berakhir | Cadangan berhenti, pengguna diminta masuk lagi, catatan di HP tetap ada |
 
+## 003: pembatas, langganan, dan cabang
+
+Pembatas per akun [D]. Yang melewati dijawab HTTP 429 dan dicoba lagi oleh aplikasi; panggilan yang gagal tidak terhitung. `usaha_hapus` dan `akun_hapus` tidak pernah dibatasi.
+
+| Yang dihitung | Batas | Alasan |
+|---|---|---|
+| Panggilan `kejadian_kirim` | 3.000 per jam | HP mengirim paling cepat sekali tiap 3 detik, jadi cukup untuk dua HP |
+| Catatan yang dikirim | 100.000 per hari | Seminggu tanpa sinyal hanya ratusan; riwayat tiga tahun puluhan ribu (perkiraan) |
+| Besar catatan | 50 MB per hari | Lebih besar dari satu panggilan terbesar (32 MB), jadi antrean apa pun akhirnya terkirim |
+| Mengatur usaha, cabang, undangan, anggota | 120 per jam | Jauh di atas pemakaian tangan |
+| Melihat dan menerima undangan | 60 per jam | Hanya butuh dua panggilan |
+| Membaca paket dan masa coba | 120 per jam | Juga membatasi pemeriksaan ke Google Play |
+| Membuat usaha | 20 per hari | Kiriman ulang yang ditolak tidak terhitung |
+
+**Batas langganan mati sejak dipasang.** Selama mati, semua usaha tetap boleh tiga cabang. Pemilik menyalakannya lewat SQL Editor saat paket berbayar dibuka:
+
+```sql
+update inti.setelan set langganan_berlaku = true;
+```
+
+- Gratis dan Pro satu cabang, Usaha sampai tiga. Batas 15 bahan dan riwayat 3 bulan diurus aplikasi, bukan server.
+- **Masa coba** 14 hari dianggap Pro. Awalnya dicatat sekali per akun pemilik dan tetap ada walau usahanya dihapus dan dibuat lagi. HP yang tadinya tanpa akun mengirim awal masa cobanya sendiri, dan yang lebih dulu yang dipakai. Batasnya: menghapus akun ikut menghapus catatan ini, jadi akun baru mendapat masa coba baru.
+- **Paket habis:** tidak ada yang dihapus. Cabang di luar batas hanya bisa dibaca. Yang tetap aktif adalah pilihan terakhir pemilik; tanpa pilihan, cabang tertua. Bahan, menu, dan resep bersama tetap bisa diubah. Pilihannya belum dibatasi, jadi bisa diganti kapan saja [D].
+- Catatan cabang terkunci yang dibuat sebelum paket habis tetapi belum terkirim menunggu di HP sampai cabangnya aktif lagi, karena jam HP tidak bisa dipercaya.
+
+## Kontrak untuk aplikasi
+
+Semua `POST /rest/v1/rpc/<nama>` dengan sesi pengguna, kecuali yang ditulis GET. Galat selalu berbentuk `{"code", "message"}`; yang bertanda P0001 dibedakan dari `message`.
+
+| Fungsi | Isian | Jawaban |
+|---|---|---|
+| `langganan_baca` (pemilik) | `usaha` | satu baris: `berlaku`, `paket` (`gratis`, `pro`, `usaha`), `keadaan` (`gratis`, `uji`, `aktif`, `tenggang`, `berhenti`, `ditahan`, `jeda`, `tertunda`, `habis`), `berakhir`, `batas_cabang`, `cabang_aktif` (daftar id), `uji_sampai`, `produk`, `paket_dasar`. Bila `berlaku` false, aplikasi tidak membatasi apa pun |
+| `uji_mulai` (pemilik) | `mulai` (boleh kosong) | akhir masa coba |
+| `cabang_aktif` (pemilik dan kepala cabang) | `usaha` | daftar id cabang yang menerima catatan |
+| `cabang_pilih` (pemilik) | `usaha`, `cabang` | kosong |
+| `cabang_tambah` (pemilik) | `usaha`, `id`, `nama` | kosong. 409 `23505` "cabang sudah ada": id itu sudah dibuat, anggap berhasil. 409 `23505` lain (menyebut `cabang_nama`): namanya kembar. 400 "batas cabang" |
+| `kejadian_kirim` | `usaha`, `daftar` | nomor urut terakhir. 400 "cabang dikunci", "cabang sudah ditutup", "bukan cabangmu", "hanya pemilik yang mengubah menu", "tidak punya akses" |
+
+Fungsi 001 dan 002 yang lain tidak berubah.
+
+**Mengirim**
+- Satu catatan yang ditolak membatalkan seluruh kirimannya. Kirim per cabang, dan pisahkan yang bersama (tanpa `cabang_id`), supaya satu cabang yang dikunci tidak menahan sisanya.
+- `pindah` ditulis cabang asal dan `terima` ditulis cabang tujuan. Keduanya selalu berisi `cabang_id` asal dan `cabang_ke` tujuan.
+- Menghapus keduanya memakai jenis aslinya dengan isi `{"kunci": …, "hapus": true}`, sehingga sampai ke kedua cabang. `batal` dengan `cabang_ke` juga diterima, asal kuncinya berawalan `pindah:` atau `terima:`.
+- Kepala cabang boleh mengirim `setelan` hanya dengan `cabang_id` cabangnya. Pemilik boleh dengan atau tanpa `cabang_id`.
+- Semua yang memuat harga jual dikirim pemilik sebagai `harga_jual`, termasuk `harga_jual:promo:…`, `harga_jual:antar:…`, dan `harga_jual:ubah:…`. Kepala cabang tidak boleh mengirim jenis ini; HP-nya melewatinya, juga harga dari file kasir.
+
+**Mengambil**
+- `GET /rest/v1/kejadian?select=urut,jenis,cabang_id,cabang_ke,isi,terjadi,oleh&usaha_id=eq.<usaha>&urut=gt.<terakhir>&order=urut&limit=500`. RLS cukup, tidak perlu fungsi khusus. Nomor urut terbit berurutan karena baris usahanya dikunci, jadi tidak ada yang menyusul di belakang. Bagi kepala cabang, nomornya bisa melompat.
+- Gabungkan menurut `cabang_id` **dan** kunci. Tanpa itu, setelan atau penghapusan dari satu cabang bisa menimpa milik cabang lain.
+- Harga beli bahan (`bahan`, `belanja`, `hitung`) terbaca kepala cabang karena dipakai menghitung rupiah. Harga jual tidak; promo, potongan antar, dan jejak pembetulan bersama yang dulu dikirim APK lama sebagai `setelan` juga ditutup.
+- Cabang pertama: `GET /rest/v1/cabang?select=id&usaha_id=eq.<usaha>&order=dibuat&limit=1`, termasuk yang sudah ditutup.
+
+**Anggota**
+- Daftar untuk pemilik: `GET /rest/v1/anggota?select=orang,panggilan,cabang_id,masuk,cabang(nama)&usaha_id=eq.<usaha>&order=masuk`.
+- Kepala cabang memeriksa dirinya **sebelum** mengambil catatan: `GET /rest/v1/anggota?select=cabang_id,panggilan,masuk&usaha_id=eq.<usaha>&orang=eq.<diri>`.
+  - 200 dengan `[]`: sudah dikeluarkan, atau usahanya dihapus. Salinan di HP dihapus.
+  - `cabang_id` atau `masuk` berubah: ambil ulang dari nomor 0.
+  - Selain 200 (termasuk 401 dan tidak tersambung): jangan menghapus apa pun.
+  - Daftar catatan yang kosong bukan tanda dikeluarkan, karena bentuknya sama dengan "tidak ada yang baru".
+
 ## Data yang disimpan
 
 Nama usaha, cabang, dan panggilan; email di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok; jenis usaha, jam hitung, dan batas selisih. Tidak ada data pembeli. Semuanya baru dikirim setelah pengguna masuk.
+
+Setelah 003 dipasang: awal masa coba, paket dan tanggal berakhirnya, hash token pembelian, dan jumlah permintaan per akun (dihapus setelah dua hari). Semuanya ikut terhapus bersama akun.
 
 Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang. Ini wajib ditulis di kebijakan privasi dan formulir Data safety.
 
@@ -75,10 +142,9 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 `001_usaha.sql` dan `002_akun_cadangan.sql` sudah terpasang dengan izin pemilik, dan kunci server untuk aplikasi sudah ada di GitHub. Yang tersisa:
 
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
-- [ ] Halaman web untuk meminta hapus akun (PRV-6): sudah siap, terbit setelah masuk ke `main`.
-- [ ] Tabel langganan ikut terhapus oleh `akun_hapus` (`kebijakan/google_play.md` §13).
-- [ ] `batas_cabang` diisi oleh verifikasi langganan.
-- [ ] Pembatas jumlah permintaan per akun.
+- [ ] Halaman web untuk meminta hapus akun (PRV-6): sudah dibuat, terbit setelah `web/identitas.properties` diisi pemilik.
+- [ ] Pasang `003_batas_dan_langganan.sql` (pembatas dan langganan), lalu cek Security Advisor.
+- [ ] Pasang `server/langganan` setelah akun Google Play ada.
 
 ## Kunci server untuk aplikasi
 
@@ -92,7 +158,7 @@ Jangan memakai kunci `sb_secret_` atau `service_role`; rakitannya akan menolak.
 
 ## Pengujian
 
-`.github/workflows/usaha.yml` menjalankan `tes.sql` (hak akses), lalu menjalankan kode cadangan aplikasi yang sebenarnya lewat PostgREST dan Postgres sementara (`uji_postgrest.sql`). Supabase Auth ditiru di sana.
+`.github/workflows/usaha.yml` menjalankan `tes.sql` (001 dan 002), `tes_003.sql` (semuanya diulang di atas 003, lalu isi 003), `uji_http.sh` (kontrak HTTP), dan tes fungsi langganan. Setelah itu alurnya menjalankan kode cadangan aplikasi yang sebenarnya lewat PostgREST dan Postgres sementara (`uji_postgrest.sql`). Supabase Auth ditiru di sana.
 
 ## Pengaturan masuk
 
