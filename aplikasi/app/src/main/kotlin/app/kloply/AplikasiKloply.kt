@@ -145,17 +145,25 @@ private enum class Pintu { KENAL, MASUK, UTAMA }
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
-    val kosongkanDraf = {
-        SimpananHp(konteks).kosongkan()
-        DrafHp(konteks).tulis(emptyMap())
-        LinkHitung.lupakan(DrafHp(konteks, "link"))
+    val kosongkanDraf: () -> () -> Unit = {
+        val hitungan = SimpananHp(konteks)
+        val penjualan = DrafHp(konteks)
+        val lama = hitungan.baca() to penjualan.baca()
+        hitungan.kosongkan()
+        penjualan.tulis(emptyMap())
+        // Link hitung tidak ikut dikembalikan: isinya di server mungkin sudah dihapus.
+        LinkHitung.lupakan(DrafHp(konteks, "link"));
+        {
+            lama.first.forEach { (id, n) -> hitungan.tulis(id, n) }
+            penjualan.tulis(lama.second)
+        }
     }
     val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf) }
     val cadangan = remember {
         sambungan?.let {
             Cadangan(
                 Akun(it, DrafHp(konteks, "akun")), DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
-                kosongkanDraf = kosongkanDraf,
+                kosongkanDraf = { kosongkanDraf() },
             )
         }
     }

@@ -65,7 +65,8 @@ class IsiHp(
     private val basis: BasisData,
     private val setup: SimpananDraf,
     private val setelan: Setelan,
-    private val kosongkanDraf: () -> Unit,
+    /** Mengosongkan isian yang belum disimpan. Hasilnya menuliskannya kembali. */
+    private val kosongkanDraf: () -> () -> Unit,
     private val latar: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /** Bertambah setiap isinya diganti, supaya semua layar membaca ulang. */
@@ -75,9 +76,15 @@ class IsiHp(
     /** Isi sebelum diganti, sampai dikabarkan satu kali. */
     var sebelum by mutableStateOf<IsiCadangan?>(null)
 
+    /** Isian yang belum disimpan sebelum isinya diganti, misalnya hitungan yang baru separuh. */
+    private var kembalikanDraf: (() -> Unit)? = null
+
+    /** [lama] null: mengurungkan penggantian terakhir. */
     suspend fun ganti(baru: IsiCadangan, lama: IsiCadangan?) = withContext(NonCancellable) {
         withContext(latar) { basis.gantiSemua(baru, basis.bacaTanda()) }
-        kosongkanDraf()
+        val tulisLagi = kosongkanDraf()
+        if (lama == null) kembalikanDraf?.invoke()
+        kembalikanDraf = tulisLagi.takeIf { lama != null }
         setup.tulis(baru.setup + ("kenal" to "1"))
         setelan.batasRp = baru.batasRp
         sebelum = lama

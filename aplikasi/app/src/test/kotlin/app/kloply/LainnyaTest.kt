@@ -84,7 +84,12 @@ private fun usaha(): Usaha {
     val setup = SetupAwal(DrafHp(konteks, "setup"))
     val riwayat = BukuHitungan(basis, zona, { setup.jam }) { saat }
     return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan(), tambahan = BukuTambahan(basis),
-        isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan(), { SimpananHp(konteks).kosongkan() }, Dispatchers.Unconfined))
+        isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan(), {
+            val hitungan = SimpananHp(konteks)
+            val lama = hitungan.baca()
+            hitungan.kosongkan();
+            { lama.forEach { (id, n) -> hitungan.tulis(id, n) } }
+        }, Dispatchers.Unconfined))
 }
 
 private fun siap(nama: String = "Kedai Teduh") = usaha().apply {
@@ -343,6 +348,9 @@ class LainnyaTest {
         u.setup.nama = "Warung lain"
         val lain = u.untukCadangan()
         val dibuka = (bukaEkspor(file.inputStream()) as HasilBuka.Siap).file
+        // Hitungan yang baru sebagian.
+        val rak = u.hitungan.bahan.first()
+        u.hitungan[rak] = 2.5
         assertEquals(saat, dibuka.dibuat)
         assertEquals(asal.butir().map { it.sidik }.toSet(), dibuka.isi.butir().map { it.sidik }.toSet())
         u.isiHp!!.ganti(dibuka.isi, lain)
@@ -350,8 +358,10 @@ class LainnyaTest {
         val kini = usaha()
         assertEquals("Kedai Teduh", kini.setup.nama)
         assertEquals(asal.butir().map { it.sidik }.toSet(), kini.untukCadangan().butir().map { it.sidik }.toSet())
-        // Diurungkan: isi yang tadi kembali.
-        kini.isiHp!!.ganti(lain, null)
+        assertEquals(0, kini.hitungan.terisi)
+        // Diurungkan: isi yang tadi kembali, termasuk hitungan yang belum selesai.
+        u.isiHp!!.ganti(lain, null)
+        assertEquals(2.5, SimpananHp(konteks).baca()[rak.id])
         assertEquals(lain.butir().map { it.sidik }.toSet(), usaha().untukCadangan().butir().map { it.sidik }.toSet())
         assertTrue(bukaEkspor("nama,harga".byteInputStream()) is HasilBuka.Gagal)
     }

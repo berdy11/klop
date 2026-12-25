@@ -82,7 +82,7 @@ class ImporTest {
         if (setup) s.langkah = LangkahSetup.JUAL else s.selesai = true
         val setelan = Setelan(DrafHp(konteks, "setelan"))
         return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, s, setelan,
-            isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan, {}, Dispatchers.Unconfined))
+            isiHp = IsiHp(basis, DrafHp(konteks, "setup"), setelan, { {} }, Dispatchers.Unconfined))
     }
 
     private val perTransaksi = """
