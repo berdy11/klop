@@ -379,7 +379,7 @@ def papanKetikMenutupi():
                 break
             else:
                 geser(800, 500, 400, 360); time.sleep(1)
-        potret("harga_terisi"); ketuk("Lihat hasil", tunggu=2); potret("hasil_persiapan"); ketuk("Ke Beranda", wajib=False, kali=1)
+        potret("harga_terisi"); ketuk("Lihat hasil", tunggu=2); potret("hasil_persiapan"); gulirCari("Ke Beranda")
         bersih(); tab("Menu"); gulirCari("Kopi susu gula aren"); isian(0); ketik("20000"); tutup_papan(); ketuk("Simpan", persis=True, tunggu=2)
         bersih(); tab("Beranda"); gulirCari("Penjualan"); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
 
