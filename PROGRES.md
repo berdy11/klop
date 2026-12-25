@@ -39,7 +39,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 ## Sedang dikerjakan (26 Des 2026, terhenti karena batas pemakaian)
 
 - **Cabang git `lanjut`:** tujuh fitur kecil sudah ditulis: ajakan akun, ganti email, membetulkan dan menjumlahkan hitungan karyawan, kabar hitungan masuk, tanda resep diganti, dan grafik huruf besar. Rakitan 51828131066: APK dan mesin lolos, satu tes layar gagal karena data tesnya salah. Tesnya sudah dibetulkan, tetapi belum dirakit ulang. Sisanya: rakit ulang, lihat potretnya, jalankan `fitur.yml` lengkap, gabungkan ke `main`, lalu hapus tujuh butirnya di "Lebih kecil" (termasuk "Tawarkan akun").
-- **Tiga cabang agen, belum ditinjau dan belum digabung:** `bahasa-inggris`, `kebijakan-terbit`, dan `server-langganan`. Foldernya di `.claude/worktrees/`, dan sebagian isinya mungkin belum di-commit; jangan dihapus sebelum diperiksa. Mendorong `web/**` ke `main` langsung menerbitkan halaman kebijakan, jadi baca dulu. Teks baru di `lanjut` belum ada bahasa Inggrisnya.
+- **Tiga cabang agen, belum ditinjau dan belum digabung:** `bahasa-inggris`, `kebijakan-terbit`, dan `server-langganan`. Agennya dihentikan di tengah jalan, jadi tidak satu pun dianggap selesai; `bahasa-inggris` belum pernah dirakit. Semuanya sudah di-commit, hanya di komputer pemilik (`.claude/worktrees/`), belum didorong ke GitHub. Mendorong `web/**` ke `main` langsung menerbitkan halaman kebijakan, jadi baca dulu. Teks baru di `lanjut` belum ada bahasa Inggrisnya.
 - **SQL 003 dan fungsi server** hanya dipasang dengan izin pemilik.
 - **Cabang dan dua HP:** rancangan datanya di `desain/04_banyak_cabang.md`; kodenya belum dimulai.
 
