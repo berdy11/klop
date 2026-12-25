@@ -71,8 +71,16 @@ test('setiap alamat kartu punya gambarnya sendiri', async () => {
   }
 });
 
+// Selama tanggalnya kosong, halamannya belum terbit; tesnya tetap memeriksa isinya dengan tanggal contoh.
+async function rakitNaskah() {
+  await mkdir('potret', { recursive: true });
+  const isi = await readFile(new URL('../identitas.properties', import.meta.url), 'utf8');
+  await writeFile('potret/identitas', isi.replace(/^berlaku=[ \t]*\r?$/m, 'berlaku=1 Januari 2027'));
+  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji', IDENTITAS: 'uji/potret/identitas' } });
+}
+
 test('identitas yang tersimpan lengkap, dan sama di kedua bahasa', async () => {
-  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
+  await rakitNaskah();
   for (const n of ['privacy', 'terms']) {
     const isi = await readFile(new URL(`../keluar/${n}.html`, import.meta.url), 'utf8');
     assert.ok(!isi.includes('__'), n);
@@ -85,7 +93,7 @@ test('identitas yang tersimpan lengkap, dan sama di kedua bahasa', async () => {
 });
 
 test('tidak ada tautan mati di halaman kebijakan', async () => {
-  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
+  await rakitNaskah();
   const konteks = await browser.newContext();
   let banyak = 0;
   for (const n of ['privacy', 'terms', 'delete-account']) for (const bahasa of ['id', 'en']) {
