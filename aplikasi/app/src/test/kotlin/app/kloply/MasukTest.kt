@@ -130,13 +130,18 @@ class MasukTest {
         val kotak = aturan.onNodeWithContentDescription("Kode masuk, 6 angka")
         val layar = (kotak.fetchSemanticsNode().root as ViewRootForTest).view
         val papan = with(aturan.density) { 260.dp.roundToPx() }
-        aturan.runOnUiThread {
+        val jenis = WindowInsetsCompat.Type.ime()
+        val terbuka = WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, papan)).setVisible(jenis, true).build()
+        println("UJI layar ${layar.javaClass.name} fokus ${layar.hasWindowFocus()} papan ${terbuka.getInsets(jenis)} ${terbuka.isVisible(jenis)}")
+        for (ke in 1..3) {
+            aturan.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(layar, terbuka) }
+            aturan.waitForIdle()
+            println("UJI $ke setelah papan ketik ${kotak.fetchSemanticsNode().boundsInWindow} akar ${ViewCompat.getRootWindowInsets(layar)?.getInsets(jenis)}")
             // Lembarnya hanya naik selama jendelanya sedang dipakai; di sini harus diberi tahu.
-            layar.dispatchWindowFocusChanged(true)
-            val jenis = WindowInsetsCompat.Type.ime()
-            ViewCompat.dispatchApplyWindowInsets(layar, WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, papan)).setVisible(jenis, true).build())
+            aturan.runOnUiThread { layar.dispatchWindowFocusChanged(true) }
+            aturan.waitForIdle()
+            println("UJI $ke setelah fokus ${kotak.fetchSemanticsNode().boundsInWindow}")
         }
-        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/masuk_kode_papan_ketik.png")
         // Keterangannya menyingkir, tanda papan ketiknya benar-benar terbaca oleh lembarnya.
         aturan.onNodeWithText("6 angka yang dikirim ke\nnama@contoh.id").assertDoesNotExist()
