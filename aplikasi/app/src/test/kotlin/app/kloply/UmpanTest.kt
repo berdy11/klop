@@ -2,6 +2,7 @@ package app.kloply
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,10 +18,12 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
 import app.kloply.tema.BatasUlang
 import app.kloply.tema.BentukRupiah
 import app.kloply.tema.Bunyi
 import app.kloply.tema.IsianKode
+import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.TombolUtama
@@ -62,6 +65,42 @@ class UmpanTest {
         isian.assertTextEquals("Rp30.000")
         isian.performTextReplacement("")
         assertEquals("", tulisan)
+    }
+
+    /** Butir 72: isi lama terpilih saat disentuh, jadi angka baru menggantikannya, bukan menyambungnya. */
+    @Test fun hargaBaruMenggantikanHargaLama() {
+        bukaIsian("60000")
+        isian.performClick()
+        "85000".forEach { isian.performTextInput(it.toString()) }
+        isian.assertTextEquals("Rp85.000")
+        assertEquals("85000", tulisan)
+        // Disentuh lagi untuk membetulkan satu angka: yang sudah ditulis tidak ikut terhapus.
+        isian.performClick()
+        isian.performTextInputSelection(TextRange(5))
+        isian.performTextInput("0")
+        isian.assertTextEquals("Rp850.000")
+    }
+
+    @Test fun jumlahLamaTergantiTetapiTulisanTidak() {
+        var jumlah by mutableStateOf("12")
+        var nama by mutableStateOf("Kedai")
+        aturan.setContent {
+            TemaKloply(false) {
+                Column {
+                    IsianTeks("Porsi", "", jumlah, { jumlah = it }, KeyboardOptions(keyboardType = KeyboardType.Decimal), Modifier)
+                    IsianTeks("Nama", "", nama, { nama = it }, KeyboardOptions.Default, Modifier)
+                }
+            }
+        }
+        aturan.onNodeWithContentDescription("Porsi").performClick()
+        "7,5".forEach { aturan.onNodeWithContentDescription("Porsi").performTextInput(it.toString()) }
+        aturan.onNodeWithContentDescription("Nama").performClick()
+        aturan.onNodeWithContentDescription("Nama").performTextInput("X")
+        aturan.runOnIdle {
+            assertEquals("7,5", jumlah)
+            assertEquals("Kedai", nama.replace("X", ""))
+            assertEquals(6, nama.length)
+        }
     }
 
     @Test fun hargaLamaDanTempelanIkutDibaca() {

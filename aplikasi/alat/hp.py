@@ -154,15 +154,20 @@ def papan(n, nama, ketukan):
     potret(f"{n}_{nama}")
 
 
+def simpanGagal(judul):
+    """Potret dan isi layar saat gagal, supaya sebabnya bisa dibaca belakangan."""
+    nama = "gagal_" + re.sub(r"\W+", "_", judul)
+    potret(nama)
+    try:
+        (HASIL / f"{nama}.xml").write_text(ET.tostring(pohon(), encoding="unicode"), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def coba(judul, f):
     try:
         f()
     except Exception as e:  # satu bagian yang gagal tidak menghentikan yang lain
         tulis(f"GAGAL {judul}: {e}")
-        nama = "gagal_" + re.sub(r"\W+", "_", judul)
-        potret(nama)
-        try:
-            (HASIL / f"{nama}.xml").write_text(ET.tostring(pohon(), encoding="unicode"), encoding="utf-8")
-        except Exception:
-            pass
+        simpanGagal(judul)
 

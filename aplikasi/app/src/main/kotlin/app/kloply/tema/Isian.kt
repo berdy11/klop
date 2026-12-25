@@ -293,10 +293,20 @@ fun IsianTeks(
 ) {
     val w = Kloply.warna
     var fokus by remember { mutableStateOf(false) }
+    var isian by remember { mutableStateOf(TextFieldValue(teks)) }
+    if (isian.text != teks) isian = isian.copy(text = teks)
+    // Jumlah: isi lama terpilih saat disentuh, jadi angka baru langsung menggantikannya (butir 72). Tulisan biasa tidak.
+    val jumlah = papanKetik.keyboardType == KeyboardType.Decimal || papanKetik.keyboardType == KeyboardType.Number
+    LaunchedEffect(fokus) { if (fokus && jumlah) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Column(modifier) {
         Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
         BasicTextField(
-            teks, onUbah,
+            isian,
+            { baru ->
+                val berubah = baru.text != isian.text
+                isian = baru
+                if (berubah) onUbah(baru.text)
+            },
             Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics {
                 contentDescription = namaBaca
                 if (jenisIsi != null) contentType = jenisIsi
@@ -346,6 +356,8 @@ fun IsianUang(
     var fokus by remember { mutableStateOf(false) }
     var isian by remember { mutableStateOf(TextFieldValue(angka, TextRange(angka.length))) }
     if (isian.text != angka) isian = TextFieldValue(angka, TextRange(angka.length))
+    // Tanpa ini, mengetik 85000 di atas Rp60.000 menjadi Rp6.000.085.000 (butir 72).
+    LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Column(modifier) {
         Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
         BasicTextField(

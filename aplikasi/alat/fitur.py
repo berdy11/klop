@@ -20,7 +20,7 @@ MOTOR = True
 def periksa(judul, benar, rinci=""):
     tulis(f"{'LOLOS' if benar else 'GAGAL'} {judul}" + (f": {rinci}" if rinci else ""))
     if not benar:
-        gagal.append(judul)
+        gagal.append(judul); simpanGagal(judul)
 
 
 def bagian(judul, f):
@@ -315,6 +315,7 @@ def papanKetikMenutupi():
 
     def buatRutin():
         lembarBelanja(); gulirCari("Susu UHT full cream"); geser(1000, 500, 400, 360); time.sleep(1); isian(-1); ketik("85000"); tutup_papan()
+        periksa("harga baru menggantikan harga lama", cari("Simpan, Rp85.000", persis=True) is not None)
         gulirCari("Tambahkan ke belanja rutin"); potret("rutin_dicentang"); ketuk("Simpan, ", tunggu=2)
         bersih(); tab("Catat")
 
@@ -459,7 +460,9 @@ def contohLaporan():
     """Laporan contoh dibuka dan digulir sampai bawah."""
     tab("Beranda")
     for _ in range(3):
-        gulirSampai(lambda: cari("Lihat contoh laporan")); time.sleep(1); ketuk("Lihat contoh laporan", wajib=False, tunggu=3)
+        gulirSampai(lambda: cari("Lihat contoh laporan")); time.sleep(1)
+        print("tombol contoh:", cari("Lihat contoh laporan"), "layar", LAYAR, flush=True); potret("contoh_sebelum")
+        ketuk("Lihat contoh laporan", wajib=False, tunggu=3)
         if cari("Data contoh"):
             break
     potret("contoh_laporan")
