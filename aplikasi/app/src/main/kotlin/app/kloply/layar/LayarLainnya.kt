@@ -77,13 +77,14 @@ import kotlinx.coroutines.withContext
 private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS }
 
 /**
- * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang dan langganan menyusul
- * bersama fiturnya; bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
+ * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): langganan menyusul bersama
+ * fiturnya; bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
  */
 @Composable
 fun LayarLainnya(
     usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA,
     kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+    onCabang: () -> Unit = {},
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -166,6 +167,10 @@ fun LayarLainnya(
                         stringResource(R.string.akun_judul), akun.email.takeIf { akun.masuk } ?: stringResource(R.string.akun_belum),
                         if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
+                }
+                BarisBuka(stringResource(R.string.cabang_judul), sebutCabang(usaha)) {
+                    pesan.currentSnackbarData?.dismiss()
+                    onCabang()
                 }
                 BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
                 BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
@@ -369,6 +374,13 @@ fun LayarLainnya(
         LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
     } }
+}
+
+@Composable
+private fun sebutCabang(u: Usaha): String {
+    val buka = u.cabangBuka.size
+    val tutup = u.semuaCabang.size - buka
+    return if (tutup > 0) stringResource(R.string.cabang_banyak_tutup, buka, tutup) else stringResource(R.string.cabang_banyak, maxOf(buka, 1))
 }
 
 @Composable

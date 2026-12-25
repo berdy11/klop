@@ -36,6 +36,9 @@ enum class AsalImpor { FILE, CATATAN, FOTO }
 /** Yang dibagikan aplikasi lain ke Kloply: sebuah file, atau tulisan. */
 class KirimanMasuk(val alamat: Uri?, val teks: String?)
 
+/** [urungkan] null: hanya kabar. */
+class KabarCabang(val isi: String, val urungkan: ((Usaha) -> Unit)? = null)
+
 /** Tetap ada saat layar diputar, supaya hasil yang sudah dicek tidak hilang. */
 class TitipanImpor : ViewModel() {
     var kiriman by mutableStateOf<KirimanMasuk?>(null)
@@ -44,6 +47,19 @@ class TitipanImpor : ViewModel() {
     var keHitung by mutableStateOf(false)
     /** Datang dari notifikasi hitungan karyawan. */
     var keSetuju by mutableStateOf(false)
+
+    /** Cabang yang harus dibuka dulu untuk [keHitung] atau [keSetuju]. */
+    var keCabang by mutableStateOf<String?>(null)
+
+    /** Untuk layar cabang yang baru dibuka, karena layar sebelumnya sudah tidak ada. */
+    var kabarCabang by mutableStateOf<KabarCabang?>(null)
+    private val isianCabang = HashMap<String, IsianImpor?>()
+
+    /** Penjualan yang sedang diperiksa milik cabangnya, jadi tidak terbawa ke cabang lain dan tidak hilang. */
+    fun gantiCabang(dari: String, ke: String) {
+        isianCabang[dari] = isian
+        isian = isianCabang.remove(ke)
+    }
 }
 
 /** Selalu menyebut jalan keluarnya, bukan hanya masalahnya. */

@@ -25,12 +25,14 @@ data class PeriodeBahan(
     val dikeluarkan: Double = 0.0,
     /** Basi, tumpah, dan gagal yang dicatat: tetap bahan hilang. */
     val terbuang: Double = 0.0,
+    /** Nilai [transferMasuk] menurut harga pengirimnya, ikut di rata-rata harga seperti belanja [D]. Null: harganya tidak diketahui. */
+    val transferMasukRp: Double? = null,
 ) {
     init {
         val jumlah = listOf(
             stokAwal, hargaStokAwal, stokAkhir, seharusnya, transferMasuk,
             transferKeluar, retur, dikeluarkan, terbuang,
-        ) + belanja.map { it.jumlah }
+        ) + belanja.map { it.jumlah } + listOfNotNull(transferMasukRp)
         require(jumlah.all { it.isFinite() && it >= 0 }) { "Jumlah harus angka 0 atau lebih" }
         require(belanja.all { it.totalRp >= 0 }) { "Total belanja harus 0 atau lebih" }
     }
@@ -77,11 +79,12 @@ fun hitungSelisih(p: PeriodeBahan): HasilSelisih {
     )
 }
 
-/** Rata-rata tertimbang per periode: (stok awal + belanja periode itu). */
+/** Rata-rata tertimbang per periode: (stok awal + belanja periode itu), ditambah bahan dari cabang lain yang harganya diketahui. */
 private fun hargaRata(p: PeriodeBahan): Double? {
-    val jumlah = p.stokAwal + p.belanja.sumOf { it.jumlah }
+    val masuk = if (p.transferMasukRp == null) 0.0 else p.transferMasuk
+    val jumlah = p.stokAwal + p.belanja.sumOf { it.jumlah } + masuk
     if (jumlah <= 0) return null
-    return (p.stokAwal * p.hargaStokAwal + p.belanja.sumOf { it.totalRp }) / jumlah
+    return (p.stokAwal * p.hargaStokAwal + p.belanja.sumOf { it.totalRp } + (p.transferMasukRp ?: 0.0)) / jumlah
 }
 
 /** Membuang sisa pembulatan biner supaya 0,1 + 0,2 − 0,3 menjadi 0, bukan 0,00000000000000006. */

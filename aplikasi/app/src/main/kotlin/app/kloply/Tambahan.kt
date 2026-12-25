@@ -186,7 +186,7 @@ data class Keadaan(val jumlah: Double, val satuan: String, val nilaiRp: Long?, v
 }
 
 /**
- * Jejak satu catatan yang dibetulkan atau dihapus (01_mekanisme.md §9). [jenis]: kode [JenisCatatan], [HITUNG], atau [JUAL].
+ * Jejak satu catatan yang dibetulkan atau dihapus (01_mekanisme.md §9). [jenis]: kode [JenisCatatan], [HITUNG], [JUAL], [PINDAH], atau [TERIMA].
  * [nama] kosong bila yang berubah satu hitungan atau satu catatan penjualan utuh. [baru] null: dihapus.
  */
 data class Perubahan(
@@ -204,6 +204,8 @@ data class Perubahan(
     companion object {
         const val HITUNG = "hitung"
         const val JUAL = "jual"
+        const val PINDAH = "pindah"
+        const val TERIMA = "terima"
     }
 }
 
@@ -257,7 +259,6 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
     private fun milikku(t: Tambahan): Tambahan = when (t) {
         is BelanjaRutin -> t.copy(cabang = cabang)
         is CatatanTim -> t.copy(cabang = cabang)
-        is Perubahan -> t.copy(cabang = cabang)
         is Promo -> t.copy(cabang = cabang)
         else -> t
     }
@@ -294,7 +295,8 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
         return { isi.forEach(::hapus) }
     }
 
-    private fun perubahan(jenis: String, nama: String, lama: Keadaan, baru: Keadaan?) = Perubahan(idBaru(), sekarang(), jenis, nama, lama, baru).takeIf { lama != baru }
+    private fun perubahan(jenis: String, nama: String, lama: Keadaan, baru: Keadaan?, cabang: String = this.cabang) =
+        Perubahan(idBaru(), sekarang(), jenis, nama, lama, baru, cabang).takeIf { lama != baru }
 
     fun diubah(lama: Catatan, baru: Catatan?, zona: ZoneId): () -> Unit {
         fun Catatan.keadaan() = Keadaan(jumlah, satuan, nilaiRp, saat.atZone(zona).toLocalDate())
@@ -319,6 +321,23 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
         fun Penjualan.keadaan() = Keadaan(porsi.toDouble(), "porsi", rupiah, rentang.dari)
         return jejak(lama.mapNotNull { l -> perubahan(Perubahan.JUAL, "", l.keadaan(), baru.find { it.rentang.bentrok(l.rentang) }?.keadaan()) })
     }
+
+    /** Jejaknya milik cabang yang mencatatnya, juga bila diubah saat cabang lain sedang dibuka. */
+    fun diubah(lama: Pindah, baru: Pindah?, zona: ZoneId): () -> Unit {
+        fun Pindah.keadaan() = Keadaan(jumlah, satuan, nilaiRp, saat.atZone(zona).toLocalDate())
+        return jejak(listOfNotNull(perubahan(Perubahan.PINDAH, lama.nama, lama.keadaan(), baru?.keadaan(), lama.dari)))
+    }
+
+    fun diubah(lama: Terima, baru: Terima?, zona: ZoneId): () -> Unit {
+        fun Terima.keadaan() = Keadaan(jumlah, satuan, null, saat.atZone(zona).toLocalDate())
+        return jejak(listOfNotNull(perubahan(Perubahan.TERIMA, lama.nama, lama.keadaan(), baru?.keadaan(), lama.ke)))
+    }
+
+    /** Semua pemindahan bahan antar cabang, yang terbaru di atas. */
+    val semuaPindah: List<DuaSisi> by derivedStateOf { semuaPindah(daftar) }
+
+    /** Yang dikirim ke cabang ini dan belum ditandai sampai. */
+    val menujuKesini: List<Pindah> get() = semuaPindah.filter { it.diJalan && it.ke == cabang }.mapNotNull { it.pindah }
 
     val gantiResep: List<GantiResep> get() = daftar.filterIsInstance<GantiResep>()
 

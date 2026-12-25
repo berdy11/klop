@@ -15,6 +15,9 @@ import androidx.annotation.StringRes
 internal fun butuhIzinNotifikasi(konteks: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
     konteks.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
+/** Id cabang yang harus dibuka, di dalam maksud dari notifikasi. */
+internal const val TUJUAN_CABANG = "cabang"
+
 /**
  * Satu jenis notifikasi, yang bisa dimatikan sendiri di pengaturan HP. Isinya tidak pernah menyebut uang, selisih, atau nama
  * orang, karena terlihat di layar kunci.
@@ -31,13 +34,15 @@ class Kanal(private val konteks: Context, private val id: String, private val no
     fun tertahan(): Int? =
         R.string.lain_ingat_tertahan.takeIf { !boleh || pengelola.getNotificationChannel(id)?.importance == NotificationManager.IMPORTANCE_NONE }
 
-    fun tampilkan(judul: String, isi: String, jenis: String, aksi: String) {
+    /** [cabang]: cabang yang dibuka saat notifikasinya diketuk. Setiap cabang punya notifikasinya sendiri bila [terpisah]. */
+    fun tampilkan(judul: String, isi: String, jenis: String, aksi: String, cabang: String? = null, terpisah: Boolean = false) {
         buat()
-        val buka = PendingIntent.getActivity(
-            konteks, 0, Intent(konteks, MainActivity::class.java).setAction(aksi).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE,
-        )
+        val maksud = Intent(konteks, MainActivity::class.java).setAction(aksi).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (cabang != null) maksud.putExtra(TUJUAN_CABANG, cabang)
+        // Isi tambahan tidak membedakan titipan, jadi nomornya yang dibedakan, dan yang lama diperbarui.
+        val buka = PendingIntent.getActivity(konteks, cabang?.hashCode() ?: 0, maksud, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         pengelola.notify(
-            nomor,
+            cabang.takeIf { terpisah }, nomor,
             Notification.Builder(konteks, id).setSmallIcon(R.drawable.ic_notifikasi).setColor(konteks.getColor(R.color.jingga))
                 .setContentTitle(judul).setContentText(isi).setCategory(jenis).setContentIntent(buka).setAutoCancel(true)
                 // Diperbarui tanpa berbunyi lagi selama yang lama masih tampil.
@@ -45,5 +50,5 @@ class Kanal(private val konteks: Context, private val id: String, private val no
         )
     }
 
-    fun tutup() = pengelola.cancel(nomor)
+    fun tutup(cabang: String? = null) = pengelola.cancel(cabang, nomor)
 }

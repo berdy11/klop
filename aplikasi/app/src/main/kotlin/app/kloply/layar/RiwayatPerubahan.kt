@@ -39,6 +39,8 @@ private fun judul(p: Perubahan, pakaiNama: Boolean): String {
     val jenis = when (p.jenis) {
         Perubahan.HITUNG -> stringResource(R.string.ubah_hitung)
         Perubahan.JUAL -> stringResource(R.string.ubah_jual)
+        Perubahan.PINDAH -> stringResource(R.string.pindah_judul)
+        Perubahan.TERIMA -> stringResource(R.string.pindah_diterima)
         else -> JenisCatatan.entries.find { it.kode == p.jenis }?.let { stringResource(it.nama) } ?: stringResource(R.string.ubah_catatan)
     }
     val nama = if (pakaiNama && p.nama.isNotEmpty()) "$jenis ${p.nama}" else jenis

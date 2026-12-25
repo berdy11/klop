@@ -47,6 +47,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun terima(i: Intent) {
+        // Notifikasinya milik satu cabang: cabang itu dibuka lebih dulu.
+        if (i.action == AKSI_HITUNG || i.action == AKSI_SETUJU) titipan.keCabang = i.getStringExtra(TUJUAN_CABANG)
         if (i.action == AKSI_HITUNG) titipan.keHitung = true
         if (i.action == AKSI_SETUJU) titipan.keSetuju = true
         kirimanDari(i, packageName)?.let { titipan.kiriman = it }

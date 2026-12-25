@@ -62,6 +62,11 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["cabang"] ?: Cabang.PERTAMA
         set(v) = tulis("cabang", v.takeIf { it != Cabang.PERTAMA })
 
+    /** Dugaan pindah bahan yang sudah dijawab "Bukan pindah bahan" ([DugaPindah.kunci]); yang lama tersisih. */
+    var bukanPindah: Set<String>
+        get() = isi["bukan_pindah"]?.split('\n')?.toSet().orEmpty()
+        set(v) = tulis("bukan_pindah", v.toList().takeLast(BANYAK_DUGAAN).joinToString("\n").ifEmpty { null })
+
     var pernahMintaNotifikasi: Boolean
         get() = isi["minta_notifikasi"] != null
         set(v) = tulis("minta_notifikasi", if (v) "1" else null)
@@ -77,5 +82,8 @@ class Setelan(private val simpanan: SimpananDraf) {
 
     val aturan: AturanStatus get() = AturanStatus(batasRp = batasRp)
 
-    companion object { val BATAS_AWAL = AturanStatus().batasRp }
+    companion object {
+        val BATAS_AWAL = AturanStatus().batasRp
+        private const val BANYAK_DUGAAN = 40
+    }
 }

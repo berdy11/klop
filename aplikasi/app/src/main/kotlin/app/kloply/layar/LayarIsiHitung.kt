@@ -114,6 +114,8 @@ fun LayarIsiHitung(
     onPindah: (Int) -> Unit,
     onSelesai: () -> Unit,
     onTutup: () -> Unit,
+    /** Nama cabang yang sedang dihitung, supaya tidak salah tempat. Null bila usahanya hanya punya satu. */
+    cabang: String? = null,
 ) {
     val w = Kloply.warna
     val b = hitungan.bahan[posisi]
@@ -166,7 +168,8 @@ fun LayarIsiHitung(
                     Text(stringResource(R.string.isi_dari, posisi + 1, hitungan.total), style = HurufKloply.angka, color = w.teks)
                     if (!membetulkan) Panah(putar = 90f, warna = w.teks2)
                 }
-                if (b.tempat != null) Text(b.tempat, style = HurufKloply.keterangan, color = w.teks3)
+                val tempat = listOfNotNull(cabang, b.tempat).joinToString("\u00A0· ")
+                if (tempat.isNotEmpty()) Text(tempat, style = HurufKloply.keterangan, color = w.teks3)
             }
         }
         Kemajuan((posisi + 1f) / hitungan.total, Modifier.padding(horizontal = samping))

@@ -60,6 +60,7 @@ import app.kloply.BukuTambahan
 import app.kloply.BukuPenjualan
 import app.kloply.Catatan
 import app.kloply.DaftarMenu
+import app.kloply.DuaSisi
 import app.kloply.JenisCatatan
 import app.kloply.Penjualan
 import app.kloply.R
@@ -99,7 +100,13 @@ private enum class Saring(val nama: Int) {
 }
 
 /** Satu baris di daftar: catatan bahan, atau penjualan. Semua tanggal dari satu laporan kasir menjadi satu baris. */
-private class Entri(val id: String, val saat: Instant, val catatan: Catatan?, val penjualan: List<Penjualan>)
+private class Entri(val id: String, val saat: Instant, val catatan: Catatan?, val penjualan: List<Penjualan>, val pindah: DuaSisi? = null)
+
+/** Pindah bahan di tab Catat. [semua]: yang keluar dari cabang ini atau sudah diterimanya; [menunggu]: yang belum ditandai sampai. */
+class PindahDiCatat(
+    val cabang: String, val namaCabang: (String) -> String, val semua: List<DuaSisi>, val menunggu: Int, val halaman: () -> Unit, val buka: (DuaSisi) -> Unit,
+    val hapus: (DuaSisi) -> Unit,
+)
 
 private fun jumlahSatuan(c: Catatan) = "${angka(c.jumlah)}\u00A0${c.satuan}"
 
@@ -119,6 +126,9 @@ fun LayarCatat(
     onTercatat: () -> Unit = {},
     onCocok: () -> Unit = {},
     tambahan: BukuTambahan = remember { BukuTambahan() },
+    cabang: CabangAktif? = null,
+    /** Null bila usahanya hanya punya satu tempat. */
+    pindah: PindahDiCatat? = null,
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -210,8 +220,13 @@ fun LayarCatat(
 
     val catatan = buku.isi.map { Entri(it.id, it.saat, it, emptyList()) }
     val penjualan = jual.isi.groupBy { it.saat }.map { (saat, l) -> l.sortedBy { it.rentang.dari }.let { Entri(it.first().id, saat, null, it) } }
+    // Yang keluar dan yang diterima cabang ini. Yang masih menuju ke sini ada di halaman Pindah bahan.
+    val dipindah = pindah?.semua.orEmpty().mapNotNull { d ->
+        val saat = if (d.dari == pindah?.cabang) d.pindah?.saat else d.terima?.takeIf { it.jumlah > 0 }?.saat
+        saat?.let { Entri("pindah:${d.id}", it, null, emptyList(), d) }
+    }
     fun saringan(s: Saring) = when (s) {
-        Saring.HARI -> (catatan + penjualan).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
+        Saring.HARI -> (catatan + penjualan + dipindah).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
         Saring.BELANJA -> catatan.filter { it.catatan?.jenis == JenisCatatan.BELANJA }
         Saring.TERBUANG -> catatan.filter { it.catatan?.jenis != JenisCatatan.BELANJA }
         Saring.TERJUAL -> penjualan
@@ -222,6 +237,7 @@ fun LayarCatat(
             Column(tepi) {
                 Text(stringResource(R.string.tab_catat), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
                 Text(stringResource(R.string.catat_ket), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+                cabang?.let { BarisCabang(it) }
             }
         }
         item {
@@ -243,6 +259,15 @@ fun LayarCatat(
                 ) {
                     pesan.currentSnackbarData?.dismiss()
                     onJual(null)
+                }
+                if (pindah != null) {
+                    BarisAksi(
+                        R.drawable.ic_toko, stringResource(R.string.pindah_judul),
+                        if (pindah.menunggu > 0) stringResource(R.string.pindah_baris_menunggu, pindah.menunggu) else stringResource(R.string.pindah_baris),
+                    ) {
+                        pesan.currentSnackbarData?.dismiss()
+                        pindah.halaman()
+                    }
                 }
                 val perlu = jual.perluCocok
                 if (perlu.isNotEmpty()) {
@@ -283,6 +308,7 @@ fun LayarCatat(
                                 kabari(teks.getString(R.string.jual_dihapus, tanggalRentang(p.rentang)), R.string.umum_urungkan) { kembalikan(); lepasJejak() }
                             }
                         }
+                        e.pindah?.let { d -> if (pindah != null) BarisPindah(d, e.saat, zona, pindah, i == 0, i == terlihat.lastIndex) }
                         e.catatan?.let { c ->
                             BarisCatatan(
                                 c, zona, s == Saring.HARI, i == 0, i == terlihat.lastIndex, c.id == disorot, { disorot = null },
@@ -493,6 +519,18 @@ private fun BarisPenjualan(
             if (p.size > 1) stringResource(R.string.impor_banyak_hari, p.size) else stringResource(R.string.jual_menu, p.single().isi.count { it.jumlah > 0 }),
         pertama, terakhir, Color.Transparent, stringResource(R.string.jual_lihat), stringResource(R.string.catat_hapus, stringResource(R.string.jual_ubah_judul, tanggal)),
         onBuka, onHapus,
+    )
+}
+
+/** Hanya tampil di "Hari ini"; selebihnya di halaman Pindah bahan. */
+@Composable
+private fun BarisPindah(d: DuaSisi, saat: Instant, zona: ZoneId, p: PindahDiCatat, pertama: Boolean, terakhir: Boolean) {
+    val masuk = d.dari != p.cabang
+    val banyak = if (masuk) d.terima?.jumlah ?: d.jumlah else d.jumlah
+    BarisLog(
+        d.nama, "${angka(banyak)}\u00A0${d.satuan}", true,
+        "${waktuCatat(saat, zona, true)}\u00A0· " + stringResource(if (masuk) R.string.pindah_dari else R.string.pindah_ke, p.namaCabang(if (masuk) d.dari else d.ke)),
+        pertama, terakhir, Color.Transparent, stringResource(R.string.pindah_lihat), stringResource(R.string.catat_hapus, d.nama), { p.buka(d) }, { p.hapus(d) },
     )
 }
 

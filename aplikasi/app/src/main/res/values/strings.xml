@@ -1307,5 +1307,128 @@
     <string name="tentang_isi">Kloply membandingkan bahan yang seharusnya terpakai dengan yang sebenarnya terpakai, lalu menunjukkan selisihnya dalam rupiah.</string>
     <string name="tentang_lisensi">Dibuat dengan bantuan</string>
     <string name="tentang_buka">Buka teks lisensinya</string>
-</resources>
 
+    <!-- Cabang dan pindah bahan -->
+    <string name="cabang_judul">Cabang</string>
+    <string name="cabang_banyak">%1$d cabang</string>
+    <string name="cabang_banyak_tutup">%1$d cabang, %2$d ditutup</string>
+    <string name="cabang_kosong">Punya lebih dari satu tempat?</string>
+    <string name="cabang_kosong_ket">Tiap cabang punya stok, belanja, dan laporan sendiri. Menu dan resepnya dipakai bersama.</string>
+    <string name="cabang_tambah">Tambah cabang</string>
+    <string name="cabang_penuh">Paling banyak %1$d cabang yang buka. Tutup salah satu dulu untuk menambah.</string>
+    <string name="cabang_nama_kini">Nama cabang yang sekarang</string>
+    <string name="cabang_nama_kini_contoh">Contoh: Dago</string>
+    <string name="cabang_nama_baru">Nama cabang baru</string>
+    <string name="cabang_nama_baru_contoh">Contoh: Buah Batu</string>
+    <string name="cabang_nama">Nama cabang</string>
+    <string name="cabang_nama_ket">Catatan yang sudah ada menjadi milik cabang yang sekarang.</string>
+    <string name="cabang_kurang_kini">Isi nama cabang yang sekarang</string>
+    <string name="cabang_kurang_baru">Isi nama cabang barunya</string>
+    <string name="cabang_kurang_nama">Isi nama cabangnya</string>
+    <string name="cabang_sama">Nama itu sudah dipakai</string>
+    <string name="cabang_ditambah">%1$s ditambahkan. Mulai dari hitung stok awalnya.</string>
+    <string name="cabang_buka">Buka</string>
+    <string name="cabang_ganti_nama">Ganti nama cabang</string>
+    <string name="cabang_nama_jadi">Nama cabang menjadi %1$s</string>
+    <string name="cabang_dibuka">Sedang dibuka</string>
+    <string name="cabang_ketuk">Ganti nama atau tutup</string>
+    <string name="cabang_bagian_tutup">Sudah ditutup</string>
+    <string name="cabang_tutup">Tutup cabang ini</string>
+    <string name="cabang_tutup_judul">Tutup %1$s?</string>
+    <string name="cabang_tutup_ket">Setelah ditutup, cabang ini tidak bisa dicatat lagi. Laporannya tetap ada, dan cabangnya bisa dibuka lagi kapan saja.</string>
+    <string name="cabang_tutup_jalan">Masih ada %1$d kiriman bahan yang belum ditandai sampai.</string>
+    <string name="cabang_tutup_tombol">Tutup cabang</string>
+    <string name="cabang_ditutup">%1$s ditutup. Laporannya tetap ada.</string>
+    <string name="cabang_ditutup_sejak">Ditutup %1$s</string>
+    <string name="cabang_buka_lagi">Buka lagi cabang ini</string>
+    <string name="cabang_buka_lagi_ket">Catatan dan laporannya dilanjutkan dari yang terakhir.</string>
+    <string name="cabang_dibuka_lagi">%1$s dibuka lagi</string>
+    <string name="cabang_di">Cabang %1$s</string>
+    <string name="cabang_ganti">Ganti cabang, sekarang %1$s</string>
+    <string name="cabang_pilih">Pilih cabang</string>
+    <string name="cabang_sekarang">Sekarang di cabang %1$s</string>
+    <string name="cabang_belum">Belum dihitung</string>
+    <string name="cabang_sekali">Baru sekali dihitung</string>
+    <string name="cabang_lama">Laporan terakhir %1$s</string>
+    <string name="cabang_hilang">Hilang %1$s · %2$s</string>
+    <string name="cabang_hilang_rp">Hilang %1$s</string>
+    <string name="cabang_kiriman">Hitungan karyawan sudah masuk</string>
+    <string name="cabang_lihat_semua">Lihat semua cabang</string>
+    <string name="cabang_semua">Semua cabang</string>
+    <string name="cabang_semua_sebagian">Baru %1$d dari %2$d cabang yang dihitung</string>
+    <string name="cabang_semua_lengkap">Semua cabang sudah dihitung</string>
+    <string name="cabang_semua_belum">Belum ada laporan</string>
+    <string name="cabang_semua_belum_ket">Laporan satu cabang jadi setelah stoknya dihitung dua kali.</string>
+    <string name="cabang_termasuk_tutup">Termasuk %1$d cabang yang sudah ditutup.</string>
+    <string name="cabang_per">Per cabang</string>
+    <string name="cabang_persen">%1$s dari bahan yang terpakai</string>
+    <string name="cabang_persen_ket">Persen dihitung dari modal bahan yang seharusnya terpakai di cabang itu, jadi cabang besar dan kecil bisa dibandingkan.</string>
+    <string name="cabang_laporan">Laporan terakhir</string>
+    <string name="cabang_laporan_ket">%1$s, sudah ditutup</string>
+    <string name="cabang_laporan_pas">Tidak ada bahan yang hilang</string>
+
+    <string name="pindah_judul">Pindah bahan</string>
+    <string name="pindah_baris">Antar cabang, supaya stok keduanya cocok</string>
+    <string name="pindah_baris_menunggu">%1$d kiriman menunggu ditandai sampai</string>
+    <string name="pindah_catat">Catat pindah bahan</string>
+    <string name="pindah_kosong">Belum ada bahan yang dipindah</string>
+    <string name="pindah_kosong_ket">Pinjam susu dari cabang lain? Catat di sini supaya stok keduanya cocok.</string>
+    <string name="pindah_satu_cabang">Bahan bisa dipindah kalau ada dua cabang yang buka.</string>
+    <string name="pindah_ket">Stok cabang asal langsung berkurang. Stok cabang tujuan bertambah setelah bahannya sampai.</string>
+    <string name="pindah_asal">Dari cabang</string>
+    <string name="pindah_tujuan">Ke cabang</string>
+    <string name="pindah_kurang_tujuan">Pilih cabang tujuannya</string>
+    <string name="pindah_nilai">Nilainya %1$s, memakai harga di %2$s.</string>
+    <string name="pindah_tanpa_harga">Harganya di %1$s belum diketahui, jadi yang dicatat jumlahnya saja.</string>
+    <string name="pindah_stok">Di hitungan terakhir, sisa di %1$s hanya %2$s.</string>
+    <string name="pindah_sampai">Sudah sampai</string>
+    <string name="pindah_sampai_ya">Stok kedua cabang langsung berubah</string>
+    <string name="pindah_sampai_belum">Tandai lagi setelah bahannya sampai</string>
+    <string name="pindah_antara">%1$s ke %2$s</string>
+    <string name="pindah_dari">Pindah dari %1$s</string>
+    <string name="pindah_ke">Pindah ke %1$s</string>
+    <string name="pindah_di_jalan">Di jalan</string>
+    <string name="pindah_tiba">Sudah sampai</string>
+    <string name="pindah_sebagian">Sampai %1$s dari %2$s</string>
+    <string name="pindah_tidak_sampai">Tidak sampai</string>
+    <string name="pindah_tersimpan">Pindah %1$s tersimpan</string>
+    <string name="pindah_tersimpan_jalan">Tersimpan. Tandai lagi kalau sudah sampai di %1$s.</string>
+    <string name="pindah_diperbarui">Catatan pindah diperbarui</string>
+    <string name="pindah_dihapus">Catatan pindah %1$s dihapus</string>
+    <string name="pindah_hapus">Hapus catatan pindah ini</string>
+    <string name="pindah_lihat">Buka catatan pindah</string>
+    <string name="pindah_terima_judul">Sudah sampai di %1$s?</string>
+    <string name="pindah_terima_ket">%1$s dari %2$s, dikirim %3$s</string>
+    <string name="pindah_terima_jumlah">Jumlah yang diterima</string>
+    <string name="pindah_terima_tanggal">Tanggal sampai</string>
+    <string name="pindah_terima_simpan">Tandai sudah sampai</string>
+    <string name="pindah_kurang_jalan">Kurang %1$s di jalan. Ditulis terpisah, tidak masuk selisih cabang mana pun.</string>
+    <string name="pindah_lebih_jalan">Lebih banyak dari yang dikirim. Periksa lagi jumlahnya.</string>
+    <string name="pindah_nihil">Tidak sampai sama sekali</string>
+    <string name="pindah_belum">Ternyata belum sampai</string>
+    <string name="pindah_ubah_kirim">Ubah catatan kirimnya</string>
+    <string name="pindah_diterima">Diterima</string>
+    <string name="pindah_diterima_jadi">Penerimaan %1$s tersimpan</string>
+    <string name="pindah_kembali_jalan">%1$s ditandai masih di jalan</string>
+    <string name="duga_judul">Mungkin ada bahan yang pindah</string>
+    <string name="duga_isi">%1$s lebih %2$s di %3$s, tapi kurang %4$s di %5$s. Kalau memang dipindah, catat supaya laporan keduanya cocok.</string>
+    <string name="duga_bukan">Bukan pindah bahan</string>
+    <string name="duga_beres">Oke, laporannya tidak diubah</string>
+    <string name="cara_pindah_masuk">Dari cabang lain</string>
+    <string name="cara_pindah_keluar">Ke cabang lain</string>
+    <string name="ingat_isi_cabang">Di %1$s, ada %2$d bahan yang perlu dihitung.</string>
+    <string name="kabar_isi_cabang">Dari cabang %1$s. Buka untuk memeriksa dan menyetujuinya.</string>
+    <string name="ekspor_cabang">Cabang</string>
+    <string name="ekspor_pindah">Pindah bahan</string>
+    <string-array name="ekspor_kolom_pindah">
+        <item>Waktu</item>
+        <item>Dari cabang</item>
+        <item>Ke cabang</item>
+        <item>Bahan</item>
+        <item>Jumlah dikirim</item>
+        <item>Satuan</item>
+        <item>Nilai (Rp)</item>
+        <item>Waktu sampai</item>
+        <item>Jumlah diterima</item>
+    </string-array>
+</resources>
