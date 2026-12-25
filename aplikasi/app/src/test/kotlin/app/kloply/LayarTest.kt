@@ -1179,7 +1179,8 @@ class LayarTest {
 
     private fun bukaTambahBahan() {
         aturan.onNode(hasScrollAction() and hasScrollToIndexAction()).performScrollToNode(hasText("Tambah bahan"))
-        aturan.onNodeWithText("Tambah bahan").performScrollTo().performClick()
+        // Digulir secukupnya bisa berhenti di belakang menu bawah, jadi tidak lewat sentuhan di letaknya.
+        aturan.onNodeWithText("Tambah bahan").performSemanticsAction(SemanticsActions.OnClick)
     }
 
     @Test fun bahanBaruIkutDihitungLaluDiurungkan() {

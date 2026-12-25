@@ -218,8 +218,12 @@ test('perbaikan menimpa kiriman sendiri, orang lain tidak tertimpa, dan berhenti
   const h = await buka(l.alamat);
   await h.tekan('Mulai hitung');
   await h.tekan('Tambah satu');
+  const utama = nama => h.getByRole('button', { name: nama, exact: true }).evaluate(t => t.classList.contains('utama'));
+  assert.equal(await utama('Lanjut'), true);
   await h.tekan('Lanjut');
+  assert.equal(await utama('Lewati dulu'), false);
   await h.tekan('Lewati dulu');
+  assert.equal(await utama('Selesai'), true);
   await h.tekan('Selesai');
   await h.tekan('Kirim hitungan');
   await h.judul('Terkirim, terima kasih');

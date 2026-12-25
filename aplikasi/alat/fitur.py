@@ -172,7 +172,14 @@ def umpan():
 
 def pengingat():
     """Izin baru diminta saat dinyalakan, jadwalnya dititipkan ke sistem, dan notifikasinya membuka tab Hitung."""
-    tab("Lainnya"); geser(700, 1700); time.sleep(1); ketuk("Pengingat hitung stok"); time.sleep(2); potret("pengingat_izin")
+    tab("Lainnya"); geser(700, 1700); time.sleep(1)
+    for _ in range(4):
+        # Baris di balik bilah status tetap terbaca, tetapi ketukannya mengenai bilah status.
+        k = cari("Pengingat hitung stok")
+        if k and k[1] > 250 * LAYAR[1] / 2400:
+            break
+        geser(900, 1500, 600); time.sleep(1)
+    ketuk("Pengingat hitung stok"); time.sleep(2); potret("pengingat_izin")
     if VERSI >= 33:
         periksa("pengingat meminta izin", cari("Allow") is not None)
         ketuk("Allow", persis=True); time.sleep(1)
