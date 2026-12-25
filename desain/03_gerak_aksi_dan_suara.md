@@ -365,18 +365,20 @@ Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditamb
 
 **Perbedaan dengan bukti:** S11 dan S14 menyarankan kejadian yang sering tidak diberi bunyi secara bawaan. Pemilik memintanya, jadi dipasang dengan volume rendah dan bisa dimatikan. Tinjau lagi bila pengguna uji lapangan terganggu.
 
-**Getar** (diperbarui 25 Des 2026, setelah pemilik melaporkan getarnya tidak ada): setiap aksi yang berbunyi juga bergetar, di semua Android yang didukung. Dipasang di `tema/Getar.kt`, lewat getar sentuhan bawaan sistem, jadi tanpa izin `VIBRATE` dan tetap ikut pengaturan HP.
+**Getar** (diganti 25 Des 2026, setelah pemilik dua kali melaporkan getarnya tidak ada): setiap aksi yang berbunyi juga bergetar. `tema/Getar.kt` menggetarkan HP sendiri dengan izin `VIBRATE`, yang diberikan saat dipasang tanpa dialog.
 
-| Aksi | Konstanta | Penggantinya di Android lama |
-|---|---|---|
-| Hapus, tambah, simpan, setujui, kirim | `CONFIRM` (API 30) | `VIRTUAL_KEY` |
-| Salah isi | `REJECT` (API 30) | `LONG_PRESS` |
-| Urungkan, roda jam, tombol + dan −, pilihan | `SEGMENT_TICK` (API 34) | `CONTEXT_CLICK` |
-| Sakelar nyala / mati | `TOGGLE_ON` / `TOGGLE_OFF` (API 34) | `VIRTUAL_KEY` / `CONTEXT_CLICK` |
+- **Kenapa bukan getar bawaan sistem lagi:** getar bawaan memang tidak butuh izin, tetapi ikut mati bila getar sentuhan dimatikan di HP, dan tidak dijamin terasa di HP yang tidak mengenal efeknya (https://developer.android.com/develop/ui/views/haptics/haptic-feedback dan https://developer.android.com/reference/android/os/Vibrator, dibuka 25 Des 2026).
+- **Tiga keadaan:** sampai sakelar "Getaran" disentuh, Kloply mengikuti getar sentuhan HP. Dinyalakan pengguna: tetap bergetar walau getar sentuhan HP mati. Dimatikan pengguna: diam. HP yang hemat baterai menahan semua getar, dan itu disebut di Lainnya.
 
-- Pasangan penggantinya [D]: dipilih yang kekuatannya paling dekat di kode Android.
+| Aksi | Rasa | Efek bawaan | Penggantinya bila efeknya tidak dikenal [D] |
+|---|---|---|---|
+| Hapus, tambah, simpan, setujui, kirim, sakelar nyala | Klik | `EFFECT_CLICK` | 40 ms |
+| Urungkan, roda jam, tombol + dan −, pilihan, sakelar mati | Tik | `EFFECT_TICK` | 25 ms |
+| Salah isi | Tolak | `EFFECT_DOUBLE_CLICK` | dua kali 40 ms |
+
+- **Perbedaan dengan anjuran:** Android menyarankan lebih baik tanpa getar daripada getar kasar. Pemilik memintanya terasa, jadi di HP bermotor sederhana dipakai getar pendek [D]. Tinjau lagi setelah dirasakan di HP.
 - **Yang berubah dari §3:** hapus, tambah, dan simpan di tabel itu ditulis "Tidak ada" getar. Permintaan pemilik mendahului tabel itu. Angka rupiah dan selisih tetap tidak pernah digetarkan.
-- **HP yang diam disebut sebabnya** di Lainnya: mode senyap, mode getar, volume nada nol, getar sentuhan dimatikan di HP, atau hemat baterai. HP tanpa motor getar tidak menampilkan sakelar Getaran.
+- **HP yang diam disebut sebabnya** di Lainnya: mode senyap, mode getar, volume nada nol, getar yang mengikuti pengaturan HP, atau hemat baterai. HP tanpa motor getar tidak menampilkan sakelar Getaran.
 - **Diperiksa di emulator** Android 9, 13, dan 16 (`aplikasi/alat/fitur.py`): sistem mencatat bunyi dan getarnya benar-benar diputar. Emulator Android 9 tidak punya motor getar, jadi di sana hanya bunyinya. Rasa getar dan kerasnya bunyi hanya bisa dinilai di HP sungguhan.
 
 **Gerak yang dipasang:** pindah halaman dan tab memudar sambil bergeser sedikit, baris daftar masuk dan keluar halus, lembar naik dan turun, catatan terbang ke tab Catat, grafik Beranda tergambar satu kali, dan kalimat "yang kurang" bergoyang 4 dp. Semuanya diam saat "Kurangi animasi" aktif.

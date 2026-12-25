@@ -8,6 +8,9 @@ import app.kloply.mesin.AturanStatus
 /** [kode] disimpan di HP. */
 enum class ModeTampilan(val kode: String) { TERANG("terang"), GELAP("gelap") }
 
+/** [IKUT_HP] sampai sakelarnya disentuh. [NYALA] adalah pilihan pengguna sendiri, jadi berlaku walau getar sentuhan HP-nya mati. */
+enum class PilihanGetar { IKUT_HP, NYALA, MATI }
+
 /** Pilihan pengguna di Lainnya. Setiap perubahan langsung berlaku dan tersimpan di HP. */
 class Setelan(private val simpanan: SimpananDraf) {
     private var isi by mutableStateOf(simpanan.baca())
@@ -33,9 +36,16 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["kurangi_gerak"] != null
         set(v) = tulis("kurangi_gerak", if (v) "1" else null)
 
-    var getar: Boolean
-        get() = isi["tanpa_getar"] == null
-        set(v) = tulis("tanpa_getar", if (v) null else "1")
+    var getar: PilihanGetar
+        get() = when {
+            isi["tanpa_getar"] != null -> PilihanGetar.MATI
+            isi["getar_nyala"] != null -> PilihanGetar.NYALA
+            else -> PilihanGetar.IKUT_HP
+        }
+        set(v) {
+            tulis("tanpa_getar", "1".takeIf { v == PilihanGetar.MATI })
+            tulis("getar_nyala", "1".takeIf { v == PilihanGetar.NYALA })
+        }
 
     /** Pengingat hitung stok lewat notifikasi HP. Mati sampai pengguna menyalakannya (kebijakan IZN-7). */
     var ingatkan: Boolean

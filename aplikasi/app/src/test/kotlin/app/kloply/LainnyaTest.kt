@@ -263,7 +263,7 @@ class LainnyaTest {
             assertEquals(ModeTampilan.GELAP, mode)
             assertFalse(suara)
             assertTrue(kurangiGerak)
-            assertFalse(getar)
+            assertEquals(PilihanGetar.MATI, getar)
             assertFalse(kaca)
         }
     }
@@ -295,7 +295,14 @@ class LainnyaTest {
         buka(siap())
         gulir("Efek kaca")
         aturan.onNodeWithText("HP-mu sedang mode getar", substring = true).assertIsDisplayed()
-        aturan.onNodeWithText("getar sentuhan mati di pengaturan HP", substring = true).assertIsDisplayed()
+        sakelar("Getaran").assertIsOff()
+        aturan.onNodeWithText("mengikuti pengaturan HP", substring = true).assertIsDisplayed()
+        // Dinyalakan sendiri: berlaku walau getar sentuhan HP-nya mati, dan langsung terasa di sakelarnya.
+        val motor = shadowOf(konteks.getSystemService(Vibrator::class.java))
+        assertFalse(motor.isVibrating)
+        sakelar("Getaran").performClick().assertIsOn()
+        assertTrue(motor.isVibrating)
+        aturan.onNodeWithText("getar halus saat ada aksi", substring = true).assertIsDisplayed()
         sakelar("Suara").performClick()
         aturan.onNodeWithText("aplikasi tanpa bunyi", substring = true).assertIsDisplayed()
     }

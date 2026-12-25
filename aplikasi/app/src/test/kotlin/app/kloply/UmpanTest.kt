@@ -1,12 +1,12 @@
 package app.kloply
 
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -28,7 +28,9 @@ import app.kloply.tema.IsianUang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.angkaUang
-import app.kloply.tema.konstantaGetar
+import app.kloply.tema.GetarHp
+import app.kloply.tema.Rasa
+import app.kloply.tema.rasa
 import app.kloply.tema.wav
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -192,17 +194,46 @@ class UmpanTest {
         }
     }
 
-    /** Setiap getar yang dipakai ada di semua Android yang didukung: 8 sampai 16. */
-    @Test fun getarAdaDiSemuaAndroid() {
-        val mulai = mapOf(
-            HapticFeedbackConstants.VIRTUAL_KEY to 5, HapticFeedbackConstants.LONG_PRESS to 3, HapticFeedbackConstants.CONTEXT_CLICK to 23,
-            HapticFeedbackConstants.CONFIRM to 30, HapticFeedbackConstants.REJECT to 30, HapticFeedbackConstants.SEGMENT_TICK to 34,
-            HapticFeedbackConstants.TOGGLE_ON to 34, HapticFeedbackConstants.TOGGLE_OFF to 34,
-        )
-        val dipakai = Bunyi.entries.mapNotNull { it.getar }.toSet()
-        for (versi in 26..36) dipakai.forEach { assertTrue(mulai.getValue(konstantaGetar(it, versi)!!) <= versi, "$it di $versi") }
-        // Aksi yang berhasil selalu terasa.
+    /** Laporan pemilik, 25 Des 2026: getarnya tidak terasa di HP yang getar sentuhannya mati, walau sakelarnya dinyalakan. */
+    @Test fun sakelarGetarMengalahkanPengaturanHp() {
+        var pilihan = PilihanGetar.IKUT_HP
+        var hp = true
+        val terasa = mutableListOf<Pair<Rasa, Boolean>>()
+        val diam = object : HapticFeedback { override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit }
+        val getar = GetarHp(diam, { pilihan }, { hp }) { r, paksa -> terasa += r to paksa }
+        fun coba() = terasa.apply { clear(); getar.performHapticFeedback(HapticFeedbackType.Confirm) }.toList()
+
+        assertEquals(listOf(Rasa.KLIK to false), coba())
+        hp = false
+        assertTrue(coba().isEmpty())
+        pilihan = PilihanGetar.NYALA
+        assertEquals(listOf(Rasa.KLIK to true), coba())
+        hp = true
+        pilihan = PilihanGetar.MATI
+        assertTrue(coba().isEmpty())
+    }
+
+    @Test fun pilihanGetarTersimpan() {
+        val simpanan = object : SimpananDraf {
+            var isi = mapOf<String, String>()
+            override fun baca() = isi
+            override fun tulis(isi: Map<String, String>) { this.isi = isi }
+        }
+        assertEquals(PilihanGetar.IKUT_HP, Setelan(simpanan).getar)
+        listOf(PilihanGetar.NYALA, PilihanGetar.MATI, PilihanGetar.NYALA, PilihanGetar.IKUT_HP).forEach {
+            Setelan(simpanan).getar = it
+            assertEquals(it, Setelan(simpanan).getar)
+        }
+    }
+
+    /** Aksi yang berhasil selalu terasa, dan setiap getar punya pola sendiri untuk HP yang tidak mengenal efek bawaan. */
+    @Test fun setiapAksiPunyaGetar() {
         listOf(Bunyi.SIMPAN, Bunyi.TAMBAH, Bunyi.HAPUS, Bunyi.KIRIM, Bunyi.SETUJUI).forEach { assertEquals(HapticFeedbackType.Confirm, it.getar) }
+        Bunyi.entries.mapNotNull { it.getar }.forEach { assertTrue(rasa(it) != null, "$it") }
+        Rasa.entries.forEach { r ->
+            assertEquals(r.jeda.size, r.kuat.size)
+            assertTrue(r.jeda.sum() <= 200, "$r terlalu panjang")
+        }
     }
 
     @Test fun bunyiYangSamaTidakBerulangTerus() {

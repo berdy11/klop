@@ -5,10 +5,13 @@
          INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk; dan link hitung, hanya
          setelah pengguna membagikannya.
          POST_NOTIFICATIONS dan RECEIVE_BOOT_COMPLETED: pengingat hitung stok, hanya bila pengguna menyalakannya. Yang kedua
-         memasang lagi jadwalnya setelah HP dinyalakan ulang. -->
+         memasang lagi jadwalnya setelah HP dinyalakan ulang.
+         VIBRATE: getar halus saat ada aksi. Diberikan saat dipasang, tanpa dialog. Getar bawaan sistem tidak butuh izin, tetapi
+         tidak terasa di sebagian HP dan tidak bisa dinyalakan pengguna dari Kloply. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="false"

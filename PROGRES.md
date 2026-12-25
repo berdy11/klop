@@ -37,7 +37,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Bisa dikerjakan agen
 
-**Sedang berjalan:** uji lengkap di `main`, rakitan 51794603400. Lihat hasilnya dengan `gh run view`, betulkan bila ada yang gagal, lalu hapus baris ini.
+**Sedang berjalan:** getar milik Kloply sendiri di cabang `getar-sendiri` (laporan pemilik: getar dan bunyi tidak terasa di HP). Selesai bila lolos uji, digabung ke `main`, dan APK-nya dikirim.
 
 **Fitur besar yang belum ada**
 - **Cabang dan kepala cabang:** ganti cabang, Pindah bahan, undangan. Rancangan di `desain/04_banyak_cabang.md`. Butuh data per cabang di HP dan server; cabang dirujuk dengan ID dan ditandai tutup, bukan dihapus. Belum diputuskan: catatan kepala cabang langsung mengubah stok, atau menunggu cabang asal? Membukanya bergantung pada paket.

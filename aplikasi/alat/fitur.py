@@ -34,7 +34,8 @@ def getaran():
     """Banyaknya getar yang tercatat sistem atas nama Kloply."""
     s = adb("shell", "dumpsys", "vibrator_manager" if VERSI >= 31 else "vibrator", cek=False)
     (HASIL / "getar.txt").write_text(s, encoding="utf-8")
-    return len([b for b in s.splitlines() if PAKET in b])
+    # Getar yang ditolak sistem juga tercatat, dengan status "ignored".
+    return len([b for b in s.splitlines() if PAKET in b and "ignored" not in b.lower()])
 
 
 def bunyi():
@@ -45,6 +46,21 @@ def bunyi():
     milik = set(re.findall(rf"new player piid:(\d+) uid/pid:{uid.group(1)}/", s))
     # Android 14 menulis "event:started", yang sebelumnya "state:started".
     return len([1 for p in re.findall(r"player piid:(\d+) (?:event|state):started", s) if p in milik])
+
+
+def getarSentuhan(nyala):
+    adb("shell", "settings", "put", "system", "haptic_feedback_enabled", "1" if nyala else "0"); time.sleep(1)
+
+
+def getarSendiri():
+    """HP yang getar sentuhannya mati: diam sampai pengguna menyalakan Getaran di Kloply (laporan pemilik, 25 Des 2026)."""
+    getarSentuhan(False)
+    tab("Beranda"); tab("Lainnya"); geser(1700, 700); time.sleep(1); potret("getar_ikut_hp")
+    g = getaran(); ketuk("Efek kaca"); ketuk("Efek kaca"); time.sleep(.8)
+    periksa("getar mengikuti HP yang mati", getaran() == g, f"{getaran() - g}")
+    terasa("sakelar Getaran dinyalakan", lambda: ketuk("Getaran"), bersuara=False); potret("getar_dinyalakan")
+    terasa("sakelar setelah Getaran dinyalakan", lambda: ketuk("Efek kaca"), bersuara=False)
+    ketuk("Efek kaca"); getarSentuhan(True)
 
 
 def terasa(judul, aksi, bersuara=True):
@@ -114,6 +130,8 @@ def umpan():
     MOTOR = cari("Getaran") is not None
     terasa("sakelar Efek kaca", lambda: ketuk("Efek kaca"))
     ketuk("Efek kaca")
+    if MOTOR:
+        getarSendiri()
     tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); potret("belanja")
     terasa("tombol tambah", lambda: ketuk("Tambah 1", wajib=False, kali=1) or ketuk("Tambah"), bersuara=False)
     ketuk("Tutup", persis=True, wajib=False)

@@ -42,6 +42,7 @@ import app.kloply.JenisUsaha
 import app.kloply.KeadaanCadangan
 import app.kloply.ModeTampilan
 import app.kloply.Pengingat
+import app.kloply.PilihanGetar
 import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
@@ -63,7 +64,8 @@ import app.kloply.tema.TombolBahaya
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.adaMotorGetar
 import app.kloply.tema.bunyiTertahan
-import app.kloply.tema.getarTertahan
+import app.kloply.tema.getarSentuhanHp
+import app.kloply.tema.hematBaterai
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import app.kloply.tema.skalaGerakHp
@@ -187,17 +189,26 @@ fun LayarLainnya(
                 // Dibaca lagi setiap kali layarnya kembali di depan, misalnya setelah tombol senyap ditekan.
                 val didepan = LocalWindowInfo.current.isWindowFocused
                 val bunyiDiam = remember(didepan) { bunyiTertahan(konteks) }
-                val getarDiam = remember(didepan) { getarTertahan(konteks) }
+                val getarHp = remember(didepan) { getarSentuhanHp(konteks) }
+                val hemat = remember(didepan) { hematBaterai(konteks) }
                 BarisSakelar(
                     stringResource(R.string.lain_suara),
                     stringResource(if (setelan.suara) bunyiDiam ?: R.string.lain_suara_aktif else R.string.lain_suara_mati),
                     setelan.suara, { setelan.suara = it },
                 )
                 if (remember { adaMotorGetar(konteks) }) {
+                    val nyala = setelan.getar == PilihanGetar.NYALA || setelan.getar == PilihanGetar.IKUT_HP && getarHp
                     BarisSakelar(
                         stringResource(R.string.lain_getar),
-                        stringResource(if (setelan.getar) getarDiam ?: R.string.lain_getar_aktif else R.string.lain_getar_mati),
-                        setelan.getar, { setelan.getar = it },
+                        stringResource(
+                            when {
+                                setelan.getar == PilihanGetar.MATI -> R.string.lain_getar_mati
+                                !nyala -> R.string.lain_getar_hp
+                                hemat -> R.string.lain_getar_hemat
+                                else -> R.string.lain_getar_aktif
+                            },
+                        ),
+                        nyala, { setelan.getar = if (it) PilihanGetar.NYALA else PilihanGetar.MATI },
                     )
                 }
                 val dariHp = skalaGerakHp(LocalContext.current) == 0f

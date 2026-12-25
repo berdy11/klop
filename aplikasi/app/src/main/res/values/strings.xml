@@ -1061,7 +1061,7 @@
     <string name="lain_gerak_hp">mengikuti pengaturan HP</string>
     <string name="lain_getar">Getaran</string>
     <string name="lain_getar_aktif">getar halus saat ada aksi</string>
-    <string name="lain_getar_hp">belum terasa, getar sentuhan mati di pengaturan HP</string>
+    <string name="lain_getar_hp">mengikuti pengaturan HP</string>
     <string name="lain_getar_hemat">belum terasa, HP-mu sedang hemat baterai</string>
     <string name="lain_getar_mati">aplikasi tanpa getar</string>
     <string name="lain_kaca">Efek kaca</string>

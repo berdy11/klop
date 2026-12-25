@@ -91,6 +91,6 @@ fun ComponentActivity.tampilkan(setelan: Setelan, bunyi: (Bunyi, Int) -> Unit = 
                 SystemBarStyle.auto(ALAS_TERANG, ALAS_GELAP) { gelap },
             )
         }
-        TemaKloply(gelap, setelan.kaca, setelan.getar, bunyi, isi)
+        TemaKloply(gelap, setelan.kaca, { setelan.getar }, bunyi, isi)
     }
 }
