@@ -78,3 +78,15 @@ Keputusan pemilik, 23 Des 2026: **memakai HP dan akun sendiri**. Karyawan lain t
 ## Masih menunggu pemilik
 
 1. Dapur pusat: disarankan setelah versi pertama.
+
+## Rancangan data (26 Des 2026, belum ditulis kodenya) [D]
+
+- **Basis data HP versi 10:** kolom `cabang` di `catatan`, `penjualan`, dan `hitungan` (bawaan "pertama"); batas unik hitungan menjadi (cabang, sampai), jadi tabelnya dibuat ulang lewat salinan sementara; kolom `cabang` dan `ke` di tabel tanda `cadangan`. Tes kenaikannya di `BasisLama.kt`.
+- **`Cabang`, `Pindah`, dan `Terima`** menjadi jenis baru di `Tambahan.kt`. Id cabang di HP sama dengan di server, kecuali "pertama" = cabang tertua di server, termasuk yang sudah ditutup.
+- **Buku** (`BukuCatatan`, `BukuPenjualan`, `BukuHitungan`, `BukuTambahan`) menyimpan semua cabang, tetapi `isi`-nya hanya cabang yang sedang dibuka; cadangan memakai semuanya. Hitungan yang sedang berjalan, isian penjualan, dan link hitung punya simpanan sendiri per cabang.
+- **Dua HP:** ambil kejadian setelah nomor `urut` terakhir, baru kirim. Per kunci, perubahan di HP ini yang belum terkirim menang; selain itu yang terakhir di server. Sidiknya dihitung ulang dari `IsiCadangan`, karena Postgres mengubah urutan isi JSON. Data yang belum dikenal versi ini tidak boleh ikut terhapus.
+- **Bentrok:** hitungan dengan cabang dan batas yang sama digabung per bahan (yang lebih baru dipakai); penjualan yang tanggalnya bertindih memakai yang lebih baru. Keduanya meninggalkan jejak di riwayat perubahan.
+- **Pindah bahan** masuk laporan sebagai catatan masuk dan keluar. Penghapusannya dikirim sebagai jenis aslinya dengan tanda `hapus`, bukan `batal`.
+- **Yang memuat harga jual** (promo, pesan antar, jejak perubahan penjualan) dikirim sebagai `harga_jual`, supaya tidak terbaca kepala cabang.
+- **Menutup cabang** dikirim setelah semua catatannya sampai, karena server menolak catatan untuk cabang yang sudah ditutup.
+- Kepala cabang memerlukan `server/usaha/003_batas_dan_langganan.sql` (cabang `server-langganan`) terpasang lebih dulu.

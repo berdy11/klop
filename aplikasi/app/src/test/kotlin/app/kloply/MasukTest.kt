@@ -327,6 +327,64 @@ class MasukTest {
         aturan.onNodeWithText("Hapus akun?").assertDoesNotExist()
     }
 
+    @Test fun gantiEmailMemintaKodeDariKeduaAlamat() {
+        val hp = Hp(server)
+        val u = hp.berisi()
+        runBlocking { hp.masuk(); hp.kirim(u) }
+        val lama = hp.cadangan.akun.email!!
+        buka(hp, u)
+        fun isi(teks: String) = aturan.onNodeWithContentDescription("Email baru").performTextReplacement(teks)
+        ketuk(lama)
+        aturan.waitForIdle()
+        isi(lama)
+        ketuk("Kirim kode")
+        tampak("Itu emailmu yang sekarang")
+        isi("dipakai@contoh.id")
+        ketuk("Kirim kode")
+        tampak("Email ini sudah dipakai akun Kloply lain.")
+        isi("baru@contoh.id")
+        potretJendela("ganti-email")
+        ketuk("Kirim kode")
+        tampak("Kode dari email baru")
+        kode("999999")
+        ketuk("Lanjut")
+        tampak("Kodenya salah atau sudah lewat 10 menit. Cek lagi, atau kirim ulang.")
+        kode("111111")
+        ketuk("Lanjut")
+        tampak("Kode dari email lama")
+        assertEquals(lama, hp.cadangan.akun.email)
+        potretJendela("ganti-email-kode")
+
+        // Ditutup di tengah jalan: kodenya masih bisa dimasukkan.
+        aturan.onNodeWithContentDescription("Tutup").performClick()
+        aturan.waitForIdle()
+        ketuk("Buka lagi")
+        tampak("Kode dari email lama")
+        kode("222222")
+        ketuk("Lanjut")
+        aturan.waitForIdle()
+        assertEquals("baru@contoh.id", hp.cadangan.akun.email)
+        assertTrue(hp.cadangan.akun.masuk)
+        tampak("Email akunmu sekarang baru@contoh.id")
+    }
+
+    @Test fun akunDitawarkanSetelahLaporanPertama() {
+        val hp = Hp(server)
+        val u = hp.berisi()
+        val h = u.riwayat.terakhir!!
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Simpan cadangan catatanmu").assertDoesNotExist()
+        u.riwayat.taruh(h.copy(id = "lama", sampai = h.sampai.minusDays(7), saat = h.saat.minusSeconds(7 * 86_400)))
+        aturan.waitForIdle()
+        gulir("Simpan cadangan catatanmu")
+        potret("beranda-ajakan-akun")
+        ketuk("Tidak usah")
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Simpan cadangan catatanmu").assertDoesNotExist()
+        assertTrue(u.setup.tanpaAkun)
+    }
+
     @Test fun tanpaKunciServerAkunTidakDitawarkan() {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, null) } }

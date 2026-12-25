@@ -119,6 +119,7 @@ import app.kloply.tema.tanya
 import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import kotlinx.coroutines.withContext
@@ -198,6 +199,10 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
     if (link != null) {
         val hidup = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { link.ikuti() } }
+        LaunchedEffect(Unit) {
+            val kabar = KabarLink(konteks, sambungan)
+            snapshotFlow { Triple(setelan.kabari, link.aktif, link.kiriman.size) }.collect { (nyala, aktif, ada) -> kabar.atur(nyala, aktif, ada) }
+        }
     }
     var masuk by rememberSaveable { mutableStateOf(false) }
     // Hanya sekali, untuk pengguna baru. Kembali dari persiapan ke perkenalan tidak mengulangnya.
@@ -319,7 +324,9 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         val kini = daftar.menu(resepId) ?: return
         if (lama == null || lama.resep == kini.resep && lama.hasil == kini.hasil) return
         umpan(Bunyi.SIMPAN)
+        val lepasTanda = usaha.tandaiResep(listOf(lama))
         kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
+            lepasTanda()
             daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, hasil = lama.hasil, contoh = lama.contoh)) }
         }
     }
@@ -339,7 +346,11 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         val kini = daftar.bahan(id) ?: return
         if (lama.buatan == kini.buatan) return
         umpan(Bunyi.SIMPAN)
-        kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) { daftar.taruh(lama) }
+        val lepasTanda = usaha.tandaiResep(daftar.menu.filter { m -> m.resep.any { it.bahanId == id } })
+        kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
+            lepasTanda()
+            daftar.taruh(lama)
+        }
     }
 
     fun bukaJual(i: IsianJual) {
@@ -422,6 +433,19 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         }
     }
 
+    // Dari notifikasi hitungan karyawan. Kirimannya baru diambil begitu aplikasinya terbuka.
+    LaunchedEffect(titipan.keSetuju) {
+        val link = usaha.link
+        if (titipan.keSetuju && link != null) {
+            if (halaman == Halaman.TAB) {
+                pindahTab(Tab.HITUNG)
+                val ada = withTimeoutOrNull(TUNGGU_KIRIMAN) { snapshotFlow { link.kiriman.isNotEmpty() }.first { it } }
+                if (ada == true && halaman == Halaman.TAB && tab == Tab.HITUNG) halaman = Halaman.SETUJU
+            }
+        }
+        titipan.keSetuju = false
+    }
+
     fun tampilkanContoh(ya: Boolean) {
         simpan.removeState(Tab.BERANDA)
         lihatContoh = ya
@@ -444,7 +468,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         halaman = Halaman.TAB
     }
 
-    fun setujui(p: PilihanLink, pilih: Map<Int, Int>, sampai: LocalDate) {
+    fun setujui(p: PilihanLink, pilih: Map<Int, PilihAngka>, sampai: LocalDate) {
         val link = usaha.link ?: return
         menyetujui = true
         lingkup.launch {
@@ -456,7 +480,13 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             val hasil = p.hasil(pilih)
             val lama = usaha.riwayat.untuk(sampai)
             val baru = usaha.riwayat.setujui(hasil, sampai)
-            val lepasJejak = lama?.let { usaha.tambahan.diubah(it, baru) }
+            val lepasJejak = listOfNotNull(
+                lama?.let { usaha.tambahan.diubah(it, baru) },
+                // Angka karyawan yang dibetulkan sebelum disetujui ikut tercatat di riwayat perubahan.
+                hasil.dibetulkan.takeIf { it.isNotEmpty() }?.let { asli ->
+                    usaha.tambahan.diubah(baru.copy(isi = baru.isi.mapNotNull { b -> asli[b.bahanId]?.let { b.copy(jumlah = it) } }), baru)
+                },
+            )
             val dilepas = link.lepas()
             lingkup.launch { link.bersihkan() }
             simpan.removeState(Tab.BERANDA)
@@ -465,7 +495,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             umpan(Bunyi.SETUJUI)
             kabari(if (hasil.oleh.isEmpty()) teks.getString(R.string.setuju_jadi_tanpa_nama) else teks.getString(R.string.setuju_jadi, sebutNama(teks, hasil.oleh))) {
                 if (lama == null) usaha.riwayat.hapus(baru) else usaha.riwayat.taruh(lama)
-                lepasJejak?.invoke()
+                lepasJejak.forEach { it() }
                 dilepas?.let(link::kembalikan)
             }
         }
@@ -730,10 +760,11 @@ fun KerangkaTab(
                     onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
                     onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam, periode = usaha.periode, laporanUntuk = usaha::laporanUntuk,
                     kiriman = usaha.link?.kiriman.orEmpty(), onSetuju = onSetuju, onCocok = onCocok, setup = usaha.setup,
+                    onMasuk = onMasuk.takeIf { usaha.cadangan?.akun?.masuk == false },
                 )
                 Tab.HITUNG -> LayarHitung(
                     usaha.hitungan, usaha.riwayat, usaha.daftar, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },
-                    link = usaha.link, onBagikan = onBagikan, onSetuju = onSetuju, tambahan = usaha.tambahan,
+                    link = usaha.link, onBagikan = onBagikan, onSetuju = onSetuju, tambahan = usaha.tambahan, setelan = usaha.setelan,
                 )
                 Tab.CATAT -> LayarCatat(
                     usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ }, onCocok = onCocok,

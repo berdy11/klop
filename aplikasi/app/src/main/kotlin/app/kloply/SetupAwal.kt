@@ -70,6 +70,11 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         get() = isi["tanpa_lengkap"] != null
         set(v) = tulis("tanpa_lengkap", if (v) "1" else null)
 
+    /** Ajakan membuat akun di Beranda sudah ditolak. Akunnya tetap ada di Lainnya. */
+    var tanpaAkun: Boolean
+        get() = isi["tanpa_akun"] != null
+        set(v) = tulis("tanpa_akun", if (v) "1" else null)
+
     var langkah: LangkahSetup
         get() = LangkahSetup.entries.find { it.name == isi["langkah"] } ?: LangkahSetup.USAHA
         set(v) = tulis("langkah", v.name)

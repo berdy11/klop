@@ -42,6 +42,8 @@ class TitipanImpor : ViewModel() {
     var isian by mutableStateOf<IsianImpor?>(null)
     /** Datang dari pengingat hitung stok. */
     var keHitung by mutableStateOf(false)
+    /** Datang dari notifikasi hitungan karyawan. */
+    var keSetuju by mutableStateOf(false)
 }
 
 /** Selalu menyebut jalan keluarnya, bukan hanya masalahnya. */

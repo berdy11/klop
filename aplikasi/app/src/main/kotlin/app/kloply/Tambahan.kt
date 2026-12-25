@@ -48,6 +48,7 @@ sealed interface Tambahan {
                 "antar" -> SetelanAntar(
                     Instant.ofEpochMilli(o.getLong("saat")), PesanAntar(o.getDouble("bagian"), o.getDouble("potongan"), o.getDouble("naik")),
                 )
+                "ganti" -> GantiResep(id, Instant.ofEpochMilli(o.getLong("saat")))
                 else -> null
             }
         }
@@ -63,6 +64,7 @@ val Tambahan.kunci: String
         is Perubahan -> "ubah:$id"
         is Promo -> "promo:$id"
         is SetelanAntar -> "antar:$id"
+        is GantiResep -> "ganti:$id"
     }
 
 /** Hasil timbang satu bahan untuk beberapa porsi. [resep]: takaran per porsi di resep saat diuji. */
@@ -144,6 +146,11 @@ data class SetelanAntar(override val saat: Instant, val isi: PesanAntar) : Tamba
     override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("bagian", isi.bagian).put("potongan", isi.potongan).put("naik", isi.naik)
 }
 
+/** Kapan resep satu menu yang sudah terjual terakhir diganti, supaya Rapor Menu bisa menyebutkannya. [id]: id menunya. */
+data class GantiResep(override val id: String, override val saat: Instant) : Tambahan {
+    override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli())
+}
+
 interface SimpananTambahan {
     fun bacaTambahan(): List<Tambahan>
     fun simpanTambahan(t: Tambahan)
@@ -214,6 +221,19 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, private val j
     fun diubah(lama: List<Penjualan>, baru: List<Penjualan>): () -> Unit {
         fun Penjualan.keadaan() = Keadaan(porsi.toDouble(), "porsi", rupiah, rentang.dari)
         return jejak(lama.mapNotNull { l -> perubahan(Perubahan.JUAL, "", l.keadaan(), baru.find { it.rentang.bentrok(l.rentang) }?.keadaan()) })
+    }
+
+    val gantiResep: List<GantiResep> get() = daftar.filterIsInstance<GantiResep>()
+
+    /** Hasilnya mengembalikan tanda sebelumnya. */
+    fun tandaiResep(menuId: List<String>): () -> Unit {
+        val lama = gantiResep.filter { it.id in menuId }
+        val baru = menuId.map { GantiResep(it, sekarang()) }
+        baru.forEach(::simpan)
+        return {
+            baru.forEach(::hapus)
+            lama.forEach(::simpan)
+        }
     }
 
     /** Uji terakhir untuk tiap menu yang memakai bahan ini. */

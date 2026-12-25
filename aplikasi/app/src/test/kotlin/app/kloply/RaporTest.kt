@@ -107,6 +107,17 @@ class RaporTest {
         assertEquals(12_000, r.hasil.menu.first().menu.untung)
     }
 
+    @Test fun resepYangDigantiDisebutkan() {
+        val terjual = listOf(jual(duaMinggu, aren to 300, teh to 0, pandan to 40))
+        fun diganti(vararg isi: Pair<Menu, LocalDate>) =
+            susunRapor(Kelompok.KOPI, duaMinggu, terjual, DaftarMenu(MenuR(semua), BukuCatatan(CatatanR)), gantiResep = isi.associate { (m, t) -> m.id to t }).resepDiganti
+        assertTrue(diganti().isEmpty())
+        // Diganti sebelum atau pada hari pertama rentangnya: semua porsinya memakai resep yang sekarang.
+        assertTrue(diganti(aren to des(5)).isEmpty())
+        // Yang tidak terjual tidak perlu disebut; yang diganti setelah rentangnya tetap memengaruhi modalnya.
+        assertEquals(listOf("Aren" to des(14), "Pandan" to des(20)), diganti(aren to des(14), teh to des(14), pandan to des(20)))
+    }
+
     @Test fun penjualanSebelumHargaDiisiMemakaiHargaSekarang() {
         val dulu = aren.copy(hargaJual = null)
         val r = rapor(listOf(jual(duaMinggu, dulu to 300, teh to 260, pandan to 40)))

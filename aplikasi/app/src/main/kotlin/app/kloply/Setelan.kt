@@ -53,6 +53,11 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["ingatkan"] != null
         set(v) = tulis("ingatkan", if (v) "1" else null)
 
+    /** Notifikasi saat hitungan karyawan masuk. Mati sampai pengguna menyalakannya (kebijakan IZN-7). */
+    var kabari: Boolean
+        get() = isi["kabari"] != null
+        set(v) = tulis("kabari", if (v) "1" else null)
+
     var pernahMintaNotifikasi: Boolean
         get() = isi["minta_notifikasi"] != null
         set(v) = tulis("minta_notifikasi", if (v) "1" else null)

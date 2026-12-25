@@ -44,6 +44,7 @@ import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.LinkHitung
 import app.kloply.R
+import app.kloply.Setelan
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
@@ -91,6 +92,7 @@ fun LayarHitung(
     onBagikan: () -> Unit = {},
     onSetuju: () -> Unit = {},
     tambahan: BukuTambahan = remember { BukuTambahan() },
+    setelan: Setelan? = null,
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -197,7 +199,7 @@ fun LayarHitung(
             }
         }
         if (link != null && linkBerlaku) {
-            item { KartuLinkAktif(link, zona, tepi.padding(top = 12.dp)) { membatalkan = true } }
+            item { KartuLinkAktif(link, zona, tepi.padding(top = 12.dp), setelan) { membatalkan = true } }
         }
         if (hitungan.total > 0) {
             item { JudulBagian(stringResource(R.string.hitung_wajib), tepi) }

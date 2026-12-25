@@ -42,7 +42,6 @@ import app.kloply.HasilBuka
 import app.kloply.JenisUsaha
 import app.kloply.KeadaanCadangan
 import app.kloply.ModeTampilan
-import app.kloply.Pengingat
 import app.kloply.PilihanGetar
 import app.kloply.R
 import app.kloply.Setelan
@@ -78,7 +77,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, KELUAR, HAPUS, BAHASA }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang dan langganan menyusul
@@ -105,6 +104,8 @@ fun LayarLainnya(
     var terbuka by rememberSaveable { mutableStateOf<LembarLain?>(null) }
     // Ketikan nama atau batas. Tetap ada setelah lembarnya tertutup, supaya bisa dibuka lagi (butir 86).
     var ketikan by rememberSaveable { mutableStateOf("") }
+
+    var gantiEmail by rememberSaveable(stateSaver = IsianGantiEmail.Penyimpan) { mutableStateOf<IsianGantiEmail?>(null) }
 
     // Null selama filenya dibaca.
     var dibaca by remember { mutableStateOf<HasilBuka?>(null) }
@@ -167,12 +168,13 @@ fun LayarLainnya(
                 if (akun != null) {
                     BarisBuka(
                         stringResource(R.string.akun_judul), akun.email.takeIf { akun.masuk } ?: stringResource(R.string.akun_belum),
-                        if (akun.masuk) null else onMasuk,
+                        if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
                 }
                 BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
                 BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
                 BarisPengingat(setelan)
+                if (usaha.link != null) BarisKabari(setelan)
                 BarisBuka(
                     stringResource(R.string.lain_batas),
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
@@ -336,6 +338,20 @@ fun LayarLainnya(
         LembarLain.PILIH -> if (cadangan?.keadaan == KeadaanCadangan.MEMILIH) {
             LembarPilih(cadangan, usaha::untukCadangan, zona, { terbuka = null }) { terbuka = null }
         }
+        LembarLain.EMAIL -> gantiEmail?.let { i ->
+            if (cadangan != null) LembarGantiEmail(
+                cadangan, i,
+                onTutup = {
+                    terbuka = null
+                    if (i.email.isBlank()) gantiEmail = null
+                    else kabari(teks.getString(R.string.ganti_email_belum), R.string.catat_buka_lagi) { terbuka = LembarLain.EMAIL }
+                },
+            ) { baru ->
+                terbuka = null
+                umpan(Bunyi.SETUJUI)
+                lingkup.launch { pesan.showSnackbar(teks.getString(R.string.ganti_email_jadi, baru)) }
+            }
+        }
         LembarLain.KELUAR -> if (cadangan != null) {
             LembarKeluar(cadangan, { terbuka = null }) {
                 simpan(LembarLain.KELUAR) {
@@ -359,19 +375,6 @@ fun LayarLainnya(
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
         LembarLain.BAHASA -> LembarBahasa({ terbuka = null }) { baru -> simpan(LembarLain.BAHASA) { layar?.pakaiBahasa(baru, setelan) } }
     } }
-}
-
-/** Yang tampil mati adalah yang benar-benar tidak akan berbunyi, juga bila yang mematikannya HP-nya. */
-@Composable
-private fun BarisPengingat(setelan: Setelan) {
-    val konteks = LocalContext.current
-    val didepan = LocalWindowInfo.current.isWindowFocused
-    val tertahan = if (setelan.ingatkan) remember(didepan) { Pengingat(konteks.applicationContext).tertahan() } else null
-    BarisSakelar(
-        stringResource(R.string.lain_ingat),
-        stringResource(tertahan ?: if (setelan.ingatkan) R.string.lain_ingat_aktif else R.string.lain_ingat_mati),
-        setelan.ingatkan && tertahan == null, pengaturPengingat(setelan),
-    )
 }
 
 @Composable

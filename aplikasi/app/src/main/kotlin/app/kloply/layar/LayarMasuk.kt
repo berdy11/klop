@@ -1,6 +1,7 @@
 package app.kloply.layar
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,14 +74,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class Proses(val teks: Int) {
+internal enum class Proses(val teks: Int) {
     KIRIM(R.string.masuk_mengirim),
     PERIKSA(R.string.masuk_memeriksa),
     ULANG(R.string.masuk_mengirim_ulang),
     SAMBUNG(R.string.masuk_menyambung),
 }
 
-private const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan butir 61
+internal const val JEDA_KODE = 60_000L // batas Supabase per email; juga aturan butir 61
 
 /**
  * Masuk dengan kode dari email. Daftar memakai langkah yang sama. Tombol Google menyusul setelah penyedianya diatur;
@@ -228,7 +229,7 @@ fun LayarMasuk(cadangan: Cadangan, isi: () -> IsiCadangan, onTutup: () -> Unit, 
 }
 
 @Composable
-private fun LembarKode(
+internal fun LembarKode(
     tujuan: String,
     kode: String,
     onKode: (String) -> Unit,
@@ -240,6 +241,8 @@ private fun LembarKode(
     cocok: Boolean,
     onTutup: () -> Unit,
     onUlang: () -> Unit,
+    @StringRes judul: Int = R.string.kode_judul,
+    @StringRes tombol: Int = R.string.masuk_tombol,
     onMasuk: () -> Unit,
 ) {
     val w = Kloply.warna
@@ -259,13 +262,13 @@ private fun LembarKode(
         }
     }
     Lembar(
-        stringResource(R.string.kode_judul), stringResource(R.string.kode_ket, tujuan), onTutup,
+        stringResource(judul), stringResource(R.string.kode_ket, tujuan), onTutup,
         kaki = {
             val kabar = gangguan ?: R.string.kode_tidak_ada.takeIf { tanpaKode }
             Kabar(kabar, proses)
             if (kabar == null) Kurangnya(if (siap) null else stringResource(R.string.kode_kurang), diminta)
             TombolUtama(
-                stringResource(proses?.takeIf { it != Proses.ULANG }?.teks ?: if (cocok) R.string.umum_coba_lagi else R.string.masuk_tombol),
+                stringResource(proses?.takeIf { it != Proses.ULANG }?.teks ?: if (cocok) R.string.umum_coba_lagi else tombol),
                 Modifier.fillMaxWidth(), siap, proses != null && proses != Proses.ULANG,
             ) {
                 if (siap) {
@@ -310,7 +313,7 @@ private fun LembarKode(
 
 /** Yang gagal dan apa yang bisa dilakukan, atau kabar bahwa sinyalnya lambat setelah 10 detik (butir 61). */
 @Composable
-private fun Kabar(gangguan: Int?, proses: Proses?) {
+internal fun Kabar(gangguan: Int?, proses: Proses?) {
     val w = Kloply.warna
     var lambat by remember(proses) { mutableStateOf(false) }
     LaunchedEffect(proses) {

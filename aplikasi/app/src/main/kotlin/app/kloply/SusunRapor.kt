@@ -37,6 +37,8 @@ data class RaporKelompok(
     val hargaTercatat: Map<String, Long> = emptyMap(),
     /** Uang yang diterima dari tiap rupiah harga jual; di bawah 1 bila ada potongan pesan antar. */
     val sisa: Double = 1.0,
+    /** Menu yang resepnya diganti setelah rentang ini mulai. Modalnya memakai resep yang sekarang. */
+    val resepDiganti: List<Pair<String, LocalDate>> = emptyList(),
 )
 
 /** Syarat tampil Rapor Menu, aturan Kloply [D] (01_mekanisme.md §10): dua akhir pekan ikut terhitung. */
@@ -59,6 +61,8 @@ fun susunRapor(
     daftar: DaftarMenu,
     antar: PesanAntar? = null,
     promo: List<Promo> = emptyList(),
+    /** Id menu dan tanggal resepnya terakhir diganti. */
+    gantiResep: Map<String, LocalDate> = emptyMap(),
 ): RaporKelompok {
     val menu = daftar.menu.filter { it.kelompok == kelompok }
     val dariId = menu.associateBy { it.id }
@@ -129,5 +133,6 @@ fun susunRapor(
             else -> null
         },
         belumLengkap, berubah, menu.filter { it.id !in jumlah }.map { it.nama }, contoh, dibagi, tercatat, sisa,
+        lengkap.filter { it.terjual > 0 }.mapNotNull { m -> gantiResep[m.id]?.takeIf { it > rentang.dari }?.let { m.nama to it } },
     )
 }

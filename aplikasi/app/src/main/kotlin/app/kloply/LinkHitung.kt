@@ -2,6 +2,7 @@ package app.kloply
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.duaDesimal
@@ -47,8 +48,8 @@ data class LinkAktif(
     val tutup: Boolean = false,
 )
 
-/** Yang dipakai dari satu link, untuk disimpan sebagai hitungan. */
-data class HasilLink(val isi: List<Terhitung>, val oleh: List<String>)
+/** Yang dipakai dari satu link, untuk disimpan sebagai hitungan. [dibetulkan]: angka karyawan yang diganti pemilik, per id bahan. */
+data class HasilLink(val isi: List<Terhitung>, val oleh: List<String>, val dibetulkan: Map<String, Double> = emptyMap())
 
 /** Satu bahan yang sudah dihitung, dan kapan menghitungnya. */
 data class Terhitung(val bahan: BahanHitung, val jumlah: Double, val saat: Instant)
@@ -337,25 +338,71 @@ class LinkHitung(
 fun linkHitung(server: Sambungan?, simpanan: SimpananDraf, alamat: String = BuildConfig.HITUNG_ALAMAT): LinkHitung? =
     if (server == null || alamat.isEmpty()) null else LinkHitung(server, alamat, simpanan)
 
+/** Angka satu bahan yang ditentukan pemilik. */
+sealed interface PilihAngka {
+    data class Dari(val kiriman: Int) : PilihAngka
+
+    /** Masing-masing menghitung sebagian, misalnya satu orang di kulkas dan satu lagi di gudang. */
+    data object Dijumlah : PilihAngka
+
+    data class Ditulis(val jumlah: Double) : PilihAngka
+
+    companion object {
+        val Penyimpan = listSaver<Map<Int, PilihAngka>, String>(
+            save = { m -> m.map { (i, p) -> "$i:" + when (p) { is Dari -> "d${p.kiriman}"; Dijumlah -> "j"; is Ditulis -> "t${p.jumlah}" } } },
+            restore = { l ->
+                l.associate { s ->
+                    val isi = s.substringAfter(':')
+                    s.substringBefore(':').toInt() to when (isi[0]) { 'd' -> Dari(isi.drop(1).toInt()); 't' -> Ditulis(isi.drop(1).toDouble()); else -> Dijumlah }
+                }
+            },
+        )
+    }
+}
+
 /**
  * Angka yang dipakai kalau linknya diisi lebih dari satu orang. Yang hanya dihitung satu orang, atau angkanya sama, langsung
- * dipakai; selebihnya pemilik yang memilih, tanpa pilihan awal (desain/03_audit_bagaimana_jika.md).
+ * dipakai; selebihnya pemilik yang memilih, tanpa pilihan awal (desain/03_audit_bagaimana_jika.md). Semua angka bisa dibetulkan
+ * pemilik sebelum disetujui.
  */
 class PilihanLink(val link: LinkAktif, val kiriman: List<KirimanLink>) {
     /** Nomor bahan yang angkanya berbeda antar pengirim. */
     val beda: List<Int> = link.bahan.indices.filter { i -> kiriman.mapNotNull { it.jumlah[i] }.distinct().size > 1 }
 
-    /** Banyaknya bahan yang dihitung minimal satu orang. */
-    val terisi: Int = link.bahan.indices.count { i -> kiriman.any { it.jumlah[i] != null } }
+    private fun penghitung(bahan: Int) = kiriman.filter { it.jumlah[bahan] != null }
 
-    /** Kiriman yang dipakai untuk satu bahan. Null berarti belum dihitung, atau belum dipilih. */
-    fun pakai(bahan: Int, pilih: Map<Int, Int>): KirimanLink? =
-        if (bahan in beda) pilih[bahan]?.let(kiriman::getOrNull) else kiriman.lastOrNull { it.jumlah[bahan] != null }
+    /** Banyaknya bahan yang sudah ada angkanya, termasuk yang masih harus dipilih. */
+    fun terisi(pilih: Map<Int, PilihAngka>): Int = link.bahan.indices.count { it in beda || nilai(it, pilih) != null }
 
-    fun belumDipilih(pilih: Map<Int, Int>): Int = beda.count { pilih[it] == null }
+    /** Angka karyawan yang langsung dipakai. Null berarti belum dihitung, atau angkanya berbeda-beda. */
+    fun asli(bahan: Int): Double? = if (bahan in beda) null else penghitung(bahan).lastOrNull()?.jumlah?.get(bahan)
 
-    fun hasil(pilih: Map<Int, Int>): HasilLink {
-        val dipakai = link.bahan.indices.mapNotNull { i -> pakai(i, pilih)?.let { k -> k.jumlah[i]?.let { Terhitung(link.bahan[i], it, k.saat) to k.nama } } }
-        return HasilLink(dipakai.map { it.first }, dipakai.map { it.second }.filter { it.isNotEmpty() }.distinct())
+    fun dijumlah(bahan: Int): Double = duaDesimal(penghitung(bahan).sumOf { it.jumlah[bahan]!! })
+
+    /** Null berarti belum dihitung, atau belum dipilih. */
+    fun nilai(bahan: Int, pilih: Map<Int, PilihAngka>): Double? = when (val p = pilih[bahan]) {
+        is PilihAngka.Dari -> kiriman.getOrNull(p.kiriman)?.jumlah?.get(bahan)
+        PilihAngka.Dijumlah -> dijumlah(bahan)
+        is PilihAngka.Ditulis -> p.jumlah
+        null -> asli(bahan)
+    }
+
+    fun belumDipilih(pilih: Map<Int, PilihAngka>): Int = beda.count { nilai(it, pilih) == null }
+
+    fun hasil(pilih: Map<Int, PilihAngka>): HasilLink {
+        val dipakai = link.bahan.indices.mapNotNull { i ->
+            val nilai = nilai(i, pilih) ?: return@mapNotNull null
+            // Yang ditulis pemilik tetap menyebut siapa yang menghitungnya, dan saatnya tetap saat stoknya dihitung.
+            val dari = when (val p = pilih[i]) {
+                is PilihAngka.Dari -> listOf(kiriman[p.kiriman])
+                null -> listOf(penghitung(i).last())
+                else -> penghitung(i)
+            }
+            Terhitung(link.bahan[i], nilai, dari.ifEmpty { kiriman }.maxOf { it.saat }) to dari.map { it.nama }
+        }
+        return HasilLink(
+            dipakai.map { it.first }, dipakai.flatMap { it.second }.filter { it.isNotEmpty() }.distinct(),
+            link.bahan.indices.mapNotNull { i -> asli(i)?.takeIf { it != nilai(i, pilih) }?.let { link.bahan[i].id to it } }.toMap(),
+        )
     }
 }

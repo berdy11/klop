@@ -25,6 +25,11 @@ internal class ServerTiruan : Sambungan {
     var orang = "10000000-0000-0000-0000-000000000000"
     private var nomor = 0
 
+    /** Email yang sedang dipakai, dan yang menunggu dicocokkan. */
+    var email = "nama@contoh.id"
+    var emailBaru: String? = null
+    private val cocok = mutableSetOf<String>()
+
     override suspend fun minta(metode: String, jalur: String, isi: String?, token: String?): Jawaban {
         val nama = jalur.substringBefore('?').substringAfterLast('/')
         panggilan += nama
@@ -37,8 +42,16 @@ internal class ServerTiruan : Sambungan {
 
     private fun jawab(nama: String, o: JSONObject, tanya: Map<String, String>): Jawaban = when (nama) {
         "otp" -> Jawaban(200, "{}")
-        "verify" -> if (o.getString("token") == "123456") sesi(o.getString("email")) else galat(403, "otp_expired")
-        "token" -> if (!sesiMati && o.getString("refresh_token") == "segar-$nomor") sesi("nama@contoh.id") else galat(400, "refresh_token_not_found")
+        "user" ->
+            if (o.getString("email") == "dipakai@contoh.id") galat(422, "email_exists")
+            else { emailBaru = o.getString("email"); cocok.clear(); Jawaban(200, "{}") }
+        "verify" -> if (o.getString("type") == "email_change") {
+            // Dua kode yang berbeda; tanda masuk baru diberikan setelah keduanya cocok.
+            val alamat = o.getString("email")
+            if (o.getString("token") != (if (alamat == emailBaru) "111111" else "222222")) galat(403, "otp_expired")
+            else { cocok += alamat; if (cocok.size < 2) Jawaban(200, """{"msg":"Confirmation link accepted.","code":"200"}""") else sesi(emailBaru!!) }
+        } else if (o.getString("token") == "123456") sesi(o.getString("email")) else galat(403, "otp_expired")
+        "token" -> if (!sesiMati && o.getString("refresh_token") == "segar-$nomor") sesi(email) else galat(400, "refresh_token_not_found")
         "usaha_buat" ->
             if (tempat.any { it.id == o.getString("id") }) galat(409, "23505")
             else { tempat += Tempat(o.getString("id"), o.getString("nama"), o.getString("cabang_id")); KOSONG }
@@ -70,6 +83,7 @@ internal class ServerTiruan : Sambungan {
 
     private fun sesi(email: String): Jawaban {
         nomor++
+        this.email = email
         return Jawaban(
             200,
             JSONObject().put("access_token", "akses-$nomor").put("refresh_token", "segar-$nomor").put("expires_in", 3600)

@@ -4,8 +4,8 @@
     <!-- Fungsi inti berjalan di HP tanpa izin apa pun. Tambah izin hanya dengan alasan tertulis.
          INTERNET: masuk dengan kode email dan cadangan otomatis, hanya setelah pengguna masuk; dan link hitung, hanya
          setelah pengguna membagikannya.
-         POST_NOTIFICATIONS dan RECEIVE_BOOT_COMPLETED: pengingat hitung stok, hanya bila pengguna menyalakannya. Yang kedua
-         memasang lagi jadwalnya setelah HP dinyalakan ulang.
+         POST_NOTIFICATIONS dan RECEIVE_BOOT_COMPLETED: pengingat hitung stok dan kabar hitungan karyawan, hanya bila pengguna
+         menyalakannya. Yang kedua memasang lagi jadwalnya setelah HP dinyalakan ulang.
          VIBRATE: getar halus saat ada aksi. Diberikan saat dipasang, tanpa dialog. Getar bawaan sistem tidak butuh izin, tetapi
          tidak terasa di sebagian HP dan tidak bisa dinyalakan pengguna dari Kloply. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -62,6 +62,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Mengecek apakah hitungan karyawan sudah masuk, hanya selama ada link hitung dan pengguna meminta dikabari. -->
+        <service
+            android:name=".PemeriksaLink"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Hanya file ekspor di cache, dan hanya untuk aplikasi yang dipilih pengguna saat membagikannya. -->
         <provider
             android:name="androidx.core.content.FileProvider"

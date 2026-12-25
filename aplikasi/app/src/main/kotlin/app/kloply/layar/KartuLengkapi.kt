@@ -22,6 +22,7 @@ import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.kaca
 
@@ -45,6 +46,18 @@ internal fun KartuLengkapi(setup: SetupAwal, modifier: Modifier, onIsi: (Lengkap
         if (nama) BarisBuka(stringResource(R.string.setup_nama), stringResource(R.string.lain_belum)) { onIsi(Lengkapi.NAMA) }
         if (jam) BarisBuka(stringResource(R.string.lain_jam), stringResource(R.string.lain_jam_belum)) { onIsi(Lengkapi.JAM) }
         TombolTeks(stringResource(R.string.lengkapi_nanti), Modifier.padding(horizontal = 8.dp)) { setup.tanpaLengkap = true }
+    }
+}
+
+/** Ditawarkan satu kali setelah laporan pertama jadi: saat itu baru ada catatan yang sayang bila hilang. */
+@Composable
+internal fun KartuAkun(modifier: Modifier, onMasuk: () -> Unit, onNanti: () -> Unit) {
+    val w = Kloply.warna
+    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(top = 20.dp, bottom = 8.dp)) {
+        Text(stringResource(R.string.ajak_judul), Modifier.padding(horizontal = 20.dp).semantics { heading() }, style = HurufKloply.kartu, color = w.teks)
+        Text(stringResource(R.string.ajak_isi), Modifier.padding(horizontal = 20.dp, vertical = 4.dp), style = HurufKloply.kecil, color = w.teks2)
+        TombolKedua(stringResource(R.string.ajak_masuk), Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).fillMaxWidth(), onClick = onMasuk)
+        TombolTeks(stringResource(R.string.lengkapi_nanti), Modifier.padding(horizontal = 8.dp), onClick = onNanti)
     }
 }
 

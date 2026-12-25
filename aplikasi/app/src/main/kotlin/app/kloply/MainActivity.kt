@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
 
     private fun terima(i: Intent) {
         if (i.action == AKSI_HITUNG) titipan.keHitung = true
+        if (i.action == AKSI_SETUJU) titipan.keSetuju = true
         kirimanDari(i, packageName)?.let { titipan.kiriman = it }
     }
 

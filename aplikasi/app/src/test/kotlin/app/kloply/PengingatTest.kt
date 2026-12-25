@@ -95,10 +95,10 @@ class PengingatTest {
     @Test @Config(sdk = [33]) fun tanpaIzinTidakAdaYangTampil() {
         val p = pengingat()
         p.atur(saat, 15)
-        assertEquals(R.string.lain_ingat_tertahan, p.tertahan())
+        assertEquals(R.string.lain_ingat_tertahan, p.kanal.tertahan())
         p.tampilkan()
         assertEquals(0, tampil().size)
         izinkan()
-        assertNull(p.tertahan())
+        assertNull(p.kanal.tertahan())
     }
 }
