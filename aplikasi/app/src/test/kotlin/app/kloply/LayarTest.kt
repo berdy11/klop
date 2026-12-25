@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -1646,7 +1648,10 @@ class LayarTest {
             layar = LocalView.current
             TemaKloply(false) { Rapor(u) }
         }
-        aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Cari menu"))
+        val gulir = aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Cari menu"))
+        // Diturunkan ke dekat tepi bawah, tempat papan ketiknya nanti muncul.
+        gulir.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -800f) }
+        aturan.waitForIdle()
         val isian = aturan.onNodeWithContentDescription("Cari menu").performClick()
         val sisa = 640.dp - 260.dp
         assertTrue(isian.getUnclippedBoundsInRoot().bottom > sisa, "tempatnya sudah aman sebelum papan ketiknya terbuka, jadi tidak menguji apa-apa")
