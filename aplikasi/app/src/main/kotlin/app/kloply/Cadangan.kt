@@ -610,7 +610,7 @@ class Cadangan(
         val kepala = c.cabang?.let { if (it == pertama) Cabang.PERTAMA else it }
         var gangguan: Gangguan? = null
         val t = tarik(c.id, 0) { gangguan = it.gangguan() ?: Gangguan.SERVER } ?: return gangguan
-        val g = withContext(latar) { gabung(KOSONG, emptyMap(), t, "", jam(), kepala) }
+        val g = withContext(latar) { gabung(KOSONG, TANDA_KOSONG, t, "", jam(), kepala) }
         // Mulai dari sini tidak boleh berhenti di tengah: catatan, persiapan, dan tandanya berganti bersama.
         return withContext(NonCancellable) {
             try {
@@ -690,6 +690,9 @@ class Cadangan(
         const val PANJANG_NAMA = 60 // batas di server/usaha/001_usaha.sql
         const val NAMA_SEMENTARA = "Usahaku"
         val KOSONG = IsiCadangan(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), Setelan.BATAS_AWAL)
+
+        /** Setelan bawaan di HP kosong bukan perubahan, jadi selalu kalah dari cadangannya. */
+        val TANDA_KOSONG = KOSONG.butir().associate { it.kunci to Tanda(it.sidik, 0) }
     }
 }
 

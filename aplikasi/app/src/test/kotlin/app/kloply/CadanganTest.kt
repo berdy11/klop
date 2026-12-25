@@ -40,7 +40,7 @@ internal class KonteksHp(asal: Context, private val nama: String) : ContextWrapp
 
 /** Satu HP: isi, akun, dan cadangannya dibaca dari simpanan yang sama seperti di aplikasi. [nama] membedakan HP di pengujian yang sama. */
 internal class Hp(server: Sambungan, nama: String = "") {
-    private val konteks: Context = RuntimeEnvironment.getApplication().let { if (nama.isEmpty()) it else KonteksHp(it, nama) }
+    val konteks: Context = RuntimeEnvironment.getApplication().let { if (nama.isEmpty()) it else KonteksHp(it, nama) }
     private val zona = ZoneId.of("Asia/Makassar")
 
     // Jumat 18 Des 2026, 21.30 WITA.
