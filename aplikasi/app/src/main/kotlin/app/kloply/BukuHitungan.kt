@@ -42,6 +42,7 @@ data class Hitungan(
     val isi: List<IsiHitungan>,
     /** Nama panggilan yang menghitung lewat link. Hanya tersimpan di HP ini, supaya bisa benar-benar dihapus [D]. */
     val oleh: List<String> = emptyList(),
+    val cabang: String = Cabang.PERTAMA,
 )
 
 interface SimpananRiwayat {
@@ -50,17 +51,29 @@ interface SimpananRiwayat {
     fun hapusHitungan(id: String)
 }
 
-/** Semua hitungan stok, dari yang terlama. Satu batas penjualan hanya punya satu hitungan. */
+/** Semua hitungan stok, dari yang terlama. Di satu cabang, satu batas penjualan hanya punya satu hitungan. */
 class BukuHitungan(
     private val simpanan: SimpananRiwayat,
     val zona: ZoneId = ZoneId.systemDefault(),
     /** Jam hitung stok yang dipilih saat persiapan. */
     private val jamHitung: () -> LocalTime? = { null },
+    val cabang: String = Cabang.PERTAMA,
     private val jam: () -> Instant = Instant::now,
 ) {
     private val daftar = mutableStateListOf<Hitungan>().apply { addAll(simpanan.bacaHitungan().sortedBy { it.sampai }) }
-    val isi: List<Hitungan> get() = daftar
-    val terakhir: Hitungan? get() = daftar.lastOrNull()
+
+    /** Semua cabang, untuk dicadangkan dan dibandingkan. */
+    val semua: List<Hitungan> get() = daftar
+
+    /** Hitungan cabang yang sedang dibuka. */
+    val isi: List<Hitungan> by derivedStateOf { daftar.filter { it.cabang == cabang } }
+    val terakhir: Hitungan? get() = isi.lastOrNull()
+
+    /** Mengganti isinya dengan yang sudah tersimpan di basis data. */
+    internal fun pasang(baru: List<Hitungan>) {
+        daftar.clear()
+        daftar.addAll(baru.sortedBy { it.sampai })
+    }
 
     fun sekarang(): ZonedDateTime = jam().atZone(zona)
 
@@ -92,11 +105,11 @@ class BukuHitungan(
 
     private fun gabung(isi: List<Terhitung>, sampai: LocalDate, saat: Instant, oleh: List<String>): Hitungan {
         val ada = isi.map { it.bahan.id }.toSet()
-        val lama = daftar.find { it.sampai == sampai }
+        val lama = untuk(sampai)
         val baru = isi.map { (b, jumlah, dihitung) -> IsiHitungan(b.id, b.nama, jumlah, b.kemasan, b.isiTakar, b.takar, b.harga, dihitung) }
         return Hitungan(
             lama?.id ?: UUID.randomUUID().toString(), sampai, maxOf(saat, lama?.saat ?: saat),
-            lama?.isi.orEmpty().filter { it.bahanId !in ada } + baru, (lama?.oleh.orEmpty() + oleh).distinct(),
+            lama?.isi.orEmpty().filter { it.bahanId !in ada } + baru, (lama?.oleh.orEmpty() + oleh).distinct(), cabang,
         ).also(::taruh)
     }
 
@@ -113,14 +126,14 @@ class BukuHitungan(
     }
 
     /** Hitungan dengan batas ini, sebelum diganti atau ditambah. */
-    fun untuk(sampai: LocalDate): Hitungan? = daftar.find { it.sampai == sampai }
+    fun untuk(sampai: LocalDate): Hitungan? = isi.find { it.sampai == sampai }
 
     /** Nama panggilan yang pernah menghitung lewat link. */
-    val nama: List<String> get() = daftar.flatMap { it.oleh }.distinct().sortedBy { it.lowercase() }
+    val nama: List<String> get() = isi.flatMap { it.oleh }.distinct().sortedBy { it.lowercase() }
 
     /** Namanya hilang, hitungannya tetap ada. Hasilnya untuk mengurungkan. */
     fun hapusNama(nama: String): List<Hitungan> =
-        daftar.filter { nama in it.oleh }.onEach { taruh(it.copy(oleh = it.oleh - nama)) }
+        isi.filter { nama in it.oleh }.onEach { taruh(it.copy(oleh = it.oleh - nama)) }
 }
 
 /** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
@@ -153,6 +166,20 @@ class Usaha(
     /** Null di contoh layar: isinya tidak bisa diganti. */
     val isiHp: IsiHp? = null,
 ) {
+    /** Cabang yang sedang dibuka. */
+    val cabang: String get() = buku.cabang
+
+    /** Dari yang pertama dibuat. Kosong selama usahanya hanya punya satu tempat. */
+    val semuaCabang: List<Cabang> by derivedStateOf { tambahan.semua.filterIsInstance<Cabang>().sortedWith(compareBy({ it.id != Cabang.PERTAMA }, { it.saat }, { it.id })) }
+
+    /** Yang masih bisa dicatat. */
+    val cabangBuka: List<Cabang> get() = semuaCabang.filter { it.ditutup == null }
+
+    /** Lebih dari satu tempat, jadi nama cabang perlu ditulis di layar. */
+    val bercabang: Boolean get() = semuaCabang.size > 1
+
+    fun namaCabang(id: String = cabang): String = semuaCabang.find { it.id == id }?.nama ?: Cabang.NAMA_PERTAMA
+
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
     val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }
 
@@ -186,7 +213,7 @@ class Usaha(
 
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(
-        daftar.bahan.toList(), daftar.semuaMenu.toList(), buku.isi.toList(), jual.isi.toList(), riwayat.isi.toList(), setup.semua, setelan.batasRp,
-        jual.semuaPadanan, tambahan.isi.toList(),
+        daftar.bahan.toList(), daftar.semuaMenu.toList(), buku.semua.toList(), jual.semua.toList(), riwayat.semua.toList(), setup.semua, setelan.batasRp,
+        jual.semuaPadanan, tambahan.semua.toList(),
     )
 }
