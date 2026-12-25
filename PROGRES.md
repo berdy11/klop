@@ -11,7 +11,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 - **Aplikasi Android** (`aplikasi/`): semua fitur inti untuk satu usaha sudah ada dan lolos uji di emulator Android 9, 13, dan 16. Prototipe layarnya di `prototipe/index.html`.
 - **Server:** akun, cadangan, dan link hitung menyala. Halaman karyawan di `go.kloply.cloud`.
-- **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik), nomor 133 (rakitan 51784785671).
+- **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik), nomor 140 (rakitan 51806818685).
 - **Belum pernah diuji:** iPhone sungguhan, file dan foto dari kasir asli, dan pemakaian di kafe. APK setelah 24 Des belum dilaporkan hasilnya dari HP sungguhan.
 
 ## Menunggu pemilik
