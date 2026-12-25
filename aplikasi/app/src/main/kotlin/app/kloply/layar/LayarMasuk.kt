@@ -283,7 +283,7 @@ internal fun LembarKode(
                 TombolKedua(
                     when {
                         proses == Proses.ULANG -> stringResource(Proses.ULANG.teks)
-                        sisa > 0 -> teksBanyak(R.plurals.kode_tunggu, sisa)
+                        sisa > 0 -> teksBanyak(R.plurals.kode_tunggu, sisa.toInt())
                         else -> stringResource(R.string.kode_ulang)
                     },
                     Modifier.fillMaxWidth(), aktif = sisa == 0L && proses == null, onClick = onUlang,

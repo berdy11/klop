@@ -7,7 +7,8 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright-core';
 import { acak, bukaRapat, kunciRapat } from '../hitung/relay.js';
-import { angka, bacaAngka, pecahan } from '../hitung/angka.js';
+import { angka, bacaAngka, jam, pecahan, waktu } from '../hitung/angka.js';
+import { pakaiBahasa, satuan } from '../hitung/bahasa.js';
 import { sajikan } from './sajian.mjs';
 
 const server = { alamat: process.env.KLOPLY_UJI_SERVER, jalur: '/rpc/', kunci: 'uji' };
@@ -24,9 +25,10 @@ let browser, situs;
 
 const minta = async (nama, isi) => (await fetch(server.alamat + '/rpc/' + nama, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) })).json();
 
-async function buatLink() {
+/** Tanpa [tambahan], isinya seperti dari aplikasi lama: tidak menyebutkan bahasa. */
+async function buatLink(tambahan) {
   const l = { token: acak(), pemilik: acak(), kunci: acak() };
-  await minta('relay_buat', { token: l.token, token_pemilik: l.pemilik, tugas: await kunciRapat(l.kunci, 'tugas', { versi: 1, usaha: 'Kedai Teduh', bahan: BAHAN }) });
+  await minta('relay_buat', { token: l.token, token_pemilik: l.pemilik, tugas: await kunciRapat(l.kunci, 'tugas', { versi: 1, usaha: 'Kedai Teduh', bahan: BAHAN, ...tambahan }) });
   l.alamat = `${situs.alamat}#${l.token}${l.kunci}`;
   l.ambil = async () => Promise.all((await minta('relay_ambil', { token_pemilik: l.pemilik })).map(x => bukaRapat(l.kunci, 'hasil', x.hasil)));
   return l;
@@ -59,11 +61,31 @@ test('angka dibaca sama seperti di aplikasi', () => {
   assert.deepEqual([pecahan(2.25), pecahan(1.3), pecahan(4)], [['2', '¼'], ['1,3', null], ['4', null]]);
 });
 
+test('angka, waktu, dan satuan dalam bahasa Inggris', () => {
+  const t = new Date(2026, 11, 18, 21, 5).getTime();
+  pakaiBahasa('en');
+  try {
+    assert.deepEqual(['1,500', '1.500', '1.5', '1,5', '1,234.5', '1.234,5', '1.2.3'].map(bacaAngka), [1500, 1.5, 1.5, 1.5, 1234.5, null, null]);
+    assert.deepEqual([1500, 2.25, 1234567.89, 0].map(angka), ['1,500', '2.25', '1,234,567.89', '0']);
+    assert.deepEqual(pecahan(1.3), ['1.3', null]);
+    assert.match(waktu(t), /^Fri Dec\u00A018, 9:05\u00A0PM\u00A0/);
+    assert.match(jam(new Date(2026, 11, 18, 0, 30).getTime()), /^12:30\u00A0AM/);
+    assert.deepEqual([satuan('kotak', 1), satuan('kotak', .5), satuan('jerigen', 2), satuan('constructor', 2)], ['carton', 'cartons', 'jerigen', 'constructor']);
+  } finally {
+    pakaiBahasa('id');
+  }
+  assert.equal(satuan('kotak', 1), 'kotak');
+  assert.match(waktu(t), /^Jum 18\u00A0Des, 21\.05\u00A0/);
+});
+
 test('setiap alamat kartu punya gambarnya sendiri', async () => {
   execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
-  for (const [halaman, n] of [['index', 1], ['1', 1], ['2', 2], ['3', 3]]) {
+  for (const [halaman, n] of [['index', 1], ['1', 1], ['2', 2], ['3', 3], ['4', 1], ['5', 2], ['6', 3]]) {
     const isi = await readFile(new URL(`../keluar/${halaman}.html`, import.meta.url), 'utf8');
     assert.deepEqual([...isi.matchAll(/og:image" content="([^"]+)/g)].map(m => m[1]), [`https://go.kloply.cloud/kartu-${n}.jpg`]);
+    // Alamat 4 sampai 6 dipakai aplikasi yang berbahasa Inggris: tidak ada kalimat Indonesia yang tertinggal.
+    const kepala = isi.slice(0, isi.indexOf('<div id="pesan"')), indonesia = /tanpa akun|Ketuk|Hitung stok|Membuka|lang="id"/;
+    (halaman > '3' && halaman < '7' ? assert.doesNotMatch : assert.match)(kepala, indonesia, halaman);
     const gambar = await readFile(new URL(`../keluar/kartu-${n}.jpg`, import.meta.url));
     assert.equal(gambar.readUInt16BE(0), 0xFFD8);
     // Batas Meta 600 KB; beberapa sumber lain menyebut 300 KB (server/relay/README.md).
@@ -264,7 +286,7 @@ test('link terpotong dan kunci yang salah dijelaskan', async () => {
 
 test('belum pernah dibuka dan tidak ada sinyal: coba lagi sendiri', async () => {
   const l = await buatLink();
-  const konteks = await browser.newContext();
+  const konteks = await browser.newContext({ locale: 'id-ID' });
   await konteks.route(server.alamat + '/**', r => r.abort());
   const h = await buka(l.alamat, konteks);
   await h.judul('Belum tersambung');
@@ -374,4 +396,83 @@ test('papan ketik yang tidak memberi tahu: isiannya naik ke paruh atas', async (
   await h.waitForTimeout(400);
   assert.equal(await h.evaluate(() => document.documentElement.style.getPropertyValue('--papan')), '0px');
   assert.deepEqual(h.galat, []);
+});
+
+/** Chrome di HP berbahasa [locale]; ukurannya HP kecil. */
+const hp = (locale, width = 360) => browser.newContext({ viewport: { width, height: width === 360 ? 740 : 568 }, hasTouch: true, isMobile: true, locale, timezoneId: 'Asia/Jakarta' });
+const INDONESIA = /\b(dari|bahan|hitung|kotak|botol|tersimpan|kirim|yang|sampai|tanpa|dalam|belum|satu|angka|pemilik)\b/i;
+
+test('link dari aplikasi berbahasa Inggris: seluruh halamannya Inggris, apa pun bahasa HP karyawannya', async () => {
+  const bahan = [
+    { nama: 'Full cream milk', kemasan: 'kotak', isi: '1 L', tempat: 'Bar fridge', wajar: 22.5 },
+    { nama: 'Palm sugar syrup', kemasan: 'botol', isi: '1 L', tempat: null, wajar: 21 },
+    { nama: 'Vanilla ice cream', kemasan: 'bak', isi: '5 L', tempat: 'Freezer', wajar: null },
+  ];
+  const l = await buatLink({ bahasa: 'en', usaha: 'Shade Coffee', bahan });
+  for (const [width, huruf] of [[360, 100], [320, 100], [320, 200]]) {
+    const h = await buka(l.alamat, await hp('id-ID', width)), nama = `${width}${huruf === 200 ? '-huruf-200' : ''}`;
+    await h.evaluate(p => { document.documentElement.style.fontSize = p; }, `${huruf}%`);
+    const cek = async layar => {
+      const [teks, lebar] = await h.evaluate(() => [
+        document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[placeholder]')].map(e => `${e.ariaLabel} ${e.placeholder}`).join(' '),
+        [...document.querySelectorAll('body, main *:not(input):not(.tampil):not(.tampil *)')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.className || e.tagName),
+      ]);
+      assert.equal(INDONESIA.exec(teks)?.[0], undefined, `${layar} di ${nama}`);
+      assert.deepEqual(lebar, [], `${layar} di ${nama}`);
+      await h.screenshot({ path: `potret/en-${layar}-${nama}.png` });
+    };
+    await h.judul("Let's count 3 ingredients");
+    assert.equal(await h.evaluate(() => document.documentElement.lang), 'en');
+    await cek('mulai');
+    await h.tekan('Start counting');
+    const jumlah = h.getByLabel('Amount of Full cream milk in cartons');
+    await jumlah.fill('1,234.5');
+    await h.getByText('Is 1,234.5\u00A0cartons right?').waitFor();
+    await cek('isi-janggal');
+    await jumlah.fill('1.5');
+    await h.getByText('= 1.5\u00A0cartons').waitFor();
+    await h.tekan('In another spot');
+    await h.getByLabel('Where').fill('storeroom');
+    await h.getByLabel('Amount there').fill('2');
+    await cek('lembar');
+    await h.tekan('Add');
+    await h.getByText('1.5 here + 2 in storeroom = 3.5\u00A0cartons').waitFor();
+    await cek('isi');
+    await h.tekan('Next');
+    await h.tekan('Add one');
+    await h.tekan('Next');
+    await h.tekan('Done');
+    await h.judul('Ready to send');
+    await h.getByText('2 of 3 ingredients counted').waitFor();
+    await h.getByText('1 ingredient not counted yet.').waitFor();
+    await cek('kirim');
+    await h.tekan('Send count');
+    await h.judul('Sent, thank you');
+    await cek('selesai');
+    await h.reload();
+    await h.judul(/^Sent at \d+:\d\d\u00A0[AP]M\u00A0WIB$/);
+    assert.deepEqual(h.galat, []);
+    await h.context().close();
+  }
+  assert.deepEqual((await l.ambil()).map(x => x.jumlah), Array(3).fill([3.5, 1, null]));
+});
+
+test('link dari aplikasi lama tetap berbahasa Indonesia di HP berbahasa Inggris', async () => {
+  const h = await buka((await buatLink()).alamat, await hp('en-US'));
+  await h.judul('Yuk, hitung 3 bahan');
+  assert.equal(await h.evaluate(() => document.documentElement.lang), 'id');
+  await h.tekan('Mulai hitung');
+  await h.getByLabel('Jumlah Susu').fill('1.500');
+  await h.getByText('Yakin 1.500').waitFor();
+  assert.deepEqual(h.galat, []);
+});
+
+test('sebelum isi linknya terbaca, halamannya mengikuti bahasa HP', async () => {
+  const l = await buatLink({ bahasa: 'en' });
+  const terpotong = l.alamat.slice(0, -3);
+  const en = await buka(terpotong, await hp('de-DE', 320));
+  await en.judul('This link is incomplete');
+  assert.match(decodeURIComponent(await en.getByRole('link', { name: 'Ask for a new link on WhatsApp' }).getAttribute('href')), /Could you send a new one\?$/);
+  await en.screenshot({ path: 'potret/en-terpotong-320.png' });
+  await (await buka(terpotong, await hp('id-ID'))).judul('Link ini tidak lengkap');
 });
