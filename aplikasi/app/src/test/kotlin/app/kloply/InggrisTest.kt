@@ -22,7 +22,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
-import app.kloply.layar.AlurUtama
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarSetup
 import app.kloply.mesin.Bahasa
@@ -191,7 +190,7 @@ class InggrisTest(private val ukuran: String, private val lebar: Int, private va
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun ukuran() = listOf(arrayOf("360", 360, 1800, 1f), arrayOf("320", 320, 1800, 1f), arrayOf("320-huruf-200", 320, 2800, 2f))
+        fun ukuran() = listOf(arrayOf<Any>("360", 360, 1800, 1f), arrayOf<Any>("320", 320, 1800, 1f), arrayOf<Any>("320-huruf-200", 320, 2800, 2f))
     }
 
     @get:Rule(order = 0) val hp = TestRule { isi, _ ->

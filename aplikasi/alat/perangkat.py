@@ -10,8 +10,7 @@ from hp import HASIL, PAKET, catatan
 
 def jalankan(n, apk):
     tulis(f"== {n}")
-    adb("uninstall", PAKET, cek=False)
-    adb("install", "-r", apk)
+    pasang(apk)
     s = adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.kloply.MainActivity")
     tulis(f"{n} mulai dingin: {re.search(r'TotalTime: (.*)', s).group(1).strip()} ms")
     time.sleep(3); potret(f"{n}_perkenalan")
