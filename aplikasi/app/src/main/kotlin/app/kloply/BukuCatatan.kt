@@ -1,6 +1,8 @@
 package app.kloply
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import java.time.Instant
 import java.util.UUID
@@ -32,6 +34,7 @@ data class Catatan(
     val satuan: String,
     /** Belanja: total di nota. Lainnya: jumlah kali harga terakhir. Null bila harganya belum diketahui. */
     val nilaiRp: Long?,
+    val cabang: String = Cabang.PERTAMA,
 )
 
 interface SimpananCatatan {
@@ -44,14 +47,35 @@ interface SimpananCatatan {
 data class PilihanCepat(val nama: String, val satuan: String, val harga: Double?)
 
 /** Semua catatan, yang terbaru di atas. Setiap perubahan langsung tersimpan di HP. */
-class BukuCatatan(private val simpanan: SimpananCatatan, private val jam: () -> Instant = Instant::now) {
+class BukuCatatan(private val simpanan: SimpananCatatan, val cabang: String = Cabang.PERTAMA, private val jam: () -> Instant = Instant::now) {
     private val daftar = mutableStateListOf<Catatan>().apply { addAll(simpanan.baca().sortedByDescending { it.saat }) }
-    val isi: List<Catatan> get() = daftar
+
+    /** Semua cabang, untuk dicadangkan dan dibandingkan. */
+    val semua: List<Catatan> get() = daftar
+
+    /** Catatan cabang yang sedang dibuka. */
+    val isi: List<Catatan> by derivedStateOf { daftar.filter { it.cabang == cabang } }
+
+    /** Mengganti isinya dengan yang sudah tersimpan di basis data. */
+    internal fun pasang(baru: List<Catatan>) {
+        daftar.clear()
+        daftar.addAll(baru.sortedByDescending { it.saat })
+    }
+
+    /** Buku yang sama untuk cabang lain, hanya untuk dibaca. */
+    fun untuk(cabang: String): BukuCatatan {
+        val semua = daftar.toList()
+        return BukuCatatan(object : SimpananCatatan {
+            override fun baca() = semua
+            override fun simpan(c: Catatan) = error("hanya dibaca")
+            override fun hapus(id: String) = error("hanya dibaca")
+        }, cabang, jam)
+    }
 
     fun sekarang(): Instant = jam()
 
     fun tambah(jenis: JenisCatatan, nama: String, jumlah: Double, satuan: String, nilaiRp: Long?, saat: Instant = jam()): Catatan =
-        Catatan(UUID.randomUUID().toString(), Instant.ofEpochMilli(saat.toEpochMilli()), jenis, nama, jumlah, satuan, nilaiRp).also(::simpan)
+        Catatan(UUID.randomUUID().toString(), Instant.ofEpochMilli(saat.toEpochMilli()), jenis, nama, jumlah, satuan, nilaiRp, cabang).also(::simpan)
 
     /** Menyimpan catatan baru, mengganti yang id-nya sama, atau mengembalikan yang baru dihapus. */
     fun simpan(c: Catatan) {
@@ -70,11 +94,11 @@ class BukuCatatan(private val simpanan: SimpananCatatan, private val jam: () -> 
     fun hargaTerakhir(nama: String, satuan: String): Double? = belanjaTerakhir(nama, satuan)?.let { it.nilaiRp!! / it.jumlah }
 
     fun belanjaTerakhir(nama: String, satuan: String): Catatan? =
-        daftar.firstOrNull { it.jenis == JenisCatatan.BELANJA && samaNama(it.nama, nama) && it.satuan == satuan && it.nilaiRp != null }
+        isi.firstOrNull { it.jenis == JenisCatatan.BELANJA && samaNama(it.nama, nama) && it.satuan == satuan && it.nilaiRp != null }
 
     /** Yang baru dipakai di depan, supaya yang sering dicatat tidak perlu dicari. Satuan dan harga [bawaan] sudah yang terbaru. */
     fun pilihan(belanja: Boolean, bawaan: List<PilihanCepat>): List<PilihanCepat> =
-        (daftar.filter { (it.jenis == JenisCatatan.BELANJA) == belanja }.map { PilihanCepat(it.nama, it.satuan, null) } + bawaan)
+        (isi.filter { (it.jenis == JenisCatatan.BELANJA) == belanja }.map { PilihanCepat(it.nama, it.satuan, null) } + bawaan)
             .distinctBy { it.nama.lowercase() }
             .map { p -> bawaan.find { samaNama(it.nama, p.nama) } ?: p.copy(harga = hargaTerakhir(p.nama, p.satuan)) }
 }
