@@ -78,6 +78,7 @@ import app.kloply.layar.LayarKirimHitung
 import app.kloply.layar.LayarLainnya
 import app.kloply.layar.LayarMasuk
 import app.kloply.layar.LayarMenu
+import app.kloply.layar.LayarPembuka
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarRapor
@@ -139,7 +140,7 @@ private enum class Halaman(val dalam: Int) {
 /** Paling lama menunggu kiriman terbaru sebelum hitungan karyawan disetujui [D]. */
 private const val TUNGGU_KIRIMAN = 4_000L
 
-private enum class Pintu { KENAL, MASUK, UTAMA }
+private enum class Pintu { PEMBUKA, KENAL, MASUK, UTAMA }
 
 @Composable
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
@@ -199,8 +200,11 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { link.ikuti() } }
     }
     var masuk by rememberSaveable { mutableStateOf(false) }
+    // Hanya sekali, untuk pengguna baru. Kembali dari persiapan ke perkenalan tidak mengulangnya.
+    var dibuka by rememberSaveable { mutableStateOf(usaha.setup.kenal) }
     val pintu = when {
         usaha.setup.kenal -> Pintu.UTAMA
+        !dibuka -> Pintu.PEMBUKA
         // Yang ganti HP bisa mengambil catatannya sebelum persiapan.
         cadangan != null && masuk -> Pintu.MASUK
         else -> Pintu.KENAL
@@ -208,6 +212,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
     val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
     AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
         when (p) {
+            Pintu.PEMBUKA -> LayarPembuka { dibuka = true }
             Pintu.UTAMA -> AlurUtama(usaha, titipan)
             Pintu.MASUK -> cadangan?.let { c ->
                 LayarMasuk(c, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
@@ -724,7 +729,7 @@ fun KerangkaTab(
                     onProfil = { onPilih(Tab.LAINNYA) }, onHitung = onMulai, onCatat = { bukaBelanja = true; onPilih(Tab.CATAT) },
                     onJual = { onJual(null) }, onMenu = { onPilih(Tab.MENU) }, onBahan = onBahan,
                     onLanjutkan = onLanjutkan, onContoh = onContoh, jam = jam, periode = usaha.periode, laporanUntuk = usaha::laporanUntuk,
-                    kiriman = usaha.link?.kiriman.orEmpty(), onSetuju = onSetuju, onCocok = onCocok,
+                    kiriman = usaha.link?.kiriman.orEmpty(), onSetuju = onSetuju, onCocok = onCocok, setup = usaha.setup,
                 )
                 Tab.HITUNG -> LayarHitung(
                     usaha.hitungan, usaha.riwayat, usaha.daftar, pesan, ruang, onMulai, onUlang, onMenu = { onPilih(Tab.MENU) },

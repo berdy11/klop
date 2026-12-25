@@ -315,7 +315,7 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, onPilih: (Int) -> Unit
                         Text(laporan.namaKolom(k) ?: stringResource(R.string.impor_kolom_ke, k + 1), style = HurufKloply.isi, color = w.teks)
                         Text(
                             contoh.joinToString(", ") { (menu, isi) -> "$menu\u00A0${isi[i].ifEmpty { "–" }}" }, Modifier.padding(top = 2.dp),
-                            style = HurufKloply.keterangan, color = w.teks3,
+                            style = HurufKloply.kecil, color = w.teks3,
                         )
                     }
                     Panah()
@@ -575,10 +575,10 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
                     Putusan.ABAIKAN -> stringResource(R.string.impor_diabaikan)
                     Putusan.BELUM -> b.tebakan?.let { stringResource(R.string.impor_mungkin, it.nama) } ?: stringResource(R.string.impor_asing)
                 }
-                if (tuju != null) Text(tuju, Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = if (belum) w.sedangTeks else w.teks3)
-                b.ragu?.takeIf { b.betul == null }?.let { Text(alasanRagu(it, b.isi.first().jumlah), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.sedangTeks) }
+                if (tuju != null) Text(tuju, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = if (belum) w.sedangTeks else w.teks3)
+                b.ragu?.takeIf { b.betul == null }?.let { Text(alasanRagu(it, b.isi.first().jumlah), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.sedangTeks) }
                 b.isi.firstOrNull { it.catatan.isNotEmpty() }?.takeIf { b.betul == null }?.let {
-                    Text(stringResource(R.string.impor_kurung, it.catatan), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
+                    Text(stringResource(R.string.impor_kurung, it.catatan), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.sedangTeks)
                 }
                 if (bertumpuk) porsi()
             }
@@ -747,7 +747,7 @@ fun LembarPerluCocok(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(p.nama, style = HurufKloply.isi, color = w.teks)
-                            Text(stringResource(R.string.jual_porsi, ribuan(p.jumlah)), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+                            Text(stringResource(R.string.jual_porsi, ribuan(p.jumlah)), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
                         }
                         Panah()
                     }

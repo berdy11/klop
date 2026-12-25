@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="latar">#F8F5EC</color>
+    <color name="logo_kedua">#1C1916</color>
     <color name="ikon_latar">#F8F5EC</color>
     <color name="jingga">#E8650F</color>
 </resources>

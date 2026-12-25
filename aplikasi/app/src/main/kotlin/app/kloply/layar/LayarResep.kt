@@ -121,7 +121,7 @@ internal fun IsiResepMenu(daftar: DaftarMenu, menu: Menu, pesan: SnackbarHostSta
         }
     }
     if (menu.kelompok == Kelompok.KOPI || menu.kelompok == Kelompok.NON_KOPI) {
-        Text(stringResource(R.string.resep_es), Modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
+        Text(stringResource(R.string.resep_es), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks3)
     }
 }
 
@@ -332,7 +332,7 @@ private fun KepalaHarga(b: Bahan, harga: Double?, onHarga: () -> Unit) {
                 else if (harga == null) stringResource(R.string.resep_isi_harga)
                 else stringResource(R.string.harga_per, rupiah(harga.roundToLong()), b.kemasan) +
                     b.bersih?.let { " · " + stringResource(R.string.bersih_pendek, bulatPersen(it)) }.orEmpty(),
-                style = HurufKloply.keterangan, color = if (harga == null) w.teksAksen else w.teks3,
+                style = HurufKloply.kecil, color = if (harga == null) w.teksAksen else w.teks3,
             )
         }
         Panah()
@@ -381,13 +381,13 @@ private fun BarisTakaran(
         if (salah) {
             Text(
                 stringResource(R.string.isi_salah), Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp),
-                style = HurufKloply.keterangan, color = w.sedangTeks,
+                style = HurufKloply.kecil, color = w.sedangTeks,
             )
         }
         if (perPorsi != null) {
             Text(
                 stringResource(R.string.resep_per_porsi, jumlah(perPorsi, b.takar)), Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp),
-                style = HurufKloply.keterangan, color = w.teks3,
+                style = HurufKloply.kecil, color = w.teks3,
             )
         }
     }

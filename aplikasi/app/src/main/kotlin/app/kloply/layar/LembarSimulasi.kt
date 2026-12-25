@@ -108,7 +108,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
         if (hargaKini != tercatat) {
             Text(
                 stringResource(R.string.simulasi_harga_beda, rupiah(hargaKini), rupiah(tercatat)), Modifier.padding(top = 8.dp),
-                style = HurufKloply.keterangan, color = w.teks2,
+                style = HurufKloply.kecil, color = w.teks2,
             )
         }
         if (golongan != null) {
@@ -130,7 +130,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
         }
         IsianUang(stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, Modifier.padding(top = 16.dp))
         Hasil(n, harga, bersih(harga) - m.modal, beda)
-        Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
+        Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks3)
     }
 }
 
@@ -156,7 +156,7 @@ private fun Hasil(n: NilaiMenu, harga: Long, untung: Long, beda: Long) {
                 if (beda < 0) R.string.simulasi_aman_turun else R.string.simulasi_aman_naik, ribuan(aman), ribuan(m.terjual.roundToLong()),
             )
         }
-        if (penjelasan != null) Text(penjelasan, style = HurufKloply.keterangan, color = if (untung < 0) w.sedangTeks else w.teks2)
+        if (penjelasan != null) Text(penjelasan, style = HurufKloply.kecil, color = if (untung < 0) w.sedangTeks else w.teks2)
     }
 }
 
@@ -170,7 +170,7 @@ private fun Nilai(nama: String, nilai: String, keterangan: String? = null) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(nama, style = HurufKloply.kecil, color = w.teks2)
-            if (keterangan != null) Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+            if (keterangan != null) Text(keterangan, style = HurufKloply.kecil, color = w.teks3)
         }
         Text(nilai, style = HurufKloply.angka, color = w.teks)
     }

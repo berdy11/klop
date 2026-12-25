@@ -188,7 +188,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 }
                 Text(
                     stringResource(R.string.beranda_petunjuk), Modifier.padding(top = 32.dp),
-                    style = HurufKloply.keterangan, color = w.teks3,
+                    style = HurufKloply.kecil, color = w.teks3,
                 )
             }
         }
@@ -401,7 +401,7 @@ private fun BarisBagian(warna: Color, nama: String, keterangan: String, nilai: S
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 2) {
             Column(Modifier.weight(1f)) {
                 Text(nama, style = HurufKloply.isi, color = w.teks)
-                Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+                Text(keterangan, style = HurufKloply.kecil, color = w.teks3)
             }
             Text(nilai, style = HurufKloply.angka, color = w.teks)
         }

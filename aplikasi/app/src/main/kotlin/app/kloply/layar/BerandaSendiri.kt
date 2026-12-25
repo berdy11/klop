@@ -197,7 +197,7 @@ fun BarisBelumBisa(b: BelumBisa, onBuka: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(b.nama, style = HurufKloply.isi, color = w.teks2)
-            Text(alasanBelum(b), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+            Text(alasanBelum(b), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
         }
         Panah()
     }

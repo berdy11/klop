@@ -86,7 +86,7 @@ fun LayarBuatan(daftar: DaftarMenu, bahanId: String, pesan: SnackbarHostState, o
             )
             Text(
                 stringResource(if (salah) R.string.isi_salah else R.string.buatan_hasil_ket), Modifier.padding(top = 8.dp),
-                style = HurufKloply.keterangan, color = if (salah) w.sedangTeks else w.teks3,
+                style = HurufKloply.kecil, color = if (salah) w.sedangTeks else w.teks3,
             )
             DaftarTakaran(
                 daftar, bahanId, buatan.resep, pesan, { daftar.bahan(bahanId)?.let { it.buatan?.resep.orEmpty() } }, { baru -> ubah { it.copy(resep = baru) } },

@@ -236,7 +236,7 @@ fun LayarHitung(
                 item {
                     Text(
                         stringResource(R.string.hitung_contoh), tepi.padding(top = 12.dp),
-                        style = HurufKloply.keterangan, color = w.teks3,
+                        style = HurufKloply.kecil, color = w.teks3,
                     )
                 }
             }
@@ -398,7 +398,7 @@ private fun BarisBahanHitung(b: BahanHitung, onHapus: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(b.nama, style = HurufKloply.isi, color = w.teks)
-            Text(stringResource(R.string.hitung_per, b.kemasanLengkap), style = HurufKloply.keterangan, color = w.teks3)
+            Text(stringResource(R.string.hitung_per, b.kemasanLengkap), style = HurufKloply.kecil, color = w.teks3)
         }
         TombolIkon(R.drawable.ic_hapus, stringResource(R.string.hitung_hapus_bahan, b.nama), onClick = onHapus)
     }

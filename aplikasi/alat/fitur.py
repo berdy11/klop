@@ -115,6 +115,39 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
 
 
+def adaLogo(mentah):
+    """Jingga logo (E8650F) dan warna latar di pojok atas. Gambar perkenalan tidak memakai jingga yang persis sama."""
+    l, t = struct.unpack("<II", mentah[:8]); awal = len(mentah) - l * t * 4; n = 0
+    for y in range(t * 2 // 5, t * 3 // 5, 6):
+        for x in range(l // 8, l * 7 // 8, 6):
+            p = awal + (y * l + x) * 4
+            n += abs(mentah[p] - 0xE8) < 5 and abs(mentah[p + 1] - 0x65) < 5 and abs(mentah[p + 2] - 0x0F) < 8
+    return n
+
+
+def pembuka():
+    """Logo harus terlihat setiap kali aplikasi dibuka dari keadaan mati, dari mana pun dibukanya."""
+    adb("uninstall", PAKET, cek=False); adb("install", "-r", APK)
+
+    def buka1(judul):
+        adb("shell", "am", "force-stop", PAKET); time.sleep(2)
+        adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity")
+        mulai, terlihat = time.time(), []
+        for i in range(14):
+            n = adaLogo(adb("exec-out", "screencap", biner=True)); terlihat.append((round(time.time() - mulai, 1), n))
+            if i < 6:
+                potret(f"pembuka_{judul}_{i}")
+        return terlihat
+    baru = buka1("baru")
+    periksa("logo terlihat saat pertama dibuka", sum(n > 20 for _, n in baru) >= 1, str(baru))
+    time.sleep(2)
+    periksa("setelah pembuka masuk ke perkenalan", cari("Mulai", persis=True) is not None)
+    ketuk("Mulai"); time.sleep(1)
+    lama = buka1("lagi")
+    # Yang sudah memakai Kloply hanya melihat layar pembuka sistem, sependek waktu aplikasinya disiapkan.
+    tulis(f"CATATAN logo saat dibuka lagi: {lama}")
+
+
 def pulih():
     """Kegagalan satu bagian tidak ikut menggagalkan bagian sesudahnya."""
     bersih()
@@ -641,6 +674,8 @@ def talkback():
 
 
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
+if BAGIAN == "inti":
+    bagian("pembuka", pembuka)
 bagian("siapkan", siapkan)
 if BAGIAN == "inti":
     bagian("umpan", umpan)

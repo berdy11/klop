@@ -148,7 +148,7 @@ internal fun BarisModal(nama: String, takaran: String?, nilai: String) {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(nama, style = gaya, color = w.teks)
-            if (takaran != null) Text(takaran, style = HurufKloply.keterangan, color = w.teks3)
+            if (takaran != null) Text(takaran, style = HurufKloply.kecil, color = w.teks3)
             if (tumpuk) Text(nilai, style = gaya, color = w.teks)
         }
         if (!tumpuk) Text(nilai, style = gaya, color = w.teks)

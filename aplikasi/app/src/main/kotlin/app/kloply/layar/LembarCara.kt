@@ -122,7 +122,7 @@ private fun Baris(tanda: String, nama: String, keterangan: String?, nilai: Strin
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 2) {
             Column(Modifier.weight(1f)) {
                 Text(nama, style = gaya, color = w.teks)
-                if (keterangan != null) Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+                if (keterangan != null) Text(keterangan, style = HurufKloply.kecil, color = w.teks3)
             }
             Text(nilai, style = gaya, color = w.teks)
         }

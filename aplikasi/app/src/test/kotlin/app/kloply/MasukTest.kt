@@ -92,6 +92,7 @@ class MasukTest {
         adaCadangan()
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
+        ketuk("Ketuk untuk lanjut")
         ketuk("Sudah punya akun? Masuk")
         tampak("Masuk ke Kloply")
         // Yang kurang disebut, dan isiannya langsung bisa diketik.
@@ -129,6 +130,7 @@ class MasukTest {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
         // Layar sependek ini hanya untuk lembarnya; layar di belakangnya dilewati tanpa menyentuh letaknya.
+        aturan.onNodeWithText("Ketuk untuk lanjut").performSemanticsAction(SemanticsActions.OnClick)
         aturan.onNodeWithText("Sudah punya akun? Masuk").performSemanticsAction(SemanticsActions.OnClick)
         email("nama@contoh.id")
         aturan.onNodeWithText("Kirim kode masuk").performSemanticsAction(SemanticsActions.OnClick)
@@ -154,6 +156,7 @@ class MasukTest {
     @Test fun akunBaruDariPerkenalanLanjutKePersiapan() {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
+        ketuk("Ketuk untuk lanjut")
         ketuk("Sudah punya akun? Masuk")
         aturan.onNodeWithContentDescription("Kembali").performClick()
         tampak("Mulai")
@@ -328,6 +331,7 @@ class MasukTest {
     @Test fun tanpaKunciServerAkunTidakDitawarkan() {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, null) } }
+        ketuk("Ketuk untuk lanjut")
         tampak("Mulai")
         aturan.onNodeWithText("Sudah punya akun? Masuk").assertDoesNotExist()
     }

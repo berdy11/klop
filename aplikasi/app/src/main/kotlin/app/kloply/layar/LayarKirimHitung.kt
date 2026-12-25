@@ -160,7 +160,7 @@ internal fun BatasPenjualan(
             },
             hariTanggalPendek(sampai),
         ),
-        Modifier.padding(top = if (pilihan.size > 1) 8.dp else 0.dp), style = HurufKloply.keterangan, color = if (membetulkan) w.sedangTeks else w.teks3,
+        Modifier.padding(top = if (pilihan.size > 1) 8.dp else 0.dp), style = HurufKloply.kecil, color = if (membetulkan) w.sedangTeks else w.teks3,
     )
 }
 

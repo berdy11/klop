@@ -97,16 +97,18 @@ class SetupTest {
 
     @Test fun dariPerkenalanSampaiHitunganPertama() {
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan()) } }
+        ketuk("Ketuk untuk lanjut")
         ketuk("Mulai")
         // Tombolnya menyebut satu hal yang kurang, dan ikut berganti.
         aturan.onNodeWithText("Pilih jenis usahamu dulu").assertIsDisplayed()
         ketuk("Lanjut")
         aturan.onNodeWithText("Usahamu jenis apa?").assertIsDisplayed()
         gulirKetuk("Kedai kopi")
-        aturan.onNodeWithText("Isi nama usahamu dulu").assertIsDisplayed()
+        // Nama dan jam boleh kosong, jadi tidak ada lagi yang disebut kurang.
+        aturan.onNodeWithText("Pilih jenis usahamu dulu").assertDoesNotExist()
+        aturan.onNodeWithText("Nama dan jam di bawah ini boleh diisi nanti.").performScrollTo().assertIsDisplayed()
         aturan.onNodeWithContentDescription("Nama usaha").performScrollTo().performTextReplacement("Kedai Teduh")
-        // Yang kurang tinggal jam: menekan tombolnya langsung membuka roda jam.
-        ketuk("Lanjut")
+        gulirKetuk("Pilih jam")
         aturan.onNodeWithContentDescription("Jam").performSemanticsAction(SemanticsActions.SetProgress) { it(21f) }
         aturan.onNodeWithContentDescription("Menit").performSemanticsAction(SemanticsActions.SetProgress) { it(6f) }
         aturan.waitForIdle()
@@ -135,6 +137,27 @@ class SetupTest {
         aturan.onNodeWithText("Lanjutkan persiapan").assertDoesNotExist()
         ketuk("Hitung stok")
         aturan.onNodeWithContentDescription("Jumlah Espresso blend dalam pak").assertIsDisplayed()
+    }
+
+    /** Yang terburu-buru hanya memilih jenis usahanya (keputusan pemilik, 25 Des 2026). */
+    @Test fun namaDanJamBolehDilewati() {
+        aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan()) } }
+        ketuk("Ketuk untuk lanjut")
+        ketuk("Mulai")
+        gulirKetuk("Kedai kopi")
+        ketuk("Lanjut")
+        ketuk("Belum pernah dicatat")
+        ketuk("Lanjut")
+        aturan.onNodeWithText("Simpan resep").performClick()
+        ketuk("Lihat hasil")
+        gulirKetuk("Ke Beranda")
+        aturan.onNodeWithText("Usahamu").assertIsDisplayed()
+        aturan.onNodeWithText("Hitung stok pertamamu").assertIsDisplayed()
+        val s = usaha().setup
+        assertEquals("", s.nama)
+        assertNull(s.jam)
+        // Belum ditanyakan lagi sebelum ada laporan.
+        aturan.onNodeWithText("Lengkapi usahamu").assertDoesNotExist()
     }
 
     @Test fun ditundaLaluDilanjutkanSetelahAplikasiDitutup() {

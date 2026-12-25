@@ -395,7 +395,7 @@ internal fun Context.bukaAlamat(alamat: String): Boolean = try {
 }
 
 @Composable
-private fun BarisBuka(nama: String, isi: String, /** Null bila barisnya hanya untuk dibaca. */ onClick: (() -> Unit)?) {
+internal fun BarisBuka(nama: String, isi: String, /** Null bila barisnya hanya untuk dibaca. */ onClick: (() -> Unit)?) {
     val w = Kloply.warna
     Row(
         Modifier

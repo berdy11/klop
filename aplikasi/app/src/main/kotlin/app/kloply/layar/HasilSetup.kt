@@ -69,7 +69,7 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
             )
             Text(
                 stringResource(if (dihitung.contoh) R.string.hasil_dari_perkiraan else R.string.hasil_dari, ribuan(jumlah)),
-                Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3,
+                Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks3,
             )
         } else if (penjualan != null) {
             Text(stringResource(R.string.hasil_tercatat, ribuan(penjualan.porsi), laku.size), style = HurufKloply.kartu, color = w.teks)
@@ -108,7 +108,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
     }
     val tulis: @Composable () -> Unit = {
         Text(
-            nilai, style = if (modal is Modal.Ada) HurufKloply.angka else HurufKloply.keterangan, color = if (modal is Modal.Ada) w.teks else w.teks3,
+            nilai, style = if (modal is Modal.Ada) HurufKloply.angka else HurufKloply.kecil, color = if (modal is Modal.Ada) w.teks else w.teks3,
             textAlign = if (tumpuk) TextAlign.Start else TextAlign.End,
         )
     }
@@ -120,7 +120,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
             Text(m.nama, style = HurufKloply.isi, color = w.teks)
             val harga = m.hargaJual
             if (modal is Modal.Ada && harga != null && harga > 0) {
-                Text(stringResource(R.string.hasil_dari_harga, persen(modal.rp / harga.toDouble(), 0)), style = HurufKloply.keterangan, color = w.teks3)
+                Text(stringResource(R.string.hasil_dari_harga, persen(modal.rp / harga.toDouble(), 0)), style = HurufKloply.kecil, color = w.teks3)
             }
             if (tumpuk) tulis()
         }

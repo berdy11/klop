@@ -246,7 +246,7 @@ private fun BarisMenu(m: Menu, modal: Modal, onBuka: () -> Unit) {
     val nilai: @Composable () -> Unit = {
         Text(
             if (harga != null) rupiah(harga) else stringResource(R.string.menu_tanpa_harga),
-            style = if (harga != null) HurufKloply.angka else HurufKloply.keterangan, color = if (harga != null) w.teks else w.teks3,
+            style = if (harga != null) HurufKloply.angka else HurufKloply.kecil, color = if (harga != null) w.teks else w.teks3,
         )
     }
     Row(
@@ -263,7 +263,7 @@ private fun BarisMenu(m: Menu, modal: Modal, onBuka: () -> Unit) {
                     is Modal.HargaKurang -> stringResource(R.string.menu_harga_kurang)
                     Modal.BelumAda -> stringResource(R.string.menu_tanpa_resep)
                 },
-                style = HurufKloply.keterangan, color = w.teks3,
+                style = HurufKloply.kecil, color = w.teks3,
             )
             if (tumpuk) nilai()
         }

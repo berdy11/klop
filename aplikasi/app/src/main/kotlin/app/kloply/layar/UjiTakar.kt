@@ -161,7 +161,7 @@ fun BagianUji(uji: List<UjiTakar>, bahan: Bahan, menu: List<Menu>, zona: ZoneId,
                 )
                 Text(
                     stringResource(R.string.uji_kapan, tanggal(u.saat.atZone(zona).toLocalDate()), u.isi.size),
-                    style = HurufKloply.keterangan, color = w.teks3,
+                    style = HurufKloply.kecil, color = w.teks3,
                 )
             }
             if (m != null && !sama && u.satuan == bahan.takar) {

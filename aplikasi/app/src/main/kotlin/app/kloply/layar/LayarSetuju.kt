@@ -184,7 +184,7 @@ private fun BarisPilih(p: PilihanLink, bahan: Int, nama: List<String>, terpilih:
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Text(b.nama, style = HurufKloply.isi, color = w.teks)
         b.hitunganLalu?.let {
-            Text(stringResource(R.string.setuju_lalu, jumlahKemasan(it, b)), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+            Text(stringResource(R.string.setuju_lalu, jumlahKemasan(it, b)), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
         }
         PilihanTunggal(
             sebutan.values.toList(), sebutan[terpilih], { x -> onPilih(sebutan.entries.first { it.value == x }.key) }, Modifier.padding(top = 8.dp),
@@ -199,7 +199,7 @@ private fun Jauh(b: BahanHitung, nilai: Double?) {
     if (nilai != null && lalu != null && terlaluBanyak(nilai, lalu)) {
         Text(
             stringResource(R.string.setuju_jauh, jumlahKemasan(lalu, b)), Modifier.padding(top = 2.dp),
-            style = HurufKloply.keterangan, color = Kloply.warna.sedangTeks,
+            style = HurufKloply.kecil, color = Kloply.warna.sedangTeks,
         )
     }
 }

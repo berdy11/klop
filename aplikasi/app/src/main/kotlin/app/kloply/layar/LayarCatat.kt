@@ -521,7 +521,7 @@ private fun BarisLog(
                 Text(nama, Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
                 if (!tumpuk) Harga(nilai, adaNilai)
             }
-            Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+            Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
             if (tumpuk) Harga(nilai, adaNilai)
         }
         TombolIkon(R.drawable.ic_hapus, namaHapus, onClick = onHapus)
@@ -531,5 +531,5 @@ private fun BarisLog(
 @Composable
 private fun Harga(teks: String, ada: Boolean) {
     val w = Kloply.warna
-    Text(teks, style = if (ada) HurufKloply.angka else HurufKloply.keterangan, color = if (ada) w.teks else w.teks3)
+    Text(teks, style = if (ada) HurufKloply.angka else HurufKloply.kecil, color = if (ada) w.teks else w.teks3)
 }

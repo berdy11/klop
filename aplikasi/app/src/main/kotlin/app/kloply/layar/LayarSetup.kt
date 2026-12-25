@@ -100,8 +100,6 @@ fun LayarSetup(
         LangkahSetup.USAHA -> when {
             setup.jenis == null -> stringResource(R.string.setup_kurang_jenis)
             setup.jenis == JenisUsaha.LAIN && setup.jenisLain.isBlank() -> stringResource(R.string.setup_kurang_jenis_lain)
-            setup.nama.isBlank() -> stringResource(R.string.setup_kurang_nama)
-            setup.jam == null -> stringResource(R.string.setup_kurang_jam)
             else -> null
         }
         LangkahSetup.JUAL -> kurangJual(setup.tanpaPenjualan, usaha, isian, lama, porsi)

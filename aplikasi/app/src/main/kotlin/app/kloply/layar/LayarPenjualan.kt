@@ -171,7 +171,7 @@ fun LayarPenjualan(
                             stringResource(R.string.jual_sudah_ada, tanggalRentang(isian.rentang), ribuan(ada.single().porsi))
                         else -> stringResource(R.string.jual_sebagian_ada, ada.joinToString(", ") { tanggalRentang(it.rentang) })
                     },
-                    tepi.padding(top = 8.dp), style = HurufKloply.keterangan, color = if (ada.isEmpty()) w.teks3 else w.sedangTeks,
+                    tepi.padding(top = 8.dp), style = HurufKloply.kecil, color = if (ada.isEmpty()) w.teks3 else w.sedangTeks,
                 )
             }
             if (baris.size > SEHALAMAN) {
@@ -323,7 +323,7 @@ internal fun BarisIsi(b: BarisJual, isian: IsianJual, terakhir: Boolean, onTulis
             else -> null
         }
         if (catatan != null) {
-            Text(catatan, Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
+            Text(catatan, Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
     }
 }

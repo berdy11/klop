@@ -125,7 +125,7 @@ fun LembarCatat(
         }
         if (b.ubahId == null && untuk == null) PilihNama(b, pilihan)
         Label(stringResource(if (b.belanja) R.string.belanja_jumlah else R.string.catat_jumlah))
-        PengaturJumlah(b.jumlah, b.satuan, b.jumlahBaru, b::ubahJumlah)
+        PengaturJumlah(b.jumlah, b.satuan, b::ubahJumlah)
         if (b.belanja) {
             IsianUang(
                 stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh), b.total, b::ubahTotal,

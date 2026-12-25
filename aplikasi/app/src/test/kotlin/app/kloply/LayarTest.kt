@@ -51,6 +51,7 @@ import app.kloply.layar.IsianHitungan
 import app.kloply.layar.IsianMenu
 import app.kloply.layar.LayarIsiHitung
 import app.kloply.layar.LayarKirimHitung
+import app.kloply.layar.LayarPembuka
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
@@ -148,7 +149,8 @@ class LayarTest {
         j: BukuPenjualan = jual(),
         r: BukuHitungan = riwayat(),
         h: HitunganStok = HitunganStok(SimpananUji()) { bahanHitung(d, r) },
-    ) = Usaha(h, b, d, j, r, SetupAwal(DrafUji(mapOf("selesai" to "1"))), Setelan(DrafUji()))
+        setup: Map<String, String> = mapOf("tanpa_lengkap" to "1"),
+    ) = Usaha(h, b, d, j, r, SetupAwal(DrafUji(setup + ("selesai" to "1"))), Setelan(DrafUji()))
 
     private val saat = Instant.parse("2026-12-18T14:00:00Z")
 
@@ -247,6 +249,60 @@ class LayarTest {
     }
 
     @Test fun potretPerkenalan() = potret("perkenalan") { LayarPerkenalan {} }
+
+    /** Mulai dari bentuk logonya saja, seperti layar pembuka sistem, lalu lanjut sendiri. */
+    @Test fun pembukaTerbukaLaluLanjutSendiri() {
+        aturan.mainClock.autoAdvance = false
+        var selesai = 0
+        aturan.setContent { TemaKloply(false) { LayarPembuka { selesai++ } } }
+        aturan.mainClock.advanceTimeBy(100)
+        aturan.onRoot().captureRoboImage("build/tangkapan/pembuka-0.png")
+        aturan.mainClock.advanceTimeBy(250)
+        aturan.onRoot().captureRoboImage("build/tangkapan/pembuka-1.png")
+        aturan.mainClock.advanceTimeBy(1_250)
+        aturan.onRoot().captureRoboImage("build/tangkapan/pembuka-2.png")
+        assertEquals(0, selesai)
+        aturan.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, selesai)
+    }
+
+    @Test fun potretPembukaGelap() = potret("pembuka-gelap", gelap = true) { LayarPembuka {} }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun potretPembukaHurufBesar() = potret("pembuka-320-huruf-200") { LayarPembuka {} }
+
+    /** Nama dan jam yang dilewati saat persiapan ditanyakan sekali, di bawah laporan pertama. */
+    @Test @Config(qualifiers = "w360dp-h1500dp-xhdpi")
+    fun namaDanJamDitanyakanSetelahLaporanPertama() {
+        val u = usaha(j = jual(listOf(terjual("x", Rentang(des(12), des(18)), 0 to 100, 1 to 40))), r = riwayat(duaHitungan), setup = emptyMap())
+        aturan.setContent { TemaKloply(false) { Box(Modifier.fillMaxSize().latarCahaya()) { IsiTab(Tab.BERANDA, u) } } }
+        aturan.onNodeWithText("Lengkapi usahamu").performScrollTo().assertIsDisplayed()
+        aturan.onRoot().captureRoboImage("build/tangkapan/lapor-lengkapi.png")
+        aturan.onNodeWithText("Nama usaha").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("Nama usaha").performTextReplacement("Kedai Teduh")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        assertEquals("Kedai Teduh", u.setup.nama)
+        aturan.onNodeWithText("Dipakai untuk jadwal hitung berikutnya.").performScrollTo().assertIsDisplayed()
+        aturan.onNodeWithText("Tidak usah").performScrollTo().performClick()
+        aturan.onNodeWithText("Lengkapi usahamu").assertDoesNotExist()
+        assertTrue(u.setup.tanpaLengkap)
+        assertNull(u.setup.jam)
+    }
+
+    /** Satu arti di Hitung stok dan di Catat: pecahan selalu menambah. */
+    @Test fun pecahanDiCatatMenambah() {
+        val b = buku()
+        bukaAlur(b)
+        aturan.onNodeWithText("Catat belanja").performClick()
+        aturan.onNodeWithText("Gula aren cair").performClick()
+        aturan.onNodeWithText("½").performScrollTo().performClick()
+        aturan.onNodeWithText("½").performClick()
+        aturan.onNodeWithText("¼").performClick()
+        aturan.onNodeWithText("Utuh").performClick()
+        aturan.onNodeWithText("Simpan, Rp188.500").performClick()
+        aturan.runOnIdle { assertEquals(3.25, b.isi.single().jumlah) }
+    }
 
     @Test fun potretBeranda() = potret("beranda") { IsiTab(Tab.BERANDA) }
 

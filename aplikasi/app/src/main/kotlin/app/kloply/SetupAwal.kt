@@ -65,6 +65,11 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         get() = isi["jam"]?.let(LocalTime::parse)
         set(v) = tulis("jam", v?.toString())
 
+    /** Ajakan mengisi nama dan jam di Beranda sudah ditolak, jadi tidak ditanyakan lagi. */
+    var tanpaLengkap: Boolean
+        get() = isi["tanpa_lengkap"] != null
+        set(v) = tulis("tanpa_lengkap", if (v) "1" else null)
+
     var langkah: LangkahSetup
         get() = LangkahSetup.entries.find { it.name == isi["langkah"] } ?: LangkahSetup.USAHA
         set(v) = tulis("langkah", v.name)

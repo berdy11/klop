@@ -102,6 +102,6 @@ fun LembarRutin(i: IsianRutin, rutin: List<RutinSiap>, hariIni: LocalDate, onTut
             }
         }
         PilihTanggal(i.tanggal ?: hariIni, hariIni) { i.tanggal = it }
-        Text(stringResource(R.string.rutin_harga), Modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = w.teks3)
+        Text(stringResource(R.string.rutin_harga), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks3)
     }
 }

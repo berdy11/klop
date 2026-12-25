@@ -68,7 +68,6 @@ import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.bacaRupiah
-import app.kloply.mesin.gantiPecahan
 import app.kloply.mesin.rupiah
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -142,10 +141,10 @@ fun TombolBulat(ikon: Int, nama: String, aktif: Boolean, ulang: Boolean = false,
 
 /**
  * Jumlah di dalam lembar: selalu bisa diketik (butir 72), "+" dan "−" untuk koreksi kecil.
- * Tidak pernah menjadi 0; ¼ ½ ¾ mengganti pecahannya. [baru]: angka 1 bawaan belum disentuh.
+ * ¼ ½ ¾ dan "Utuh" menambah, sama dengan di Hitung stok (keputusan pemilik, 25 Des 2026).
  */
 @Composable
-fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String) -> Unit, modifier: Modifier = Modifier) {
+fun PengaturJumlah(teks: String, satuan: String, onUbah: (String) -> Unit, modifier: Modifier = Modifier) {
     val w = Kloply.warna
     val nilai = bacaAngka(teks)?.takeIf { it > 0 }
     val nama = stringResource(R.string.catat_jumlah)
@@ -173,7 +172,7 @@ fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String)
                     ) {
                         isi()
                         if (satuan.isNotEmpty()) {
-                            Text(satuan, Modifier.clearAndSetSemantics {}, style = HurufKloply.keterangan, color = w.teks2, maxLines = 1)
+                            Text(satuan, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                         }
                     }
                 },
@@ -181,10 +180,12 @@ fun PengaturJumlah(teks: String, satuan: String, baru: Boolean, onUbah: (String)
             TombolBulat(R.drawable.ic_tambah, stringResource(R.string.isi_tambah), true, ulang = true) { onUbah(angka((nilai ?: 0.0) + 1)) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("¼" to 0.25, "½" to 0.5, "¾" to 0.75, stringResource(R.string.isi_utuh) to 0.0).forEach { (tulisan, bagian) ->
-                TombolPilihan(tulisan, Modifier.weight(1f)) {
-                    onUbah(angka(gantiPecahan(if (baru && bagian > 0) 0.0 else nilai ?: 0.0, bagian)))
-                }
+            listOf(
+                Triple("¼", 0.25, R.string.isi_seperempat), Triple("½", 0.5, R.string.isi_setengah),
+                Triple("¾", 0.75, R.string.isi_tigaperempat), Triple(stringResource(R.string.isi_utuh), 1.0, R.string.isi_tambah),
+            ).forEach { (tulisan, bagian, bacaan) ->
+                val dibaca = stringResource(bacaan)
+                TombolPilihan(tulisan, Modifier.weight(1f).semantics { contentDescription = dibaca }) { onUbah(angka((nilai ?: 0.0) + bagian)) }
             }
         }
     }
@@ -489,7 +490,7 @@ fun IsianLangkah(
                         if (isian.text.isEmpty()) Text("–", Modifier.clearAndSetSemantics {}, style = HurufKloply.angka, color = w.teks3)
                         kotak()
                     }
-                    Text(satuan.orEmpty(), Modifier.clearAndSetSemantics {}, style = HurufKloply.keterangan, color = w.teks2, maxLines = 1)
+                    Text(satuan.orEmpty(), Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
                 } else Row(
                     Modifier.heightIn(min = 48.dp).padding(horizontal = if (satuan == null) 6.dp else 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),

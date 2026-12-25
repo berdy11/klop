@@ -29,11 +29,4 @@ class HargaTest {
         assertEquals(NilaiHarga.Jauh(16_000), nilaiHarga(16, 1.0, null))
         assertEquals(NilaiHarga.Wajar, nilaiHarga(16_000, 1.0, null))
     }
-
-    @Test fun pecahanMenggantiBukanMenambah() {
-        assertEquals(2.5, gantiPecahan(2.0, 0.5))
-        assertEquals(2.25, gantiPecahan(2.5, 0.25))
-        assertEquals(2.0, gantiPecahan(2.5, 0.0))
-        assertEquals(1.0, gantiPecahan(0.5, 0.0))
-    }
 }

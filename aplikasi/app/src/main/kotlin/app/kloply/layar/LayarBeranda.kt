@@ -69,6 +69,7 @@ import app.kloply.KirimanLink
 import app.kloply.Laporan
 import app.kloply.LaporanSendiri
 import app.kloply.R
+import app.kloply.SetupAwal
 import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
@@ -124,6 +125,8 @@ fun LayarBeranda(
     onSetuju: () -> Unit = {},
     /** Mencocokkan nama di laporan kasir yang tertinggal. */
     onCocok: () -> Unit = {},
+    /** Nama dan jam yang dilewati saat persiapan ditanyakan di bawah laporan pertama. */
+    setup: SetupAwal? = null,
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -144,6 +147,7 @@ fun LayarBeranda(
     var dipilih by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
     var pilihPeriode by rememberSaveable { mutableStateOf(false) }
     var kartu by rememberSaveable { mutableStateOf(false) }
+    var melengkapi by rememberSaveable { mutableStateOf<Lengkapi?>(null) }
     val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
     val dilihat = lama ?: laporan
     val puncak = isiKepala(laporan, persiapan, namaUsaha.ifBlank { null })
@@ -159,7 +163,7 @@ fun LayarBeranda(
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
-                    onKirim = { kartu = true }, onCocok = onCocok,
+                    onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf(::belumLengkap), onLengkapi = { melengkapi = it },
                 )
             }
         }
@@ -173,6 +177,7 @@ fun LayarBeranda(
     LembarUntuk(dilihat.takeIf { kartu && lapor }) { l ->
         l.sendiri?.let { LembarKartu(namaUsaha, l, it) { kartu = false } }
     }
+    if (setup != null) LembarLengkapi(melengkapi, setup) { melengkapi = null }
     LembarBila(lonceng) {
         Lembar(stringResource(R.string.kepala_lonceng), null, { lonceng = false }) {
             if (kiriman.isNotEmpty()) {
@@ -230,6 +235,8 @@ private fun LazyListScope.isiLaporan(
     onPeriode: (() -> Unit)?,
     onKirim: () -> Unit,
     onCocok: () -> Unit,
+    lengkapi: SetupAwal?,
+    onLengkapi: (Lengkapi) -> Unit,
 ) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
@@ -242,6 +249,7 @@ private fun LazyListScope.isiLaporan(
         // Periode lain mulai lagi dari kartu pertamanya.
         item { key(laporan.rentang) { KartuGeser(laporan.terbesar, onBahan) } }
     }
+    if (sendiri != null && lengkapi != null) item { KartuLengkapi(lengkapi, tepi.padding(top = 32.dp), onLengkapi) }
     if (laporan.lainnya.isNotEmpty()) {
         item { JudulBagian(stringResource(if (laporan.terbesar.isEmpty()) R.string.lapor_semua else R.string.beranda_lainnya), tepi) }
         item { DaftarRingkas(laporan.lainnya, tepi) { b -> BarisLain(b) { onBahan(b.nama) } } }
@@ -263,7 +271,7 @@ private fun LazyListScope.isiLaporan(
                 if (sendiri != null && sendiri.banyak > 1) stringResource(R.string.periode_gabungan) else null,
             )
             Column(tepi.padding(top = if (sendiri == null) 32.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                catatan.forEach { Text(it, style = HurufKloply.keterangan, color = Kloply.warna.teks3) }
+                catatan.forEach { Text(it, style = HurufKloply.kecil, color = Kloply.warna.teks3) }
             }
         }
     }
@@ -491,7 +499,7 @@ private fun KartuBahan(b: BarisBahan, onBuka: () -> Unit) {
         ) {
             Text(
                 stringResource(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
-                style = HurufKloply.keterangan, color = w.teks2,
+                style = HurufKloply.kecil, color = w.teks2,
             )
             Pil(b.status)
         }
@@ -531,7 +539,7 @@ private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
                 if (kurang) {
                     Text(
                         stringResource(R.string.lapor_kurang, jumlah(-b.hasil.belumJelas, b.satuan)),
-                        Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+                        Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3,
                     )
                 }
             }

@@ -92,7 +92,7 @@ fun LembarAntar(i: IsianAntar, onTutup: () -> Unit, onHapus: (() -> Unit)?, onSi
         IsianTeks(stringResource(R.string.antar_bagian), stringResource(R.string.antar_bagian_contoh), i.bagian, { i.bagian = it }, papanAngka(ImeAction.Next), Modifier.padding(top = 20.dp))
         IsianTeks(stringResource(R.string.antar_potongan), stringResource(R.string.antar_potongan_contoh), i.potongan, { i.potongan = it }, papanAngka(ImeAction.Next), Modifier.padding(top = 16.dp))
         IsianTeks(stringResource(R.string.antar_naik), stringResource(R.string.antar_naik_contoh), i.naik, { i.naik = it }, papanAngka(ImeAction.Done), Modifier.padding(top = 16.dp))
-        Text(stringResource(R.string.antar_rata), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
+        Text(stringResource(R.string.antar_rata), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks3)
         if (onHapus != null) TombolTeks(stringResource(R.string.antar_hapus), Modifier.padding(top = 8.dp).offset(x = (-12).dp), onClick = onHapus)
     }
 }
@@ -149,7 +149,7 @@ fun LembarPromo(i: IsianPromo, nama: String, rentang: String, terjual: Double, h
     ) {
         IsianTeks(stringResource(R.string.promo_porsi), stringResource(R.string.promo_porsi_contoh, ribuan(floor(terjual).toLong())), i.porsi, { i.porsi = it }, papanAngka(ImeAction.Next), Modifier.padding(top = 20.dp))
         IsianUang(stringResource(R.string.promo_harga), stringResource(R.string.menu_harga_contoh), i.harga, { i.harga = it }, Modifier.padding(top = 16.dp))
-        Text(stringResource(R.string.promo_ket), Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = w.teks3)
+        Text(stringResource(R.string.promo_ket), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks3)
         if (onHapus != null) TombolTeks(stringResource(R.string.promo_hapus), Modifier.padding(top = 8.dp).offset(x = (-12).dp), onClick = onHapus)
     }
 }

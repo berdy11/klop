@@ -89,12 +89,14 @@ internal val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitaliz
 // Satu-satunya data jam tutup yang ditemukan menyebut 22.00; rodanya mulai dari sana, tetapi tetap harus dipilih.
 internal val AWAL_RODA = LocalTime.of(22, 0)
 
-/** Langkah 1: jenis usaha, nama, dan jam hitung. Tidak ada yang sudah ditandai (butir 62). */
+/**
+ * Langkah 1: jenis usaha, nama, dan jam hitung. Tidak ada yang sudah ditandai (butir 62). Nama dan jam boleh kosong; ditanyakan
+ * lagi di Beranda setelah laporan pertama (keputusan pemilik, 25 Des 2026).
+ */
 @Composable
 internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, diminta: Int) {
     val w = Kloply.warna
     val fokusLain = remember { FocusRequester() }
-    val fokusNama = remember { FocusRequester() }
     val fokus = LocalFocusManager.current
     var pilihJam by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(diminta) {
@@ -102,8 +104,6 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
             diminta == 0 -> Unit
             setup.jenis == null -> gulir.animateScrollTo(0)
             setup.jenis == JenisUsaha.LAIN && setup.jenisLain.isBlank() -> fokusLain.requestFocus()
-            setup.nama.isBlank() -> fokusNama.requestFocus()
-            setup.jam == null -> { fokus.clearFocus(); pilihJam = true }
         }
     }
     JudulLangkah(stringResource(R.string.setup_jenis), stringResource(R.string.setup_jenis_ket))
@@ -119,9 +119,10 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
             Text(stringResource(R.string.setup_jenis_lain_ket), Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
         }
     }
+    Text(stringResource(R.string.setup_boleh_nanti), Modifier.padding(top = 28.dp), style = HurufKloply.kecil, color = w.teks2)
     IsianTeks(
         stringResource(R.string.setup_nama), stringResource(R.string.setup_nama_contoh), setup.nama, { setup.nama = it },
-        papanNamaUsaha, Modifier.padding(top = 24.dp).focusRequester(fokusNama),
+        papanNamaUsaha, Modifier.padding(top = 12.dp),
     )
     IsianPilih(
         stringResource(R.string.setup_jam), stringResource(R.string.setup_jam_pilih), setup.jam?.let { jam(it, zona) },
@@ -130,7 +131,7 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
     Text(
         setup.jam?.takeIf { it.hour < 4 && it != LocalTime.MIDNIGHT }?.let { stringResource(R.string.setup_jam_dini, jam(it, zona)) }
             ?: stringResource(R.string.setup_jam_ket, namaZona(zona)),
-        Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3,
+        Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks3,
     )
     LembarBila(pilihJam) { LembarJam(setup.jam ?: AWAL_RODA, { pilihJam = false }) { setup.jam = it; pilihJam = false } }
 }
@@ -211,7 +212,7 @@ internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir
     if (setup.tanpaPenjualan == false) {
         Text(
             stringResource(R.string.jual_untuk, tanggalRentang(isian.rentang)), Modifier.padding(top = 8.dp),
-            style = HurufKloply.keterangan, color = w.teks3,
+            style = HurufKloply.kecil, color = w.teks3,
         )
     }
     val baris = barisJual(usaha.daftar, lama)
@@ -318,13 +319,13 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
             tulisan, ::ubah, Modifier.padding(top = 8.dp), namaBaca = "${b.nama}, $label", terakhir = terakhir,
         )
         if (tulisan.isNotBlank() && harga == null) {
-            Text(stringResource(R.string.kurang_harga_angka), Modifier.padding(top = 4.dp), style = HurufKloply.keterangan, color = w.sedangTeks)
+            Text(stringResource(R.string.kurang_harga_angka), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
         UsulHarga(harga, ::ubah)
         if (harga != null && b.isi != 1.0) {
             Text(
                 stringResource(R.string.harga_per, "Rp" + angka(harga / b.isi), b.takar), Modifier.padding(top = 8.dp),
-                style = HurufKloply.keterangan, color = w.teks3,
+                style = HurufKloply.kecil, color = w.teks3,
             )
         }
         TombolTeks(stringResource(R.string.setup_kemasan_lain), Modifier.offset(x = (-12).dp)) {

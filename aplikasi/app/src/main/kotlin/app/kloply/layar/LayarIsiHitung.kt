@@ -261,17 +261,15 @@ fun LayarIsiHitung(
                 } else if (!membetulkan) {
                     TombolKedua(stringResource(R.string.isi_sebelumnya), Modifier.weight(1f), aktif = posisi > 0) { onPindah(posisi - 1) }
                 }
-                TombolUtama(
-                    stringResource(
-                        when {
-                            membetulkan -> R.string.umum_simpan
-                            terakhir -> R.string.umum_selesai
-                            nilai == null && isian.text.isBlank() -> R.string.isi_lewati
-                            else -> R.string.umum_lanjut
-                        },
-                    ),
-                    Modifier.weight(1.2f), onClick = ::lanjut,
-                )
+                // Melewati bahan tidak terlihat sama dengan melanjutkan (keputusan pemilik, 25 Des 2026).
+                if (!membetulkan && !terakhir && nilai == null && isian.text.isBlank()) {
+                    TombolKedua(stringResource(R.string.isi_lewati), Modifier.weight(1.2f), onClick = ::lanjut)
+                } else {
+                    TombolUtama(
+                        stringResource(if (membetulkan) R.string.umum_simpan else if (terakhir) R.string.umum_selesai else R.string.umum_lanjut),
+                        Modifier.weight(1.2f), onClick = ::lanjut,
+                    )
+                }
             }
         }
     }
@@ -444,7 +442,7 @@ fun NilaiBahan(b: BahanHitung, nilai: Double?) {
     Text(
         if (nilai == null) stringResource(R.string.isi_belum) else jumlahKemasan(nilai, b),
         Modifier.widthIn(max = 160.dp),
-        style = if (nilai == null) HurufKloply.keterangan else HurufKloply.angka,
+        style = if (nilai == null) HurufKloply.kecil else HurufKloply.angka,
         color = if (nilai == null) w.sedangTeks else w.teks, textAlign = TextAlign.End, overflow = TextOverflow.Ellipsis,
     )
 }

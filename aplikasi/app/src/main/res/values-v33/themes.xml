@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema.Kloply" parent="Dasar.Kloply">
+        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:windowSplashScreenBackground">@color/latar</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_pembuka</item>
+        <!-- Tanpa ini Android 13 ke atas boleh menampilkan latar kosong saja, tergantung dari mana aplikasinya dibuka
+             (https://developer.android.com/develop/ui/views/launch/splash-screen, dibuka 25 Des 2026). -->
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+</resources>

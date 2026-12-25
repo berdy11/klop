@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo selebar 96 dp di tengah kanvas 288 dp, ukuran ikon layar pembuka Android tanpa alas. Sama dengan awal LayarPembuka. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="1230"
+    android:viewportHeight="1230">
+    <group
+        android:translateX="410"
+        android:translateY="410">
+        <path
+            android:fillColor="#E8650F"
+            android:pathData="M130 0A130 130 0 0 1 211 28A228 228 0 0 1 300 205V215A28 28 0 0 1 252.2 234.8L174.8 158.2A52 52 0 0 0 86 195V205A250 250 0 0 0 163 383A14.5 14.5 0 0 1 154.5 408Q142 410 130 410A130 130 0 0 1 0 280V130A130 130 0 0 1 130 0Z" />
+        <group
+            android:pivotX="205"
+            android:pivotY="205"
+            android:rotation="180">
+            <path
+                android:fillColor="@color/logo_kedua"
+                android:pathData="M130 0A130 130 0 0 1 211 28A228 228 0 0 1 300 205V215A28 28 0 0 1 252.2 234.8L174.8 158.2A52 52 0 0 0 86 195V205A250 250 0 0 0 163 383A14.5 14.5 0 0 1 154.5 408Q142 410 130 410A130 130 0 0 1 0 280V130A130 130 0 0 1 130 0Z" />
+        </group>
+    </group>
+</vector>

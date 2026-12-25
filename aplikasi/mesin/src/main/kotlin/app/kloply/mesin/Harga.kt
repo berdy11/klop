@@ -1,6 +1,5 @@
 package app.kloply.mesin
 
-import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -41,10 +40,4 @@ fun nilaiHarga(total: Long, jumlah: Double, hargaTerakhir: Double?): NilaiHarga 
         return NilaiHarga.Jauh(usul?.roundToLong())
     }
     return if (per > hargaTerakhir * 1.1) NilaiHarga.Naik(((per / hargaTerakhir - 1) * 100).roundToInt()) else NilaiHarga.Wajar
-}
-
-/** Tombol ¼ ½ ¾ mengganti pecahannya; "Utuh" (0) menghilangkannya. Hasilnya tidak pernah 0. */
-fun gantiPecahan(jumlah: Double, bagian: Double): Double {
-    val utuh = floor(jumlah)
-    return if (utuh + bagian > 0) utuh + bagian else 1.0
 }

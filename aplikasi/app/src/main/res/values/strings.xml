@@ -8,6 +8,8 @@
     <string name="tab_menu">Menu</string>
     <string name="tab_lainnya">Lainnya</string>
 
+    <string name="pembuka_kalimat">Omzet sudah dihitung kasir. Yang bocor, dihitung Kloply.</string>
+    <string name="pembuka_lanjut">Ketuk untuk lanjut</string>
     <string name="kenal_judul">Selisih stok, dalam rupiah</string>
     <string name="kenal_isi">Kloply membandingkan bahan yang seharusnya terpakai menurut penjualan dengan yang benar-benar terpakai dari stokmu.</string>
     <string name="kenal_mulai">Mulai</string>
@@ -829,6 +831,7 @@
     <string name="setup_jenis_lain">Jenis usahamu</string>
     <string name="setup_jenis_lain_contoh">Contoh: kedai teh, jus buah, angkringan</string>
     <string name="setup_jenis_lain_ket">Menunya mulai dari kosong. Menu dan bahan kamu tambah sendiri.</string>
+    <string name="setup_boleh_nanti">Nama dan jam di bawah ini boleh diisi nanti.</string>
     <string name="setup_nama">Nama usaha</string>
     <string name="setup_nama_contoh">Contoh: Kedai Teduh</string>
     <string name="setup_jam">Jam hitung stok, biasanya setelah tutup</string>
@@ -840,7 +843,6 @@
     <string name="setup_kurang_jenis">Pilih jenis usahamu dulu</string>
     <string name="setup_kurang_jenis_lain">Tulis jenis usahamu dulu</string>
     <string name="setup_kurang_nama">Isi nama usahamu dulu</string>
-    <string name="setup_kurang_jam">Pilih jam hitung stok dulu</string>
     <string name="setup_kurang_hari">Pilih penjualan hari apa dulu</string>
     <string name="setup_belum_dicatat">Belum pernah dicatat</string>
     <string name="setup_belum_dicatat_ket">Tidak apa-apa. Setelah persiapan ini, tulis jumlah yang terjual setiap hari di tab Catat.</string>
@@ -1016,6 +1018,11 @@
     <!-- Lainnya -->
     <string name="lain_ket">Usaha, tampilan, dan data</string>
     <string name="lain_belum">Belum diisi</string>
+    <string name="lengkapi_judul">Lengkapi usahamu</string>
+    <string name="lengkapi_ket">Namanya tampil di kartu laporan. Jamnya dipakai untuk jadwal hitung berikutnya.</string>
+    <string name="lengkapi_ket_nama">Namanya tampil di Beranda dan di kartu laporan.</string>
+    <string name="lengkapi_ket_jam">Dipakai untuk jadwal hitung berikutnya.</string>
+    <string name="lengkapi_nanti">Tidak usah</string>
     <string name="lain_jam">Jam hitung stok</string>
     <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
     <string name="lain_jam_belum">Belum dipilih</string>

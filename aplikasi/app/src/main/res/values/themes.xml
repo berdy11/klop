@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Tema.Kloply" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/latar</item>
+    <style name="Dasar.Kloply" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Sebelum Android 12 sistem tidak punya layar pembuka: latarnya sendiri yang membawa logo sampai layar pertama digambar. -->
+    <style name="Tema.Kloply" parent="Dasar.Kloply">
+        <item name="android:windowBackground">@drawable/latar_pembuka</item>
     </style>
 </resources>

@@ -294,7 +294,7 @@ private fun BarisAntar(isi: PesanAntar?, modifier: Modifier, onClick: () -> Unit
             Text(stringResource(R.string.antar_judul), style = HurufKloply.isi, color = w.teks)
             Text(
                 if (isi == null) stringResource(R.string.antar_kosong) else stringResource(R.string.antar_isi, persen(isi.bagian, 0), persen(isi.potongan)),
-                Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
+                Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3,
             )
         }
         Panah()
@@ -428,7 +428,7 @@ private fun BarisRapor(n: NilaiMenu, dekat: Dekat?, golongan: String?, onClick: 
                 }
             }
             val untung = stringResource(if (m.untung < 0) R.string.rapor_baris_rugi else R.string.rapor_baris, ribuan(m.terjual.roundToLong()), rupiah(abs(m.untung)))
-            Text(if (golongan == null) untung else "$golongan\n$untung", style = HurufKloply.keterangan, color = w.teks3)
+            Text(if (golongan == null) untung else "$golongan\n$untung", style = HurufKloply.kecil, color = w.teks3)
         }
         Panah()
     }
@@ -500,7 +500,7 @@ private fun BarisKurang(k: MenuKurang, onClick: () -> Unit) {
                         Kurang.HARGA_BAHAN -> R.string.menu_harga_kurang
                     },
                 ),
-                style = HurufKloply.keterangan, color = w.teks3,
+                style = HurufKloply.kecil, color = w.teks3,
             )
         }
         Panah()
