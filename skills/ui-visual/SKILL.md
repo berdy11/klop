@@ -30,7 +30,7 @@ description: Aturan visual Kloply: token warna (terang/gelap), kaca glassmorphis
 - **Tipografi:** Inter (sans serif modern, keputusan pemilik 20 Des 2026); angka `tnum`. Tidak ada teks < 12 sp. Teks ≤14 sp di atas kaca minimal Medium 500. Uji font scale 200%.
 - **Format angka:** `Rp1.240.000`, desimal koma hanya untuk satuan (`1,5 kg`). Selisih ditulis dengan kata ("kurang 9 potong").
 - **Ruang dan sentuh:** grid 4 dp, radius kartu 24, sentuh minimal 48 dp, tombol −/+ hitung 56 dp.
-- **Pembaca layar:** kepala yang menempel tidak digambar di atas daftar (`zIndex`), karena TalkBack melewatkannya beserta tombolnya. Jadikan isinya bagian dari daftar, lalu gambar latarnya di belakang (contoh: `KepalaBeranda.kt`). Urutan bacanya diperiksa oleh "Uji di beberapa Android", 25 Des 2026.
+- **Pembaca layar:** isian atau tombol tidak disembunyikan dengan `alpha(0f)`, karena Android menganggapnya tidak ada; beningkan hurufnya saja. Kepala yang menempel tidak digambar di atas daftar (`zIndex`), karena TalkBack melewatkannya beserta tombolnya. Jadikan isinya bagian dari daftar, lalu gambar latarnya di belakang (contoh: `KepalaBeranda.kt`). Urutan bacanya diperiksa oleh "Uji di beberapa Android", 25 Des 2026.
 - **Ikon:** Phosphor, Regular untuk UI, Fill hanya tab aktif. Tanpa emoji, 3D, atau ikon warna-warni.
 - **Token netral platform** (`kategori.peran.varian`) dengan catatan untuk Flutter dan Compose.
 

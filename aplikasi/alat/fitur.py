@@ -244,9 +244,9 @@ def papanKetikMenutupi():
     def satu(nama, menuju, ke):
         def jalan():
             bersih(); menuju()
-            # Hanya isian yang benar-benar bisa disentuh, bukan yang tertutup tombol bawah.
-            ada = [k for k in (kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")) if k[3] < 1020]
-            k = ada[ke]; adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(2.5)
+            # Diutamakan isian yang benar-benar bisa disentuh, bukan yang tertutup tombol bawah. Di lembar pendek isiannya memang di bawah.
+            ada = [kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")]
+            k = ([k for k in ada if k[3] < 1020] or ada)[ke]; adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(2.5)
             atas = tepiPapan(); potret("ketik_" + nama.replace(" ", "_"))
             n = next((n for n in pohon().iter("node") if n.get("focused") == "true" and "EditText" in n.get("class", "")), None)
             if atas is None or n is None:

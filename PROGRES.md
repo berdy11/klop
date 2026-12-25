@@ -141,13 +141,16 @@ Perintah pemilik (`/goal`): kunci APK tetap, lalu fitur inti yang belum ada dan 
 **Sudah diperiksa mesin** (commit `7702b7f` dan sesudahnya):
 - Tes otomatis aplikasi, mesin hitung, server, dan halaman karyawan lolos semua (rakitan 51669959979 dan 51669982694).
 - **Emulator Android 9, 13, dan 16, ditambah rakitan rilis di Android 16** (51669987088): bunyi, getar (Android 9 dilewati, emulatornya tidak punya motor getar), pengingat dari izin sampai membuka Hitung, catatan tetap ada setelah dipasang ulang, belanja dan nama usaha kembali dari file ekspor, dan 10 menu terbaca dari foto buatan.
-- **TalkBack di Android 16:** 34 ucapan berbeda, tidak ada tombol tanpa nama. Emulator Android 13 tidak bisa digerakkan dan Android 9 tidak memilikinya.
+- **Tekan lama:** tombol tambah yang ditahan dua detik menambah 1 menjadi 9 atau 10, bergetar mengikuti, dan berhenti begitu dilepas.
+- **Papan ketik di HP berlayar kecil (360 × 640):** di sembilan layar yang ada isiannya, isian dan tombol utamanya terlihat utuh di atas papan ketik (Android 13 dan 16).
+- **TalkBack di Android 16:** kelima tab dibacakan, tidak ada tombol tanpa nama. Emulator Android 13 tidak bisa digerakkan dan Android 9 tidak memilikinya.
 - **Halaman karyawan** lolos tes yang sama di Chrome dan di WebKit, mesin yang juga dipakai Safari iPhone. Di simulator iPhone SE (iOS 18.6) dan iPhone 17 Pro (iOS 26.2) seluruh alurnya dijalankan dengan XCUITest: mengetuk, mengetik di papan ketik iOS, menahan tombol, "Di tempat lain", sampai terkirim dengan angka yang sama, dua kali berturut-turut (51685859507 dan 51687632738). Sekali, di rakitan sebelumnya (51683319235), satu ketukan di iOS 26 tidak berefek; sebabnya belum pasti, diduga jeda alat ujinya, jadi perhatikan saat mencoba di iPhone sungguhan.
 - **Rakitan rilis:** izinnya hanya `INTERNET`, `POST_NOTIFICATIONS`, dan `RECEIVE_BOOT_COMPLETED`; kode bawaannya rata 16 KB; App Bundle 21,7 MB.
 
 **Ditemukan dan diperbaiki karena diuji di emulator:**
 - File ekspor Kloply yang dibuka langsung, misalnya dari WhatsApp, terbaca sebagai laporan penjualan. Sekarang dikenali dan ditawarkan untuk dimasukkan.
 - Angka di foto yang terbaca huruf ("41" menjadi "A1") membuat menunya hilang tanpa pemberitahuan. Sekarang ditebak dan selalu ditanyakan.
+- TalkBack tidak membacakan kotak angka di layar hitung, karena isiannya dibuat tembus pandang (`alpha(0f)`) selama belum disentuh. Sekarang hurufnya yang dibuat bening, dan pemeriksa layar (`Bacaan.kt`) menolak tombol atau isian ber-alpha 0.
 - TalkBack melewatkan kepala Beranda, termasuk tombol Hitung stok. Kepalanya sekarang isi pertama daftar (`KepalaBeranda.kt`); potretnya sama persis dengan sebelumnya. Jangan dikembalikan menjadi lapisan di atas daftar.
 - Di iPhone, menahan tombol + di halaman karyawan menyeleksi teks dan memunculkan menu Salin. Teks di layar hitung sekarang tidak bisa diseleksi, dan kolom nama tidak dikoreksi otomatis.
 
