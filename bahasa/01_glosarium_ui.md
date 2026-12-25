@@ -161,7 +161,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 121 | Waste / spoilage | **Terbuang** (basi / tumpah / gagal) | Wasted | waste, sampah | KON |
 | 122 | Staff meal / promo / tester | **Makan karyawan / Promo / Tester** → "Dikeluarkan dari biaya" | Staff meal / Promo / Tester | — | KON 01 §2 |
 | 123 | Standard recipe | **Resep** (benda), **Takaran** (jumlah per porsi) | Recipe / Portion | standar resep, BOM | KON |
-| 124 | Yield | **Hasil bersih** | Usable yield | yield, rendemen | KON |
+| 124 | Yield | **Hasil bersih** | Usable part | yield, rendemen | KON |
 | 125 | Yield test | **Timbang sekali** | Weigh once | yield test | KON 01 §4 |
 | 126 | Portion test | **Uji takar** (nama fitur, U kapital) | Portion check | uji porsi, test takar | KON 02 §5 |
 | 127 | COGS / HPP | **Modal per porsi** + "HPP" kecil di sebelahnya | Cost per serving | COGS, harga pokok penjualan | KON |
@@ -198,7 +198,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 158 | Calibration period | **Masa kalibrasi** | Learning period | — | KON |
 | 159 | Default threshold | **Batas awal, bukan standar** | Starting limit, not a standard | — | KON 01 §3 |
 | 160 | Rp threshold | **Batas Rp** | Amount limit | — | KON |
-| 161 | Status: ok / watch / check | **Aman / Selisih sedang / Selisih besar** ([D] usulan 20 Des 2026, perlu disetujui pemilik; sebelumnya Aman / Perhatikan / Cek) | OK / Watch / Check | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
+| 161 | Status: ok / watch / check | **Aman / Selisih sedang / Selisih besar** ([D] usulan 20 Des 2026, perlu disetujui pemilik; sebelumnya Aman / Perhatikan / Cek) | OK / Medium gap / Big gap | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
 | 162 | Confidence: certain / likely / verify | **Pasti / Mungkin / Cek dulu** | Sure / Likely / Verify first | — | KON |
 | 163 | Possible cause | **Kemungkinan sebabnya** | Possible cause | penyebab (tanpa "kemungkinan") | KON |
 | 164 | Coverage | **Bahan yang dihitung = X% biaya bahan** | Counted = X% of ingredient cost | coverage | KON 01 §2 |
@@ -210,7 +210,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 170 | Price alert | **Peringatan harga** | Price alert | — | KON |
 | 171 | Supplier | **Pemasok** | Supplier | vendor | K (selaras 01_mekanisme "retur ke pemasok") |
 | 172 | Return to supplier | **Retur ke pemasok** | Return to supplier | — | KON |
-| 173 | Transfer between branches | **Pindah bahan** (dari cabang, ke cabang) | Transfer antar-outlet | mutasi | KON; [D] 23 Des 2026: "cabang" menggantikan "outlet" |
+| 173 | Transfer between branches | **Pindah bahan** (dari cabang, ke cabang) | Move stock (from a branch, to a branch) | mutasi | KON; [D] 23 Des 2026: "cabang" menggantikan "outlet" |
 | 174 | Outlet | **Outlet** | Outlet | cabang (boleh di teks bantuan) | 03_harga |
 | 175 | Matched (brand word) | **klop** ("Minggu ini 92% klop") | 92% matched | — | KON |
 | 176 | Simulation | **Simulasi** | Simulation | saran (untuk angka harga) | KON 01 §10 |
@@ -230,7 +230,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 190 | Import sales | **Dari file kasir** · **Tempel catatan** | From a POS file · Paste notes | "Impor", "Upload" | [D] 25 Des 2026 |
 | 191 | Match menu names | **Cocokkan nama menu** · **Perlu dicocokkan** · **Bukan menu** | Match menu names | "Mapping", "Unmatched" | [D] 25 Des 2026 |
 | 192 | Batch recipe | **Sekali buat** · **Sekali buat jadi berapa porsi?** | Per batch | "Batch", "Adonan" untuk minuman | [D] 25 Des 2026 |
-| 193 | Yield | **Hasil bersih** · **Ada yang terbuang saat dikupas?** | Usable yield | "Yield", "Rendemen" | [D] 25 Des 2026 |
+| 193 | Yield | **Hasil bersih** · **Ada yang terbuang saat dikupas?** | Usable part | "Yield", "Rendemen" | [D] 25 Des 2026 |
 | 194 | Spoon measure | **Takaran sendok** | Spoon measure | "Konversi volume" | [D] 25 Des 2026 |
 | 195 | Portion test | **Uji takar** · **Rata-rata** | Portion check | "Sampling" | [umum], disimpan sejak 25 Des 2026 |
 | 196 | Count reminder | **Pengingat hitung stok** · **Waktunya hitung stok** | Count reminder | "Alarm", "Jangan lupa!" | [D] 25 Des 2026 |
@@ -253,6 +253,8 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 213 | Continue from the opener | **Ketuk untuk lanjut** | Tap to continue | "Skip", "Mulai" | [D] 25 Des 2026 |
 | 214 | Name and hour can wait | **Nama dan jam di bawah ini boleh diisi nanti.** | You can fill in the name and time later. | "Opsional" | [D] 25 Des 2026 |
 | 215 | Fill in what was skipped | **Lengkapi usahamu** · **Tidak usah** | Complete your business details · No thanks | "Lengkapi profil", "Nanti saja" bila tidak ditanyakan lagi | [D] 25 Des 2026 |
+| 216 | App language | **Bahasa** (baris di Lainnya) · pilihannya ditulis dalam bahasanya sendiri: **Bahasa Indonesia** · **English** | Language | "Bahasa aplikasi", bendera negara | [D] 26 Des 2026 |
+| 217 | Units | **kotak** · **botol** · **pak** · **kaleng** · **bak** · **porsi** · **potong** · **lembar** | carton · bottle · pack · can · tub · serving · piece · sheet | Daftar lengkapnya di `aplikasi/mesin`, `Bahasa.kt`. Yang disimpan selalu kode Indonesianya | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 
