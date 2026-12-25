@@ -56,7 +56,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 
 ## Data
 
-- **Basis data HP** ada di `BasisData.kt`, sekarang versi 9. Setiap perubahan menaikkan versinya, menambah langkah kenaikan dari semua versi lama, dan menambah tesnya di `BasisLama.kt`. Kolom baru ikut ke cadangan (`IsiCadangan.kt`) dan file ekspor (`Ekspor.kt`).
+- **Basis data HP** ada di `BasisData.kt`, sekarang versi 10. Tiap catatan, penjualan, dan hitungan punya `cabang`; `isi` di setiap buku hanya cabang yang sedang dibuka, `semua` untuk cadangan. Setiap perubahan menaikkan versinya, menambah langkah kenaikan dari semua versi lama, dan menambah tesnya di `BasisLama.kt`. Kolom baru ikut ke cadangan (`IsiCadangan.kt`) dan file ekspor (`Ekspor.kt`).
 - **Angka tidak pernah berganti diam-diam.** Mengubah catatan yang sudah tersimpan selalu lewat `BukuTambahan.diubah`, dan bisa diurungkan.
 - **Kosong bukan 0.** Yang belum diisi ditulis belum diisi, dan tidak ikut dihitung.
 - Berkas SQL yang sudah dipasang di server tidak diubah. Perubahan ditulis sebagai berkas baru, dan dipasang hanya dengan izin pemilik.
