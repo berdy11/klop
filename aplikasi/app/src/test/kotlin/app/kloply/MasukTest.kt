@@ -131,6 +131,8 @@ class MasukTest {
         val layar = (kotak.fetchSemanticsNode().root as ViewRootForTest).view
         val papan = with(aturan.density) { 260.dp.roundToPx() }
         aturan.runOnUiThread {
+            // Lembarnya hanya naik selama jendelanya sedang dipakai; di sini harus diberi tahu.
+            layar.dispatchWindowFocusChanged(true)
             val jenis = WindowInsetsCompat.Type.ime()
             ViewCompat.dispatchApplyWindowInsets(layar, WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, papan)).setVisible(jenis, true).build())
         }

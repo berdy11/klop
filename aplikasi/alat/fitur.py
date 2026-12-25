@@ -430,7 +430,14 @@ def papanKetikMenutupi():
         nama = ["Nasi goreng kampung", "Mie ayam bakso", "Soto betawi", "Rawon", "Gado gado", "Ketoprak", "Bubur ayam", "Lontong sayur", "Pempek kapal selam", "Siomay bandung",
                 "Batagor kuah", "Tahu gejrot", "Pisang goreng", "Singkong keju", "Cireng rujak", "Risoles mayo", "Wedang jahe", "Bajigur", "Es cendol", "Es campur", "Jus alpukat", "Jus mangga"]
         bersih(); tab("Beranda"); gulirCari("Penjualan"); gulirCari("Tempel catatan WhatsApp"); isian(0)
-        ketik(", ".join(f"{n} {i + 3}" for i, n in enumerate(nama))); tutup_papan(); ketuk("Baca catatan", tunggu=4); potret("banyak_menu_cek")
+        # Sedikit demi sedikit: kalimat panjang sekaligus terpotong di emulator yang lambat.
+        for i, n in enumerate(nama):
+            ketik(f"{n} {i + 3}, ")
+        for _ in range(20):
+            if cari(f"{nama[-1]} {len(nama) + 2}", kelas="EditText"):
+                break
+            time.sleep(1)
+        tutup_papan(); ketuk("Baca catatan", tunggu=4); potret("banyak_menu_cek")
         ketuk("Hari ini", wajib=False, kali=1); gulirCari("ini menu baru"); potret("banyak_menu_baru"); ketuk("Simpan", persis=True, tunggu=3); potret("banyak_menu")
 
     def dilewati(nama):
