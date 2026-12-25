@@ -39,6 +39,7 @@ import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LokalSempit
 import app.kloply.tema.PengaturJumlah
 import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanSatuan
@@ -108,7 +109,7 @@ fun LembarCatat(
                 if (total != null) stringResource(R.string.catat_simpan_total, rupiah(total)) else stringResource(R.string.umum_simpan),
                 Modifier.fillMaxWidth(), siap = kurang == null,
             ) { if (kurang == null) onSimpan() else diminta = true }
-            if (!b.belanja && b.ubahId == null && untuk == null) {
+            if (!b.belanja && b.ubahId == null && untuk == null && !LokalSempit.current) {
                 TombolKedua(stringResource(R.string.catat_lagi), Modifier.fillMaxWidth()) {
                     if (kurang == null) onLagi() else diminta = true
                 }

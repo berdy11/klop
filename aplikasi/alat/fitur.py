@@ -4,7 +4,7 @@ Pakai: python3 fitur.py <folder hasil> <apk> <inti|isian>
 "isian" menyentuh setiap isian di layar kecil dengan papan ketik terbuka; "inti" selebihnya. KLOPLY_HANYA menyaring uji isian
 menurut namanya, misalnya "promo|rutin", supaya satu perbaikan bisa dicoba cepat.
 """
-import os, re, sys, time
+import os, re, struct, sys, time
 from hp import *
 from hp import HASIL, LAYAR, PAKET, catatan
 from foto_uji import ISI
@@ -223,6 +223,34 @@ def tekanLama():
     ketuk("Tutup", persis=True, wajib=False)
 
 
+def isianUtuh(k, papan):
+    """Bingkai jingga isian yang disentuh terlihat di atas dan di bawahnya, dibaca dari gambar layarnya.
+
+    Letak dari sistem tidak cukup: isian yang tinggal sepotong di balik tombol tetap dilaporkan setinggi 48 dp.
+    """
+    mentah = adb("exec-out", "screencap", biner=True)
+    l, t = struct.unpack("<II", mentah[:8]); awal = len(mentah) - l * t * 4; x = k[2] - 26
+
+    def jingga(y):
+        p = awal + (y * l + x) * 4
+        return mentah[p] - mentah[p + 2] > 110
+
+    garis, y = [], max(0, k[1] - 40)
+    while y < papan:
+        mulai = y
+        while y < papan and jingga(y):
+            y += 1
+        # Garis bingkai 2 dp; yang lebih tebal itu tombol atau pegangan kursor.
+        if 0 < y - mulai <= 8:
+            garis.append(mulai)
+        y += 1
+    atas = next((g for g in garis if abs(g - k[1]) <= 12), None)
+    if atas is None:
+        return False
+    # Catatan beberapa baris boleh lebih tinggi daripada tempatnya, asal awal tulisannya terlihat.
+    return any(g - atas >= 80 for g in garis) or k[3] - atas >= 180
+
+
 def tepiPapan():
     """Letak tepi atas papan ketik di layar, atau None bila tertutup."""
     if "mInputShown=true" not in adb("shell", "dumpsys", "input_method", cek=False):
@@ -288,7 +316,7 @@ def papanKetikMenutupi():
                     sudah.append(sebut)
                     f = next((n for n in pohon().iter("node") if n.get("focused") == "true" and "EditText" in n.get("class", "")), None)
                     letak = kotak(f) if f is not None else None
-                    benar = atas is not None and letak is not None and 0 < letak[1] < letak[3] <= atas and letak[3] - letak[1] >= 40
+                    benar = letak is not None and 0 < letak[1] < letak[3] <= atas and isianUtuh(letak, atas)
                     if not benar:
                         salah.append(f"{sebut}: isian {letak}, papan ketik {atas}")
                     if not benar or len(sudah) == 1:
@@ -407,7 +435,7 @@ def papanKetikMenutupi():
             if atas is None or n is None:
                 return periksa(f"isian {nama} terlihat saat mengetik", False, f"papan ketik {atas}, isian {n is not None}")
             x0, y0, x1, y1 = kotak(n)
-            periksa(f"isian {nama} terlihat saat mengetik", 0 < y0 < y1 <= atas and y1 - y0 >= 40, f"isian {y0} sampai {y1}, papan ketik mulai {atas}")
+            periksa(f"isian {nama} terlihat saat mengetik", 0 < y0 < y1 <= atas and isianUtuh(kotak(n), atas), f"isian {y0} sampai {y1}, papan ketik mulai {atas}")
             tutup_papan()
         bagian(f"papan ketik {nama}", jalan)
 

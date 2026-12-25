@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
@@ -502,8 +504,17 @@ fun FokusSetelahTerbuka(fokus: FocusRequester) {
     }
 }
 
+/**
+ * True selama papan ketik terbuka di layar pendek. Kepala [Lembar] ikut tergulir dan tombol kedua menyingkir, supaya isian yang
+ * sedang diketik tetap terlihat di atas tombol utamanya (butir 72).
+ */
+val LokalSempit = compositionLocalOf { false }
+
+/** Di layar 640 dp, kepala dan dua tombol menghabiskan semua tempat di atas papan ketik [D]. */
+private val LayarPendek = 720.dp
+
 /** Lembar bawah: judul jelas, bisa ditarik, ditutup gestur kembali, dan mengikuti papan ketik. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun Lembar(
     judul: String,
@@ -516,6 +527,7 @@ fun Lembar(
     val w = Kloply.warna
     val keadaan = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val penutup = LokalPenutup.current
+    val pendek = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < LayarPendek
     var turun by remember { mutableStateOf(false) }
     LaunchedEffect(penutup) {
         if (penutup.menutup) {
@@ -550,14 +562,17 @@ fun Lembar(
                     isi()
                 }
             } else {
-                // Huruf besar: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
-                val besar = hurufBesar()
-                if (!besar) Column(tepi) { KepalaLembar(judul, keterangan, onTutup) }
+                // Huruf besar atau tempatnya sempit: kepalanya ikut tergulir, supaya isinya tetap kebagian tempat.
+                val sempit = pendek && WindowInsets.isImeVisible
+                val gulirKepala = hurufBesar() || sempit
+                if (!gulirKepala) Column(tepi) { KepalaLembar(judul, keterangan, onTutup) }
                 Column(Modifier.weight(1f, fill = false).pudarBawah().verticalScroll(rememberScrollState()).then(tepi).padding(bottom = 24.dp)) {
-                    if (besar) KepalaLembar(judul, keterangan, onTutup)
+                    if (gulirKepala) KepalaLembar(judul, keterangan, onTutup)
                     isi()
                 }
-                Column(tepi, verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
+                CompositionLocalProvider(LokalSempit provides sempit) {
+                    Column(tepi, verticalArrangement = Arrangement.spacedBy(8.dp), content = kaki)
+                }
             }
         } }
     }
