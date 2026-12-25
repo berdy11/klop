@@ -191,6 +191,88 @@ def fotoLaporan():
     ketuk("Kembali"); time.sleep(1); ketuk("Kembali", wajib=False, kali=1)
 
 
+def tekanLama():
+    """Tombol tambah yang ditahan terus menambah, lalu berhenti begitu jarinya diangkat."""
+    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
+    jumlah = lambda: next(n.get("text") for n in pohon().iter("node") if "EditText" in n.get("class", ""))
+    k = cari("Tambah 1") or cari("Tambah")
+    x, y = str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)
+    awal, g = jumlah(), getaran()
+    adb("shell", "input", "swipe", x, y, x, y, "2000"); time.sleep(.5)
+    ditahan, g = jumlah(), getaran() - g
+    potret("ditahan")
+    periksa("tombol yang ditahan terus menambah", float(ditahan.replace(",", ".")) >= float(awal.replace(",", ".")) + 4, f"{awal} menjadi {ditahan}")
+    time.sleep(1.5)
+    periksa("berhenti setelah dilepas", jumlah() == ditahan, jumlah())
+    if MOTOR:
+        periksa("getarnya mengikuti selama ditahan", g > 1, f"{g}")
+    ketuk("Tutup", persis=True, wajib=False)
+
+
+def tepiPapan():
+    """Letak tepi atas papan ketik di layar, atau None bila tertutup."""
+    if "mInputShown=true" not in adb("shell", "dumpsys", "input_method", cek=False):
+        return None
+    s = adb("shell", "dumpsys", "window", "windows", cek=False)
+    for blok in re.split(r"\n  Window #", s):
+        if " InputMethod}" not in blok.split("\n")[0]:
+            continue
+        (HASIL / "jendela_papan.txt").write_text(blok, encoding="utf-8")
+        bingkai = re.search(r"(?<![a-zA-Z])m?[fF]rame=\[\d+,(\d+)\]", blok)
+        dalam = re.search(r"mGivenContentInsets=\[\d+,(\d+)\]", blok)
+        if bingkai and dalam:
+            return int(bingkai.group(1)) + int(dalam.group(1))
+    return None
+
+
+def papanKetikMenutupi():
+    """Di HP berlayar kecil (360 x 640), isian yang sedang diketik harus terlihat utuh di atas papan ketik."""
+    if VERSI < 30:
+        return tulis("DILEWATI papan ketik menutupi isian: Android 9 tidak memberi isi layarnya selama kursor berkedip")
+    adb("shell", "wm", "size", "720x1280"); adb("shell", "wm", "density", "320"); time.sleep(3)
+
+    def gulirCari(teks, persis=False):
+        """Digulir sampai terlihat di antara baris atas dan bilah menu, lalu diketuk."""
+        for _ in range(9):
+            k = cari(teks, persis=persis)
+            if k and 130 < (k[1] + k[3]) // 2 < 1050:
+                adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(1.5)
+                return
+            geser(850, 550, 400, 360); time.sleep(.8)
+        raise RuntimeError(f"tidak ketemu saat digulir: {teks}")
+
+    def satu(nama, menuju, ke):
+        def jalan():
+            bersih(); menuju(); isian(ke); time.sleep(1.5)
+            atas = tepiPapan(); potret("ketik_" + nama.replace(" ", "_"))
+            n = next((n for n in pohon().iter("node") if n.get("focused") == "true" and "EditText" in n.get("class", "")), None)
+            if atas is None or n is None:
+                return periksa(f"isian {nama} terlihat saat mengetik", False, f"papan ketik {atas}, isian {n is not None}")
+            x0, y0, x1, y1 = kotak(n)
+            periksa(f"isian {nama} terlihat saat mengetik", 0 < y0 < y1 <= atas and y1 - y0 >= 40, f"isian {y0} sampai {y1}, papan ketik mulai {atas}")
+            tutup_papan()
+        bagian(f"papan ketik {nama}", jalan)
+
+    def lembarBelanja():
+        tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
+
+    def totalBelanja():
+        lembarBelanja(); geser(1000, 500, 400, 360); time.sleep(1)
+
+    try:
+        satu("jumlah belanja", lembarBelanja, 0)
+        satu("total belanja", totalBelanja, -1)
+        satu("harga menu", lambda: (tab("Menu"), gulirCari("Cafe latte")), 0)
+        satu("takaran resep", lambda: (tab("Menu"), gulirCari("Cafe latte"), geser(1000, 500, 400, 360), time.sleep(1)), -1)
+        satu("jumlah stok", lambda: (tab("Hitung"), gulirCari("Mulai hitung")), 0)
+        satu("porsi terjual", lambda: (tab("Beranda"), gulirCari("Penjualan")), -1)
+        satu("nama usaha", lambda: (tab("Lainnya"), gulirCari("Nama usaha")), 0)
+        satu("batas selisih", lambda: (tab("Lainnya"), gulirCari("Batas selisih besar")), 0)
+        satu("email masuk", lambda: (tab("Lainnya"), gulirCari("Belum masuk")), 0)
+    finally:
+        adb("shell", "wm", "size", "reset"); adb("shell", "wm", "density", "reset"); time.sleep(3)
+
+
 def siapkanTalkback():
     """Ucapannya ditulis di layar, supaya yang didengar pengguna tunanetra bisa dibaca di potretnya."""
     folder = "/data/user_de/0/com.google.android.marvin.talkback"
@@ -226,7 +308,9 @@ def talkback():
         return tulis("TalkBack tidak ada di sistem ini, dilewati")
     layanan = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
     siapkanTalkback(); adb("shell", "pm", "grant", "com.google.android.marvin.talkback", "android.permission.POST_NOTIFICATIONS", cek=False)
-    bersih(); tab("Beranda"); adb("logcat", "-G", "16M", cek=False); adb("logcat", "-c", cek=False)
+    bersih()
+    letakTab = {t: cari(t, persis=True) for t in ("Hitung", "Catat", "Menu", "Lainnya")}
+    tab("Beranda"); adb("logcat", "-G", "16M", cek=False); adb("logcat", "-c", cek=False)
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", layanan)
     adb("shell", "settings", "put", "secure", "accessibility_enabled", "1"); time.sleep(8); potret("talkback_0")
     adb("shell", "am", "start", "-n", f"{PAKET}/app.kloply.MainActivity"); time.sleep(3)
@@ -251,6 +335,17 @@ def talkback():
         urut = [semuanya.index(k) if k in semuanya else None for k in ("Hitung stok", "Lanjutkan persiapan")]
         periksa("TalkBack mulai dari kepala Beranda", None not in urut and urut[0] < urut[1], str(urut))
         periksa("TalkBack mengucapkan setiap butir", not tanpa, f"{len(set(kata))} ucapan berbeda, {len(tanpa)} tanpa nama")
+        # Tab lain: disentuh langsung lewat letaknya, karena membaca isi layar mematikan TalkBack sebentar.
+        for nama, k in letakTab.items():
+            adb("logcat", "-c", cek=False)
+            adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(3)
+            for _ in range(18):
+                adb("shell", tombolBerikut(papan, bergeser)); time.sleep(1.6)
+            potret(f"talkback_{nama}")
+            kata = ucapan()
+            (HASIL / f"ucapan_{nama}.txt").write_text("\n".join(kata) + "\n", encoding="utf-8")
+            tanpa = [x for x in kata if "unlabel" in x.lower()]
+            periksa(f"TalkBack membacakan tab {nama}", len(set(kata)) >= 8 and not tanpa, f"{len(set(kata))} ucapan berbeda, {len(tanpa)} tanpa nama")
     s = adb("logcat", "-d", cek=False)
     (HASIL / "talkback.txt").write_text("\n".join(b for b in s.splitlines() if "alkback" in b.lower() or "Speech" in b), encoding="utf-8")
     adb("shell", "settings", "put", "secure", "enabled_accessibility_services", "''", cek=False)
@@ -264,6 +359,8 @@ bagian("pengingat", pengingat)
 bagian("pasang ulang", pasangUlang)
 bersih(); bagian("pindah HP", pindahHp)
 pulih(); bagian("foto laporan", fotoLaporan)
+pulih(); bagian("tekan lama", tekanLama)
+pulih(); bagian("papan ketik", papanKetikMenutupi)
 pulih(); bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

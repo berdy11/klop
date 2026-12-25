@@ -62,7 +62,7 @@ jobs:
     needs: apk
     name: Android ${{ matrix.api }} ${{ matrix.rakitan }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
