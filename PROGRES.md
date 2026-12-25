@@ -11,13 +11,13 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 - **Aplikasi Android** (`aplikasi/`): semua fitur inti untuk satu usaha sudah ada dan lolos uji di emulator Android 9, 13, dan 16. Prototipe layarnya di `prototipe/index.html`.
 - **Server:** akun, cadangan, dan link hitung menyala. Halaman karyawan di `go.kloply.cloud`.
-- **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik), nomor 140 (rakitan 51806818685).
+- **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik), nomor 144 (rakitan 51815290456).
 - **Belum pernah diuji:** iPhone sungguhan, file dan foto dari kasir asli, dan pemakaian di kafe. APK setelah 24 Des belum dilaporkan hasilnya dari HP sungguhan.
 
 ## Menunggu pemilik
 
 **Keputusan**
-1. Aturan sementara di `desain/05_aturan_sementara.md`: empat disarankan diubah (U1–U4), sisanya disarankan tetap. Cukup jawab "setuju semua" atau sebut nomornya.
+1. Dua aturan baru di `desain/05_aturan_sementara.md`: lama layar pembuka (P1) dan bunyi yang diam selama HP memutar musik (P2).
 2. Listing Play Store v0.2 (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`) dan isian formulirnya (`kebijakan/isian_play_console.md`).
 3. AI untuk impor memakai OpenAI (pilihan pemilik). Usulannya aturan biasa dulu, AI hanya saat ragu, dan AI tidak pernah menulis angka. Baru bisa dinilai setelah ada contoh nyata. Rinciannya di dokumen lokal.
 4. Delapan keputusan satuan dan negara, bahasa awal, dan mata uang, sebelum dibuka di luar Indonesia (`riset/satuan_dan_variabel_negara.md`, lokal).
@@ -29,7 +29,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 2. Akun pengembang Google Play (pribadi atau organisasi), lalu kunci unggah sebagai rahasia GitHub `KLOPLY_RILIS_KUNCI` dan `KLOPLY_RILIS_SANDI`.
 3. Google Cloud untuk tombol Google (`server/usaha/README.md`). Peninjau Play juga memakainya untuk masuk (AKN-7).
 4. Nomor WhatsApp bantuan sebagai variabel GitHub `KLOPLY_BANTUAN_WA`. Nomornya terlihat semua pengguna. Tanpa itu, "Kirim masalah" tidak tampil.
-5. Bunyi dan getar tidak terasa di HP pemilik (dilaporkan 25 Des 2026). Getarnya sudah dibuat sendiri dan sakelarnya diperbaiki; bunyinya belum diketahui sebabnya. Dibutuhkan: merek HP dan tulisan di bawah "Suara" dan "Getaran" di tab Lainnya. Selesai bila keduanya terasa di HP itu.
+5. Dengarkan bunyi di APK 144. Getarnya sudah baik. Bunyinya dipindah ke volume media dan dikeraskan, karena sebelumnya terlalu pelan (laporan 26 Des 2026). Bila masih tidak terdengar, dibutuhkan merek HP dan tulisan di bawah "Suara" di tab Lainnya. Selesai bila terdengar jelas, juga saat Getaran dimatikan.
 6. Coba APK di HP: papan ketik, dan ganti HP lewat masuk email. Coba kolom nama di link hitung, juga di iPhone bila ada.
 7. Kumpulkan file ekspor dan foto laporan dari kasir asli, lalu pakai di satu kafe.
 8. Uji tertutup: 12 penguji selama 14 hari (AKN-1).
@@ -38,7 +38,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Bisa dikerjakan agen
 
-**Sedang berjalan:** uji lengkap di `main` untuk APK 140, rakitan 51806818675. Betulkan bila ada yang gagal, lalu hapus baris ini.
+**Sedang berjalan:** uji di beberapa Android untuk APK 144, rakitan 51816083144. Betulkan bila ada yang gagal, lalu hapus baris ini.
 
 **Fitur besar yang belum ada**
 - **Cabang dan kepala cabang:** ganti cabang, Pindah bahan, undangan. Rancangan di `desain/04_banyak_cabang.md`. Butuh data per cabang di HP dan server; cabang dirujuk dengan ID dan ditandai tutup, bukan dihapus. Belum diputuskan: catatan kepala cabang langsung mengubah stok, atau menunggu cabang asal? Membukanya bergantung pada paket.
