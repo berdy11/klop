@@ -122,3 +122,9 @@ dialog .isi-lembar { display: flex; flex-direction: column; gap: 16px; padding-t
 .naskah form { display: flex; flex-direction: column; gap: 12px }
 .naskah form .awas:empty { display: none }
 .bahaya { border: 0; color: #FFF; background: #C4314B }
+
+/* Undangan cabang (join.html). */
+.undangan { display: flex; flex-direction: column; gap: 12px; padding: 48px 0 24px }
+.undangan h2 { margin-top: 20px; font-size: 1.125rem; line-height: 1.5rem; font-weight: 600 }
+.undangan .info { gap: 2px }
+.kode { font-family: ui-monospace, "Roboto Mono", monospace; font-size: .9375rem; line-height: 1.375rem; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all }

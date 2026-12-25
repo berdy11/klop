@@ -375,3 +375,65 @@ test('papan ketik yang tidak memberi tahu: isiannya naik ke paruh atas', async (
   assert.equal(await h.evaluate(() => document.documentElement.style.getPropertyValue('--papan')), '0px');
   assert.deepEqual(h.galat, []);
 });
+
+const ANDROID = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+const KODE = 'a'.repeat(8) + '0123456789abcdef'.repeat(2).slice(8);
+
+/** Papan klipnya ditiru, karena tidak semua mesin memberi izin membacanya. */
+async function halamanUndangan({ hash = '#' + KODE, locale = 'id-ID', userAgent = ANDROID, viewport = { width: 360, height: 740 }, huruf } = {}) {
+  const konteks = await browser.newContext({ viewport, hasTouch: true, isMobile: true, locale, userAgent });
+  await konteks.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { if (window.tolakSalin) throw Error(); window.tersalin = x; } } }));
+  const minta = [];
+  konteks.on('request', r => minta.push(r.url()));
+  const h = await buka(situs.alamat + 'join' + hash, konteks);
+  if (huruf) await h.evaluate(x => { document.documentElement.style.fontSize = x; }, huruf);
+  return { h, minta };
+}
+
+test('undangan cabang: kodenya sampai ke aplikasi, tidak ke server mana pun', async () => {
+  const { h, minta } = await halamanUndangan();
+  await h.judul('Kamu diajak memegang satu cabang');
+  assert.equal(await h.getByRole('link', { name: 'Buka di Kloply' }).getAttribute('href'), `kloply://join/${KODE}`);
+  await h.tekan('Salin kode');
+  await h.getByText('Kode disalin').waitFor();
+  assert.equal(await h.evaluate(() => window.tersalin), KODE);
+  await h.evaluate(() => { window.tolakSalin = true; });
+  await h.tekan('Salin kode');
+  await h.getByText('Belum tersalin').waitFor();
+  assert.equal(await h.evaluate(() => String(getSelection()).trim()), KODE);
+  assert.ok(minta.length > 0);
+  // Browser tidak pernah mengirim bagian setelah #; yang dicek adalah kode halamannya sendiri.
+  for (const x of minta) assert.ok(new URL(x).origin === new URL(situs.alamat).origin && !new URL(x).pathname.includes(KODE), x);
+  assert.equal(await h.evaluate(() => localStorage.length), 0);
+  // Link kedua di halaman yang sama.
+  await h.evaluate(() => { location.hash = 'b'.repeat(32); });
+  await h.getByText('b'.repeat(32)).waitFor();
+  assert.deepEqual(h.galat, []);
+});
+
+test('undangan cabang: bahasa HP, link terpotong, dan HP yang bukan Android', async () => {
+  const inggris = await halamanUndangan({ locale: 'en-US' });
+  await inggris.h.judul('You’re invited to run a branch');
+  assert.equal(await inggris.h.evaluate(() => document.documentElement.lang), 'en');
+  const rusak = await halamanUndangan({ hash: '#' + KODE.slice(0, 20) });
+  await rusak.h.judul('Link undangannya terpotong');
+  assert.equal(await rusak.h.getByRole('link').count(), 0);
+  const iphone = await halamanUndangan({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1' });
+  await iphone.h.getByText('Kloply baru ada untuk HP Android').waitFor();
+  assert.equal(await iphone.h.getByRole('link').count(), 0);
+});
+
+test('undangan cabang: rapi di 320 dan 800 piksel, juga dengan huruf 200%', async () => {
+  await mkdir('potret', { recursive: true });
+  for (const [nama, viewport, huruf, locale] of [
+    ['360', { width: 360, height: 740 }, null, 'id-ID'], ['320', { width: 320, height: 568 }, null, 'en-US'],
+    ['320-huruf-200', { width: 320, height: 640 }, '200%', 'id-ID'], ['800', { width: 800, height: 1000 }, null, 'id-ID'],
+  ]) {
+    const { h } = await halamanUndangan({ viewport, huruf, locale });
+    await h.locator('.kaki .utama').waitFor();
+    assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `meluber di ${nama}`);
+    await h.screenshot({ path: `potret/undangan-${nama}.png`, fullPage: true });
+    assert.deepEqual(h.galat, []);
+    await h.context().close();
+  }
+});
