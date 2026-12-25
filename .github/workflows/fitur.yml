@@ -75,9 +75,9 @@ jobs:
           - { api: 33, rakitan: uji, bagian: inti }
           - { api: 36, rakitan: uji, bagian: inti }
           - { api: 36, rakitan: rilis, bagian: inti }
-          - { api: 33, rakitan: uji, bagian: isian }
-          - { api: 36, rakitan: uji, bagian: isian }
-          - { api: 36, rakitan: rilis, bagian: isian }
+          - { api: 33, rakitan: uji, bagian: isian, gambar: swangle_indirect }
+          - { api: 36, rakitan: uji, bagian: isian, gambar: lavapipe }
+          - { api: 36, rakitan: rilis, bagian: isian, gambar: guest }
     env:
       KLOPLY_PAKET: ${{ matrix.rakitan == 'rilis' && 'app.kloply' || 'app.kloply.uji' }}
       KLOPLY_HANYA: ${{ inputs.hanya }}
@@ -100,7 +100,7 @@ jobs:
             printf 'hw.lcd.width=720\nhw.lcd.height=1280\nhw.lcd.density=320\nskin.name=720x1280\nskin.path=720x1280\n' >> "$ANDROID_AVD_HOME/hp.avd/config.ini"
           fi
           export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
-          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gambar || 'swiftshader_indirect' }} -memory 4096 -cores 4 >emulator.log 2>&1 &
           sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
@@ -110,7 +110,7 @@ jobs:
           mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
           python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk ${{ matrix.bagian }} || kode=$?
           # Emulatornya kadang mati sendiri; catatannya membedakan itu dari kesalahan Kloply.
-          [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; tail -25 emulator.log; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
+          [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; grep -iE "gpu|render|vulkan|angle|ERROR" emulator.log | tail -40; adb logcat -d -b crash | tail -40; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
           exit ${kode:-0}
       - uses: actions/upload-artifact@v7
         if: always()
