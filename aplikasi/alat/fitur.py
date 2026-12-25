@@ -1,6 +1,7 @@
 """Menjalankan fitur Kloply di emulator dan memeriksa yang tidak bisa diperiksa tes layar: getar, bunyi, dan pemasangan ulang.
 
-Pakai: python3 fitur.py <folder hasil> <apk>
+Pakai: python3 fitur.py <folder hasil> <apk> [isian]
+Dengan "isian", hanya uji papan ketik yang dijalankan.
 """
 import re, sys, time
 from hp import *
@@ -8,6 +9,7 @@ from hp import HASIL, PAKET, catatan
 from foto_uji import ISI
 
 APK = sys.argv[2]
+SAJA = sys.argv[3] if len(sys.argv) > 3 else ""
 VERSI = int(adb("shell", "getprop", "ro.build.version.sdk"))
 gagal = []
 MOTOR = True
@@ -233,13 +235,97 @@ def papanKetikMenutupi():
 
     def gulirCari(teks, persis=False):
         """Digulir sampai terlihat di antara baris atas dan bilah menu, lalu diketuk."""
-        for _ in range(9):
+        for _ in range(12):
             k = cari(teks, persis=persis)
             if k and 130 < (k[1] + k[3]) // 2 < 1050:
                 adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(1.5)
                 return
             geser(850, 550, 400, 360); time.sleep(.8)
         raise RuntimeError(f"tidak ketemu saat digulir: {teks}")
+
+    def semua(nama, *jalan, mulai=bersih, turun=2):
+        """Setiap isian di satu layar atau lembar disentuh satu per satu, dari atas sampai bawah."""
+        def jalankan():
+            mulai()
+            for langkah in jalan:
+                gulirCari(langkah) if isinstance(langkah, str) else langkah()
+            sudah, salah = [], []
+            potret("isian_" + nama.replace(" ", "_"))
+            for putaran in range(turun + 1):
+                ke = 0
+                while True:
+                    ada = [n for n in pohon().iter("node") if "EditText" in n.get("class", "") and kotak(n)[3] - kotak(n)[1] >= 40 and kotak(n)[3] < 1035]
+                    if ke >= len(ada):
+                        break
+                    n = ada[ke]; ke += 1
+                    sebut = n.get("content-desc") or n.get("hint") or f"{putaran + 1}.{ke}"
+                    if sebut in sudah:
+                        continue
+                    sudah.append(sebut); k = kotak(n)
+                    adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(2)
+                    atas = tepiPapan()
+                    f = next((n for n in pohon().iter("node") if n.get("focused") == "true" and "EditText" in n.get("class", "")), None)
+                    letak = kotak(f) if f is not None else None
+                    benar = atas is not None and letak is not None and 0 < letak[1] < letak[3] <= atas and letak[3] - letak[1] >= 40
+                    if not benar:
+                        salah.append(f"{sebut}: isian {letak}, papan ketik {atas}")
+                    if not benar or len(sudah) == 1:
+                        potret(f"ketik_{nama.replace(' ', '_')}_{len(sudah)}")
+                    tutup_papan()
+                if putaran < turun:
+                    geser(800, 450, 400, 360); time.sleep(1)
+            if not sudah:
+                raise RuntimeError("tidak ada isian di layar ini")
+            periksa(f"semua isian terlihat di {nama}", not salah, "; ".join(salah) or f"{len(sudah)} isian")
+        bagian(f"papan ketik {nama}", jalankan)
+
+    def bawah(teks):
+        """Tombol di kaki layar atau lembar."""
+        return lambda: ketuk(teks, tunggu=1.5)
+
+    def di(nama):
+        return lambda: tab(nama)
+
+    def resep():
+        tab("Menu"); gulirCari("Cafe latte"); ketuk("Ubah resep", tunggu=1.5)
+
+    def lainnyaDiLembar():
+        gulirCari("Lainnya", persis=True)
+
+    def buatRutin():
+        lembarBelanja(); gulirCari("Susu UHT full cream"); gulirCari("Tambahkan ke belanja rutin"); ketuk("Simpan", tunggu=2)
+        bersih(); tab("Catat")
+
+    def buatHitungan():
+        tab("Hitung"); gulirCari("Mulai hitung")
+        for _ in range(5):
+            ketuk("Utuh"); ketuk("Selesai", persis=True, wajib=False, kali=1) or ketuk("Lanjut", persis=True)
+        ketuk("Kirim hitungan", tunggu=3); bersih(); tab("Hitung")
+
+    def persiapanBaru():
+        adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka(); ketuk("Mulai", tunggu=2)
+
+    def keHarga():
+        gulirCari("Lanjutkan persiapan"); gulirCari("Belum pernah dicatat"); ketuk("Lanjut", persis=True, tunggu=2); ketuk("Simpan resep", tunggu=2)
+
+    def isiHarga():
+        """Harga belanja, harga jual, dan penjualan diisi, supaya Rapor Menu ada isinya."""
+        bersih(); keHarga()
+        for _ in range(5):
+            for n in [n for n in pohon().iter("node") if "EditText" in n.get("class", "")]:
+                k = kotak(n)
+                if "Rp" in (n.get("text") or "") and not (n.get("text") or "").startswith("Contoh") or k[3] >= 1035:
+                    continue
+                adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(1); ketik("60000"); tutup_papan()
+                break
+            else:
+                geser(800, 500, 400, 360); time.sleep(1)
+        potret("harga_terisi"); ketuk("Lihat hasil", wajib=False, tunggu=2)
+        bersih(); tab("Menu"); gulirCari("Kopi susu gula aren"); isian(0); ketik("20000"); tutup_papan(); ketuk("Simpan", persis=True, tunggu=2)
+        bersih(); tab("Beranda"); gulirCari("Penjualan"); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
+
+    def rapor():
+        tab("Menu"); gulirCari("Rapor Menu"); potret("rapor")
 
     def satu(nama, menuju, ke):
         def jalan():
@@ -272,6 +358,29 @@ def papanKetikMenutupi():
         satu("nama usaha", lambda: (tab("Lainnya"), gulirCari("Nama usaha")), 0)
         satu("batas selisih", lambda: (tab("Lainnya"), gulirCari("Batas selisih besar")), 0)
         satu("email masuk", lambda: (tab("Lainnya"), gulirCari("Belum masuk")), 0)
+        semua("jenis usaha", di("Lainnya"), "Jenis usaha", "Jenis lain")
+        semua("belanja bahan lain", lembarBelanja, lainnyaDiLembar, "Satuan lain")
+        semua("bahan terbuang", di("Catat"), "Tumpah", lainnyaDiLembar)
+        semua("belanja rutin", buatRutin, "Belanja rutin")
+        semua("menu baru", di("Menu"), "Tambah menu")
+        semua("nama menu", di("Menu"), "Cafe latte", "Ubah nama")
+        semua("takaran resep", resep, "Sekali buat banyak")
+        semua("harga bahan", resep, "Espresso blend", "Ada yang terbuang saat dikupas", "Satuan lain")
+        semua("bahan baru di resep", resep, "Tambah bahan", "Satuan lain")
+        semua("takaran sendok", resep, "Takaran sendok", "Espresso blend", "sendok makan")
+        semua("bahan baru di hitungan", di("Hitung"), "Tambah bahan", "Satuan lain")
+        semua("tempat simpan", di("Hitung"), "Atur tempat simpan", "Di tempat lain")
+        semua("stok di tempat lain", di("Hitung"), "Mulai hitung", "Di tempat lain")
+        semua("hitungan lama", buatHitungan, "Stok awal")
+        semua("tempel catatan", di("Beranda"), "Penjualan", "Tempel catatan WhatsApp")
+        semua("catatan tim", di("Beranda"), "Susu UHT full cream", "Tambah catatan")
+        semua("uji takar", di("Beranda"), "Susu UHT full cream", "Mulai Uji takar", bawah("Timbang 3 porsi lagi"))
+        semua("harga di persiapan", keHarga)
+        bagian("papan ketik isi harga", isiHarga)
+        semua("pesan antar", rapor, "Aplikasi pesan antar")
+        semua("simulasi harga", rapor, "Kopi susu gula aren")
+        semua("promo", rapor, "Kopi susu gula aren", "Catat promo")
+        semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
     finally:
         adb("shell", "wm", "size", "reset"); adb("shell", "wm", "density", "reset"); time.sleep(3)
 
@@ -357,13 +466,15 @@ def talkback():
 
 adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
 bagian("siapkan", siapkan)
-bagian("umpan", umpan)
-bagian("pengingat", pengingat)
-bagian("pasang ulang", pasangUlang)
-bersih(); bagian("pindah HP", pindahHp)
-pulih(); bagian("foto laporan", fotoLaporan)
-pulih(); bagian("tekan lama", tekanLama)
+if SAJA != "isian":
+    bagian("umpan", umpan)
+    bagian("pengingat", pengingat)
+    bagian("pasang ulang", pasangUlang)
+    bersih(); bagian("pindah HP", pindahHp)
+    pulih(); bagian("foto laporan", fotoLaporan)
+    pulih(); bagian("tekan lama", tekanLama)
+    pulih(); bagian("TalkBack", talkback)
+# Terakhir, karena ukuran layarnya diubah dan aplikasinya dipasang dari awal.
 pulih(); bagian("papan ketik", papanKetikMenutupi)
-pulih(); bagian("TalkBack", talkback)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

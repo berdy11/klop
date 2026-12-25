@@ -4,6 +4,8 @@ name: Uji di beberapa Android
 
 on:
   workflow_dispatch:
+    inputs:
+      bagian: { description: "Kosong untuk semuanya, isian untuk papan ketik saja", type: choice, options: ["", isian], default: "" }
   push:
     paths: [".github/workflows/fitur.yml", "aplikasi/alat/fitur.py", "aplikasi/alat/hp.py", "aplikasi/alat/foto_uji.py"]
 
@@ -62,7 +64,7 @@ jobs:
     needs: apk
     name: Android ${{ matrix.api }} ${{ matrix.rakitan }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -94,7 +96,7 @@ jobs:
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools
           mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
-          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk || kode=$?
+          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk ${{ inputs.bagian }} || kode=$?
           # Emulatornya kadang mati sendiri; catatannya membedakan itu dari kesalahan Kloply.
           [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; tail -25 emulator.log; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
           exit ${kode:-0}
