@@ -29,6 +29,10 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 - Alur iPhone yang berstatus "cancelled" berarti tidak kebagian mesin; ulangi.
 - **Potret layar dilihat dengan mata** sebelum diserahkan: 320 dan 360 dp, gelap, dan huruf 200%.
 
+## Git
+
+- Setelah commit, git kadang merapikan penyimpanannya sendiri di latar belakang. Perintah yang berjalan bersamaan bisa menulis "unknown object type". Tunggu sebentar, lalu pastikan dengan `git fsck --full`; jangan menghapus apa pun di `.git`.
+
 ## APK
 
 - Untuk dicoba, ambil jenis rakitan `uji`, bukan debug (debug memang lambat).

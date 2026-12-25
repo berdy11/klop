@@ -37,6 +37,8 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Bisa dikerjakan agen
 
+**Sedang berjalan:** uji lengkap di `main`, rakitan 51794603400. Lihat hasilnya dengan `gh run view`, betulkan bila ada yang gagal, lalu hapus baris ini.
+
 **Fitur besar yang belum ada**
 - **Cabang dan kepala cabang:** ganti cabang, Pindah bahan, undangan. Rancangan di `desain/04_banyak_cabang.md`. Butuh data per cabang di HP dan server; cabang dirujuk dengan ID dan ditandai tutup, bukan dihapus. Belum diputuskan: catatan kepala cabang langsung mengubah stok, atau menunggu cabang asal? Membukanya bergantung pada paket.
 - **Langganan:** setelah ada perintah pemilik. Termasuk verifikasi di server, `batas_cabang`, cegah uji coba berulang, pengingat 2 hari sebelum masa coba selesai, dan masa tenggang.
@@ -44,7 +46,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - **Bahasa lain:** teks aplikasi dan halaman karyawan, tanda desimal, uang berdesimal (`Format.kt`), nama zona waktu, dan tombol "minta link baru" selain WhatsApp.
 
 **Lebih kecil**
-- Takaran contoh untuk menu warung, bakeri, dan makanan kafe: riset sumbernya dulu, jangan dikarang.
+- Takaran contoh untuk menu warung, bakeri, dan makanan kafe: belum ada sumber yang bisa dibuka, jangan dikarang. Dicoba 25 Des 2026: buku SMK Restoran di `mirror.unpad.ac.id` sudah hilang; PDF "Roti manis" di `repository.ipb.ac.id` servernya sedang mati, coba lagi. Selesai bila tiap takaran punya sumber dan jumlah porsinya, atau pemilik memilih tetap kosong (M3).
 - Tawarkan akun satu kali setelah laporan pertama jadi.
 - Ganti alamat email akun.
 - Membetulkan satu angka karyawan sebelum disetujui; sekarang hanya sesudahnya lewat Riwayat.
