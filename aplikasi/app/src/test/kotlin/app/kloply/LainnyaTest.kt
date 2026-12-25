@@ -118,7 +118,7 @@ class LainnyaTest {
     @get:Rule val aturan = createComposeRule()
 
     private fun buka(u: Usaha) {
-        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        aturan.setContent { TemaKloply(false, getar = { u.setelan.getar }) { AlurUtama(u) } }
         aturan.onNodeWithContentDescription("Lainnya").performClick()
     }
 
