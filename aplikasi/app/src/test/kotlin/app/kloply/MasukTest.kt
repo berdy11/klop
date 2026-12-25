@@ -148,6 +148,7 @@ class MasukTest {
         val simpul = kotak.fetchSemanticsNode()
         assertEquals(simpul.size.height.toFloat(), simpul.boundsInWindow.height, "kotaknya terpotong")
         aturan.onNodeWithText("Masuk").assertIsDisplayed()
+        aturan.onNodeWithText("Tempel kode").assertIsDisplayed()
     }
 
     @Test fun akunBaruDariPerkenalanLanjutKePersiapan() {

@@ -284,7 +284,7 @@ def papanKetikMenutupi():
 
     def gulirCari(teks, persis=False):
         """Digulir sampai terlihat di antara baris atas dan bilah menu, lalu diketuk."""
-        for _ in range(12):
+        for _ in range(20):
             k = cari(teks, persis=persis)
             if k and 130 < (k[1] + k[3]) // 2 < 1050:
                 adb("shell", "input", "tap", str((k[0] + k[2]) // 2), str((k[1] + k[3]) // 2)); time.sleep(1.5)
@@ -381,6 +381,11 @@ def papanKetikMenutupi():
     def bahanResep():
         resep(); gulirCari("Tambah bahan"); isian(0); ketik("teh"); tutup_papan(); gulirCari("Satuan lain")
 
+    def bahanBuatan():
+        """Resep masak bahan setengah jadi: jumlah jadinya, lalu satu bahan mentah beserta takarannya."""
+        resep(); gulirCari("Espresso blend"); gulirCari("Dibuat sendiri"); potret("buatan_kosong")
+        gulirCari("Tambah bahan"); gulirCari("Bubuk cokelat"); potret("buatan_berisi")
+
     def buatLaporan():
         """Laporan pertama butuh dua hitungan, jadi jam HP dimajukan seminggu."""
         adb("root", cek=False); time.sleep(4); adb("wait-for-device"); adb("shell", "settings", "put", "global", "auto_time", "0")
@@ -426,9 +431,9 @@ def papanKetikMenutupi():
         tab("Menu"); gulirCari("Rapor Menu"); potret("rapor")
 
     def banyakMenu():
-        """Rekap WhatsApp dengan 22 nama yang belum ada, dijadikan menu baru sekaligus."""
-        nama = ["Nasi goreng kampung", "Mie ayam bakso", "Soto betawi", "Rawon", "Gado gado", "Ketoprak", "Bubur ayam", "Lontong sayur", "Pempek kapal selam", "Siomay bandung",
-                "Batagor kuah", "Tahu gejrot", "Pisang goreng", "Singkong keju", "Cireng rujak", "Risoles mayo", "Wedang jahe", "Bajigur", "Es cendol", "Es campur", "Jus alpukat", "Jus mangga"]
+        """Rekap WhatsApp dengan 22 makanan yang belum ada, dijadikan menu baru sekaligus. Satu kelompok, karena "Cari menu" dihitung per kelompok."""
+        nama = ["Nasi goreng kampung", "Mie ayam bakso", "Soto betawi", "Rawon", "Gado gado", "Ketoprak", "Bubur ayam", "Lontong sayur", "Rendang", "Opor bebek",
+                "Gulai tunjang", "Sop buntut", "Pecel lele", "Ikan bakar", "Cah kangkung", "Capcay", "Fuyunghai", "Sapi lada hitam", "Udang asam manis", "Cumi saus padang", "Kepiting saos tiram", "Bebek betutu"]
         bersih(); tab("Beranda"); gulirCari("Penjualan"); gulirCari("Tempel catatan WhatsApp"); isian(0)
         # Sedikit demi sedikit: kalimat panjang sekaligus terpotong di emulator yang lambat.
         for i, n in enumerate(nama):
@@ -484,6 +489,7 @@ def papanKetikMenutupi():
     semua("nama menu", di("Menu"), "Cafe latte", "Ubah nama")
     semua("harga bahan", resep, "Espresso blend", "Ada yang terbuang saat dikupas", "Satuan lain")
     semua("bahan baru di resep", bahanResep)
+    semua("bahan buatan sendiri", bahanBuatan)
     semua("takaran sendok", resep, "Takaran sendok", "Espresso blend", "sendok makan")
     semua("resep sekali buat", resep, "Sekali buat banyak")
     semua("bahan baru di hitungan", bahanBaru)
@@ -505,9 +511,9 @@ def papanKetikMenutupi():
     # Kolom pencarian baru muncul di atas 20 menu.
     if not dilewati("cari angka di foto"):
         bagian("papan ketik menu dibuat banyak", banyakMenu)
-    semua("cari menu", di("Menu"), turun=6)
-    semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=0)
-    semua("cari di Rapor Menu", rapor, turun=6)
+    semua("cari menu", di("Menu"), "Makanan", turun=6)
+    semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=1)
+    semua("cari di Rapor Menu", lambda: (tab("Menu"), gulirCari("Makanan"), gulirCari("Rapor Menu")), turun=8)
     semua("angka di foto", lambda: bacaFoto(gulirCari), "Americano")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 

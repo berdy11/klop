@@ -60,6 +60,7 @@ import app.kloply.tema.IsianTeks
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
+import app.kloply.tema.LokalSempit
 import app.kloply.tema.LembarBila
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
@@ -273,7 +274,8 @@ private fun LembarKode(
                     fokus.requestFocus()
                 }
             }
-            if (!cocok) {
+            // Di layar pendek tempatnya untuk "Tempel kode"; tombol ini kembali saat papan ketiknya ditutup (butir 72).
+            if (!cocok && !LokalSempit.current) {
                 TombolKedua(
                     when {
                         proses == Proses.ULANG -> stringResource(Proses.ULANG.teks)
