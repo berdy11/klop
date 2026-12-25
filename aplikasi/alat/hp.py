@@ -42,8 +42,10 @@ def cari(teks, kelas=None, persis=False):
         if kelas and kelas not in n.get("class", ""):
             continue
         isi = (n.get("text") or "", n.get("content-desc") or "")
-        if teks in isi if persis else any(teks in s for s in isi):
-            ada.append(kotak(n))
+        k = kotak(n)
+        # Di Android 9, yang belum tergulir ke layar tetap disebut, dengan letak 0,0,0,0.
+        if k[2] > k[0] and k[3] > k[1] and (teks in isi if persis else any(teks in s for s in isi)):
+            ada.append(k)
     # Nama tab dicari di bilah bawah, jadi yang terbawah yang dipakai.
     return max(ada, key=lambda k: k[1]) if ada and persis else ada[0] if ada else None
 
