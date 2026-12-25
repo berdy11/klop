@@ -193,7 +193,9 @@ fun TemaKloply(
         background = w.latar, onBackground = w.teks,
         surface = w.kartu, onSurface = w.teks,
     )
-    val tepi = with(LocalDensity.current) { 32.dp.toPx() }
+    // Setinggi pudarBawah, dan tidak boleh melebihi ruang bawah wadahnya (24 dp di Lembar): kalau lebih, isian terakhir selalu
+    // dianggap sudah tertutup, dan Compose tidak menggulirnya saat papan ketik naik (ContentInViewNode.onRemeasured).
+    val tepi = with(LocalDensity.current) { 24.dp.toPx() - 1f }
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides remember(tepi) { BeriJarak(tepi) },
         LokalWarna provides w, LokalKaca provides kaca, LokalUmpan provides umpan, LocalHapticFeedback provides getarnya,
