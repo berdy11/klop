@@ -1,0 +1,22 @@
+name: Gambar sementara
+on:
+  push:
+    branches: [server-langganan]
+    paths: [".github/workflows/gambar-sementara.yml"]
+permissions:
+  contents: read
+jobs:
+  kecilkan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get install -y -qq pngquant optipng >/dev/null
+          mkdir keluar
+          for f in kloply pembuka; do for q in 70-85 80-95; do
+            pngquant --quality "$q" --speed 1 --strip --output "keluar/$f-$q.png" "server/email/gambar/$f.png"
+            optipng -quiet -o5 "keluar/$f-$q.png"
+          done; done
+          ls -l keluar
+      - uses: actions/upload-artifact@v7
+        with: { name: gambar, path: keluar, retention-days: 1 }
