@@ -180,12 +180,12 @@ def pindahHp():
     periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
 
 
-def bacaFoto():
+def bacaFoto(cariPintu=ketuk):
     """Dari Beranda sampai layar pemeriksaan, dengan tangkapan layar tiruan dari foto_uji.py. Hasilnya lama membaca dalam detik."""
     adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png")
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Download/laporan.png", cek=False); time.sleep(4)
-    tab("Beranda"); ketuk("Penjualan"); time.sleep(1); potret("foto_pintu")
-    ketuk("Dari foto"); time.sleep(1); potret("foto_pilihan"); ketuk("Pilih foto"); time.sleep(4); potret("foto_pemilih")
+    tab("Beranda"); cariPintu("Penjualan"); time.sleep(1); potret("foto_pintu")
+    cariPintu("Dari foto"); time.sleep(1); potret("foto_pilihan"); ketuk("Pilih foto"); time.sleep(4); potret("foto_pemilih")
     (ketuk("laporan.png", wajib=False, kali=2) or ketuk("Photo taken", wajib=False, kali=2) or ketuk("laporan"))
     mulai = time.time()
     while time.time() - mulai < 120 and not cari("Sudah benar?") and not cari("Pakai foto lain"):
@@ -508,7 +508,7 @@ def papanKetikMenutupi():
     semua("cari menu", di("Menu"), turun=6)
     semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=0)
     semua("cari di Rapor Menu", rapor, turun=6)
-    semua("angka di foto", bacaFoto, "Americano")
+    semua("angka di foto", lambda: bacaFoto(gulirCari), "Americano")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 
 

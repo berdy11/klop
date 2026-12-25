@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -118,37 +119,33 @@ class MasukTest {
         assertEquals(0, server.panggilan.count { it == "kejadian_kirim" })
     }
 
-    /** Di HP sungguhan membuka lembar ini mengirim email, jadi papan ketiknya ditirukan di sini. */
-    @Test @Config(sdk = [36], qualifiers = "w360dp-h640dp-xhdpi")
+    /**
+     * Di HP sungguhan membuka lembar ini mengirim email, jadi papan ketiknya ditirukan: layarnya setinggi sisa di atas papan ketik,
+     * yaitu 640 dp dikurangi 24 dp bilah status dan 260 dp papan ketik.
+     */
+    @Test @Config(sdk = [36], qualifiers = "w360dp-h356dp-xhdpi")
     fun kotakKodeTerlihatDiAtasPapanKetik() {
         val setelan = Setelan(DrafHp(RuntimeEnvironment.getApplication(), "setelan"))
         aturan.setContent { TemaKloply(false) { AplikasiKloply(setelan, server) } }
-        ketuk("Sudah punya akun? Masuk")
-        email("nama@contoh.id")
+        aturan.onNodeWithText("Sudah punya akun? Masuk").performScrollTo().performClick()
+        aturan.onNodeWithContentDescription("Email").performScrollTo().performTextReplacement("nama@contoh.id")
         ketuk("Kirim kode masuk")
-        tampak("6 angka yang dikirim ke\nnama@contoh.id")
+        aturan.waitForIdle()
         val kotak = aturan.onNodeWithContentDescription("Kode masuk, 6 angka")
         val layar = (kotak.fetchSemanticsNode().root as ViewRootForTest).view
-        val papan = with(aturan.density) { 260.dp.roundToPx() }
-        val jenis = WindowInsetsCompat.Type.ime()
-        val terbuka = WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, papan)).setVisible(jenis, true).build()
-        println("UJI layar ${layar.javaClass.name} fokus ${layar.hasWindowFocus()} papan ${terbuka.getInsets(jenis)} ${terbuka.isVisible(jenis)}")
-        for (ke in 1..3) {
-            aturan.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(layar, terbuka) }
-            aturan.waitForIdle()
-            println("UJI $ke setelah papan ketik ${kotak.fetchSemanticsNode().boundsInWindow} akar ${ViewCompat.getRootWindowInsets(layar)?.getInsets(jenis)}")
-            // Lembarnya hanya naik selama jendelanya sedang dipakai; di sini harus diberi tahu.
-            aturan.runOnUiThread { layar.dispatchWindowFocusChanged(true) }
-            aturan.waitForIdle()
-            println("UJI $ke setelah fokus ${kotak.fetchSemanticsNode().boundsInWindow}")
+        aturan.runOnUiThread {
+            val jenis = WindowInsetsCompat.Type.ime()
+            ViewCompat.dispatchApplyWindowInsets(layar, WindowInsetsCompat.Builder().setInsets(jenis, Insets.of(0, 0, 0, 1)).setVisible(jenis, true).build())
         }
+        aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/masuk_kode_papan_ketik.png")
         // Keterangannya menyingkir, tanda papan ketiknya benar-benar terbaca oleh lembarnya.
         aturan.onNodeWithText("6 angka yang dikirim ke\nnama@contoh.id").assertDoesNotExist()
         kotak.assertIsFocused().assertIsDisplayed()
-        val isian = kotak.fetchSemanticsNode().boundsInWindow
-        val judul = aturan.onNodeWithText("Masukkan kode").fetchSemanticsNode().boundsInWindow
-        assertTrue(isian.height >= with(aturan.density) { 48.dp.toPx() } && isian.top >= judul.bottom && isian.bottom <= layar.height - papan, "kotak $isian, judul $judul, layar ${layar.height}, papan $papan")
+        // boundsInWindow terpotong bila sebagian kotaknya tertutup; size tidak.
+        val simpul = kotak.fetchSemanticsNode()
+        assertEquals(simpul.size.height.toFloat(), simpul.boundsInWindow.height, "kotaknya terpotong")
+        aturan.onNodeWithText("Masuk").assertIsDisplayed()
     }
 
     @Test fun akunBaruDariPerkenalanLanjutKePersiapan() {

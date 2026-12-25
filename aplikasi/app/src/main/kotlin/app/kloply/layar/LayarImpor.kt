@@ -387,13 +387,13 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
                 style = HurufKloply.kecil, color = w.teks2,
             )
             val asing = perlu.filter { it.putusan == Putusan.BELUM && it.tebakan == null }
+            // Pengguna baru: semua menunya belum ada di daftar. Di atas barisnya, supaya tidak perlu digulir melewati puluhan nama dulu.
+            if (asing.size > 1) {
+                TombolKedua(stringResource(R.string.impor_semua_baru, asing.size), Modifier.padding(bottom = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
+            }
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
                 perlu.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
                 LihatLagi(perlu.size, banyak) { banyak += SEKALI_TAMPIL }
-            }
-            // Pengguna baru: semua menunya belum ada di daftar.
-            if (asing.size > 1) {
-                TombolKedua(stringResource(R.string.impor_semua_baru, asing.size), Modifier.padding(top = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
             }
         }
         if (samar.isNotEmpty()) {
