@@ -18,10 +18,15 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** Kenapa satu bahan belum bisa dibandingkan. Alasannya ditulis, bahannya tidak dihilangkan diam-diam. */
-enum class Alasan { BELUM_DUA_KALI, BERTAMBAH, TANPA_RESEP, TANPA_PENJUALAN, SATUAN_BEDA, TANPA_HARGA }
+enum class Alasan { BELUM_DUA_KALI, WADAH_BELUM, BERTAMBAH, TANPA_RESEP, TANPA_PENJUALAN, SATUAN_BEDA, TANPA_HARGA }
 
-/** [jumlah] dalam satuan takar: yang terpakai, atau selisihnya untuk [Alasan.TANPA_HARGA]. */
-data class BelumBisa(val nama: String, val alasan: Alasan, val jumlah: Double, val takar: String, val rincian: RincianBahan? = null)
+/**
+ * [jumlah] dalam satuan takar: yang terpakai, atau selisihnya untuk [Alasan.TANPA_HARGA]. [karena]: bahan buatan sendiri yang
+ * menjadi sebabnya, untuk [Alasan.WADAH_BELUM].
+ */
+data class BelumBisa(
+    val nama: String, val alasan: Alasan, val jumlah: Double, val takar: String, val rincian: RincianBahan? = null, val karena: String? = null,
+)
 
 /** Bahan yang terpakai menurut satu menu. [porsi] bisa pecahan bila total penjualannya dibagi rata. */
 data class PakaiMenu(val menuId: String, val nama: String, val porsi: Double, val takaran: Double) {
@@ -30,6 +35,9 @@ data class PakaiMenu(val menuId: String, val nama: String, val porsi: Double, va
 
 /** Catatan terbuang atau dipakai sendiri; [jumlah] sudah dalam satuan takar, juga bila yang dicatat adalah menu. */
 data class KeluarBahan(val catatan: Catatan, val jumlah: Double)
+
+/** Bahan mentah yang ada di dalam bahan buatan sendiri saat stok dihitung, misalnya gula aren di dalam sirup. Dalam satuan takar. */
+data class DiWadah(val nama: String, val awal: Double, val akhir: Double)
 
 /** Asal angka satu bahan (01_mekanisme.md §9). Semua jumlah dalam satuan takar; [tulis] membuatnya enak dibaca. */
 data class RincianBahan(
@@ -43,6 +51,7 @@ data class RincianBahan(
     val satuan: String,
     /** Ada menu terjual yang resepnya masih contoh. */
     val resepContoh: Boolean,
+    val diWadah: List<DiWadah> = emptyList(),
 ) {
     fun tulis(x: Double) = jumlah(x / bagi, satuan)
 
@@ -170,7 +179,10 @@ private class DataPeriode(
     /** Yang diambil dari stok per porsi: id menu → id bahan → jumlah. */
     private val takaran = menu.mapValues { (_, m) -> daftar.takaran(m) }
     private val namaBahan = daftar.bahan.mapTo(HashSet()) { kunciNama(it.nama) }
-    private val adaResep = daftar.semuaMenu.flatMapTo(HashSet()) { m -> m.resep.map { it.bahanId } }
+    private val adaResep = daftar.bahanMenu(daftar.semuaMenu)
+
+    /** Bahan buatan sendiri dan bahan mentah di dalam satu satuan takarnya. Selisihnya ditelusuri ke bahan mentah (01_mekanisme.md §4). */
+    private val buatan: Map<String, Pair<Bahan, Map<String, Double>>> = daftar.bahan.mapNotNull { b -> daftar.mentah(b)?.let { b.id to (b to it) } }.toMap()
 
     /** Menu yang dicatat terbuang atau dipakai sendiri. Yang masih ada di daftar didahulukan dari arsip bernama sama. */
     private val keluarMenu: List<Pair<String, List<Catatan>>> = daftar.semuaMenu.sortedBy { it.arsip }
@@ -205,10 +217,15 @@ private class DataPeriode(
         (daftar.bahanDihitung.map { it.id } + akhir.keys.filter { it in awal }).distinct().forEach { id ->
             val x = awal[id]
             val y = akhir[id]
+            // Wadah yang baru sekali dihitung membuat bahan mentahnya tampak hilang atau bertambah, padahal hanya berpindah.
+            val wadah = buatan.filterValues { (_, isi) -> id in isi }
+            val sekali = wadah.keys.firstOrNull { (it in awal) != (it in akhir) }
             if (x == null || y == null) {
                 daftar.bahan(id)?.let { belum += BelumBisa(it.nama, Alasan.BELUM_DUA_KALI, 0.0, it.takar) }
-            } else {
-                when (val h = satuBahan(x, y, porsi, rasio[id].orEmpty(), batas)) {
+            } else if (sekali != null) {
+                belum += BelumBisa(daftar.bahan(id)?.nama ?: y.nama, Alasan.WADAH_BELUM, 0.0, y.takar, karena = wadah.getValue(sekali).first.nama)
+            } else if (id !in buatan) {
+                when (val h = satuBahan(x, y, porsi, rasio[id].orEmpty(), batas, wadah.values.map { (b, isi) -> Wadah(b, isi.getValue(id), awal[b.id], akhir[b.id]) })) {
                     is BarisBahan -> siap += id to h
                     is BelumBisa -> belum += h
                 }
@@ -237,39 +254,59 @@ private class DataPeriode(
 
     private fun di(saat: Instant, dari: Instant, sampai: Instant) = saat > dari && saat <= sampai
 
+    /** Satu bahan buatan sendiri dan [per], bahan mentah di dalam satu satuan takarnya. */
+    private class Wadah(val b: Bahan, val per: Double, val awal: IsiHitungan?, val akhir: IsiHitungan?)
+
+    /** Isi satu [satuan] di catatan, menurut kemasan saat dihitung, kemasan sekarang, lalu satuan yang pernah ditimbang. */
+    private fun isiSatuan(satuan: String, takar: String, x: IsiHitungan?, y: IsiHitungan?, b: Bahan?): Double? = when (satuan) {
+        y?.kemasan -> y?.isi
+        x?.kemasan -> x?.isi
+        b?.kemasan -> b?.isi
+        in b?.ukuran.orEmpty() -> b?.ukuran?.get(satuan)
+        else -> isiPasti(satuan, takar)
+    }
+
     /** [BarisBahan] bila bisa dibandingkan, [BelumBisa] bila tidak. */
-    private fun satuBahan(x: IsiHitungan, y: IsiHitungan, porsi: Map<String, Double>, riwayat: List<Double>, batas: AturanStatus): Any {
+    private fun satuBahan(
+        x: IsiHitungan, y: IsiHitungan, porsi: Map<String, Double>, riwayat: List<Double>, batas: AturanStatus, wadah: List<Wadah>,
+    ): Any {
         val b = daftar.bahan(y.bahanId)
         val namaIni = b?.nama ?: y.nama
         val kunci = kunciNama(namaIni)
-        fun isiSatuan(satuan: String): Double? = when (satuan) {
-            y.kemasan -> y.isi
-            x.kemasan -> x.isi
-            b?.kemasan -> b?.isi
-            in b?.ukuran.orEmpty() -> b?.ukuran?.get(satuan)
-            else -> isiPasti(satuan, y.takar)
-        }
+        fun isiSatuan(satuan: String) = isiSatuan(satuan, y.takar, x, y, b)
         fun List<Catatan>?.masa() = orEmpty().filter { di(it.saat, x.saat, y.saat) }
 
         val beli = belanja[kunci].masa()
         val langsung = keluar[kunci].masa()
         if ((beli + langsung).any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
 
-        val dipakaiKeluar = langsung.map { KeluarBahan(it, it.jumlah * isiSatuan(it.satuan)!!) } +
+        // Bahan buatan sendiri yang terbuang atau dipakai sendiri ikut membawa bahan mentahnya.
+        val lewatWadah = wadah.flatMap { d ->
+            keluar[kunciNama(d.b.nama)].masa().map { c ->
+                KeluarBahan(c, c.jumlah * d.per * (isiSatuan(c.satuan, d.b.takar, d.awal, d.akhir, d.b) ?: return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)))
+            }
+        }
+        val diWadah = wadah.mapNotNull { d ->
+            if (d.awal == null || d.akhir == null) null else DiWadah(d.b.nama, d.awal.takaran * d.per, d.akhir.takaran * d.per)
+        }.filter { it.awal > 0 || it.akhir > 0 }
+        val stokAwal = x.takaran + diWadah.sumOf { it.awal }
+        val stokAkhir = y.takaran + diWadah.sumOf { it.akhir }
+
+        val dipakaiKeluar = langsung.map { KeluarBahan(it, it.jumlah * isiSatuan(it.satuan)!!) } + lewatWadah +
             keluarMenu.flatMap { (id, l) -> takaran[id]?.get(y.bahanId)?.let { t -> l.masa().map { KeluarBahan(it, it.jumlah * t) } }.orEmpty() }
         val (buang, sendiri) = dipakaiKeluar.partition { it.catatan.jenis.terbuang }
         val terbuang = buang.sumOf { it.jumlah }
         val dikeluarkan = sendiri.sumOf { it.jumlah }
 
         val dibeli = beli.sumOf { it.jumlah * isiSatuan(it.satuan)!! }
-        val terpakai = x.takaran + dibeli - y.takaran
+        val terpakai = stokAwal + dibeli - stokAkhir
         // Menu yang jumlahnya kosong berarti tidak tahu, bukan nol: tanpa catatan apa pun, bahannya tidak dibandingkan.
         val resep = porsi.mapNotNull { (id, n) -> takaran[id]?.get(y.bahanId)?.let { PakaiMenu(id, menu.getValue(id).nama, n, it) } }
             .sortedByDescending { it.jumlah }
         val seharusnya = resep.sumOf { it.jumlah }
         val (bagi, satuan) = satuanBaca(maxOf(terpakai, seharusnya), y.takar)
         val rincian = RincianBahan(
-            x, y, beli, dipakaiKeluar, resep, y.takar, bagi, satuan, resep.any { it.porsi > 0 && menu.getValue(it.menuId).contoh },
+            x, y, beli, dipakaiKeluar, resep, y.takar, bagi, satuan, resep.any { it.porsi > 0 && menu.getValue(it.menuId).contoh }, diWadah,
         )
         if (terpakai < 0) return BelumBisa(namaIni, Alasan.BERTAMBAH, -terpakai, y.takar, rincian)
         if (y.bahanId !in adaResep) return BelumBisa(namaIni, Alasan.TANPA_RESEP, terpakai, y.takar, rincian)
@@ -283,12 +320,12 @@ private class DataPeriode(
         return BarisBahan(
             namaIni, satuan,
             PeriodeBahan(
-                stokAwal = x.takaran / bagi, hargaStokAwal = harga * bagi,
+                stokAwal = stokAwal / bagi, hargaStokAwal = harga * bagi,
                 belanja = beli.map { c ->
                     val jumlah = c.jumlah * isiSatuan(c.satuan)!!
                     Belanja(jumlah / bagi, c.nilaiRp ?: (jumlah * harga).roundToLong())
                 },
-                stokAkhir = y.takaran / bagi, seharusnya = seharusnya / bagi,
+                stokAkhir = stokAkhir / bagi, seharusnya = seharusnya / bagi,
                 dikeluarkan = dikeluarkan / bagi, terbuang = terbuang / bagi,
             ),
             riwayat, rincian, batas,

@@ -141,7 +141,7 @@ fun LembarMenu(
 
 /** Baris jumlah ([takaran] null) ditulis lebih tebal. */
 @Composable
-private fun BarisModal(nama: String, takaran: String?, nilai: String) {
+internal fun BarisModal(nama: String, takaran: String?, nilai: String) {
     val w = Kloply.warna
     val gaya = if (takaran == null) HurufKloply.angka else HurufKloply.kecil
     val tumpuk = hurufBesar()
@@ -268,6 +268,8 @@ fun LembarHarga(
     onHapus: (() -> Unit)?,
     /** Kemasan yang pernah dipakai di bahan lain. */
     kemasanLain: List<String> = emptyList(),
+    /** Membuka resep masaknya, untuk bahan yang ternyata dibuat sendiri. */
+    onBuatan: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
     var diminta by remember(isian) { mutableStateOf(false) }
@@ -295,6 +297,7 @@ fun LembarHarga(
             Modifier.padding(top = 20.dp),
         )
         UsulHarga(isian.hargaRp) { isian.harga = it }
+        if (onBuatan != null) TombolTeks(stringResource(R.string.buatan_buka), Modifier.padding(top = 4.dp).offset(x = (-12).dp), onClick = onBuatan)
         JudulIsian(stringResource(R.string.bahan_kemasan))
         PilihanSatuan(pilihan, isian.kemasan, { isian.kemasan = it })
         if (!pasti && satuanSah(isian.satuan)) {

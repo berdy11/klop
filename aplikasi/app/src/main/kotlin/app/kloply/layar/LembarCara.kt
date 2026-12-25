@@ -16,7 +16,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.kloply.BarisBahan
+import app.kloply.DiWadah
+import app.kloply.IsiHitungan
 import app.kloply.R
+import app.kloply.RincianBahan
 import app.kloply.mesin.angka
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jumlah
@@ -44,11 +47,11 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
         kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
     ) {
         Langkah(stringResource(R.string.cara_sebenarnya), stringResource(R.string.cara_sebenarnya_ket)) {
-            Baris("", stringResource(R.string.cara_awal), r?.let { hariTanggalPendek(it.awal.saat.atZone(zona).toLocalDate()) }, jumlah(p.stokAwal, s))
+            Baris("", stringResource(R.string.cara_awal), r?.let { ketStok(it, it.awal, zona) { d -> d.awal } }, jumlah(p.stokAwal, s))
             if (p.belanja.isNotEmpty()) {
                 Baris("+", stringResource(R.string.jenis_belanja), stringResource(R.string.cara_kali, p.belanja.size), jumlah(p.belanja.sumOf { it.jumlah }, s))
             }
-            Baris("−", stringResource(R.string.cara_akhir), r?.let { hariTanggalPendek(it.akhir.saat.atZone(zona).toLocalDate()) }, jumlah(p.stokAkhir, s))
+            Baris("−", stringResource(R.string.cara_akhir), r?.let { ketStok(it, it.akhir, zona) { d -> d.akhir } }, jumlah(p.stokAkhir, s))
             Baris("=", stringResource(R.string.cara_terpakai), null, jumlah(h.sebenarnya, s), hasil = true)
         }
         Langkah(stringResource(R.string.cara_seharusnya), stringResource(R.string.cara_seharusnya_ket)) {
@@ -86,6 +89,13 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
             }
         }
     }
+}
+
+/** Kapan dihitung, dan bagian yang ada di dalam bahan buatan sendiri. */
+@Composable
+private fun ketStok(r: RincianBahan, stok: IsiHitungan, zona: ZoneId, isi: (DiWadah) -> Double): String {
+    val bagian = r.diWadah.filter { isi(it) > 0 }.map { stringResource(R.string.cara_di_wadah, r.tulis(isi(it)), it.nama) }
+    return (listOf(hariTanggalPendek(stok.saat.atZone(zona).toLocalDate())) + bagian).joinToString("\n")
 }
 
 @Composable

@@ -1,6 +1,7 @@
 package app.kloply
 
 import app.kloply.mesin.AturanStatus
+import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import java.time.Instant
@@ -122,6 +123,43 @@ class LaporanTest {
         assertEquals(500.0, l.sendiri!!.belumBisa.first { it.nama == "Gula" }.jumlah)
         assertEquals(listOf("Matcha"), l.sendiri!!.tanpaResep)
         assertEquals(0, l.bahan.size)
+    }
+
+    @Test fun selisihBahanBuatanSendiriDitelusuriKeBahanMentah() {
+        val gula = Bahan("gula", "Gula aren", "gram", "kg", 1000.0, 20_000, Instant.EPOCH)
+        // Sekali masak: 500 gram gula aren menjadi 1 liter sirup.
+        val sirup = Bahan("sirup", "Sirup aren", "ml", "liter", 1000.0, null, Instant.EPOCH, buatan = Buatan(listOf(IsiResep("gula", 500.0)), 1000.0))
+        val manis = Menu("manis", "Kopi aren", Kelompok.KOPI, 18_000, listOf(IsiResep("sirup", 20.0)), 3)
+        val c = listOf(
+            catat(JenisCatatan.BELANJA, "Gula aren", 1.0, "kg", 20_000, saat(20)),
+            catat(JenisCatatan.BASI, "Sirup aren", 100.0, "ml", null, saat(21)),
+        )
+        val d = daftar(c, listOf(manis), listOf(gula, sirup))
+        assertEquals(setOf("gula", "sirup"), d.bahanDihitung.map { it.id }.toSet())
+        // Harga sirup dari gulanya: 500 gram × Rp20 untuk 1 liter.
+        assertEquals(10_000.0, d.hargaKemasan(sirup))
+        assertEquals(200L, (d.modal(manis) as Modal.Ada).rp)
+        val awal = hitungan(17, gula to 2.0, sirup to 1.0)
+        val l = laporan(listOf(awal, hitungan(24, gula to 2.5, sirup to 0.5)), listOf(jual(minggu, manis to 50L)), c, d)!!
+        // Stok awal 2.000 + 500 di sirup, belanja 1.000, stok akhir 2.500 + 250: terpakai 750 gram.
+        // Resep 50 × 10 gram = 500, sirup yang basi 50, jadi 200 gram belum jelas.
+        val g = l.bahan.single()
+        assertEquals("Gula aren", g.nama)
+        val r = g.rincian!!
+        assertEquals(listOf(DiWadah("Sirup aren", 500.0, 250.0)), r.diWadah)
+        assertEquals(listOf("Sirup aren" to 50.0), r.keluar.map { it.catatan.nama to it.jumlah })
+        assertEquals(4_000L, g.hasil.belumJelasRp)
+        assertEquals(1_000L, g.hasil.sudahJelasRp)
+        assertEquals(1.0, l.cakupan)
+        assertEquals(emptyList(), l.sendiri!!.belumBisa)
+
+        // Sirupnya baru dihitung sekali: gulanya tidak dituduh hilang, sebabnya disebut.
+        val sekali = laporan(listOf(hitungan(17, gula to 2.0), hitungan(24, gula to 2.5, sirup to 0.5)), listOf(jual(minggu, manis to 50L)), c, d)!!
+        assertEquals(0, sekali.bahan.size)
+        assertEquals(
+            mapOf("Gula aren" to (Alasan.WADAH_BELUM to "Sirup aren"), "Sirup aren" to (Alasan.BELUM_DUA_KALI to null)),
+            sekali.sendiri!!.belumBisa.associate { it.nama to (it.alasan to it.karena) },
+        )
     }
 
     @Test fun cakupanMenghitungBahanYangBelumDibandingkan() {

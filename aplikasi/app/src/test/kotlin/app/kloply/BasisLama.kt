@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 internal fun SQLiteDatabase.turunkan(ke: Int) {
     fun buang(vararg tabel: String) = tabel.forEach { execSQL("DROP TABLE $it") }
     fun buangKolom(tabel: String, vararg kolom: String) = kolom.forEach { execSQL("ALTER TABLE $tabel DROP COLUMN $it") }
+    if (ke < 9) buangKolom("bahan", "buatan")
     if (ke < 8) {
         buang("belum_cocok", "padanan", "tambahan")
         buangKolom("menu", "hasil")

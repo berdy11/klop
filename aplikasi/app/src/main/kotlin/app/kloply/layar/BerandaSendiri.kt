@@ -208,6 +208,7 @@ fun alasanBelum(b: BelumBisa): String {
     val jumlah = jumlahBaca(b.jumlah, b.takar)
     return when (b.alasan) {
         Alasan.BELUM_DUA_KALI -> stringResource(R.string.belum_dua_kali)
+        Alasan.WADAH_BELUM -> stringResource(R.string.belum_wadah, b.karena.orEmpty())
         Alasan.BERTAMBAH -> stringResource(R.string.belum_bertambah, jumlah)
         Alasan.TANPA_RESEP -> stringResource(R.string.belum_resep, jumlah)
         Alasan.TANPA_PENJUALAN -> stringResource(R.string.belum_penjualan, jumlah)

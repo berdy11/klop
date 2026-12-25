@@ -13,9 +13,9 @@ import org.json.JSONObject
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
  * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link.
- * Versi 8: nama di laporan kasir yang belum dicocokkan beserta jawabannya, hasil resep sekali buat, hasil bersih, satuan sendiri, tempat simpan, dan keterangan tambahan. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 8: nama di laporan kasir yang belum dicocokkan beserta jawabannya, hasil resep sekali buat, hasil bersih, satuan sendiri, tempat simpan, dan keterangan tambahan. Versi 9: resep masak bahan buatan sendiri. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 8),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 9),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat, SimpananTambahan {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -54,6 +54,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
             // ukuran: {"sendok": 12.5}, isinya dalam satuan takar bahan itu.
             listOf("bersih REAL", "ukuran TEXT", "tempat TEXT").forEach { db.execSQL("ALTER TABLE bahan ADD COLUMN $it") }
         }
+        if (lama in 2..8) db.execSQL("ALTER TABLE bahan ADD COLUMN buatan TEXT")
     }
 
     private fun buatMenu(db: SQLiteDatabase) {
@@ -61,7 +62,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
             """CREATE TABLE bahan(
                 id TEXT PRIMARY KEY, nama TEXT NOT NULL, takar TEXT NOT NULL, kemasan TEXT NOT NULL,
                 isi REAL NOT NULL CHECK(isi > 0), harga INTEGER, harga_saat INTEGER NOT NULL, contoh INTEGER NOT NULL, dihitung INTEGER,
-                bersih REAL, ukuran TEXT, tempat TEXT)""",
+                bersih REAL, ukuran TEXT, tempat TEXT, buatan TEXT)""",
         )
         db.execSQL(
             """CREATE TABLE menu(
@@ -155,12 +156,12 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     }
 
     override fun bacaBahan(): List<Bahan> =
-        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung, bersih, ukuran, tempat FROM bahan ORDER BY rowid") { k ->
+        baca("SELECT id, nama, takar, kemasan, isi, harga, harga_saat, contoh, dihitung, bersih, ukuran, tempat, buatan FROM bahan ORDER BY rowid") { k ->
             Bahan(
                 k.getString(0), k.getString(1), k.getString(2), k.getString(3), k.getDouble(4), k.longAtauNull(5),
                 Instant.ofEpochMilli(k.getLong(6)), k.getInt(7) == 1, if (k.isNull(8)) null else k.getInt(8) == 1,
                 if (k.isNull(9)) null else k.getDouble(9), if (k.isNull(10)) emptyMap() else JSONObject(k.getString(10)).ukuran(),
-                if (k.isNull(11)) null else k.getString(11),
+                if (k.isNull(11)) null else k.getString(11), if (k.isNull(12)) null else Buatan.dari(JSONObject(k.getString(12))),
             )
         }
 
@@ -179,6 +180,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         put("bersih", b.bersih)
         put("ukuran", b.ukuran.takeIf { it.isNotEmpty() }?.let { JSONObject(it).toString() })
         put("tempat", b.tempat)
+        put("buatan", b.buatan?.data()?.toString())
     }
 
     override fun hapusBahan(id: String) {

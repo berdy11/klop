@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import app.kloply.mesin.Sel
 import app.kloply.mesin.Tabel
+import app.kloply.mesin.jumlah
 import app.kloply.mesin.lembarSalinan
 import app.kloply.mesin.tulisExcel
 import java.io.File
@@ -80,13 +81,18 @@ class Ekspor(u: Usaha) {
                     val akhir = contoh.takeIf { m.contoh }
                     if (m.resep.isEmpty()) listOf(awal + listOf(null, null, null, null, akhir))
                     else m.resep.map { i -> perBahan[i.bahanId].let { b -> awal + listOf(teks(b?.nama), angka(i.jumlah), teks(b?.takar), angka((m.hasil ?: 1.0).takeIf { it > 0 }), akhir) } }
+                } + bahan.flatMap { (x, _) ->
+                    val ket = x.buatan?.let { teks(it.hasil?.let { n -> r.getString(R.string.buatan_jadi, jumlah(n, x.takar)) } ?: r.getString(R.string.buatan_lengkapi)) }
+                    x.buatan?.resep.orEmpty().map { i ->
+                        perBahan[i.bahanId].let { b -> listOf(teks(x.nama), teks(r.getString(R.string.ekspor_buatan)), null, teks(b?.nama), angka(i.jumlah), teks(b?.takar), null, ket) }
+                    }
                 },
             ),
             lembar(
                 R.string.ekspor_harga, R.array.ekspor_kolom_harga,
                 bahan.map { (b, harga) ->
                     // Yang sudah ada harganya berasal dari catatan pengguna, walau bahannya dulu contoh.
-                    val ket = contoh.takeIf { b.contoh && harga == null }
+                    val ket = if (b.buatan != null) teks(r.getString(R.string.ekspor_buatan)) else contoh.takeIf { b.contoh && harga == null }
                     listOf(teks(b.nama), teks(b.kemasan), angka(b.isi), teks(b.takar), uang(harga?.roundToLong()), angka(b.bersih?.let { (it * 1000).roundToLong() / 10.0 }), ket)
                 },
             ),

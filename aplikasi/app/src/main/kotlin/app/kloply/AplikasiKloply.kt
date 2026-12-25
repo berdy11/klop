@@ -81,6 +81,7 @@ import app.kloply.layar.LayarMenu
 import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarRapor
+import app.kloply.layar.LayarBuatan
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarSetuju
@@ -132,7 +133,7 @@ enum class Tab(@param:StringRes val nama: Int, val ikon: IkonTab) {
 
 /** [dalam] menentukan arah gerakannya: lebih dalam berarti maju. */
 private enum class Halaman(val dalam: Int) {
-    TAB(0), SETUP(1), ISI(1), KIRIM(2), TERKIRIM(3), RINCIAN(1), RAPOR(1), MASUK(1), SETUJU(1), RESEP(2), JUAL(2), IMPOR(3)
+    TAB(0), SETUP(1), ISI(1), KIRIM(2), TERKIRIM(3), RINCIAN(1), RAPOR(1), MASUK(1), SETUJU(1), RESEP(2), JUAL(2), IMPOR(3), BUATAN(3)
 }
 
 /** Paling lama menunggu kiriman terbaru sebelum hitungan karyawan disetujui [D]. */
@@ -235,6 +236,9 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
     var bukaMenu by rememberSaveable { mutableStateOf<String?>(null) }
     // Menu sebelum resepnya dibuka, untuk "Urungkan".
     var sebelumResep by remember { mutableStateOf<Menu?>(null) }
+    // Resep masak yang sedang dibuka; yang terakhir yang tampil, karena saus bisa dibuat dari bahan buatan sendiri juga.
+    var buatanId by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val sebelumBuatan = remember { HashMap<String, Bahan>() }
     var isianJual by rememberSaveable(stateSaver = IsianJual.Penyimpan) { mutableStateOf<IsianJual?>(null) }
     // Layar yang dibuka lagi bila memasukkan penjualan dibatalkan.
     var imporDari by rememberSaveable { mutableStateOf(Halaman.TAB) }
@@ -305,6 +309,24 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
         kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) {
             daftar.menu(lama.id)?.let { daftar.taruh(it.copy(resep = lama.resep, hasil = lama.hasil, contoh = lama.contoh)) }
         }
+    }
+
+    fun bukaBuatan(id: String) {
+        pesan.currentSnackbarData?.dismiss()
+        daftar.bahan(id)?.let { sebelumBuatan[id] = it }
+        buatanId = buatanId - id + id
+        halaman = Halaman.BUATAN
+    }
+
+    fun tutupBuatan() {
+        val id = buatanId.lastOrNull()
+        buatanId = buatanId.dropLast(1)
+        if (buatanId.isEmpty()) halaman = Halaman.RESEP
+        val lama = id?.let(sebelumBuatan::remove) ?: return
+        val kini = daftar.bahan(id) ?: return
+        if (lama.buatan == kini.buatan) return
+        umpan(Bunyi.SIMPAN)
+        kabari(teks.getString(R.string.resep_tersimpan, kini.nama)) { daftar.taruh(lama) }
     }
 
     fun bukaJual(i: IsianJual) {
@@ -469,6 +491,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
             Halaman.KIRIM -> { membetulkan = false; halaman = Halaman.ISI }
             Halaman.TERKIRIM -> selesai()
             Halaman.RESEP -> tutupResep()
+            Halaman.BUATAN -> tutupBuatan()
             Halaman.JUAL -> tutupJual()
             Halaman.RINCIAN -> tutupRincian()
             Halaman.RAPOR -> tutupRapor()
@@ -549,7 +572,13 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() })
                 kosong, adaLaporan, usaha.riwayat.berikut?.let { "${hariTanggal(it.toLocalDate())}\u00A0· ${jam(it.toLocalTime(), it.zone)}" },
                 usaha.setelan.ingatkan, pengaturPengingat(usaha.setelan), ::selesai,
             )
-            Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::tutupResep)
+            Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::bukaBuatan, ::tutupResep)
+            Halaman.BUATAN -> {
+                // Diingat sejak dibuka, supaya layarnya tidak kosong saat sedang bergeser keluar.
+                val terbuka = remember { mutableStateOf("") }
+                buatanId.lastOrNull()?.let { terbuka.value = it }
+                key(terbuka.value) { LayarBuatan(daftar, terbuka.value, pesan, ::bukaBuatan, ::tutupBuatan) }
+            }
             Halaman.RINCIAN -> {
                 // Catatan yang dibetulkan di rincian langsung mengubah laporan periode itu juga.
                 val lama = remember(rincianPeriode) { derivedStateOf { rincianPeriode?.let(usaha::laporanUntuk) } }.value

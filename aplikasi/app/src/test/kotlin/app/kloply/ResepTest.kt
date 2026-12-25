@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,8 +20,10 @@ import androidx.compose.ui.test.performTextReplacement
 import app.kloply.layar.IsianBahanHitung
 import app.kloply.layar.IsianHarga
 import app.kloply.layar.IsianSendok
+import app.kloply.layar.LayarBuatan
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LembarBahanHitung
+import app.kloply.layar.LembarBuatan
 import app.kloply.layar.LembarHarga
 import app.kloply.layar.LembarSendok
 import app.kloply.mesin.Modal
@@ -199,6 +204,87 @@ class ResepTest {
         val naik = BasisData(konteks)
         assertNull(naik.bacaMenu().single { it.id == "roti" }.hasil)
         assertEquals(3, naik.bacaBahan().size)
+    }
+
+    private fun sirup() = daftar.tambahBahan("Bawang goreng", "gram")
+
+    @Test fun bahanBuatanSendiriDiisiDariResepMenu() {
+        val b = sirup()
+        daftar.ubahMenu(daftar.menu("teh")!!.copy(resep = listOf(IsiResep(b.id, 30.0))))
+        assertEquals(Modal.HargaKurang(listOf("Bawang goreng")), daftar.modal(daftar.menu("teh")!!))
+        var dibuka by mutableStateOf<String?>(null)
+        val pesan = SnackbarHostState()
+        buka {
+            val id = dibuka
+            if (id == null) LayarResep(daftar, "teh", pesan, { dibuka = it }) {} else LayarBuatan(daftar, id, pesan, {}) { dibuka = null }
+        }
+        ketuk("Isi harga belanjanya")
+        aturan.waitForIdle()
+        ketuk("Dibuat sendiri? Isi resepnya")
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Resep sekali masak").assertIsDisplayed()
+        aturan.onNodeWithText("Belum ada takaran").assertIsDisplayed()
+        // Belum menulis apa-apa: tetap bahan yang dibeli.
+        assertNull(daftar.bahan(b.id)!!.buatan)
+        aturan.onNodeWithContentDescription("Sekali masak jadi berapa gram?").performTextReplacement("400")
+        ketuk("Tambah bahan")
+        aturan.waitForIdle()
+        // Bahan tidak bisa dibuat dari dirinya sendiri.
+        assertEquals(1, aturan.onAllNodesWithText("Bawang goreng").fetchSemanticsNodes().size)
+        aturan.onAllNodesWithText("Bawang merah").onLast().performClick()
+        aturan.waitForIdle()
+        aturan.onNodeWithContentDescription("Takaran Bawang merah dalam gram").performScrollTo().performTextReplacement("1000")
+        aturan.waitForIdle()
+        assertEquals(Buatan(listOf(IsiResep("bawang", 1000.0)), 400.0), daftar.bahan(b.id)!!.buatan)
+        aturan.onNodeWithText("Modalnya Rp100.000 per kg").assertIsDisplayed()
+        ketuk("Simpan resep")
+        aturan.waitForIdle()
+        // 30 gram bawang goreng = 75 gram bawang merah.
+        aturan.onNodeWithText("Buatan sendiri, Rp100.000 per kg").assertIsDisplayed()
+        assertEquals(mapOf("bawang" to 75.0), daftar.takaran(daftar.menu("teh")!!))
+        assertEquals(3_000L, (daftar.modal(daftar.menu("teh")!!) as Modal.Ada).rp)
+        ketuk("Buatan sendiri, Rp100.000 per kg")
+        aturan.waitForIdle()
+        ketuk("Ternyata dibeli")
+        aturan.waitForIdle()
+        assertNull(daftar.bahan(b.id)!!.buatan)
+        aturan.onNodeWithText("Isi harga belanjanya").assertIsDisplayed()
+    }
+
+    @Test fun buatanTidakBerputarDanTidakIkutBelanja() {
+        val b = sirup()
+        val saus = daftar.tambahBahan("Saus", "gram")
+        daftar.ubahBuatan(b, Buatan(listOf(IsiResep("bawang", 1000.0)), 400.0))
+        daftar.ubahBuatan(saus, Buatan(listOf(IsiResep(b.id, 100.0), IsiResep("tepung", 100.0)), 500.0))
+        // Bersarang: 1 gram saus = 0,2 gram bawang goreng = 0,5 gram bawang merah.
+        assertEquals(mapOf("bawang" to 0.5, "tepung" to 0.2), daftar.mentah(daftar.bahan(saus.id)!!))
+        assertEquals(setOf("tepung", "bawang", "telur"), daftar.bolehUntuk(daftar.bahan(b.id)!!).map { it.id }.toSet())
+        assertEquals(setOf("Tepung terigu", "Bawang merah", "Telur"), daftar.pilihanCatat(true).map { it.nama }.toSet())
+        assertEquals(5, daftar.pilihanCatat(false).count { it.satuan != "porsi" })
+        // Tersimpan di HP dan di cadangan.
+        assertEquals(daftar.bahan.toList(), BasisData(konteks).bacaBahan())
+        val isi = IsiCadangan(daftar.bahan.toList(), daftar.semuaMenu.toList(), emptyList(), emptyList(), emptyList(), emptyMap(), 50_000)
+        assertEquals(isi.bahan, IsiCadangan.dari(isi.butir().associate { it.kunci to it.data }).bahan)
+    }
+
+    private fun berisi(): String {
+        val b = sirup()
+        daftar.ubahBuatan(b, Buatan(listOf(IsiResep("bawang", 1000.0), IsiResep("tepung", 50.0)), 400.0))
+        return b.id
+    }
+
+    @Test fun potretBuatan() { val id = berisi(); potret("resep-buatan") { LayarBuatan(daftar, id, SnackbarHostState(), {}) {} } }
+
+    @Test @Config(qualifiers = "w320dp-h1600dp-xhdpi", fontScale = 2f)
+    fun potretBuatanHurufBesar() { val id = berisi(); potret("resep-buatan-320-huruf-200") { LayarBuatan(daftar, id, SnackbarHostState(), {}) {} } }
+
+    @Test fun potretLembarBuatan() { val b = daftar.bahan(berisi())!!; potret("resep-lembar-buatan") { LembarBuatan(b, daftar, {}, {}, {}, {}) } }
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi", fontScale = 2f)
+    fun potretLembarBuatanHurufBesar() { val b = daftar.bahan(berisi())!!; potret("resep-lembar-buatan-320-huruf-200") { LembarBuatan(b, daftar, {}, {}, {}, {}) } }
+
+    @Test fun potretHargaDenganBuatan() = potret("resep-harga-buatan") {
+        LembarHarga("Bawang goreng", IsianHarga("x", "gram", "", "kg", ""), {}, {}, {}, onBuatan = {})
     }
 
     private fun potret(nama: String, isi: @Composable () -> Unit) {

@@ -503,7 +503,7 @@ private fun BelumDibandingkan(b: BelumBisa, aksi: AksiRincian, onCatat: (JenisCa
         Text(alasanBelum(b), Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2)
         Box(Modifier.offset(x = (-12).dp)) {
             when (b.alasan) {
-                Alasan.BELUM_DUA_KALI -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
+                Alasan.BELUM_DUA_KALI, Alasan.WADAH_BELUM -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
                 Alasan.BERTAMBAH -> Langkah(stringResource(R.string.kepala_catat)) { onCatat(JenisCatatan.BELANJA) }
                 Alasan.TANPA_PENJUALAN -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
                 Alasan.TANPA_RESEP, Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
@@ -521,6 +521,7 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, onBuka: (Catatan) -> U
     var semua by rememberSaveable { mutableStateOf(false) }
     val jejak = buildList {
         add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir), jumlah(r.akhir.jumlah, r.akhir.kemasan), null))
+        r.diWadah.forEach { add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir_wadah, it.nama), r.tulis(it.akhir), null)) }
         val catatan = r.belanja.map { c ->
             Jejak(c.saat, "${teks.getString(c.jenis.nama)} ${jumlah(c.jumlah, c.satuan)}", c.nilaiRp?.let(::rupiah).orEmpty(), c)
         } + r.keluar.map { (c, n) ->
@@ -530,6 +531,7 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, onBuka: (Catatan) -> U
         }
         addAll(catatan.sortedByDescending { it.saat })
         add(Jejak(r.awal.saat, teks.getString(R.string.cara_awal), jumlah(r.awal.jumlah, r.awal.kemasan), null))
+        r.diWadah.forEach { add(Jejak(r.awal.saat, teks.getString(R.string.cara_awal_wadah, it.nama), r.tulis(it.awal), null)) }
     }
     val tampil = if (semua) jejak else jejak.take(BANYAK_JEJAK)
     JudulBagian(stringResource(R.string.rincian_jejak))

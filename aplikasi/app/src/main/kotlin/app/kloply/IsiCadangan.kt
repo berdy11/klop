@@ -49,7 +49,7 @@ data class IsiCadangan(
                         // Hanya ditulis bila dipilih, supaya cadangan bahan lain tidak ikut berubah.
                         *listOfNotNull(
                             b.dihitung?.let { "dihitung" to it }, b.bersih?.let { "bersih" to it }, b.ukuran.takeIf { it.isNotEmpty() }?.let { "ukuran" to json(*it.toSortedMap().toList().toTypedArray()) },
-                            b.tempat?.let { "tempat" to it },
+                            b.tempat?.let { "tempat" to it }, b.buatan?.let { "buatan" to it.data() },
                         ).toTypedArray(),
                     ),
                 ),
@@ -161,8 +161,12 @@ data class IsiCadangan(
                     Instant.ofEpochMilli(o.getLong("harga_saat")), o.getBoolean("contoh"),
                     if (o.isNull("dihitung")) null else o.getBoolean("dihitung"),
                     o.pecahan("bersih")?.takeIf { it > 0 && it <= 1 }, o.optJSONObject("ukuran")?.ukuran().orEmpty(),
-                    if (o.isNull("tempat")) null else o.getString("tempat"),
+                    if (o.isNull("tempat")) null else o.getString("tempat"), o.optJSONObject("buatan")?.let(Buatan::dari),
                 ).takeIf { it.isi > 0 }
+            }.let { l ->
+                // Isi resep masak yang bahannya tidak ikut kembali dilepas, supaya sisanya tetap bisa dihitung.
+                val ada = l.mapTo(HashSet()) { it.id }
+                l.map { b -> if (b.buatan == null) b else b.copy(buatan = b.buatan.copy(resep = b.buatan.resep.filter { it.bahanId in ada })) }
             }
             val adaBahan = bahan.map { it.id }.toSet()
             val menu = semua("menu") { o ->

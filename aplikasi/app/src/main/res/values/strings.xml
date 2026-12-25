@@ -177,6 +177,9 @@
     <string name="cara_seharusnya_ket">Dari menu terjual dan takaran resep</string>
     <string name="cara_awal">Stok awal</string>
     <string name="cara_akhir">Stok akhir</string>
+    <string name="cara_di_wadah">Termasuk %1$s di %2$s</string>
+    <string name="cara_awal_wadah">Stok awal di %1$s</string>
+    <string name="cara_akhir_wadah">Stok akhir di %1$s</string>
     <string name="cara_kali">%1$d kali belanja</string>
     <string name="cara_terpakai">Terpakai</string>
     <string name="cara_jumlah">Seharusnya</string>
@@ -269,6 +272,7 @@
     <string name="uji_dipakai">Resep %1$s sekarang memakai %2$s</string>
 
     <string name="belum_dua_kali">Stok awal atau stok akhirnya belum dihitung</string>
+    <string name="belum_wadah">Stok %1$s belum dihitung dua kali, padahal bahan ini ada di dalamnya</string>
     <string name="belum_resep">Terpakai %1$s. Belum ada di resep, jadi belum bisa dibandingkan</string>
     <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belanja yang belum dicatat?</string>
     <string name="belum_penjualan">Terpakai %1$s, tapi belum ada penjualan menu yang memakainya</string>
@@ -530,6 +534,23 @@
     <string name="resep_hasil_ket">Kalau hasilnya berubah-ubah, pakai yang paling sering.</string>
     <string name="resep_hasil_kurang">Isi dulu, sekali buat jadi berapa porsi</string>
     <string name="resep_per_porsi">%1$s per porsi</string>
+    <string name="buatan_buka">Dibuat sendiri? Isi resepnya</string>
+    <string name="buatan_judul">Resep sekali masak</string>
+    <string name="buatan_ket">Tulis bahan untuk sekali masak. Harganya dihitung dari sini, jadi tidak perlu kamu isi.</string>
+    <string name="buatan_hasil">Sekali masak jadi berapa %1$s?</string>
+    <string name="buatan_hasil_contoh">Contoh: 900</string>
+    <string name="buatan_hasil_ket">Timbang atau ukur sekali setelah jadi, karena beratnya bisa berubah saat dimasak.</string>
+    <string name="buatan_hasil_kurang">Isi dulu, sekali masak jadi berapa %1$s</string>
+    <string name="buatan_modal">Modalnya %1$s</string>
+    <string name="buatan_harga">Buatan sendiri, %1$s</string>
+    <string name="buatan_lengkapi">Buatan sendiri, resepnya belum lengkap</string>
+    <string name="buatan_tanpa_harga">Buatan sendiri, harga bahannya belum lengkap</string>
+    <string name="buatan_jadi">Buatan sendiri. Sekali masak jadi %1$s.</string>
+    <string name="buatan_ubah">Ubah resepnya</string>
+    <string name="buatan_sekali">Modal sekali masak</string>
+    <string name="buatan_per">Modal per %1$s</string>
+    <string name="buatan_dibeli">Ternyata dibeli</string>
+    <string name="buatan_jadi_dibeli">%1$s sekarang dihitung sebagai bahan yang dibeli</string>
     <string name="sendok_buka">Takaran sendok</string>
     <string name="sendok_judul">Hitung takaran sendok</string>
     <string name="sendok_ket">Taruh wadah di timbangan, nolkan, lalu masukkan beberapa sendok sekaligus biar hasilnya lebih rata.</string>
@@ -1106,6 +1127,7 @@
     <string name="ekspor_menu">Menu dan resep</string>
     <string name="ekspor_harga">Harga bahan</string>
     <string name="ekspor_contoh">Contoh dari Kloply</string>
+    <string name="ekspor_buatan">Buatan sendiri</string>
     <string-array name="ekspor_kolom_hitungan">
         <item>Waktu hitung</item>
         <item>Penjualan sampai</item>
