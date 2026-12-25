@@ -189,22 +189,17 @@ Bila nomor 5, 9, atau 10 belum bisa dijawab, desainnya belum siap [D].
 
 ---
 
-## 4. Celah pada layar sekarang
+## 4. Celah yang masih ada di aplikasi
 
-Dibaca dari kode `prototipe/index.html`, 24 Des 2026, tanpa menjalankannya. Berkas itu sedang diedit, jadi periksa ulang sebelum memperbaiki. Semua usulan adalah [D].
+Diperiksa ulang terhadap kode aplikasi, 25 Des 2026. Lima celah lain sudah beres, jadi tidak ditulis lagi; nomornya tetap. Usulannya ada di `desain/05_aturan_sementara.md` (U1 sampai U4) dan menunggu pemilik.
 
-| No | Layar | Celah | Dasar | Usulan |
-|---|---|---|---|---|
-| 1 | Lembar Belanja cepat, Terbuang, Tambah bahan | Satu ketukan di luar lembar langsung menutupnya. Isinya dibuat baru saat dibuka lagi, jadi ketikan hilang. Bertentangan dengan butir 56 | [S21] [S28] | Simpan draf otomatis, lalu tampilkan lagi saat dibuka |
-| 2 | Hitung aktif dan Catat | Tombol ¼, ½, ¾, Utuh berarti "tambahkan" di Hitung, tetapi "jadikan pecahannya" di Catat. Di Hitung tombolnya juga ditandai seperti pilihan, padahal menekan lagi menambah lagi | [S23] | Satu arti di semua layar. Bila menambah, tulis "+¼" dan jangan ditandai terpilih |
-| 3 | Hitung aktif | "Lewati dulu" dan "Lanjut" memakai tombol utama yang sama di tempat yang sama. Orang yang menekan cepat bisa melewati bahan. Daftar akhir memang menyebut yang kosong | [S23] [S24] | "Lewati dulu" bergaya sekunder. Tombol utama aktif setelah ada angka |
-| 4 | Catat | Judul menulis "satu ketuk", padahal paling sedikit tiga: alasan, bahan, Simpan | [S12] | Tampilkan 3 catatan terakhir sebagai satu ketukan dengan Urungkan, atau ganti kalimatnya |
-| 5 | Masuk | Akun diminta sebelum ada manfaat. "Lanjut tanpa akun" berada paling bawah, di dalam kartu | [S31] | Setelah perkenalan langsung ke persiapan. Tawarkan akun setelah hasil pertama |
-| 6 | Setup 1; "Ada di tempat lain" | Nama usaha dan jam hitung wajib diisi di layar pertama, padahal kode sudah punya nama pengganti. Nama tempat simpan juga wajib diketik | [S26] | Tanya hanya jenis usaha. Nama dan jam menyusul. Tempat simpan berupa pilihan dan boleh kosong |
-| 7 | Belanja cepat | Hanya empat bahan yang bisa dipilih; bahan lain harus diketik beserta satuannya, padahal daftarnya sudah ada. Sakelar "Simpan sebagai belanja rutin" belum menghasilkan apa pun | [S17] [S26] | Pilih dari daftar bahan lengkap dengan cari, urut yang tersering. "Ulangi belanja terakhir" satu ketuk |
-| 8 | Banyak layar | Keterangan penting memakai 12 px, misalnya satuan di Hitung dan "Yang belum kamu cek…" di Cocokkan | [S29] [S30] | Keterangan yang memengaruhi angka minimal 14 sp. 12 sp hanya untuk pelengkap |
-| 9 | Menu bawah | Lima ikon tanpa nama. Pengguna harus mengingat artinya | [S17] | Tampilkan nama selama beberapa kali pakai pertama, atau pada tab aktif saja. Ini keputusan pemilik (butir 24) |
-| 10 | Pemberitahuan Urungkan | Tombolnya setinggi 40 px dan hilang setelah 6 detik, sedangkan perhatian bisa sedang di tempat lain | [S8] [S21] | Tinggi 48 dp. Tampil 10 detik, dan catatan yang dihapus masih bisa dipulihkan hari itu |
+| No | Layar | Celah | Dasar |
+|---|---|---|---|
+| 2 | Hitung stok dan Catat | Tombol ¼, ½, ¾ berarti "tambahkan" di Hitung, tetapi "jadikan pecahannya" di Catat | [S23] |
+| 3 | Hitung stok | "Lewati dulu" dan "Lanjut" memakai tombol utama yang sama di tempat yang sama | [S23] [S24] |
+| 6 | Persiapan awal | Nama usaha dan jam hitung wajib diisi di layar pertama (aturan pemilik, butir 62) | [S26] |
+| 8 | Banyak layar | Keterangan yang memengaruhi angka memakai 12 sp; anjurannya minimal 14 sp | [S29] [S30] |
+| 9 | Menu bawah | Lima ikon tanpa nama, pilihan pemilik (butir 24). Dilihat lagi saat uji lapangan | [S17] |
 
 **Sudah baik, jangan diubah:** satu bahan per layar, tekan atau ketik, tekan lama, papan angka yang tetap terbuka, tebakan harga salah nol, tombol utama di bawah, urungkan setelah hapus, dan konfirmasi hanya untuk hapus akun.
 

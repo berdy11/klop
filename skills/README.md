@@ -13,8 +13,10 @@ Titik masuk tetap `../AGENTS.md`. Baca itu dulu, lalu skill yang sesuai.
 | `ux-interaksi/` | Alur, motion, haptic, reduced motion, onboarding, empty state |
 | `aset-play-store/` | Screenshot, feature graphic, ikon, listing Play Store |
 | `harga-paywall/` | Paket, harga, paywall lembut, Google Play Billing |
-| `backend-data/` | Offline-first, event append-only, cadangan Drive, relay (belum final) |
+| `backend-data/` | Offline-first, event append-only, cadangan akun, relay link hitung |
 | `../bahasa/SKILL.md` (`bahasa-kloply`) | Semua teks pengguna: gaya, glosarium UI, pola kalimat, lokalisasi, listing |
-| `agen/` (16 skill, lihat `agen/README.md`) | Tugas agen riset dan aset yang bisa dipakai ulang, juga di proyek lain |
+| `kode-android/` | Merakit, menguji, dan mengubah kode aplikasi; jebakan yang pernah terjadi |
+| `agen/catat-sisa-kerja/` | **Semua pekerjaan:** mencatat sisa kerja, dan memeriksa ulang setelah percakapan dipadatkan |
+| `agen/` (daftarnya di `agen/README.md`) | Tugas agen riset dan aset yang bisa dipakai ulang, juga di proyek lain |
 
 Skill baru: tambahkan foldernya, baris di tabel ini, dan baris di Peta Skill `AGENTS.md` §3. Nama folder huruf kecil dengan tanda hubung, sama dengan `name` di frontmatter.

@@ -30,6 +30,7 @@ Daftar file ada di `referensi/INDEX.md`.
 | 10 | Rapor Menu: "rata-rata atau 70%" | Ambang 70% dan rata-rata CM tertimbang adalah satu paket, dihitung **per kelompok menu** | [S] Kasavana & Smith via literatur |
 | 11 | Syarat Rapor 14 hari + 70% omzet | Syarat 70% dihapus. Diganti: semua item aktif dalam kelompok punya modal per porsi. Syarat 14 hari menjadi aturan Kloply | [D] |
 | 12 | Saran "naik Rp2.000" | Ditampilkan sebagai **simulasi**, bukan perintah | [S] tidak ada model respons harga |
+| 13 | "Belanja tercatat dua kali" ditulis sebagai sebab selisih negatif (§8) | Dipindah ke selisih positif; yang membuat negatif adalah belanja yang belum dicatat. Dibetulkan 25 Des 2026, [D] (perlu disetujui pemilik) | Rumus §2 |
 
 ## 1. Prinsip pemandu
 
@@ -139,7 +140,8 @@ Disusun dengan aturan sederhana, maksimal 3 penyebab per bahan, dengan bahasa aw
 | Lonjakan di satu periode | Cek hari itu: ada acara, menu baru, atau bahan rusak? | [D] |
 | Void tinggi | Minuman yang di-void mungkin sudah telanjur dibuat | [D] |
 | Bahan mudah rusak tanpa catatan terbuang | Mungkin ada yang basi tapi tidak dicatat | [S] waste log |
-| Selisih negatif | Belanja tercatat dua kali, stok awal salah hitung, stok akhir terhitung lebih, **atau porsi lebih kecil dari resep** | [S] [EG] hlm. 47 |
+| Selisih positif, dan ada dua belanja dengan jumlah dan total yang sama dalam 24 jam | Belanjanya mungkin tercatat dua kali. Belanja dobel menambah "sebenarnya terpakai" (§2), jadi selisihnya naik, bukan turun | Arahnya mengikuti rumus §2; batas 24 jam [D] |
+| Selisih negatif | Ada belanja yang belum dicatat, stok awal atau akhir salah hitung, **atau porsi lebih kecil dari resep** | Porsi [S] [EG] hlm. 47; belanja mengikuti rumus §2 |
 | Selisih positif yang tersisa | "Bahan keluar tanpa tercatat penjualannya." Kata *pencurian* tidak pernah dipakai | [D] |
 
 **Batas kemampuan yang harus diakui di layar bantuan [S]:** jika takaran dikurangi diam-diam sambil ada penjualan yang tidak dicatat, keduanya bisa saling menutupi sehingga selisih tampak nol ([EG] hlm. 47). Karena itu Uji takar berkala tetap disarankan walaupun status hijau.

@@ -4,7 +4,11 @@ Kloply adalah aplikasi Android untuk kafe dan resto kecil. Kloply menghitung sel
 
 **Setiap agen wajib membaca file ini sampai habis sebelum mengerjakan apa pun.**
 
-**Progres proyek:** setelah membaca file ini, baca **`PROGRES.md`**. Isinya: posisi pekerjaan, status commit, keputusan yang menunggu pemilik, dan log. **Sebelum selesai bekerja, perbarui `PROGRES.md`**: tambah entri log, lalu perbarui posisi dan langkah berikutnya. Dengan begitu agen mana pun yang tersambung ke G:\Klop langsung paham progresnya. Keputusan pemilik, 20 Des 2026.
+**Sisa pekerjaan:** setelah membaca file ini, baca **`PROGRES.md`**. Isinya hanya yang belum selesai dan yang menunggu pemilik. Aturannya (keputusan pemilik, 25 Des 2026):
+- Kerjakan satu butir sampai tuntas. Bila ada yang tersisa, tertunda, atau baru ditemukan, langsung tulis satu baris di sana. Konteks agen terbatas dan pemilik tidak bisa membaca ulang riwayat, jadi yang tidak tertulis dianggap hilang.
+- Yang sudah selesai **dihapus**, bukan dicoret, dan tidak ada log. Riwayatnya ada di `git log`.
+- **Setiap kali percakapan dipadatkan (compacted) atau dilanjutkan, baca ulang** `PROGRES.md` dan `SKILL.md` yang terkait pekerjaannya sebelum meneruskan. Ringkasan percakapan bukan penggantinya.
+- Cara lengkapnya: `skills/agen/catat-sisa-kerja/SKILL.md`.
 
 Setelah itu, cari jenis pekerjaanmu di Peta Skill (§3), buka `SKILL.md` yang ditunjuk, lalu baca semua dokumen di kolom "Wajib dibaca" sebelum menulis atau mengubah file.
 
@@ -15,7 +19,7 @@ Setelah itu, cari jenis pekerjaanmu di Peta Skill (§3), buka `SKILL.md` yang di
 
 Keputusan pemilik, 20 Des 2026.
 
-Format mengikuti konvensi AGENTS.md (https://agents.md/) dan Agent Skills (https://agentskills.io/specification). `CLAUDE.md` hanya mengimpor file ini.
+Format mengikuti konvensi AGENTS.md (https://agents.md/) dan Agent Skills (https://agentskills.io/specification). `CLAUDE.md` hanya mengimpor file ini dan `PROGRES.md`, jadi keduanya ikut terbaca lagi setelah percakapan dipadatkan.
 
 ## 0. Aturan tertinggi: riset dulu, baru membuat
 
@@ -135,6 +139,9 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | Penyimpanan data, cadangan, relay, langganan di server | `skills/backend-data/SKILL.md` | `01_mekanisme.md` §12, `catatan_backend_awal.md` |
 | Teks UI, istilah, tombol, notifikasi, terjemahan, lokalisasi | `bahasa/SKILL.md` (skill `bahasa-kloply`) | `bahasa/00_panduan_gaya.md` dan file lain yang ditunjuk skill itu |
 | Merancang, menulis kode, atau merilis aplikasi Android (layar beli, izin, privasi, akun, listing) | Skill bidangnya + `skills/agen/riset-kebijakan-google-play/SKILL.md` saat meninjau ulang | `kebijakan/google_play.md` |
+| Menulis atau menguji kode aplikasi (Kotlin, Compose, tes, alur rakitan, APK, halaman web) | `skills/kode-android/SKILL.md` + skill bidangnya | `kebijakan/google_play.md`; `aplikasi/catatan_pustaka.md` bila menambah pustaka |
+| Mengubah atau meminta persetujuan aturan sementara `[D]` di aplikasi | Skill bidangnya | `desain/05_aturan_sementara.md` |
+| **Semua pekerjaan:** awal sesi, setelah percakapan dipadatkan, dan sebelum menyerahkan | `skills/agen/catat-sisa-kerja/SKILL.md` | `PROGRES.md` |
 | Memahami perilaku pengguna sebelum membuat layar, alur, atau fitur | `skills/agen/riset-perilaku-pengguna/SKILL.md` | `desain/04_perilaku_pengguna.md` |
 | Mengaudit kenyamanan jempol, salah tekan, dan salah simpan sebelum dipindahkan ke kode | `skills/agen/audit-jempol-dan-simulasi/SKILL.md` | `desain/00_aturan_tertinggi_uiux.md` butir 82–86 |
 | Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
@@ -145,9 +152,9 @@ Bila pekerjaanmu tidak ada di tabel, baca `README.md` dan dokumen bidang yang pa
 
 ## 4. Urutan kerja proyek
 
-1. Konsep dan mekanisme (v0.2 selesai, tinggal uji lapangan).
-2. UI/UX (sedang berjalan: `desain/`, `bahasa/`).
-3. Backend dan paywall (belum final, dibahas nanti).
+1. Konsep dan mekanisme: v0.2 selesai, tinggal uji lapangan.
+2. UI/UX dan aplikasi satu usaha: selesai dan lolos uji mesin.
+3. Cabang, langganan, dan rilis: lihat `PROGRES.md`.
 
 Pemilik meminta kode aplikasi dimulai pada 23 Des 2026. Platform: **Kotlin + Jetpack Compose** di folder `aplikasi/`, dirakit dan diuji oleh GitHub Actions (`.github/workflows/`). Server memakai **Supabase** (instruksi pemilik, 23 Des 2026), dengan batas di `skills/backend-data/SKILL.md`. Paywall tetap menunggu perintah pemilik.
 
@@ -158,4 +165,4 @@ Pemilik meminta kode aplikasi dimulai pada 23 Des 2026. Platform: **Kotlin + Jet
 - Perbedaan dengan dokumen lain sudah dicatat dan diputuskan (§1.8).
 - Hal yang butuh keputusan pemilik disebut di laporan akhir, bukan disembunyikan.
 - Tidak ada file rahasia, tidak ada file dari sumber ilegal.
-- `PROGRES.md` sudah diperbarui: entri log, posisi sekarang, dan langkah berikutnya.
+- `PROGRES.md` sudah diperbarui: yang selesai dihapus, yang tersisa ditulis (daftar periksa di `skills/agen/catat-sisa-kerja/SKILL.md`).

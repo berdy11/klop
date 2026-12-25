@@ -117,7 +117,7 @@ Status selalu **bentuk + warna + kata** (00_desain_sistem). Teks pendek di pil, 
 | Aman ● | **Aman** / OK | Selisih {bahan} masih dalam normal usahamu. | {ingredient} gap is within your usual range. |
 | Perhatikan ▲ | **Perhatikan** / Watch | {bahan} keluar {jumlah} lebih banyak dari catatan (Rp{x}). Masih di bawah batas Rp{batas}. | {ingredient}: {qty} more used than recorded ({x}). Still under your {limit} limit. |
 | Cek ◆ | **Cek** / Check | {bahan} keluar {jumlah} lebih banyak dari catatan (Rp{x}), jauh di atas normal usahamu. Lihat kemungkinan sebabnya. · [Lihat kemungkinan sebab] | {ingredient}: {qty} more used than recorded ({x}), well above your usual. See possible causes. · [See possible causes] |
-| Selisih negatif | **Perhatikan** | {bahan} terpakai lebih sedikit dari resep. Kemungkinan: belanja tercatat dua kali, stok akhir terhitung lebih, atau porsi lebih kecil dari resep. | {ingredient}: less used than the recipe says. Maybe a purchase was logged twice, closing stock was overcounted, or portions were smaller. |
+| Selisih negatif | **Perhatikan** | {bahan} terpakai lebih sedikit dari resep. Kemungkinan: ada belanja yang belum dicatat, stok akhir terhitung lebih, atau porsi lebih kecil dari resep. | {ingredient}: less used than the recipe says. Maybe a purchase wasn't logged, closing stock was overcounted, or portions were smaller. |
 
 Kemungkinan sebab (maksimal 3, dengan label keyakinan):
 - ID: "**Mungkin** · Takaran di resep lebih kecil dari kebiasaan dapur. Coba Uji takar 3 gelas."

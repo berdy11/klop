@@ -8,6 +8,7 @@ Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa d
 
 | Skill | Dipakai untuk |
 |---|---|
+| `catat-sisa-kerja` | Satu catatan sisa pekerjaan: ditulis saat itu juga, dihapus setelah selesai, dibaca ulang setelah percakapan dipadatkan |
 | `agen-riset-dasar` | Aturan bersama: cara menulis tugas, batas aman, label bukti, pemeriksaan ulang |
 | `riset-format-data` | Format file dan nama kolom aplikasi lain |
 | `riset-ai-untuk-impor-data` | Perlu tidaknya AI untuk membaca file pengguna: ketepatan, biaya, privasi, dan jalur cadangannya |

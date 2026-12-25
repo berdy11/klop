@@ -72,13 +72,10 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 
 ## Sebelum dipakai pengguna
 
-- [x] Pemilik menyetujui rancangan ini (23 Des 2026).
-- [x] Terpasang di proyek Kloply.
-- [x] Cara masuk dipilih pemilik, 23 Des 2026: Google dan email. Pengaturannya di bawah.
-- [x] `002_akun_cadangan.sql` disetujui pemilik dan dipasang (24 Des 2026).
-- [x] Kunci server untuk aplikasi ditempel pemilik di GitHub (24 Des 2026).
+`001_usaha.sql` dan `002_akun_cadangan.sql` sudah terpasang dengan izin pemilik, dan kunci server untuk aplikasi sudah ada di GitHub. Yang tersisa:
+
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
-- [ ] Halaman web untuk meminta hapus akun (PRV-6).
+- [ ] Halaman web untuk meminta hapus akun (PRV-6): sudah dibuat, terbit setelah `web/identitas.properties` diisi pemilik.
 - [ ] `batas_cabang` diisi oleh verifikasi langganan.
 - [ ] Pembatas jumlah permintaan per akun.
 
@@ -102,7 +99,7 @@ Sumber: dokumentasi Supabase [Login with Google](https://supabase.com/docs/guide
 
 **Email (kode 6 angka, tanpa kata sandi)**
 
-- [ ] SMTP, domain pengirim, lalu templat: ikuti `server/email/README.md`. SMTP harus lebih dulu, karena templat proyek ini terkunci sebelum SMTP terpasang.
+- SMTP, domain pengirim, dan templatnya sudah terpasang. Sisa ujinya di `server/email/README.md` §3.
 - Akun dibuat otomatis saat kode pertama cocok, jadi daftar dan masuk memakai langkah yang sama.
 
 **Google**

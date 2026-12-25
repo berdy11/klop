@@ -390,6 +390,8 @@ def papanKetikMenutupi():
 
     def buatLaporan():
         """Laporan pertama butuh dua hitungan, jadi jam HP dimajukan seminggu."""
+        if dilewati("hitungan lama"):
+            bersih(); buatHitungan()
         adb("root", cek=False); time.sleep(4); adb("wait-for-device"); adb("shell", "settings", "put", "global", "auto_time", "0")
         kini = int(adb("shell", "date", "+%s")); adb("shell", "date", f"@{kini + 7 * 86400}"); time.sleep(2)
         bersih(); buatHitungan("Tambah setengah"); tab("Beranda"); potret("laporan_pertama")

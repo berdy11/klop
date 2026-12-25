@@ -1,11 +1,11 @@
 ---
 name: backend-data
-description: Aturan data dan backend Kloply (rancangan belum final): offline-first, data sebagai event append-only, data bersama pemilik dan kepala cabang, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
+description: Aturan data dan backend Kloply: offline-first, data sebagai event append-only, data bersama pemilik dan kepala cabang, satu relay kecil untuk link hitung karyawan, verifikasi langganan Google Play, Supabase, UU PDP, dan larangan menyimpan rahasia di repo. Pakai saat merancang skema data, sinkronisasi, cadangan, server, atau menyentuh kunci dan kredensial.
 ---
 
 # Skill: backend dan data
 
-> **Status:** pemilik memilih Supabase pada 23 Des 2026. Proyek Supabase dan skemanya belum dibuat. Isi skill ini merangkum keputusan yang sudah ada.
+> **Status:** proyek Supabase "Kloply" (Singapura, gratis) sudah berjalan sejak Des 2026. Akun, cadangan, dan link hitung menyala; langganan dan cabang belum. Rinciannya di `server/usaha/README.md`, `server/relay/README.md`, dan `server/email/README.md`. Berkas SQL yang sudah terpasang tidak diubah: perubahan ditulis sebagai berkas baru, dan dipasang hanya dengan izin pemilik.
 
 ## Baca dulu
 
