@@ -94,7 +94,10 @@ jobs:
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools
           mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
-          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk
+          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk || kode=$?
+          # Emulatornya kadang mati sendiri; catatannya membedakan itu dari kesalahan Kloply.
+          [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; tail -25 emulator.log; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
+          exit ${kode:-0}
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "fitur-${{ matrix.api }}-${{ matrix.rakitan }}", path: hasil, retention-days: 14 }
