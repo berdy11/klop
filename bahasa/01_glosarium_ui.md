@@ -250,6 +250,9 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 210 | Batch yield | **Sekali masak jadi berapa {satuan}?** | How much does one batch make? | "Yield", "Hasil batch" | [D] 25 Des 2026 |
 | 211 | Turn back into a bought item | **Ternyata dibeli** | Actually bought | "Nonaktifkan resep" | [D] 25 Des 2026 |
 | 212 | Raw stock inside prepared items | **Termasuk {jumlah} di {wadah}** · **Stok awal di {wadah}** | Includes {amount} in {item} | "WIP", "Barang dalam proses" | [D] 25 Des 2026 |
+| 213 | Continue from the opener | **Ketuk untuk lanjut** | Tap to continue | "Skip", "Mulai" | [D] 25 Des 2026 |
+| 214 | Name and hour can wait | **Nama dan jam di bawah ini boleh diisi nanti.** | You can fill in the name and time later. | "Opsional" | [D] 25 Des 2026 |
+| 215 | Fill in what was skipped | **Lengkapi usahamu** · **Tidak usah** | Complete your business details · No thanks | "Lengkapi profil", "Nanti saja" bila tidak ditanyakan lagi | [D] 25 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

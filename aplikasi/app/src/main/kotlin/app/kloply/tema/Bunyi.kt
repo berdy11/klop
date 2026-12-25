@@ -16,11 +16,14 @@ import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.tanh
 import kotlin.random.Random
 
 private enum class Gelombang { SINUS, SEGITIGA, DESIS }
@@ -53,7 +56,7 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
     ;
 
     private fun nada(): List<Nada> = when (this) {
-        HAPUS -> listOf(Nada(Gelombang.DESIS, 800.0, 320.0, 0.0, .08, .03, .28, .26)) // "usapan pelan", pilihan pemilik
+        HAPUS -> listOf(Nada(Gelombang.DESIS, 1000.0, 420.0, 0.0, .08, .03, .28, .26)) // "usapan pelan", pilihan pemilik
         URUNGKAN -> listOf(Nada(Gelombang.DESIS, 500.0, 1100.0, 0.0, .06, .02, .20, .17))
         KIRIM -> listOf(Nada(Gelombang.DESIS, 450.0, 1300.0, 0.0, .10, .04, .30, .18))
         TAMBAH -> listOf(Nada(Gelombang.SINUS, 620.0, 930.0, 0.0, .006, .03, .13, .10))
@@ -73,11 +76,18 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
         ANGKA_HAPUS -> listOf(Nada(Gelombang.SINUS, 440.0, 349.0, 0.0, .003, .008, .08, .08))
         NYALA -> listOf(Nada(Gelombang.SINUS, 494.0, 659.0, 0.0, .004, .012, .08, .08))
         MATI -> listOf(Nada(Gelombang.SINUS, 587.0, 440.0, 0.0, .004, .012, .08, .07))
-        RODA -> listOf(Nada(Gelombang.SINUS, 320.0, 220.0, 0.0, .002, .004, .035, .16)) // "ketuk lembut", pilihan pemilik
+        // "ketuk lembut", pilihan pemilik. Nada kedua ditambahkan karena yang pertama terlalu rendah untuk pengeras suara HP.
+        RODA -> listOf(
+            Nada(Gelombang.SINUS, 320.0, 220.0, 0.0, .002, .004, .035, .10),
+            Nada(Gelombang.SINUS, 960.0, 660.0, 0.0, .002, .004, .035, .10),
+        )
     }
 
     /** Berganti bila resepnya berganti. */
-    internal val sidik: String get() = "$ordinal-${Integer.toHexString(nada().toString().hashCode())}"
+    internal val sidik: String get() = "$ordinal-${Integer.toHexString("${nada()} $sasaran $PUNCAK".hashCode())}"
+
+    /** Kerasnya di rentang yang sanggup dikeluarkan pengeras suara HP, dalam dBFS. Langkah yang sering lebih pelan dari hasil aksi [D]. */
+    internal val sasaran: Double get() = if (sering) -14.0 else -10.0
 
     /** Gelombangnya sebagai contoh 16-bit mono. */
     internal fun rakit(laju: Int = LAJU): ShortArray {
@@ -102,7 +112,23 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
                 hasil[awal + i] += isi * kuat(n, t)
             }
         }
-        return ShortArray(hasil.size) { (hasil[it] * PENGUAT * Short.MAX_VALUE).roundToInt().coerceIn(-32767, 32767).toShort() }
+        return samakanKeras(hasil, laju)
+    }
+
+    /**
+     * Dikeraskan sampai [sasaran], supaya semua bunyi terdengar sama jelas. Desis punya puncak tinggi tetapi rata-ratanya pelan, jadi
+     * puncaknya dilengkungkan, bukan dipotong.
+     */
+    private fun samakanKeras(isi: DoubleArray, laju: Int): ShortArray {
+        val puncak = isi.maxOf { abs(it) }
+        fun dorong(d: Double) = DoubleArray(isi.size) { PUNCAK * tanh(isi[it] / puncak * d) }
+        var pelan = .05
+        var keras = 6.0
+        repeat(12) {
+            val d = (pelan + keras) / 2
+            if (kerasDiHp(dorong(d), laju) < sasaran) pelan = d else keras = d
+        }
+        return dorong(keras).let { x -> ShortArray(x.size) { (x[it] * Short.MAX_VALUE).roundToInt().toShort() } }
     }
 
     private fun kuat(n: Nada, t: Double): Double {
@@ -119,9 +145,23 @@ enum class Bunyi(val getar: HapticFeedbackType? = null, val sering: Boolean = fa
         const val LAJU = 48_000
         private const val EKOR = .01
 
-        /** Pengeras suara HP lebih pelan dari laptop tempat resepnya didengarkan [D]. */
-        private const val PENGUAT = 3.6
+        /** Disisakan sedikit ruang supaya tidak pecah. */
+        private const val PUNCAK = .89
     }
+}
+
+/** Bagian 30 ms yang paling keras setelah nada di bawah 700 Hz dikurangi, meniru pengeras suara HP yang kecil [D]; dalam dBFS. */
+internal fun kerasDiHp(isi: DoubleArray, laju: Int): Double {
+    val s = Saringan(true, laju).apply { atur(700.0, -3.01) }
+    val kuadrat = DoubleArray(isi.size) { s.saring(isi[it]).let { y -> y * y } }
+    val lebar = (.03 * laju).roundToInt()
+    var jumlah = 0.0
+    var terbesar = 0.0
+    kuadrat.forEachIndexed { i, x ->
+        jumlah += x - if (i >= lebar) kuadrat[i - lebar] else 0.0
+        terbesar = maxOf(terbesar, jumlah)
+    }
+    return 10 * log10(terbesar / lebar + 1e-12)
 }
 
 /** Penyaring dua kutub dengan rumus yang sama seperti BiquadFilterNode di peramban (W3C Web Audio API §1.13.6). */
@@ -169,7 +209,10 @@ internal class BatasUlang {
     }
 }
 
-/** Memutar [Bunyi] di jalur suara sistem, jadi ikut diam saat HP dalam mode senyap atau getar. */
+/**
+ * Memutar [Bunyi] di jalur media, yang volumenya diatur tombol volume HP. Jalur sistem dibatasi lebih pelan oleh Android dan tidak ikut
+ * naik dengan tombol itu (laporan pemilik, 26 Des 2026). Jalur media tidak ikut diam saat HP senyap, jadi diperiksa sendiri.
+ */
 class PemutarBunyi(konteks: Context, private val aktif: () -> Boolean) {
     private val utas = Executors.newSingleThreadExecutor()
     private val suara = konteks.getSystemService(AudioManager::class.java)
@@ -177,7 +220,7 @@ class PemutarBunyi(konteks: Context, private val aktif: () -> Boolean) {
     private val nomor = ConcurrentHashMap<Bunyi, Int>()
     private val batas = BatasUlang()
     private val kolam = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
     ).build()
 
@@ -206,7 +249,7 @@ class PemutarBunyi(konteks: Context, private val aktif: () -> Boolean) {
         if (!aktif() || !batas.boleh(b, SystemClock.uptimeMillis())) return
         utas.execute {
             // Pembaca layar sedang bicara: jangan ditimpa.
-            if (suara.ringerMode != AudioManager.RINGER_MODE_NORMAL || bantuan.isTouchExplorationEnabled) return@execute
+            if (suara.ringerMode != AudioManager.RINGER_MODE_NORMAL || musikBerjalan(suara) || bantuan.isTouchExplorationEnabled) return@execute
             nomor[b]?.let { kolam.play(it, 1f, 1f, 1, 0, 2f.pow(langkah / 12f)) }
         }
     }
@@ -216,6 +259,10 @@ class PemutarBunyi(konteks: Context, private val aktif: () -> Boolean) {
         utas.shutdown()
     }
 }
+
+/** Musik dari HP ini mungkin sedang terdengar di pengeras suara kafe, dan bunyi Kloply akan ikut keluar di sana. */
+internal fun musikBerjalan(suara: AudioManager) =
+    suara.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }
 
 internal fun wav(isi: ShortArray, laju: Int = Bunyi.LAJU): ByteArray {
     val panjang = isi.size * 2

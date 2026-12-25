@@ -30,6 +30,7 @@ import app.kloply.tema.TombolUtama
 import app.kloply.tema.angkaUang
 import app.kloply.tema.GetarHp
 import app.kloply.tema.Rasa
+import app.kloply.tema.kerasDiHp
 import app.kloply.tema.rasa
 import app.kloply.tema.wav
 import org.junit.Rule
@@ -192,6 +193,23 @@ class UmpanTest {
             assertEquals(44 + isi.size * 2, w.size)
             assertEquals("RIFF", w.decodeToString(0, 4))
         }
+    }
+
+    /** Laporan pemilik, 26 Des 2026: volume HP sudah penuh, bunyinya tetap harus didekatkan ke telinga. */
+    @Test fun semuaBunyiSamaJelasDiPengerasSuaraHp() {
+        Bunyi.entries.forEach { b ->
+            val keras = kerasDiHp(b.rakit().map { it / 32767.0 }.toDoubleArray(), Bunyi.LAJU)
+            assertTrue(abs(keras - b.sasaran) < .5, "$b $keras dBFS, sasarannya ${b.sasaran}")
+        }
+    }
+
+    /** Laporan pemilik, 26 Des 2026: bunyinya tidak boleh ikut hilang saat getarnya dimatikan. */
+    @Test fun bunyiTetapAdaSaatGetarDimatikan() {
+        aturan.setContent {
+            TemaKloply(false, getar = { PilihanGetar.MATI }, bunyi = { b, n -> terdengar += b to n }) { TombolUtama("Belum", siap = false) {} }
+        }
+        aturan.onNodeWithText("Belum").performClick()
+        assertEquals(listOf(Bunyi.SALAH to 0), terdengar)
     }
 
     /** Laporan pemilik, 25 Des 2026: getarnya tidak terasa di HP yang getar sentuhannya mati, walau sakelarnya dinyalakan. */

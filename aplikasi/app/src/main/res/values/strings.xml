@@ -1057,10 +1057,11 @@
     <string name="lain_mode_terang">tampilan terang</string>
     <string name="lain_mode_gelap">tampilan gelap</string>
     <string name="lain_suara">Suara</string>
-    <string name="lain_suara_aktif">bunyi singkat, diam saat HP dibisukan</string>
+    <string name="lain_suara_aktif">ikut volume media, diam saat HP dibisukan</string>
     <string name="lain_suara_getar_saja">belum terdengar, HP-mu sedang mode getar</string>
     <string name="lain_suara_senyap">belum terdengar, HP-mu sedang senyap</string>
-    <string name="lain_suara_nol">belum terdengar, volume nada HP-mu nol</string>
+    <string name="lain_suara_nol">belum terdengar, volume media HP-mu nol</string>
+    <string name="lain_suara_musik">diam selama HP-mu memutar musik</string>
     <string name="lain_suara_mati">aplikasi tanpa bunyi</string>
     <string name="lain_gerak">Kurangi animasi</string>
     <string name="lain_gerak_aktif">layar berganti tanpa gerakan</string>

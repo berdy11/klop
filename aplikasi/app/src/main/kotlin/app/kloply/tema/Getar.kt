@@ -75,7 +75,8 @@ internal fun bunyiTertahan(konteks: Context): Int? {
     return when {
         suara.ringerMode == AudioManager.RINGER_MODE_VIBRATE -> R.string.lain_suara_getar_saja
         suara.ringerMode == AudioManager.RINGER_MODE_SILENT -> R.string.lain_suara_senyap
-        suara.getStreamVolume(AudioManager.STREAM_SYSTEM) == 0 -> R.string.lain_suara_nol
+        suara.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 -> R.string.lain_suara_nol
+        musikBerjalan(suara) -> R.string.lain_suara_musik
         else -> null
     }
 }

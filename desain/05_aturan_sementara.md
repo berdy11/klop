@@ -1,23 +1,27 @@
 # Aturan sementara di aplikasi
 
-Semua butir di sini **[D] (perlu disetujui pemilik)**: sudah berjalan di aplikasi, dibuat Kloply, dan bukan standar industri. Buka file ini hanya saat menyentuh bagiannya atau saat meminta persetujuan pemilik.
+Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka file ini hanya saat menyentuh bagiannya atau saat meminta persetujuan pemilik.
 
-**Cara memakai:** bila pemilik menyetujui sebuah butir, pindahkan ke "Sudah disetujui" di bawah dengan tanggalnya. Bila pemilik mengubahnya, ubah aplikasinya, lalu tulis aturan yang baru. Nomor yang sudah dipakai tidak dipakai lagi.
+**Cara memakai:** aturan baru ditulis di "Menunggu pemilik". Bila disetujui, pindahkan ke "Sudah disetujui" dengan tanggalnya. Bila pemilik mengubahnya, ubah aplikasinya, lalu tulis aturan yang baru. Nomor yang sudah dipakai tidak dipakai lagi.
 
-Diperiksa terhadap kode pada 25 Des 2026.
+## Menunggu pemilik
 
-## Yang disarankan diubah
+| No | Aturan |
+|---|---|
+| P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
+| P2 | Bunyi Kloply diam selama HP memutar musik, supaya tidak ikut keluar di pengeras suara kafe |
 
-Bukti di `desain/04_perilaku_pengguna.md` berbeda dengan yang berjalan sekarang.
+## Sudah disetujui
 
-| No | Sekarang | Saran | Kalau tetap |
-|---|---|---|---|
-| U1 | Nama usaha dan jam hitung wajib di persiapan awal (aturan pemilik, butir 62) | Boleh dilewati, dan ditanyakan lagi setelah laporan pertama | Pengguna mengetik dulu sebelum merasakan manfaatnya |
-| U2 | "Lewati dulu" dan "Lanjut" memakai tombol utama yang sama di tempat yang sama saat menghitung stok | "Lewati dulu" memakai gaya tombol kedua | Orang yang menekan cepat bisa melewati bahan. Daftar sebelum kirim tetap menyebut yang kosong |
-| U3 | ¼ ½ ¾ **menambah** jumlah di Hitung stok, tetapi **mengganti** pecahannya di Catat | Satu arti di semua layar: menambah | Pengguna harus mengingat dua arti |
-| U4 | Keterangan kecil memakai huruf 12 sp di banyak tempat | Yang memengaruhi angka, misalnya satuan, dinaikkan ke 14 sp | Sulit dibaca di HP kecil dan di dapur yang redup |
+Seluruh butir di bawah disetujui pemilik, 25 Des 2026.
 
-## Yang disarankan tetap
+### Yang diubah
+| No | Aturan |
+|---|---|
+| U1 | Nama usaha dan jam hitung boleh dilewati di persiapan awal. Setelah laporan pertama, Beranda menanyakannya satu kali lewat kartu "Lengkapi usahamu"; "Tidak usah" menghilangkannya |
+| U2 | "Lewati dulu" memakai gaya tombol kedua, "Lanjut" tombol utama. Berlaku di aplikasi dan di halaman karyawan |
+| U3 | ¼ ½ ¾ dan "Utuh" selalu **menambah**, di Hitung stok dan di Catat. Menguranginya lewat tombol − atau mengetik |
+| U4 | Keterangan yang memengaruhi angka (satuan, isi kemasan, harga, alasan, peringatan) minimal 14 sp. Huruf 12 sp hanya untuk label sumbu, pil, waktu, dan penghitung langkah |
 
 ### Hitung stok dan jadwal
 | No | Aturan |
@@ -92,11 +96,8 @@ Bukti di `desain/04_perilaku_pengguna.md` berbeda dengan yang berjalan sekarang.
 | A4 | Baris yang fiturnya belum ada disembunyikan, bukan ditulis "menyusul" |
 | A5 | Sakelar Getaran tampil di HP yang punya motor getar. Sampai disentuh, ia mengikuti getar sentuhan HP; dinyalakan sendiri, Kloply tetap bergetar walau getar sentuhan HP mati. "Kurangi animasi" tetap ada, dan bila dimatikan mengikuti HP |
 | A6 | Batas selisih di atas Rp1.000.000 diberi peringatan, tetapi boleh disimpan |
-| A7 | Nama tab kelima "Lainnya". Kata status: Aman, Selisih sedang, Selisih besar. Setelah disetujui, perbarui `00_konsep.md` §6 |
+| A7 | Nama tab kelima "Lainnya". Kata status: Aman, Selisih sedang, Selisih besar. |
 | A8 | Huruf Inter. Android 8.0 ke atas. Gestur kembali, bilah sistem, dan pemilih file mengikuti Android |
-| A9 | Suara aktif sejak awal, tetapi selalu diam saat HP mode senyap atau getar, supaya tidak mengganggu di kafe atau rapat; volume, nada, dan lama geraknya masih dugaan sampai dicoba di HP |
+| A9 | Suara aktif sejak awal, tetapi selalu diam saat HP mode senyap atau getar, supaya tidak mengganggu di kafe atau rapat. Kerasnya mengikuti volume media (laporan pemilik, 26 Des 2026) |
 | A10 | Daftar sapaan di kepala Beranda (butir 76) |
 
-## Sudah disetujui
-
-Belum ada.

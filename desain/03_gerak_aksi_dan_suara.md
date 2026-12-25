@@ -359,7 +359,14 @@ Kode: `aplikasi/app/src/main/kotlin/app/kloply/tema/Bunyi.kt`. Bunyinya dirakit 
 | Sakelar nyala / mati | Sinus 494→659 Hz / 587→440 Hz, 80 ms | Sakelar diketuk |
 | Roda jam | **Ketuk lembut**, dipilih pemilik setelah mendengarkan tiga contoh (24 Des 2026): sinus 320→220 Hz, 35 ms, volume 0,16 | Setiap baris yang lewat, paling cepat 25 ms sekali |
 
-Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditambah desis) dan gerigi halus (desis 2200→1400 Hz, 10 ms). Contohnya didengarkan di komputer; nada serendah ini bisa lebih pelan di pengeras suara HP (dugaan, belum diukur), jadi volumenya perlu dicek di HP pemilik.
+Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditambah desis) dan gerigi halus (desis 2200→1400 Hz, 10 ms). Contohnya didengarkan di komputer; nada serendah ini memang terlalu pelan di HP pemilik, jadi ditambah nada 960→660 Hz (26 Des 2026).
+
+**Keras dan jalurnya** (laporan pemilik, 26 Des 2026: volume HP penuh, bunyinya tetap harus didekatkan ke telinga):
+- **Jalur media, bukan jalur sistem.** Di pengaturan dasar Android, jalur sistem di pengeras suara paling keras −6 dB, sedangkan jalur media 0 dB (https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/services/audiopolicy/config/default_volume_tables.xml). Tombol volume mengatur jalur media bila tidak ada yang diputar (https://developer.android.com/media/platform/output). Pabrik HP bisa mengubah angkanya. Keduanya dibuka 26 Des 2026. Ini menggantikan `USAGE_ASSISTANCE_SONIFICATION` di §2.
+- **Semua bunyi disamakan kerasnya** di atas 700 Hz, karena pengeras suara HP lemah di nada rendah [D]: hasil aksi −10 dBFS, langkah yang sering −14 dBFS (bagian 30 ms terkeras). Sebelumnya −12 sampai −28 dBFS. Angka "volume" di §3.1 kini hanya perbandingan antarnada dalam satu bunyi.
+- **Hapus** sedikit dinaikkan nadanya, 800→320 menjadi 1000→420 Hz. Energi di atas 2 kHz sekitar 4%, masih di bawah batas 5%.
+- **Diam selama HP memutar musik** [D] (perlu disetujui pemilik), karena musiknya mungkin sedang terdengar di pengeras suara kafe.
+- **Tidak terikat dengan getar:** Getaran dimatikan, bunyinya tetap ada. Diuji otomatis.
 
 **Kapan diam:** sakelar "Suara" mati, HP senyap atau bergetar, dan saat pembaca layar aktif. Bunyi aksi yang sama paling banyak dua kali berturut-turut; bunyi langkah dikecualikan karena menandai posisi.
 
@@ -378,7 +385,7 @@ Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditamb
 
 - **Perbedaan dengan anjuran:** Android menyarankan lebih baik tanpa getar daripada getar kasar. Pemilik memintanya terasa, jadi di HP bermotor sederhana dipakai getar pendek [D]. Tinjau lagi setelah dirasakan di HP.
 - **Yang berubah dari §3:** hapus, tambah, dan simpan di tabel itu ditulis "Tidak ada" getar. Permintaan pemilik mendahului tabel itu. Angka rupiah dan selisih tetap tidak pernah digetarkan.
-- **HP yang diam disebut sebabnya** di Lainnya: mode senyap, mode getar, volume nada nol, getar yang mengikuti pengaturan HP, atau hemat baterai. HP tanpa motor getar tidak menampilkan sakelar Getaran.
+- **HP yang diam disebut sebabnya** di Lainnya: mode senyap, mode getar, volume media nol, HP sedang memutar musik, getar yang mengikuti pengaturan HP, atau hemat baterai. HP tanpa motor getar tidak menampilkan sakelar Getaran.
 - **Diperiksa di emulator** Android 9, 13, dan 16 (`aplikasi/alat/fitur.py`): sistem mencatat bunyi dan getarnya benar-benar diputar. Emulator Android 9 tidak punya motor getar, jadi di sana hanya bunyinya. Rasa getar dan kerasnya bunyi hanya bisa dinilai di HP sungguhan.
 
 **Gerak yang dipasang:** pindah halaman dan tab memudar sambil bergeser sedikit, baris daftar masuk dan keluar halus, lembar naik dan turun, catatan terbang ke tab Catat, grafik Beranda tergambar satu kali, dan kalimat "yang kurang" bergoyang 4 dp. Semuanya diam saat "Kurangi animasi" aktif.

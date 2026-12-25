@@ -191,14 +191,10 @@ Bila nomor 5, 9, atau 10 belum bisa dijawab, desainnya belum siap [D].
 
 ## 4. Celah yang masih ada di aplikasi
 
-Diperiksa ulang terhadap kode aplikasi, 25 Des 2026. Lima celah lain sudah beres, jadi tidak ditulis lagi; nomornya tetap. Usulannya ada di `desain/05_aturan_sementara.md` (U1 sampai U4) dan menunggu pemilik.
+Diperiksa ulang terhadap kode aplikasi, 25 Des 2026. Celah lain sudah beres, jadi tidak ditulis lagi; nomornya tetap.
 
 | No | Layar | Celah | Dasar |
 |---|---|---|---|
-| 2 | Hitung stok dan Catat | Tombol ¼, ½, ¾ berarti "tambahkan" di Hitung, tetapi "jadikan pecahannya" di Catat | [S23] |
-| 3 | Hitung stok | "Lewati dulu" dan "Lanjut" memakai tombol utama yang sama di tempat yang sama | [S23] [S24] |
-| 6 | Persiapan awal | Nama usaha dan jam hitung wajib diisi di layar pertama (aturan pemilik, butir 62) | [S26] |
-| 8 | Banyak layar | Keterangan yang memengaruhi angka memakai 12 sp; anjurannya minimal 14 sp | [S29] [S30] |
 | 9 | Menu bawah | Lima ikon tanpa nama, pilihan pemilik (butir 24). Dilihat lagi saat uji lapangan | [S17] |
 
 **Sudah baik, jangan diubah:** satu bahan per layar, tekan atau ketik, tekan lama, papan angka yang tetap terbuka, tebakan harga salah nol, tombol utama di bawah, urungkan setelah hapus, dan konfirmasi hanya untuk hapus akun.

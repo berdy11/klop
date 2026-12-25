@@ -4,6 +4,7 @@ import android.app.UiModeManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.graphics.Color
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -32,6 +33,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Diputar atau dibuka lagi: kirimannya sudah pernah diterima.
         if (savedInstanceState == null) terima(intent)
+        // Tombol volume mengatur bunyi Kloply sejak layar pertama, juga di Android 8 yang bawaannya volume dering.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         val setelan = Setelan(DrafHp(applicationContext, "setelan"))
         pemutar = PemutarBunyi(applicationContext) { setelan.suara }
         tampilkan(setelan, pemutar::putar) { AplikasiKloply(setelan, titipan = titipan) }

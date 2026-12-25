@@ -60,7 +60,12 @@ def getarSendiri():
     periksa("getar mengikuti HP yang mati", getaran() == g, f"{getaran() - g}")
     terasa("sakelar Getaran dinyalakan", lambda: ketuk("Getaran"), bersuara=False); potret("getar_dinyalakan")
     terasa("sakelar setelah Getaran dinyalakan", lambda: ketuk("Efek kaca"), bersuara=False)
-    ketuk("Efek kaca"); getarSentuhan(True)
+    ketuk("Efek kaca")
+    # Getaran dimatikan: bunyinya tetap ada (laporan pemilik, 26 Des 2026).
+    ketuk("Getaran"); time.sleep(1); g, b = getaran(), bunyi()
+    ketuk("Efek kaca"); time.sleep(.8); potret("getar_dimatikan")
+    periksa("tanpa getar tetap berbunyi", getaran() == g and bunyi() > b, f"getar {getaran() - g}, bunyi {bunyi() - b}")
+    ketuk("Efek kaca"); ketuk("Getaran"); getarSentuhan(True)
 
 
 def terasa(judul, aksi, bersuara=True):
@@ -107,6 +112,10 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
     gulirSampai(lambda: next((kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")), None))
     isian(0); ketik(nama); tutup_papan()
+    if VERSI >= 30 and not cari(nama):
+        # Papan ketik emulator kadang "membetulkan" Kedai menjadi Kendal; ketikan kedua dibiarkannya.
+        isian(0); adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * 30); ketik(nama); tutup_papan()
+        periksa("nama usaha tertulis seperti diketik", cari(nama) is not None)
     if VERSI < 30:
         # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
         time.sleep(1); bersih()

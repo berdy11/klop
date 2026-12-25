@@ -228,7 +228,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
 
 **Tenang, lega, dan berkaca** (keluhan dan keputusan pemilik, 23 Des 2026; ukuran persisnya [D])
 46. **Huruf kecil, bobot ringan, ruang lega.** Hanya satu angka utama yang besar.
-    - Ukuran (sp, tinggi baris): isi 15/22, kecil 14/20, keterangan 12/18, judul layar 20/28, angka utama 36/44. Bobot paling tebal 500.
+    - Ukuran (sp, tinggi baris): isi 15/22, kecil 14/20, keterangan 12/18, judul layar 20/28, angka utama 36/44. Bobot paling tebal 500. Keterangan yang memengaruhi angka (satuan, isi kemasan, harga, alasan, peringatan) minimal 14 sp; 12 sp hanya untuk label sumbu, pil, waktu, dan penghitung langkah (keputusan pemilik, 25 Des 2026).
     - Warna: hitam pekat hanya untuk angka dan judul; pendukung memakai `teks2` dan `teks3`.
     - Jarak: tepi 24 dp, antar kelompok 40 dp, dalam kartu 20 dp, dalam satu gagasan 4–8 dp.
     - Tidak ada kotak di dalam kotak, garis pemisah antar baris, atau ikon berkotak yang sama di setiap baris. Status hanya ditulis bila bukan "Aman".
@@ -293,11 +293,12 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Pembaca layar: `aria-busy` dan pengumuman status. Gerak dikurangi: spinner berdenyut pelan, bukan berhenti.
     - Dasar: HIG Buttons dan Progress indicators; NN/g (response times, progress indicators); Primer (loading, button).
 62. **Tombol belum bisa dipakai sampai isiannya lengkap, dan alasannya terlihat** (permintaan pemilik, 24 Des 2026).
-    - **Tidak ada pilihan yang sudah ditandai** di Setup dan di formulir: jenis usaha, cara catat, file, lama penjualan, takaran, bahan, satuan, cabang. Nama usaha dan jam hitung kosong dengan contoh di placeholder. Alasannya: pilihan bawaan yang tidak diperiksa langsung menjadi angka laporan yang salah.
+    - **Tidak ada pilihan yang sudah ditandai** di Setup dan di formulir: jenis usaha, cara catat, file, lama penjualan, takaran, bahan, satuan, cabang. Nama usaha dan jam hitung kosong dengan contoh di placeholder, dan **boleh dilewati**; ditanyakan sekali lagi setelah laporan pertama (keputusan pemilik, 25 Des 2026). Alasannya: pilihan bawaan yang tidak diperiksa langsung menjadi angka laporan yang salah.
     - Tombol abu dengan teks yang tetap terbaca (kontras minimal 4,5:1), bukan dipudarkan. Di atasnya ada **satu kalimat tentang satu hal yang kurang** ("Pilih jenis usahamu dulu"). Kalimat berganti mengikuti isian dan hilang saat lengkap.
     - Bila tetap ditekan: layar bergulir ke bagian yang kurang, kalimatnya disorot, dan isiannya difokuskan. Tidak diam saja.
     - Secara teknis tidak memakai `disabled`, tetapi `aria-disabled` dan `aria-describedby`, supaya tetap terbaca pembaca layar. Di Compose: `semantics { disabled() }` dengan klik yang tetap ditangani.
     - **Tetap aktif:** langkah yang boleh dilewati (harga belanja, resep kosong "Lewati dulu", menu yang belum dicocokkan), tombol Kembali dan Batal.
+    - **Melewati tidak terlihat sama dengan melanjutkan:** "Lewati dulu" memakai gaya tombol kedua (keputusan pemilik, 25 Des 2026).
     - **Tetap terisi sejak awal:** saran yang berasal dari data pengguna (harga belanja terakhir setelah bahannya dipilih, pola pindah bahan), takaran contoh yang ditulis "perkiraan", sakelar, dan langganan bulanan di paywall (keputusan pemilik 23 Des 2026).
     - Pertentangan yang dicatat: GOV.UK menyarankan menghindari tombol nonaktif, dan `AGENTS.md` §1.4 meminta selalu ada isian bawaan. Permintaan pemilik yang dipakai; kekurangan tombol nonaktif ditutup dengan kalimat dan perilaku di atas.
 63. **Waktu mengikuti zona waktu HP** (permintaan pemilik, 24 Des 2026).
@@ -351,6 +352,7 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - Tanpa titik penanda di atas ikon. Yang perlu dicocokkan tampil sebagai kartu di layar Catat.
 72. **Setiap jumlah bisa diketik, dan papan ketiknya papan angka** (permintaan pemilik, 24 Des 2026).
     - Tombol "+" dan "−" hanya jalan pintas untuk koreksi kecil, tidak pernah satu-satunya cara. Dasar: NN/g, Input Steppers [S].
+    - Tombol ¼ ½ ¾ dan "Utuh" selalu menambah, di semua layar (keputusan pemilik, 25 Des 2026).
     - Bilangan bulat dan kode verifikasi: `inputmode="numeric"` (Compose `KeyboardType.Number`). Jumlah yang bisa pecahan: `inputmode="decimal"` (`KeyboardType.Decimal`), koma dan titik sama-sama diterima. Jangan `type="number"`. Dasar: GOV.UK Design System, Text input; MDN, inputmode [S].
     - Saat isian disentuh: kursor terlihat, isi lama terpilih sehingga angka baru langsung menggantikannya.
     - Tombol papan ketik "berikutnya" pindah ke isian angka berikutnya; di Hitung stok langsung ke bahan berikutnya tanpa menutup papan ketik. Isian terakhir memakai "selesai". Dasar: MDN, enterkeyhint [S].
@@ -423,6 +425,10 @@ Diadaptasi dari unslop oleh Damir Sokolovsky (@heydamir), CC BY 4.0, https://git
     - **Lembar selesai naik dulu, baru papan ketiknya.** Lembar juga turun saat ditutup, tidak hilang mendadak.
     - **Kelancaran dinilai dari versi rilis**, bukan versi debug, dan diukur dengan `aplikasi/alat/perangkat.py`.
     - **Layar kosong memakai ilustrasi 3D** dari `gambar/kosong/`, tinggi 112 dp, supaya teks dan tombolnya tetap yang utama.
+89. **Layar pembuka selalu membawa logo** (permintaan pemilik, 25 Des 2026).
+    - Logo tampil lewat layar pembuka sistem setiap kali aplikasi dibuka dari keadaan mati, dari mana pun dibukanya. Android 13 ke atas membutuhkan `windowSplashScreenBehavior` = `icon_preferred`; tanpa itu latarnya bisa kosong. Android 8 sampai 11 memakai latar jendela berlogo.
+    - Pengguna baru melihat lanjutannya sebelum perkenalan: bentuk logo mulai di tempat dan ukuran yang sama, lalu tulisannya terbuka. Tidak ada dua layar pembuka yang terlihat terpisah (`kebijakan/google_play.md` UIX-11).
+    - Yang sudah memakai Kloply tidak ditahan di layar pembuka.
 
 **Cek sebelum menyerahkan**
 14. **Cek visual sebelum finalisasi.** Lihat setiap layar dan sheet yang disentuh, dengan tangkapan layar, di lebar 320, 360, 390, 412, dan 430 dp, dalam mode terang dan gelap. Jalankan juga cek kontras. Pemeriksaan kode saja tidak cukup.
