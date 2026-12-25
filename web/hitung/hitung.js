@@ -294,7 +294,10 @@ function layarIsi() {
     kurang.disabled = !x;
     mundur.disabled = posisi === 0;
     mundur.hidden = membetulkan;
-    lanjut.textContent = membetulkan ? 'Simpan' : akhir() ? 'Selesai' : x === null && !isian.value.trim() ? 'Lewati dulu' : 'Lanjut';
+    // Melewati bahan tidak terlihat sama dengan melanjutkan, sama dengan di aplikasi (desain/05_aturan_sementara.md).
+    const lewati = !membetulkan && !akhir() && x === null && !isian.value.trim();
+    lanjut.textContent = membetulkan ? 'Simpan' : akhir() ? 'Selesai' : lewati ? 'Lewati dulu' : 'Lanjut';
+    lanjut.classList.toggle('utama', !lewati);
   }
 
   function pindah(i) {

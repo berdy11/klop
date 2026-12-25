@@ -92,9 +92,10 @@ fun LayarPembuka(onSelesai: () -> Unit) {
                 Modifier.size(lebar, lebar * RASIO).semantics { contentDescription = nama; role = Role.Image }.drawBehind {
                     val p = gerak.value
                     val tengahBentuk = Offset(size.width * BENTUK / 2, size.height / 2)
+                    val besar = lerp(LEBAR_AWAL.toPx() / (size.width * BENTUK), 1f, p)
                     withTransform({
                         translate(left = lerp(size.width / 2 - tengahBentuk.x, 0f, p))
-                        lerp(LEBAR_AWAL.toPx() / (size.width * BENTUK), 1f, p).let { scale(it, it, tengahBentuk) }
+                        scale(besar, besar, tengahBentuk)
                     }) {
                         clipRect(right = size.width * lerp(BATAS_BENTUK, 1f, p)) { with(logo) { draw(size) } }
                     }
