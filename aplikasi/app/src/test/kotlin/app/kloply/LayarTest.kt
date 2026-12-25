@@ -603,7 +603,7 @@ class LayarTest {
         val b = buku()
         val milik = Contoh.menu.map { it.copy(contoh = false) }
         val d = daftar(b, milik)
-        val j = jual(listOf(terjual("a", Rentang(des(17)), 1 to 10)))
+        val j = jual(listOf(terjual("a", Rentang(des(17)), 0 to 10)))
         val u = Usaha(hitungan(), b, d, j, riwayat(), SetupAwal(DrafUji()), Setelan(DrafUji()))
         val laku = d.menu("contoh-menu-1")!!
         val lain = d.menu("contoh-menu-2")!!
