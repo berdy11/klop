@@ -180,11 +180,12 @@ def pindahHp():
     periksa("nama usahanya kembali", cari("Kedai Uji") is not None)
 
 
-def bacaFoto(cariPintu=ketuk):
+def bacaFoto(cariPintu=ketuk, buka=None):
     """Dari Beranda sampai layar pemeriksaan, dengan tangkapan layar tiruan dari foto_uji.py. Hasilnya lama membaca dalam detik."""
     adb("push", str(HASIL / "laporan.png"), "/sdcard/Download/laporan.png")
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file:///sdcard/Download/laporan.png", cek=False); time.sleep(4)
-    tab("Beranda"); cariPintu("Penjualan"); time.sleep(1); potret("foto_pintu")
+    buka() if buka else (tab("Beranda"), cariPintu("Penjualan"))
+    time.sleep(1); potret("foto_pintu")
     cariPintu("Dari foto"); time.sleep(1); potret("foto_pilihan"); ketuk("Pilih foto"); time.sleep(4); potret("foto_pemilih")
     (ketuk("laporan.png", wajib=False, kali=2) or ketuk("Photo taken", wajib=False, kali=2) or ketuk("laporan"))
     mulai = time.time()
@@ -431,11 +432,15 @@ def papanKetikMenutupi():
     def rapor():
         tab("Menu"); gulirCari("Rapor Menu"); potret("rapor")
 
+    def kePenjualan():
+        # Kartu Penjualan di Beranda hilang setelah laporan pertama; yang di tab Catat selalu ada.
+        tab("Catat"); gulirCari("Catat penjualan")
+
     def banyakMenu():
         """Rekap WhatsApp dengan 22 makanan yang belum ada, dijadikan menu baru sekaligus. Satu kelompok, karena "Cari menu" dihitung per kelompok."""
         nama = ["Nasi goreng kampung", "Mie ayam bakso", "Soto betawi", "Rawon", "Gado gado", "Ketoprak", "Bubur ayam", "Lontong sayur", "Rendang", "Opor bebek",
                 "Gulai tunjang", "Sop buntut", "Pecel lele", "Ikan bakar", "Cah kangkung", "Capcay", "Fuyunghai", "Sapi lada hitam", "Udang asam manis", "Cumi saus padang", "Kepiting saos tiram", "Bebek betutu"]
-        bersih(); tab("Beranda"); gulirCari("Penjualan"); gulirCari("Tempel catatan WhatsApp"); isian(0)
+        bersih(); kePenjualan(); gulirCari("Tempel catatan WhatsApp"); isian(0)
         # Sedikit demi sedikit: kalimat panjang sekaligus terpotong di emulator yang lambat.
         for i, n in enumerate(nama):
             ketik(f"{n} {i + 3}, ")
@@ -513,9 +518,9 @@ def papanKetikMenutupi():
     if not dilewati("cari angka di foto"):
         bagian("papan ketik menu dibuat banyak", banyakMenu)
     semua("cari menu", di("Menu"), "Makanan", turun=6)
-    semua("cari di penjualan", lambda: (tab("Beranda"), gulirCari("Penjualan")), turun=1)
+    semua("cari di penjualan", kePenjualan, turun=1)
     # "Cari" di Rapor Menu butuh 21 menu lengkap, jadi diuji di LayarTest.
-    semua("angka di foto", lambda: bacaFoto(gulirCari), "Americano")
+    semua("angka di foto", lambda: bacaFoto(gulirCari, kePenjualan), "Americano")
     semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
 
 
