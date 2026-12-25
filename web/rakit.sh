@@ -15,7 +15,7 @@ case "$kunci" in
 esac
 rm -rf keluar
 cp -R hitung keluar
-versi=$(cat hitung/* | sha256sum | cut -c1-12)
+versi=$(cat hitung/*.* | sha256sum | cut -c1-12)
 # Alamat /1, /2, dan /3 membuka halaman yang sama; bedanya hanya gambar kartunya di WhatsApp (LinkHitung.kt, KARTU).
 for n in 1 2 3; do sed "s|kartu-1\.jpg|kartu-$n.jpg|" hitung/index.html > "keluar/$n.html"; done
 sed -i "s|__KLOPLY_SERVER_KUNCI__|$kunci|" keluar/setelan.js
@@ -31,4 +31,7 @@ else
   rm -f $naskah keluar/hapus.js
   echo "Kebijakan privasi, syarat, dan hapus akun belum diterbitkan: isi web/identitas.properties"
 fi
+
+# Gambar di email (server/email) boleh disimpan lama. Isinya tidak pernah diganti; gambar baru memakai nama baru.
+printf "\n/mail/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n" >> keluar/_headers
 echo "web/keluar siap, versi $versi"

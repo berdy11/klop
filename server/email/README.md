@@ -1,6 +1,6 @@
 # Email Kloply
 
-> Status: SMTP aktif; email "Confirm sign up" masuk ke kotak masuk Gmail dengan desain dan pengirim yang benar, menurut pemilik (23 Des 2026). Belum diuji: email "Magic link or OTP", pengecekan kode, enam templat lain, SPF/DKIM/DMARC di Gmail, dan Outlook. Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
+> Status: SMTP aktif; email "Confirm sign up" masuk ke kotak masuk Gmail dengan desain dan pengirim yang benar, menurut pemilik (23 Des 2026). Belum diuji: email "Magic link or OTP", pengecekan kode, enam templat lain, hasil SPF/DKIM/DMARC di Gmail, dan Outlook. **Kedelapan templat perlu ditempel ulang** karena alamat gambarnya pindah (§2). Proyek gratis yang dibuat setelah 3 Juni 2026 tidak bisa mengubah templat sebelum SMTP sendiri terpasang [E1], jadi SMTP dikerjakan lebih dulu.
 
 Semua email dirakit dari satu rangka. Ubah tampilan di `rangka.html` atau kalimat di `buat.pl`, lalu jalankan `perl server/email/buat.pl`. Jangan mengubah `templat/*.html` langsung. Aturan membuatnya: `skills/agen/templat-email/SKILL.md`; kalimatnya mengikuti `bahasa/SKILL.md`.
 
@@ -46,8 +46,21 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 6. Matikan pelacakan klik dan buka email di Resend. Pelacakan mengubah link di email [E1].
 7. Setelah aktif, batas Supabase 30 email per jam [E5]. Naikkan di **Authentication → Rate Limits** sebelum rilis.
 
+### Hasil periksa DNS, 26 Des 2026
+
+Dibaca dari DNS umum (1.1.1.1). **Tidak ada catatan yang kurang.**
+
+| Pemeriksaan | Catatan | Hasil |
+|---|---|---|
+| DKIM | `resend._domainkey.mail` | Kunci publik ada; penandanya `mail.kloply.cloud`, sama dengan alamat pengirim |
+| SPF | `send.mail` dan `rsend.mail` | CNAME ke Resend, dan di sana ada `v=spf1` beserta MX untuk email yang terpental. Pengirim amplopnya subdomain ini, jadi `mail.kloply.cloud` sendiri tidak butuh SPF |
+| DMARC | `_dmarc.kloply.cloud` | `v=DMARC1; p=reject`. `_dmarc.mail` tidak ada dan tidak perlu: subdomain mengikuti aturan induknya |
+
+Yang belum terbukti dari DNS adalah hasil di email sungguhan; itu butir kedua di §3. Laporan DMARC (`rua`) belum dipasang karena belum ada kotak surat untuk menerimanya [D].
+
 ## 2. Templat
 
+- **Menempel ulang (26 Des 2026):** gambarnya pindah ke `https://go.kloply.cloud/mail/`. Tunggu sampai https://go.kloply.cloud/mail/kloply-1.png bisa dibuka, lalu tempel kedelapan **isi**; subjeknya tidak berubah. Sampai semuanya ditempel, `gambar/` di repo jangan dihapus, karena templat lama masih memakainya.
 - Buka `salin.html` di browser: ada tombol salin subjek dan isi untuk tiap email, urut seperti di dasbor. Tempel di **Authentication → Emails**. Halaman ini dibuat ulang oleh `buat.pl`.
 - **Masa berlaku kode: 600 detik** (Sign In / Providers → Email → Email OTP expiration). Emailnya menulis "10 menit" [D], jadi keduanya harus sama. Panjang kode: 6 angka.
 - Nyalakan pemberitahuan keamanan: email diganti, cara masuk ditambah, dan cara masuk dihapus.
@@ -65,7 +78,7 @@ Domain: **`kloply.cloud`** (keputusan pemilik, 23 Des 2026), terdaftar di Hostin
 ## Batas saat ini
 
 - Baru bahasa Indonesia. Bahasa lain menunggu keputusan bahasa awal; alamat pengirimnya sudah netral.
-- Logo dan gambar pembuka diambil dari repo publik ini (`gambar/`). Sebelum rilis, pindahkan ke domain sendiri: ganti `$gambar` di `buat.pl`, rakit ulang, lalu pasang ulang. Bila gambar diblokir, nama "Kloply" tetap tampil sebagai teks.
+- Logo dan gambar pembuka ada di `web/hitung/mail/` (8 KB dan 72 KB) dan disimpan aplikasi email sampai setahun. Gambar baru memakai nama baru (`kloply-2.png`), diganti di `rangka.html` atau `buat.pl`. Bila gambar diblokir, nama "Kloply" tetap tampil sebagai teks.
 - Di Outlook Windows, gradasi, bayangan, dan sudut halus bisa hilang; isinya tetap terbaca [perlu dicek].
 - Tampilan baru diperiksa di Edge, belum di aplikasi email sungguhan.
 
