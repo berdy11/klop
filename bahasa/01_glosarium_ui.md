@@ -245,6 +245,11 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 205 | Read from a photo | **Dari foto** · **Pilih foto** · **Ambil foto** | From a photo | "Scan", "OCR", "Pindai" | [D] 25 Des 2026 |
 | 206 | Unclear number | **Angkanya kurang jelas di foto** · **Angkanya tidak terbaca di foto** · **Isi angkanya** | Number unclear in the photo | "Error", "Gagal membaca" | [D] 25 Des 2026 |
 | 207 | Check the numbers | **Cek angkanya** · **Sudah benar** · **Betulkan** · **Lihat fotonya** | Check the numbers | "Validasi", "Konfirmasi" | [D] 25 Des 2026 |
+| 208 | Made in-house | **Buatan sendiri** · **Dibuat sendiri? Isi resepnya** | Made in-house | "Produksi", "Prep", "Sub-resep" | [D] 25 Des 2026 |
+| 209 | Batch recipe | **Resep sekali masak** · **Modal sekali masak** | Batch recipe | "Batch", "Resep produksi" | [D] 25 Des 2026 |
+| 210 | Batch yield | **Sekali masak jadi berapa {satuan}?** | How much does one batch make? | "Yield", "Hasil batch" | [D] 25 Des 2026 |
+| 211 | Turn back into a bought item | **Ternyata dibeli** | Actually bought | "Nonaktifkan resep" | [D] 25 Des 2026 |
+| 212 | Raw stock inside prepared items | **Termasuk {jumlah} di {wadah}** · **Stok awal di {wadah}** | Includes {amount} in {item} | "WIP", "Barang dalam proses" | [D] 25 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

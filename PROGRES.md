@@ -92,7 +92,7 @@ Cara memperbarui:
 
 - **Rilis:** isi empat hal di "Menunggu keputusan pemilik" paling atas, lalu uji tertutup dengan 12 penguji selama 14 hari (AKN-1).
 - **Uji lapangan:** pasang APK di HP pemilik (yang lama dihapus sekali lagi, sesudah itu tidak perlu), coba suara, getar, dan papan ketik, lalu kumpulkan file ekspor dan foto laporan dari kasir asli.
-- Belum dibangun: cabang dan kepala cabang, langganan (paywall menunggu perintah pemilik), bahan setengah jadi, dua HP dengan satu akun, ganti email, dan bahasa selain Indonesia. Pemulihan status masuk di HP baru (TEK-7) wajib mulai Apr 2027.
+- Belum dibangun: cabang dan kepala cabang, langganan (paywall menunggu perintah pemilik), dua HP dengan satu akun, ganti email, dan bahasa selain Indonesia. Pemulihan status masuk di HP baru (TEK-7) wajib mulai Apr 2027.
 - Link hitung: lancar dicoba pemilik lewat WhatsApp (25 Des 2026). Berikutnya: pemilik mencoba lagi kolom nama. Ketiga kartu link di WhatsApp sudah disetujui. iPhone sungguhan belum dicoba; di simulator sudah lancar. Coba masuk dan ganti HP dengan APK `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik). Butir 60–87 yang belum ada mengikuti layarnya masing-masing.
 - Yang ditunda dari Beranda dan Hitung stok: ganti cabang. Tombolnya sengaja belum dipasang supaya tidak ada yang tidak bereaksi (butir 86). **Ganti cabang** menunggu tiga hal: data per cabang di HP dan server, undangan kepala cabang, dan paket yang membukanya (paywall menunggu perintah pemilik). Selama usahanya satu cabang, butir 76 memang meminta tanpa pilihan.
 - Coba APK uji berikutnya di HP pemilik: papan ketik, volume suara, dan pembukaan aplikasi (log 24 Des 2026, "hasil coba di HP pemilik").
@@ -104,6 +104,43 @@ Cara memperbarui:
 ---
 
 ## Log (terbaru di atas)
+
+### 25 Des 2026: bahan setengah jadi, dan sisa isian yang belum diuji
+
+**Bahan setengah jadi** (saus, sirup, kaldu, atau kopi seduh buatan sendiri) sekarang punya resep sekali masak. Stok di wadahnya ditelusuri ke bahan mentah. Dasar: `01_mekanisme.md` §4 dan `ilmu/01_food_cost_control.md` ([EG] hlm. 190–191; [BK] hlm. 41, 54). Cara hitungnya ditulis di `01_mekanisme.md` §4.
+- Jalannya: Menu, resep, ketuk bahannya, "Dibuat sendiri? Isi resepnya". Diisi dua hal: sekali masak jadi berapa, dan bahan untuk sekali masak.
+- Kode: `Buatan` di `DaftarMenu.kt`, `SusunLaporan.kt`, `layar/LayarBuatan.kt`. Basis data di HP naik ke versi 9 (kolom `bahan.buatan`). Cadangan dan file ekspor ikut membawanya.
+- **[D] (perlu disetujui pemilik):** letak tombolnya di lembar harga bahan; stok wadah dihitung dalam kg atau liter, atau kemasan yang sudah dipilih; tidak ditawarkan di persiapan awal; belanja lama untuk bahan yang baru diganti menjadi buatan sendiri tidak diurai; Uji takar hanya memuat menu yang memakai bahan mentahnya langsung.
+
+**Kartu periksa perilaku** (`desain/04_perilaku_pengguna.md` §3) untuk layar "Resep sekali masak":
+
+| No | Jawaban |
+|---|---|
+| 1 | Pemilik, sekali per bahan buatan sendiri. Setelah itu hanya saat resepnya berubah. |
+| 2 | Duduk, saat mengisi resep menu. Hasil sekali masaknya bisa disusulkan setelah menimbang di dapur. |
+| 3 | Tombol simpan di bawah, satu jempol. Isian minimal 48 dp. |
+| 4 | Satu kalimat di atas menjelaskan gunanya: harganya dihitung dari sini. |
+| 5 | Dari resep menu: 2 ketukan sampai layarnya, 1 angka hasil, lalu 2 ketukan dan 1 angka per bahan mentah. |
+| 6 | Bila dilewati, bahannya tetap dianggap dibeli dan laporannya sama seperti sebelumnya. |
+| 7 | Tombolnya menyebut yang kurang: "Isi dulu, sekali masak jadi berapa gram". |
+| 8 | Bahan yang pernah dipakai tampil sebagai pilihan. Lembar bahannya menulis "Buatan sendiri. Sekali masak jadi …". |
+| 9 | Setiap takaran langsung tersimpan. Resep yang belum lengkap tidak ikut dihitung dan ditandai. |
+| 10 | "Ternyata dibeli" dan hapus bahan bisa diurungkan. Bahan yang berputar ke dirinya sendiri tidak bisa dipilih. |
+| 11 | Huruf 200% di 320 dp dipotret. Papan ketik diuji di layar 360 × 640. Tidak butuh internet. |
+| 12 | Tidak meminta izin, akun, atau uang. |
+| 13 | Hitung stok tetap satu angka per wadah, tanpa langkah tambahan. |
+| 14 | Konsepnya dari buku rujukan. Belum ada bukti dari kafe bahwa letak tombolnya mudah ditemukan. |
+
+**Ditemukan karena menguji sisa isian, lalu diperbaiki:**
+- **Rapor Menu tidak menyisakan ruang untuk papan ketik,** jadi "Cari menu" bisa tertutup. Kolom itu baru muncul di atas 20 menu lengkap, sehingga lolos dari uji sebelumnya.
+- **Rekap dengan puluhan nama baru:** tombol "Jadikan {n} nama ini menu baru" ada di bawah semua barisnya. Sekarang di atas.
+- **Kotak kode masuk di layar pendek:** "Tempel kode" terdorong keluar layar selama papan ketik terbuka. Sekarang "Kirim ulang" yang menyingkir dan kembali saat papan ketiknya ditutup (butir 72).
+- Penjualan yang diganti atau dibatalkan di persiapan awal sekarang masuk riwayat perubahan.
+- Mengurungkan "Masukkan file ekspor" sekarang mengembalikan hitungan dan penjualan yang belum disimpan.
+
+**APK uji:** menunggu rakitan di `main`.
+
+**Belum diperiksa:** sama dengan log di bawah, yaitu HP sungguhan, iPhone sungguhan, data kasir asli, dan pemakaian di kafe.
 
 ### 25 Des 2026: semua fitur inti, uji di emulator, dan bahan listing
 
@@ -142,7 +179,7 @@ Perintah pemilik (`/goal`): kunci APK tetap, lalu fitur inti yang belum ada dan 
 - Tes otomatis aplikasi, mesin hitung, server, dan halaman karyawan lolos semua (rakitan 51669959979 dan 51669982694).
 - **Emulator Android 9, 13, dan 16, ditambah rakitan rilis di Android 16** (51669987088): bunyi, getar (Android 9 dilewati, emulatornya tidak punya motor getar), pengingat dari izin sampai membuka Hitung, catatan tetap ada setelah dipasang ulang, belanja dan nama usaha kembali dari file ekspor, dan 10 menu terbaca dari foto buatan.
 - **Tekan lama:** tombol tambah yang ditahan dua detik menambah 1 menjadi 9 atau 10, bergetar mengikuti, dan berhenti begitu dilepas.
-- **Papan ketik di HP berlayar kecil (360 × 640):** hampir semua isian di setiap layar dan lembar disentuh satu per satu di Android 13 dan 16, dan semuanya terlihat utuh di atas papan ketik (51762780204). Yang belum dicoba: pembetulan angka di cek foto, kolom "Cari" yang baru muncul di atas 20 bahan atau menu, dan kotak kode masuk, karena mengirim email sungguhan.
+- **Papan ketik di HP berlayar kecil (360 × 640):** hampir semua isian di setiap layar dan lembar disentuh satu per satu di Android 13 dan 16, dan semuanya terlihat utuh di atas papan ketik (51762780204). Pembetulan angka di cek foto, kolom "Cari" di Menu dan Penjualan, dan resep sekali masak menyusul (51775736642, 51778439195, 51781396186). Dua yang tidak terjangkau emulator dijaga tes layar: kotak kode masuk (`MasukTest`) dan "Cari menu" di Rapor Menu (`LayarTest`).
 - **Laporan sungguhan:** dua hitungan dibuat di emulator dengan jam dimajukan seminggu; laporan, catatan tim, dan Uji takarnya terbuka dari sana.
 - **TalkBack di Android 16:** kelima tab dibacakan, tidak ada tombol tanpa nama. Emulator Android 13 tidak bisa digerakkan dan Android 9 tidak memilikinya.
 - **Halaman karyawan** lolos tes yang sama di Chrome dan di WebKit, mesin yang juga dipakai Safari iPhone. Di simulator iPhone SE (iOS 18.6) dan iPhone 17 Pro (iOS 26.2) seluruh alurnya dijalankan dengan XCUITest: mengetuk, mengetik di papan ketik iOS, menahan tombol, "Di tempat lain", sampai terkirim dengan angka yang sama, dua kali berturut-turut (51685859507 dan 51687632738). Sekali, di rakitan sebelumnya (51683319235), satu ketukan di iOS 26 tidak berefek; sebabnya belum pasti, diduga jeda alat ujinya, jadi perhatikan saat mencoba di iPhone sungguhan.
@@ -163,7 +200,7 @@ Perintah pemilik (`/goal`): kunci APK tetap, lalu fitur inti yang belum ada dan 
 
 **Belum diperiksa:** HP sungguhan (kerasnya suara, rasa getar, papan ketik), iPhone sungguhan, foto dan file ekspor dari kasir asli, dan pemakaian di kafe. Uji mesin tidak menggantikannya.
 
-**Batas yang diketahui:** bahan setengah jadi (`01_mekanisme.md` §4) belum ada; penjualan yang diganti dari persiapan awal tidak masuk riwayat perubahan; membatalkan "Masukkan file ekspor" tidak mengembalikan isian yang belum disimpan; "Pindah bahan" menunggu fitur cabang.
+**Batas yang diketahui:** "Pindah bahan" menunggu fitur cabang. Mengurungkan "Masukkan file ekspor" mengembalikan hitungan dan penjualan yang belum disimpan, tetapi link hitung yang sedang dibagikan harus dibuat lagi. Isian yang masih terpilih setelah papan ketik ditutup, lalu digulir sampai terpotong tepi atas dan disentuh lagi, baru bergeser saat angkanya diketik (`GulirIsianTest`).
 
 ### 25 Des 2026: kartu link WhatsApp bergantian, dengan logo lengkap
 

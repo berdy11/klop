@@ -78,7 +78,12 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
   - **Angka USDA hanya ditampilkan sebagai pembanding** di layar bantuan, dengan label sumber. Contoh: bawang bombai ±88%. USDA tidak punya angka untuk bawang merah, bawang putih, atau satuan sendok/centong lokal, jadi bahan-bahan itu wajib ditimbang sendiri.
 - **Satuan beli ke satuan pakai:** karton, liter, kg, ikat → gram, ml, butir. Satuan dapur (sendok, gelas, centong) diisi gram-nya oleh pengguna dengan menimbang sekali. Aplikasi menyediakan tombol "timbang sekali", bukan angka tebakan.
 - **Kemasan terbuka:** ¼ · ½ · ¾. Contoh: "3 pak + ½". [D]
-- **Bahan setengah jadi** memakai resep produksi, dengan yield batch dari menimbang sekali. Yang dihitung adalah wadahnya, lalu selisih ditelusuri ke bahan mentah. [S] konsep, [D] tampilan
+- **Bahan setengah jadi** memakai resep produksi, dengan yield batch dari menimbang sekali. Yang dihitung adalah wadahnya, lalu selisih ditelusuri ke bahan mentah. [S] konsep (`ilmu/01_food_cost_control.md`: [EG] hlm. 190–191; [BK] hlm. 41, 54), [D] tampilan. Dibangun 25 Des 2026:
+  - **Isi wadah dalam bahan mentah** = stok wadah ÷ hasil sekali masak × takaran bahan mentah untuk sekali masak. Dihitung di stok awal dan stok akhir, lalu ditambahkan ke stok bahan mentahnya. Bahan setengah jadi yang memakai bahan setengah jadi lain diurai sampai bahan mentah.
+  - **Seharusnya terpakai:** takaran di resep menu diurai ke bahan mentah dengan cara yang sama. Terbuang dan dipakai sendiri juga.
+  - **Bahan setengah jadinya sendiri tidak punya baris selisih,** supaya kerugian yang sama tidak terhitung dua kali. [D]
+  - **Wadah yang baru dihitung di salah satu dari dua hitungan** membuat bahan mentahnya masuk "belum bisa dibandingkan", bukan dianggap nol. [D]
+  - **Harganya** dihitung dari bahan mentahnya, jadi tidak diisi pengguna. [S] konsep, sumber yang sama
 - **Es batu dan bahan murah curah:** tidak dihitung, masuk biaya lain-lain. [D]
 
 ## 5. Data penjualan masuk [D]
