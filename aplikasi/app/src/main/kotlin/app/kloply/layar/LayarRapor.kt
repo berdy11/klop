@@ -72,6 +72,7 @@ import app.kloply.mesin.persen
 import app.kloply.mesin.rentangHari
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.tanggal
 import app.kloply.mesin.tanggalRentang
 import app.kloply.Promo
 import app.kloply.SetelanAntar
@@ -120,7 +121,7 @@ class AksiRapor(val kembali: () -> Unit, val penjualan: () -> Unit, val menu: (S
 @Composable
 private fun ingatRapor(kelompok: Kelompok, rentang: Rentang?, jual: BukuPenjualan, daftar: DaftarMenu, tambahan: BukuTambahan): RaporKelompok =
     remember(kelompok, rentang, jual, daftar, tambahan) {
-        derivedStateOf { susunRapor(kelompok, rentang ?: Rentang(jual.terakhir()), jual.isi, daftar, tambahan.antar, tambahan.promo) }
+        derivedStateOf { susunRapor(kelompok, rentang ?: Rentang(jual.terakhir()), jual.isi, daftar, tambahan.antar, tambahan.promo, tambahan.gantiResep.associate { it.id to it.saat.atZone(jual.zona).toLocalDate() }) }
     }.value
 
 /** Seberapa laku dan seberapa untung tiap menu, dibandingkan dengan kelompoknya sendiri (01_mekanisme.md §10). */
@@ -319,9 +320,12 @@ private fun TombolGerak(bergerak: Boolean, onClick: () -> Unit) {
 /** Yang membuat angkanya kurang tepat, dengan jalan membetulkannya (butir 79: bukan kartu). */
 @Composable
 private fun CatatanRapor(r: RaporKelompok, modifier: Modifier, aksi: AksiRapor) {
-    if (r.hasil.terjual <= 0 || !r.resepContoh && !r.dibagiRata) return
+    if (r.hasil.terjual <= 0 || !r.resepContoh && !r.dibagiRata && r.resepDiganti.isEmpty()) return
     Column(modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (r.resepContoh) CatatanInfo(stringResource(R.string.rapor_contoh), R.string.lapor_buka_menu) { aksi.menu(null) }
+        if (r.resepDiganti.isNotEmpty()) {
+            CatatanInfo(stringResource(R.string.rapor_resep_diganti, r.resepDiganti.joinToString(", ") { (nama, tgl) -> "$nama (${tanggal(tgl)})" }), null) {}
+        }
         if (r.dibagiRata) CatatanInfo(stringResource(R.string.rapor_dibagi), null) {}
     }
 }

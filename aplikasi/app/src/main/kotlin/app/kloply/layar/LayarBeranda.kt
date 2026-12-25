@@ -127,6 +127,8 @@ fun LayarBeranda(
     onCocok: () -> Unit = {},
     /** Nama dan jam yang dilewati saat persiapan ditanyakan di bawah laporan pertama. */
     setup: SetupAwal? = null,
+    /** Null bila sudah masuk, atau aplikasinya dirakit tanpa server. */
+    onMasuk: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -164,6 +166,7 @@ fun LayarBeranda(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
                     onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf(::belumLengkap), onLengkapi = { melengkapi = it },
+                    onMasuk = onMasuk.takeIf { setup?.tanpaAkun == false }, onTanpaAkun = { setup?.tanpaAkun = true },
                 )
             }
         }
@@ -237,6 +240,9 @@ private fun LazyListScope.isiLaporan(
     onCocok: () -> Unit,
     lengkapi: SetupAwal?,
     onLengkapi: (Lengkapi) -> Unit,
+    /** Null bila tidak perlu ditawari akun. */
+    onMasuk: (() -> Unit)?,
+    onTanpaAkun: () -> Unit,
 ) {
     val sendiri = laporan.sendiri
     val adaHasil = laporan.bahan.isNotEmpty()
@@ -249,7 +255,9 @@ private fun LazyListScope.isiLaporan(
         // Periode lain mulai lagi dari kartu pertamanya.
         item { key(laporan.rentang) { KartuGeser(laporan.terbesar, onBahan) } }
     }
+    // Satu ajakan saja pada satu waktu.
     if (sendiri != null && lengkapi != null) item { KartuLengkapi(lengkapi, tepi.padding(top = 32.dp), onLengkapi) }
+    else if (sendiri != null && onMasuk != null) item { KartuAkun(tepi.padding(top = 32.dp), onMasuk, onTanpaAkun) }
     if (laporan.lainnya.isNotEmpty()) {
         item { JudulBagian(stringResource(if (laporan.terbesar.isEmpty()) R.string.lapor_semua else R.string.beranda_lainnya), tepi) }
         item { DaftarRingkas(laporan.lainnya, tepi) { b -> BarisLain(b) { onBahan(b.nama) } } }
@@ -355,7 +363,7 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
     Column(modifier) {
         // Dua titik belum menjadi tren; grafiknya menyusul setelah tiga laporan.
         val tren = (l.sendiri?.tren?.size ?: (l.mingguLalu.size + 1)) >= 3
-        if (tren) Tren(l, Modifier)
+        if (tren) if (hurufBesar()) TrenBaris(l, Modifier) else Tren(l, Modifier)
         FlowRow(
             Modifier.padding(top = if (tren) 24.dp else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -430,6 +438,34 @@ private fun Tren(l: Laporan, modifier: Modifier) {
         }
     }
 }
+
+/** Huruf HP sangat besar: tanggal di bawah garis tidak muat, jadi tiap laporan mendapat barisnya sendiri, yang terbaru di atas. */
+@Composable
+private fun TrenBaris(l: Laporan, modifier: Modifier) {
+    val w = Kloply.warna
+    val sendiri = l.sendiri
+    val data = sendiri?.tren?.map { Triple(tanggal(it.rentang.sampai), it.rp, it.rentang.dari >= sendiri.rentang.dari && it.rentang.sampai <= sendiri.rentang.sampai) }
+        ?: (l.mingguLalu.map { Triple(it.first, it.second, false) } + Triple(stringResource(R.string.beranda_ini), l.hilangRp, true))
+    val puncak = data.maxOf { it.second }.coerceAtLeast(1)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        data.takeLast(BARIS_TREN).asReversed().forEach { (nama, rp, dilihat) ->
+            Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(nama, Modifier.padding(end = 12.dp), style = HurufKloply.kecil, color = if (dilihat) w.teksAksen else w.teks2)
+                    Text(rupiah(rp), style = HurufKloply.kecil, color = w.teks)
+                }
+                Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(8.dp).background(w.teks3.copy(alpha = 0.16f), CircleShape)) {
+                    Box(
+                        Modifier.fillMaxWidth((rp.toFloat() / puncak).coerceIn(0.02f, 1f)).fillMaxHeight()
+                            .background(if (dilihat) w.aksen else w.aksen.copy(alpha = 0.5f), CircleShape),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val BARIS_TREN = 6
 
 private fun titikTren(nilai: List<Long>, ukuran: Size, tepiDalam: Float): List<Offset> {
     val puncak = nilai.max().toFloat()

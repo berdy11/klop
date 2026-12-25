@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jadwalBerikut
@@ -175,6 +176,13 @@ class Usaha(
             { lepas(); daftar.menu(baru.id)?.let(daftar::hapusMenu) }
         }
     }
+
+    /**
+     * Mencatat bahwa resep [menu], sebelum diubah, baru saja diganti. Resep yang baru pertama kali diisi, atau yang menunya
+     * belum pernah terjual, bukan pergantian. Hasilnya untuk mengurungkan.
+     */
+    fun tandaiResep(menu: List<Menu>): () -> Unit =
+        tambahan.tandaiResep(menu.filter { !it.contoh && jual.pernah(it.id) && daftar.modal(it) !is Modal.BelumAda }.map { it.id })
 
     /** Yang ikut dicadangkan; berubah setiap ada catatan, menu, atau pilihan yang berubah. */
     fun untukCadangan() = IsiCadangan(

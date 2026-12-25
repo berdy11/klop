@@ -16,6 +16,7 @@ enum class Gangguan(@param:StringRes val teks: Int) {
     SERING(R.string.ganggu_sering),
     KODE(R.string.ganggu_kode),
     EMAIL(R.string.ganggu_email),
+    EMAIL_DIPAKAI(R.string.ganggu_email_dipakai),
     SESI(R.string.ganggu_sesi),
     SERVER(R.string.ganggu_server),
 }
@@ -26,6 +27,7 @@ internal fun Jawaban.gangguan(): Gangguan? = when {
     kode == 0 || kode == 408 -> Gangguan.SAMBUNGAN
     kode == 429 -> Gangguan.SERING
     galat == "otp_expired" -> Gangguan.KODE
+    galat == "email_exists" -> Gangguan.EMAIL_DIPAKAI
     galat == "email_address_invalid" || galat == "validation_failed" -> Gangguan.EMAIL
     kode == 401 -> Gangguan.SESI
     else -> Gangguan.SERVER
@@ -62,6 +64,22 @@ class Akun(private val sambungan: Sambungan, private val simpanan: SimpananDraf,
             "POST", "/auth/v1/verify", JSONObject().put("type", "email").put("email", email).put("token", kode).toString(),
         )
         return j.gangguan() ?: if (terima(j)) null else Gangguan.SERVER
+    }
+
+    /** Kodenya dikirim ke alamat baru dan alamat lama. Emailnya baru berganti setelah keduanya dicocokkan. */
+    suspend fun mintaGantiEmail(baru: String): Gangguan? = panggil("PUT", "/auth/v1/user", JSONObject().put("email", baru).toString()).gangguan()
+
+    /**
+     * Null berarti kodenya cocok. Setelah kode pertama, server hanya menjawab "lanjutkan dengan email satunya"; setelah kode
+     * terakhir, tanda masuknya diperbarui dan [email] berganti (github.com/supabase/auth, internal/api/verify.go, dibuka 26 Des 2026).
+     */
+    suspend fun periksaGantiEmail(alamat: String, kode: String): Gangguan? {
+        val j = sambungan.minta(
+            "POST", "/auth/v1/verify", JSONObject().put("type", "email_change").put("email", alamat).put("token", kode).toString(),
+        )
+        j.gangguan()?.let { return it }
+        terima(j)
+        return null
     }
 
     private fun terima(j: Jawaban): Boolean {

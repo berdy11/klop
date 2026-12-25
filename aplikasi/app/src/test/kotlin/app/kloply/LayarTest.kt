@@ -599,6 +599,22 @@ class LayarTest {
 
     private val seratus = List(100) { i -> Menu("m$i", "Menu nomor ${i + 1}", Kelompok.KOPI, 15_000, emptyList(), i) }
 
+    @Test fun resepYangSudahTerjualDitandaiSaatDiganti() {
+        val b = buku()
+        val milik = Contoh.menu.map { it.copy(contoh = false) }
+        val d = daftar(b, milik)
+        val j = jual(listOf(terjual("a", Rentang(des(17)), 1 to 10)))
+        val u = Usaha(hitungan(), b, d, j, riwayat(), SetupAwal(DrafUji()), Setelan(DrafUji()))
+        val laku = d.menu("contoh-menu-1")!!
+        val lain = d.menu("contoh-menu-2")!!
+        val urungkan = u.tandaiResep(listOf(laku, lain, laku.copy(contoh = true)))
+        assertEquals(listOf(laku.id), u.tambahan.gantiResep.map { it.id })
+        u.tandaiResep(listOf(laku))
+        assertEquals(1, u.tambahan.gantiResep.size)
+        urungkan()
+        assertTrue(u.tambahan.gantiResep.isEmpty())
+    }
+
     @Test fun seratusMenuBisaDicari() {
         val d = daftar(menu = seratus)
         bukaMenu(d)

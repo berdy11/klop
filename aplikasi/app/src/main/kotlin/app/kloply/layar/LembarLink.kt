@@ -32,6 +32,7 @@ import app.kloply.KirimanLink
 import app.kloply.LinkAktif
 import app.kloply.LinkHitung
 import app.kloply.R
+import app.kloply.Setelan
 import app.kloply.bagikanTeks
 import app.kloply.mesin.waktu
 import app.kloply.salinRahasia
@@ -92,21 +93,24 @@ internal fun KartuMenunggu(kiriman: List<KirimanLink>, modifier: Modifier, onBuk
 }
 
 @Composable
-internal fun KartuLinkAktif(link: LinkHitung, zona: ZoneId, modifier: Modifier, onBatal: () -> Unit) {
+internal fun KartuLinkAktif(link: LinkHitung, zona: ZoneId, modifier: Modifier, setelan: Setelan?, onBatal: () -> Unit) {
     val w = Kloply.warna
     val l = link.aktif ?: return
-    Row(
-        modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.link_aktif), style = HurufKloply.isi, color = w.teks)
-            Text(
-                stringResource(R.string.link_sampai, waktu(l.sampai.atZone(zona))), Modifier.padding(top = 2.dp),
-                style = HurufKloply.kecil, color = w.teks2,
-            )
+    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.link_aktif), style = HurufKloply.isi, color = w.teks)
+                Text(
+                    stringResource(R.string.link_sampai, waktu(l.sampai.atZone(zona))), Modifier.padding(top = 2.dp),
+                    style = HurufKloply.kecil, color = w.teks2,
+                )
+            }
+            TombolTeks(stringResource(R.string.link_batal), onClick = onBatal)
         }
-        TombolTeks(stringResource(R.string.link_batal), onClick = onBatal)
+        if (setelan != null) BarisKabari(setelan)
     }
 }
 

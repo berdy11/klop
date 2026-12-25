@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import app.kloply.layar.pesanLink
 import app.kloply.tema.TemaKloply
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -302,9 +304,9 @@ class LinkHitungTest {
         val aktif = LinkAktif("t", "p", "k", relay.kini, relay.kini, bahan)
         val p = PilihanLink(aktif, listOf(dimas, rina))
         assertEquals(listOf(0), p.beda)
-        assertEquals(bahan.size - 1, p.terisi)
+        assertEquals(bahan.size - 1, p.terisi(emptyMap()))
         assertEquals(1, p.belumDipilih(emptyMap()))
-        val hasil = p.hasil(mapOf(0 to 0))
+        val hasil = p.hasil(mapOf(0 to PilihAngka.Dari(0)))
         assertEquals(listOf("Dimas", "Rina"), hasil.oleh)
         assertEquals(bahan.size - 1, hasil.isi.size)
         fun isi(i: Int) = hasil.isi.single { it.bahan == bahan[i] }
@@ -314,6 +316,16 @@ class LinkHitungTest {
         assertEquals(rina.saat, isi(1).saat)
         assertEquals(dimas.saat, isi(3).saat)
         assertTrue(hasil.isi.none { it.bahan == bahan[2] })
+        assertTrue(hasil.dibetulkan.isEmpty())
+
+        // Masing-masing menghitung sebagian; yang belum dihitung diisi pemilik; dan yang salah ketik dibetulkan.
+        val pilih = mapOf(0 to PilihAngka.Dijumlah, 2 to PilihAngka.Ditulis(4.5), 3 to PilihAngka.Ditulis(1.0))
+        assertEquals(0, p.belumDipilih(pilih))
+        assertEquals(bahan.size, p.terisi(pilih))
+        val betul = p.hasil(pilih)
+        assertEquals(listOf(13.0, 4.5, 1.0), listOf(0, 2, 3).map { i -> betul.isi.single { it.bahan == bahan[i] }.jumlah })
+        assertEquals(mapOf(bahan[3].id to bahan[3].hitunganLalu), betul.dibetulkan)
+        assertEquals(listOf("Dimas", "Rina"), betul.oleh)
     }
 
     @Test fun namaTersimpanDanBisaDihapus() {
@@ -447,17 +459,34 @@ class LinkHitungTest {
         aturan.onNodeWithText("Angkanya baru diperbarui dari HP karyawan. Cek lagi, ya.").assertIsDisplayed()
         aturan.terbaca("setuju-diperbarui")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-diperbarui.png")
+
+        // Salah ketik dibetulkan tanpa meminta karyawan menghitung ulang.
+        val asli = l.kiriman.single().jumlah[0]!!
+        aturan.onNodeWithText(bahan[0].nama).performScrollTo().performClick()
+        aturan.waitForIdle()
+        aturan.onNode(hasSetTextAction()).performTextReplacement("5,5")
+        aturan.waitForIdle()
+        aturan.terbaca("setuju-betulkan")
+        captureScreenRoboImage("build/tangkapan/setuju-betulkan.png")
+        ketuk("Pakai angka ini")
+        aturan.waitForIdle()
+        aturan.onNodeWithText("Kamu betulkan dari", substring = true).assertIsDisplayed()
+        aturan.terbaca("setuju-dibetulkan")
+        aturan.onRoot().captureRoboImage("build/tangkapan/setuju-dibetulkan.png")
         ketuk("Setujui hitungan")
         aturan.waitForIdle()
         val h = u.riwayat.terakhir!!
         assertEquals(jumat, h.sampai)
         assertEquals(3.0, h.isi.single { it.nama == "Gula aren cair" }.jumlah)
+        assertEquals(5.5, h.isi.single { it.bahanId == bahan[0].id }.jumlah)
+        u.tambahan.perubahan.single().let { assertEquals(listOf(asli, 5.5), listOf(it.lama.jumlah, it.baru!!.jumlah)) }
         assertEquals(listOf("Dimas"), h.oleh)
         assertTrue(relay.titipan.isEmpty())
         aturan.onNodeWithText("Hitungan Dimas disetujui").assertIsDisplayed()
         ketuk("Urungkan")
         aturan.waitForIdle()
         assertTrue(u.riwayat.isi.isEmpty())
+        assertTrue(u.tambahan.perubahan.isEmpty())
         aturan.onNodeWithText("Hitungan Dimas").assertIsDisplayed()
         aturan.onNodeWithText("Link hitung aktif").assertDoesNotExist()
     }
