@@ -1,6 +1,6 @@
 # Kloply: listing Play Store (ID + EN)
 
-Status: **v0.2, 25 Des 2026**. Setiap kalimat dan gambar dicocokkan dengan aplikasi yang dirakit (TOK-2 di `kebijakan/google_play.md`). Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
+Status: **v0.3, 26 Des 2026** (deskripsi singkat dan tiga istilah pencarian diubah menurut riset §8; "Masuk dengan Google" dihapus karena tombolnya belum ada). Setiap kalimat dan gambar dicocokkan dengan aplikasi yang dirakit (TOK-2 di `kebijakan/google_play.md`). Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
 
 **Yang dipakai saat rilis pertama hanya versi Indonesia.** Aplikasinya belum punya teks berbahasa Inggris, jadi naskah EN di §4 disimpan dulu dan belum boleh dipasang. [D] (perlu disetujui pemilik)
 
@@ -33,11 +33,12 @@ Catatan EN: di UI berbahasa Inggris nanti dipakai "gap"; di judul toko dipakai "
 
 | Bahasa | Teks | Karakter |
 |---|---|---|
-| **ID (dipakai)** | **Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya** | 74 |
+| **ID (dipakai)** | **Hitung stok bahan, lihat yang hilang dalam rupiah, dan cek HPP tiap menu** | 72 |
+| ID (cadangan A/B) | Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya | 74 |
 | ID (cadangan A/B) | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 |
 | EN (disimpan) | See which ingredients go missing each week, in money, from your POS report | 74 |
 
-Alasan versi ID: memuat frasa pencarian "selisih stok kafe" di depan, lalu janji produk (bahan apa + berapa rupiah) tanpa klaim hemat. Versi cadangan untuk uji A/B di Play Console (*store listing experiments*). Draf yang ditolak karena >80 karakter ada di §7.
+Alasan versi ID: judulnya sudah memuat "selisih stok kafe", jadi deskripsi singkat dipakai untuk dua kebutuhan lain yang memang dicari, yaitu hitung stok dan HPP (§8), lalu janji produknya (berapa rupiah) tanpa klaim hemat. HPP di sini adalah "Modal per porsi" di aplikasi. Versi cadangan untuk uji A/B di Play Console (*store listing experiments*). Draf yang ditolak karena >80 karakter ada di §7.
 
 ## 3. Deskripsi panjang (ID)
 
@@ -55,7 +56,7 @@ Selisihnya ditampilkan dalam rupiah, per bahan, lengkap dengan kemungkinan sebab
 CARA KERJANYA
 1. Tulis resep menu yang paling laku. Ada resep contoh yang tinggal kamu sesuaikan.
 2. Masukkan penjualan. Pakai file laporan dari aplikasi kasirmu, foto laporannya, catatan tutup toko dari WhatsApp, atau ketik sendiri.
-3. Hitung stok dari HP, lalu hitung lagi seminggu kemudian.
+3. Hitung stok (stok opname) dari HP, lalu hitung lagi seminggu kemudian.
 Setelah hitungan kedua, laporan pertamamu muncul.
 
 YANG BISA KAMU LAKUKAN
@@ -63,7 +64,7 @@ YANG BISA KAMU LAKUKAN
 • Cari sebabnya dari petunjuk yang bisa dicek satu per satu
 • Kirim link hitung ke karyawan. Mereka menghitung dari HP sendiri, tanpa akun dan tanpa memasang aplikasi
 • Catat belanja, bahan terbuang, dan makan karyawan dengan beberapa ketuk
-• Lihat modal per porsi dan untung setiap menu
+• Lihat modal per porsi (HPP atau food cost) dan untung setiap menu
 • Buka Rapor Menu: menu mana yang laris dan untung, dan mana yang laris tapi untungnya tipis
 • Coba naikkan harga di simulasi sebelum mengubah harga jual
 • Kirim ringkasan mingguan lewat WhatsApp. Ada versi untuk tim, tanpa angka rupiah
@@ -78,20 +79,20 @@ JUJUR SOAL ANGKA
 • Angka yang kurang jelas di foto ditandai supaya kamu cek dulu
 
 BISA TANPA INTERNET
-Catatanmu tersimpan di HP dan bisa dipakai tanpa akun. Foto laporan juga dibaca di HP, tidak dikirim ke mana pun. Masuk dengan Google atau email kalau kamu mau punya cadangan. Internet hanya diperlukan untuk masuk, cadangan, dan link hitung.
+Catatanmu tersimpan di HP dan bisa dipakai tanpa akun. Foto laporan juga dibaca di HP, tidak dikirim ke mana pun. Masuk dengan email kalau kamu mau punya cadangan. Internet hanya diperlukan untuk masuk, cadangan, dan link hitung.
 
 Kloply tidak menggantikan aplikasi kasirmu. Tetap pakai kasir yang sekarang.
 
-Cocok untuk kafe, kedai kopi, warung makan, dan resto kecil.
+Cocok untuk kafe, coffee shop, kedai kopi, warung makan, dan resto kecil.
 ```
 
 Catatan:
 - Kalimat pembuka memakai "nggak" sebagai kutipan suara pemilik (pemicu unduh di 00_konsep §4). Ini satu-satunya ragam cakap di listing; di UI tidak dipakai. [K]
 - **Paket dan harga belum disebut**, karena layar belinya belum ada di aplikasi (TOK-2). Setelah paywall dirilis, tambahkan bagian PAKET dan sebut fitur mana yang berbayar (TOK-3).
-- **Belum disebut karena belum ada di aplikasi:** beberapa cabang, kepala cabang, dan mata uang selain rupiah.
+- **Belum disebut karena belum ada di aplikasi:** masuk dengan Google, beberapa cabang, kepala cabang, dan mata uang selain rupiah.
 - Dihapus dari v0.1 karena tidak cocok dengan aplikasinya: "Kloply memilih bahan termahal dulu", status "Aman, Perhatikan, Cek", dan "dicatat siapa, kapan, dari mana".
 - "WhatsApp" ditulis penuh di listing (nama produk pihak ketiga yang menyebut fungsi berbagi, bukan perbandingan). Logo WhatsApp tidak dipakai. [K]
-- Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, resep, modal per porsi, bahan terbuang, laporan kasir, kafe, kedai kopi, resto*.
+- Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, stok opname, resep, modal per porsi, HPP, food cost, bahan terbuang, laporan kasir, kafe, coffee shop, kedai kopi, resto*.
 
 ## 4. Deskripsi panjang (EN, disimpan sampai aplikasinya berbahasa Inggris)
 
@@ -132,7 +133,7 @@ HONEST NUMBERS
 • Unclear numbers in a photo are flagged for you to check
 
 WORKS WITHOUT INTERNET
-Your records stay on your phone and you can use the app without an account. Photos of reports are also read on the phone and sent nowhere. Sign in with Google or email if you want a backup. Internet is only needed for signing in, backups, and count links.
+Your records stay on your phone and you can use the app without an account. Photos of reports are also read on the phone and sent nowhere. Sign in with email if you want a backup. Internet is only needed for signing in, backups, and count links.
 
 Kloply doesn't replace your POS. Keep using it.
 
@@ -186,20 +187,32 @@ Dihitung sebagai karakter Unicode, spasi ikut.
 |---|---|---|
 | Kloply: Cek Selisih Stok Kafe | 29 | lolos (≤30) |
 | Kloply: Cafe Stock Variance | 27 | lolos |
-| Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya | 74 | lolos (≤80) |
+| Hitung stok bahan, lihat yang hilang dalam rupiah, dan cek HPP tiap menu | 72 | lolos (≤80) |
+| Cek selisih stok kafe tiap minggu: bahan apa yang hilang, berapa rupiahnya | 74 | lolos |
 | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 | lolos |
 | See which ingredients go missing each week, in money, from your POS report | 74 | lolos |
 
-Deskripsi panjang: ID 2269 karakter, EN 2189 karakter (batas 4.000); hitung ulang bila diubah.
+Deskripsi panjang: ID 2305 karakter, EN 2179 karakter (batas 4.000); hitung ulang bila diubah.
 
-## 8. Kata kunci yang wajar (riset belum ada)
+## 8. Kata kunci (riset 26 Des 2026)
 
-Daftar ini **tebakan berbasis bahasa pengguna di ulasan pesaing** (riset/ulasan_kompetitor.md), belum diverifikasi dengan volume pencarian:
-- Inti: selisih stok, hitung stok, stok bahan, stok opname kafe, bahan baku kafe
-- Biaya: HPP, hitung HPP, modal per porsi, food cost
-- Jenis usaha: kafe, kedai kopi, coffee shop, warung makan, resto
-- Masalah: bahan hilang, stok minus, laporan kasir
+**Cara dan batasnya.** Hasil pencarian Play Store dibuka satu per satu dengan `hl=id&gl=ID`, tanpa akun, di https://play.google.com/store/search?q=…&c=apps. Minat pencarian dilihat di Google Trends (https://trends.google.com, Indonesia, 12 bulan sampai 25 Des 2026). Keduanya dibuka 26 Des 2026. Trends mengukur pencarian web, bukan Play Store, dan angkanya **perbandingan 0–100, bukan jumlah pencarian**. Volume pencarian Play Store tidak ditemukan di sumber umum, jadi tidak ditulis. Saran otomatis Play Store tidak bisa dibaca tanpa aplikasinya.
 
-Aturan: kata kunci masuk lewat kalimat alami, tidak diulang berderet, tidak ditaruh di daftar di akhir deskripsi. [Play-meta: keyword stuffing dilarang]
+| Istilah | Yang ditemukan | Keputusan |
+|---|---|---|
+| stok opname, stock opname | Hasil Play-nya tepat, berisi aplikasi hitung stok. Di Trends ejaan "stock opname" sekitar tiga kali "stok opname" (23 banding 7). Kedua ejaan memunculkan aplikasi yang hampir sama di Play | Masuk deskripsi panjang satu kali, dengan ejaan Indonesia |
+| HPP, hitung HPP | Hasil Play-nya khusus alat hitung modal. Di Trends "hpp" jauh di atas "stock opname" (63 banding 15), tetapi singkatan itu punya makna lain. Yang lebih pasti, "cara menghitung hpp" dan "rumus hpp" juga dicari (18 dan 19, saat "stock opname" 70) | Masuk deskripsi singkat dan panjang |
+| food cost | Hasil Play-nya tepat. Di Trends setara "stock opname" (26 banding 23) | Masuk deskripsi panjang satu kali |
+| modal per porsi | Hampir tidak dicari (0), dan hasil Play-nya tercampur pinjaman modal | Tetap dipakai sebagai kata di aplikasi, selalu didampingi HPP di listing |
+| stok kafe | Hasil Play-nya campuran kasir dan permainan kafe; di Trends 0 | Tetap di judul karena menjelaskan gunanya, bukan karena banyak dicari |
+| selisih stok | Hasil Play-nya tepat, berisi aplikasi stok; di Trends 1 | Tetap di judul: itulah yang dikerjakan Kloply |
+| stok bahan | Di Trends 18, saat "stock opname" 70 | Masuk deskripsi singkat |
+| kafe | Sendirian memunculkan permainan. Ejaan "cafe" jauh lebih sering dicari (76 banding 5), sebagian karena nama tempat dan bahasa lain; untuk kasir, "kasir cafe" 31 banding "kasir kafe" 1. Play menampilkan hasil berbeda untuk kedua ejaan | Ejaan "kafe" tetap menurut aturan bahasa. Lihat pilihan di bawah |
+| resep | Memunculkan resep masakan rumah | Hanya di kalimat biasa, tidak dikejar |
+| kasir | Memunculkan aplikasi kasir, dan Kloply bukan kasir | Hanya di kalimat "laporan kasir". Tidak dikejar, supaya tidak menyesatkan |
 
-Langkah lanjut (belum dikerjakan): cek saran pencarian Play Store dan Google Trends untuk istilah di atas, lalu sesuaikan deskripsi singkat.
+**Pilihan untuk pemilik [D] (perlu disetujui pemilik):** uji judul "Kloply: Cek Stok Bahan Cafe" (27 karakter) melawan judul sekarang di *store listing experiments* setelah ada pengunjung. Alasannya ejaan "cafe" lebih banyak dicari. Itu menyimpang dari ejaan KBBI, jadi judulnya belum diubah.
+
+**Aturan:** kata kunci masuk lewat kalimat alami, tidak diulang berderet, dan tidak ditaruh sebagai daftar di akhir deskripsi [Play-meta].
+
+**Ulangi risetnya** setelah listing terbit, dengan laporan istilah pencarian di Play Console, karena itu data Play Store yang sebenarnya.
