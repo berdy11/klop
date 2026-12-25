@@ -153,6 +153,8 @@ class Usaha(
     val tambahan: BukuTambahan = BukuTambahan(),
     /** Null di contoh layar: isinya tidak bisa diganti. */
     val isiHp: IsiHp? = null,
+    /** Null selama langganan belum dinyalakan di rakitan ini: tidak ada batas apa pun. */
+    val pantauan: Pantauan? = null,
 ) {
     /** Yang boleh dipakai di paket sekarang. */
     val hak: Hak get() = pantauan?.langganan?.hak ?: Hak.TERBUKA

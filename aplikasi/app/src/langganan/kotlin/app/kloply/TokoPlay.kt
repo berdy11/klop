@@ -89,7 +89,7 @@ private class TokoPlay(konteks: Context) : Toko, PurchasesUpdatedListener {
             p.purchaseState == Purchase.PurchaseState.PENDING -> StatusLangganan.TERTUNDA
             p.purchaseState != Purchase.PurchaseState.PURCHASED -> return null
             p.isSuspended -> StatusLangganan.DITAHAN
-            produk.isAutoRenewing -> StatusLangganan.AKTIF
+            produk.isAutoRenewing ?: p.isAutoRenewing -> StatusLangganan.AKTIF
             else -> StatusLangganan.BERHENTI
         }
         return Pembelian(p.purchaseToken, PRODUK.getValue(produk.productId), status, p.isAcknowledged, Instant.ofEpochMilli(p.purchaseTime))

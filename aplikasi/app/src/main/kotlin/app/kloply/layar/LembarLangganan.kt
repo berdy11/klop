@@ -30,6 +30,7 @@ import app.kloply.PRODUK
 import app.kloply.R
 import app.kloply.mesin.BATAS_BAHAN
 import app.kloply.mesin.BULAN_RIWAYAT
+import app.kloply.mesin.Berbayar
 import app.kloply.mesin.KabarPaket
 import app.kloply.mesin.Paket
 import app.kloply.mesin.StatusLangganan
@@ -50,6 +51,8 @@ import kotlin.math.roundToLong
 
 private fun Langganan.tanggal(t: Instant) = tanggalTahun(t.atZone(zona).toLocalDate())
 
+private fun Langganan.sudahLewat(b: Berbayar) = b.sampai?.let { it <= kini } == true
+
 /** Isi baris "Langganan" di Lainnya: paketnya, dan sampai kapan. */
 @Composable
 internal fun sebutLangganan(akses: AksesPaket): String {
@@ -63,7 +66,7 @@ internal fun sebutLangganan(akses: AksesPaket): String {
             StatusLangganan.JEDA -> stringResource(R.string.paket_baris_jeda, nama)
             StatusLangganan.TERTUNDA -> stringResource(R.string.paket_baris_tunggu, nama)
             StatusLangganan.BERHENTI -> if (sampai == null) nama else stringResource(R.string.paket_baris_sampai, nama, sampai)
-            else -> if (sampai == null || b.sampai <= l.kini) nama else stringResource(R.string.paket_baris_lanjut, nama, sampai)
+            else -> if (sampai == null || l.sudahLewat(b)) nama else stringResource(R.string.paket_baris_lanjut, nama, sampai)
         }
     }
     val coba = l.cobaSampai
