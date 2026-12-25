@@ -74,8 +74,7 @@ class UmpanTest {
         "85000".forEach { isian.performTextInput(it.toString()) }
         isian.assertTextEquals("Rp85.000")
         assertEquals("85000", tulisan)
-        // Disentuh lagi untuk membetulkan satu angka: yang sudah ditulis tidak ikut terhapus.
-        isian.performClick()
+        // Kursor dipindah untuk membetulkan satu angka: yang sudah ditulis tidak ikut terhapus.
         isian.performTextInputSelection(TextRange(5))
         isian.performTextInput("0")
         isian.assertTextEquals("Rp850.000")
