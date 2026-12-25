@@ -78,7 +78,7 @@ class SinkronTest {
 
     private fun Usaha.belanja(n: Double, nama: String = "Gula aren cair") = buku.tambah(JenisCatatan.BELANJA, nama, n, "botol", 58_000)
 
-    @Test fun halYangBerbedaMasukKeKeduanya() = runBlocking {
+    @Test fun halYangBerbedaMasukKeKeduanya() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val sudah = kejadian().size
@@ -101,7 +101,7 @@ class SinkronTest {
         assertEquals("Kedai Senja", server.tempat.single().nama)
     }
 
-    @Test fun halYangSamaMemakaiYangBelumTerkirimLaluYangTerakhir() = runBlocking {
+    @Test fun halYangSamaMemakaiYangBelumTerkirimLaluYangTerakhir() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val beli = a.u.buku.semua.first { it.jenis == JenisCatatan.BELANJA }
@@ -116,7 +116,7 @@ class SinkronTest {
         assertEquals(beli, b.u.buku.semua.first { it.id == beli.id })
     }
 
-    @Test fun yangDihapusTidakMenghilangkanYangBaruDiubah() = runBlocking {
+    @Test fun yangDihapusTidakMenghilangkanYangBaruDiubah() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val beli = a.u.buku.semua.first { it.jenis == JenisCatatan.BELANJA }
@@ -143,7 +143,7 @@ class SinkronTest {
         assertTrue(b.u.buku.semua.none { it.id == beli.id })
     }
 
-    @Test fun bahanYangDihapusKembaliBilaBaruDipakaiResepDiHpLain() = runBlocking {
+    @Test fun bahanYangDihapusKembaliBilaBaruDipakaiResepDiHpLain() = runBlocking<Unit> {
         val a = pertama()
         val tisu = a.u.daftar.tambahBahanHitung("Tisu", "lembar", "pak", 250.0)
         a.samakan()
@@ -160,7 +160,7 @@ class SinkronTest {
         assertEquals("Tisu", a.u.daftar.bahan(tisu.id)!!.nama)
     }
 
-    @Test fun hitunganTanggalYangSamaDigabungPerBahan() = runBlocking {
+    @Test fun hitunganTanggalYangSamaDigabungPerBahan() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val besok = jumat.plusDays(1)
@@ -186,7 +186,7 @@ class SinkronTest {
         assertTrue(kejadian().none { "Rina" in it.toString() })
     }
 
-    @Test fun penjualanYangBertindihMemakaiYangLebihBaru() = runBlocking {
+    @Test fun penjualanYangBertindihMemakaiYangLebihBaru() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val kopi = a.u.daftar.cariMenu("Kopi susu gula aren")!!
@@ -201,7 +201,7 @@ class SinkronTest {
         assertEquals(30.0 to 12.0, a.u.tambahan.perubahan.single().let { it.lama.jumlah to it.baru!!.jumlah })
     }
 
-    @Test fun bahanBernamaSamaDigabungBesertaRujukannya() = runBlocking {
+    @Test fun bahanBernamaSamaDigabungBesertaRujukannya() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val milik = listOf(a to "Tisu", b to "tisu ").map { (p, nama) -> p.u.daftar.tambahBahanHitung(nama, "lembar", "pak", 250.0) }
@@ -229,7 +229,7 @@ class SinkronTest {
         }
     }
 
-    @Test fun lamaTanpaInternetLaluTersambung() = runBlocking {
+    @Test fun lamaTanpaInternetLaluTersambung() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         b.luring {
@@ -247,7 +247,7 @@ class SinkronTest {
         assertEquals(50, a.u.buku.semua.count { it.satuan == "botol" })
     }
 
-    @Test fun terputusDiTengahHalamanTidakMengubahApaPun() = runBlocking {
+    @Test fun terputusDiTengahHalamanTidakMengubahApaPun() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         repeat(20) { a.u.belanja(100.0 + it) }
@@ -269,7 +269,7 @@ class SinkronTest {
         tuntas(b, a)
     }
 
-    @Test fun jawabanYangHilangTidakMenimpaPerubahanHpLain() = runBlocking {
+    @Test fun jawabanYangHilangTidakMenimpaPerubahanHpLain() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         val beli = a.u.buku.semua.first { it.jenis == JenisCatatan.BELANJA }
@@ -289,7 +289,7 @@ class SinkronTest {
         assertEquals(sudah, kejadian().size)
     }
 
-    @Test fun kejadianDariVersiLebihBaruDibiarkan() = runBlocking {
+    @Test fun kejadianDariVersiLebihBaruDibiarkan() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         fun sisip(jenis: String, kunci: String, data: JSONObject) {
@@ -315,7 +315,7 @@ class SinkronTest {
         assertEquals(sudah, kejadian().size)
     }
 
-    @Test fun penggunaLamaTidakKehilanganYangBelumTerkirim() = runBlocking {
+    @Test fun penggunaLamaTidakKehilanganYangBelumTerkirim() = runBlocking<Unit> {
         // Versi lama hanya mengirim, tidak pernah mengambil, dan tidak mengingat nomor urut.
         val hp = Hp(server, "a")
         val a = Pegangan(hp, hp.berisi())
@@ -339,7 +339,7 @@ class SinkronTest {
         tuntas(lagi, b)
     }
 
-    @Test fun mengulangTarikanTidakMengubahApaPun() = runBlocking {
+    @Test fun mengulangTarikanTidakMengubahApaPun() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         a.u.belanja(2.0)
@@ -358,7 +358,7 @@ class SinkronTest {
         tuntas(lagi, a)
     }
 
-    @Test fun daftarBahanTidakBergantiSelamaMenghitung() = runBlocking {
+    @Test fun daftarBahanTidakBergantiSelamaMenghitung() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         a.u.daftar.tambahBahanHitung("Tisu", "lembar", "pak", 250.0)
@@ -375,7 +375,7 @@ class SinkronTest {
         assertNotNull(b.u.daftar.cariBahan("Tisu"))
     }
 
-    @Test fun isiYangBerubahSaatDigabungTidakTertimpa() = runBlocking {
+    @Test fun isiYangBerubahSaatDigabungTidakTertimpa() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         a.u.belanja(2.0)
@@ -399,7 +399,7 @@ class SinkronTest {
     private fun cabang(u: Usaha, id: String, nama: String) = u.tambahan.simpan(Cabang(id, u.buku.sekarang(), nama))
     private fun diServer() = server.tempat.first().semuaCabang.map { it.nama to (it.ditutup != null) }
 
-    @Test fun cabangDibuatDinamaiDanDitutupSetelahCatatannyaSampai() = runBlocking {
+    @Test fun cabangDibuatDinamaiDanDitutupSetelahCatatannyaSampai() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()
         cabang(a.u, Cabang.PERTAMA, "Dago")
@@ -442,7 +442,7 @@ class SinkronTest {
         assertEquals(1, b2.hp.usaha(dua).buku.isi.count { it.jumlah == 4.0 })
     }
 
-    @Test fun cabangBernamaSamaDariDuaHpTetapBerbeda() = runBlocking {
+    @Test fun cabangBernamaSamaDariDuaHpTetapBerbeda() = runBlocking<Unit> {
         val a = pertama()
         cabang(a.u, Cabang.PERTAMA, "Dago")
         a.samakan()
@@ -461,7 +461,7 @@ class SinkronTest {
         assertEquals(a.u.semuaCabang.map { it.nama to false }, diServer())
     }
 
-    @Test fun batasDanKunciCabangTidakMenghentikanCabangLain() = runBlocking {
+    @Test fun batasDanKunciCabangTidakMenghentikanCabangLain() = runBlocking<Unit> {
         val a = pertama()
         server.tempat.single().batas = 1
         cabang(a.u, Cabang.PERTAMA, "Dago")
@@ -516,7 +516,7 @@ class SinkronTest {
         server.tempat.single().anggota[orangKepala] = dua
     }
 
-    @Test fun kepalaCabangHanyaMenerimaDanMengirimCabangnya() = runBlocking {
+    @Test fun kepalaCabangHanyaMenerimaDanMengirimCabangnya() = runBlocking<Unit> {
         val a = bercabang()
         val k = kepala()
         assertEquals(Peran.KEPALA, k.c.peran)
@@ -531,7 +531,7 @@ class SinkronTest {
 
         val beli = k.u.belanja(5.0)
         k.u.riwayat.taruh(Hitungan("hk", jumat, k.hp.kini, listOf(IsiHitungan("x", "Gula aren cair", 1.0, "botol", 1000.0, "ml", null, k.hp.kini)), cabang = dua))
-        k.u.tambahan.simpan(CatatanTim("tk", k.hp.kini, "x", "Simpan di rak"))
+        k.u.tambahan.simpan(CatatanTim("tk", k.hp.kini, "x", "Simpan di rak", cabang = dua))
         // Menu, bahan, dan setelan bersama tidak pernah ditulis dari sini: server yang dipakai.
         val latte = k.u.daftar.cariMenu("Cafe latte")!!
         k.u.daftar.ubahMenu(latte.copy(nama = "Latte", hargaJual = 1))
@@ -562,7 +562,7 @@ class SinkronTest {
         assertEquals("Latte panas", lagi.u.daftar.menu(latte.id)!!.nama)
     }
 
-    @Test fun kepalaCabangYangDikeluarkanKehilanganSalinannya() = runBlocking {
+    @Test fun kepalaCabangYangDikeluarkanKehilanganSalinannya() = runBlocking<Unit> {
         val a = bercabang()
         val k = kepala()
         val nama = server.tempat.single().nama
@@ -588,7 +588,7 @@ class SinkronTest {
         assertEquals(KeadaanCadangan.BERES, a.c.keadaan)
     }
 
-    @Test fun salinanKepalaCabangTidakMenjadiCadanganAkunLain() = runBlocking {
+    @Test fun salinanKepalaCabangTidakMenjadiCadanganAkunLain() = runBlocking<Unit> {
         bercabang()
         val k = kepala()
         k.c.keluar()
@@ -607,7 +607,7 @@ class SinkronTest {
         assertFalse(k.hp.usaha().untukCadangan().milikSendiri)
     }
 
-    @Test fun kepalaCabangYangDipindahMengambilUlang() = runBlocking {
+    @Test fun kepalaCabangYangDipindahMengambilUlang() = runBlocking<Unit> {
         bercabang()
         val k = kepala()
         server.tempat.single().anggota[orangKepala] = server.tempat.single().cabang
