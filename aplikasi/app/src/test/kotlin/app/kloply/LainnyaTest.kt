@@ -4,6 +4,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Looper
+import android.os.VibrationAttributes
 import android.os.Vibrator
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -299,9 +300,9 @@ class LainnyaTest {
         aturan.onNodeWithText("mengikuti pengaturan HP", substring = true).assertIsDisplayed()
         // Dinyalakan sendiri: berlaku walau getar sentuhan HP-nya mati, dan langsung terasa di sakelarnya.
         val motor = shadowOf(konteks.getSystemService(Vibrator::class.java))
-        assertFalse(motor.isVibrating)
+        assertNull(motor.vibrationAttributesFromLastVibration)
         sakelar("Getaran").performClick().assertIsOn()
-        assertTrue(motor.isVibrating)
+        assertEquals(VibrationAttributes.USAGE_MEDIA, (motor.vibrationAttributesFromLastVibration as VibrationAttributes).usage)
         aturan.onNodeWithText("getar halus saat ada aksi", substring = true).assertIsDisplayed()
         sakelar("Suara").performClick()
         aturan.onNodeWithText("aplikasi tanpa bunyi", substring = true).assertIsDisplayed()
