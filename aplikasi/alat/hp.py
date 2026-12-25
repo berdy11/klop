@@ -120,8 +120,18 @@ def rekam(nama, aksi, detik=5):
     adb("pull", f"/sdcard/{nama}.mp4", str(HASIL / f"{nama}.mp4"), cek=False)
 
 
+def ukuranLayar():
+    return tuple(map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1]))
+
+
 def geser(y0, y1, ms=250, x=540):
+    """Letaknya untuk layar 1080 x 2400, disesuaikan dengan layar yang dipakai."""
+    l, t = LAYAR
+    y0, y1, x = round(y0 * t / 2400), round(y1 * t / 2400), round(x * l / 1080)
     adb("shell", "input", "swipe", str(x), str(y0), str(x), str(y1), str(ms))
+
+
+LAYAR = ukuranLayar()
 
 
 def tutup_papan():

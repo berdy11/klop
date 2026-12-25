@@ -6,7 +6,7 @@ menurut namanya, misalnya "promo|rutin", supaya satu perbaikan bisa dicoba cepat
 """
 import os, re, sys, time
 from hp import *
-from hp import HASIL, PAKET, catatan
+from hp import HASIL, LAYAR, PAKET, catatan
 from foto_uji import ISI
 
 APK = sys.argv[2]
@@ -77,14 +77,24 @@ def lanjut():
         ketuk("Tutup", wajib=False, kali=1)
 
 
+def gulirSampai(ada):
+    """Digulir sampai yang dicari di atas tombol bawah. Di layar kecil satu geseran belum tentu cukup."""
+    for _ in range(8):
+        k = ada()
+        if k and k[3] < LAYAR[1] * .8:
+            return
+        geser(1500, 900); time.sleep(1)
+
+
 def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
+    gulirSampai(lambda: next((kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")), None))
     isian(0); ketik(nama); tutup_papan()
     if VERSI < 30:
         # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
         time.sleep(1); bersih()
-    geser(1500, 700); time.sleep(1); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
+    geser(1500, 700); time.sleep(1); gulirSampai(lambda: cari("Pilih jam")); ketuk("Pilih jam", wajib=False) or ketuk("Jam hitung stok"); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
 
@@ -231,11 +241,12 @@ def tepiPapan():
 
 def papanKetikMenutupi():
     """Di HP berlayar kecil (360 x 640), isian yang sedang diketik harus terlihat utuh di atas papan ketik."""
-    if VERSI < 30:
-        return tulis("DILEWATI papan ketik menutupi isian: Android 9 tidak memberi isi layarnya selama kursor berkedip")
-    # Kloply ditutup dulu: emulator Android 16 kadang mati bila ukuran layarnya diubah saat ada yang sedang digambar.
-    adb("shell", "am", "force-stop", PAKET); adb("shell", "input", "keyevent", "3"); time.sleep(3)
-    adb("shell", "wm", "size", "720x1280"); time.sleep(3); adb("shell", "wm", "density", "320"); time.sleep(5)
+    # Layarnya kecil sejak dinyalakan: emulatornya mati bila ukurannya diubah saat berjalan.
+    if LAYAR != (720, 1280):
+        raise RuntimeError(f"uji isian butuh layar 720 x 1280, bukan {LAYAR}")
+
+    def geser(y0, y1, ms, x):
+        adb("shell", "input", "swipe", str(x), str(y0), str(x), str(y1), str(ms))
 
     def gulirCari(teks, persis=False):
         """Digulir sampai terlihat di antara baris atas dan bilah menu, lalu diketuk."""
@@ -394,7 +405,7 @@ def papanKetikMenutupi():
     def totalBelanja():
         lembarBelanja(); geser(1000, 500, 400, 360); time.sleep(1)
 
-    try:
+    if True:
         satu("jumlah belanja", lembarBelanja, 0)
         satu("total belanja", totalBelanja, -1)
         satu("harga menu", lambda: (tab("Menu"), gulirCari("Cafe latte")), 0)
@@ -430,8 +441,16 @@ def papanKetikMenutupi():
         semua("belanja rutin", buatRutin, "Belanja rutin")
         semua("hitungan lama", buatHitungan, "Stok awal")
         semua("persiapan awal", "Jenis lain", mulai=persiapanBaru)
-    finally:
-        adb("shell", "wm", "size", "reset"); adb("shell", "wm", "density", "reset"); time.sleep(3)
+
+
+def contohLaporan():
+    """Laporan contoh dibuka dan digulir sampai bawah, lalu satu bahannya dibuka."""
+    tab("Beranda"); gulirSampai(lambda: cari("Lihat contoh laporan")); ketuk("Lihat contoh laporan", tunggu=3); potret("contoh_laporan")
+    periksa("laporan contoh terbuka", cari("Data contoh") is not None)
+    for i in range(5):
+        geser(1700, 700); time.sleep(1.2)
+    potret("contoh_laporan_bawah")
+    periksa("laporan contoh bisa digulir sampai bawah", cari("Selisih adalah petunjuk") is not None)
 
 
 def siapkanTalkback():
@@ -519,11 +538,13 @@ if BAGIAN == "inti":
     bagian("umpan", umpan)
     bagian("pengingat", pengingat)
     bagian("pasang ulang", pasangUlang)
+    pulih(); bagian("contoh laporan", contohLaporan)
     bersih(); bagian("pindah HP", pindahHp)
     pulih(); bagian("foto laporan", fotoLaporan)
     pulih(); bagian("tekan lama", tekanLama)
     pulih(); bagian("TalkBack", talkback)
 else:
-    bagian("papan ketik", papanKetikMenutupi)
+    pulih(); bagian("contoh laporan", contohLaporan)
+    pulih(); bagian("papan ketik", papanKetikMenutupi)
 (HASIL / "hasil.txt").write_text("\n".join(catatan) + "\n", encoding="utf-8")
 sys.exit(1 if gagal else 0)

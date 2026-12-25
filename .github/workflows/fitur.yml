@@ -95,6 +95,10 @@ jobs:
           $ALAT/sdkmanager --install emulator platform-tools "$CITRA" </dev/null >pasang.log 2>&1 || { tail -20 pasang.log; exit 1; }
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | $ALAT/avdmanager create avd -n hp -k "$CITRA" -d pixel_6 -c 512M
+          if [ "${{ matrix.bagian }}" = isian ]; then
+            sed -i -E '/^(hw\.lcd\.(width|height|density)|skin\.(name|path|dynamic))/d' "$ANDROID_AVD_HOME/hp.avd/config.ini"
+            printf 'hw.lcd.width=720\nhw.lcd.height=1280\nhw.lcd.density=320\nskin.name=720x1280\nskin.path=720x1280\n' >> "$ANDROID_AVD_HOME/hp.avd/config.ini"
+          fi
           export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
           nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
           sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
