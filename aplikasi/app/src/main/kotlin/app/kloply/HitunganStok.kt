@@ -40,6 +40,15 @@ interface SimpananHitungan {
     fun kosongkan()
 }
 
+internal fun SimpananHitungan.pindahkan(ke: Map<String, String>) {
+    val ada = baca()
+    ke.forEach { (lama, baru) ->
+        val n = ada[lama] ?: return@forEach
+        tulis(lama, null)
+        if (baru !in ada) tulis(baru, n)
+    }
+}
+
 /** Setiap angka langsung tersimpan di HP, jadi hitungan yang terputus bisa dilanjutkan walau aplikasinya ditutup. */
 class SimpananHp(konteks: Context, cabang: String = Cabang.PERTAMA) : SimpananHitungan {
     private val berkas = konteks.getSharedPreferences(perCabang("hitungan", cabang), Context.MODE_PRIVATE)
@@ -76,6 +85,12 @@ class HitunganStok(private val simpanan: SimpananHitungan, sumber: () -> List<Ba
 
     /** Bahan pertama yang belum dihitung; bila semua sudah, bahan terakhir. */
     fun lanjutDari(): Int = bahan.indexOfFirst { this[it] == null }.let { if (it < 0) bahan.lastIndex else it }
+
+    /** Bahan yang digabung ke bahan lain membawa angkanya, supaya hitungan yang sedang berjalan tidak hilang. */
+    internal fun pindahkan(ke: Map<String, String>) {
+        simpanan.pindahkan(ke)
+        ke.forEach { (lama, baru) -> jumlah.remove(lama)?.let { if (baru !in jumlah) jumlah[baru] = it } }
+    }
 
     fun kosongkan() {
         jumlah.clear()

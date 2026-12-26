@@ -1423,4 +1423,8 @@
     <string name="ganti_email_belum">Email not changed yet</string>
     <string name="ganti_email_jadi">Your account email is now %1$s</string>
     <string name="ganggu_email_dipakai">This email is already used by another Kloply account.</string>
+
+    <!-- Menyamakan dua HP dan cabang -->
+    <string name="cadang_batas_cabang">Your new branch isn\'t backed up yet because you\'re over your plan\'s branch limit.</string>
+    <string name="cadang_cabang_dikunci">Some records haven\'t been sent because their branch is over your plan\'s limit.</string>
 </resources>

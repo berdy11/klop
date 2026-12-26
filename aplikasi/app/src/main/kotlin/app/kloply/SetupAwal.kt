@@ -37,6 +37,14 @@ class SetupAwal(private val simpanan: SimpananDraf) {
     /** Semua isian, untuk dicadangkan. */
     val semua: Map<String, String> get() = isi
 
+    /** Isian yang berubah di HP lain. Perkenalan yang sudah dilewati di HP ini tidak diulang. */
+    internal fun pasang(baru: Map<String, String>) {
+        val jadi = baru - "kenal" + isi.filterKeys { it == "kenal" }
+        if (jadi == isi) return
+        isi = jadi
+        simpanan.tulis(jadi)
+    }
+
     private fun tulis(kunci: String, nilai: String?) {
         isi = if (nilai.isNullOrEmpty()) isi - kunci else isi + (kunci to nilai)
         simpanan.tulis(isi)

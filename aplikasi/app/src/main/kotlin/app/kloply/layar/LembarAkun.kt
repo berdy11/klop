@@ -57,7 +57,7 @@ internal fun sebutCadangan(c: Cadangan, zona: ZoneId): String {
         !c.akun.masuk -> stringResource(R.string.cadang_belum)
         c.keadaan == KeadaanCadangan.MEMILIH -> stringResource(R.string.cadang_memilih)
         c.keadaan == KeadaanCadangan.MENGIRIM -> stringResource(R.string.cadang_mengirim)
-        c.keadaan == KeadaanCadangan.MASALAH -> stringResource(R.string.cadang_masalah)
+        c.keadaan == KeadaanCadangan.MASALAH -> stringResource(c.sebab ?: R.string.cadang_masalah)
         c.keadaan == KeadaanCadangan.MENUNGGU ->
             if (c.tertunda > 0) teksBanyak(R.plurals.cadang_menunggu_isi, c.tertunda) else stringResource(R.string.cadang_menunggu)
         terakhir != null -> stringResource(R.string.cadang_beres, saatPendek(terakhir, zona))
