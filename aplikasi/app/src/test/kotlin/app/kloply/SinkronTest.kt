@@ -568,6 +568,30 @@ class SinkronTest {
         assertEquals("Latte panas", lagi.u.daftar.menu(latte.id)!!.nama)
     }
 
+    /** Kedua sisinya sudah ada di kedua HP; yang dibetulkan dan yang dihapus harus sampai, bukan dikirim balik yang lama. */
+    @Test fun pindahanYangDibetulkanAtauDihapusSampaiDiHpLain() = runBlocking<Unit> {
+        val a = bercabang()
+        val b = kedua()
+        val susu = "Susu UHT full cream"
+        val satu = a.u.catatPindah(Cabang.PERTAMA, dua, susu, 4.0, "kotak", a.hp.kini, sampai = true)
+        val lain = a.u.catatPindah(Cabang.PERTAMA, dua, susu, 2.0, "kotak", a.hp.kini, sampai = true)
+        tuntas(a, b)
+        fun Pegangan.pindah(id: String) = u.tambahan.semuaPindah.find { it.id == id }
+        assertEquals(satu, b.pindah(satu.id))
+        a.u.ubahPindah(satu, 3.0, satu.saat)
+        val kembalikan = b.u.hapusPindah(b.pindah(lain.id)!!)
+        tuntas(a, b)
+        listOf(a, b).forEach { x ->
+            assertEquals(listOf<Any?>(3.0, 3.0), x.pindah(satu.id)!!.let { listOf(it.jumlah, it.terima!!.jumlah) })
+            assertNull(x.pindah(lain.id))
+        }
+        kembalikan()
+        b.u.terimaPindah(b.pindah(satu.id)!!, null, b.hp.kini)
+        tuntas(b, a)
+        assertEquals(lain, a.pindah(lain.id))
+        assertTrue(a.pindah(satu.id)!!.diJalan)
+    }
+
     /** Semuanya berjalan dengan SQL 001 dan 002. Yang menunggu 003 hanya jejak perubahannya. */
     @Test fun kepalaCabangMenandaiYangSampaiDanMengirimBahan() = runBlocking<Unit> {
         val a = bercabang()

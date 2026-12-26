@@ -76,7 +76,7 @@ internal class Hp(server: Sambungan, nama: String = "") {
         setup.selesai = true
         buku.tambah(JenisCatatan.BELANJA, "Susu UHT full cream", 6.0, "kotak", 111_000, kini.minusSeconds(7200))
         buku.tambah(JenisCatatan.BASI, "Susu UHT full cream", 0.5, "kotak", null, kini.minusSeconds(3600))
-        val kopi = daftar.cariMenu("Kopi susu gula aren")!!
+        val kopi = daftar.cariMenu(menurutBahasa("Kopi susu gula aren", "Palm sugar milk coffee"))!!
         jual.simpan(jual.baru(Rentang(LocalDate.of(2026, 12, 18)), listOf(Terjual(kopi.id, kopi.nama, 45, 18_000))), emptyList())
         hitungan[hitungan.bahan.first()] = 2.5
         riwayat.kirim(hitungan, LocalDate.of(2026, 12, 18))

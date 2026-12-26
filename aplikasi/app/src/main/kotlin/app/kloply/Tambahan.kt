@@ -96,6 +96,9 @@ internal val Tambahan.jenisButir: String
         else -> "setelan"
     }
 
+/** Kuncinya di cadangan, sama dengan [Butir.kunci]. Kunci pindah dan terima sudah diawali jenisnya. */
+internal val Tambahan.kunciButir: String get() = if (this is Pindah || this is Terima) kunci else "$jenisButir:$kunci"
+
 /** Yang disimpan di HP dan dikirim ke server. Cabang pertama tidak ditulis, supaya catatan lama tidak ikut berubah. */
 fun Tambahan.isi(): JSONObject = data().apply { cabang?.takeIf { it != Cabang.PERTAMA }?.let { put("cabang", it) } }
 
