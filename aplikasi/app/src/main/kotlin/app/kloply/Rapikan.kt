@@ -14,9 +14,10 @@ private fun jejak(jenis: String, asal: String): String = UUID.nameUUIDFromBytes(
 /**
  * Menyatukan yang dicatat dua kali karena dua HP mencatatnya sebelum saling tersambung. Hanya bergantung pada isinya, jadi kedua HP
  * sampai pada hasil yang sama tanpa saling membalas. Angka yang tidak dipakai selalu ditulis di riwayat perubahan [D].
+ * [semula]: bahan di HP ini sebelumnya; yang sudah digabung HP lain dikenali dari namanya, supaya hitungan yang sedang berjalan ikut pindah.
  * [kepala]: cabang yang dipegang kepala cabang. Bahan dan nama cabang hanya digabung di HP pemilik, karena hanya ia yang boleh mengubahnya.
  */
-internal fun rapikan(isi: IsiCadangan, zona: ZoneId, kini: Instant, kepala: String? = null): Rapi {
+internal fun rapikan(isi: IsiCadangan, zona: ZoneId, kini: Instant, kepala: String? = null, semula: List<Bahan> = emptyList()): Rapi {
     val ubah = ArrayList<Perubahan>()
     val pindah = HashMap<String, String>()
     val bahan = if (kepala == null) satukanBahan(isi.bahan, kini, pindah, ubah) else isi.bahan
@@ -24,6 +25,7 @@ internal fun rapikan(isi: IsiCadangan, zona: ZoneId, kini: Instant, kepala: Stri
     val ada = bahan.mapTo(HashSet()) { it.id }
     // Hitungan lama bisa menunjuk bahan yang sudah digabung di HP lain; namanya masih sama.
     val menurutNama = bahan.sortedWith(compareBy({ it.contoh }, { it.id })).asReversed().associate { (kunciNama(it.nama) to it.takar) to it.id }
+    semula.filter { it.id !in ada && it.id !in pindah }.forEach { b -> menurutNama[kunciNama(b.nama) to b.takar]?.let { pindah[b.id] = it } }
     fun bahanDari(id: String, nama: String, takar: String): String = (pindah[id] ?: id).let { if (it in ada) it else menurutNama[kunciNama(nama) to takar] ?: it }
 
     val hitungan = isi.hitungan.map { h ->

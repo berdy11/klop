@@ -123,14 +123,21 @@ internal fun gabung(
         kembali += ada
     } while (ada.isNotEmpty())
 
-    val hasil = IsiCadangan.dari(data, utuh = true)
-    val kunciHasil = hasil.butir().associateBy { it.kunci }
+    var hasil = IsiCadangan.dari(data, utuh = true)
+    var kunciHasil = hasil.butir().associateBy { it.kunci }
+    // Bentuk barunya belum dikenal versi ini. Yang lama tetap dipakai, supaya resep yang memuatnya tidak kehilangan satu bahan.
+    val takDikenal = t.isi.filter { (k, m) -> m.data != null && induk(k) == null && k !in lain && k in butir && k !in kunciHasil && !pindahKunci(k, m.data) }.keys
+    if (takDikenal.isNotEmpty()) {
+        takDikenal.forEach { data[it] = butir.getValue(it).data }
+        hasil = IsiCadangan.dari(data, utuh = true)
+        kunciHasil = hasil.butir().associateBy { it.kunci }
+    }
     val kunciLain = if (lain.isEmpty()) emptyMap() else {
         val perlu = lain.keys.mapNotNullTo(HashSet(), ::induk)
         IsiCadangan.dari(data.filterKeys { it.startsWith("bahan:") || it in perlu } + lain, utuh = true).butir().associateBy { it.kunci }
     }
 
-    var asing = false
+    var asing = takDikenal.isNotEmpty()
     val tandaBaru = HashMap<String, Tanda>()
     t.isi.forEach { (k, m) ->
         val lama = tanda[k]
@@ -175,7 +182,7 @@ internal fun gabung(
         if (KUNCI_PADANAN in berubah) hasil.padanan.distinctBy { it.kunci } else lokal.padanan,
         pilih(lokal.tambahan, hasil.tambahan, { listOf("${it.jenisButir}:${it.kunci}") }).distinctBy { it.kunci },
     )
-    val rapi = rapikan(terpilih, zona, kini, kepala)
+    val rapi = rapikan(terpilih, zona, kini, kepala, lokal.bahan)
     return Gabungan(
         rapi.isi, tandaBaru, if (t.isi[KUNCI_USAHA]?.data == null) null else (if (KUNCI_USAHA in lain) kunciLain else kunciHasil)[KUNCI_USAHA]?.data, rapi.pindah, kurang, asing,
     )
