@@ -248,7 +248,7 @@ class LayarTest {
         val tambah = aturan.onAllNodes(hasContentDescription("Tambah satu"))[0]
         aturan.mainClock.autoAdvance = false
         // Perubahan dari ketukan baru tersusun setelah jamnya maju sekali.
-        fun berhenti() { aturan.mainClock.advanceTimeBy(200); aturan.mainClock.advanceTimeBy(1_000) }
+        fun berhenti() { aturan.waitForIdle(); aturan.mainClock.advanceTimeBy(200); aturan.waitForIdle(); aturan.mainClock.advanceTimeBy(1_000) }
         tambah.performClick()
         aturan.mainClock.advanceTimeBy(200)
         aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
@@ -256,6 +256,7 @@ class LayarTest {
         aturan.onNodeWithText("Yakin 1", substring = true).assertIsDisplayed()
         tambah.performClick()
         berhenti()
+        assertEquals(2.0, simpanan.isi["Susu UHT full cream"])
         aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
         aturan.onNodeWithText("Stoknya habis").performClick()
         berhenti()
