@@ -93,9 +93,12 @@ import app.kloply.tema.TombolBulat
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolPilihan
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.geserMaju
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.lebarPecahan
+import app.kloply.tema.searahBaca
 import app.kloply.tema.sisi
+import kotlin.math.sign
 import kotlinx.coroutines.launch
 
 internal fun jumlahKemasan(x: Double, b: BahanHitung) = jumlah(x, b.kemasan)
@@ -305,7 +308,7 @@ private fun Kemajuan(bagian: Float, modifier: Modifier) {
         modifier.fillMaxWidth().height(6.dp).drawBehind {
             val sudut = CornerRadius(size.height / 2)
             drawRoundRect(w.cekung, cornerRadius = sudut)
-            drawRoundRect(w.aksen, size = Size(size.width * lebar, size.height), cornerRadius = sudut)
+            searahBaca { drawRoundRect(w.aksen, size = Size(size.width * lebar, size.height), cornerRadius = sudut) }
         },
     )
 }
@@ -313,10 +316,11 @@ private fun Kemajuan(bagian: Float, modifier: Modifier) {
 @Composable
 private fun NamaBahan(hitungan: HitunganStok, posisi: Int) {
     val w = Kloply.warna
+    val maju = geserMaju(1.dp).sign
     AnimatedContent(
         posisi,
         transitionSpec = {
-            val arah = if (targetState > initialState) 1 else -1
+            val arah = if (targetState > initialState) maju else -maju
             (slideInHorizontally(tween(150)) { arah * it / 12 } + fadeIn(tween(150))) togetherWith fadeOut(tween(100))
         },
         label = "bahan",

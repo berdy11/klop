@@ -144,6 +144,7 @@ Semua skill ada di `skills/<nama>/SKILL.md`. Satu pekerjaan bisa memakai lebih d
 | **Semua pekerjaan:** awal sesi, setelah percakapan dipadatkan, dan sebelum menyerahkan | `skills/agen/catat-sisa-kerja/SKILL.md` | `PROGRES.md` |
 | Memahami perilaku pengguna sebelum membuat layar, alur, atau fitur | `skills/agen/riset-perilaku-pengguna/SKILL.md` | `desain/04_perilaku_pengguna.md` |
 | Mengaudit kenyamanan jempol, salah tekan, dan salah simpan sebelum dipindahkan ke kode | `skills/agen/audit-jempol-dan-simulasi/SKILL.md` | `desain/00_aturan_tertinggi_uiux.md` butir 82–86 |
+| Menyatakan perbaikan aplikasi selesai, atau mencari penyebab keluhan yang tidak terlihat di emulator | `skills/agen/uji-tanpa-bergantung-emulator/SKILL.md` | `skills/kode-android/SKILL.md` |
 | Membaca data corong yang disalin pemilik dan menentukan perbaikan aplikasi | `skills/agen/analisa-performa-apps/SKILL.md` | Rencana event di dokumen lokal pemilik |
 | Email otomatis (kode masuk, pemberitahuan akun), SMTP, domain pengirim | `skills/agen/templat-email/SKILL.md` + `bahasa/SKILL.md` | `server/email/README.md` |
 | Meluncurkan agen riset, ilustrasi, atau prompt gambar | `skills/agen/README.md`, lalu skill yang ditunjuk | `skills/agen/agen-riset-dasar/SKILL.md` |

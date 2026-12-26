@@ -34,7 +34,7 @@ jobs:
             tugas: ":app:lintDebug :app:assembleUji"
           # Kode yang sama dengan saklar langganan menyala. Tidak dibagikan; hanya memastikan pembayarannya tetap bisa dirakit.
           - nama: langganan
-            tugas: ":app:lintDebug :app:assembleUji"
+            tugas: ":app:lintDebug :app:assembleUji :app:bundleUji"
     defaults:
       run:
         working-directory: aplikasi
@@ -81,6 +81,31 @@ jobs:
             grep -v DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | sort | tee ada.txt
           printf "android.permission.%s\n" INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED VIBRATE | sort > boleh.txt
           if [ "${{ matrix.nama }}" = apk ]; then diff boleh.txt ada.txt; else grep -q com.android.vending.BILLING ada.txt; fi
+      # Bukti dari berkas yang benar-benar dipasang, bukan dari emulator: pengecil resource atau pengaturan rakitan bisa membuang bahasa.
+      - name: Periksa bahasa di APK
+        if: matrix.nama == 'apk' || matrix.nama == 'langganan'
+        run: |
+          alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=app/build/outputs/apk/uji/app-uji.apk
+          "$alat/aapt2" dump resources "$apk" > isi.txt
+          harus=$(sed -n 's/.*android:name="\(.*\)".*/\1/p' app/src/main/res/xml/bahasa.xml)
+          for tag in $harus; do
+            kode=${tag%%-*}; [ "$kode" = id ] && pola='()' || pola="($kode)"
+            banyak=$(grep -cF "      $pola \"" isi.txt || true)
+            echo "$tag: $banyak teks"
+            [ "$banyak" -ge 1000 ] || { echo "::error::Teks bahasa $tag tidak lengkap di APK"; exit 1; }
+          done
+          "$alat/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | tee manifes.txt | grep -E 'localeConfig|supportsRtl'
+          grep -q 'localeConfig' manifes.txt && grep -q 'supportsRtl.*true' manifes.txt
+          berkas=$(grep -A1 ' xml/bahasa$' isi.txt | sed -n 's/.*(file) \([^ ]*\).*/\1/p')
+          "$alat/aapt2" dump xmltree --file "$berkas" "$apk" | sed -n 's/.*name([^)]*)="\([^"]*\)".*/\1/p' | diff <(echo "$harus") -
+      # Play Store membagi AAB per bahasa bila tidak dilarang, sehingga bahasa yang dipilih di aplikasi bisa tidak ikut terpasang.
+      - name: Periksa AAB tidak dibagi per bahasa
+        if: matrix.nama == 'langganan'
+        run: |
+          aab=$(ls app/build/outputs/bundle/uji/*.aab)
+          # BundleConfig.proto, SplitDimension: value = LANGUAGE (3), negate = true.
+          unzip -p "$aab" BundleConfig.pb | xxd -p | tr -d '\n' | tee /dev/stderr | grep -q 08031001
       - name: Simpan hasil
         if: always()
         uses: actions/upload-artifact@v7

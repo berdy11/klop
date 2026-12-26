@@ -1,0 +1,20 @@
+# Kunci teks yang sudah ada di values dan values-en, tetapi belum di bahasa lain. Dijaga TerjemahanTest.
+# Hapus barisnya setelah diterjemahkan di semua folder values-xx. Sebelum rilis, daftar ini harus kosong.
+bahasa_ikut
+bahasa_hp
+bahasa_ganti
+info_hp
+info_hp_ket
+info_hp_salin
+info_hp_disalin
+# Terjemahannya sudah memakai isian lambang uang, tetapi values dan values-en belum (cabang uang-negara). Hapus setelah kodenya mengisinya.
+isian bahan_harga_contoh
+isian belanja_total_contoh
+isian lain_batas_contoh
+isian menu_harga_contoh
+isian ekspor_kolom_catatan
+isian ekspor_kolom_harga
+isian ekspor_kolom_hitungan
+isian ekspor_kolom_menu
+isian ekspor_kolom_penjualan
+isian ekspor_kolom_pindah

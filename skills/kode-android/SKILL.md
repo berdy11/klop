@@ -24,6 +24,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 | `ponsel.yml`, `iphone.yml` | Halaman karyawan di Chrome Android dan di simulator iPhone |
 
 - **Uji yang disaring tidak menggantikan uji lengkap.** Di putaran lengkap datanya sudah lain, misalnya kartu "Penjualan" di Beranda hilang setelah laporan pertama ada. Untuk meniru keadaan itu, sertakan "catatan tim" di saringannya.
+- **Emulator bukan satu-satunya bukti** (perintah pemilik, 26 Des 2026). Baca `skills/agen/uji-tanpa-bergantung-emulator/SKILL.md` sebelum menulis "selesai".
 - **Emulator kadang mati sendiri** (`bad color buffer handle`). Bila catatannya menulis "emulator mati", ulangi. Bila "emulator masih hidup", periksa gambar `gagal_*` di hasilnya.
 - Uji isian memakai layar 720 × 1280 dan penggambar `swangle_indirect`; penggambar biasa mati di layar sekecil itu.
 - Alur iPhone yang berstatus "cancelled" berarti tidak kebagian mesin; ulangi.

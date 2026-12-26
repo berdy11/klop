@@ -9,11 +9,11 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import org.robolectric.RuntimeEnvironment
 
-/** HP tiruan Robolectric berbahasa Inggris. Bahasanya dipasang sebelum layarnya dibuat, dan dikembalikan sesudahnya. */
+/** HP tiruan Robolectric dengan bahasa aplikasi. Bahasanya dipasang sebelum layarnya dibuat, dan dikembalikan sesudahnya. */
 class BahasaUji(private val b: Bahasa = Bahasa.ID) : TestRule {
     override fun apply(base: Statement, description: Description) = object : Statement() {
         override fun evaluate() {
-            RuntimeEnvironment.setQualifiers(if (b == Bahasa.ID) "+in" else "+en")
+            RuntimeEnvironment.setQualifiers(penanda(b))
             bahasa = b
             try {
                 base.evaluate()
@@ -22,6 +22,14 @@ class BahasaUji(private val b: Bahasa = Bahasa.ID) : TestRule {
             }
         }
     }
+}
+
+/** Nama folder resource yang sama dengan yang dipakai di HP; Arab dari ar-MA, dan susunannya dari kanan. */
+fun penanda(b: Bahasa): String = when (b) {
+    Bahasa.ID -> "+in-ldltr"
+    Bahasa.AR -> "+ar-rMA-ldrtl"
+    Bahasa.PT -> "+pt-rBR-ldltr"
+    else -> "+${b.kode}-ldltr"
 }
 
 class AturanLayar(private val isi: ComposeContentTestRule, private val b: Bahasa) : ComposeContentTestRule by isi {

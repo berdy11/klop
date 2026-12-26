@@ -52,8 +52,8 @@ data class Laporan(
     val lainnya = urut.drop(terbesar.size)
 }
 
-/** Isi contoh yang ikut bahasa aplikasi. Yang sudah terpasang di menu pengguna tidak ikut berganti nama. */
-internal fun menurutBahasa(id: String, en: String) = if (bahasa == Bahasa.EN) en else id
+/** Isi contoh yang ikut bahasa aplikasi; selain Indonesia memakai nama Inggris [D]. Yang sudah terpasang di menu pengguna tidak ikut berganti nama. */
+internal fun menurutBahasa(id: String, en: String) = if (bahasa == Bahasa.ID) id else en
 
 /** Dibuat sekali untuk setiap bahasa. */
 private class PerBahasa<T : Any>(private val buat: () -> T) {

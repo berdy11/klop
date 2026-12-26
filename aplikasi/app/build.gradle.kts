@@ -112,6 +112,8 @@ android {
         abortOnError = true
         // Versi pustaka dinaikkan dengan sengaja, bukan karena lint.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+        // Dijaga TerjemahanTest, yang tahu teks mana yang sedang menunggu diterjemahkan.
+        informational += "MissingTranslation"
     }
 
     testOptions {

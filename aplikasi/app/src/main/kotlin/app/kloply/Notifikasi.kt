@@ -28,6 +28,9 @@ class Kanal(private val konteks: Context, private val id: String, private val no
     /** Dibuat saat pertama dipakai, supaya namanya muncul di pengaturan HP hanya bila memang berguna. */
     fun buat() = pengelola.createNotificationChannel(NotificationChannel(id, teksBerbahasa(konteks).getString(nama), NotificationManager.IMPORTANCE_DEFAULT))
 
+    /** Nama yang sudah tampil di pengaturan HP ditulis ulang setelah bahasanya diganti. */
+    fun segarkan() { if (pengelola.getNotificationChannel(id) != null) buat() }
+
     val boleh: Boolean get() = pengelola.areNotificationsEnabled() && !butuhIzinNotifikasi(konteks)
 
     /** Null: notifikasinya bisa tampil. Selain itu kalimat yang menjelaskan apa yang mematikannya. */

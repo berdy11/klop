@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
         // Tombol volume mengatur bunyi Kloply sejak layar pertama, juga di Android 8 yang bawaannya volume dering.
         volumeControlStream = AudioManager.STREAM_MUSIC
         val setelan = Setelan(DrafHp(applicationContext, "setelan"))
+        pindahkanPilihanLama(setelan)
+        listOf(Pengingat(applicationContext).kanal, KabarLink(applicationContext, null).kanal).forEach(Kanal::segarkan)
         pemutar = PemutarBunyi(applicationContext) { setelan.suara }
         tampilkan(setelan, pemutar::putar) { AplikasiKloply(setelan, titipan = titipan) }
     }

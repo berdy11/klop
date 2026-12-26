@@ -23,6 +23,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.mesin.Golongan
@@ -180,6 +182,8 @@ fun BalonRapor(isi: List<IsiBalon>, bergerak: Boolean, onPilih: (IsiBalon) -> Un
                     }
                 }
             },
+            // Letak gelembung dihitung dari kiri, juga di bahasa Arab.
+            contentAlignment = AbsoluteAlignment.TopLeft,
         ) {
             arena.isi.zip(isi).forEachIndexed { i, (b, x) ->
                 key(b.kunci) { Satu(b, b.tuju, x, warnaBalon(x.golongan, gelap), { ((masuk.value * 1.6f) - i * 0.06f).coerceIn(0f, 1f) }) { onPilih(x) } }
@@ -223,7 +227,7 @@ private fun Satu(b: Gelembung, jari: Float, isi: IsiBalon, warna: WarnaBalon, mu
         val ukuran = with(kepadatan) { nama.ukuran.dp.toSp() }
         Text(
             nama.baris.joinToString("\n"), Modifier.clearAndSetSemantics {},
-            style = gaya.copy(fontSize = ukuran, lineHeight = ukuran * TINGGI_BARIS), color = warna.teks,
+            style = gaya.copy(fontSize = ukuran, lineHeight = ukuran * TINGGI_BARIS, lineHeightStyle = LineHeightStyle.Default), color = warna.teks,
             softWrap = false, maxLines = nama.baris.size,
         )
     }

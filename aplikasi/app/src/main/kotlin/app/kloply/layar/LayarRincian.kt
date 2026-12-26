@@ -92,6 +92,7 @@ import app.kloply.tema.TombolTeks
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
+import app.kloply.tema.searahBaca
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
 import kotlinx.coroutines.launch
@@ -432,7 +433,7 @@ private fun GrafikBatang(batang: List<Batang>, satuan: String, modifier: Modifie
                             if (i == 1 && takar < 1f && tumbuh == 1f) {
                                 val y = size.height - TinggiBatang.toPx() * takar
                                 drawLine(w.kartu, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
-                                drawLine(w.aksen, Offset(-22.dp.toPx(), y), Offset(-4.dp.toPx(), y), 2.dp.toPx())
+                                searahBaca { drawLine(w.aksen, Offset(-22.dp.toPx(), y), Offset(-4.dp.toPx(), y), 2.dp.toPx()) }
                             }
                         },
                     )
@@ -470,7 +471,7 @@ private fun Bilah(x: Batang, nilai: String, puncak: Double) {
         Box(
             Modifier.padding(top = 6.dp).fillMaxWidth().height(10.dp).drawBehind {
                 val bidang = Size(size.width * (x.jumlah / puncak).toFloat(), size.height)
-                if (x.arsir) gambarArsir(x.warna, Offset.Zero, bidang) else drawRoundRect(x.warna, Offset.Zero, bidang, CornerRadius(size.height / 2))
+                searahBaca { if (x.arsir) gambarArsir(x.warna, Offset.Zero, bidang) else drawRoundRect(x.warna, Offset.Zero, bidang, CornerRadius(size.height / 2)) }
             },
         )
     }

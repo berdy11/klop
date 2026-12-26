@@ -17,19 +17,19 @@
     <!-- Beranda -->
     <string name="beranda_laporan">التقرير</string>
     <string name="beranda_hilang">نقص المكونات هذا الأسبوع</string>
-    <string name="beranda_turun">أقل من الأسبوع الماضي بمقدار %1$s</string>
-    <string name="beranda_naik">أكثر من الأسبوع الماضي بمقدار %1$s</string>
+    <string name="beranda_turun">أقل من الأسبوع الماضي بمقدار \u2068%1$s\u2069</string>
+    <string name="beranda_naik">أكثر من الأسبوع الماضي بمقدار \u2068%1$s\u2069</string>
     <string name="beranda_tetap">مثل الأسبوع الماضي</string>
     <string name="beranda_ini">هذا الأسبوع</string>
     <string name="beranda_jelas">السبب معروف</string>
     <string name="beranda_belum">السبب غير واضح</string>
-    <string name="beranda_cakupan">المكونات المجرودة = %1$s من تكلفة المكونات</string>
+    <string name="beranda_cakupan">المكونات المجرودة = \u2068%1$s\u2069 من تكلفة المكونات</string>
     <string name="beranda_terbesar">أكثر المكونات نقصًا</string>
     <string name="beranda_lainnya">مكونات أخرى</string>
-    <string name="beranda_lebih">ناقص %1$s</string>
+    <string name="beranda_lebih">ناقص \u2068%1$s\u2069</string>
     <string name="beranda_pas">مطابق</string>
     <string name="beranda_petunjuk">الفرق إشارة للتحقق، وليس دليلًا يبرّر خصم راتب أحد.</string>
-    <string name="beranda_grafik">نقص المكونات لكل أسبوع، من الأقدم: %1$s</string>
+    <string name="beranda_grafik">نقص المكونات لكل أسبوع، من الأقدم: \u2068%1$s\u2069</string>
     <string name="status_aman">سليم</string>
     <string name="status_sedang">فرق متوسط</string>
     <string name="status_besar">فرق كبير</string>
@@ -73,18 +73,18 @@
     <string name="hitung_wajib">المكونات المطلوب جردها</string>
     <string name="hitung_riwayat">السجل</string>
     <plurals name="hitung_riwayat_isi">
-        <item quantity="zero">لا مكونات · المبيعات حتى %2$s</item>
-        <item quantity="one">مكون واحد · المبيعات حتى %2$s</item>
-        <item quantity="two">مكونان · المبيعات حتى %2$s</item>
-        <item quantity="few">%1$d مكونات · المبيعات حتى %2$s</item>
-        <item quantity="many">%1$d مكونًا · المبيعات حتى %2$s</item>
-        <item quantity="other">%1$d مكون · المبيعات حتى %2$s</item>
+        <item quantity="zero">لا مكونات · المبيعات حتى \u2068%2$s\u2069</item>
+        <item quantity="one">مكون واحد · المبيعات حتى \u2068%2$s\u2069</item>
+        <item quantity="two">مكونان · المبيعات حتى \u2068%2$s\u2069</item>
+        <item quantity="few">%1$d مكونات · المبيعات حتى \u2068%2$s\u2069</item>
+        <item quantity="many">%1$d مكونًا · المبيعات حتى \u2068%2$s\u2069</item>
+        <item quantity="other">%1$d مكون · المبيعات حتى \u2068%2$s\u2069</item>
     </plurals>
-    <string name="hitung_riwayat_oleh">الجرد من %1$s</string>
+    <string name="hitung_riwayat_oleh">الجرد من \u2068%1$s\u2069</string>
     <string name="hitung_stok_awal">مخزون البداية</string>
     <string name="hitung_lihat">عرض أو تصحيح</string>
     <string name="hitung_lihat_lagi">عرض %1$d أخرى</string>
-    <string name="hitung_per">وحدة العد: %1$s</string>
+    <string name="hitung_per">وحدة العد: \u2068%1$s\u2069</string>
     <string name="hitung_contoh">بعض هذه المكونات أمثلة فقط. القائمة تتبع الوصفات في تبويب المنيو.</string>
     <string name="hitung_pertama_label">لم يُجرد من قبل</string>
     <string name="hitung_pertama">الجرد الأول</string>
@@ -94,22 +94,22 @@
     <string name="hitung_tanpa_bahan_judul">أدخل وصفة صنف واحد أولًا</string>
     <string name="hitung_tanpa_bahan_ket">مكونات الوصفة تُضاف تلقائيًا إلى قائمة الجرد.</string>
     <string name="hitung_diperbarui">تم تحديث الجرد</string>
-    <string name="hitung_dihapus">تم حذف جرد %1$s</string>
+    <string name="hitung_dihapus">تم حذف جرد \u2068%1$s\u2069</string>
     <string name="hitung_hapus">حذف هذا الجرد</string>
-    <string name="hitung_betulkan">%1$s. صحّح أي رقم يبدو خاطئًا.</string>
-    <string name="hitung_sampai">الجرد حتى %1$s</string>
+    <string name="hitung_betulkan">\u2068%1$s\u2069. صحّح أي رقم يبدو خاطئًا.</string>
+    <string name="hitung_sampai">الجرد حتى \u2068%1$s\u2069</string>
     <string name="hitung_isi_satu">أدخل كمية مكون واحد على الأقل</string>
     <string name="hitung_tambah_ket">مخزونه يدخل في الجرد أيضًا. يظهر الفرق بعد إضافة المكون إلى وصفة.</string>
     <string name="hitung_sudah_ada">هذا المكون موجود في القائمة</string>
     <string name="hitung_per_apa">وحدة العد</string>
-    <string name="hitung_isi_kemasan">محتوى كل %1$s</string>
+    <string name="hitung_isi_kemasan">محتوى كل \u2068%1$s\u2069</string>
     <string name="tempat_atur">ترتيب أماكن التخزين</string>
     <string name="tempat_judul">مكان التخزين</string>
     <string name="tempat_ket">مكونات المكان الواحد تُجرد بالتتابع، فلا حاجة إلى الذهاب والعودة.</string>
     <string name="tempat_mana">أي مكان؟</string>
     <string name="tempat_nama">اسم المكان</string>
-    <string name="tempat_isi">ما الموجود في %1$s؟</string>
-    <string name="tempat_sekarang">الآن في %1$s</string>
+    <string name="tempat_isi">ما الموجود في \u2068%1$s\u2069؟</string>
+    <string name="tempat_sekarang">الآن في \u2068%1$s\u2069</string>
     <string name="tempat_sisa">المكونات غير المحددة تُجرد أيضًا، لكن في آخر القائمة.</string>
     <string name="tempat_kurang">اختر المكان أولًا</string>
     <string name="tempat_tersimpan">تم تحديث أماكن التخزين</string>
@@ -118,17 +118,17 @@
         <item>رف المواد الجافة</item>
         <item>الفريزر</item>
     </string-array>
-    <string name="hitung_ikut">أُضيف إلى الجرد: %1$s</string>
-    <string name="hitung_tidak_lagi">خرج من الجرد: %1$s</string>
-    <string name="hitung_hapus_bahan">إيقاف جرد %1$s</string>
+    <string name="hitung_ikut">أُضيف إلى الجرد: \u2068%1$s\u2069</string>
+    <string name="hitung_tidak_lagi">خرج من الجرد: \u2068%1$s\u2069</string>
+    <string name="hitung_hapus_bahan">إيقاف جرد \u2068%1$s\u2069</string>
 
     <!-- Laporan -->
     <string name="siap_label">تم حفظ مخزون البداية</string>
     <string name="siap_utama">تقريرك الأول ينتظر الجرد الثاني</string>
     <string name="siap_ket">حتى ذلك الوقت، سجّل المشتريات والكميات المباعة.</string>
     <string name="siap_judul">المطلوب لحساب الفرق</string>
-    <string name="siap_porsi">الحصص المباعة منذ الجرد الأول: %1$s</string>
-    <string name="siap_porsi_awal">الحصص المسجلة: %1$s. لحساب الفرق، سجّل المبيعات مرة أخرى بعد الجرد الأول.</string>
+    <string name="siap_porsi">الحصص المباعة منذ الجرد الأول: \u2068%1$s\u2069</string>
+    <string name="siap_porsi_awal">الحصص المسجلة: \u2068%1$s\u2069. لحساب الفرق، سجّل المبيعات مرة أخرى بعد الجرد الأول.</string>
     <string name="siap_porsi_kosong">لا مبيعات منذ الجرد الأول</string>
     <string name="siap_belum">لا يوجد بعد</string>
     <string name="siap_resep">الوصفات</string>
@@ -146,26 +146,26 @@
     <string name="siap_kedua">الجرد الثاني</string>
     <string name="siap_sudah">موجود</string>
     <string name="lapor_contoh">هذه بيانات للتوضيح وليست بيانات نشاطك. يظهر تقريرك بعد جرد المخزون مرتين.</string>
-    <string name="lapor_hilang">نقص المكونات %1$s</string>
-    <string name="lapor_turun">أقل من التقرير السابق بمقدار %1$s</string>
-    <string name="lapor_naik">أكثر من التقرير السابق بمقدار %1$s</string>
+    <string name="lapor_hilang">نقص المكونات \u2068%1$s\u2069</string>
+    <string name="lapor_turun">أقل من التقرير السابق بمقدار \u2068%1$s\u2069</string>
+    <string name="lapor_naik">أكثر من التقرير السابق بمقدار \u2068%1$s\u2069</string>
     <string name="lapor_tetap">مثل التقرير السابق</string>
-    <string name="lapor_grafik">نقص المكونات لكل تقرير، من الأقدم: %1$s</string>
+    <string name="lapor_grafik">نقص المكونات لكل تقرير، من الأقدم: \u2068%1$s\u2069</string>
     <string name="lapor_belum_utama">لا يمكن حساب الفرق بعد</string>
     <string name="lapor_belum_ket">سبب كل مكون موضح أدناه.</string>
     <string name="lapor_periksa">تأكد من تسجيل المبيعات بين الجردين.</string>
-    <string name="lapor_hari_kosong">لا مبيعات مسجلة في %1$s. إذا كان المحل مفتوحًا، فسجّلها أولًا حتى لا يظهر الفرق أكبر من الواقع.</string>
-    <string name="lapor_hari_kosong_singkat">لا مبيعات مسجلة في %1$s.</string>
-    <string name="lapor_tanpa_resep">أصناف مباعة بلا وصفة: %1$s. مكوناتها لا تدخل في الحساب بعد.</string>
+    <string name="lapor_hari_kosong">لا مبيعات مسجلة في \u2068%1$s\u2069. إذا كان المحل مفتوحًا، فسجّلها أولًا حتى لا يظهر الفرق أكبر من الواقع.</string>
+    <string name="lapor_hari_kosong_singkat">لا مبيعات مسجلة في \u2068%1$s\u2069.</string>
+    <string name="lapor_tanpa_resep">أصناف مباعة بلا وصفة: \u2068%1$s\u2069. مكوناتها لا تدخل في الحساب بعد.</string>
     <string name="lapor_resep_contoh">بعض الوصفات ما زالت أمثلة. عدّل المقادير ليكون الفرق دقيقًا.</string>
     <string name="lapor_dibagi">بعض إجماليات المبيعات تتجاوز تاريخ الجرد، لذلك قُسمت بالتساوي على الأيام (تقدير).</string>
-    <string name="lapor_dan_lain">%1$s، و%2$d غيرها</string>
+    <string name="lapor_dan_lain">\u2068%1$s\u2069، و%2$d غيرها</string>
     <string name="lapor_buka_menu">فتح المنيو</string>
     <string name="lapor_semua">كل المكونات</string>
     <string name="lapor_lihat_semua">عرض كل المكونات (%1$d)</string>
     <string name="periode_judul">فترة التقرير</string>
     <string name="periode_ket">تُحسب من جرد إلى الجرد الذي يليه.</string>
-    <string name="periode_nama">فترة التقرير %1$s</string>
+    <string name="periode_nama">فترة التقرير \u2068%1$s\u2069</string>
     <string name="periode_ubah">تغيير الفترة</string>
     <string name="periode_terbaru">أحدث تقرير</string>
     <string name="periode_sebelumnya">التقرير السابق</string>
@@ -173,21 +173,21 @@
     <string name="periode_semua">الكل، عدد التقارير: %1$d</string>
     <string name="periode_kalender_ket">اضغط على أي تاريخ لتحديد فترته كاملة.</string>
     <plurals name="periode_ringkas">
-        <item quantity="zero">%1$s، لا تقارير</item>
-        <item quantity="one">%1$s، تقرير واحد</item>
-        <item quantity="two">%1$s، تقريران</item>
-        <item quantity="few">%1$s، %2$d تقارير</item>
-        <item quantity="many">%1$s، %2$d تقريرًا</item>
-        <item quantity="other">%1$s، %2$d تقرير</item>
+        <item quantity="zero">\u2068%1$s\u2069، لا تقارير</item>
+        <item quantity="one">\u2068%1$s\u2069، تقرير واحد</item>
+        <item quantity="two">\u2068%1$s\u2069، تقريران</item>
+        <item quantity="few">\u2068%1$s\u2069، %2$d تقارير</item>
+        <item quantity="many">\u2068%1$s\u2069، %2$d تقريرًا</item>
+        <item quantity="other">\u2068%1$s\u2069، %2$d تقرير</item>
     </plurals>
     <string name="periode_perpanjang">اضغط على تاريخ آخر لتمديد الفترة.</string>
-    <string name="periode_turun">أقل بمقدار %1$s من التقارير السابقة (%2$d)</string>
-    <string name="periode_naik">أكثر بمقدار %1$s من التقارير السابقة (%2$d)</string>
+    <string name="periode_turun">أقل بمقدار \u2068%1$s\u2069 من التقارير السابقة (%2$d)</string>
+    <string name="periode_naik">أكثر بمقدار \u2068%1$s\u2069 من التقارير السابقة (%2$d)</string>
     <string name="periode_tetap">مثل التقارير السابقة (%1$d)</string>
     <string name="periode_gabungan">هذه الفترة تجمع عدة تقارير، من أول مخزون بداية إلى آخر مخزون نهاية. قد يختلف الإجمالي قليلًا عن مجموع التقارير.</string>
-    <string name="lapor_kurang">الاستخدام أقل من الوصفات بمقدار %1$s. راجع المشتريات والجرد.</string>
+    <string name="lapor_kurang">الاستخدام أقل من الوصفات بمقدار \u2068%1$s\u2069. راجع المشتريات والجرد.</string>
     <string name="lapor_belum_bisa">لا يمكن المقارنة بعد</string>
-    <string name="lapor_cakupan">المكونات المجرودة = %1$s من تكلفة المكونات المسجلة (تقدير)</string>
+    <string name="lapor_cakupan">المكونات المجرودة = \u2068%1$s\u2069 من تكلفة المكونات المسجلة (تقدير)</string>
     <string name="lapor_kalibrasi">ما زال Kloply يتعرّف على المعتاد في نشاطك. في أول أربعة تقارير يكون الحد 10%، وهو رقم مبدئي من Kloply وليس معيارًا عامًا.</string>
     <string name="rincian_hilang">نقص المكونات</string>
     <string name="rincian_hilang_kata">ناقص</string>
@@ -195,21 +195,21 @@
     <string name="rincian_batang_seharusnya">المفترض</string>
     <string name="rincian_batang_sebenarnya">الفعلي</string>
     <string name="rincian_batang_terbuang">هدر مسجل</string>
-    <string name="rincian_selisih">الفرق: أكثر بمقدار %1$s · %2$s</string>
-    <string name="hitung_terakhir">آخر جرد %1$s</string>
+    <string name="rincian_selisih">الفرق: أكثر بمقدار \u2068%1$s\u2069 · \u2068%2$s\u2069</string>
+    <string name="hitung_terakhir">آخر جرد \u2068%1$s\u2069</string>
     <string name="rincian_kurang_label">أقل من الوصفات</string>
     <string name="rincian_kurang">الاستخدام أقل من المفترض، لذلك لا يُحسب نقصًا. السبب غالبًا تسجيل غير مكتمل.</string>
-    <string name="rincian_lebih">الاستخدام أكثر من المفترض بمقدار %1$s.</string>
+    <string name="rincian_lebih">الاستخدام أكثر من المفترض بمقدار \u2068%1$s\u2069.</string>
     <string name="rincian_pas">مطابق للمبيعات والوصفات.</string>
-    <string name="rincian_biasanya">الجزء غير الواضح سببه يساوي %1$s من المفترض. المعتاد في نشاطك %2$s.</string>
-    <string name="rincian_batas_awal">الجزء غير الواضح سببه يساوي %1$s من المفترض. الحد المبدئي %2$s، وهو رقم من Kloply وليس معيارًا عامًا.</string>
-    <string name="rincian_terbuang">هدر مسجل، %1$s</string>
+    <string name="rincian_biasanya">الجزء غير الواضح سببه يساوي \u2068%1$s\u2069 من المفترض. المعتاد في نشاطك \u2068%2$s\u2069.</string>
+    <string name="rincian_batas_awal">الجزء غير الواضح سببه يساوي \u2068%1$s\u2069 من المفترض. الحد المبدئي \u2068%2$s\u2069، وهو رقم من Kloply وليس معيارًا عامًا.</string>
+    <string name="rincian_terbuang">هدر مسجل، \u2068%1$s\u2069</string>
     <string name="rincian_dipakai">استخدام داخلي</string>
     <string name="rincian_bukan_hilang">لا يُحسب نقصًا</string>
     <string name="rincian_jejak">السجلات المحسوبة</string>
-    <string name="rincian_masuk">يدخل في تقرير %1$s</string>
+    <string name="rincian_masuk">يدخل في تقرير \u2068%1$s\u2069</string>
     <string name="rincian_hapus">حذف هذا السجل</string>
-    <string name="cara_semua">كل المكونات، %1$s</string>
+    <string name="cara_semua">كل المكونات، \u2068%1$s\u2069</string>
     <string name="cara_semua_jelas">تالف أو منسكب أو خطأ في التحضير</string>
     <string name="cara_semua_belum">أكثر من المفترض، بلا تسجيل</string>
     <string name="cara_banding">للمقارنة</string>
@@ -219,7 +219,7 @@
     <string name="cara_bukan_ket">وجبات الموظفين والعروض والتذوق</string>
     <string name="cara_tahu">معلومات مفيدة</string>
     <string name="cara_harga_ket">السعر هو متوسط سعر مخزون البداية ومشتريات الفترة نفسها.</string>
-    <string name="cara_cakupan">المكونات المجرودة تغطي %1$s من تكلفة المكونات المسجلة (تقدير).</string>
+    <string name="cara_cakupan">المكونات المجرودة تغطي \u2068%1$s\u2069 من تكلفة المكونات المسجلة (تقدير).</string>
     <string name="cara_status">ألوان الحالة تتبع المعتاد في نشاطك أنت. الحدود من قواعد Kloply وليست معيارًا عامًا.</string>
     <string name="cara_buka">عرض طريقة الحساب</string>
     <string name="cara_judul">طريقة الحساب</string>
@@ -229,9 +229,9 @@
     <string name="cara_seharusnya_ket">من الأصناف المباعة ومقادير الوصفات</string>
     <string name="cara_awal">مخزون البداية</string>
     <string name="cara_akhir">مخزون النهاية</string>
-    <string name="cara_di_wadah">يشمل %1$s في %2$s</string>
-    <string name="cara_awal_wadah">مخزون البداية في %1$s</string>
-    <string name="cara_akhir_wadah">مخزون النهاية في %1$s</string>
+    <string name="cara_di_wadah">يشمل \u2068%1$s\u2069 في \u2068%2$s\u2069</string>
+    <string name="cara_awal_wadah">مخزون البداية في \u2068%1$s\u2069</string>
+    <string name="cara_akhir_wadah">مخزون النهاية في \u2068%1$s\u2069</string>
     <plurals name="cara_kali">
         <item quantity="zero">لا مشتريات</item>
         <item quantity="one">عملية شراء واحدة</item>
@@ -242,7 +242,7 @@
     </plurals>
     <string name="cara_terpakai">الاستخدام</string>
     <string name="cara_jumlah">المفترض</string>
-    <string name="cara_porsi">%1$s حصة × %2$s</string>
+    <string name="cara_porsi">\u2068%1$s\u2069 حصة × \u2068%2$s\u2069</string>
     <plurals name="cara_menu_lain">
         <item quantity="zero">لا أصناف أخرى</item>
         <item quantity="one">صنف آخر</item>
@@ -256,9 +256,9 @@
     <string name="cara_kurang">أقل</string>
     <string name="cara_kurang_ket">الاستخدام الأقل من المفترض لا يُحسب نقصًا</string>
     <string name="cara_rupiah">القيمة المالية</string>
-    <string name="cara_rupiah_ket">متوسط سعر مخزون البداية والمشتريات، %1$s</string>
-    <string name="cara_harga">%1$s لكل %2$s</string>
-    <string name="cara_kali_harga">%1$s × %2$s</string>
+    <string name="cara_rupiah_ket">متوسط سعر مخزون البداية والمشتريات، \u2068%1$s\u2069</string>
+    <string name="cara_harga">\u2068%1$s\u2069 لكل \u2068%2$s\u2069</string>
+    <string name="cara_kali_harga">\u2068%1$s\u2069 × \u2068%2$s\u2069</string>
 
     <!-- Kemungkinan sebab -->
     <string name="sebab_judul">السبب المحتمل</string>
@@ -285,9 +285,9 @@
     <string name="sebab_hitung_isi">مخزون البداية أقل من الواقع، أو مخزون النهاية أكبر منه. يمكن تصحيح الجرد القديم.</string>
     <string name="sebab_porsi">الحصص أصغر من الوصفة</string>
     <string name="sebab_porsi_isi">زِن هذا المكون لـ 3 حصص محضّرة كالمعتاد، ثم قارن بالوصفة.</string>
-    <string name="sebab_buka_resep">فتح وصفة %1$s</string>
+    <string name="sebab_buka_resep">فتح وصفة \u2068%1$s\u2069</string>
     <string name="sebab_buka_hitung">فتح جرد المخزون</string>
-    <string name="rincian_lonjakan">الهدر المسجل أعلى بكثير من المعتاد: %1$s، والمعتاد نحو %2$s. راجع السجلات أدناه، فقد يكون فيها خطأ كتابة.</string>
+    <string name="rincian_lonjakan">الهدر المسجل أعلى بكثير من المعتاد: \u2068%1$s\u2069، والمعتاد نحو \u2068%2$s\u2069. راجع السجلات أدناه، فقد يكون فيها خطأ كتابة.</string>
 
     <!-- Catatan tim -->
     <string name="tim_judul">ملاحظة للفريق</string>
@@ -315,57 +315,57 @@
     <string name="ubah_hitung">جرد المخزون</string>
     <string name="ubah_jual">المبيعات</string>
     <string name="ubah_catatan">السجلات</string>
-    <string name="ubah_jadi">%1$s: من %2$s إلى %3$s</string>
-    <string name="ubah_hapus">تم حذف %1$s: %2$s</string>
+    <string name="ubah_jadi">\u2068%1$s\u2069: من \u2068%2$s\u2069 إلى \u2068%3$s\u2069</string>
+    <string name="ubah_hapus">تم حذف \u2068%1$s\u2069: \u2068%2$s\u2069</string>
 
     <!-- Uji takar -->
     <string name="uji_judul">فحص المقدار</string>
     <string name="uji_ajak">زِن هذا المكون لـ 3 حصص محضّرة كالمعتاد، ثم انظر هل يطابق الوصفة.</string>
-    <string name="uji_ket">حضّر بضع حصص كالمعتاد. زِن الكمية المستخدمة من %1$s في كل حصة.</string>
+    <string name="uji_ket">حضّر بضع حصص كالمعتاد. زِن الكمية المستخدمة من \u2068%1$s\u2069 في كل حصة.</string>
     <string name="uji_menu">لأي صنف؟</string>
-    <string name="uji_porsi">الحصة %1$d (%2$s)</string>
+    <string name="uji_porsi">الحصة %1$d (\u2068%2$s\u2069)</string>
     <string name="uji_lebih">وزن 3 حصص أخرى لتأكيد النتيجة</string>
     <string name="uji_kurang">أدخل وزن 3 حصص على الأقل</string>
     <string name="uji_kurang_menu">اختر الصنف أولًا</string>
-    <string name="uji_jauh">الحصة %1$d بعيدة عن البقية. هل %2$s صحيح؟</string>
-    <string name="uji_rata">المتوسط %1$s. المكتوب في الوصفة %2$s.</string>
-    <string name="uji_rata_saja">المتوسط %1$s. لا يوجد مقدار في الوصفة بعد.</string>
+    <string name="uji_jauh">الحصة %1$d بعيدة عن البقية. هل \u2068%2$s\u2069 صحيح؟</string>
+    <string name="uji_rata">المتوسط \u2068%1$s\u2069. المكتوب في الوصفة \u2068%2$s\u2069.</string>
+    <string name="uji_rata_saja">المتوسط \u2068%1$s\u2069. لا يوجد مقدار في الوصفة بعد.</string>
     <string name="uji_tersimpan">تم حفظ فحص المقدار. الوصفة لم تتغير.</string>
     <string name="uji_sama">مطابق للوصفة</string>
-    <string name="uji_resep">المكتوب في الوصفة %1$s</string>
+    <string name="uji_resep">المكتوب في الوصفة \u2068%1$s\u2069</string>
     <string name="uji_belum_resep">لا يوجد مقدار في الوصفة بعد</string>
-    <string name="uji_kapan">%1$s، متوسط الحصص (%2$d)</string>
+    <string name="uji_kapan">\u2068%1$s\u2069، متوسط الحصص (%2$d)</string>
     <string name="uji_mulai">بدء فحص المقدار</string>
     <string name="uji_lagi">إعادة الفحص</string>
-    <string name="uji_pakai">استخدام %1$s في الوصفة</string>
-    <string name="uji_dipakai">المقدار في وصفة %1$s أصبح %2$s</string>
+    <string name="uji_pakai">استخدام \u2068%1$s\u2069 في الوصفة</string>
+    <string name="uji_dipakai">المقدار في وصفة \u2068%1$s\u2069 أصبح \u2068%2$s\u2069</string>
     <string name="belum_dua_kali">لم يُجرد مخزون البداية أو مخزون النهاية</string>
-    <string name="belum_wadah">لم يُجرد مخزون %1$s مرتين، وهذا المكون يدخل فيه</string>
-    <string name="belum_resep">الكمية المستخدمة %1$s. لا يوجد المكون في أي وصفة بعد، فلا يمكن مقارنته</string>
-    <string name="belum_bertambah">زاد المخزون بمقدار %1$s. هل توجد مشتريات لم تُسجَّل؟</string>
-    <string name="belum_penjualan">الكمية المستخدمة %1$s، لكن لا مبيعات بعد للأصناف التي تحتوي هذا المكون</string>
+    <string name="belum_wadah">لم يُجرد مخزون \u2068%1$s\u2069 مرتين، وهذا المكون يدخل فيه</string>
+    <string name="belum_resep">الكمية المستخدمة \u2068%1$s\u2069. لا يوجد المكون في أي وصفة بعد، فلا يمكن مقارنته</string>
+    <string name="belum_bertambah">زاد المخزون بمقدار \u2068%1$s\u2069. هل توجد مشتريات لم تُسجَّل؟</string>
+    <string name="belum_penjualan">الكمية المستخدمة \u2068%1$s\u2069، لكن لا مبيعات بعد للأصناف التي تحتوي هذا المكون</string>
     <string name="belum_satuan">الوحدة في السجلات مختلفة عن عبوة هذا المكون</string>
-    <string name="belum_harga">أكثر من الوصفة بمقدار %1$s، لكن السعر غير مدخل</string>
+    <string name="belum_harga">أكثر من الوصفة بمقدار \u2068%1$s\u2069، لكن السعر غير مدخل</string>
     <string name="belum_harga_pas">السعر غير مدخل</string>
 
     <!-- Mengisi hitungan -->
     <string name="batas_judul">المبيعات الداخلة في هذا الجرد</string>
     <string name="batas_hari_ini">حتى اليوم</string>
     <string name="batas_kemarin">حتى أمس</string>
-    <string name="batas_ket_hari_ini">للجرد بعد إغلاق المحل، %1$s.</string>
-    <string name="batas_ket_kemarin">للجرد قبل فتح المحل من جديد. آخر مبيعات محسوبة: %1$s.</string>
-    <string name="batas_ganti">يوجد جرد حتى %1$s. ما تُدخله الآن يحل محل أرقامه القديمة.</string>
+    <string name="batas_ket_hari_ini">للجرد بعد إغلاق المحل، \u2068%1$s\u2069.</string>
+    <string name="batas_ket_kemarin">للجرد قبل فتح المحل من جديد. آخر مبيعات محسوبة: \u2068%1$s\u2069.</string>
+    <string name="batas_ganti">يوجد جرد حتى \u2068%1$s\u2069. ما تُدخله الآن يحل محل أرقامه القديمة.</string>
     <string name="isi_tutup">حفظ وإغلاق</string>
     <string name="isi_pilih">اختيار مكون</string>
     <string name="isi_dari">%1$d من %2$d</string>
     <string name="isi_sudah">المكونات المجرودة: %1$d من أصل %2$d</string>
     <string name="isi_tersimpan">المكونات المحفوظة: %1$d. يمكن المتابعة في أي وقت.</string>
-    <string name="isi_dalam">وحدة العد: %1$s · احسب الموجود في كل الأماكن</string>
+    <string name="isi_dalam">وحدة العد: \u2068%1$s\u2069 · احسب الموجود في كل الأماكن</string>
     <string name="isi_ketuk">اضغط على الرقم للكتابة</string>
-    <string name="isi_nol">انتهى، 0 %1$s</string>
-    <string name="isi_yakin">هل %1$s صحيح؟ الجرد السابق %2$s.</string>
+    <string name="isi_nol">انتهى، 0 \u2068%1$s\u2069</string>
+    <string name="isi_yakin">هل \u2068%1$s\u2069 صحيح؟ الجرد السابق \u2068%2$s\u2069.</string>
     <string name="isi_salah">أدخل رقمًا، مثل 1.5</string>
-    <string name="isi_jumlah">كمية %1$s (%2$s)</string>
+    <string name="isi_jumlah">كمية \u2068%1$s\u2069 (\u2068%2$s\u2069)</string>
     <string name="isi_kurang">إنقاص واحد</string>
     <string name="isi_tambah">إضافة واحد</string>
     <string name="isi_seperempat">إضافة ربع</string>
@@ -373,19 +373,19 @@
     <string name="isi_tigaperempat">إضافة ثلاثة أرباع</string>
     <string name="isi_utuh">كامل</string>
     <string name="isi_habis">انتهى المخزون</string>
-    <string name="isi_jadi_nol">كمية %1$s أصبحت 0</string>
+    <string name="isi_jadi_nol">كمية \u2068%1$s\u2069 أصبحت 0</string>
     <string name="isi_tempat_lain">في مكان آخر</string>
     <string name="isi_tempat_bawaan">مكان آخر</string>
-    <string name="isi_gabungan">%1$s هنا + %2$s في %3$s = %4$s</string>
+    <string name="isi_gabungan">\u2068%1$s\u2069 هنا + \u2068%2$s\u2069 في \u2068%3$s\u2069 = \u2068%4$s\u2069</string>
     <string name="isi_sebelumnya">السابق</string>
     <string name="isi_tahan">اضغط مطولًا على الزر للتسريع</string>
     <string name="isi_lewati">تخطي الآن</string>
     <string name="isi_belum">لم يُجرد بعد</string>
     <string name="lain_judul">موجود في مكان آخر</string>
-    <string name="lain_isi">%1$s هنا: %2$s</string>
+    <string name="lain_isi">\u2068%1$s\u2069 هنا: \u2068%2$s\u2069</string>
     <string name="lain_tempat">المكان (اختياري)</string>
     <string name="lain_tempat_contoh">مثال: المستودع</string>
-    <string name="lain_jumlah">الكمية هناك (%1$s)</string>
+    <string name="lain_jumlah">الكمية هناك (\u2068%1$s\u2069)</string>
     <string name="lain_jumlah_contoh">مثال: 1.5</string>
     <string name="lain_kurang">أدخل الكمية أولًا</string>
     <string name="lain_tambahkan">إضافة</string>
@@ -414,27 +414,27 @@
         <item quantity="many">%1$d مكونًا، نحو %2$d د. لا تدخل النتيجة في التقرير إلا بعد اعتمادك.</item>
         <item quantity="other">%1$d مكون، نحو %2$d د. لا تدخل النتيجة في التقرير إلا بعد اعتمادك.</item>
     </plurals>
-    <string name="link_masih">هذا هو الرابط نفسه، صالح حتى %1$s. يمكن إرساله إلى أكثر من شخص.</string>
+    <string name="link_masih">هذا هو الرابط نفسه، صالح حتى \u2068%1$s\u2069. يمكن إرساله إلى أكثر من شخص.</string>
     <string name="link_berubah">تغيرت قائمة المكونات بعد إنشاء هذا الرابط. إذا احتاج الموظفون إلى القائمة الجديدة، فألغِ هذا الرابط أولًا.</string>
     <string name="link_proses">جارٍ إنشاء الرابط…</string>
     <string name="link_salin">نسخ الرابط</string>
     <string name="link_disalin">تم نسخ الرابط</string>
     <string name="link_putus">لا يوجد اتصال بالإنترنت. إنشاء رابط الجرد يحتاج إلى الإنترنت. حاول مرة أخرى عند توفر الشبكة.</string>
     <string name="link_tanpa_aplikasi">لا يوجد تطبيق لإرسال الرسائل. يمكن نسخ الرابط بدلًا من ذلك.</string>
-    <string name="link_untuk">" في %1$s"</string>
-    <string name="link_pesan">مرحبًا، نرجو جرد المخزون%1$s. عدد المكونات: %2$d، والوقت التقريبي بالدقائق: %3$d. افتح هذا الرابط من هاتفك:\n%4$s\n\nصالح حتى %5$s.</string>
+    <string name="link_untuk">" في \u2068%1$s\u2069"</string>
+    <string name="link_pesan">مرحبًا، نرجو جرد المخزون\u2068%1$s\u2069. عدد المكونات: %2$d، والوقت التقريبي بالدقائق: %3$d. افتح هذا الرابط من هاتفك:\n\u2068%4$s\u2069\n\nصالح حتى \u2068%5$s\u2069.</string>
     <string name="link_aktif">رابط الجرد فعّال</string>
-    <string name="link_sampai">حتى %1$s</string>
+    <string name="link_sampai">حتى \u2068%1$s\u2069</string>
     <string name="link_batal">إلغاء</string>
     <string name="link_batal_judul">إلغاء رابط الجرد؟</string>
     <string name="link_batal_isi">من لديه هذا الرابط لن يتمكن من إرسال جرد جديد. الجرد الذي وصل يبقى محفوظًا.</string>
     <string name="link_batal_tombol">إلغاء الرابط</string>
     <string name="link_dibatalkan">لم يعد الرابط صالحًا</string>
     <string name="link_dibatalkan_nanti">يتوقف الرابط فور اتصال هذا الهاتف بالإنترنت</string>
-    <string name="sebut_dua">%1$s و%2$s</string>
-    <string name="sebut_banyak">%1$s و%2$s</string>
+    <string name="sebut_dua">\u2068%1$s\u2069 و\u2068%2$s\u2069</string>
+    <string name="sebut_banyak">\u2068%1$s\u2069 و\u2068%2$s\u2069</string>
     <string name="setuju_karyawan">الموظفون</string>
-    <string name="setuju_judul">جرد %1$s</string>
+    <string name="setuju_judul">جرد \u2068%1$s\u2069</string>
     <string name="setuju_tanpa_nama">جرد الموظفين</string>
     <string name="setuju_banyak">وصل أكثر من جرد (%1$d)</string>
     <plurals name="setuju_menunggu">
@@ -445,16 +445,16 @@
         <item quantity="many">بانتظار الاعتماد · %1$d مكونًا</item>
         <item quantity="other">بانتظار الاعتماد · %1$d مكون</item>
     </plurals>
-    <string name="setuju_menunggu_banyak">من %1$s. اختر ما تريد اعتماده.</string>
-    <string name="setuju_info">الجرد من %1$s عبر الرابط، دون رؤية الجرد السابق.</string>
-    <string name="setuju_info_banyak">الرابط نفسه وصل منه جرد من %1$s. اختر ما يدخل في التقرير.</string>
+    <string name="setuju_menunggu_banyak">من \u2068%1$s\u2069. اختر ما تريد اعتماده.</string>
+    <string name="setuju_info">الجرد من \u2068%1$s\u2069 عبر الرابط، دون رؤية الجرد السابق.</string>
+    <string name="setuju_info_banyak">الرابط نفسه وصل منه جرد من \u2068%1$s\u2069. اختر ما يدخل في التقرير.</string>
     <plurals name="setuju_saat">
-        <item quantity="zero">%1$s: %2$s، لا مكونات</item>
-        <item quantity="one">%1$s: %2$s، مكون واحد</item>
-        <item quantity="two">%1$s: %2$s، مكونان</item>
-        <item quantity="few">%1$s: %2$s، %3$d مكونات</item>
-        <item quantity="many">%1$s: %2$s، %3$d مكونًا</item>
-        <item quantity="other">%1$s: %2$s، %3$d مكون</item>
+        <item quantity="zero">\u2068%1$s\u2069: \u2068%2$s\u2069، لا مكونات</item>
+        <item quantity="one">\u2068%1$s\u2069: \u2068%2$s\u2069، مكون واحد</item>
+        <item quantity="two">\u2068%1$s\u2069: \u2068%2$s\u2069، مكونان</item>
+        <item quantity="few">\u2068%1$s\u2069: \u2068%2$s\u2069، %3$d مكونات</item>
+        <item quantity="many">\u2068%1$s\u2069: \u2068%2$s\u2069، %3$d مكونًا</item>
+        <item quantity="other">\u2068%1$s\u2069: \u2068%2$s\u2069، %3$d مكون</item>
     </plurals>
     <plurals name="setuju_kosong">
         <item quantity="zero">كل المكونات مجرودة.</item>
@@ -464,24 +464,24 @@
         <item quantity="many">%1$d مكونًا لم تُجرد بعد، ولا تُحسب 0.</item>
         <item quantity="other">%1$d مكون لم تُجرد بعد، ولا تُحسب 0.</item>
     </plurals>
-    <string name="setuju_ganti">يوجد جرد حتى %1$s. ما تعتمده الآن يحل محل أرقامه القديمة.</string>
-    <string name="setuju_jauh">بعيد عن الجرد السابق، %1$s. ربما خطأ كتابة.</string>
-    <string name="setuju_lalu">الجرد السابق %1$s</string>
+    <string name="setuju_ganti">يوجد جرد حتى \u2068%1$s\u2069. ما تعتمده الآن يحل محل أرقامه القديمة.</string>
+    <string name="setuju_jauh">بعيد عن الجرد السابق، \u2068%1$s\u2069. ربما خطأ كتابة.</string>
+    <string name="setuju_lalu">الجرد السابق \u2068%1$s\u2069</string>
     <string name="setuju_beda">الاختلافات</string>
     <string name="setuju_beda_ket">إذا جرد كل شخص جزءًا، فاختر “المجموع”.</string>
-    <string name="setuju_dijumlah">المجموع: %1$s</string>
+    <string name="setuju_dijumlah">المجموع: \u2068%1$s\u2069</string>
     <string name="setuju_tulis">كتابة رقم آخر</string>
-    <string name="setuju_angkamu">رقمك: %1$s</string>
+    <string name="setuju_angkamu">رقمك: \u2068%1$s\u2069</string>
     <string name="setuju_betulkan">تصحيح الرقم</string>
     <string name="setuju_betulkan_ket">يوجد خطأ كتابة؟ اضغط على المكون لتصحيحه.</string>
-    <string name="setuju_dibetulkan">صحّحت الرقم، وكان %1$s</string>
+    <string name="setuju_dibetulkan">صحّحت الرقم، وكان \u2068%1$s\u2069</string>
     <string name="setuju_ditulis">أدخلت الرقم بنفسك</string>
-    <string name="setuju_angka_karyawan">جرد الموظفين %1$s</string>
+    <string name="setuju_angka_karyawan">جرد الموظفين \u2068%1$s\u2069</string>
     <string name="setuju_angka_kosong">لم يجرده الموظفون</string>
     <string name="setuju_isi_angka">أدخل الكمية أولًا</string>
     <string name="setuju_jauh_lalu">بعيد عن الجرد السابق. ربما خطأ كتابة.</string>
     <string name="setuju_pakai">استخدام هذا الرقم</string>
-    <string name="setuju_kembalikan">العودة إلى %1$s</string>
+    <string name="setuju_kembalikan">العودة إلى \u2068%1$s\u2069</string>
     <string name="setuju_kosongkan">مسح الرقم</string>
     <string name="setuju_semua">استخدام كل الأرقام من</string>
     <string name="setuju_lainnya">مكونات أخرى</string>
@@ -497,13 +497,13 @@
     <string name="setuju_tombol">اعتماد الجرد</string>
     <string name="setuju_ulang">طلب إعادة الجرد</string>
     <string name="setuju_ulang_ket">الجرد الذي وصل لن يُستخدم. يعيد الموظفون الجرد من البداية عبر رابط جديد.</string>
-    <string name="setuju_jadi">تم اعتماد جرد %1$s</string>
+    <string name="setuju_jadi">تم اعتماد جرد \u2068%1$s\u2069</string>
     <string name="setuju_jadi_tanpa_nama">تم اعتماد جرد الموظفين</string>
     <string name="setuju_baru">وصلت أرقام جديدة الآن من هاتف الموظف. يُرجى مراجعتها مرة أخرى.</string>
     <string name="panggilan_judul">أسماء الموظفين</string>
     <string name="panggilan_ket">الأسماء المحذوفة لا تظهر في السجل، لكن الجرد يبقى محفوظًا. هذه الأسماء محفوظة على هذا الهاتف فقط.</string>
-    <string name="panggilan_hapus">حذف الاسم %1$s</string>
-    <string name="panggilan_dihapus">تم حذف الاسم %1$s</string>
+    <string name="panggilan_hapus">حذف الاسم \u2068%1$s\u2069</string>
+    <string name="panggilan_dihapus">تم حذف الاسم \u2068%1$s\u2069</string>
 
     <!-- Catat -->
     <string name="jenis_belanja">مشتريات</string>
@@ -517,7 +517,7 @@
     <string name="catat_terbuang_judul">هدر أو استخدام داخلي</string>
     <string name="catat_terbuang_ket">يُحسب نقصًا، لكن سببه معروف</string>
     <string name="catat_dipakai_ket">استخدام داخلي، لا يُحسب نقصًا</string>
-    <string name="catat_terbuang_jenis">هدر، %1$s</string>
+    <string name="catat_terbuang_jenis">هدر، \u2068%1$s\u2069</string>
     <string name="catat_hari">اليوم</string>
     <string name="catat_belanja">المشتريات</string>
     <string name="catat_terbuang">الهدر</string>
@@ -529,11 +529,11 @@
     <string name="catat_kosong_terbuang">تالف أو انسكاب أو خطأ تحضير؟ اختر السبب أعلاه.</string>
     <string name="catat_tanpa_harga">لا يوجد سعر بعد</string>
     <string name="catat_ubah">تعديل السجل</string>
-    <string name="catat_hapus">حذف سجل %1$s</string>
-    <string name="catat_dihapus">تم حذف سجل %1$s</string>
+    <string name="catat_hapus">حذف سجل \u2068%1$s\u2069</string>
+    <string name="catat_dihapus">تم حذف سجل \u2068%1$s\u2069</string>
     <string name="catat_diperbarui">تم تحديث السجل</string>
-    <string name="catat_tersimpan">تم تسجيل %1$s: %2$s</string>
-    <string name="catat_belanja_tersimpan">تم تسجيل شراء %1$s: %2$s</string>
+    <string name="catat_tersimpan">تم تسجيل \u2068%1$s\u2069: \u2068%2$s\u2069</string>
+    <string name="catat_belanja_tersimpan">تم تسجيل شراء \u2068%1$s\u2069: \u2068%2$s\u2069</string>
     <plurals name="catat_banyak_tersimpan">
         <item quantity="zero">لم يُحفظ أي سجل</item>
         <item quantity="one">تم حفظ سجل واحد</item>
@@ -552,10 +552,10 @@
     <string name="catat_satuan">وحدة العد</string>
     <string name="catat_jumlah">الكمية</string>
     <string name="catat_lagi">حفظ وتسجيل آخر</string>
-    <string name="catat_simpan_total">حفظ، %1$s</string>
-    <string name="catat_tercatat">تم التسجيل (%1$d): %2$s</string>
-    <string name="terbuang_judul">تسجيل هدر: %1$s</string>
-    <string name="dipakai_judul">تسجيل: %1$s</string>
+    <string name="catat_simpan_total">حفظ، \u2068%1$s\u2069</string>
+    <string name="catat_tercatat">تم التسجيل (%1$d): \u2068%2$s\u2069</string>
+    <string name="terbuang_judul">تسجيل هدر: \u2068%1$s\u2069</string>
+    <string name="dipakai_judul">تسجيل: \u2068%1$s\u2069</string>
     <string name="belanja_judul">شراء سريع</string>
     <string name="belanja_ket">بآخر سعر</string>
     <string name="rutin_judul">مشتريات معتادة</string>
@@ -571,8 +571,8 @@
     <string name="rutin_harga">بأسعار آخر شراء. إذا تغيّر سعر، فصحّحه من القائمة في التسجيل.</string>
     <string name="rutin_lewati">لم يُشترَ هذه المرة</string>
     <string name="rutin_kurang">حدد مكونًا واحدًا على الأقل</string>
-    <string name="rutin_keluarkan">إزالة %1$s من المشتريات المعتادة</string>
-    <string name="rutin_dikeluarkan">تمت إزالة %1$s من المشتريات المعتادة</string>
+    <string name="rutin_keluarkan">إزالة \u2068%1$s\u2069 من المشتريات المعتادة</string>
+    <string name="rutin_dikeluarkan">تمت إزالة \u2068%1$s\u2069 من المشتريات المعتادة</string>
     <string name="rutin_ikut">إضافة إلى المشتريات المعتادة</string>
     <string name="rutin_ikut_ket">في المرة القادمة يكفي وضع علامة</string>
     <string name="tanggal_judul">التاريخ</string>
@@ -580,12 +580,12 @@
     <string name="belanja_bahan">المكون</string>
     <string name="belanja_jumlah">عدد العبوات</string>
     <string name="belanja_total">الإجمالي في الفاتورة</string>
-    <string name="belanja_total_contoh">مثال: %1$s</string>
-    <string name="harga_per">%1$s لكل %2$s</string>
-    <string name="harga_naik">أعلى من آخر شراء بنسبة %1$d%%، وكان %2$s لكل %3$s.</string>
-    <string name="harga_jauh">بعيد عن آخر شراء، وكان %1$s لكل %2$s.</string>
+    <string name="belanja_total_contoh">مثال: \u2068%1$s\u2069</string>
+    <string name="harga_per">\u2068%1$s\u2069 لكل \u2068%2$s\u2069</string>
+    <string name="harga_naik">أعلى من آخر شراء بنسبة %1$d%%، وكان \u2068%2$s\u2069 لكل \u2068%3$s\u2069.</string>
+    <string name="harga_jauh">بعيد عن آخر شراء، وكان \u2068%1$s\u2069 لكل \u2068%2$s\u2069.</string>
     <string name="harga_kecil">الإجمالي صغير جدًا. هل ينقصه صفر؟</string>
-    <string name="harga_usul">هل المقصود %1$s؟</string>
+    <string name="harga_usul">هل المقصود \u2068%1$s\u2069؟</string>
     <string name="kurang_bahan">اختر المكون أولًا</string>
     <string name="kurang_nama">اكتب الاسم أولًا</string>
     <string name="kurang_satuan">اختر الوحدة أولًا</string>
@@ -599,16 +599,16 @@
 
     <!-- Menu dan resep -->
     <string name="menu_ket">الوصفات والتكلفة وأسعار البيع</string>
-    <string name="menu_judul">%1$s · سعر البيع وتكلفة الحصة</string>
+    <string name="menu_judul">\u2068%1$s\u2069 · سعر البيع وتكلفة الحصة</string>
     <string name="menu_contoh">هذه أصناف للتوضيح. عدّلها حسب المنيو لديك، أو احذفها وأضف أصنافك.</string>
     <string name="menu_hapus_contoh">حذف الأصناف التوضيحية</string>
     <string name="menu_contoh_dihapus">تم حذف الأصناف التوضيحية</string>
-    <string name="menu_baris_modal">التكلفة %1$s</string>
-    <string name="menu_baris_persen">التكلفة %1$s (%2$d%%)</string>
+    <string name="menu_baris_modal">التكلفة \u2068%1$s\u2069</string>
+    <string name="menu_baris_persen">التكلفة \u2068%1$s\u2069 (%2$d%%)</string>
     <string name="menu_tanpa_resep">لا توجد وصفة بعد</string>
     <string name="menu_tanpa_harga">لا يوجد سعر بعد</string>
     <string name="menu_harga_kurang">أسعار المكونات غير مكتملة</string>
-    <string name="menu_harga_kurang_isi">تظهر التكلفة بعد إدخال هذه الأسعار: %1$s.</string>
+    <string name="menu_harga_kurang_isi">تظهر التكلفة بعد إدخال هذه الأسعار: \u2068%1$s\u2069.</string>
     <string name="menu_kosong">لا أصناف هنا بعد</string>
     <string name="menu_kosong_ket">ابدأ بأكثر صنف مبيعًا.</string>
     <string name="menu_tidak_ketemu">لا يوجد هذا الاسم في القائمة</string>
@@ -619,19 +619,19 @@
     <string name="menu_nama_dipakai">هذا الصنف موجود بالفعل</string>
     <string name="menu_kelompok">القسم</string>
     <string name="menu_harga_jual">سعر البيع قبل الضريبة</string>
-    <string name="menu_harga_contoh">مثال: %1$s</string>
+    <string name="menu_harga_contoh">مثال: \u2068%1$s\u2069</string>
     <string name="menu_menyusul">يمكن إضافته لاحقًا</string>
     <string name="menu_modal">تكلفة الحصة</string>
-    <string name="menu_modal_porsi">تكلفة الحصة %1$s</string>
-    <string name="menu_untung">ربح الحصة %1$s. التكلفة %2$d%% من سعر البيع.</string>
-    <string name="menu_rugi">خسارة الحصة %1$s. التكلفة %2$d%% من سعر البيع.</string>
+    <string name="menu_modal_porsi">تكلفة الحصة \u2068%1$s\u2069</string>
+    <string name="menu_untung">ربح الحصة \u2068%1$s\u2069. التكلفة %2$d%% من سعر البيع.</string>
+    <string name="menu_rugi">خسارة الحصة \u2068%1$s\u2069. التكلفة %2$d%% من سعر البيع.</string>
     <string name="menu_ubah_nama">تغيير الاسم</string>
     <string name="menu_hapus">حذف الصنف</string>
     <string name="menu_isi_resep">إدخال الوصفة</string>
     <string name="menu_ubah_resep">تعديل الوصفة</string>
-    <string name="menu_dihapus">تم حذف %1$s</string>
-    <string name="menu_diperbarui">تم تحديث %1$s</string>
-    <string name="menu_harga_jadi">سعر %1$s أصبح %2$s</string>
+    <string name="menu_dihapus">تم حذف \u2068%1$s\u2069</string>
+    <string name="menu_diperbarui">تم تحديث \u2068%1$s\u2069</string>
+    <string name="menu_harga_jadi">سعر \u2068%1$s\u2069 أصبح \u2068%2$s\u2069</string>
     <string name="menu_harga_kosong">تم مسح سعر البيع</string>
     <string name="resep_judul">وصفة حصة واحدة</string>
     <string name="resep_ket">ابدأ بالمكونات الأغلى. يمكن ترك المقدار فارغًا إن لم يكن معروفًا.</string>
@@ -639,13 +639,13 @@
     <string name="resep_kosong_ket">أضف مكونًا رئيسيًا واحدًا أولًا.</string>
     <string name="resep_tambah">إضافة مكون</string>
     <string name="resep_hapus">إزالة من الوصفة</string>
-    <string name="resep_hapus_bahan">إزالة %1$s من الوصفة</string>
-    <string name="resep_dihapus">تمت إزالة %1$s من الوصفة</string>
+    <string name="resep_hapus_bahan">إزالة \u2068%1$s\u2069 من الوصفة</string>
+    <string name="resep_dihapus">تمت إزالة \u2068%1$s\u2069 من الوصفة</string>
     <string name="resep_isi_harga">إدخال سعر الشراء</string>
     <string name="resep_ubah_harga">تعديل السعر أو الإزالة من الوصفة</string>
-    <string name="resep_takaran">مقدار %1$s (%2$s)</string>
-    <string name="resep_kurangi">تقليل %1$s</string>
-    <string name="resep_tambahkan">زيادة %1$s</string>
+    <string name="resep_takaran">مقدار \u2068%1$s\u2069 (\u2068%2$s\u2069)</string>
+    <string name="resep_kurangi">تقليل \u2068%1$s\u2069</string>
+    <string name="resep_tambahkan">زيادة \u2068%1$s\u2069</string>
     <string name="resep_es">الثلج لا يُجرد، بل يدخل ضمن التكاليف الأخرى.</string>
     <plurals name="resep_harga_kurang">
         <item quantity="zero">كل الأسعار مدخلة</item>
@@ -658,7 +658,7 @@
     <string name="resep_belum_diisi">لا يوجد مقدار بعد</string>
     <string name="resep_simpan">حفظ الوصفة</string>
     <string name="resep_nanti">إدخالها لاحقًا</string>
-    <string name="resep_tersimpan">تم حفظ وصفة %1$s</string>
+    <string name="resep_tersimpan">تم حفظ وصفة \u2068%1$s\u2069</string>
     <string name="resep_judul_banyak">وصفة الدفعة</string>
     <string name="resep_satu_porsi">حصة واحدة</string>
     <string name="resep_sekali_buat">دفعة كاملة</string>
@@ -667,41 +667,41 @@
     <string name="resep_hasil_contoh">مثال: 40</string>
     <string name="resep_hasil_ket">إذا كان العدد يتغير، فأدخل العدد الأكثر تكرارًا.</string>
     <string name="resep_hasil_kurang">أدخل أولًا عدد حصص الدفعة الواحدة</string>
-    <string name="resep_per_porsi">%1$s لكل حصة</string>
+    <string name="resep_per_porsi">\u2068%1$s\u2069 لكل حصة</string>
     <string name="buatan_buka">يُحضَّر داخليًا؟ أدخل وصفته</string>
     <string name="buatan_judul">وصفة التحضير</string>
     <string name="buatan_ket">اكتب مكونات الدفعة الواحدة. السعر يُحسب منها، فلا حاجة إلى إدخاله.</string>
-    <string name="buatan_hasil">كم %1$s تنتج الدفعة الواحدة؟</string>
+    <string name="buatan_hasil">كم \u2068%1$s\u2069 تنتج الدفعة الواحدة؟</string>
     <string name="buatan_hasil_contoh">مثال: 900</string>
     <string name="buatan_hasil_ket">زِن الناتج أو قِسه مرة واحدة بعد التحضير، لأن الوزن قد يتغير مع الطبخ.</string>
-    <string name="buatan_hasil_kurang">أدخل أولًا ناتج الدفعة الواحدة (%1$s)</string>
-    <string name="buatan_modal">التكلفة %1$s</string>
-    <string name="buatan_harga">تحضير داخلي، %1$s</string>
+    <string name="buatan_hasil_kurang">أدخل أولًا ناتج الدفعة الواحدة (\u2068%1$s\u2069)</string>
+    <string name="buatan_modal">التكلفة \u2068%1$s\u2069</string>
+    <string name="buatan_harga">تحضير داخلي، \u2068%1$s\u2069</string>
     <string name="buatan_lengkapi">تحضير داخلي، الوصفة غير مكتملة</string>
     <string name="buatan_tanpa_harga">تحضير داخلي، أسعار المكونات غير مكتملة</string>
-    <string name="buatan_jadi">تحضير داخلي. الدفعة الواحدة تنتج %1$s.</string>
+    <string name="buatan_jadi">تحضير داخلي. الدفعة الواحدة تنتج \u2068%1$s\u2069.</string>
     <string name="buatan_ubah">تعديل وصفته</string>
     <string name="buatan_sekali">تكلفة الدفعة</string>
-    <string name="buatan_per">التكلفة لكل %1$s</string>
+    <string name="buatan_per">التكلفة لكل \u2068%1$s\u2069</string>
     <string name="buatan_dibeli">بل يُشترى جاهزًا</string>
-    <string name="buatan_jadi_dibeli">أصبح %1$s يُحسب ضمن المشتريات</string>
+    <string name="buatan_jadi_dibeli">أصبح \u2068%1$s\u2069 يُحسب ضمن المشتريات</string>
     <string name="sendok_buka">القياس بالملعقة</string>
     <string name="sendok_judul">حساب مقدار الملعقة</string>
     <string name="sendok_ket">ضع وعاءً على الميزان وصفّره، ثم أضف عدة ملاعق معًا لتكون النتيجة أدق.</string>
     <string name="sendok_bahan">لأي مكون؟</string>
     <string name="sendok_alat">ما أداة القياس؟</string>
-    <string name="sendok_banyak">كم %1$s</string>
+    <string name="sendok_banyak">كم \u2068%1$s\u2069</string>
     <string name="sendok_banyak_contoh">مثال: 5</string>
     <string name="sendok_berat_semua">الوزن الكلي بالجرام</string>
     <string name="sendok_isi_semua">الحجم الكلي بالملليلتر</string>
     <string name="sendok_berat_contoh">مثال: 60</string>
-    <string name="sendok_satu">كل %1$s = %2$s</string>
+    <string name="sendok_satu">كل \u2068%1$s\u2069 = \u2068%2$s\u2069</string>
     <string name="sendok_ulang">إعادة الوزن</string>
-    <string name="sendok_pakai_porsi">كم %1$s في الحصة الواحدة؟</string>
-    <string name="sendok_pakai_banyak">كم %1$s في الدفعة الواحدة؟</string>
-    <string name="sendok_pakai">استخدام %1$s</string>
+    <string name="sendok_pakai_porsi">كم \u2068%1$s\u2069 في الحصة الواحدة؟</string>
+    <string name="sendok_pakai_banyak">كم \u2068%1$s\u2069 في الدفعة الواحدة؟</string>
+    <string name="sendok_pakai">استخدام \u2068%1$s\u2069</string>
     <string name="sendok_pakai_saja">استخدام</string>
-    <string name="sendok_jadi">مقدار %1$s أصبح %2$s</string>
+    <string name="sendok_jadi">مقدار \u2068%1$s\u2069 أصبح \u2068%2$s\u2069</string>
     <string name="sendok_kurang_alat">اختر أداة القياس أولًا</string>
     <string name="sendok_kurang_berat">أدخل العدد والوزن أولًا</string>
     <string name="sendok_kurang_pakai">أدخل المقدار المستخدم أولًا</string>
@@ -728,11 +728,11 @@
     <string name="bahan_sudah_ada">هذا المكون موجود في الوصفة</string>
     <string name="bahan_harga_ket">هذا السعر يُستخدم في كل الوصفات</string>
     <string name="bahan_harga">سعر الشراء</string>
-    <string name="bahan_harga_contoh">مثال: %1$s</string>
+    <string name="bahan_harga_contoh">مثال: \u2068%1$s\u2069</string>
     <string name="bahan_kemasan">هذا السعر لكل</string>
-    <string name="bahan_isi">محتوى كل %1$s (%2$s)</string>
+    <string name="bahan_isi">محتوى كل \u2068%1$s\u2069 (\u2068%2$s\u2069)</string>
     <string name="bahan_isi_contoh">مثال: 1,000</string>
-    <string name="bahan_harga_jadi">سعر %1$s أصبح %2$s لكل %3$s</string>
+    <string name="bahan_harga_jadi">سعر \u2068%1$s\u2069 أصبح \u2068%2$s\u2069 لكل \u2068%3$s\u2069</string>
     <string name="kurang_harga">أدخل السعر أولًا</string>
     <string name="kurang_harga_angka">لا يمكن أن يكون السعر 0</string>
     <string name="kurang_isi">أدخل محتوى العبوة أولًا، بالأرقام</string>
@@ -756,23 +756,23 @@
     <string name="jual_ket">يكفي إدخال الأصناف المعروف عددها. عند الشك، ترك الخانة فارغة أفضل من التخمين.</string>
     <string name="jual_kemarin">أمس</string>
     <string name="jual_seminggu">إجمالي أسبوع</string>
-    <string name="jual_untuk">التاريخ: %1$s</string>
-    <string name="jual_sudah_ada">الحصص المسجلة في %1$s: %2$s. عند الحفظ يمكن استبدالها أو الإضافة إليها.</string>
-    <string name="jual_sebagian_ada">بعض هذه التواريخ مسجل من قبل: %1$s</string>
-    <string name="jual_terjual">المباع من %1$s</string>
+    <string name="jual_untuk">التاريخ: \u2068%1$s\u2069</string>
+    <string name="jual_sudah_ada">الحصص المسجلة في \u2068%1$s\u2069: \u2068%2$s\u2069. عند الحفظ يمكن استبدالها أو الإضافة إليها.</string>
+    <string name="jual_sebagian_ada">بعض هذه التواريخ مسجل من قبل: \u2068%1$s\u2069</string>
+    <string name="jual_terjual">المباع من \u2068%1$s\u2069</string>
     <string name="jual_isi_bulat">أدخل رقمًا صحيحًا بلا كسور، مثل 12</string>
-    <string name="jual_banyak_sekali">الحصص لصنف واحد: %1$s. هل هذا صحيح؟</string>
+    <string name="jual_banyak_sekali">الحصص لصنف واحد: \u2068%1$s\u2069. هل هذا صحيح؟</string>
     <string name="jual_kurang_isi">أدخل عدد صنف واحد أولًا</string>
-    <string name="jual_kurang_angka">صحّح عدد %1$s أولًا</string>
+    <string name="jual_kurang_angka">صحّح عدد \u2068%1$s\u2069 أولًا</string>
     <plurals name="jual_porsi">
-        <item quantity="zero">%1$s حصة</item>
+        <item quantity="zero">\u2068%1$s\u2069 حصة</item>
         <item quantity="one">حصة واحدة</item>
-        <item quantity="two">%1$s حصة</item>
-        <item quantity="few">%1$s حصص</item>
-        <item quantity="many">%1$s حصة</item>
-        <item quantity="other">%1$s حصة</item>
+        <item quantity="two">\u2068%1$s\u2069 حصة</item>
+        <item quantity="few">\u2068%1$s\u2069 حصص</item>
+        <item quantity="many">\u2068%1$s\u2069 حصة</item>
+        <item quantity="other">\u2068%1$s\u2069 حصة</item>
     </plurals>
-    <string name="jual_porsi_nilai">الحصص: %1$s، نحو %2$s قبل الضريبة</string>
+    <string name="jual_porsi_nilai">الحصص: \u2068%1$s\u2069، نحو \u2068%2$s\u2069 قبل الضريبة</string>
     <plurals name="jual_menu">
         <item quantity="zero">لا أصناف</item>
         <item quantity="one">صنف واحد</item>
@@ -785,16 +785,16 @@
     <string name="jual_dikosongkan">تم مسح كل الأرقام</string>
     <string name="jual_tanpa_menu">لا أصناف بعد</string>
     <string name="jual_tanpa_menu_ket">أضف أكثر أصنافك مبيعًا أولًا.</string>
-    <string name="jual_ubah_judul">مبيعات %1$s</string>
+    <string name="jual_ubah_judul">مبيعات \u2068%1$s\u2069</string>
     <string name="jual_ubah">تعديل الأعداد</string>
     <string name="jual_lihat">عرض التفاصيل</string>
-    <string name="jual_bentrok_judul">توجد مبيعات مسجلة في %1$s</string>
+    <string name="jual_bentrok_judul">توجد مبيعات مسجلة في \u2068%1$s\u2069</string>
     <string name="jual_bentrok_judul_sebagian">بعض هذه التواريخ مسجل من قبل</string>
-    <string name="jual_bentrok_sama">الحصص المحفوظة: %1$s. الحصص الجديدة: %2$s.</string>
+    <string name="jual_bentrok_sama">الحصص المحفوظة: \u2068%1$s\u2069. الحصص الجديدة: \u2068%2$s\u2069.</string>
     <string name="jual_bentrok_sebagian">سيُستبدل هذا السجل حتى لا يُحسب التاريخ نفسه مرتين.</string>
     <string name="jual_ganti">استبدال القديم</string>
     <string name="jual_tambahkan">إضافة إلى القديم</string>
-    <string name="jual_tersimpan">تم حفظ مبيعات %1$s، الحصص: %2$s</string>
+    <string name="jual_tersimpan">تم حفظ مبيعات \u2068%1$s\u2069، الحصص: \u2068%2$s\u2069</string>
     <plurals name="jual_tertunda">
         <item quantity="zero">لم يُدخل أي صنف بعد. يمكن المتابعة في أي وقت.</item>
         <item quantity="one">تم إدخال صنف واحد ولم يُحفظ بعد. يمكن المتابعة في أي وقت.</item>
@@ -803,7 +803,7 @@
         <item quantity="many">تم إدخال %1$d صنفًا ولم تُحفظ بعد. يمكن المتابعة في أي وقت.</item>
         <item quantity="other">تم إدخال %1$d صنف ولم تُحفظ بعد. يمكن المتابعة في أي وقت.</item>
     </plurals>
-    <string name="jual_dihapus">تم حذف مبيعات %1$s</string>
+    <string name="jual_dihapus">تم حذف مبيعات \u2068%1$s\u2069</string>
 
     <!-- Umum -->
     <string name="umum_tambah">إضافة</string>
@@ -848,9 +848,9 @@
     <string name="rapor_rawan">قد يتراجع</string>
     <string name="rapor_masih_rugi">ما زال بخسارة</string>
     <string name="rapor_belum_untung">بلا ربح بعد</string>
-    <string name="rapor_baris">المباع %1$s، ربح الحصة %2$s</string>
-    <string name="rapor_baris_rugi">المباع %1$s، خسارة الحصة %2$s</string>
-    <string name="rapor_sebutan">%1$s، %2$s، المباع %3$s</string>
+    <string name="rapor_baris">المباع \u2068%1$s\u2069، ربح الحصة \u2068%2$s\u2069</string>
+    <string name="rapor_baris_rugi">المباع \u2068%1$s\u2069، خسارة الحصة \u2068%2$s\u2069</string>
+    <string name="rapor_sebutan">\u2068%1$s\u2069، \u2068%2$s\u2069، المباع \u2068%3$s\u2069</string>
     <string name="rapor_lagi">%1$d أخرى</string>
     <plurals name="rapor_lagi_sebutan">
         <item quantity="zero">لا أصناف أخرى</item>
@@ -866,20 +866,20 @@
     <string name="rapor_hentikan">إيقاف الحركة</string>
     <string name="rapor_gerakkan">تحريك</string>
     <string name="rapor_cara">طريقة القراءة</string>
-    <string name="rapor_kaki">المقارنة مع أصناف قسم %1$s في هذه الفترة، وليس مع المنيو كله.</string>
-    <string name="rapor_tanpa_catatan">خارج التقييم لأن مبيعاتها لم تُسجَّل في هذه الفترة: %1$s.</string>
+    <string name="rapor_kaki">المقارنة مع أصناف قسم \u2068%1$s\u2069 في هذه الفترة، وليس مع المنيو كله.</string>
+    <string name="rapor_tanpa_catatan">خارج التقييم لأن مبيعاتها لم تُسجَّل في هذه الفترة: \u2068%1$s\u2069.</string>
     <string name="rapor_contoh">بعض الوصفات ما زالت أمثلة. عدّل المقادير ليكون الربح دقيقًا.</string>
-    <string name="rapor_resep_diganti">تغيرت الوصفة: %1$s. يُحسب الربح بالوصفة الحالية.</string>
+    <string name="rapor_resep_diganti">تغيرت الوصفة: \u2068%1$s\u2069. يُحسب الربح بالوصفة الحالية.</string>
     <string name="rapor_dibagi">بعض المبيعات مسجلة كإجمالي لعدة أيام، لذلك قُسمت بالتساوي على الأيام (تقدير).</string>
-    <string name="rapor_kalimat_rugi">كل حصة من %1$s ما زالت تخسر %2$s.</string>
-    <string name="rapor_kalimat_laris">مبيعات %1$s عالية، لكن ربح الحصة أقل من المتوسط.</string>
-    <string name="rapor_kalimat_untung">ربح %1$s كبير، لكن المبيعات قليلة.</string>
-    <string name="rapor_kalimat_andalan">أكبر مساهمة في الربح من %1$s.</string>
+    <string name="rapor_kalimat_rugi">كل حصة من \u2068%1$s\u2069 ما زالت تخسر \u2068%2$s\u2069.</string>
+    <string name="rapor_kalimat_laris">مبيعات \u2068%1$s\u2069 عالية، لكن ربح الحصة أقل من المتوسط.</string>
+    <string name="rapor_kalimat_untung">ربح \u2068%1$s\u2069 كبير، لكن المبيعات قليلة.</string>
+    <string name="rapor_kalimat_andalan">أكبر مساهمة في الربح من \u2068%1$s\u2069.</string>
     <string name="rapor_nol">لا مبيعات بعد</string>
     <string name="rapor_nol_isi">سجّل عدد الحصص المباعة لكل صنف. بعد 14 يوم بيع يتضح أي الأصناف نجوم المنيو وأيها مبيعاته قليلة.</string>
-    <string name="rapor_nol_kelompok">لا مبيعات في قسم %1$s بعد</string>
+    <string name="rapor_nol_kelompok">لا مبيعات في قسم \u2068%1$s\u2069 بعد</string>
     <string name="rapor_nol_kelompok_isi">لا توجد أعداد مبيعات في هذه الفترة. اختر فترة أو قسمًا آخر، أو سجّل المبيعات.</string>
-    <string name="rapor_tanpa_menu">لا أصناف في قسم %1$s بعد</string>
+    <string name="rapor_tanpa_menu">لا أصناف في قسم \u2068%1$s\u2069 بعد</string>
     <string name="rapor_tanpa_menu_isi">أضف الأصناف أولًا مع وصفاتها وأسعار بيعها.</string>
     <plurals name="rapor_belum_lengkap">
         <item quantity="zero">كل الأصناف مكتملة</item>
@@ -893,7 +893,7 @@
     <string name="rapor_sedikit">لا يكفي للمقارنة بعد</string>
     <string name="rapor_sedikit_isi">تبدأ المقارنة بعد بيع 3 أصناف.</string>
     <string name="rapor_harga">تغيرت الأسعار في هذه الفترة</string>
-    <string name="rapor_harga_isi">تغير سعر %1$s، لذلك حُسب متوسط الربح. تعود المقارنة بعد %2$d يوم بيع بالسعر نفسه.</string>
+    <string name="rapor_harga_isi">تغير سعر \u2068%1$s\u2069، لذلك حُسب متوسط الربح. تعود المقارنة بعد %2$d يوم بيع بالسعر نفسه.</string>
     <plurals name="rapor_pendek">
         <item quantity="zero">لا أيام بيع بعد</item>
         <item quantity="one">يوم بيع واحد فقط حتى الآن</item>
@@ -908,21 +908,21 @@
     <string name="cara_ukuran">حجم الفقاعة</string>
     <string name="cara_ukuran_isi">الأكبر يعني ربحًا إجماليًا أكثر. الفقاعات الصغيرة مكبّرة قليلًا ليظهر الاسم. المكان والحركة بلا معنى.</string>
     <string name="cara_laku">مبيعات جيدة</string>
-    <string name="cara_laku_isi">عدد الحصص لا يقل عن 70%% من النصيب المتساوي لكل صنف. عدد الأصناف هنا %1$d، والحد %2$s من كل الحصص، أي نحو %3$s حصة.</string>
+    <string name="cara_laku_isi">عدد الحصص لا يقل عن 70%% من النصيب المتساوي لكل صنف. عدد الأصناف هنا %1$d، والحد \u2068%2$s\u2069 من كل الحصص، أي نحو \u2068%3$s\u2069 حصة.</string>
     <string name="cara_untung">ربح كبير</string>
-    <string name="cara_untung_isi">ربح الحصة لا يقل عن متوسط القسم، %1$s. الربح القليل لا يعني خسارة.</string>
+    <string name="cara_untung_isi">ربح الحصة لا يقل عن متوسط القسم، \u2068%1$s\u2069. الربح القليل لا يعني خسارة.</string>
     <string name="cara_tipis">قريب وقد يتراجع</string>
     <string name="cara_tipis_isi">الرقم قريب جدًا من الحد. “قريب من نجم المنيو” يعني أن زيادة قليلة ترفعه، و“قد يتراجع” يعني أن نقصًا قليلًا ينزله.</string>
     <string name="cara_belum">ما لا يدخل في الحساب</string>
     <string name="cara_belum_isi">عمولة تطبيقات التوصيل والعروض والأجور لم تُخصم من الربح بعد. التكلفة محسوبة بالوصفات وأسعار المكونات الحالية.</string>
-    <string name="simulasi_terjual">المباع %1$s، %2$s</string>
-    <string name="simulasi_ket">%1$s. %2$s</string>
+    <string name="simulasi_terjual">المباع \u2068%1$s\u2069، \u2068%2$s\u2069</string>
+    <string name="simulasi_ket">\u2068%1$s\u2069. \u2068%2$s\u2069</string>
 
     <!-- Pesan antar dan promo -->
     <string name="antar_judul">تطبيقات التوصيل</string>
     <string name="antar_ket">ليُحسب الربح بعد عمولة التطبيق. الأرقام موجودة في تقرير الشريك لديك.</string>
     <string name="antar_kosong">لم تُدخل بعد. يُحسب الربح من سعر البيع الكامل.</string>
-    <string name="antar_isi">الطلبات %1$s، والعمولة %2$s</string>
+    <string name="antar_isi">الطلبات \u2068%1$s\u2069، والعمولة \u2068%2$s\u2069</string>
     <string name="antar_bagian">من كل 100 طلب، كم طلبًا يأتي عبر التطبيقات؟</string>
     <string name="antar_bagian_contoh">يكفي رقم تقريبي</string>
     <string name="antar_potongan">عمولة التطبيق، بالنسبة المئوية</string>
@@ -930,7 +930,7 @@
     <string name="antar_naik">كم في المئة تزيد أسعارك في التطبيق؟</string>
     <string name="antar_naik_contoh">اتركها فارغة إذا كانت الأسعار متساوية</string>
     <string name="antar_rata">تُطبَّق بالتساوي على كل الأصناف، لذلك النتيجة تقديرية.</string>
-    <string name="antar_hasil">من سعر بيع %1$s، يصلك في المتوسط %2$s (تقدير)</string>
+    <string name="antar_hasil">من سعر بيع \u2068%1$s\u2069، يصلك في المتوسط \u2068%2$s\u2069 (تقدير)</string>
     <string name="antar_hapus">لا بيع عبر التطبيقات</string>
     <string name="antar_tersimpan">تم حفظ عمولة التوصيل</string>
     <string name="antar_dihapus">تم حذف عمولة التوصيل</string>
@@ -943,27 +943,27 @@
     <string name="promo_catat">تسجيل عرض</string>
     <string name="promo_ubah">تعديل العرض</string>
     <string name="promo_porsi">كم حصة بيعت بسعر العرض؟</string>
-    <string name="promo_porsi_contoh">من أصل %1$s حصة مباعة</string>
+    <string name="promo_porsi_contoh">من أصل \u2068%1$s\u2069 حصة مباعة</string>
     <string name="promo_harga">سعر الحصة في العرض</string>
     <string name="promo_ket">أدخلها فقط إذا سُجلت المبيعات بالسعر العادي. إذا كان تقرير الكاشير بسعر العرض، فلا حاجة إلى إدخالها.</string>
-    <string name="promo_hasil">متوسط السعر يصبح %1$s</string>
+    <string name="promo_hasil">متوسط السعر يصبح \u2068%1$s\u2069</string>
     <string name="promo_kurang_porsi">أدخل عدد الحصص أولًا</string>
     <string name="promo_kurang_harga">أدخل سعر العرض أولًا</string>
-    <string name="promo_lebih">الحصص المباعة %1$s فقط</string>
+    <string name="promo_lebih">الحصص المباعة \u2068%1$s\u2069 فقط</string>
     <string name="promo_hapus">لا يوجد عرض</string>
     <string name="promo_tersimpan">تم حفظ العرض</string>
     <string name="promo_dihapus">تم حذف العرض</string>
-    <string name="menu_pindah">يقارن التقييم بين أصناف القسم الواحد. النقل من %1$s إلى %2$s قد يغيّر نتائج أصناف أخرى في القسمين.</string>
+    <string name="menu_pindah">يقارن التقييم بين أصناف القسم الواحد. النقل من \u2068%1$s\u2069 إلى \u2068%2$s\u2069 قد يغيّر نتائج أصناف أخرى في القسمين.</string>
 
     <!-- Simulasi harga -->
     <string name="simulasi_bersih">السعر الذي يصلك</string>
-    <string name="simulasi_bersih_ket">من سعر بيع %1$s، بعد العروض وعمولة التطبيقات</string>
+    <string name="simulasi_bersih_ket">من سعر بيع \u2068%1$s\u2069، بعد العروض وعمولة التطبيقات</string>
     <string name="simulasi_untung">ربح الحصة</string>
     <string name="simulasi_rugi">خسارة الحصة</string>
-    <string name="simulasi_rata">متوسط القسم %1$s</string>
+    <string name="simulasi_rata">متوسط القسم \u2068%1$s\u2069</string>
     <string name="simulasi_rasio">هذا الصنف %1$d%% من المتوسط</string>
     <string name="simulasi_perlu">الزيادة اللازمة لبلوغ المتوسط</string>
-    <string name="simulasi_harga_beda">السعر الآن %1$s. في هذه الفترة كان %2$s.</string>
+    <string name="simulasi_harga_beda">السعر الآن \u2068%1$s\u2069. في هذه الفترة كان \u2068%2$s\u2069.</string>
     <string name="simulasi_arah">ما يجرّبه الناس عادة</string>
     <string name="simulasi_arah_andalan">حافظ على المقدار والجودة، واقترحه أولًا على الزبائن، ثم جرّب زيادة صغيرة في السعر.</string>
     <string name="simulasi_arah_laris">ارفع السعر قليلًا قليلًا، أو خفّض تكلفة المكونات.</string>
@@ -974,16 +974,16 @@
     <string name="simulasi_ketik">أو اكتب سعر البيع الجديد</string>
     <string name="simulasi_harga_baru">سعر البيع الجديد</string>
     <string name="simulasi_aman">أقل عدد للحفاظ على الربح نفسه</string>
-    <string name="simulasi_aman_naik">ما دام المباع لا يقل عن %1$s حصة (الآن %2$s) في المدة نفسها، فلن ينخفض إجمالي ربح هذا الصنف.</string>
-    <string name="simulasi_aman_turun">يجب بيع %1$s حصة على الأقل (الآن %2$s) في المدة نفسها حتى لا ينخفض إجمالي ربح هذا الصنف.</string>
-    <string name="simulasi_masih_rugi">كل حصة ما زالت تخسر %1$s. كلما زادت المبيعات، زادت الخسارة.</string>
+    <string name="simulasi_aman_naik">ما دام المباع لا يقل عن \u2068%1$s\u2069 حصة (الآن \u2068%2$s\u2069) في المدة نفسها، فلن ينخفض إجمالي ربح هذا الصنف.</string>
+    <string name="simulasi_aman_turun">يجب بيع \u2068%1$s\u2069 حصة على الأقل (الآن \u2068%2$s\u2069) في المدة نفسها حتى لا ينخفض إجمالي ربح هذا الصنف.</string>
+    <string name="simulasi_masih_rugi">كل حصة ما زالت تخسر \u2068%1$s\u2069. كلما زادت المبيعات، زادت الخسارة.</string>
     <string name="simulasi_balik_modal">يغطي التكلفة تمامًا، بلا ربح بعد.</string>
-    <string name="simulasi_mulai_untung">بهذا السعر، تبدأ كل حصة بربح %1$s.</string>
+    <string name="simulasi_mulai_untung">بهذا السعر، تبدأ كل حصة بربح \u2068%1$s\u2069.</string>
     <string name="simulasi_catatan">هذا حساب وليس نصيحة. لا توجد معادلة تعرف كم زبونًا سيبقى بعد رفع السعر. جرّب أسبوعين، ثم انظر التقييم التالي.</string>
 
     <!-- Rentang waktu -->
     <string name="rentang_judul">الفترة</string>
-    <string name="rentang_data">المبيعات المسجلة: %1$s.</string>
+    <string name="rentang_data">المبيعات المسجلة: \u2068%1$s\u2069.</string>
     <plurals name="rentang_hari">
         <item quantity="zero">لا أيام بيع</item>
         <item quantity="one">يوم بيع واحد</item>
@@ -993,12 +993,12 @@
         <item quantity="other">%1$d يوم بيع</item>
     </plurals>
     <plurals name="rentang_nama">
-        <item quantity="zero">الفترة %1$s، لا أيام بيع</item>
-        <item quantity="one">الفترة %1$s، يوم بيع واحد</item>
-        <item quantity="two">الفترة %1$s، يوما بيع</item>
-        <item quantity="few">الفترة %1$s، %2$d أيام بيع</item>
-        <item quantity="many">الفترة %1$s، %2$d يوم بيع</item>
-        <item quantity="other">الفترة %1$s، %2$d يوم بيع</item>
+        <item quantity="zero">الفترة \u2068%1$s\u2069، لا أيام بيع</item>
+        <item quantity="one">الفترة \u2068%1$s\u2069، يوم بيع واحد</item>
+        <item quantity="two">الفترة \u2068%1$s\u2069، يوما بيع</item>
+        <item quantity="few">الفترة \u2068%1$s\u2069، %2$d أيام بيع</item>
+        <item quantity="many">الفترة \u2068%1$s\u2069، %2$d يوم بيع</item>
+        <item quantity="other">الفترة \u2068%1$s\u2069، %2$d يوم بيع</item>
     </plurals>
     <string name="rentang_ubah">تغيير الفترة</string>
     <string name="rentang_sebelumnya">الفترة السابقة</string>
@@ -1012,14 +1012,14 @@
     <string name="rentang_tampilkan">عرض</string>
     <string name="rentang_bulan_mundur">الشهر السابق</string>
     <string name="rentang_bulan_maju">الشهر التالي</string>
-    <string name="rentang_mulai">من %1$s</string>
+    <string name="rentang_mulai">من \u2068%1$s\u2069</string>
     <plurals name="rentang_ringkas">
-        <item quantity="zero">%1$s، لا أيام بيع</item>
-        <item quantity="one">%1$s، يوم بيع واحد</item>
-        <item quantity="two">%1$s، يوما بيع</item>
-        <item quantity="few">%1$s، %2$d أيام بيع</item>
-        <item quantity="many">%1$s، %2$d يوم بيع</item>
-        <item quantity="other">%1$s، %2$d يوم بيع</item>
+        <item quantity="zero">\u2068%1$s\u2069، لا أيام بيع</item>
+        <item quantity="one">\u2068%1$s\u2069، يوم بيع واحد</item>
+        <item quantity="two">\u2068%1$s\u2069، يوما بيع</item>
+        <item quantity="few">\u2068%1$s\u2069، %2$d أيام بيع</item>
+        <item quantity="many">\u2068%1$s\u2069، %2$d يوم بيع</item>
+        <item quantity="other">\u2068%1$s\u2069، %2$d يوم بيع</item>
     </plurals>
     <string name="rentang_ketuk_akhir">اضغط الآن على تاريخ النهاية.</string>
     <string name="rentang_pendek">تبقى أعداد المبيعات والأرباح ظاهرة. تبدأ المقارنة بين الأصناف بعد %1$d يوم بيع.</string>
@@ -1048,8 +1048,8 @@
     <string name="setup_nama_contoh">مثال: مقهى الواحة</string>
     <string name="setup_jam">وقت الجرد، عادةً بعد الإغلاق</string>
     <string name="setup_jam_pilih">اختيار الوقت</string>
-    <string name="setup_jam_ket">حسب وقت هذا الهاتف، %1$s. مفتوح 24 ساعة؟ اختر أهدأ ساعة.</string>
-    <string name="setup_jam_dini">المبيعات قبل الساعة %1$s تُحسب لليوم السابق.</string>
+    <string name="setup_jam_ket">حسب وقت هذا الهاتف، \u2068%1$s\u2069. مفتوح 24 ساعة؟ اختر أهدأ ساعة.</string>
+    <string name="setup_jam_dini">المبيعات قبل الساعة \u2068%1$s\u2069 تُحسب لليوم السابق.</string>
     <string name="setup_jam_judul">وقت الجرد</string>
     <string name="setup_jam_sheet">اختر وقتًا يمكن الالتزام به في كل جرد.</string>
     <string name="setup_kurang_jenis">اختر نوع النشاط أولًا</string>
@@ -1058,7 +1058,7 @@
     <string name="setup_kurang_hari">اختر يوم المبيعات أولًا</string>
     <string name="setup_belum_dicatat">لم تُسجَّل من قبل</string>
     <string name="setup_belum_dicatat_ket">لا مشكلة. بعد هذا الإعداد، سجّل المباع كل يوم في تبويب التسجيل.</string>
-    <string name="setup_resep">وصفة %1$s</string>
+    <string name="setup_resep">وصفة \u2068%1$s\u2069</string>
     <string name="setup_resep_pertama">وصفة أول صنف لديك</string>
     <string name="setup_resep_perkiraan">هذه مقادير توضيحية وتقديرية. عدّلها حسب طريقتك.</string>
     <string name="setup_ganti_menu">تغيير الصنف</string>
@@ -1067,28 +1067,28 @@
     <string name="setup_lewati">تخطي الآن</string>
     <string name="setup_harga">ما أسعار الشراء لديك؟</string>
     <string name="setup_harga_ket">اكتبها كما في الفاتورة. إن لم تتذكرها فاتركها فارغة، وستظهر النتيجة بالكميات مؤقتًا.</string>
-    <string name="setup_harga_satu">سعر كل %1$s</string>
-    <string name="setup_harga_isi">سعر كل %1$s، المحتوى %2$s</string>
-    <string name="setup_harga_contoh">مثال: %1$s</string>
+    <string name="setup_harga_satu">سعر كل \u2068%1$s\u2069</string>
+    <string name="setup_harga_isi">سعر كل \u2068%1$s\u2069، المحتوى \u2068%2$s\u2069</string>
+    <string name="setup_harga_contoh">مثال: \u2068%1$s\u2069</string>
     <string name="setup_harga_kosong">غير مدخل</string>
     <string name="setup_kemasan_lain">الشراء بعبوة أخرى</string>
     <string name="setup_lihat_hasil">عرض النتيجة</string>
     <string name="roda_jam">الساعة</string>
     <string name="roda_menit">الدقيقة</string>
-    <string name="hasil_jual">مبيعات %1$s</string>
+    <string name="hasil_jual">مبيعات \u2068%1$s\u2069</string>
     <string name="hasil_resep">تم حفظ وصفتك</string>
     <string name="hasil_siap">كل شيء جاهز لبدء الجرد</string>
-    <string name="hasil_seharusnya">المفترض استخدامه في %1$s: %2$s.</string>
+    <string name="hasil_seharusnya">المفترض استخدامه في \u2068%1$s\u2069: \u2068%2$s\u2069.</string>
     <string name="hasil_dan">" و"</string>
-    <string name="hasil_dari">من %1$s حصة مباعة</string>
-    <string name="hasil_dari_perkiraan">من %1$s حصة مباعة. المقادير ما زالت تقديرية.</string>
+    <string name="hasil_dari">من \u2068%1$s\u2069 حصة مباعة</string>
+    <string name="hasil_dari_perkiraan">من \u2068%1$s\u2069 حصة مباعة. المقادير ما زالت تقديرية.</string>
     <plurals name="hasil_tercatat">
-        <item quantity="zero">الحصص المسجلة: %1$s.</item>
-        <item quantity="one">الحصص المسجلة: %1$s، من صنف واحد.</item>
-        <item quantity="two">الحصص المسجلة: %1$s، من صنفين.</item>
-        <item quantity="few">الحصص المسجلة: %1$s، من %2$d أصناف.</item>
-        <item quantity="many">الحصص المسجلة: %1$s، من %2$d صنفًا.</item>
-        <item quantity="other">الحصص المسجلة: %1$s، من %2$d صنف.</item>
+        <item quantity="zero">الحصص المسجلة: \u2068%1$s\u2069.</item>
+        <item quantity="one">الحصص المسجلة: \u2068%1$s\u2069، من صنف واحد.</item>
+        <item quantity="two">الحصص المسجلة: \u2068%1$s\u2069، من صنفين.</item>
+        <item quantity="few">الحصص المسجلة: \u2068%1$s\u2069، من %2$d أصناف.</item>
+        <item quantity="many">الحصص المسجلة: \u2068%1$s\u2069، من %2$d صنفًا.</item>
+        <item quantity="other">الحصص المسجلة: \u2068%1$s\u2069، من %2$d صنف.</item>
     </plurals>
     <string name="hasil_isi_resep">أدخل مقادير صنف واحد ليحسب Kloply المكونات المفترض استخدامها.</string>
     <string name="hasil_tanpa_jual">جردك الأول يصبح مخزون البداية.</string>
@@ -1108,7 +1108,7 @@
     <string name="impor_foto_banding">قارن بالصورة أولًا. قد تُقرأ أرقام الصورة خطأً.</string>
     <string name="impor_foto_lihat">عرض الصورة</string>
     <string name="impor_foto_laporan">صورة تقريرك</string>
-    <string name="impor_foto_potongan">جزء الصورة الذي فيه %1$s</string>
+    <string name="impor_foto_potongan">جزء الصورة الذي فيه \u2068%1$s\u2069</string>
     <string name="impor_samar">راجع الأرقام</string>
     <string name="impor_samar_ket">هذه الأرقام غير واضحة في الصورة. قارنها بالجزء المعروض.</string>
     <string name="impor_samar_beres">تمت مراجعة كل الأرقام.</string>
@@ -1138,15 +1138,15 @@
         <item quantity="other">تمت قراءة %1$d اسم صنف. اضغط على السطر لتصحيحه.</item>
     </plurals>
     <plurals name="impor_terbaca_tanggal">
-        <item quantity="zero">لم يُقرأ أي اسم صنف في %2$s.</item>
-        <item quantity="one">تمت قراءة اسم صنف واحد في %2$s. اضغط على السطر لتصحيحه.</item>
-        <item quantity="two">تمت قراءة اسمي صنفين في %2$s. اضغط على السطر لتصحيحه.</item>
-        <item quantity="few">تمت قراءة %1$d أسماء أصناف في %2$s. اضغط على السطر لتصحيحه.</item>
-        <item quantity="many">تمت قراءة %1$d اسم صنف في %2$s. اضغط على السطر لتصحيحه.</item>
-        <item quantity="other">تمت قراءة %1$d اسم صنف في %2$s. اضغط على السطر لتصحيحه.</item>
+        <item quantity="zero">لم يُقرأ أي اسم صنف في \u2068%2$s\u2069.</item>
+        <item quantity="one">تمت قراءة اسم صنف واحد في \u2068%2$s\u2069. اضغط على السطر لتصحيحه.</item>
+        <item quantity="two">تمت قراءة اسمي صنفين في \u2068%2$s\u2069. اضغط على السطر لتصحيحه.</item>
+        <item quantity="few">تمت قراءة %1$d أسماء أصناف في \u2068%2$s\u2069. اضغط على السطر لتصحيحه.</item>
+        <item quantity="many">تمت قراءة %1$d اسم صنف في \u2068%2$s\u2069. اضغط على السطر لتصحيحه.</item>
+        <item quantity="other">تمت قراءة %1$d اسم صنف في \u2068%2$s\u2069. اضغط على السطر لتصحيحه.</item>
     </plurals>
-    <string name="impor_beda_total">إجمالي الحصص في التقرير %1$s، والمقروء %2$s. يُرجى مراجعة الأسطر مرة أخرى.</string>
-    <string name="impor_kembali">حصص أُلغيت أو أُعيد مبلغها: %1$s. هل حُضّرت بالفعل؟</string>
+    <string name="impor_beda_total">إجمالي الحصص في التقرير \u2068%1$s\u2069، والمقروء \u2068%2$s\u2069. يُرجى مراجعة الأسطر مرة أخرى.</string>
+    <string name="impor_kembali">حصص أُلغيت أو أُعيد مبلغها: \u2068%1$s\u2069. هل حُضّرت بالفعل؟</string>
     <string name="impor_belum_dibuat">لم تُحضَّر</string>
     <string name="impor_sudah_dibuat">حُضّرت</string>
     <string name="impor_belum_dibuat_ket">لم تُستخدم المكونات، لذلك تُطرح هذه الحصص.</string>
@@ -1179,9 +1179,9 @@
         <item quantity="many">و%1$d سطرًا آخر</item>
         <item quantity="other">و%1$d سطر آخر</item>
     </plurals>
-    <string name="impor_ringkas">الحصص المحسوبة: %1$s</string>
-    <string name="impor_ringkas_tahan">الحصص المحسوبة: %1$s، بانتظار المطابقة: %2$s</string>
-    <string name="impor_ringkas_kosong">الحصص المحسوبة: %1$s، أصناف بلا عدد: %2$d</string>
+    <string name="impor_ringkas">الحصص المحسوبة: \u2068%1$s\u2069</string>
+    <string name="impor_ringkas_tahan">الحصص المحسوبة: \u2068%1$s\u2069، بانتظار المطابقة: \u2068%2$s\u2069</string>
+    <string name="impor_ringkas_kosong">الحصص المحسوبة: \u2068%1$s\u2069، أصناف بلا عدد: %2$d</string>
     <string name="impor_kurang_isi">لا يوجد ما يمكن حفظه بعد</string>
     <string name="impor_kurang_tanggal">اختر تاريخ المبيعات أولًا</string>
     <string name="impor_kurang_menu">اختر واحدًا أولًا</string>
@@ -1191,12 +1191,12 @@
     <string name="impor_tanggal_satu">اضغط على تاريخ.</string>
     <string name="impor_tanggal_akhir">اضغط على تاريخ النهاية إذا كان الملخص لعدة أيام</string>
     <string name="impor_pakai_tanggal">استخدام هذا التاريخ</string>
-    <string name="impor_masuk">يُضاف إلى %1$s</string>
+    <string name="impor_masuk">يُضاف إلى \u2068%1$s\u2069</string>
     <string name="impor_jadi_baru">يصبح صنفًا جديدًا</string>
     <string name="impor_diabaikan">ليس صنفًا، لا يُحسب</string>
-    <string name="impor_mungkin">ربما %1$s؟</string>
+    <string name="impor_mungkin">ربما \u2068%1$s\u2069؟</string>
     <string name="impor_asing">غير موجود في المنيو بعد</string>
-    <string name="impor_kurung">ملاحظة: %1$s</string>
+    <string name="impor_kurung">ملاحظة: \u2068%1$s\u2069</string>
     <string name="impor_pilih_menu">اختيار صنف</string>
     <string name="impor_pilih_lain">اختيار آخر</string>
     <string name="impor_ya_cocok">نعم، مطابق</string>
@@ -1206,27 +1206,27 @@
     <string name="impor_bukan_menu_ket">لا يُحسب ولا يُسأل عنه مرة أخرى</string>
     <string name="impor_atau_menu">أو إضافته إلى صنف موجود</string>
     <string name="impor_jumlah">العدد المباع</string>
-    <string name="impor_di_laporan">الحصص في التقرير: %1$s</string>
-    <string name="impor_ragu_rupiah">اعتُبر %1$s مبلغًا ماليًا، وليس عددًا</string>
+    <string name="impor_di_laporan">الحصص في التقرير: \u2068%1$s\u2069</string>
+    <string name="impor_ragu_rupiah">اعتُبر \u2068%1$s\u2069 مبلغًا ماليًا، وليس عددًا</string>
     <string name="impor_ragu_besar">العدد كبير. هل هو عدد حصص أم مبلغ مالي؟</string>
-    <string name="impor_ragu_dua">في هذا السطر رقمان. الرقم المأخوذ هو %1$s.</string>
-    <string name="impor_ragu_bulat">المكتوب %1$s، وقُرّب إلى %2$s</string>
-    <string name="impor_ragu_jumlah">مكتوب أكثر من مرة، والمجموع %1$s</string>
+    <string name="impor_ragu_dua">في هذا السطر رقمان. الرقم المأخوذ هو \u2068%1$s\u2069.</string>
+    <string name="impor_ragu_bulat">المكتوب \u2068%1$s\u2069، وقُرّب إلى \u2068%2$s\u2069</string>
+    <string name="impor_ragu_jumlah">مكتوب أكثر من مرة، والمجموع \u2068%1$s\u2069</string>
     <string name="impor_ragu_samar">الرقم غير واضح</string>
     <string name="impor_ragu_kosong">تعذّرت قراءة الرقم</string>
     <string name="impor_bentrok_ket">تُحذف السجلات المستبدلة حتى لا يُحسب التاريخ نفسه مرتين.</string>
     <string name="impor_lewati">تخطي هذا التاريخ</string>
-    <string name="impor_tersimpan">تم حفظ مبيعات %1$s، الحصص: %2$s</string>
-    <string name="impor_tersimpan_tahan">تم حفظ مبيعات %1$s. حصص بانتظار المطابقة: %2$s.</string>
+    <string name="impor_tersimpan">تم حفظ مبيعات \u2068%1$s\u2069، الحصص: \u2068%2$s\u2069</string>
+    <string name="impor_tersimpan_tahan">تم حفظ مبيعات \u2068%1$s\u2069. حصص بانتظار المطابقة: \u2068%2$s\u2069.</string>
     <string name="impor_belum_disimpan">لم تُحفظ نتيجة القراءة بعد</string>
     <string name="impor_tertinggal">مطابقة أسماء الأصناف</string>
     <plurals name="impor_tertinggal_baris">
-        <item quantity="zero">لا أسماء، حصص غير محسوبة بعد: %2$s</item>
-        <item quantity="one">اسم واحد، حصص غير محسوبة بعد: %2$s</item>
-        <item quantity="two">اسمان، حصص غير محسوبة بعد: %2$s</item>
-        <item quantity="few">%1$d أسماء، حصص غير محسوبة بعد: %2$s</item>
-        <item quantity="many">%1$d اسمًا، حصص غير محسوبة بعد: %2$s</item>
-        <item quantity="other">%1$d اسم، حصص غير محسوبة بعد: %2$s</item>
+        <item quantity="zero">لا أسماء، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
+        <item quantity="one">اسم واحد، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
+        <item quantity="two">اسمان، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
+        <item quantity="few">%1$d أسماء، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
+        <item quantity="many">%1$d اسمًا، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
+        <item quantity="other">%1$d اسم، حصص غير محسوبة بعد: \u2068%2$s\u2069</item>
     </plurals>
     <string name="impor_tertinggal_ket">المبيعات محفوظة بالفعل. بعد المطابقة تدخل في الحساب فورًا.</string>
     <plurals name="impor_nama_beres">
@@ -1266,7 +1266,7 @@
     <string name="bantu_banding">تمت القراءة عبر الإنترنت. قارن النتيجة بتقريرك أولًا.</string>
     <string name="bantu_beda">هذا الرقم غير موجود في تقريرك</string>
     <string name="bantu_beda_ket">هذه الأرقام لا تطابق المكتوب. قارنها أولًا.</string>
-    <string name="bantu_tertulis">المكتوب: %1$s</string>
+    <string name="bantu_tertulis">المكتوب: \u2068%1$s\u2069</string>
     <string name="bantu_gagal_sambungan">لم يُقرأ تقريرك بعد</string>
     <string name="bantu_gagal_sambungan_ket">انقطع الاتصال بالإنترنت. حاول مرة أخرى، أو اكتب العدد لكل صنف.</string>
     <string name="bantu_gagal_jatah">انتهى حد القراءة لهذا اليوم</string>
@@ -1298,12 +1298,12 @@
     <string name="impor_gagal_menu_ket">استخدم تقريرًا يعرض العدد المباع لكل صنف، وليس المبلغ الإجمالي فقط.</string>
     <string name="impor_gagal_buka">تعذّر فتح هذا الملف</string>
     <string name="impor_gagal_buka_ket">إذا كان الملف ما زال على الإنترنت، فنزّله على الهاتف أولًا، ثم اختره مرة أخرى.</string>
-    <string name="lapor_belum_cocok">لا يدخل في الحساب بعد لأن الأسماء تحتاج إلى مطابقة: %1$s</string>
+    <string name="lapor_belum_cocok">لا يدخل في الحساب بعد لأن الأسماء تحتاج إلى مطابقة: \u2068%1$s\u2069</string>
 
     <!-- Hasil persiapan -->
     <string name="hasil_tanpa_jual_ket">يمكن حساب الفرق بعد تسجيل المبيعات أيضًا.</string>
     <string name="hasil_modal">تكلفة الحصة</string>
-    <string name="hasil_dari_harga">%1$s من سعر البيع</string>
+    <string name="hasil_dari_harga">\u2068%1$s\u2069 من سعر البيع</string>
     <plurals name="hasil_harga_kurang">
         <item quantity="zero">كل الأسعار مدخلة</item>
         <item quantity="one">سعر واحد غير مدخل</item>
@@ -1315,18 +1315,18 @@
     <string name="hasil_belum_resep">لا توجد وصفة بعد</string>
     <string name="hasil_berikutnya">جردك الأول</string>
     <plurals name="hasil_ajakan">
-        <item quantity="zero">%1$s: لا مكونات للجرد بعد. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
-        <item quantity="one">%1$s: جرد مكون واحد، نحو %3$d د. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
-        <item quantity="two">%1$s: جرد مكونين، نحو %3$d د. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
-        <item quantity="few">%1$s: جرد %2$d مكونات، نحو %3$d د. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
-        <item quantity="many">%1$s: جرد %2$d مكونًا، نحو %3$d د. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
-        <item quantity="other">%1$s: جرد %2$d مكون، نحو %3$d د. سجّل المبيعات حتى %4$s، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="zero">\u2068%1$s\u2069: لا مكونات للجرد بعد. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="one">\u2068%1$s\u2069: جرد مكون واحد، نحو %3$d د. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="two">\u2068%1$s\u2069: جرد مكونين، نحو %3$d د. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="few">\u2068%1$s\u2069: جرد %2$d مكونات، نحو %3$d د. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="many">\u2068%1$s\u2069: جرد %2$d مكونًا، نحو %3$d د. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
+        <item quantity="other">\u2068%1$s\u2069: جرد %2$d مكون، نحو %3$d د. سجّل المبيعات حتى \u2068%4$s\u2069، ثم اجرد من جديد. بعدها يظهر أول فرق.</item>
     </plurals>
     <string name="hasil_tanpa_bahan">اكتب أغلى المكونات في وصفة صنف واحد، ثم اجرد مخزونها. أعد الجرد بعد أسبوع، ويظهر أول فرق.</string>
     <string name="hasil_kapan_saja">في أي وقت</string>
     <string name="hasil_beranda">إلى الرئيسية</string>
-    <string name="kapan_hari_ini">اليوم الساعة %1$s</string>
-    <string name="kapan_besok">غدًا الساعة %1$s</string>
+    <string name="kapan_hari_ini">اليوم الساعة \u2068%1$s\u2069</string>
+    <string name="kapan_besok">غدًا الساعة \u2068%1$s\u2069</string>
     <string name="baru_lanjutkan">متابعة الإعداد</string>
     <string name="baru_lanjutkan_ket">ما أدخلته محفوظ. يمكن أيضًا بدء الجرد الآن وإكمال الباقي لاحقًا.</string>
     <string name="baru_lanjutkan_tombol">متابعة</string>
@@ -1348,7 +1348,7 @@
     <string name="ajak_masuk">الدخول بالبريد الإلكتروني</string>
     <string name="lengkapi_nanti">لا، شكرًا</string>
     <string name="lain_jam">وقت الجرد</string>
-    <string name="lain_jam_hari">كل %1$s، %2$s</string>
+    <string name="lain_jam_hari">كل \u2068%1$s\u2069، \u2068%2$s\u2069</string>
     <string name="lain_jam_belum">لم يُحدد</string>
     <string name="lain_ingat">تذكير الجرد</string>
     <string name="lain_ingat_aktif">مرة في الموعد، ومرة في اليوم التالي إذا لم يتم الجرد</string>
@@ -1368,24 +1368,24 @@
         <item quantity="other">%1$d مكون للجرد.</item>
     </plurals>
     <string name="lain_nama_ket">يظهر في الرئيسية وفي أسماء الملفات المصدّرة.</string>
-    <string name="lain_nama_jadi">اسم النشاط أصبح %1$s</string>
+    <string name="lain_nama_jadi">اسم النشاط أصبح \u2068%1$s\u2069</string>
     <string name="lain_jenis">نوع النشاط</string>
     <string name="lain_jenis_ket">المنيو والوصفات التي أدخلتها لا تتغير.</string>
     <string name="lain_jenis_contoh">الأصناف التوضيحية التي لم تُعدَّل تُستبدل أيضًا.</string>
     <string name="lain_jenis_hapus">الأصناف التوضيحية التي لم تُعدَّل تُحذف أيضًا.</string>
-    <string name="lain_jenis_jadi">تم تغيير نوع النشاط: %1$s</string>
-    <string name="lain_jam_jadi">وقت الجرد أصبح %1$s</string>
+    <string name="lain_jenis_jadi">تم تغيير نوع النشاط: \u2068%1$s\u2069</string>
+    <string name="lain_jam_jadi">وقت الجرد أصبح \u2068%1$s\u2069</string>
     <string name="lain_batas">حد الفرق الكبير</string>
-    <string name="lain_batas_isi">%1$s لكل تقرير</string>
-    <string name="lain_batas_awal">%1$s، رقم مبدئي من Kloply</string>
+    <string name="lain_batas_isi">\u2068%1$s\u2069 لكل تقرير</string>
+    <string name="lain_batas_awal">\u2068%1$s\u2069، رقم مبدئي من Kloply</string>
     <string name="lain_batas_ket">تظهر علامة “فرق كبير” على المكون إذا كان الفرق أعلى بكثير من المعتاد ولا تقل قيمته عن هذا المبلغ. يبدأ ذلك بعد أول أربعة تقارير.</string>
     <string name="lain_batas_label">الحد لكل تقرير</string>
-    <string name="lain_batas_contoh">مثال: %1$s</string>
+    <string name="lain_batas_contoh">مثال: \u2068%1$s\u2069</string>
     <string name="lain_batas_kurang">أدخل الحد أولًا</string>
     <string name="lain_batas_angka">لا يمكن أن يكون الحد 0</string>
     <string name="lain_batas_besar">هذا الحد كبير جدًا، فلن تظهر العلامة على أي مكون تقريبًا.</string>
-    <string name="lain_batas_kembali">استخدام الرقم المبدئي، %1$s</string>
-    <string name="lain_batas_jadi">حد الفرق الكبير أصبح %1$s</string>
+    <string name="lain_batas_kembali">استخدام الرقم المبدئي، \u2068%1$s\u2069</string>
+    <string name="lain_batas_jadi">حد الفرق الكبير أصبح \u2068%1$s\u2069</string>
     <string name="lain_tampilan">المظهر والصوت</string>
     <string name="lain_mode">الوضع الداكن</string>
     <string name="lain_mode_terang">مظهر فاتح</string>
@@ -1421,8 +1421,8 @@
     <string name="lain_masukkan">استعادة من ملف مصدّر</string>
     <string name="lain_masukkan_isi">إعادة السجلات من ملف Excel الخاص بـ Kloply</string>
     <string name="masukkan_membaca">جارٍ قراءة الملف…</string>
-    <string name="masukkan_dibuat">تاريخ الإنشاء %1$s</string>
-    <string name="masukkan_banding">في الملف %1$s، وعلى الهاتف %2$s</string>
+    <string name="masukkan_dibuat">تاريخ الإنشاء \u2068%1$s\u2069</string>
+    <string name="masukkan_banding">في الملف \u2068%1$s\u2069، وعلى الهاتف \u2068%2$s\u2069</string>
     <string name="masukkan_bahan">المكونات</string>
     <string name="masukkan_ganti">استبدال ما على هذا الهاتف</string>
     <string name="masukkan_pakai">استعادة</string>
@@ -1438,7 +1438,7 @@
 
     <!-- Kartu WhatsApp dan ekspor -->
     <string name="kartu_judul">بطاقة WhatsApp</string>
-    <string name="kartu_ket">تقرير %1$s. يُختار المستلم في الخطوة التالية.</string>
+    <string name="kartu_ket">تقرير \u2068%1$s\u2069. يُختار المستلم في الخطوة التالية.</string>
     <string name="kartu_kirim">إرسال عبر WhatsApp</string>
     <string name="kartu_proses">جارٍ إنشاء البطاقة…</string>
     <string name="kartu_gagal">تعذّر إنشاء البطاقة. وفّر بعض المساحة على الهاتف، ثم حاول مرة أخرى.</string>
@@ -1446,8 +1446,8 @@
     <string name="kartu_pemilik_ket">فيها مبالغ مالية. لك أو لشريكك في النشاط.</string>
     <string name="kartu_tim">نسخة الفريق</string>
     <string name="kartu_tim_ket">بلا مبالغ مالية. لمجموعة الموظفين.</string>
-    <string name="kartu_isi">محتوى البطاقة: %1$s</string>
-    <string name="kartu_waktu">%1$s\u00A0%2$s</string>
+    <string name="kartu_isi">محتوى البطاقة: \u2068%1$s\u2069</string>
+    <string name="kartu_waktu">\u2068%1$s\u2069\u00A0\u2068%2$s\u2069</string>
     <string name="kartu_nomor">%1$d</string>
     <string name="kartu_hilang">نقص المكونات</string>
     <string name="kartu_cek_bareng">لنراجع هذه معًا</string>
@@ -1480,7 +1480,7 @@
         <item>العبوة</item>
         <item>محتوى العبوة</item>
         <item>الوحدة</item>
-        <item>سعر العبوة (%1$s)</item>
+        <item>سعر العبوة (\u2068%1$s\u2069)</item>
     </string-array>
     <string-array name="ekspor_kolom_catatan">
         <item>الوقت</item>
@@ -1488,7 +1488,7 @@
         <item>الاسم</item>
         <item>الكمية</item>
         <item>الوحدة</item>
-        <item>القيمة (%1$s)</item>
+        <item>القيمة (\u2068%1$s\u2069)</item>
     </string-array>
     <string name="ekspor_belum_cocok">لم تتم مطابقته بصنف</string>
     <string-array name="ekspor_kolom_penjualan">
@@ -1496,13 +1496,13 @@
         <item>إلى تاريخ</item>
         <item>الصنف</item>
         <item>المباع (حصص)</item>
-        <item>سعر البيع (%1$s)</item>
+        <item>سعر البيع (\u2068%1$s\u2069)</item>
         <item>ملاحظات</item>
     </string-array>
     <string-array name="ekspor_kolom_menu">
         <item>الصنف</item>
         <item>القسم</item>
-        <item>سعر البيع (%1$s)</item>
+        <item>سعر البيع (\u2068%1$s\u2069)</item>
         <item>المكون</item>
         <item>المقدار</item>
         <item>الوحدة</item>
@@ -1514,7 +1514,7 @@
         <item>العبوة</item>
         <item>محتوى العبوة</item>
         <item>الوحدة</item>
-        <item>سعر العبوة (%1$s)</item>
+        <item>سعر العبوة (\u2068%1$s\u2069)</item>
         <item>الجزء الصافي (%)</item>
         <item>ملاحظات</item>
     </string-array>
@@ -1541,9 +1541,9 @@
     <string name="masuk_beres">تم تسجيل الدخول. تُحفظ سجلات هذا الهاتف احتياطيًا أيضًا.</string>
     <string name="masuk_memilih">تم تسجيل الدخول. النسخة الاحتياطية تنتظر اختيارك في “المزيد”.</string>
     <string name="masuk_menyusul">تم تسجيل الدخول. تبدأ النسخة الاحتياطية عند توفر الإنترنت.</string>
-    <string name="masuk_kembali">عادت سجلات %1$s</string>
+    <string name="masuk_kembali">عادت سجلات \u2068%1$s\u2069</string>
     <string name="ganti_email_judul">تغيير البريد</string>
-    <string name="ganti_email_kini">الحالي %1$s</string>
+    <string name="ganti_email_kini">الحالي \u2068%1$s\u2069</string>
     <string name="ganti_email_baru">البريد الجديد</string>
     <string name="ganti_email_ket">تُرسل الرموز إلى البريدين الجديد والقديم، لذلك يجب أن يكون الوصول إليهما ممكنًا.</string>
     <string name="ganti_email_kurang">أدخل البريد الجديد أولًا</string>
@@ -1553,9 +1553,9 @@
     <string name="ganti_email_kode_lama">الرمز من البريد القديم</string>
     <string name="ganti_email_lanjut">التالي</string>
     <string name="ganti_email_belum">لم يتغير البريد الإلكتروني بعد</string>
-    <string name="ganti_email_jadi">بريد حسابك الآن %1$s</string>
+    <string name="ganti_email_jadi">بريد حسابك الآن \u2068%1$s\u2069</string>
     <string name="kode_judul">إدخال الرمز</string>
-    <string name="kode_ket">6 أرقام أُرسلت إلى\n%1$s</string>
+    <string name="kode_ket">6 أرقام أُرسلت إلى\n\u2068%1$s\u2069</string>
     <string name="kode_nama">رمز الدخول</string>
     <string name="kode_baca">رمز الدخول، 6 أرقام</string>
     <string name="kode_kurang">أدخل الأرقام الستة من بريدك</string>
@@ -1592,7 +1592,7 @@
         <item quantity="many">%1$d تغييرًا بانتظار الإنترنت</item>
         <item quantity="other">%1$d تغيير بانتظار الإنترنت</item>
     </plurals>
-    <string name="cadang_beres">أُرسل كل شيء. آخر مرة %1$s</string>
+    <string name="cadang_beres">أُرسل كل شيء. آخر مرة \u2068%1$s\u2069</string>
     <string name="cadang_kosong">لا توجد نسخة احتياطية بعد</string>
     <string name="cadang_ket">يُرسل كل تغيير عند توفر الإنترنت. عند تغيير الهاتف، سجّل الدخول بالحساب نفسه لتعود سجلاتك.</string>
     <string name="cadang_ket_belum">سجلاتك الآن على هذا الهاتف فقط. سجّل الدخول لحفظها في حسابك أيضًا.</string>
@@ -1603,7 +1603,7 @@
     <string name="pilih_kurang">اختر واحدة أولًا</string>
     <string name="pilih_tombol">استخدام هذه</string>
     <string name="pilih_mengambil">جارٍ جلب السجلات…</string>
-    <string name="pilih_terakhir">آخر نسخة احتياطية %1$s</string>
+    <string name="pilih_terakhir">آخر نسخة احتياطية \u2068%1$s\u2069</string>
     <string name="pilih_cadangan">النسخة الاحتياطية في حسابك</string>
     <string name="pilih_hp">السجلات على هذا الهاتف</string>
     <string name="pilih_awal">البدء من جديد</string>
@@ -1631,7 +1631,7 @@
     <string name="lain_tentang">حول التطبيق</string>
     <string name="lain_masalah">الإبلاغ عن مشكلة</string>
     <string name="lain_masalah_isi">عبر WhatsApp. لا تُرسل سجلات نشاطك.</string>
-    <string name="masalah_teks">مرحبًا Kloply، أريد الإبلاغ عن مشكلة:\n\n\n\nإصدار Kloply: %1$s\nالهاتف: %2$s\nنظام Android: %3$s</string>
+    <string name="masalah_teks">مرحبًا Kloply، أريد الإبلاغ عن مشكلة:\n\n\n\nإصدار Kloply: \u2068%1$s\u2069\nالهاتف: \u2068%2$s\u2069\nنظام Android: \u2068%3$s\u2069</string>
     <string name="masalah_gagal">تعذّر فتح WhatsApp على هذا الهاتف</string>
     <string name="privasi_judul">سياسة الخصوصية</string>
     <string name="privasi_isi">البيانات المحفوظة وطريقة حذفها</string>
@@ -1639,7 +1639,7 @@
     <string name="syarat_isi">ما يجب معرفته قبل استخدام Kloply</string>
     <string name="alamat_gagal">لا يوجد متصفح على هذا الهاتف.</string>
     <string name="tentang_judul">حول Kloply</string>
-    <string name="tentang_versi">الإصدار %1$s</string>
+    <string name="tentang_versi">الإصدار \u2068%1$s\u2069</string>
     <string name="tentang_isi">يقارن Kloply بين المكونات المفترض استخدامها والمكونات المستخدمة فعليًا، ثم يعرض الفرق كمبلغ مالي.</string>
     <string name="tentang_lisensi">تم إنشاؤه بمساعدة</string>
     <string name="tentang_buka">فتح نص الترخيص</string>
@@ -1654,10 +1654,10 @@
     <string name="cabang_kosong_ket">لكل فرع مخزونه ومشترياته وتقريره. المنيو والوصفات مشتركة.</string>
     <string name="cabang_tambah">إضافة فرع</string>
     <string name="cabang_batas_paket">باقتك لفرع واحد. لإضافة فروع، استخدم باقة الأعمال.</string>
-    <string name="cabang_pakai_judul">الانتقال إلى %1$s؟</string>
-    <string name="cabang_pakai_ket">باقتك لفرع واحد. بعد الانتقال، يتوقف التسجيل في %1$s مؤقتًا.</string>
+    <string name="cabang_pakai_judul">الانتقال إلى \u2068%1$s\u2069؟</string>
+    <string name="cabang_pakai_ket">باقتك لفرع واحد. بعد الانتقال، يتوقف التسجيل في \u2068%1$s\u2069 مؤقتًا.</string>
     <string name="cabang_pakai_isi">تبقى كل سجلاته وتقاريره في “كل الفروع”. يمكن العودة إليه في أي وقت، أو استخدام باقة الأعمال للتسجيل في كل الفروع.</string>
-    <string name="cabang_pakai">استخدام %1$s</string>
+    <string name="cabang_pakai">استخدام \u2068%1$s\u2069</string>
     <string name="cabang_lihat_paket">عرض الباقات</string>
     <string name="cabang_penuh">الحد الأقصى للفروع المفتوحة: %1$d. أغلق فرعًا أولًا لإضافة آخر.</string>
     <string name="cabang_nama_kini">اسم الفرع الحالي</string>
@@ -1670,29 +1670,29 @@
     <string name="cabang_kurang_baru">أدخل اسم الفرع الجديد</string>
     <string name="cabang_kurang_nama">أدخل اسم الفرع</string>
     <string name="cabang_sama">هذا الاسم مستخدم بالفعل</string>
-    <string name="cabang_ditambah">تمت إضافة %1$s. ابدأ بجرد مخزون البداية فيه.</string>
+    <string name="cabang_ditambah">تمت إضافة \u2068%1$s\u2069. ابدأ بجرد مخزون البداية فيه.</string>
     <string name="cabang_buka">فتح</string>
     <string name="cabang_ganti_nama">تغيير اسم الفرع</string>
-    <string name="cabang_nama_jadi">اسم الفرع أصبح %1$s</string>
+    <string name="cabang_nama_jadi">اسم الفرع أصبح \u2068%1$s\u2069</string>
     <string name="cabang_dibuka">الفرع الحالي</string>
     <string name="cabang_ketuk">إدارة هذا الفرع</string>
     <string name="cabang_bagian_tutup">المغلقة</string>
     <string name="cabang_tutup">إغلاق هذا الفرع</string>
-    <string name="cabang_tutup_judul">إغلاق %1$s؟</string>
+    <string name="cabang_tutup_judul">إغلاق \u2068%1$s\u2069؟</string>
     <string name="cabang_tutup_ket">لا يمكن إعادة فتح هذا الفرع أو التسجيل فيه بعد ذلك. تبقى تقاريره.</string>
     <string name="cabang_tutup_jalan">توجد عمليات نقل لم يُؤكد وصولها: %1$d. أكّد الوصول أولًا، لأن التعديل غير ممكن بعد الإغلاق.</string>
     <string name="cabang_tutup_tombol">إغلاق الفرع</string>
-    <string name="cabang_ditutup">تم إغلاق %1$s. تبقى تقاريره.</string>
-    <string name="cabang_ditutup_sejak">أُغلق %1$s</string>
-    <string name="cabang_di">فرع %1$s</string>
-    <string name="cabang_ganti">تغيير الفرع، الحالي %1$s</string>
+    <string name="cabang_ditutup">تم إغلاق \u2068%1$s\u2069. تبقى تقاريره.</string>
+    <string name="cabang_ditutup_sejak">أُغلق \u2068%1$s\u2069</string>
+    <string name="cabang_di">فرع \u2068%1$s\u2069</string>
+    <string name="cabang_ganti">تغيير الفرع، الحالي \u2068%1$s\u2069</string>
     <string name="cabang_pilih">اختيار الفرع</string>
-    <string name="cabang_sekarang">الفرع الحالي %1$s</string>
+    <string name="cabang_sekarang">الفرع الحالي \u2068%1$s\u2069</string>
     <string name="cabang_belum">لم يُجرد بعد</string>
     <string name="cabang_sekali">جُرد مرة واحدة فقط</string>
-    <string name="cabang_lama">آخر تقرير %1$s</string>
-    <string name="cabang_hilang">النقص %1$s\u00A0· %2$s</string>
-    <string name="cabang_hilang_rp">النقص %1$s</string>
+    <string name="cabang_lama">آخر تقرير \u2068%1$s\u2069</string>
+    <string name="cabang_hilang">النقص \u2068%1$s\u2069\u00A0· \u2068%2$s\u2069</string>
+    <string name="cabang_hilang_rp">النقص \u2068%1$s\u2069</string>
     <string name="cabang_kiriman">وصل جرد من الموظفين</string>
     <string name="cabang_lihat_semua">عرض كل الفروع</string>
     <string name="cabang_semua">كل الفروع</string>
@@ -1702,10 +1702,10 @@
     <string name="cabang_semua_belum_ket">يظهر تقرير الفرع بعد جرد مخزونه مرتين.</string>
     <string name="cabang_termasuk_tutup">يشمل الفروع المغلقة: %1$d.</string>
     <string name="cabang_per">حسب الفرع</string>
-    <string name="cabang_persen">%1$s من المكونات المستخدمة</string>
+    <string name="cabang_persen">\u2068%1$s\u2069 من المكونات المستخدمة</string>
     <string name="cabang_persen_ket">النسبة محسوبة من تكلفة المكونات المفترض استخدامها في الفرع نفسه، لذلك يمكن المقارنة بين الفروع الكبيرة والصغيرة.</string>
     <string name="cabang_laporan">آخر تقرير</string>
-    <string name="cabang_laporan_ket">%1$s، مغلق الآن</string>
+    <string name="cabang_laporan_ket">\u2068%1$s\u2069، مغلق الآن</string>
     <string name="cabang_laporan_pas">لا يوجد نقص في المكونات</string>
 
     <!-- Pindah bahan -->
@@ -1721,53 +1721,53 @@
     <string name="pindah_kosong_ket_kepala">إرسال مكونات إلى فرع آخر؟ سجّلها هنا. وما يُرسل إلى فرعك يظهر هنا أيضًا.</string>
     <string name="pindah_menuju">في الطريق إلى فرعك</string>
     <string name="pindah_lainnya">سجلات أخرى</string>
-    <string name="pindah_tersimpan_kepala">تم الحفظ. تأكيد الوصول يكون من %1$s.</string>
-    <string name="pindah_sudah_diterima">تم تأكيد الوصول في %1$s، لذلك لا يمكن حذف هذا السجل. ما زال تصحيح الكمية والتاريخ ممكنًا.</string>
-    <string name="pindah_dari_tujuan">هذا السجل كُتب في %1$s، لذلك لا يُعدَّل إلا من هناك.</string>
+    <string name="pindah_tersimpan_kepala">تم الحفظ. تأكيد الوصول يكون من \u2068%1$s\u2069.</string>
+    <string name="pindah_sudah_diterima">تم تأكيد الوصول في \u2068%1$s\u2069، لذلك لا يمكن حذف هذا السجل. ما زال تصحيح الكمية والتاريخ ممكنًا.</string>
+    <string name="pindah_dari_tujuan">هذا السجل كُتب في \u2068%1$s\u2069، لذلك لا يُعدَّل إلا من هناك.</string>
     <string name="pindah_asal">من فرع</string>
     <string name="pindah_tujuan">إلى فرع</string>
     <string name="pindah_bahan">المكون</string>
     <string name="pindah_kurang_tujuan">اختر الفرع المستلم</string>
-    <string name="pindah_nilai">القيمة %1$s، بالسعر في %2$s.</string>
-    <string name="pindah_tanpa_harga">السعر في %1$s غير معروف بعد، لذلك تُسجَّل الكمية فقط.</string>
-    <string name="pindah_stok">في آخر جرد، المتبقي في %1$s هو %2$s فقط.</string>
+    <string name="pindah_nilai">القيمة \u2068%1$s\u2069، بالسعر في \u2068%2$s\u2069.</string>
+    <string name="pindah_tanpa_harga">السعر في \u2068%1$s\u2069 غير معروف بعد، لذلك تُسجَّل الكمية فقط.</string>
+    <string name="pindah_stok">في آخر جرد، المتبقي في \u2068%1$s\u2069 هو \u2068%2$s\u2069 فقط.</string>
     <string name="pindah_sampai">وصل</string>
     <string name="pindah_sampai_ya">يتغير مخزون الفرعين فورًا</string>
     <string name="pindah_sampai_belum">أكّد الوصول عندما يحدث</string>
-    <string name="pindah_antara">من %1$s إلى %2$s</string>
-    <string name="pindah_dari">نقل من %1$s</string>
-    <string name="pindah_ke">نقل إلى %1$s</string>
+    <string name="pindah_antara">من \u2068%1$s\u2069 إلى \u2068%2$s\u2069</string>
+    <string name="pindah_dari">نقل من \u2068%1$s\u2069</string>
+    <string name="pindah_ke">نقل إلى \u2068%1$s\u2069</string>
     <string name="pindah_di_jalan">في الطريق</string>
     <string name="pindah_tiba">وصل</string>
-    <string name="pindah_sebagian">وصل %1$s من %2$s</string>
+    <string name="pindah_sebagian">وصل \u2068%1$s\u2069 من \u2068%2$s\u2069</string>
     <string name="pindah_tidak_sampai">لم يصل</string>
-    <string name="pindah_tersimpan">تم حفظ نقل %1$s</string>
-    <string name="pindah_tersimpan_jalan">تم الحفظ. أكّد الوصول بعد التسليم في %1$s.</string>
+    <string name="pindah_tersimpan">تم حفظ نقل \u2068%1$s\u2069</string>
+    <string name="pindah_tersimpan_jalan">تم الحفظ. أكّد الوصول بعد التسليم في \u2068%1$s\u2069.</string>
     <string name="pindah_diperbarui">تم تحديث سجل النقل</string>
-    <string name="pindah_dihapus">تم حذف نقل %1$s</string>
+    <string name="pindah_dihapus">تم حذف نقل \u2068%1$s\u2069</string>
     <string name="pindah_hapus">حذف سجل النقل هذا</string>
-    <string name="pindah_tutup">تم إغلاق %1$s، لذلك لا يمكن تعديل سجل النقل هذا.</string>
+    <string name="pindah_tutup">تم إغلاق \u2068%1$s\u2069، لذلك لا يمكن تعديل سجل النقل هذا.</string>
     <string name="pindah_lihat">فتح سجل النقل</string>
-    <string name="pindah_terima_judul">هل تم الوصول إلى %1$s؟</string>
-    <string name="pindah_terima_ket">%1$s من %2$s، أُرسل %3$s</string>
+    <string name="pindah_terima_judul">هل تم الوصول إلى \u2068%1$s\u2069؟</string>
+    <string name="pindah_terima_ket">\u2068%1$s\u2069 من \u2068%2$s\u2069، أُرسل \u2068%3$s\u2069</string>
     <string name="pindah_terima_jumlah">الكمية المستلمة</string>
     <string name="pindah_terima_simpan">تأكيد الوصول</string>
-    <string name="pindah_kurang_jalan">نقص %1$s في الطريق. يظهر منفصلًا ولا يُحسب على أي فرع.</string>
+    <string name="pindah_kurang_jalan">نقص \u2068%1$s\u2069 في الطريق. يظهر منفصلًا ولا يُحسب على أي فرع.</string>
     <string name="pindah_lebih_jalan">أكثر من الكمية المرسلة. راجع الكمية.</string>
     <string name="pindah_nihil">لم يصل منه شيء</string>
     <string name="pindah_belum">لم يصل بعد</string>
     <string name="pindah_ubah_kirim">تعديل سجل الإرسال</string>
     <string name="pindah_diterima">تم الاستلام</string>
-    <string name="pindah_diterima_jadi">تم حفظ استلام %1$s</string>
-    <string name="pindah_kembali_jalan">تمت إعادة %1$s إلى حالة “في الطريق”</string>
+    <string name="pindah_diterima_jadi">تم حفظ استلام \u2068%1$s\u2069</string>
+    <string name="pindah_kembali_jalan">تمت إعادة \u2068%1$s\u2069 إلى حالة “في الطريق”</string>
     <string name="duga_judul">ربما نُقلت بعض المكونات</string>
-    <string name="duga_isi">استخدام %1$s أكثر بمقدار %2$s في %3$s، وأقل بمقدار %4$s في %5$s. إذا حدث نقل فعلًا، فسجّله ليتطابق التقريران.</string>
+    <string name="duga_isi">استخدام \u2068%1$s\u2069 أكثر بمقدار \u2068%2$s\u2069 في \u2068%3$s\u2069، وأقل بمقدار \u2068%4$s\u2069 في \u2068%5$s\u2069. إذا حدث نقل فعلًا، فسجّله ليتطابق التقريران.</string>
     <string name="duga_bukan">لم يحدث نقل</string>
     <string name="duga_beres">حسنًا، لن تتغير التقارير</string>
     <string name="cara_pindah_masuk">من فرع آخر</string>
     <string name="cara_pindah_keluar">إلى فرع آخر</string>
-    <string name="ingat_isi_cabang">مكونات للجرد في %1$s: %2$d.</string>
-    <string name="kabar_isi_cabang">من فرع %1$s. افتحه للمراجعة والاعتماد.</string>
+    <string name="ingat_isi_cabang">مكونات للجرد في \u2068%1$s\u2069: %2$d.</string>
+    <string name="kabar_isi_cabang">من فرع \u2068%1$s\u2069. افتحه للمراجعة والاعتماد.</string>
     <string name="ekspor_cabang">الفرع</string>
     <string name="ekspor_pindah">نقل المكونات</string>
     <string-array name="ekspor_kolom_pindah">
@@ -1777,7 +1777,7 @@
         <item>المكون</item>
         <item>الكمية المرسلة</item>
         <item>الوحدة</item>
-        <item>القيمة (%1$s)</item>
+        <item>القيمة (\u2068%1$s\u2069)</item>
         <item>وقت الوصول</item>
         <item>الكمية المستلمة</item>
     </string-array>
@@ -1788,8 +1788,8 @@
     <string name="undang_masuk_judul">الدخول لفتح الدعوة</string>
     <string name="undang_masuk_isi">تُحفظ سجلاتك في الفرع باسمك. بعد تسجيل الدخول، يظهر صاحب الدعوة قبل قبولها.</string>
     <string name="undang_masuk_data">ما يُرسل إلى خادم Kloply: بريدك الإلكتروني، والسجلات الموجودة على هذا الهاتف، وما تسجله في الفرع لاحقًا. يستطيع المالك رؤية سجلات الفرع.</string>
-    <string name="undang_sebut_cabang">%1$s، فرع %2$s</string>
-    <string name="undang_sebut_kepala">%1$s، بصفة مدير الفرع</string>
+    <string name="undang_sebut_cabang">\u2068%1$s\u2069، فرع \u2068%2$s\u2069</string>
+    <string name="undang_sebut_kepala">\u2068%1$s\u2069، بصفة مدير الفرع</string>
     <string name="undang_tempel_judul">فتح دعوة إلى فرع</string>
     <string name="undang_tempel_isi">الصق رسالة الدعوة من المالك. يمكن لصق الرسالة كاملة.</string>
     <string name="undang_tempel">لصق</string>
@@ -1803,9 +1803,9 @@
     <string name="undang_lewat">هذه الدعوة غير صالحة. ربما مضى عليها أكثر من 3 أيام، أو استُخدمت، أو حلّت محلها دعوة أحدث. اطلب دعوة جديدة من المالك.</string>
     <string name="undang_sendiri">هذه الدعوة من نشاطك أنت. أرسلها إلى الشخص الذي سيدير الفرع.</string>
     <string name="undang_belum_siap">لم يصل هذا الفرع إلى الخادم بعد. انتظر حتى يكتمل إرسال النسخة الاحتياطية، ثم حاول مرة أخرى.</string>
-    <string name="undang_dari">وصلتك دعوة من %1$s</string>
-    <string name="undang_jadi">إدارة فرع %1$s</string>
-    <string name="undang_panggilan">الاسم الذي يناديك به المالك: %1$s</string>
+    <string name="undang_dari">وصلتك دعوة من \u2068%1$s\u2069</string>
+    <string name="undang_jadi">إدارة فرع \u2068%1$s\u2069</string>
+    <string name="undang_panggilan">الاسم الذي يناديك به المالك: \u2068%1$s\u2069</string>
     <string name="undang_kerja">ما تقوم به</string>
     <string name="undang_kerja_isi">الجرد والمشتريات والهدر والمبيعات في هذا الفرع.</string>
     <string name="undang_lihat">ما يظهر لك</string>
@@ -1817,47 +1817,47 @@
     <string name="undang_menerima">جارٍ قبول الدعوة…</string>
     <string name="undang_nanti">ليس الآن</string>
     <string name="undang_sudah">لديك فرع تديره بالفعل</string>
-    <string name="undang_sudah_isi">لم تعد هذه الدعوة صالحة. حسابك الآن يدير فرع %1$s في %2$s.</string>
-    <string name="undang_sudah_buka">فتح فرع %1$s</string>
+    <string name="undang_sudah_isi">لم تعد هذه الدعوة صالحة. حسابك الآن يدير فرع \u2068%1$s\u2069 في \u2068%2$s\u2069.</string>
+    <string name="undang_sudah_buka">فتح فرع \u2068%1$s\u2069</string>
     <string name="undang_ambil_gagal">تم قبول الدعوة، لكن لم تصل سجلات الفرع بعد. تحقق من الإنترنت، ثم حاول مرة أخرى.</string>
-    <string name="undang_ada_catatan">على هذا الهاتف سجلات أخرى. عند قبول الدعوة، تحل محلها سجلات فرع %1$s.</string>
+    <string name="undang_ada_catatan">على هذا الهاتف سجلات أخرى. عند قبول الدعوة، تحل محلها سجلات فرع \u2068%1$s\u2069.</string>
     <string name="undang_ganti_judul">استبدال سجلات هذا الهاتف؟</string>
-    <string name="undang_ganti_isi">تُحذف السجلات الموجودة الآن على هذا الهاتف، وتحل محلها سجلات فرع %1$s.</string>
+    <string name="undang_ganti_isi">تُحذف السجلات الموجودة الآن على هذا الهاتف، وتحل محلها سجلات فرع \u2068%1$s\u2069.</string>
     <string name="undang_ganti_aman">تبقى النسخة الاحتياطية لسجلاتك في حسابك.</string>
     <string name="undang_ganti_belum">ليس لهذه السجلات نسخة احتياطية بعد. احفظها في ملف أولًا إذا كانت لازمة.</string>
     <string name="undang_ganti_simpan">حفظ في ملف أولًا</string>
     <string name="undang_ganti_tombol">قبول واستبدال</string>
-    <string name="undang_diterima">تم تعيينك لإدارة فرع %1$s</string>
+    <string name="undang_diterima">تم تعيينك لإدارة فرع \u2068%1$s\u2069</string>
     <string name="undang_dilepas_judul">لم يعد فرعك متصلًا</string>
-    <string name="undang_dilepas_isi">لم يعد الحساب على هذا الهاتف يدير فرعًا في %1$s، لذلك حُذفت نسخة سجلاته من هذا الهاتف. السجلات التي أُرسلت باقية لدى المالك. وما لم يُرسل حُذف أيضًا.</string>
+    <string name="undang_dilepas_isi">لم يعد الحساب على هذا الهاتف يدير فرعًا في \u2068%1$s\u2069، لذلك حُذفت نسخة سجلاته من هذا الهاتف. السجلات التي أُرسلت باقية لدى المالك. وما لم يُرسل حُذف أيضًا.</string>
     <string name="undang_dilepas_salah">إذا كان هذا خطأ، فاطلب دعوة جديدة من المالك.</string>
     <string name="kepala_judul">مدير الفرع</string>
     <string name="kepala_kosong">لا يوجد بعد. هذا الفرع تحت إدارتك أنت.</string>
     <string name="kepala_belum_masuk">سجّل الدخول إلى حسابك أولًا. يسجّل مدير الفرع من هاتفه، وتصلك السجلات عبر حسابك.</string>
     <string name="kepala_memuat">جارٍ تحميل مديري الفروع…</string>
-    <string name="kepala_sejak">تاريخ الانضمام %1$s</string>
-    <string name="kepala_menunggu">لم تُقبل الدعوة بعد. صالحة حتى %1$s</string>
+    <string name="kepala_sejak">تاريخ الانضمام \u2068%1$s\u2069</string>
+    <string name="kepala_menunggu">لم تُقبل الدعوة بعد. صالحة حتى \u2068%1$s\u2069</string>
     <string name="kepala_kirim_lagi">إعادة الإرسال</string>
     <string name="kepala_batal">إلغاء الدعوة</string>
     <string name="kepala_membatalkan">جارٍ الإلغاء…</string>
-    <string name="kepala_dibatalkan">تم إلغاء دعوة %1$s</string>
+    <string name="kepala_dibatalkan">تم إلغاء دعوة \u2068%1$s\u2069</string>
     <string name="kepala_undang">دعوة مدير فرع</string>
-    <string name="kepala_undang_isi">يستخدم هذا الشخص هاتفه وحسابه، ولا يرى إلا فرع %1$s.</string>
+    <string name="kepala_undang_isi">يستخدم هذا الشخص هاتفه وحسابه، ولا يرى إلا فرع \u2068%1$s\u2069.</string>
     <string name="kepala_nama">الاسم المختصر</string>
     <string name="kepala_nama_contoh">مثال: نورة</string>
     <string name="kepala_nama_kurang">أدخل الاسم المختصر أولًا</string>
     <string name="kepala_sekali">الدعوة صالحة 3 أيام ولشخص واحد فقط. لا تظهر له أسعار البيع ولا تقييم المنيو ولا تقارير الفروع الأخرى.</string>
-    <string name="kepala_masih">هذه هي الدعوة نفسها إلى %1$s، صالحة حتى %2$s.</string>
+    <string name="kepala_masih">هذه هي الدعوة نفسها إلى \u2068%1$s\u2069، صالحة حتى \u2068%2$s\u2069.</string>
     <string name="kepala_membuat">جارٍ إنشاء الدعوة…</string>
-    <string name="kepala_pesan">مرحبًا %1$s، هذه دعوة لإدارة فرع %2$s%3$s على Kloply. افتح الدعوة من هاتف Android لديك:\n%4$s\n\nصالحة حتى %5$s، ولك فقط.</string>
-    <string name="kepala_pesan_usaha">" في %1$s"</string>
+    <string name="kepala_pesan">مرحبًا \u2068%1$s\u2069، هذه دعوة لإدارة فرع \u2068%2$s\u2069\u2068%3$s\u2069 على Kloply. افتح الدعوة من هاتف Android لديك:\n\u2068%4$s\u2069\n\nصالحة حتى \u2068%5$s\u2069، ولك فقط.</string>
+    <string name="kepala_pesan_usaha">" في \u2068%1$s\u2069"</string>
     <string name="kepala_link">دعوة إلى فرع</string>
     <string name="kepala_keluarkan">إزالة</string>
-    <string name="kepala_keluarkan_nama">إزالة %1$s</string>
-    <string name="kepala_keluarkan_judul">إزالة %1$s من فرع %2$s؟</string>
-    <string name="kepala_keluarkan_isi">لن يُفتح هذا الفرع بعد الآن من حساب %1$s. تُحذف نسخة السجلات من ذلك الهاتف عند اتصاله بالإنترنت. السجلات التي أُرسلت تبقى.</string>
+    <string name="kepala_keluarkan_nama">إزالة \u2068%1$s\u2069</string>
+    <string name="kepala_keluarkan_judul">إزالة \u2068%1$s\u2069 من فرع \u2068%2$s\u2069؟</string>
+    <string name="kepala_keluarkan_isi">لن يُفتح هذا الفرع بعد الآن من حساب \u2068%1$s\u2069. تُحذف نسخة السجلات من ذلك الهاتف عند اتصاله بالإنترنت. السجلات التي أُرسلت تبقى.</string>
     <string name="kepala_mengeluarkan">جارٍ الإزالة…</string>
-    <string name="kepala_dikeluarkan">تمت إزالة %1$s من فرع %2$s</string>
+    <string name="kepala_dikeluarkan">تمت إزالة \u2068%1$s\u2069 من فرع \u2068%2$s\u2069</string>
     <string name="kepala_cabangmu">الفرع الذي تديره</string>
     <string name="kepala_tanpa_bahan">يُدخل المالك قائمة المكونات، وتظهر هنا عندما تجهز.</string>
     <string name="kepala_pilih_menu">إضافة إلى صنف موجود</string>
@@ -1872,12 +1872,12 @@
     <string name="paket_usaha">الأعمال</string>
     <string name="paket_baris_gratis">مجاني · متابعة %1$d مكونًا</string>
     <string name="paket_baris_selesai">مجاني · انتهت تجربة Pro</string>
-    <string name="paket_baris_coba">تجربة Pro · تنتهي %1$s</string>
-    <string name="paket_baris_lanjut">%1$s · يتجدد %2$s</string>
-    <string name="paket_baris_sampai">%1$s · حتى %2$s</string>
-    <string name="paket_baris_bayar">%1$s · لم يتم الدفع</string>
-    <string name="paket_baris_jeda">%1$s · متوقف مؤقتًا</string>
-    <string name="paket_baris_tunggu">%1$s · بانتظار الدفع</string>
+    <string name="paket_baris_coba">تجربة Pro · تنتهي \u2068%1$s\u2069</string>
+    <string name="paket_baris_lanjut">\u2068%1$s\u2069 · يتجدد \u2068%2$s\u2069</string>
+    <string name="paket_baris_sampai">\u2068%1$s\u2069 · حتى \u2068%2$s\u2069</string>
+    <string name="paket_baris_bayar">\u2068%1$s\u2069 · لم يتم الدفع</string>
+    <string name="paket_baris_jeda">\u2068%1$s\u2069 · متوقف مؤقتًا</string>
+    <string name="paket_baris_tunggu">\u2068%1$s\u2069 · بانتظار الدفع</string>
     <string name="paywall_link">مشاركة الجرد مع الموظفين</string>
     <string name="paywall_link_ket">رابط الجرد متاح في Pro.</string>
     <string name="paywall_link_isi">يجرد الموظفون من هواتفهم</string>
@@ -1912,26 +1912,26 @@
     <string name="harga_belum">الاشتراك غير متاح بعد في Google Play على هذا الهاتف.</string>
     <string name="harga_pilihan">خيارات الاشتراك</string>
     <string name="coba_tombol">تجربة Pro مجانًا (%1$d يومًا)</string>
-    <string name="coba_syarat">بلا بطاقة. في %1$s تعود إلى الباقة المجانية، بلا أي رسوم.</string>
-    <string name="coba_mulai">مزايا Pro متاحة حتى %1$s</string>
-    <string name="beli_bulan">اشتراك %1$s شهريًا</string>
-    <string name="beli_tahun">اشتراك %1$s سنويًا</string>
+    <string name="coba_syarat">بلا بطاقة. في \u2068%1$s\u2069 تعود إلى الباقة المجانية، بلا أي رسوم.</string>
+    <string name="coba_mulai">مزايا Pro متاحة حتى \u2068%1$s\u2069</string>
+    <string name="beli_bulan">اشتراك \u2068%1$s\u2069 شهريًا</string>
+    <string name="beli_tahun">اشتراك \u2068%1$s\u2069 سنويًا</string>
     <string name="beli_belum">اشتراك</string>
     <string name="beli_syarat_bulan">يتجدد تلقائيًا كل شهر. يمكن الإلغاء في أي وقت من Google Play، قائمة الاشتراكات.</string>
     <string name="beli_syarat_tahun">يتجدد تلقائيًا كل سنة. يمكن الإلغاء في أي وقت من Google Play، قائمة الاشتراكات.</string>
-    <string name="beli_saat_coba">تجربتك مستمرة حتى %1$s. عند الاشتراك الآن، تبدأ الرسوم من اليوم.</string>
+    <string name="beli_saat_coba">تجربتك مستمرة حتى \u2068%1$s\u2069. عند الاشتراك الآن، تبدأ الرسوم من اليوم.</string>
     <string name="beli_cara">الدفع عبر Google Play: بطاقة، أو محفظة إلكترونية، أو فاتورة بعض شركات الاتصالات، أو رصيد Google Play.</string>
     <string name="beli_tetap">البقاء على المجاني</string>
     <string name="beli_pulihkan">استعادة الشراء</string>
     <string name="beli_membuka">جارٍ فتح Google Play…</string>
     <string name="beli_memeriksa">جارٍ التحقق من Google Play…</string>
-    <string name="beli_jadi">اشتراك %1$s مفعّل</string>
-    <string name="beli_menunggu">لم يصل الدفع بعد. يُفتح %1$s بعد أن يستلم Google Play الدفع.</string>
+    <string name="beli_jadi">اشتراك \u2068%1$s\u2069 مفعّل</string>
+    <string name="beli_menunggu">لم يصل الدفع بعد. يُفتح \u2068%1$s\u2069 بعد أن يستلم Google Play الدفع.</string>
     <string name="beli_punya">في حساب Google Play هذا اشتراك بالفعل. اضغط على “استعادة الشراء”.</string>
     <string name="beli_sambungan">تعذّر الاتصال بـ Google Play. تحقق من الإنترنت، ثم حاول مرة أخرى. لم تُحتسب أي رسوم.</string>
     <string name="beli_tidak_ada">لا يمكن الدفع عبر Google Play على هذا الهاتف بعد. افتح تطبيق Google Play وتأكد من تسجيل الدخول.</string>
     <string name="beli_gagal">لم يتم الدفع. حاول مرة أخرى، أو غيّر طريقة الدفع في Google Play.</string>
-    <string name="pulih_jadi">تمت استعادة اشتراك %1$s</string>
+    <string name="pulih_jadi">تمت استعادة اشتراك \u2068%1$s\u2069</string>
     <string name="pulih_kosong">لا يوجد اشتراك فعّال في حساب Google Play هذا. إذا كان الاشتراك بحساب Google آخر، فبدّل الحساب في تطبيق Google Play.</string>
     <string name="banding_selisih">فحص فرق المخزون</string>
     <string name="banding_bahan">المكونات المتابَعة</string>
@@ -1953,7 +1953,7 @@
     <string name="banding_bulan">%1$d أشهر</string>
     <string name="banding_penuh">كامل</string>
     <string name="banding_sampai">حتى %1$d</string>
-    <string name="banding_dua">%1$s: %2$s</string>
+    <string name="banding_dua">\u2068%1$s\u2069: \u2068%2$s\u2069</string>
     <string name="pilih_paket">اختيار الباقة</string>
     <string name="pilih_paket_ket">فحص فرق المخزون يبقى مجانيًا دائمًا.</string>
     <string name="pilih_paket_nol">مجاني دائمًا</string>
@@ -1961,10 +1961,10 @@
     <string name="pilih_paket_banyak">حتى %1$d فروع</string>
     <string name="pilih_paket_kini">هذه باقتك الحالية.</string>
     <string name="langganan_gratis">فحص فرق المخزون يبقى مجانيًا دائمًا: متابعة %1$d مكونًا، وسجل %2$d أشهر.</string>
-    <string name="langganan_coba">تنتهي %1$s. بعدها تعود إلى الباقة المجانية، بلا أي رسوم. بياناتك باقية.</string>
-    <string name="langganan_lanjut">يتجدد تلقائيًا في %1$s. يمكن الإلغاء في أي وقت من Google Play، قائمة الاشتراكات.</string>
+    <string name="langganan_coba">تنتهي \u2068%1$s\u2069. بعدها تعود إلى الباقة المجانية، بلا أي رسوم. بياناتك باقية.</string>
+    <string name="langganan_lanjut">يتجدد تلقائيًا في \u2068%1$s\u2069. يمكن الإلغاء في أي وقت من Google Play، قائمة الاشتراكات.</string>
     <string name="langganan_lanjut_play">يتجدد تلقائيًا. تاريخ الدفع القادم موجود في Google Play. يمكن الإلغاء في أي وقت من هناك، قائمة الاشتراكات.</string>
-    <string name="langganan_sampai">فعّال حتى %1$s ولن يتجدد. بعدها تعود إلى الباقة المجانية.</string>
+    <string name="langganan_sampai">فعّال حتى \u2068%1$s\u2069 ولن يتجدد. بعدها تعود إلى الباقة المجانية.</string>
     <string name="langganan_sampai_play">لن يتجدد. تاريخ الانتهاء موجود في Google Play. بعدها تعود إلى الباقة المجانية.</string>
     <string name="langganan_tenggang">لم يتم دفع التجديد. كل المزايا ما زالت مفتوحة. تحقق من طريقة الدفع في Google Play حتى لا تتوقف.</string>
     <string name="langganan_ditahan">لم يتم دفع التجديد، لذلك تعمل الباقة المجانية مؤقتًا. تحقق من طريقة الدفع في Google Play لفتح المزايا من جديد.</string>
@@ -1973,7 +1973,7 @@
     <string name="langganan_atur">إدارة الاشتراك في Google Play</string>
     <string name="langganan_atur_gagal">تعذّر فتح Google Play على هذا الهاتف</string>
     <string name="langganan_uji">تجربة Pro</string>
-    <string name="kabar_akan">تجربة Pro تنتهي %1$s</string>
+    <string name="kabar_akan">تجربة Pro تنتهي \u2068%1$s\u2069</string>
     <string name="kabar_akan_isi">بعدها يعود Kloply إلى الباقة المجانية، بلا أي رسوم. لن تضيع البيانات.</string>
     <string name="kabar_akan_bahan">بعدها يعود Kloply إلى الباقة المجانية، بلا أي رسوم. لن تضيع البيانات، وتستمر متابعة %1$d مكونًا.</string>
     <string name="kabar_habis">انتهت تجربة Pro</string>
@@ -1986,7 +1986,7 @@
     <string name="pantau_jumlah">تم اختيار %1$d من %2$d</string>
     <string name="pantau_penuh">تم اختيار %1$d بالفعل. أزل علامة واحدة أولًا.</string>
     <string name="pantau_kosong">اختر مكونًا واحدًا على الأقل.</string>
-    <string name="pantau_belanja">مشتريات آخر %1$d أشهر: %2$s</string>
+    <string name="pantau_belanja">مشتريات آخر %1$d أشهر: \u2068%2$s\u2069</string>
     <string name="pantau_tanpa">لا مشتريات مسجلة بعد</string>
     <string name="pantau_simpan">حفظ الاختيارات</string>
     <string name="pantau_jadi">تتم متابعة %1$d مكونًا</string>

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import app.kloply.mesin.Hak
 import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.awalBesar
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jadwalBerikut
 import app.kloply.mesin.jadwalPertama
@@ -269,7 +270,7 @@ class Usaha(
         Putusan.ABAIKAN -> jual.cocokkan(nama, null)
         Putusan.BELUM -> ({})
         Putusan.BARU -> {
-            val baru = daftar.tambahMenu(nama.replaceFirstChar { it.uppercase() }, tebakKelompok(nama, null), jual.hargaKasir(nama))
+            val baru = daftar.tambahMenu(nama.awalBesar(), tebakKelompok(nama, null), jual.hargaKasir(nama))
             val lepas = jual.cocokkan(nama, baru);
             { lepas(); daftar.menu(baru.id)?.let(daftar::hapusMenu) }
         }

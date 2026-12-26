@@ -11,60 +11,98 @@ import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
+import app.kloply.mesin.bahasaDari
+import app.kloply.mesin.bahasaUntuk
 import app.kloply.mesin.ribuan
 import java.util.Locale
 
-/** Kode lama "in" masih dipakai sebagian Android untuk bahasa Indonesia. */
-private val INDONESIA = setOf("id", "in")
+/** [HP]: ada di daftar bahasa HP. [BAWAAN]: tidak ada satu pun yang dipunyai aplikasi. */
+enum class SumberBahasa { PILIHAN, HP, BAWAAN }
 
-val Bahasa.kode get() = name.lowercase(Locale.ROOT)
-
-/**
- * Bahasa untuk yang belum memilih. Bahasa HP yang paling atas menang bila aplikasinya punya; HP berbahasa daerah di Indonesia
- * memakai bahasa Indonesia; selain itu bahasa Inggris [D] (perlu disetujui pemilik).
- */
-fun bahasaDari(hp: List<Locale>): Bahasa = hp.firstNotNullOfOrNull {
-    when {
-        it.language in INDONESIA -> Bahasa.ID
-        it.language == "en" -> Bahasa.EN
-        it.country == "ID" -> Bahasa.ID
-        else -> null
-    }
-} ?: Bahasa.EN
+/** Yang dipakai, dari mana asalnya, dan daftar bahasa HP yang terbaca. Alamat internet tidak pernah dilihat, jadi VPN tidak berpengaruh. */
+class BahasaTerpilih(val bahasa: Bahasa, val sumber: SumberBahasa, val hp: List<Locale>)
 
 private fun LocaleList.daftar() = List(size()) { get(it) }
 
-/** Pilihan pengguna: di pengaturan HP sejak Android 13, di [Setelan] sebelum itu. Tanpa pilihan, mengikuti bahasa HP. */
-fun bahasaAplikasi(konteks: Context): Bahasa {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val dipilih = konteks.getSystemService(LocaleManager::class.java)?.applicationLocales
-        if (dipilih != null && !dipilih.isEmpty) return bahasaDari(dipilih.daftar())
-    }
-    return Setelan(DrafHp(konteks, "setelan")).bahasa ?: bahasaDari(Resources.getSystem().configuration.locales.daftar())
+private fun pengaturBahasa(konteks: Context): LocaleManager? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) konteks.getSystemService(LocaleManager::class.java) else null
+
+/**
+ * Bahasa HP menurut urutannya. Sejak Android 13 `Resources.getSystem()` ikut berganti bila aplikasinya punya bahasa sendiri, jadi yang
+ * ditanya pengaturnya. Sebelum itu selalu bahasa HP, dan ikut diperbarui saat diganti selagi aplikasinya hidup.
+ */
+private fun bahasaHp(konteks: Context): List<Locale> {
+    val sistem = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runCatching { pengaturBahasa(konteks)?.systemLocales }.getOrNull() else null
+    return (sistem?.takeIf { !it.isEmpty } ?: Resources.getSystem().configuration.locales).daftar()
 }
 
-/** Yang ditimpa hanya bahasanya; ukuran huruf dan lainnya tetap mengikuti HP. */
+/** Pilihan pengguna untuk aplikasi ini. Yang disimpan sistem bisa berisi bahasa yang tidak dipunyai aplikasi; itu dianggap tidak memilih. */
+private fun pilihanBahasa(konteks: Context): Bahasa? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val sistem = pengaturBahasa(konteks)?.applicationLocales
+        if (sistem != null && !sistem.isEmpty) return sistem.daftar().firstNotNullOfOrNull(::bahasaUntuk)
+    }
+    return Setelan(DrafHp(konteks, "setelan")).bahasa
+}
+
+fun bacaBahasa(konteks: Context): BahasaTerpilih {
+    val hp = bahasaHp(konteks)
+    pilihanBahasa(konteks)?.let { return BahasaTerpilih(it, SumberBahasa.PILIHAN, hp) }
+    return BahasaTerpilih(bahasaDari(hp), if (hp.any { bahasaUntuk(it) != null }) SumberBahasa.HP else SumberBahasa.BAWAAN, hp)
+}
+
+fun bahasaAplikasi(konteks: Context): Bahasa = bacaBahasa(konteks).bahasa
+
+/**
+ * Bahasa Arab memakai ar-MA: isinya tetap dari values-ar, tetapi `%d` di getString menulis 0–9 (CLDR, angka bawaan ar-MA) [S].
+ * Penanda `-u-nu-latn` tidak dipakai karena Android 8 salah membacanya sebagai wilayah dan skrip (ResourceTypes.cpp, setBcp47Locale).
+ */
+private val Bahasa.locale: Locale get() = Locale.forLanguageTag(if (this == Bahasa.AR) "ar-MA" else tag)
+
+/** Yang ditimpa hanya bahasanya dan arah bacanya; ukuran huruf dan lainnya tetap mengikuti HP. */
 fun aturanBahasa(b: Bahasa) = Configuration().apply {
     fontScale = 0f
-    setLocale(Locale.forLanguageTag(b.kode))
+    setLocale(b.locale)
 }
 
-/** Teks untuk yang berjalan di luar layar, misalnya notifikasi. */
-fun teksBerbahasa(konteks: Context): Resources = konteks.createConfigurationContext(aturanBahasa(bahasaAplikasi(konteks))).resources
+/** Teks untuk yang berjalan di luar layar, misalnya notifikasi. Prosesnya bisa baru saja lahir, jadi [bahasa] ikut dipasang. */
+fun teksBerbahasa(konteks: Context): Resources {
+    bahasa = bahasaAplikasi(konteks)
+    return konteks.createConfigurationContext(aturanBahasa(bahasa)).resources
+}
 
-/** Layarnya dibangun ulang dalam bahasa yang baru; di Android 13 ke atas sistem yang melakukannya. */
-fun Activity.pakaiBahasa(b: Bahasa, setelan: Setelan) {
-    bahasaDipilihDiSini = true
+/**
+ * Null: mengikuti bahasa HP lagi. Layarnya dibangun ulang dalam bahasa yang baru; di Android 13 ke atas sistem yang melakukannya, dan
+ * pilihannya sama dengan yang ada di pengaturan HP.
+ */
+fun Activity.pakaiBahasa(b: Bahasa?, setelan: Setelan) {
+    val lama = bahasa
+    val baru = b ?: bahasaDari(bahasaHp(this))
+    bahasaDipilihDiSini = baru != lama
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         setelan.bahasa = null
-        getSystemService(LocaleManager::class.java).applicationLocales = LocaleList(Locale.forLanguageTag(b.kode))
+        getSystemService(LocaleManager::class.java).applicationLocales =
+            if (b == null) LocaleList.getEmptyLocaleList() else LocaleList(Locale.forLanguageTag(b.tag))
     } else {
         setelan.bahasa = b
-        recreate()
+        if (baru != lama) recreate()
     }
 }
 
-/** Bahasanya baru diganti dari Lainnya: tidak ada isian yang terbuka, jadi tabnya boleh tetap. */
+/**
+ * HP yang naik dari Android 12 ke 13 masih menyimpan pilihan lamanya di sini. Dipindahkan sekali ke pengaturan HP; bila tidak, memilih
+ * "bawaan sistem" di pengaturan tidak pernah berlaku.
+ */
+fun Activity.pindahkanPilihanLama(setelan: Setelan) {
+    val lama = setelan.bahasa
+    if (lama == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val pengatur = getSystemService(LocaleManager::class.java)
+    setelan.bahasa = null
+    if (pengatur.applicationLocales.isEmpty) pengatur.applicationLocales = LocaleList(Locale.forLanguageTag(lama.tag))
+}
+
+/** Bahasanya baru diganti dari dalam aplikasi: tidak ada isian yang terbuka, jadi tabnya boleh tetap. */
 internal var bahasaDipilihDiSini = false
 
 /** [banyak] selalu isian pertama kalimatnya. */

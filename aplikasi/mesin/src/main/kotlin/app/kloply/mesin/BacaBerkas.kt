@@ -320,7 +320,7 @@ internal class SusunBaris {
     }
 }
 
-internal fun kotakTeks(t: String): Kotak? = t.replace('\u00A0', ' ').trim().takeIf { it.isNotEmpty() }?.let(Kotak::Teks)
+internal fun kotakTeks(t: String): Kotak? = angkaLatin(t).trim().takeIf { it.isNotEmpty() }?.let(Kotak::Teks)
 
 /** "AB12" → 27 */
 internal fun nomorKolom(alamat: String): Int {

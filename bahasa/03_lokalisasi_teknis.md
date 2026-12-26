@@ -1,10 +1,64 @@
 # Kloply: lokalisasi teknis
 
-Status: **v0.1, 19 Des 2026**. Platform belum diputuskan (Flutter atau Jetpack Compose, lihat desain/00_brief_desain). Aturan di sini berlaku untuk keduanya; contoh diberikan untuk `strings.xml` (Android) dan ARB (Flutter).
+Status: **v0.2, 27 Des 2026**. Platform: Kotlin dan Compose. Contoh Flutter dibiarkan untuk proyek lain. Bagian 0 menang atas bagian lain bila berbeda.
 
 Label: **[S]** bersumber (kode sumber di 00_panduan_gaya §11), **[K]** keputusan Kloply.
 
 ---
+
+## 0. Sembilan bahasa di aplikasi
+
+**Bahasa:** Indonesia, Inggris, Spanyol, Portugis, Melayu, Vietnam, Thai, Turki, Arab. Daftarnya satu, yaitu `Bahasa` di `aplikasi\/mesin`.
+
+### Bahasa mana yang dipakai
+
+1. Pilihan pengguna di Kloply (layar perkenalan atau Lainnya > Bahasa) atau di Pengaturan Android 13 ke atas.
+2. Bahasa pertama di daftar bahasa HP yang dipunyai Kloply. Wilayahnya tidak dilihat. Bahasa daerah di Indonesia memakai Indonesia.
+3. Kerabat bahasanya menurut CLDR, misalnya Katalan ke Spanyol [D].
+4. Selain itu **Inggris** (keputusan pemilik, 26 Des 2026).
+
+**Lokasi, alamat IP, VPN, dan kartu SIM tidak pernah dipakai.** Android juga tidak mengubah bahasa karena lokasi. Memasang ulang aplikasi menghapus pilihannya, lalu kembali ke bahasa HP. Jadi HP berbahasa Indonesia tetap membuka Kloply dalam bahasa Indonesia walau memakai VPN Amerika.
+
+Folder `values` tetap berisi Indonesia dan tidak ditukar. Yang menjaga supaya HP berbahasa lain tidak melihat Indonesia adalah `BahasaHp.kt`, yang selalu memasang satu bahasa pasti ke semua resource.
+
+### Perilaku Android yang sudah dibaca di kode sumbernya (26 Des 2026)
+
+| Perilaku | Akibatnya |
+|---|---|
+| Pilihan per aplikasi dihapus saat aplikasinya dihapus (`PackageConfigPersister.onPackageUninstall`) | Setelah pasang ulang, kembali ke bahasa HP |
+| Android 13 ke atas mencadangkan pilihan bahasa tiap aplikasi walau `allowBackup=false` (`LocaleManagerBackupHelper`) | HP baru bisa langsung memakai pilihan di HP lama |
+| `Resources.getSystem()` ikut berganti bila aplikasi punya bahasa sendiri | Bahasa HP dibaca lewat `LocaleManager.systemLocales` |
+| Android 8 merusak kode seperti `ar-u-nu-latn` | Arab dipasang sebagai `ar-MA`, yang angka bawaannya sudah 0–9 |
+| AAB dibagi per bahasa oleh Play | `bundle.language.enableSplit = false`, dan isinya diperiksa di CI |
+
+### Yang wajib saat menulis kode
+
+- Tanggal, jam, hari, dan satuan hanya dari `Waktu.kt` dan `Bahasa.kt`. Jam 12 atau 24 diganti di satu tempat: `pilihanJam12`.
+- Angka selalu 0–9, juga di bahasa Arab. Yang diketik atau diimpor boleh angka Arab, Persia, atau Thai (`angkaLatin()`). Tahun Buddha dibaca sebagai Masehi.
+- Huruf kecil untuk teks yang tampil memakai `hurufKecil()`, karena huruf i Turki berbeda. Mencocokkan nama memakai `kunciHuruf()`.
+- Gambar buatan sendiri mengikuti arah baca lewat `tema\/ArahBaca.kt`. Isian di kalimat Arab dibungkus U+2068 dan U+2069 (`perl aplikasi\/alat\/bungkus_arab.pl`).
+- Teks baru ditulis di `values` dan `values-en`, lalu kuncinya dicatat di `aplikasi\/alat\/menunggu_terjemahan.txt`. **Jangan rilis selama daftar itu masih berisi**: yang belum diterjemahkan tampil dalam bahasa Indonesia.
+- Halaman web: `web\/hitung\/bahasa-hitung.js` dan `teks-<kode>.js`. Bahasa halaman hitung mengikuti aplikasi pembuat link; sebelum itu, dan di halaman undangan, mengikuti bahasa HP.
+
+### Menambah bahasa
+
+Enum dan tabel di `Bahasa.kt` dan `Waktu.kt`, folder `values-xx`, `res\/xml\/bahasa.xml`, `teks-xx.js`, dan `join.js`. Yang terlupa membuat kompilasi atau tesnya gagal.
+
+### Pemeriksaannya
+
+| Bukti | Tempatnya |
+|---|---|
+| Daftar bahasa HP nyata, tanpa Android | `PilihBahasaTest` |
+| Kunci, isian, bentuk jamak, dan kalimat Indonesia yang tertinggal | `TerjemahanTest` |
+| Tiap bahasa di 360 dan 320 dp, arah baca, HP Jepang selalu Inggris | `SemuaBahasaTest` |
+| Isi APK dan AAB | Langkah "Periksa bahasa di APK" di `aplikasi.yml` |
+| Halaman web di Chrome dan WebKit | `web\/uji\/halaman.test.mjs` |
+| HP asli | Lainnya > Tentang Kloply > Info HP ini, lalu salin |
+
+### Batas yang diketahui
+
+- Huruf Inter tidak punya huruf Thai dan Arab, jadi dipakai huruf bawaan HP. Tebal dan tingginya bisa berbeda antar merek.
+- Kartu link di WhatsApp hanya punya tulisan Indonesia dan Inggris; tujuh bahasa lain memakai yang Inggris.
 
 ## 1. Semua teks di resource
 
@@ -12,7 +66,7 @@ Label: **[S]** bersumber (kode sumber di 00_panduan_gaya §11), **[K]** keputusa
 2. **Bahasa sumber = Indonesia** (pengguna utama). [K]
    - Android: `res/values/strings.xml` berisi **Indonesia** dan harus lengkap. File default yang kurang satu string membuat aplikasi tertutup paksa di locale lain. [S: AND-l10n]
    - Inggris di `res/values-en/strings.xml`. Setiap teks baru wajib langsung punya versi Inggrisnya; `TerjemahanTest` gagal kalau ada yang kurang atau isiannya berbeda.
-   - Bahasa yang dipakai ditentukan `BahasaHp.kt`: pilihan di Lainnya, lalu bahasa HP. HP berbahasa daerah Indonesia memakai Indonesia, bahasa lain memakai Inggris (sejalan dengan keputusan pemilik, 26 Des 2026, bahwa Inggris menjadi bahasa bawaan). Teks di luar layar (notifikasi) diambil lewat `teksBerbahasa()`.
+   - Bahasa yang dipakai ditentukan `BahasaHp.kt`: pilihan di Lainnya, lalu bahasa HP. Aturan lengkapnya di bagian 0. Teks di luar layar (notifikasi) diambil lewat `teksBerbahasa()`.
    - Satuan disimpan sebagai kode berbahasa Indonesia dan diterjemahkan saat ditampilkan (`satuanTampil()`). Angka yang diketik dibaca menurut bahasa aplikasi: `1.250` seribu dua ratus lima puluh dalam bahasa Indonesia, satu seperempat dalam bahasa Inggris. File kasir tetap memakai pengenalannya sendiri.
    - Halaman karyawan (`web/hitung`) memakai bahasa aplikasi pembuat linknya (`web/hitung/bahasa-hitung.js`).
    - Catatan locale Indonesia di Android: Java `Locale` secara historis mengubah kode `id` menjadi `in`. Karena default = Indonesia, masalah ini tidak muncul untuk teks Indonesia. Bila suatu saat default diganti ke Inggris, sediakan `values-in` **dan** `values-id`. [S: hasil pencarian AOSP/OpenJDK JDK-6457127; tidak ada halaman resmi Android yang menegaskannya]

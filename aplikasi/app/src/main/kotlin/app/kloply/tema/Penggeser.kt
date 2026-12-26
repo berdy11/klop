@@ -70,7 +70,7 @@ fun Penggeser(nilai: Float, terbesar: Float, nama: String, bacaan: String, onUba
                     val sudut = CornerRadius(size.height / 2)
                     drawRoundRect(w.garis, Offset(-lebih, 0f), Size(size.width + 2 * lebih, size.height), sudut)
                     val panjang = lebih + size.width * (nilai / terbesar).coerceIn(0f, 1f)
-                    drawRoundRect(isi, Offset(-lebih, 0f), Size(panjang, size.height), sudut)
+                    searahBaca { drawRoundRect(isi, Offset(-lebih, 0f), Size(panjang, size.height), sudut) }
                 },
             )
         },
