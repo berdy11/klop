@@ -582,10 +582,14 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
         halaman = Halaman.SETUP
     }
 
-    /** Server menolak perubahan apa pun untuk cabang yang sudah ditutup, jadi catatannya hanya bisa dibaca. */
+    /** Server menolak perubahan apa pun untuk cabang yang sudah ditutup, dan untuk sisi cabang lain dari kepala cabang, jadi catatannya hanya bisa dibaca. */
     fun selamaBuka(d: DuaSisi, aksi: () -> Unit) {
         val tutup = usaha.sudahDitutup(d)
-        if (tutup == null) aksi() else kabari(teks.getString(R.string.pindah_tutup, tutup.nama))
+        when {
+            tutup != null -> kabari(teks.getString(R.string.pindah_tutup, tutup.nama))
+            !usaha.bolehTerima(d) && !usaha.bolehKirim(d) -> kabari(teks.getString(R.string.pindah_dari_tujuan, usaha.namaCabang(d.ke)))
+            else -> aksi()
+        }
     }
 
     fun bukaPindah() {
@@ -986,7 +990,7 @@ fun KerangkaTab(
                 )
                 Tab.CATAT -> LayarCatat(
                     usaha.buku, usaha.daftar, usaha.jual, pesan, ruang, bukaBelanja, { bukaBelanja = false }, onJual, onTercatat = { terbang++ }, onCocok = onCocok,
-                    tambahan = usaha.tambahan, cabang = cabang, pindah = if (usaha.bercabang) pindahDiCatat(usaha, onPindah, onBukaPindah, onHapusPindah) else null,
+                    tambahan = usaha.tambahan, cabang = cabang, pindah = if (usaha.adaCabangLain) pindahDiCatat(usaha, onPindah, onBukaPindah, onHapusPindah) else null,
                 )
                 Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep, usaha.tambahan)
                 Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk, onCabang = onKelolaCabang, onUndangan = onUndangan)
@@ -1009,7 +1013,7 @@ fun KerangkaTab(
 }
 
 private fun pindahDiCatat(u: Usaha, onHalaman: () -> Unit, onBuka: (DuaSisi) -> Unit, onHapus: (DuaSisi) -> Unit) = PindahDiCatat(
-    u.cabang, { u.namaCabang(it) }, u.tambahan.semuaPindah.filter { it.dari == u.cabang || it.ke == u.cabang }, u.tambahan.semuaPindah.count { it.diJalan && it.ke == u.cabang && u.sudahDitutup(it) == null }, onHalaman, onBuka, onHapus,
+    u.cabang, { u.namaCabang(it) }, u.tambahan.semuaPindah.filter { it.dari == u.cabang || it.ke == u.cabang }, u.menujuSini.size, onHalaman, onBuka, onHapus, u::bolehHapus,
 )
 
 /** Catatan kecil yang terbang dari tombol simpan ke tab Catat, seperti barang yang masuk keranjang. Hanya hiasan. */

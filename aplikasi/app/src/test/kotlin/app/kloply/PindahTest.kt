@@ -155,6 +155,34 @@ class PindahTest {
         assertEquals(1000.0, g.rincian!!.pindah(false).single().jumlah)
     }
 
+    @Test fun bahanBuatanSendiriDinilaiDenganHargaCabangAsal() {
+        assertEquals(mapOf("gula aren" to 30.0), daftar.hargaMentah(sirup))
+        assertEquals(emptyMap(), daftar.hargaMentah(susu))
+        // Gula Rp30.000 di Dago dan Rp40.000 di Buah Batu. Dua botol sirup membawa 1 kg gula, jadi Rp30.000.
+        val kirim = Pindah("p", saat(20), dago.id, batu.id, sirup.nama, 2.0, "botol", 30_000, daftar.hargaMentah(sirup))
+        fun terima(n: Double) = terima(n, satuan = "botol", nama = sirup.nama)
+        fun gula(l: Laporan) = l.bahan.single { it.nama == "Gula aren" }
+        fun asal(vararg p: Tambahan) =
+            gula(laporan(dago, p.toList(), 25, hitungan(17, gula to 2.0, sirup to 3.0), hitungan(24, gula to 2.0, sirup to 0.5), menu = aren))
+        // Stoknya habis, jadi semua yang masuk juga terpakai.
+        fun tujuan(vararg p: Tambahan) = gula(
+            laporan(
+                batu, p.toList(), 250, hitungan(17, gula to 1.0, sirup to 1.0, harga = 40_000.0), hitungan(24, gula to 0.0, sirup to 0.0, harga = 40_000.0),
+                menu = aren,
+            ),
+        )
+        fun biaya(b: BarisBahan) = b.hasil.sebenarnya * b.hasil.hargaRata!!
+        assertEquals(30_000.0, tujuan(kirim, terima(2.0)).periode.transferMasukRp)
+        // Dago 1.250 gram lalu 250 gram; Buah Batu 1.500 gram lalu 2.500 gram. Totalnya tetap Rp97.500.
+        assertEquals(97_500.0, biaya(asal()) + biaya(tujuan()), 0.001)
+        assertEquals(97_500.0, biaya(asal(kirim, terima(2.0))) + biaya(tujuan(kirim, terima(2.0))), 0.001)
+        // Yang sampai satu botol: separuhnya.
+        assertEquals(15_000.0, tujuan(kirim, terima(1.0)).periode.transferMasukRp)
+        // Harga asalnya tidak tercatat: memakai harga sendiri, seperti kiriman yang belum dicatat cabang asalnya.
+        assertEquals(40_000.0, tujuan(kirim.copy(hargaMentah = emptyMap()), terima(2.0)).periode.transferMasukRp)
+        assertEquals(40_000.0, tujuan(terima(2.0)).periode.transferMasukRp)
+    }
+
     private fun ringkas(pindah: List<Tambahan> = emptyList(), bukan: Set<String> = emptySet(), batas: Long = 25_000, laporanBatu: Laporan? = diBatu(*pindah.toTypedArray())) =
         ringkasSemua(
             listOf(dago, batu, Cabang("anta", Instant.EPOCH, "Antapani")), mapOf(dago.id to diDago(*pindah.toTypedArray()), batu.id to laporanBatu, "anta" to null),

@@ -1464,6 +1464,14 @@
     <string name="pindah_kosong_ket">Pinjam susu dari cabang lain? Catat di sini supaya stok keduanya cocok.</string>
     <string name="pindah_satu_cabang">Bahan bisa dipindah kalau ada dua cabang yang buka.</string>
     <string name="pindah_ket">Stok cabang asal langsung berkurang. Stok cabang tujuan bertambah setelah bahannya sampai.</string>
+    <!-- Di HP kepala cabang: ia hanya mencatat yang keluar dari cabangnya dan menandai yang sampai di sana -->
+    <string name="pindah_ket_kepala">Stok cabangmu langsung berkurang. Cabang tujuan yang menandai kalau bahannya sudah sampai.</string>
+    <string name="pindah_kosong_ket_kepala">Kirim bahan ke cabang lain? Catat di sini. Kiriman ke cabangmu juga muncul di sini.</string>
+    <string name="pindah_menuju">Menuju cabangmu</string>
+    <string name="pindah_lainnya">Catatan lainnya</string>
+    <string name="pindah_tersimpan_kepala">Tersimpan. %1$s yang menandai kalau bahannya sudah sampai.</string>
+    <string name="pindah_sudah_diterima">%1$s sudah menandainya sampai, jadi catatan ini tidak bisa dihapus. Jumlah dan tanggalnya masih bisa dibetulkan.</string>
+    <string name="pindah_dari_tujuan">Catatan ini ditulis di %1$s, jadi hanya bisa diubah dari sana.</string>
     <string name="pindah_asal">Dari cabang</string>
     <string name="pindah_tujuan">Ke cabang</string>
     <string name="pindah_bahan">Bahan</string>
@@ -1587,7 +1595,7 @@
     <string name="kepala_nama">Nama panggilan</string>
     <string name="kepala_nama_contoh">Contoh: Rina</string>
     <string name="kepala_nama_kurang">Isi nama panggilannya dulu</string>
-    <string name="kepala_sekali">Undangan berlaku 3 hari dan hanya bisa dipakai satu orang. Harga jual, Rapor Menu, dan cabang lain tidak ikut terlihat.</string>
+    <string name="kepala_sekali">Undangan berlaku 3 hari dan hanya bisa dipakai satu orang. Harga jual, Rapor Menu, dan laporan cabang lain tidak ikut terlihat.</string>
     <string name="kepala_masih">Ini undangan yang sama untuk %1$s, berlaku sampai %2$s.</string>
     <string name="kepala_membuat">Membuat undangan…</string>
     <string name="kepala_pesan">Halo %1$s, kamu diajak memegang cabang %2$s%3$s di Kloply. Buka undangannya dari HP Android-mu:\n%4$s\n\nBerlaku sampai %5$s, hanya untukmu.</string>

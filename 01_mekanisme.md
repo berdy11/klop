@@ -117,7 +117,7 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
 - **Pindah bahan antar cabang:**
   - Terpakai = stok awal + belanja + pindah masuk − pindah keluar − retur − stok akhir. [S] §2
   - Pindah keluar dihitung sejak dikirim, pindah masuk sejak ditandai sampai, dengan jumlah yang benar-benar diterima. [D]
-  - Nilainya jumlah × harga di cabang asal, dan ikut rata-rata harga cabang tujuan seperti belanja. [D]
+  - Nilainya jumlah × harga di cabang asal, dan ikut rata-rata harga cabang tujuan seperti belanja. Bahan buatan sendiri dinilai per bahan mentahnya, juga dengan harga cabang asal. [D]
   - Kekurangan di jalan = dikirim − diterima. Ditulis terpisah, tidak masuk selisih cabang mana pun. [D]
   - Pembanding antar cabang: bahan hilang ÷ modal bahan yang seharusnya terpakai. [D]
 - **Catatan satu ketuk:**

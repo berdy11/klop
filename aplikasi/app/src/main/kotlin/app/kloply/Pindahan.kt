@@ -10,9 +10,13 @@ const val BATAS_CABANG = 3
 /** Hitungan dua cabang dianggap satu minggu yang sama bila batasnya berjarak kurang dari ini [D]. */
 private const val HARI_SEMINGGU = 7L
 
-/** Satu bahan yang masuk ke cabang yang laporannya disusun, atau keluar dari sana. [lawan]: cabang di ujung lainnya. */
+/**
+ * Satu bahan yang masuk ke cabang yang laporannya disusun, atau keluar dari sana. [lawan]: cabang di ujung lainnya.
+ * [hargaMentah]: lihat [Pindah.hargaMentah].
+ */
 data class BahanPindah(
     val id: String, val saat: Instant, val masuk: Boolean, val nama: String, val jumlah: Double, val satuan: String, val nilaiRp: Long?, val lawan: String,
+    val hargaMentah: Map<String, Double> = emptyMap(),
 )
 
 /**
@@ -23,10 +27,13 @@ fun bahanPindah(semua: List<Tambahan>, cabang: String): List<BahanPindah> {
     val kirim = semua.filterIsInstance<Pindah>().associateBy { it.id }
     return semua.mapNotNull { t ->
         when {
-            t is Pindah && t.dari == cabang -> BahanPindah(t.id, t.saat, false, t.nama, t.jumlah, t.satuan, t.nilaiRp, t.ke)
+            t is Pindah && t.dari == cabang -> BahanPindah(t.id, t.saat, false, t.nama, t.jumlah, t.satuan, t.nilaiRp, t.ke, t.hargaMentah)
             t is Terima && t.ke == cabang && t.jumlah > 0 -> {
                 val asal = kirim[t.id]?.takeIf { it.satuan == t.satuan }
-                BahanPindah(t.id, t.saat, true, t.nama, t.jumlah, t.satuan, asal?.nilaiRp?.let { (it / asal.jumlah * t.jumlah).roundToLong() }, t.dari)
+                BahanPindah(
+                    t.id, t.saat, true, t.nama, t.jumlah, t.satuan, asal?.nilaiRp?.let { (it / asal.jumlah * t.jumlah).roundToLong() }, t.dari,
+                    asal?.hargaMentah.orEmpty(),
+                )
             }
             else -> null
         }

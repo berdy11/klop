@@ -568,6 +568,113 @@ class SinkronTest {
         assertEquals("Latte panas", lagi.u.daftar.menu(latte.id)!!.nama)
     }
 
+    /** Semuanya berjalan dengan SQL 001 dan 002. Yang menunggu 003 hanya jejak perubahannya. */
+    @Test fun kepalaCabangMenandaiYangSampaiDanMengirimBahan() = runBlocking<Unit> {
+        val a = bercabang()
+        val tiga = "7a2d4c63-2d8f-4c1b-8b68-3a1a7a4b0e22"
+        val susu = "Susu UHT full cream"
+        val gula = "Gula aren cair"
+        cabang(a.u, tiga, "Buah Batu")
+        a.u.catatPindah(Cabang.PERTAMA, dua, susu, 4.0, "kotak", a.hp.kini, sampai = false)
+        a.u.catatPindah(Cabang.PERTAMA, tiga, susu, 9.0, "kotak", a.hp.kini, sampai = false)
+        a.samakan()
+        val k = kepala()
+        fun Pegangan.pindah(id: String) = u.tambahan.semuaPindah.find { it.id == id }
+        fun boleh(d: DuaSisi) = listOf(k.u.bolehKirim(d), k.u.bolehTerima(d), k.u.bolehHapus(d))
+
+        // Nama cabang lain sampai di HP-nya, kiriman antar cabang lain tidak.
+        assertEquals(listOf("Dago", "Antapani", "Buah Batu"), k.u.semuaCabang.map { it.nama })
+        assertTrue(k.u.adaCabangLain && !k.u.bercabang)
+        val masuk = k.u.tambahan.semuaPindah.single()
+        assertEquals(listOf<Any?>(4.0, 74_000L, "Dago", true), listOf(masuk.jumlah, masuk.pindah!!.nilaiRp, k.u.namaCabang(masuk.dari), masuk.diJalan))
+        assertEquals(listOf(masuk), k.u.menujuSini)
+        assertEquals(listOf(masuk), k.u.pindahTampil)
+        assertEquals(listOf(false, true, false), boleh(masuk))
+
+        var sudah = kejadian().size
+        val urungkan = k.u.terimaPindah(masuk, 3.0, k.hp.kini)
+        k.samakan()
+        assertEquals(listOf("terima"), kejadian().drop(sudah).map { it.getString("jenis") })
+        a.samakan()
+        assertEquals(1.0, a.pindah(masuk.id)!!.kurang)
+        urungkan()
+        k.samakan()
+        a.samakan()
+        assertTrue(a.pindah(masuk.id)!!.diJalan)
+
+        // Dari cabangnya sendiri, dan tidak pernah langsung sampai.
+        val keluar = k.u.catatPindah(dua, tiga, gula, 2.0, "botol", k.hp.kini, sampai = true)
+        assertNull(keluar.terima)
+        assertEquals(58_000L, keluar.pindah!!.nilaiRp)
+        assertEquals(listOf(true, false, true), boleh(keluar))
+        val salah = k.u.catatPindah(dua, tiga, gula, 7.0, "botol", k.hp.kini, sampai = false)
+        k.samakan()
+        a.samakan()
+        assertEquals(7.0, a.pindah(salah.id)!!.jumlah)
+        k.u.hapusPindah(salah)
+        k.samakan()
+        a.samakan()
+        assertNull(a.pindah(salah.id))
+        a.u.terimaPindah(a.pindah(keluar.id)!!, 2.0, a.hp.kini)
+        a.samakan()
+        k.samakan()
+        val sampai = k.pindah(keluar.id)!!
+        assertEquals(listOf(true, false, false), boleh(sampai))
+        // Angka yang diterima milik cabang tujuan: tidak ikut berubah walau tadinya sama.
+        k.u.ubahPindah(sampai, 5.0, sampai.saat)
+        sudah = kejadian().size
+        k.samakan()
+        assertEquals(KeadaanCadangan.BERES, k.c.keadaan)
+        assertEquals(listOf("pindah"), kejadian().drop(sudah).map { it.getString("jenis") })
+        a.samakan()
+        a.pindah(keluar.id)!!.let { assertEquals(listOf<Any?>(5.0, 145_000L, 2.0), listOf(it.jumlah, it.pindah!!.nilaiRp, it.terima!!.jumlah)) }
+
+        // Dihapus di cabang asal tepat saat ditandai sampai di cabang tujuan: sisa catatannya hanya bisa dibaca.
+        val balapan = k.u.catatPindah(dua, tiga, gula, 1.0, "botol", k.hp.kini, sampai = false)
+        k.samakan()
+        a.samakan()
+        a.u.terimaPindah(a.pindah(balapan.id)!!, 1.0, a.hp.kini)
+        a.samakan()
+        k.u.hapusPindah(balapan)
+        k.samakan()
+        a.samakan()
+        val sisa = k.pindah(balapan.id)!!
+        assertNull(sisa.pindah)
+        assertEquals(listOf(false, false, false), boleh(sisa))
+        assertEquals(sisa, a.pindah(balapan.id))
+
+        // Dengan SQL 003, jejak perubahannya menyusul.
+        server.tiga = true
+        val lagi = k.bukaLagi()
+        lagi.samakan()
+        a.samakan()
+        val jejak = a.u.tambahan.semua.filterIsInstance<Perubahan>().filter { it.jenis == Perubahan.PINDAH && it.baru != null }
+        assertEquals(listOf(dua to 5.0), jejak.map { it.cabang to it.baru!!.jumlah })
+        assertEquals(isi(lagi.u), isi(lagi.hp.usaha(dua)))
+        sudah = kejadian().size
+        repeat(3) { lagi.samakan(); a.samakan() }
+        assertEquals(sudah, kejadian().size)
+    }
+
+    @Test fun hargaBahanMentahIkutTerkirimBersamaBahanBuatan() = runBlocking<Unit> {
+        val a = bercabang()
+        val d = a.u.daftar
+        val gula = d.tambahBahanHitung("Gula aren", "gram", "kg", 1000.0)
+        d.ubahHarga(gula, "kg", 1000.0, 30_000)
+        d.ubahBuatan(d.tambahBahanHitung("Sirup aren", "ml", "botol", 1000.0), Buatan(listOf(IsiResep(gula.id, 500.0)), 1000.0))
+        val kirim = a.u.catatPindah(Cabang.PERTAMA, dua, "Sirup aren", 2.0, "botol", a.hp.kini, sampai = true)
+        assertEquals(30_000L, kirim.pindah!!.nilaiRp)
+        assertEquals(mapOf("gula aren" to 30.0), kirim.pindah!!.hargaMentah)
+        a.samakan()
+        val k = kepala()
+        assertEquals(kirim, k.u.tambahan.semuaPindah.single())
+        // Dibaca ulang dari basis data.
+        assertEquals(kirim.pindah!!.hargaMentah, bahanPindah(k.hp.usaha(dua).tambahan.semua, dua).single().hargaMentah)
+        val sudah = kejadian().size
+        repeat(2) { k.samakan(); a.samakan() }
+        assertEquals(sudah, kejadian().size)
+    }
+
     @Test fun kepalaCabangYangDikeluarkanKehilanganSalinannya() = runBlocking<Unit> {
         val a = bercabang()
         val k = kepala()

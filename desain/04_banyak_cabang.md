@@ -14,7 +14,7 @@ Status: rancangan 23 Des 2026, atas permintaan pemilik. Semua butir **[D] (perlu
 |---|---|---|
 | Sebenarnya terpakai per cabang | stok awal + belanja + pindah masuk − pindah keluar − retur − stok akhir | [S] `01_mekanisme.md` §2; sudah ada di `aplikasi/mesin` |
 | Pembanding antar cabang | bahan hilang ÷ modal bahan yang seharusnya terpakai | [D], turunan dari rumus % di `01_mekanisme.md` §2 |
-| Nilai bahan yang dipindah | jumlah × harga di cabang pengirim, jadi total semua cabang tidak berubah | [D], belum ada sumber |
+| Nilai bahan yang dipindah | jumlah × harga di cabang pengirim, jadi total semua cabang tidak berubah. Bahan buatan sendiri: per bahan mentahnya | [D], belum ada sumber |
 | Total semua cabang | jumlah cabang yang sudah dihitung, selalu menyebut "2 dari 3 cabang" | [D] |
 
 Rupiah dan persen ditampilkan bersama. Cabang kecil bisa hilang lebih sedikit dalam rupiah, tetapi lebih banyak menurut ukurannya. Cabang tidak diberi peringkat, juara, atau warna merah.
@@ -53,7 +53,7 @@ Angka contoh, bukan data nyata.
 | Resep satu cabang berbeda | Menu itu dilepas dari resep bersama. **Belum ada di prototipe** |
 | Harga beli berbeda | Modal per porsi dihitung per cabang |
 | Cabang tutup | Tidak bisa dicatat dan tidak bisa dibuka lagi; laporannya tetap tersimpan. Salah tekan: "Urungkan" di pesan bawah, sebelum penutupannya dikirim. Catatan pindah dengan cabang itu hanya bisa dibaca |
-| Bahan datang tapi cabang asal lupa mencatat | Kepala cabang mencatat yang diterima, cabang asal diminta mengiyakan |
+| Bahan datang tapi cabang asal lupa mencatat | Dicatat dari cabang asal atau oleh pemilik. Kepala cabang tujuan mencatat lalu cabang asal mengiyakan: **belum ada** (P30) |
 | Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas |
 | Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
 
@@ -97,6 +97,8 @@ Sudah ada di kode: basis data versi 10, buku per cabang, layar cabang, pindah ba
   - bahan atau menu yang dihapus di satu HP tetapi baru dipakai di HP lain kembali lagi;
   - cabang bernama sama diberi angka.
 - **Pindah bahan** masuk laporan sebagai catatan masuk dan keluar. Penghapusannya dikirim sebagai jenis aslinya dengan tanda `hapus`, bukan `batal`.
+- **Pindah bahan di HP kepala cabang** (P28–P30) hanya menulis sisi cabangnya: `pindah` dari cabangnya, dan `terima` di cabangnya. Cukup dengan SQL 001 dan 002. Nama cabang lain sampai lewat catatan cabang dari pemilik (`setelan:cabang:…`), yang berlaku untuk semua cabang.
+- **`Pindah.hargaMentah`** membawa harga bahan mentah di cabang asal (P31), jadi laporan cabang tujuan sama di HP pemilik dan HP kepala cabangnya.
 - **Yang memuat harga jual** (promo, pesan antar, jejak perubahan penjualan) dikirim sebagai `harga_jual`, supaya tidak terbaca kepala cabang.
 - **Menutup cabang** dikirim setelah semua catatannya sampai, karena server menolak catatan untuk cabang yang sudah ditutup. Dikirim paling cepat 60 detik setelah ditutup [D], karena server tidak bisa membuka cabang lagi. Catatan dari HP yang terlambat tersambung tetap ada di HP itu, tetapi tidak terkirim.
 - **Kepala cabang di HP:** hanya mengirim catatan cabangnya; menu, bahan, dan resep selalu mengikuti server. Salinannya dihapus dari HP bila ia dikeluarkan, keluar dari akun, atau akun lain masuk [D]. Tanpa internet, salinannya tetap ada.

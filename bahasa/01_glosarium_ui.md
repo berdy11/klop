@@ -272,6 +272,8 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 237 | Short on arrival | **Kurang 1 kotak di jalan** | 1 box short on the way | "Hilang di jalan", "Diambil" | [D] 26 Des 2026 |
 | 238 | Possible unrecorded transfer | **Mungkin ada bahan yang pindah** · **Bukan pindah bahan** | Some ingredients may have been moved · Not a move | "Anomali", "Terdeteksi" | [D] 26 Des 2026 |
 | 239 | Moved in / out (report) | **Dari cabang lain** · **Ke cabang lain** | From other branches · To other branches | "Transfer masuk", "Transfer keluar" | [D] 26 Des 2026 |
+| 245 | Incoming stock (branch manager) | **Menuju cabangmu** · **Catatan lainnya** | On the way to you · Other moves | "Kiriman masuk", "Inbound" | [D] 26 Des 2026 |
+| 246 | Marked by the other branch | **Dago yang menandai kalau bahannya sudah sampai** · **Dago sudah menandainya sampai** | Dago will mark it when it arrives · Dago has marked this as arrived | "Menunggu konfirmasi", nama orang | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 
