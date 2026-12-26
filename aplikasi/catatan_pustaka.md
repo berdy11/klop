@@ -22,7 +22,7 @@ Dibuka 26 Des 2026: https://developer.android.com/google/play/billing/release-no
 
 - Langganan di aplikasi dari Play Store wajib lewat Google Play (`kebijakan/google_play.md` bagian BYR), dan pustaka ini cara resminya. 9.2.1 adalah versi terbaru, terbit 8 Des 2026.
 - **Bawaannya tidak ikut dirakit.** Kodenya ada di `app/src/langganan/`, dan hanya dipakai bila `KLOPLY_LANGGANAN=1`. Tanpa itu yang dirakit `app/src/tanpaLangganan/`, jadi pustaka dan izinnya tidak ada di APK. Diperiksa di setiap rakitan ("Periksa izin APK" di `.github/workflows/aplikasi.yml`).
-- Pustaka ini menambah izin `com.android.vending.BILLING` dan membawa pustaka Google lain yang bisa mengirim catatan pemakaiannya ke Google. Google belum menerbitkan panduan Data safety untuk pustaka ini (https://play.google.com/sdks/details/com-android-billingclient-billing). Karena itu formulir Data safety dan kebijakan privasi wajib ditinjau ulang sebelum langganan dinyalakan.
+- Pustaka ini menambah izin `com.android.vending.BILLING` dan `ACCESS_NETWORK_STATE` (terlihat di rakitan 51840076712), dan membawa pustaka Google lain yang bisa mengirim catatan pemakaiannya ke Google. Google belum menerbitkan panduan Data safety untuk pustaka ini (https://play.google.com/sdks/details/com-android-billingclient-billing). Karena itu formulir Data safety dan kebijakan privasi wajib ditinjau ulang sebelum langganan dinyalakan.
 - Harga yang tampil selalu dari Google Play, tidak pernah ditulis di kode.
 
 ## Yang dijaga
