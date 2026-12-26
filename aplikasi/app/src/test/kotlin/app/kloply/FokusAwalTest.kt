@@ -26,6 +26,8 @@ class FokusAwalTest {
         layar.tampilkan(Setelan(DrafHp(layar.applicationContext, "setelan"))) { IsianTeks("Nama usaha", "", "Kedai Teduh", {}, KeyboardOptions.Default, Modifier) }
         pengendali.start().postCreate(null).resume().visible().windowFocusChanged(true)
         shadowOf(Looper.getMainLooper()).idle()
+        // Yang dilakukan ViewRootImpl Android 8 saat layar pertama kali digambar; Robolectric tidak menirunya.
+        layar.window.decorView.restoreDefaultFocus()
         assertEquals(android.R.id.content, layar.currentFocus?.id)
     }
 }
