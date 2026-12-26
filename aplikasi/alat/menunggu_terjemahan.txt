@@ -16,8 +16,8 @@ negara_terkunci
 negara_mulai_baru
 negara_jadi
 negara_uang_kosong
-impor_tanggal_judul
-impor_tanggal_ket
+impor_urutan_judul
+impor_urutan_ket
 # Contoh angkanya sekarang diisi kode menurut negara usaha. Di bahasa lain masih tertulis tetap: ganti angkanya dengan %1$s, lalu hapus barisnya.
 isian isi_salah
 isian lain_jumlah_contoh

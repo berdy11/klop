@@ -16,6 +16,7 @@ import app.kloply.mesin.Tertulis
 import app.kloply.mesin.bacaMenurut
 import app.kloply.mesin.bernomor
 import app.kloply.mesin.kirimanTabel
+import app.kloply.mesin.negara
 import app.kloply.mesin.periksaFoto
 import app.kloply.mesin.periksaTulisan
 import app.kloply.mesin.sidikBaris
@@ -67,7 +68,9 @@ class BantuanBaca(private val akun: Akun, private val peta: PetaKasir, private v
 
     suspend fun baca(bahan: BahanBantuan, hariIni: LocalDate): HasilBantuan {
         val kiriman = withContext(latar) {
-            JSONObject().put("hari", hariIni.toString()).apply {
+            val g = negara
+            // Versi lama di server mengabaikan tiga yang terakhir.
+            JSONObject().put("hari", hariIni.toString()).put("negara", g.kode).put("mata_uang", g.mataUang.kode).put("bulan_dulu", g.bulanDulu ?: JSONObject.NULL).apply {
                 when (bahan) {
                     is BahanBantuan.Tabel -> put("jenis", "tabel").put("isi", bahan.kiriman.isi)
                     is BahanBantuan.Catatan -> put("jenis", "catatan").put("isi", bernomor(bahan.baris))

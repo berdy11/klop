@@ -441,7 +441,7 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostSta
 @Composable
 private fun ColumnScope.TahapTanggal(t: TahapImpor.PilihTanggal, pesan: SnackbarHostState, onPilih: (Boolean) -> Unit) {
     val w = Kloply.warna
-    Isi(stringResource(R.string.impor_tanggal_judul, t.tulisan), stringResource(R.string.impor_tanggal_ket)) {
+    Isi(stringResource(R.string.impor_urutan_judul, t.tulisan), stringResource(R.string.impor_urutan_ket)) {
         Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
             listOf(t.dipakai to true, t.lain to false).forEach { (hari, benar) ->
                 Row(

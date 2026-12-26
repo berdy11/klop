@@ -1,5 +1,5 @@
 // Dari HP ke OpenAI dan kembali. Isi kirimannya tidak pernah disimpan atau ditulis di catatan server; hanya biayanya yang dicatat.
-import { type Jenis, petunjuk, SKEMA } from './petunjuk.ts';
+import { type Jenis, petunjuk, SKEMA, type Tempat } from './petunjuk.ts';
 
 export type Ambil = typeof fetch;
 
@@ -67,6 +67,14 @@ export interface Kiriman {
   isi: string;
   /** JPEG, base64. Hanya untuk foto. */
   gambar?: string;
+  /** Tidak ada dari aplikasi versi lama: Indonesia. */
+  tempat?: Tempat;
+}
+
+/** Hanya kode dua dan tiga huruf yang diteruskan, supaya tidak ada tulisan lain yang masuk ke petunjuknya. */
+function tempat(k: any): { tempat?: Tempat } {
+  if (typeof k.negara !== 'string' || !/^[A-Z]{2}$/.test(k.negara) || typeof k.mata_uang !== 'string' || !/^[A-Z]{3}$/.test(k.mata_uang)) return {};
+  return { tempat: { negara: k.negara, mataUang: k.mata_uang, bulanDulu: typeof k.bulan_dulu === 'boolean' ? k.bulan_dulu : null } };
 }
 
 export function periksaKiriman(k: any): Kiriman | null {
@@ -74,10 +82,10 @@ export function periksaKiriman(k: any): Kiriman | null {
   if (typeof k.hari !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(k.hari)) return null;
   if (k.jenis === 'foto') {
     if (typeof k.gambar !== 'string' || k.gambar.length > BATAS_GAMBAR || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(k.gambar)) return null;
-    return { jenis: k.jenis, hari: k.hari, isi: '', gambar: k.gambar };
+    return { jenis: k.jenis, hari: k.hari, isi: '', gambar: k.gambar, ...tempat(k) };
   }
   if (typeof k.isi !== 'string' || !k.isi.trim() || k.isi.length > BATAS_ISI) return null;
-  return { jenis: k.jenis, hari: k.hari, isi: k.isi };
+  return { jenis: k.jenis, hari: k.hari, isi: k.isi, ...tempat(k) };
 }
 
 /** Permintaan ke OpenAI Responses API. store: false, supaya isinya tidak disimpan sebagai riwayat percakapan. */
@@ -89,7 +97,7 @@ export function permintaan(k: Kiriman, model: string) {
     max_output_tokens: BATAS_JAWABAN,
     text: { format: { type: 'json_schema', name: 'penjualan', strict: true, schema: SKEMA } },
     input: [
-      { role: 'system', content: petunjuk(k.jenis, k.hari) },
+      { role: 'system', content: petunjuk(k.jenis, k.hari, k.tempat) },
       {
         role: 'user',
         content: k.gambar
@@ -142,7 +150,7 @@ export async function tanyaAi(k: Kiriman, l: Pick<Lingkungan, 'kunciAi' | 'model
   return { kode: 200, isi: hasil, biaya: biaya(isi, l.model) };
 }
 
-/** POST {jenis, hari, isi | gambar} dari pengguna yang sedang masuk. */
+/** POST {jenis, hari, isi | gambar, negara, mata_uang, bulan_dulu} dari pengguna yang sedang masuk. */
 export async function baca(req: Request, l: Lingkungan): Promise<Response> {
   if (req.method !== 'POST') return galat(405, 'isian');
   const masuk = req.headers.get('Authorization');

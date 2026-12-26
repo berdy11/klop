@@ -1176,8 +1176,8 @@
     <string name="negara_mulai_baru">Perlu mata uang lain? Simpan dulu catatanmu lewat Ekspor data. Setelah itu hapus data aplikasi Kloply di pengaturan HP, lalu mulai usaha baru.</string>
     <string name="negara_jadi">Negara usaha jadi %1$s</string>
     <string name="negara_uang_kosong">Usaha ini memakai %1$s. Harga di %2$s catatan dari HP ini dikosongkan, jumlahnya tetap.</string>
-    <string name="impor_tanggal_judul">%1$s itu tanggal yang mana?</string>
-    <string name="impor_tanggal_ket">Hari dan bulannya bisa dibaca dua cara. Semua tanggal di laporan ini mengikuti pilihanmu.</string>
+    <string name="impor_urutan_judul">%1$s itu tanggal yang mana?</string>
+    <string name="impor_urutan_ket">Hari dan bulannya bisa dibaca dua cara. Semua tanggal di laporan ini mengikuti pilihanmu.</string>
     <string name="lain_jam">Jam hitung stok</string>
     <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
     <string name="lain_jam_belum">Belum dipilih</string>

@@ -72,7 +72,7 @@ class BahasaTest {
     }
 
     @Test fun satuanDiterjemahkanSaatTampilSaja() {
-        negara = Negara.dari("US")
+        negara = Negara.dari("US")!!
         assertEquals("1\u00A0bottle", jumlah(1.0, "botol"))
         assertEquals("2.5\u00A0bottles", jumlah(2.5, "botol"))
         assertEquals("1.5\u00A0L", jumlahBaca(1500.0, "ml"))

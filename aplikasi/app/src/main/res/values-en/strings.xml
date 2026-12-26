@@ -1184,8 +1184,8 @@
     <string name="negara_mulai_baru">Need another currency? First save your records with Export data. Then clear Kloply\'s app data in your phone settings and start a new business.</string>
     <string name="negara_jadi">Business country is now %1$s</string>
     <string name="negara_uang_kosong">This business uses %1$s. Prices in %2$s records from this phone were cleared. The quantities stay.</string>
-    <string name="impor_tanggal_judul">Which date is %1$s?</string>
-    <string name="impor_tanggal_ket">The day and month can be read two ways. Every date in this report will follow your choice.</string>
+    <string name="impor_urutan_judul">Which date is %1$s?</string>
+    <string name="impor_urutan_ket">The day and month can be read two ways. Every date in this report will follow your choice.</string>
     <string name="lain_jam">Stock count time</string>
     <string name="lain_jam_hari">Every %1$s, %2$s</string>
     <string name="lain_jam_belum">Not chosen</string>
