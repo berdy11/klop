@@ -45,6 +45,7 @@ data class Penjualan(
     val saat: Instant,
     val isi: List<Terjual>,
     val belum: List<BelumCocok> = emptyList(),
+    val cabang: String = Cabang.PERTAMA,
 ) {
     val porsi = isi.sumOf { it.jumlah }
 
@@ -71,6 +72,9 @@ interface SimpananDraf {
     fun baca(): Map<String, String>
     fun tulis(isi: Map<String, String>)
 }
+
+/** Nama simpanan yang isinya berbeda di tiap cabang. */
+internal fun perCabang(nama: String, cabang: String) = if (cabang == Cabang.PERTAMA) nama else "${nama}_$cabang"
 
 class DrafHp(konteks: Context, nama: String = "draf_penjualan") : SimpananDraf {
     private val berkas = konteks.getSharedPreferences(nama, Context.MODE_PRIVATE)
@@ -137,10 +141,24 @@ class BukuPenjualan(
     private val simpanan: SimpananPenjualan,
     private val simpananDraf: SimpananDraf,
     val zona: ZoneId = ZoneId.systemDefault(),
+    val cabang: String = Cabang.PERTAMA,
     private val jam: () -> Instant = Instant::now,
 ) {
     private val daftar = mutableStateListOf<Penjualan>().apply { addAll(simpanan.bacaPenjualan().sortedByDescending { it.saat }) }
-    val isi: List<Penjualan> get() = daftar
+
+    /** Semua cabang, untuk dicadangkan dan dibandingkan. */
+    val semua: List<Penjualan> get() = daftar
+
+    /** Penjualan cabang yang sedang dibuka. */
+    val isi: List<Penjualan> by derivedStateOf { daftar.filter { it.cabang == cabang } }
+
+    /** Mengganti isinya dengan yang sudah tersimpan di basis data. */
+    internal fun pasang(baru: List<Penjualan>, padanan: List<Padanan>) {
+        daftar.clear()
+        daftar.addAll(baru.sortedByDescending { it.saat })
+        ingatan.clear()
+        padanan.forEach { ingatan[it.kunci] = it }
+    }
 
     private var draf by mutableStateOf(kiniBahasanya(simpananDraf.baca()))
 
@@ -181,13 +199,13 @@ class BukuPenjualan(
         simpananDraf.tulis(draf)
     }
 
-    fun bentrok(r: Rentang, kecuali: String?) = daftar.filter { it.id != kecuali && it.rentang.bentrok(r) }
+    fun bentrok(r: Rentang, kecuali: String?) = isi.filter { it.id != kecuali && it.rentang.bentrok(r) }
 
     /** Waktu menyimpan. Semua tanggal dari satu laporan memakai waktu yang sama. */
     fun saatIni(): Instant = Instant.ofEpochMilli(jam().toEpochMilli())
 
     fun baru(r: Rentang, isi: List<Terjual>, belum: List<BelumCocok> = emptyList(), saat: Instant = saatIni()) =
-        Penjualan(UUID.randomUUID().toString(), r, saat, isi, belum)
+        Penjualan(UUID.randomUUID().toString(), r, saat, isi, belum, cabang)
 
     /** Mengganti [buang] dengan [p]; hasilnya mengembalikan keadaan semula. */
     fun simpan(p: Penjualan, buang: List<Penjualan>): () -> Unit = simpan(listOf(p), buang)
@@ -200,7 +218,7 @@ class BukuPenjualan(
     fun hapus(p: Penjualan): () -> Unit = simpan(emptyList(), listOf(p))
 
     /** Semua tanggal yang diambil dari laporan yang sama dengan [p], dari yang terlama. */
-    fun serombongan(p: Penjualan): List<Penjualan> = daftar.filter { it.saat == p.saat }.sortedBy { it.rentang.dari }
+    fun serombongan(p: Penjualan): List<Penjualan> = isi.filter { it.saat == p.saat }.sortedBy { it.rentang.dari }
 
     // ---------- Nama di laporan kasir ----------
 
@@ -230,7 +248,7 @@ class BukuPenjualan(
 
     /** Yang paling banyak terjual di atas. Yang diabaikan tidak ditanyakan lagi. */
     val perluCocok: List<PerluCocok> by derivedStateOf {
-        daftar.flatMap { it.belum }.groupBy { kunciKasir(it.nama) }.filterKeys { k -> ingatan[k].let { it == null || it.menuId != null } }
+        isi.flatMap { it.belum }.groupBy { kunciKasir(it.nama) }.filterKeys { k -> ingatan[k].let { it == null || it.menuId != null } }
             .map { (_, l) -> PerluCocok(l.first().nama, l.sumOf { it.jumlah }) }.sortedByDescending { it.jumlah }
     }
 

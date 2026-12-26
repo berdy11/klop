@@ -1,6 +1,6 @@
 // Aturan angka dan waktu yang sama dengan aplikasi (aplikasi/mesin: Hitungan.kt, Format.kt, Waktu.kt).
 // Dalam bahasa Inggris, koma dan titiknya bertukar: "1,500" seribu lima ratus dan "1.500" satu setengah.
-import { inggris } from './bahasa.js';
+import { inggris } from './bahasa-hitung.js';
 
 const RIBUAN = /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
 const RIBUAN_EN = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;

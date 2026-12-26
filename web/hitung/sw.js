@@ -1,6 +1,6 @@
 // Menyimpan halaman ini di HP, supaya tetap terbuka tanpa sinyal setelah dibuka sekali. Tidak menyimpan isi hitungan.
 const NAMA = 'hitung-__VERSI__';
-const BERKAS = ['./', 'hitung.css', 'hitung.js', 'relay.js', 'angka.js', 'bahasa.js', 'setelan.js', 'ikon.svg'];
+const BERKAS = ['./', 'hitung.css', 'hitung.js', 'relay.js', 'angka.js', 'bahasa-hitung.js', 'setelan.js', 'ikon.svg'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(BERKAS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

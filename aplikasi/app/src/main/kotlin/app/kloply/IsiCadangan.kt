@@ -9,8 +9,11 @@ import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
 
-/** Satu hal yang dicadangkan. [kunci] tetap selama datanya ada; [data] berganti bila datanya diubah. */
-class Butir(val jenis: String, id: String, val saat: Instant?, val data: JSONObject) {
+/**
+ * Satu hal yang dicadangkan. [kunci] tetap selama datanya ada; [data] berganti bila datanya diubah. [cabang] null: berlaku untuk semua
+ * cabang. [ke]: cabang tujuan, hanya untuk pindah bahan.
+ */
+class Butir(val jenis: String, id: String, val saat: Instant?, val data: JSONObject, val cabang: String? = null, val ke: String? = null) {
     val kunci = "$jenis:$id"
     val sidik: String = MessageDigest.getInstance("SHA-256").digest(data.toString().toByteArray()).joinToString("") { "%02x".format(it) }
 }
@@ -72,7 +75,16 @@ data class IsiCadangan(
         }
         add(Butir("setelan", "usaha", null, json("setup" to json(*(setup - "kenal").toSortedMap().toList().toTypedArray()), "batas_rp" to batasRp)))
         if (padanan.isNotEmpty()) add(Butir("setelan", "padanan", null, json("isi" to larik(padanan) { json("nama" to it.nama, "menu_id" to it.menuId) })))
-        tambahan.forEach { add(Butir("setelan", it.kunci, null, it.data())) }
+        tambahan.forEach { t ->
+            add(
+                when (t) {
+                    // Keduanya ditulis dari cabang asal ke cabang tujuan, siapa pun yang mencatatnya.
+                    is Pindah -> Butir("pindah", t.id, t.saat, t.data(), t.dari, t.ke)
+                    is Terima -> Butir("terima", t.id, t.saat, t.data(), t.dari, t.ke)
+                    else -> t.jenisButir.let { j -> Butir(j, t.kunci, null, t.isi(), t.cabang.takeIf { j == "setelan" }) }
+                },
+            )
+        }
         catatan.forEach { c ->
             val jenis = when {
                 c.jenis == JenisCatatan.BELANJA -> "belanja"
@@ -84,8 +96,9 @@ data class IsiCadangan(
                     jenis, c.id, c.saat,
                     json(
                         "id" to c.id, "saat" to c.saat.toEpochMilli(), "jenis" to c.jenis.kode, "nama" to c.nama, "jumlah" to c.jumlah,
-                        "satuan" to c.satuan, "nilai_rp" to c.nilaiRp,
+                        "satuan" to c.satuan, "nilai_rp" to c.nilaiRp, *milik(c.cabang),
                     ),
+                    c.cabang,
                 ),
             )
         }
@@ -99,7 +112,9 @@ data class IsiCadangan(
                         *listOfNotNull(
                             ("belum" to larik(p.belum) { json("nama" to it.nama, "jumlah" to it.jumlah) }).takeIf { p.belum.isNotEmpty() },
                         ).toTypedArray(),
+                        *milik(p.cabang),
                     ),
+                    p.cabang,
                 ),
             )
             val harga = p.isi.filter { it.harga != null }
@@ -130,7 +145,9 @@ data class IsiCadangan(
                                 "takar" to it.takar, "harga" to it.harga, "saat" to it.saat.toEpochMilli(),
                             )
                         },
+                        *milik(h.cabang),
                     ),
+                    h.cabang,
                 ),
             )
         }
@@ -184,7 +201,7 @@ data class IsiCadangan(
                 val jenis = JenisCatatan.entries.find { it.kode == o.getString("jenis") }
                 val jumlah = o.getDouble("jumlah")
                 if (jenis == null || jumlah <= 0) null
-                else Catatan(o.getString("id"), Instant.ofEpochMilli(o.getLong("saat")), jenis, o.getString("nama"), jumlah, o.getString("satuan"), o.bulat("nilai_rp"))
+                else Catatan(o.getString("id"), Instant.ofEpochMilli(o.getLong("saat")), jenis, o.getString("nama"), jumlah, o.getString("satuan"), o.bulat("nilai_rp"), o.cabang())
             }
             val penjualan = semua("penjualan") { o ->
                 val id = o.getString("id")
@@ -196,7 +213,7 @@ data class IsiCadangan(
                         val menuId = t.getString("menu_id")
                         Terjual(menuId, t.getString("nama"), t.getLong("jumlah"), harga[menuId])
                     },
-                    o.optJSONArray("belum").semua { b -> b.getString("nama").let { n -> BelumCocok(n, b.getLong("jumlah"), hargaBelum[n]) } },
+                    o.optJSONArray("belum").semua { b -> b.getString("nama").let { n -> BelumCocok(n, b.getLong("jumlah"), hargaBelum[n]) } }, o.cabang(),
                 )
             }
             val hitungan = semua("hitung") { o ->
@@ -208,26 +225,35 @@ data class IsiCadangan(
                             b.getString("takar"), b.pecahan("harga"), Instant.ofEpochMilli(b.getLong("saat")),
                         )
                     },
+                    cabang = o.cabang(),
                 )
-                // Satu batas penjualan hanya punya satu hitungan; yang terakhir dikirim yang dipakai.
-            }.sortedByDescending { it.saat }.distinctBy { it.sampai }
+                // Di satu cabang, satu batas penjualan hanya punya satu hitungan; yang terakhir dikirim yang dipakai.
+            }.sortedByDescending { it.saat }.distinctBy { it.cabang to it.sampai }
             val setelan = data["setelan:usaha"]
             val setup = setelan?.optJSONObject("setup")
             return IsiCadangan(
                 bahan, menu, catatan, penjualan, hitungan, setup?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty(),
                 setelan?.bulat("batas_rp") ?: Setelan.BATAS_AWAL,
                 data["setelan:padanan"]?.optJSONArray("isi").semua { p -> Padanan(p.getString("nama"), if (p.isNull("menu_id")) null else p.getString("menu_id")) },
-                data.filterKeys { it.startsWith("setelan:") }.mapNotNull { (k, o) ->
+                data.mapNotNull { (k, o) ->
                     try {
-                        Tambahan.dari(k.removePrefix("setelan:"), o)
+                        // Sebelum ada cabang, promo dan pesan antar dikirim sebagai setelan.
+                        Tambahan.dari(k.removePrefix("setelan:").removePrefix("harga_jual:"), o)
                     } catch (_: JSONException) {
                         null
+                    } catch (_: DateTimeException) {
+                        null
+                    } catch (_: IllegalArgumentException) {
+                        null
                     }
-                },
+                }.distinctBy { it.kunci },
             )
         }
     }
 }
+
+/** Cabang pertama tidak ditulis, supaya cadangan yang sudah ada tidak perlu dikirim ulang. */
+private fun milik(cabang: String): Array<Pair<String, Any?>> = if (cabang == Cabang.PERTAMA) emptyArray() else arrayOf("cabang" to cabang)
 
 private fun json(vararg isi: Pair<String, Any?>) = JSONObject().apply { isi.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) } }
 

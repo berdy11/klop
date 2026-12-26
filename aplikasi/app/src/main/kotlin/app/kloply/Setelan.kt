@@ -58,6 +58,11 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["kabari"] != null
         set(v) = tulis("kabari", if (v) "1" else null)
 
+    /** Cabang yang terakhir dibuka di HP ini. */
+    var cabang: String
+        get() = isi["cabang"] ?: Cabang.PERTAMA
+        set(v) = tulis("cabang", v.takeIf { it != Cabang.PERTAMA })
+
     var pernahMintaNotifikasi: Boolean
         get() = isi["minta_notifikasi"] != null
         set(v) = tulis("minta_notifikasi", if (v) "1" else null)

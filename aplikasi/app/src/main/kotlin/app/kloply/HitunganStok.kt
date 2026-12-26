@@ -41,8 +41,8 @@ interface SimpananHitungan {
 }
 
 /** Setiap angka langsung tersimpan di HP, jadi hitungan yang terputus bisa dilanjutkan walau aplikasinya ditutup. */
-class SimpananHp(konteks: Context) : SimpananHitungan {
-    private val berkas = konteks.getSharedPreferences("hitungan", Context.MODE_PRIVATE)
+class SimpananHp(konteks: Context, cabang: String = Cabang.PERTAMA) : SimpananHitungan {
+    private val berkas = konteks.getSharedPreferences(perCabang("hitungan", cabang), Context.MODE_PRIVATE)
 
     override fun baca(): Map<String, Double> =
         berkas.all.mapNotNull { (id, v) -> (v as? String)?.toDoubleOrNull()?.let { id to it } }.toMap()

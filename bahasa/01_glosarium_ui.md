@@ -253,8 +253,13 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 213 | Continue from the opener | **Ketuk untuk lanjut** | Tap to continue | "Skip", "Mulai" | [D] 25 Des 2026 |
 | 214 | Name and hour can wait | **Nama dan jam di bawah ini boleh diisi nanti.** | You can fill in the name and time later. | "Opsional" | [D] 25 Des 2026 |
 | 215 | Fill in what was skipped | **Lengkapi usahamu** · **Tidak usah** | Complete your business details · No thanks | "Lengkapi profil", "Nanti saja" bila tidak ditanyakan lagi | [D] 25 Des 2026 |
-| 216 | App language | **Bahasa** (baris di Lainnya) · pilihannya ditulis dalam bahasanya sendiri: **Bahasa Indonesia** · **English** | Language | "Bahasa aplikasi", bendera negara | [D] 26 Des 2026 |
-| 217 | Units | **kotak** · **botol** · **pak** · **kaleng** · **bak** · **porsi** · **potong** · **lembar** | carton · bottle · pack · can · tub · serving · piece · sheet | Daftar lengkapnya di `aplikasi/mesin`, `Bahasa.kt`. Yang disimpan selalu kode Indonesianya | [D] 26 Des 2026 |
+| 216 | Correct a staff count | **Betulkan** · **Pakai angka ini** | Fix the number · Use this number | "Edit", "Koreksi" | [D] 26 Des 2026 |
+| 217 | Add up two partial counts | **Dijumlah: 16 botol** | Added up: 16 bottles | "Total gabungan" | [D] 26 Des 2026 |
+| 218 | Offer an account | **Simpan cadangan catatanmu** | Back up your records | "Daftar sekarang", "Buat akun" sebagai judul | [D] 26 Des 2026 |
+| 219 | Change email | **Ganti email** · **Kode dari email lama** | Change email · Code from your old email | "Verifikasi", "OTP" | [D] 26 Des 2026 |
+| 220 | Staff count notification | **Kabari hitungan karyawan** | Staff count alerts | "Push notification" | [D] 26 Des 2026 |
+| 221 | App language | **Bahasa** (baris di Lainnya) · pilihannya ditulis dalam bahasanya sendiri: **Bahasa Indonesia** · **English** | Language | "Bahasa aplikasi", bendera negara | [D] 26 Des 2026 |
+| 222 | Units | **kotak** · **botol** · **pak** · **kaleng** · **bak** · **porsi** · **potong** · **lembar** | carton · bottle · pack · can · tub · serving · piece · sheet | Daftar lengkapnya di `aplikasi/mesin`, `Bahasa.kt`. Yang disimpan selalu kode Indonesianya | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

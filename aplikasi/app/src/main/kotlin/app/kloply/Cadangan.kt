@@ -20,8 +20,9 @@ import java.time.Instant
 import java.time.OffsetDateTime
 import java.util.UUID
 
-/** Yang sudah diterima server untuk satu butir. [versi] bertambah setiap kiriman, supaya isi yang kembali ke semula tetap terkirim. */
-data class Tanda(val sidik: String, val versi: Int)
+/** Yang sudah diterima server untuk satu butir. [versi] bertambah setiap kiriman, supaya isi yang kembali ke semula tetap terkirim.
+ * [cabang] dan [ke] diingat supaya kabar penghapusannya sampai di cabang yang sama. */
+data class Tanda(val sidik: String, val versi: Int, val cabang: String? = null, val ke: String? = null)
 
 /** Cadangan yang sudah ada di akun. [terakhir] null bila waktunya belum sempat dibaca. */
 data class CadanganAda(val id: String, val nama: String, val terakhir: Instant?)
@@ -260,7 +261,7 @@ class Cadangan(
         // Mulai dari sini tidak boleh berhenti di tengah: catatan, persiapan, dan tandanya berganti bersama.
         return withContext(NonCancellable) {
             try {
-                withContext(latar) { basis.gantiSemua(isi, isi.butir().associate { it.kunci to Tanda(it.sidik, 0) }) }
+                withContext(latar) { basis.gantiSemua(isi, isi.butir().associate { it.kunci to Tanda(it.sidik, 0, it.cabang, it.ke) }) }
             } catch (_: SQLException) {
                 // Isi HP tetap seperti semula.
                 return@withContext Gangguan.SERVER
@@ -320,16 +321,22 @@ private fun Jawaban.larik(): List<JSONObject>? =
 
 /** Satu kejadian untuk server. [data] null berarti yang lama dihapus. */
 internal class Kiriman(val kunci: String, val saat: Instant, val data: JSONObject?, val tanda: Tanda, private val hp: String) {
-    fun json(cabang: String): JSONObject {
+    /** [pertama]: id cabang pertama di server; cabang lain memakai id yang sama di HP dan di server. */
+    fun json(pertama: String): JSONObject {
         val asal = kunci.substringBefore(':')
-        val bersama = asal in IsiCadangan.BERSAMA
+        val sendiri = asal in IsiCadangan.BERSAMA || asal == "pindah" || asal == "terima"
+        fun server(cabang: String?): Any = when (cabang) {
+            null -> JSONObject.NULL
+            Cabang.PERTAMA -> pertama
+            else -> cabang
+        }
         return JSONObject()
             // Tetap sama bila dikirim ulang, jadi tidak tercatat dua kali.
             .put("id", UUID.nameUUIDFromBytes("$hp|$kunci|${tanda.versi}|${tanda.sidik}".toByteArray()).toString())
-            .put("jenis", if (data == null && !bersama) "batal" else asal)
+            .put("jenis", if (data == null && !sendiri) "batal" else asal)
             .put("terjadi", saat.toString())
-            .put("cabang_id", if (bersama) JSONObject.NULL else cabang)
-            .put("cabang_ke", JSONObject.NULL)
+            .put("cabang_id", server(tanda.cabang))
+            .put("cabang_ke", server(tanda.ke))
             .put("isi", JSONObject().put("kunci", kunci).apply { if (data == null) put("hapus", true) else put("data", data) })
     }
 }
@@ -339,6 +346,6 @@ internal fun susun(isi: IsiCadangan, tanda: Map<String, Tanda>, hp: String, kini
     val butir = isi.butir()
     val ada = butir.map { it.kunci }.toSet()
     return butir.filter { tanda[it.kunci]?.sidik != it.sidik }
-        .map { Kiriman(it.kunci, it.saat ?: kini, it.data, Tanda(it.sidik, (tanda[it.kunci]?.versi ?: 0) + 1), hp) } +
-        tanda.filter { (k, t) -> t.sidik.isNotEmpty() && k !in ada }.map { (k, t) -> Kiriman(k, kini, null, Tanda("", t.versi + 1), hp) }
+        .map { Kiriman(it.kunci, it.saat ?: kini, it.data, Tanda(it.sidik, (tanda[it.kunci]?.versi ?: 0) + 1, it.cabang, it.ke), hp) } +
+        tanda.filter { (k, t) -> t.sidik.isNotEmpty() && k !in ada }.map { (k, t) -> Kiriman(k, kini, null, t.copy(sidik = "", versi = t.versi + 1), hp) }
 }

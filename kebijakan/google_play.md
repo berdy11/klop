@@ -1,6 +1,6 @@
 # Aturan pengembangan aplikasi Android untuk Google Play
 
-Status: **berlaku**, v1.0, 23 Des 2026. Dicek ulang ke halaman Google oleh pemeriksa kedua: BYR-2, BYR-6, BYR-9, PRV-6, TOK-1, TEK-1, TEK-4, TEK-7, AKN-1. Aturan lain baru dibuka oleh penyusunnya; buka lagi sumbernya sebelum dipakai untuk keputusan rilis.
+Status: **berlaku**, v1.1, 26 Des 2026 (AKN-1 sampai AKN-4, PRV-2, PRV-6, dan §12–§13 disesuaikan dengan akun organisasi dan halaman yang akan terbit; v1.0: 23 Des 2026). Dicek ulang ke halaman Google oleh pemeriksa kedua: BYR-2, BYR-6, BYR-9, PRV-6, TOK-1, TEK-1, TEK-4, TEK-7, AKN-1. Aturan lain baru dibuka oleh penyusunnya; buka lagi sumbernya sebelum dipakai untuk keputusan rilis.
 
 Dibuat 23 Des 2026. Semua sumber dibuka 23 Des 2026. **Tinjau ulang 23 Mar 2027 [D]** dan sebelum setiap rilis besar; tenggat di §9 bisa lebih dulu.
 
@@ -78,11 +78,11 @@ Analitik dari server sendiri tetap termasuk pengumpulan. Dasar hukum per negara 
 |---|---|---|---|---|
 | IZN-1 | MUTU | Izin diminta saat fiturnya dipakai, bukan saat aplikasi dibuka | Pasang baru; tidak ada dialog izin di awal | [M1][I1] |
 | IZN-2 | MUTU | Penolakan tidak memblokir aplikasi. Sebut fitur mana yang tidak jalan. Setelah dua kali ditolak, dialog sistem tidak muncul lagi | Tolak dua kali | [I1] |
-| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti. Kloply memakai `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, dan `VIBRATE`; tidak pernah lokasi; alasannya di `AndroidManifest.xml` | Baca manifest **gabungan** versi rilis (`rilis.txt` di hasil "Uji di beberapa Android") | [I2] |
+| IZN-3 | WAJIB | Hanya izin yang dibutuhkan fungsi inti. Kloply memakai `INTERNET`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, dan `VIBRATE`; tidak pernah lokasi; alasannya di `AndroidManifest.xml`. `RECEIVE_BOOT_COMPLETED` dipakai pengingat dan pengecekan hitungan karyawan (`JobScheduler`), keduanya mati sejak awal | Baca manifest **gabungan** versi rilis (`rilis.txt` di hasil "Uji di beberapa Android") | [I2] |
 | IZN-4 | WAJIB | Berkas umum: pakai pemilih berkas sistem. `MANAGE_EXTERNAL_STORAGE` hanya bila pemilih sistem tidak cukup, dengan deklarasi | Izin itu tidak ada di manifest | [I2][I3] |
 | IZN-5 | WAJIB | Foto sesekali: pakai pemilih foto. `READ_MEDIA_IMAGES/VIDEO` hanya untuk akses luas yang jadi fungsi inti, dengan deklarasi | Izin itu tidak ada di manifest | [I2] |
 | IZN-6 | MUTU | Ambil foto lewat aplikasi kamera bawaan (`ACTION_IMAGE_CAPTURE`) tanpa izin CAMERA. Bila izin CAMERA ditulis di manifest, izinnya harus diminta | Uji foto tanpa izin | [I4] |
-| IZN-7 | MUTU | Notifikasi (Android 13+): mati secara bawaan. Tunggu pengguna mengenal aplikasi, lalu minta saat ia menyalakan pengingat. Cek `areNotificationsEnabled()` | Tolak, lalu pastikan ada pengingat di dalam aplikasi | [I5] |
+| IZN-7 | MUTU | Notifikasi (Android 13+): mati secara bawaan. Tunggu pengguna mengenal aplikasi, lalu minta saat ia menyalakan pengingat atau kabar hitungan karyawan. Cek `areNotificationsEnabled()` | Tolak, lalu pastikan ada pengingat di dalam aplikasi | [I5] |
 | IZN-8 | WAJIB | `USE_EXACT_ALARM` hanya untuk alarm, timer, atau kalender. Pengingat biasa memakai alarm tidak tepat | Izin itu tidak ada di manifest | [I2][I6] |
 | IZN-9 | WAJIB | Pesan atas nama pengguna selalu memberi kesempatan melihat isi dan penerima. Pakai lembar Bagikan | Ketuk Bagikan; tidak ada yang terkirim otomatis | [K1][M1] |
 
@@ -153,10 +153,10 @@ Berkas yang diterima dari luar harus dianggap tidak tepercaya dan diperiksa isin
 
 | No | Tingkat | Aturan | Sumber |
 |---|---|---|---|
-| AKN-1 | WAJIB | Akun pribadi yang dibuat setelah 13 Nov 2023: uji tertutup dengan minimal **12 penguji** yang ikut terus-menerus **14 hari**, lalu ajukan akses produksi | [A1] |
-| AKN-2 | WAJIB | Akun organisasi butuh nomor D-U-N-S; pengurusannya bisa sampai 30 hari. Google menyarankan akun organisasi untuk kegiatan usaha | [A2][A3] |
-| AKN-3 | Info | Akun pribadi yang menghasilkan uang menampilkan **alamat lengkap** di Google Play | [A2] |
-| AKN-4 | WAJIB | Pernyataan status pedagang (trader): akun baru langsung saat dibuat, akun lama paling lambat 1 Feb 2027. Jangan salah mengaku bukan pedagang **[AHLI]** | [A4] |
+| AKN-1 | **Tidak berlaku untuk Kloply** selama memakai akun organisasi (§12). WAJIB untuk akun pribadi | Akun pribadi yang dibuat setelah 13 Nov 2023: uji tertutup dengan minimal **12 penguji** yang ikut terus-menerus **14 hari**, lalu ajukan akses produksi | [A1] |
+| AKN-2 | WAJIB, **berlaku untuk Kloply** | Akun organisasi butuh nomor D-U-N-S; pengurusannya bisa sampai 30 hari. Google menyarankan akun organisasi untuk kegiatan usaha. Yang tampil ke umum: nama badan hukum, nomor D-U-N-S, alamat badan hukum, email, dan telepon pengembang. Yang diverifikasi: identitas, situs, lalu email dan telepon dengan kode sekali pakai. Email atau telepon yang tidak bisa dihubungi bisa membuat aplikasi dihapus | [A2][A3][A13] |
+| AKN-3 | Info; tidak berlaku untuk akun organisasi, yang alamatnya selalu tampil (AKN-2) | Akun pribadi yang menghasilkan uang menampilkan **alamat lengkap** di Google Play | [A2] |
+| AKN-4 | WAJIB, **berlaku untuk Kloply** | Pernyataan status pedagang (trader): akun baru langsung saat dibuat, akun lama paling lambat 1 Feb 2027, di mana pun aplikasinya diedarkan. Nomor D-U-N-S dan niat mendapat bayaran termasuk ciri pedagang menurut halaman itu. Kalau tidak beredar di EEA dan Inggris, boleh menyatakan bukan pedagang. Jangan salah mengaku bukan pedagang **[AHLI]** | [A4] |
 | AKN-5 | WAJIB | Nama paket didaftarkan untuk verifikasi pengembang Android | [A5][T1] |
 | AKN-6 | WAJIB | Sebelum rilis: kebijakan privasi, iklan, akses aplikasi, target usia, rating konten, Data safety, dan **deklarasi fitur keuangan** (juga bila tidak punya) | [A6][A7][A8] |
 | AKN-7 | WAJIB | Peninjau bisa membuka semua fitur, termasuk yang berbayar. Akun demo berlaku terus, tanpa kode sekali pakai, dengan petunjuk berbahasa Inggris | [A9] |
@@ -199,7 +199,7 @@ Berkas yang diterima dari luar harus dianggap tidak tepercaya dan diperiksa isin
 - [ ] Hapus akun berjalan dari aplikasi dan web.
 - [ ] Listing tiap bahasa lolos TOK-1 sampai TOK-6.
 - [ ] Semua deklarasi AKN-6 dan akses peninjau AKN-7 terisi.
-- [ ] Uji tertutup selesai bila AKN-1 berlaku.
+- [ ] Uji tertutup selesai bila AKN-1 berlaku (tidak untuk akun organisasi, §12).
 
 **Tidak berlaku, dengan alasan fiturnya tidak ada:** iklan, lokasi, kontak, SMS dan log panggilan, VPN, kesehatan, pinjaman, mata uang kripto, perjudian, dan konten buatan pengguna untuk umum. Families tidak berlaku selama target usia hanya dewasa. Periksa ulang bila salah satunya ditambahkan.
 
@@ -218,7 +218,7 @@ Berkas yang diterima dari luar harus dianggap tidak tepercaya dan diperiksa isin
 | TEK-3 | App bundle explorer dan emulator 16 KB |
 | TEK-5, TEK-6 | Android vitals dan App bundle explorer di Play Console |
 | TEK-7 | Pindahkan data ke HP kedua; status masuk harus pulih |
-| AKN-1 sampai AKN-9 | Tinjau halaman akun, App content, dan pengujian di Play Console |
+| AKN-1 sampai AKN-9 | Cek jenis akun di Manage account, Account details; tinjau halaman akun, App content, dan pengujian di Play Console |
 | AKN-10 | Baca email keputusan; daftar semua masalah sebelum mengirim ulang |
 
 ## 11. Sumber
@@ -284,3 +284,57 @@ Awalan `GP` = https://support.google.com/googleplay/android-developer/answer/ ·
 | A10 | Target usia: GP 9867159 |
 | A11 | Syarat per negara: GP 6223646 |
 | A12 | Penegakan: GP 9899234 |
+| A13 | Verifikasi identitas pengembang: GP 10841920 (dibuka 26 Des 2026) |
+
+D1, D4, A1, A2, A3, A4, dan A5 dibuka ulang 26 Des 2026.
+
+## 12. Akun organisasi, dan akibatnya
+
+Pemilik memakai akun Google Play **organisasi** milik PT Vitalog Digital Nusantara, dengan nama pengembang "Vitalog Digital Nusantara" (catatan pemilik, 26 Des 2026).
+
+- **Uji 12 penguji selama 14 hari tidak berlaku.** Judul halamannya "App testing requirements for new personal developer accounts" dan isinya hanya menyebut akun pribadi yang dibuat setelah 13 November 2023 [A1]. Halaman itu tidak menulis kalimat khusus tentang akun organisasi, jadi pastikan di Play Console: tombol Production bisa dibuka tanpa permintaan akses produksi. Uji tertutup tetap berguna, tetapi lamanya bebas.
+- **Yang tampil di Google Play** lebih banyak daripada akun pribadi: nama badan hukum, nomor D-U-N-S, alamat, email, dan telepon [A2]. Email dan teleponnya sebaiknya milik perusahaan, bukan pribadi; Google meminta alamat yang terkait dengan organisasinya.
+- **Email dan situs bantuan bisa dibuat khusus untuk Kloply** di Store settings, tanpa mengubah profil pengembang [A2].
+- **Kalau akunnya ternyata pribadi,** AKN-1 dan AKN-3 berlaku lagi.
+
+## 13. Halaman privasi, syarat, dan hapus akun
+
+Halamannya `web/hitung/privacy.html`, `terms.html`, dan `delete-account.html`. Isinya dicocokkan dengan SQL di server dan kode aplikasi, termasuk cabang `lanjut`, 26 Des 2026. Belum dibaca orang hukum, jadi tabel di bawah hanya menunjukkan letak kalimatnya, bukan pernyataan bahwa hukumnya sudah terpenuhi.
+
+**Yang diminta Google (dibuka 26 Des 2026):**
+
+| Syarat | Ditulis di |
+|---|---|
+| Diberi label kebijakan privasi, menyebut nama aplikasi atau pengembang, kontak, jenis data, penerima, keamanan, lama simpan, dan cara hapus [D1] | `privacy` |
+| Alamatnya aktif, terbuka tanpa masuk, tidak dibatasi wilayah, bukan PDF, tidak bisa diedit umum [D1] | Cloudflare Pages |
+| Halaman hapus akun menyebut nama aplikasi atau pengembang seperti di toko, jalurnya mudah terlihat, dan orang bisa meminta langsung dari sana [D4] | `delete-account` |
+| Data yang disimpan lebih lama disebutkan [D4] | `privacy` "Lama simpan", dan langkah pertama `delete-account` |
+| Langkah tambahan dijelaskan, misalnya langganan yang harus dihentikan dulu [D4] | `delete-account` dan `terms` |
+| Tautan syarat untuk pedagang [A4] | `terms` |
+
+**Lama simpan di penyedia, dibuka 26 Des 2026:**
+
+| Penyedia | Yang disimpan | Lama | Sumber |
+|---|---|---|---|
+| Supabase, log API dan masuk | IP, tipe HP (user agent), dan perkiraan kota dari IP | paket gratis 1 hari, Pro 7 hari, Team 28 hari | https://supabase.com/pricing, https://supabase.com/docs/guides/telemetry/logs, https://supabase.com/docs/guides/observability/log-field-reference |
+| Supabase, cadangan database | seluruh isi | paket gratis tidak ada, Pro 7 hari, Team 14 hari | https://supabase.com/docs/guides/platform/backups |
+| Supabase, sesi masuk (`auth.sessions`) | IP dan user agent | sampai keluar atau akunnya dihapus; ikut terhapus bersama akun (dicek di database) | https://supabase.com/docs/guides/auth/audit-logs |
+| Supabase, email lama setelah ganti email (`raw_user_meta_data`) | alamat lama. Kode Supabase memperbarui `email` dan identitasnya, tetapi tidak menyentuh kolom itu; belum dicoba dengan akun sungguhan | sampai akunnya dihapus | https://github.com/supabase/auth/blob/master/internal/api/verify.go, https://github.com/supabase/auth/blob/master/internal/models/user.go |
+| Resend | email yang terkirim, juga ke alamat lama saat ganti email | 30 hari di semua paket selain Enterprise | https://resend.com/pricing |
+| Cloudflare Pages | log pembukaan halaman, termasuk IP | **tidak ditemukan angka resmi yang masih berlaku.** Tulisan blog tahun 2013 menyebut kurang dari 4 jam | https://www.cloudflare.com/privacypolicy/, https://www.cloudflare.com/cloudflare-customer-dpa/, https://blog.cloudflare.com/what-cloudflare-logs/ |
+
+Karena itu halamannya menulis "paling lama 7 hari" untuk Supabase dan "waktu terbatas" untuk Cloudflare. **Kalau pindah ke paket Team, angka 7 hari harus diganti.** Tabel `auth.audit_log_entries` kosong; biarkan "Write audit logs to the database" mati, supaya email tidak tertinggal setelah akun dihapus.
+
+**Janji di halaman yang harus dijaga saat fiturnya dibuat:**
+- Langganan: halamannya mengikuti rancangan di cabang `server-langganan` yang belum dipasang (tanda pembelian hanya disimpan sebagai hash, awal masa coba disimpan per akun, nomor usaha dan hash nomor akun dititipkan ke Google Play). Cocokkan lagi sebelum langganan dibuka. Semuanya harus ikut terhapus oleh `akun_hapus`, dan aplikasinya punya tautan kelola langganan (BYR-9).
+- Cabang: hak baca tetap seperti `server/usaha/001_usaha.sql`. Catatan tim dan riwayat perubahan memakai jenis `setelan` tanpa cabang, jadi terbaca kepala cabang; halamannya menulis begitu. Kalau itu tidak diinginkan, ubah SQL-nya sebelum fitur cabang dibuka. Kalimat `masuk_data` di aplikasi ("Pengguna lain tidak bisa melihatnya") juga perlu diubah saat itu.
+- Pembatas permintaan per akun (`003`, belum dipasang) menyimpan jumlah permintaan selama sekitar 2 hari. Tambahkan ke "Catatan teknis" saat dipasang.
+- Kabar hitungan karyawan: mati sejak awal, hanya mengecek selama linknya masih menerima hitungan (24 jam), dan notifikasinya tanpa nama dan angka (`KabarLink.kt`).
+- Ganti email: "Secure email change" di Supabase harus tetap menyala, karena halamannya menulis bahwa kodenya dikirim ke email baru dan email lama.
+- Email bantuan dijawab paling lambat 3 × 24 jam.
+
+**Hukum Indonesia, perlu dicek ahli [AHLI].** Dibaca dari naskah UU dan ringkasan pihak lain, bukan nasihat hukum:
+- UU 27/2022: permintaan akses dan pembetulan 3 × 24 jam, pemberitahuan kebocoran 3 × 24 jam (Pasal 46), dan syarat pengiriman ke luar negeri (Pasal 56). https://id.wikisource.org/wiki/Undang-Undang_Republik_Indonesia_Nomor_27_Tahun_2022
+- PP 33/2026 berlaku 16 Januari 2027: catatan pemrosesan, perjanjian dengan pemroses, dan urutan syarat pengiriman ke luar negeri (Pasal 165). Naskah lengkapnya belum bisa dibuka; yang dibaca ringkasan https://siplawfirm.id/resources/pp-33-2026-pelindungan-data-pribadi dan client alert RSM Indonesia 18 September 2026.
+- Pendaftaran PSE lingkup privat (Permenkominfo 5/2020): layanan yang memproses data pribadi untuk transaksi elektronik atau menjual konten digital termasuk kategorinya. https://www.hukumonline.com/berita/a/tak-semua-pse-wajib-daftar--simak-kategorinya-lt63088cd2de81c/
+- Alamat dan telepon tidak ditulis di halaman. Google Play tidak memintanya di halaman ini, dan keduanya sudah tampil di profil pengembang. Kewajiban menurut aturan perdagangan elektronik Indonesia belum dipastikan.

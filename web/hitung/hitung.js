@@ -1,7 +1,7 @@
 import { SERVER } from './setelan.js';
 import { acak, bacaLink, bukaTugas, kirimHasil } from './relay.js';
 import { angka, bacaAngka, duaDesimal, jam, menit, pecahan, waktu } from './angka.js';
-import { bahasaBrowser, inggris, kata, pakaiBahasa, satuan as satuanTampil } from './bahasa.js';
+import { bahasaBrowser, inggris, kata, pakaiBahasa, satuan as satuanTampil } from './bahasa-hitung.js';
 
 const JAM = 3600_000;
 const COBA_LAGI = 15_000; // [D]

@@ -148,17 +148,21 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
     val kosongkanDraf: () -> () -> Unit = {
-        val hitungan = SimpananHp(konteks)
-        val penjualan = DrafHp(konteks)
-        val lama = hitungan.baca() to penjualan.baca()
-        hitungan.kosongkan()
-        penjualan.tulis(emptyMap())
-        // Link hitung tidak ikut dikembalikan: isinya di server mungkin sudah dihapus.
-        LinkHitung.lupakan(DrafHp(konteks, "link"));
-        {
-            lama.first.forEach { (id, n) -> hitungan.tulis(id, n) }
-            penjualan.tulis(lama.second)
-        }
+        val semuaCabang = basis.bacaTambahan().filterIsInstance<Cabang>().mapTo(linkedSetOf(Cabang.PERTAMA)) { it.id }
+        val kembalikan = semuaCabang.map { c ->
+            val hitungan = SimpananHp(konteks, c)
+            val penjualan = DrafHp(konteks, perCabang("draf_penjualan", c))
+            val lama = hitungan.baca() to penjualan.baca()
+            hitungan.kosongkan()
+            penjualan.tulis(emptyMap())
+            // Link hitung tidak ikut dikembalikan: isinya di server mungkin sudah dihapus.
+            LinkHitung.lupakan(DrafHp(konteks, perCabang("link", c)));
+            {
+                lama.first.forEach { (id, n) -> hitungan.tulis(id, n) }
+                penjualan.tulis(lama.second)
+            }
+        };
+        { kembalikan.forEach { it() } }
     }
     val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf) }
     val cadangan = remember {
@@ -169,21 +173,23 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
             )
         }
     }
-    // Isi HP diganti cadangan atau file ekspor: semua layar dibangun ulang dari isi yang baru.
-    key(cadangan?.dikembalikan, isiHp.diganti) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan, isiHp) }
+    // Isi HP diganti cadangan atau file ekspor, atau cabangnya diganti: semua layar dibangun ulang dari isi yang baru.
+    key(cadangan?.dikembalikan, isiHp.diganti, setelan.cabang) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan, isiHp) }
 }
 
 @Composable
 private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor, isiHp: IsiHp) {
     val konteks = LocalContext.current.applicationContext
-    val link = remember { linkHitung(sambungan, DrafHp(konteks, "link")) }
+    // Cabang yang terakhir dibuka bisa sudah tidak ada setelah isi HP diganti.
+    val cabang = remember { setelan.cabang.takeIf { c -> basis.bacaTambahan().any { it is Cabang && it.id == c } } ?: Cabang.PERTAMA }
+    val link = remember { linkHitung(sambungan, DrafHp(konteks, perCabang("link", cabang))) }
     val usaha = remember {
-        val buku = BukuCatatan(basis)
-        val jual = BukuPenjualan(basis, DrafHp(konteks))
+        val buku = BukuCatatan(basis, cabang)
+        val jual = BukuPenjualan(basis, DrafHp(konteks, perCabang("draf_penjualan", cabang)), cabang = cabang)
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
-        val riwayat = BukuHitungan(basis, jamHitung = { setup.jam })
-        Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis), isiHp)
+        val riwayat = BukuHitungan(basis, jamHitung = { setup.jam }, cabang = cabang)
+        Usaha(HitunganStok(SimpananHp(konteks, cabang)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis, cabang), isiHp)
             .also(setup::sesuaikan)
     }
     LaunchedEffect(Unit) {
@@ -192,7 +198,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
             .collect { (saat, bahan) -> pengingat.atur(saat, bahan) }
     }
     LaunchedEffect(Unit) {
-        val dipakai = usaha.tambahan.isi.mapNotNullTo(HashSet()) { (it as? CatatanTim)?.foto }
+        val dipakai = usaha.tambahan.semua.mapNotNullTo(HashSet()) { (it as? CatatanTim)?.foto }
         withContext(Dispatchers.IO) { Foto(konteks).bersihkan(dipakai) }
     }
     if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
