@@ -55,7 +55,8 @@ const kemasan = b => {
 };
 const sebut = (x, b) => `${angka(x)}\u00A0${satuanTampil(b.kemasan, x)}`;
 /** "3 bahan", "1 ingredient", "3 ingredients". */
-const banyakBahan = n => `${n} ${satuanTampil('bahan', n)}`;
+// Bahasa Thai menaruh angkanya di belakang benda, dengan kata hitung.
+const banyakBahan = n => bahasa === 'th' ? `${satuanTampil('bahan', n)} ${n} อย่าง` : `${n} ${satuanTampil('bahan', n)}`;
 const terisi = () => S.isi.filter(x => x !== null).length;
 
 function simpan() {
