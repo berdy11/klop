@@ -195,7 +195,17 @@ private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDat
     val kolomnya = s.kolomAwal..kolomAkhir
     val bulan = s.bulan?.takeIf { b -> adaBulan(lembar, l, b) && !b.isAfter(YearMonth.from(hariIni)) }
     val semua = s.tanggalSemua?.takeIf { adaTanggal(l, it, hariIni) }
-    val bulanDulu = s.tanggal?.let { t -> bulanDulu((if (t.baris != null) kolomnya.map { sel(t.baris, it) } else barisnya.map { sel(it, t.kolom!!) }).map(::tulisSel)) } ?: false
+    fun total(k: Kotak?) = k is Kotak.Teks && POLA_TOTAL_BANTUAN.matches(k.isi.trim())
+
+    // AI kadang lupa menyebut letak tanggalnya: dicari di judul seberang nama menu, dan dipakai hanya bila semua isinya tanggal yang berbeda.
+    fun semuaTanggal(isi: List<Kotak?>): Boolean {
+        val ada = isi.filter { it != null && !total(it) }
+        val hari = ada.map { tanggalSel(it!!, bulan, false, hariIni) }
+        return ada.isNotEmpty() && null !in hari && hari.distinct().size == hari.size
+    }
+    val tanggal = s.tanggal ?: if (s.menu.kolom != null) (s.awal - 2 downTo maxOf(0, s.awal - 4)).firstOrNull { b -> semuaTanggal(kolomnya.map { sel(b, it) }) }?.let { Sumbu.dari("${it + 1}") }
+    else (s.kolomAwal - 1 downTo 0).firstOrNull { k -> semuaTanggal(barisnya.map { sel(it, k) }) }?.let { Sumbu.dari(hurufKolom(it)) }
+    val bulanDulu = tanggal?.let { t -> bulanDulu((if (t.baris != null) kolomnya.map { sel(t.baris, it) } else barisnya.map { sel(it, t.kolom!!) }).map(::tulisSel)) } ?: false
 
     /** Tanggal tiap kolom atau baris. Judul yang digabung untuk beberapa kolom hanya tertulis sekali. */
     fun tanggalDi(letak: IntRange, isi: (Int) -> Kotak?): Map<Int, LocalDate> {
@@ -208,10 +218,9 @@ private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDat
         }
         return hasil
     }
-    val menurutKolom = s.tanggal?.baris?.let { b -> tanggalDi(kolomnya) { sel(b, it) } }
-    val menurutBaris = s.tanggal?.kolom?.let { k -> tanggalDi(barisnya) { sel(it, k) } }
+    val menurutKolom = tanggal?.baris?.let { b -> tanggalDi(kolomnya) { sel(b, it) } }
+    val menurutBaris = tanggal?.kolom?.let { k -> tanggalDi(barisnya) { sel(it, k) } }
     val bertanggal = !menurutKolom.isNullOrEmpty() || !menurutBaris.isNullOrEmpty()
-    fun total(k: Kotak?) = k is Kotak.Teks && POLA_TOTAL_BANTUAN.matches(k.isi.trim())
     val kolomTotal = kolomnya.filter { k -> (0 until s.awal - 1).any { total(sel(it, k)) } }.toSet()
 
     val gabung = LinkedHashMap<Pair<String, LocalDate?>, JualTerbaca>()

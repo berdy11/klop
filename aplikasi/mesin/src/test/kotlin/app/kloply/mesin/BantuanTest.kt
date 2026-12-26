@@ -90,6 +90,10 @@ class BantuanTest {
         assertEquals(benar, assertNotNull(baca(YearMonth.of(2026, 12), "D")).ringkas())
         // Kolom dan baris total tetap dilewati walau ikut ditunjuk.
         assertEquals(benar, assertNotNull(baca(YearMonth.of(2026, 12), null)).ringkas())
+        // Letak tanggal yang lupa disebut dicari sendiri; nomor sif bukan tanggal.
+        fun tanpaLetak(l: List<Lembaran>, bulan: YearMonth?) = assertNotNull(bacaMenurut(l, jawab(LetakSilang(1, 3, null, 1, null, Sumbu.dari("A")!!, null, bulan, null)), hariIni)).ringkas()
+        assertEquals(benar, tanpaLetak(l, YearMonth.of(2026, 12)))
+        assertEquals(listOf(Triple("Latte", null, 6L)), tanpaLetak(tabel("Rekap Desember 2026;;;\nMenu;1;2;3\nLatte;1;2;3"), null))
         // Bulan yang tidak tertulis tidak dipercaya; porsinya dijumlahkan dan tanggalnya ditanyakan.
         assertEquals(listOf(Triple("Latte", null, 6L), Triple("Teh", null, 9L)), assertNotNull(baca(YearMonth.of(2026, 11), null)).ringkas())
     }

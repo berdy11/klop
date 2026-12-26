@@ -62,7 +62,7 @@ Do not copy numbers. Describe where they are, and the app reads them itself. Use
 "silang": a grid where portions are at the crossing of item names on one side and dates, shifts, outlets or other headings on the other side.
 - baris_awal, baris_akhir, kolom_awal, kolom_akhir: the area of the portions only, without names, headings or totals. The ends may be null when it runs to the end.
 - menu: the column letter holding item names, or the row number when the names are written across.
-- tanggal: the row number or column letter holding the dates, or null when the other side is not a date (the app adds those up).
+- tanggal: the row number or column letter holding the dates, or null when the other side is not a date (the app adds those up). Always give it when those headings are dates or day numbers of a month.
 - bulan: YYYY-MM when the headings are only day numbers, otherwise null. tanggal_semua: as above.
 
 "tulis": only for a layout that fits neither form, such as free text in cells or several items in one cell. One entry per item and date. baris: the row number where the portions are written, nama: the item name exactly as written, jumlah: the portions exactly as written, harga: price of one portion if written, otherwise null.
