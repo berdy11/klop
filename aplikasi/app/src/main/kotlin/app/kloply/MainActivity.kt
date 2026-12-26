@@ -25,6 +25,7 @@ import app.kloply.tema.PemutarBunyi
 import app.kloply.tema.SkalaGerak
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.skalaGerakHp
+import app.kloply.tema.tahanFokusAwal
 
 class MainActivity : ComponentActivity() {
     private lateinit var pemutar: PemutarBunyi
@@ -107,6 +108,7 @@ private val LATAR_GELAP = Color.rgb(0x14, 0x11, 0x0E)
 /** Memasang tema, bunyi, dan skala gerak menurut [setelan], dan menyesuaikan ikon bilah sistem dengan mode yang dipilih. */
 fun ComponentActivity.tampilkan(setelan: Setelan, bunyi: (Bunyi, Int) -> Unit = { _, _ -> }, isi: @Composable () -> Unit) {
     val gerak = SkalaGerak({ setelan.kurangiGerak }) { skalaGerakHp(this) }
+    window.decorView.tahanFokusAwal()
     setContent(window.decorView.createLifecycleAwareWindowRecomposer(gerak, lifecycle)) {
         val gelap = setelan.mode == ModeTampilan.GELAP
         LaunchedEffect(gelap) {

@@ -22,7 +22,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 2. Tanda tangani perjanjian data ImprovMX (https://improvmx.com/transparency/gdpr-compliance/), lalu masukkan ImprovMX ke kalimat "menurut perjanjian pemrosesan datanya" di `web/hitung/privacy.html`. Kebijakannya juga sebaiknya dibaca orang hukum.
 3. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
 4. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
-5. Coba baca laporan lewat AI di APK terbaru: masuk akun, tempel catatan penjualan di Penjualan, setujui "Baca laporan lewat internet". Dari HP sampai OpenAI belum pernah dicoba dengan akun sungguhan. Selesai bila angkanya muncul di "Sudah benar?". Aturan P33–P39 di `desain/05_aturan_sementara.md` juga menunggu persetujuan.
+5. Coba baca laporan lewat AI di APK terbaru: masuk akun, tempel catatan penjualan di Penjualan, setujui "Baca laporan lewat internet". Dari HP sampai OpenAI belum pernah dicoba dengan akun sungguhan. Selesai bila angkanya muncul di "Sudah benar?". Aturan P38 di `desain/05_aturan_sementara.md` juga menunggu persetujuan.
 6. Mata uang masih rupiah saja: `rupiah()` di `Format.kt`, `bacaRupiah()` di `Harga.kt`, uang disimpan tanpa sen, dan ambang seperti Rp25.000 tetap. Sebelum dibuka di luar Indonesia: satu pertanyaan negara di awal, mata uang dan sennya, serta keputusan satuan dan negara lain (`riset/satuan_dan_variabel_negara.md` §11, lokal). Sedang dikerjakan (lihat "Sedang berjalan"). Sampai itu selesai, di Play Console pilih Indonesia saja.
 7. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
 
@@ -41,7 +41,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 **Sedang berjalan sejak 26 Des 2026: Kloply untuk semua negara** (perintah pemilik; cabang gabungan `global-negara`)
 - Agen dijalankan **bergiliran** supaya hemat (permintaan pemilik, 26 Des 2026). Urutannya: `uang-negara`, lalu satuan. Hasil dan catatan penerjemah: `hasil-agen.md` di folder catatan sesi.
-- `samakan-prototipe`: tampilan disamakan dengan prototipe. Tinggal menunggu `fitur.yml` 51942614289 lolos, lalu digabung ke `main` dan APK-nya dikirim ke pemilik.
 - Teks baru yang belum diterjemahkan ke tujuh bahasa: `aplikasi/alat/menunggu_terjemahan.txt`. Jangan rilis selama masih berisi, karena tampilnya dalam bahasa Indonesia.
 - Setelah `uang-negara` selesai: isi `pilihanJam12` dari negaranya, tanda minus di teks Arab, tanggal Turki `18.12.26`, dan `BahasaTest.yangDitulisTerbacaLagi` untuk semua bahasa.
 - `uang-negara`: negara usaha, mata uang dan sennya, pembaca uang, impor dan ekspor.
@@ -50,17 +49,18 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Uji akhir juga di Android 8, karena belum pernah diuji padahal `minSdk` 26.
 - **Keputusan pemilik, 26 Des 2026:** Amerika Serikat dibuka di putaran pertama, jadi satuannya (lb, oz, fl oz, pint, quart, galon) dan dolar wajib ada. Bahasa bawaan Inggris, diatur pemilik di Play Console; di aplikasi, HP berbahasa lain yang belum didukung juga memakai Inggris.
 - Harga langganan per negara: sudah disetujui pemilik (27 Des 2026, `03_harga.md` dan `riset/harga_lintas_negara.md` §0, lokal). Sisanya: pemilik mengisinya manual per negara di Play Console saat produk langganan dibuat.
-- `fokus-android8`: papan ketik naik sendiri di Android 8. Tinggal menunggu `aplikasi.yml` dan `fitur.yml` 51973735343 lolos, lalu digabung.
+- Nama bahan, menu, dan usaha contoh di tujuh bahasa baru masih Inggris (`Contoh.kt`). Dikerjakan setelah `uang-negara`, supaya tidak bertabrakan.
 - Listing Play Store berbahasa Inggris: cocokkan `bahasa/04_listing_play_store.md` §4 dengan isi aplikasi, lalu buat screenshot Inggris dengan dolar. Sesudah mata uang digabung.
 - Setelah semuanya digabung: tes layar dan emulator, uji silang tanpa emulator, APK, lalu perbarui butir mata uang di bawah.
 
 **Ada tenggatnya**
 - Pemulihan status masuk di HP baru (TEK-7): wajib mulai April 2027.
 
-**Menunggu persetujuan pemilik (hasil membandingkan dengan rancangan awal, 26 Des 2026; rinciannya di dokumen lokal pemilik)**
+**Disetujui pemilik, 27 Des 2026: enam usulan** (cabang `usulan`, dari `global-negara`; rinciannya di `riset/komparasi_fitur.md`, lokal)
+- Bahasa dan kartu link mengikuti lokasi (P37, P39).
 - Beri tahu saat tambahan menu (misalnya extra shot) di laporan kasir tidak ikut dihitung.
 - Hitungan 0 atau yang jauh lebih kecil dari biasanya ditanyakan lagi.
-- Kata "HPP" di samping "Modal per porsi", karena deskripsi Play Store menyebutnya.
+- Kata "HPP" di samping "Modal per porsi".
 - Mencatat bahan yang dikembalikan ke pemasok. Server sudah menerima jenis `retur`, aplikasinya belum.
 - Cara mengambil laporan untuk tiap aplikasi kasir.
 - Hasil pertama dalam 1–2 hari lewat 5 bahan, tidak menunggu seminggu.
@@ -81,7 +81,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Mengurungkan "Masukkan file ekspor" mengembalikan semua catatan, tetapi link hitung yang sedang dibagikan harus dibuat lagi.
 - Catatan dari HP lain diambil saat aplikasi terbuka, tiap menit; tidak ada pemberitahuan saat aplikasinya tertutup.
 - Kepala cabang yang dikeluarkan kehilangan catatan yang belum terkirim, dan kabarnya hilang bila aplikasinya mati sebelum dibaca.
-- Kartu link di WhatsApp untuk tujuh bahasa baru masih bertulisan Inggris; halamannya sudah berbahasa sendiri.
 - Bahan dan menu contoh yang sudah terpasang tidak berganti nama saat bahasa diganti.
 - Di 320 dp dengan huruf 200%, nama di gelembung Rapor Menu terpotong; nama lengkapnya ada di daftarnya.
 - Kiriman bahan yang lupa dicatat cabang asalnya belum bisa dicatat kepala cabang tujuan (P30).

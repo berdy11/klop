@@ -6,7 +6,18 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 
 ## Menunggu pemilik
 
-Baca laporan lewat internet (AI dari OpenAI). Yang sudah diputuskan pemilik, 26 Des 2026: file dan catatan untuk semua yang masuk akun, foto untuk paket berbayar, 10 bacaan sehari, dan angkanya diperiksa sebelum disimpan.
+Sembilan bahasa. Yang sudah diputuskan pemilik, 26 Des 2026: Inggris menjadi bahasa bawaan.
+
+| No | Aturan |
+|---|---|
+| P38 | Nama bahasa yang sedang dipakai selalu tampil di pojok atas layar perkenalan dan bisa diketuk |
+
+## Sudah disetujui
+
+Seluruh butir di bawah disetujui pemilik, 25 Des 2026, kecuali P1–P32 yang disetujui 26 Des 2026, dan P33–P37 serta P39 yang diputuskan 27 Des 2026.
+
+### Baca laporan lewat internet dan bahasa
+Baca laporan lewat internet (AI dari OpenAI). Diputuskan pemilik, 26 Des 2026: file dan catatan untuk semua yang masuk akun, foto untuk paket berbayar, 10 bacaan sehari, dan angkanya diperiksa sebelum disimpan.
 
 | No | Aturan |
 |---|---|
@@ -14,18 +25,8 @@ Baca laporan lewat internet (AI dari OpenAI). Yang sudah diputuskan pemilik, 26 
 | P34 | Angka yang tidak ketemu di laporan aslinya tampil paling atas dengan tulisan aslinya, dan tidak menghalangi Simpan |
 | P35 | Letak kolom yang sudah disimpan diingat di HP, jadi laporan berikutnya dengan judul kolom yang sama tidak dikirim lagi |
 | P36 | Bacaan yang gagal ikut mengurangi jatah 10 kali sehari. PDF dibaca sampai 5 halaman pertama. Isi yang tidak beraturan dibaca sampai 160 baris file atau 400 baris catatan; tabel biasa tidak dibatasi |
-
-Sembilan bahasa. Yang sudah diputuskan pemilik, 26 Des 2026: Inggris menjadi bahasa bawaan.
-
-| No | Aturan |
-|---|---|
-| P37 | HP berbahasa Jawa, Sunda, atau bahasa daerah lain di Indonesia memakai Indonesia. Bahasa yang belum ada memakai kerabatnya menurut CLDR (misalnya Katalan ke Spanyol), selain itu Inggris |
-| P38 | Nama bahasa yang sedang dipakai selalu tampil di pojok atas layar perkenalan dan bisa diketuk |
-| P39 | Kartu link di WhatsApp untuk tujuh bahasa baru memakai tulisan Inggris; halamannya sendiri memakai bahasa aplikasinya |
-
-## Sudah disetujui
-
-Seluruh butir di bawah disetujui pemilik, 25 Des 2026, kecuali P1–P32 yang disetujui 26 Des 2026.
+| P37 | HP yang bahasanya belum dipunyai Kloply (misalnya Jawa, Katalan, atau Prancis) memakai bahasa negara tempat HP itu dipakai: kartu SIM, jaringan, wilayah HP, lalu zona waktu. Bila negaranya belum punya bahasa di Kloply, dipakai kerabat bahasanya menurut CLDR, selain itu Inggris. Bahasa yang dipunyai Kloply dan dipilih di HP selalu menang, dan VPN tidak berpengaruh |
+| P39 | Kartu link di WhatsApp, untuk hitungan dan undangan cabang, memakai bahasa aplikasi yang membagikannya, di sembilan bahasa. WhatsApp mengambil kartunya di HP pengirim, jadi bahasa penerimanya tidak bisa diketahui |
 
 ### Layar pembuka, langganan, dan cabang
 | No | Aturan |
