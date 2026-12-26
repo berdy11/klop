@@ -38,16 +38,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 8. Cek merek "Kloply" di DJKI dan WIPO, dan kemiripan logonya. `kloply.com` milik pihak lain.
 9. Supabase berbayar sebelum ada pelanggan, karena proyek gratis dijeda bila sepi seminggu.
 
-## Sedang dikerjakan (26 Des 2026)
-
-- Semua hasil agen sudah digabung ke `cabang`. Jalankan `fitur.yml` lengkap, gabungkan ke `main`, lalu rakit APK akhir. Mendorong `web/**` ke `main` langsung menerbitkannya, dan halaman link berbahasa Inggris harus terbit sebelum atau bersama APK.
-
 ## Bisa dikerjakan agen
-
-**Sebelum langganan dinyalakan**
-- Di 320 × 640 dengan huruf 200%, syarat perpanjangan di paywall baru terbaca setelah digulir. Cocokkan dengan BYR-3 (`kebijakan/google_play.md`).
-- Pilihan 15 bahan di paket Gratis belum ikut cadangan, jadi harus dipilih lagi setelah ganti HP.
-- `fitur.yml` belum pernah dijalankan dengan saklar langganan menyala.
 
 **Sesudah pemilik memasang SQL 003**
 - Coba undangan, pindah bahan, dan catatan tim dengan Supabase sungguhan memakai akun uji.
@@ -63,6 +54,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Batas yang sudah diketahui
 
+- Di 320 × 640 dengan huruf 200%, syarat perpanjangan di paywall terbaca setelah digulir, tanpa ketukan. BYR-3 hanya melarang syarat di balik ketukan; di ukuran lain syaratnya langsung terlihat.
 - Pembacaan foto baru diukur dengan gambar buatan, dan bentuk file kasir berasal dari riset publik.
 - Isian yang masih terpilih setelah papan ketik ditutup, lalu tergulir keluar layar, baru kembali terlihat saat diketik.
 - Isian di lembar yang ditutup sebelum disimpan bisa dibuka lagi selama pesannya tampil (sekitar 10 detik). Setelah itu hilang.

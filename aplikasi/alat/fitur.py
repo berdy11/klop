@@ -12,6 +12,7 @@ from foto_uji import ISI
 APK = sys.argv[2]
 BAGIAN = sys.argv[3]
 HANYA = os.environ.get("KLOPLY_HANYA", "")
+LANGGANAN = os.environ.get("KLOPLY_LANGGANAN") == "1"
 VERSI = int(adb("shell", "getprop", "ro.build.version.sdk"))
 gagal = []
 MOTOR = True
@@ -118,6 +119,19 @@ def gulirSampai(ada):
         geser(1500, 900); time.sleep(1)
 
 
+def cobaPro():
+    """Rakitan dengan langganan menyala: masa cobanya dimulai, supaya isi Pro yang diuji di bagian berikutnya terbuka. Tidak ada pembelian."""
+    if not LANGGANAN:
+        return
+    tab("Lainnya"); gulirSampai(lambda: cari("Langganan", persis=True)); ketuk("Langganan", persis=True)
+    if cari("Berakhir"):
+        ketuk("Tutup", persis=True)
+    else:
+        potret("langganan_gratis"); ketuk("Lihat semua paket"); time.sleep(1); potret("langganan_paket")
+        ketuk("Coba Pro gratis"); periksa("masa coba dimulai", cari("Pro terbuka sampai") is not None); potret("langganan_coba")
+    bersih()
+
+
 def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     pasang(APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
@@ -133,6 +147,7 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     geser(1500, 700); time.sleep(1); jam = "Jam hitung stok, biasanya"; gulirSampai(lambda: cari(jam)); ketuk("Pilih jam", wajib=False, persis=True, kali=1) or ketuk(jam); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
+    cobaPro()
 
 
 def adaLogo(mentah):
@@ -173,6 +188,8 @@ def pulih():
     bersih()
     if not cari("Beranda", persis=True):
         coba("siapkan lagi", siapkan)
+    else:
+        coba("masa coba", cobaPro)
 
 
 def umpan():

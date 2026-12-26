@@ -184,7 +184,7 @@ private val PenyimpanPilihan = listSaver<MutableList<String>, String>(save = { i
 fun LembarPantau(akses: AksesPaket, onTutup: () -> Unit, /** Pilihan sebelumnya untuk mengurungkan, dan jumlah yang dipilih. */ onJadi: (List<String>?, Int) -> Unit) {
     val w = Kloply.warna
     val umpan = Kloply.umpan
-    val l = akses.langganan
+    val l = akses.pantauan
     // Urutannya tidak berubah selama lembarnya terbuka.
     val bahan = remember { akses.pantauan.nilai }
     val nama = remember { akses.pantauan.namaBahan() }

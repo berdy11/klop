@@ -183,7 +183,7 @@ fun LembarLembarPaket(akses: AksesPaket, kabari: (String, (() -> Unit)?) -> Unit
             LembarPaket.BAHAN -> LembarPantau(akses, onTutup = { akses.lembar = null }) { lama, jumlah ->
                 akses.lembar = null
                 umpan(Bunyi.SIMPAN)
-                kabari(teks.getString(R.string.pantau_jadi, jumlah)) { akses.langganan.pilih(lama) }
+                kabari(teks.getString(R.string.pantau_jadi, jumlah)) { pantauan.pilih(lama) }
             }
         }
     }

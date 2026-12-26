@@ -72,10 +72,11 @@ class PaywallTest {
         val contoh = daftar.bahanDihitung.first()
         (daftar.bahanDihitung.size until bahan).forEach { i -> daftar.taruh(contoh.copy(id = "tambahan-$i", nama = "Bahan tambahan nomor $i", dihitung = true)) }
         val riwayat = BukuHitungan(basis, zona, { setup.jam }) { kini }
-        val pantauan = if (nyala) Pantauan(langganan, daftar, buku) else null
+        val tambahan = BukuTambahan(basis)
+        val pantauan = if (nyala) Pantauan(langganan, daftar, buku, tambahan) else null
         return Usaha(
             HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat, pantauan?.dipantau) }, buku, daftar, jual, riwayat, setup,
-            Setelan(DrafHp(konteks, "setelan")), link = LinkHitung(RelayTiruan(kini), "https://hitung.contoh.id", DrafHp(konteks, "link")) { kini }, tambahan = BukuTambahan(basis), pantauan = pantauan,
+            Setelan(DrafHp(konteks, "setelan")), link = LinkHitung(RelayTiruan(kini), "https://hitung.contoh.id", DrafHp(konteks, "link")) { kini }, tambahan = tambahan, pantauan = pantauan,
         )
     }
 
@@ -234,7 +235,7 @@ class PaywallTest {
         buka(u)
         assertEquals(BATAS_BAHAN, u.hitungan.bahan.size)
         assertEquals(100, u.daftar.bahanDihitung.size)
-        assertEquals(BATAS_BAHAN, assertNotNull(langganan.pilihan).size)
+        assertEquals(BATAS_BAHAN, assertNotNull(u.pantauan!!.pilihan).size)
         // Berlangganan: semuanya kembali.
         beliDulu()
         aturan.waitForIdle()
@@ -249,7 +250,7 @@ class PaywallTest {
         ketuk("Pilih 15 bahan")
         ada("15 dari 15 dipilih")
         val nama = u.daftar.bahanDihitung.associate { it.id to it.nama }
-        val awal = langganan.pilihan!!
+        val awal = u.pantauan!!.pilihan!!
         val masuk = nama.keys.first { it !in awal }
         aturan.onNodeWithText(nama.getValue(masuk)).performScrollTo().performClick()
         ada("Sudah 15 bahan")
@@ -259,10 +260,10 @@ class PaywallTest {
         aturan.onNodeWithText(nama.getValue(masuk)).assertIsOn()
         potret("paywall-pilih-bahan")
         ketuk("Simpan pilihan")
-        assertTrue(masuk in langganan.pilihan!!)
+        assertTrue(masuk in u.pantauan!!.pilihan!!)
         assertTrue(u.hitungan.bahan.any { it.id == masuk })
         ketuk("Urungkan")
-        assertEquals(awal, langganan.pilihan)
+        assertEquals(awal, u.pantauan!!.pilihan)
     }
 
     @Test fun riwayatLamaTidakTampilTetapiTetapAda() {

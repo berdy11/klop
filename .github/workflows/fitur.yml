@@ -5,6 +5,7 @@ name: Uji di beberapa Android
 on:
   workflow_dispatch:
     inputs:
+      langganan: { description: "Uji dengan saklar langganan menyala", type: boolean, default: false }
       hanya: { description: "Saringan uji isian, misalnya promo|rutin. Kosong untuk semuanya", type: string, default: "" }
   push:
     paths: [".github/workflows/fitur.yml", "aplikasi/alat/fitur.py", "aplikasi/alat/hp.py", "aplikasi/alat/foto_uji.py"]
@@ -41,6 +42,7 @@ jobs:
           KLOPLY_RILIS_SANDI: ${{ secrets.KLOPLY_RILIS_SANDI }}
           KLOPLY_BANTUAN_WA: ${{ vars.KLOPLY_BANTUAN_WA }}
           KLOPLY_NOMOR: ${{ github.run_number }}
+          KLOPLY_LANGGANAN: ${{ inputs.langganan && '1' || '' }}
       - name: Kumpulkan dan periksa rilis
         run: |
           alat=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -79,6 +81,7 @@ jobs:
           - { api: 36, rakitan: uji, bagian: isian }
           - { api: 36, rakitan: rilis, bagian: isian }
     env:
+      KLOPLY_LANGGANAN: ${{ inputs.langganan && '1' || '' }}
       KLOPLY_PAKET: ${{ matrix.rakitan == 'rilis' && 'app.kloply' || 'app.kloply.uji' }}
       KLOPLY_HANYA: ${{ inputs.hanya }}
       CITRA: system-images;android-${{ matrix.api }};google_apis;x86_64

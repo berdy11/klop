@@ -101,6 +101,21 @@ class SinkronTest {
         assertEquals("Kedai Senja", server.tempat.single().nama)
     }
 
+    /** Pilihan bahan paket Gratis (P3) ikut cadangan, dan perubahan terakhir berlaku di kedua HP. */
+    @Test fun pilihanBahanYangDipantauIkutKeHpLain() = runBlocking<Unit> {
+        val a = pertama()
+        val id = a.u.daftar.bahanDihitung.map { it.id }
+        a.u.tambahan.simpan(Dipantau(a.u.tambahan.sekarang(), id.take(2)))
+        a.samakan()
+        val b = kedua()
+        tuntas(a, b)
+        assertEquals(id.take(2), b.u.tambahan.dipantau?.isi)
+        b.u.tambahan.simpan(Dipantau(b.u.tambahan.sekarang(), id.drop(1).take(2)))
+        tuntas(b, a)
+        assertEquals(id.drop(1).take(2), a.u.tambahan.dipantau?.isi)
+        assertEquals(id.drop(1).take(2), a.hp.usaha().tambahan.dipantau?.isi)
+    }
+
     @Test fun halYangSamaMemakaiYangBelumTerkirimLaluYangTerakhir() = runBlocking<Unit> {
         val a = pertama()
         val b = kedua()

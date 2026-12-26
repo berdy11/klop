@@ -55,6 +55,7 @@ sealed interface Tambahan {
                 "antar" -> SetelanAntar(
                     Instant.ofEpochMilli(o.getLong("saat")), PesanAntar(o.getDouble("bagian"), o.getDouble("potongan"), o.getDouble("naik")),
                 )
+                "pantau" -> Dipantau(Instant.ofEpochMilli(o.getLong("saat")), o.getJSONArray("isi").run { (0 until length()).map(::getString) })
                 "ganti" -> GantiResep(id, Instant.ofEpochMilli(o.getLong("saat")))
                 "cabang" -> Cabang(id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("nama"), if (o.isNull("ditutup")) null else Instant.ofEpochMilli(o.getLong("ditutup")))
                 "pindah" -> Pindah(
@@ -81,6 +82,7 @@ val Tambahan.kunci: String
         is Promo -> "promo:$id"
         is SetelanAntar -> "antar:$id"
         is GantiResep -> "ganti:$id"
+        is Dipantau -> "pantau:$id"
         is Cabang -> "cabang:$id"
         is Pindah -> "pindah:$id"
         is Terima -> "terima:$id"
@@ -238,6 +240,12 @@ data class GantiResep(override val id: String, override val saat: Instant) : Tam
     override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli())
 }
 
+/** Bahan yang dipilih untuk tetap dipantau di paket Gratis. Satu untuk seluruh usaha, dan ikut cadangan supaya tidak dipilih ulang di HP baru. */
+data class Dipantau(override val saat: Instant, val isi: List<String>) : Tambahan {
+    override val id get() = "bahan"
+    override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("isi", JSONArray(isi))
+}
+
 interface SimpananTambahan {
     fun bacaTambahan(): List<Tambahan>
     fun simpanTambahan(t: Tambahan)
@@ -296,6 +304,7 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
     val perubahan: List<Perubahan> get() = isi.filterIsInstance<Perubahan>()
 
     val antar: PesanAntar? get() = daftar.firstNotNullOfOrNull { (it as? SetelanAntar)?.isi }
+    val dipantau: Dipantau? get() = daftar.firstNotNullOfOrNull { it as? Dipantau }
     val promo: List<Promo> get() = isi.filterIsInstance<Promo>()
 
     /** Mencatat apa yang berubah. Hasilnya menghapus jejaknya lagi bila perubahannya diurungkan. */

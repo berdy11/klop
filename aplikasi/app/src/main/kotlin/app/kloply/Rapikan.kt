@@ -46,6 +46,7 @@ internal fun rapikan(isi: IsiCadangan, zona: ZoneId, kini: Instant, kepala: Stri
         when (t) {
             is UjiTakar -> bahanDari(t.bahanId, t.bahan, t.satuan).let { if (it == t.bahanId) t else t.copy(bahanId = it) }
             is CatatanTim -> pindah[t.bahanId]?.let { t.copy(bahanId = it) } ?: t
+            is Dipantau -> if (t.isi.none { it in pindah }) t else t.copy(isi = t.isi.map { pindah[it] ?: it }.distinct())
             else -> t
         }
     }

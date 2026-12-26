@@ -223,9 +223,10 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam }, cabang = cabang)
-        val pantauan = langganan?.let { Pantauan(it, daftar, buku) }
+        val tambahan = BukuTambahan(basis, cabang)
+        val pantauan = langganan?.let { Pantauan(it, daftar, buku, tambahan) }
         Usaha(
-            HitunganStok(SimpananHp(konteks, cabang)) { bahanHitung(daftar, riwayat, pantauan?.dipantau) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, BukuTambahan(basis, cabang), isiHp, pantauan, linkLain = linkLain,
+            HitunganStok(SimpananHp(konteks, cabang)) { bahanHitung(daftar, riwayat, pantauan?.dipantau) }, buku, daftar, jual, riwayat, setup, setelan, cadangan, link, tambahan, isiHp, pantauan, linkLain = linkLain,
         ).also(setup::sesuaikan)
     }
     LaunchedEffect(Unit) {

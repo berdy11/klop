@@ -77,9 +77,6 @@ class Langganan(
     var harga: HargaToko by mutableStateOf(HargaToko.Memuat)
         private set
 
-    /** Bahan yang dipilih untuk tetap dipantau di paket Gratis. Null: belum memilih. */
-    val pilihan: List<String>? get() = isi["pilihan"]?.split(',')?.filter { it.isNotEmpty() }
-
     /** Kabar untuk Beranda, selama belum ditutup pengguna. */
     val kabar: KabarPaket? get() = if (kepala) null else catatan.kabar(kini)?.takeIf { it.name !in tertutup }
     private val tertutup get() = isi["tertutup"].orEmpty().split(',')
@@ -109,8 +106,6 @@ class Langganan(
         catat(catatan.copy(coba = kini))
         return cobaSampai
     }
-
-    fun pilih(bahan: List<String>?) = tulis("pilihan" to bahan?.joinToString(","))
 
     fun tutupKabar(k: KabarPaket) = tulis("tertutup" to (tertutup + k.name).filter { it.isNotEmpty() }.distinct().joinToString(","))
 
@@ -251,7 +246,14 @@ private fun baris(isi: String): JSONObject? = try {
 }
 
 /** Bahan yang dipantau di paket ini. Yang tidak terpilih hanya tidak dihitung; datanya tidak pernah diubah atau dihapus. */
-class Pantauan(val langganan: Langganan, private val daftar: DaftarMenu, private val buku: BukuCatatan) {
+class Pantauan(val langganan: Langganan, private val daftar: DaftarMenu, private val buku: BukuCatatan, private val tambahan: BukuTambahan) {
+    /** Bahan yang dipilih untuk tetap dipantau di paket Gratis. Null: belum memilih. */
+    val pilihan: List<String>? get() = tambahan.dipantau?.isi
+
+    fun pilih(bahan: List<String>?) {
+        if (bahan == null) tambahan.dipantau?.let(tambahan::hapus) else tambahan.simpan(Dipantau(tambahan.sekarang(), bahan))
+    }
+
     /** Semua bahan yang dihitung beserta belanjanya selama riwayat yang tampil, dari yang terbesar. */
     val nilai: List<NilaiBahan> by derivedStateOf {
         val sejak = Hak(Paket.GRATIS).riwayatSejak(langganan.hariIni)!!.atStartOfDay(langganan.zona).toInstant()
@@ -265,7 +267,7 @@ class Pantauan(val langganan: Langganan, private val daftar: DaftarMenu, private
     /** Null: semuanya dipantau. */
     val dipantau: Set<String>? by derivedStateOf {
         val batas = langganan.hak.batasBahan
-        if (batas == null || daftar.bahanDihitung.size <= batas) null else terpantau(nilai.map { it.id }, batas, langganan.pilihan)
+        if (batas == null || daftar.bahanDihitung.size <= batas) null else terpantau(nilai.map { it.id }, batas, pilihan)
     }
     val terkunci: Int get() = dipantau?.let { daftar.bahanDihitung.size - it.size } ?: 0
 
@@ -278,12 +280,12 @@ class Pantauan(val langganan: Langganan, private val daftar: DaftarMenu, private
     /** Pilihan bawaannya disimpan sejak pertama dipakai, supaya daftarnya tidak berubah sendiri setiap ada belanja baru. */
     fun tetapkan() {
         val p = dipantau
-        if (p != null && langganan.pilihan.isNullOrEmpty()) langganan.pilih(nilai.map { it.id }.filter { it in p })
+        if (p != null && pilihan.isNullOrEmpty()) pilih(nilai.map { it.id }.filter { it in p })
     }
 
     /** Bahan yang baru ditambahkan pengguna di tab Hitung ikut dipantau. */
     fun tambah(id: String) {
-        val p = langganan.pilihan ?: return
-        if (id !in p) langganan.pilih(p.filter { x -> daftar.bahanDihitung.any { it.id == x } } + id)
+        val p = pilihan ?: return
+        if (id !in p) pilih(p.filter { x -> daftar.bahanDihitung.any { it.id == x } } + id)
     }
 }
