@@ -220,7 +220,7 @@ class SemuaBahasaTest(private val b: Bahasa, private val lebar: Int) {
         buka { arah = LocalLayoutDirection.current; LayarPerkenalan(onMasuk = {}, onUndangan = {}, onMulai = {}) }
         assertEquals(if (b.kananKeKiri) LayoutDirection.Rtl else LayoutDirection.Ltr, arah)
         potret("perkenalan")
-        aturan.onNodeWithText(b.nama).performClick()
+        aturan.onNodeWithContentDescription(kata(R.string.bahasa_ganti, b.nama)).performClick()
         aturan.onNodeWithText(kata(R.string.lain_bahasa_ket)).assertIsDisplayed()
     }
 

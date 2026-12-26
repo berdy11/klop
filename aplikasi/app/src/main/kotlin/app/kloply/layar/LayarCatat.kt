@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import app.kloply.tema.BarisLentur
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.hurufKecil
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.ribuan
@@ -522,7 +523,7 @@ private fun BarisCatatan(
     val sorot by animateColorAsState(w.aksenPucat.copy(alpha = if (disorot) 0.6f else 0f), tween(400), label = "sorot")
     if (disorot) LaunchedEffect(Unit) { delay(1200); onSudahDisorot() }
     val jenis = stringResource(c.jenis.nama)
-    val sebab = if (c.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.lowercase()) else jenis
+    val sebab = if (c.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.hurufKecil()) else jenis
     BarisLog(
         c.nama, c.nilaiRp?.let(::rupiah) ?: stringResource(R.string.catat_tanpa_harga), c.nilaiRp != null,
         // Titik pemisah menempel pada kata sebelumnya, supaya tidak jatuh di awal baris.

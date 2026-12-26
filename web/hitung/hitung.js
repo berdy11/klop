@@ -1,7 +1,7 @@
 import { SERVER } from './setelan.js';
 import { acak, bacaLink, bukaTugas, kirimHasil } from './relay.js';
 import { angka, bacaAngka, duaDesimal, jam, menit, pecahan, waktu } from './angka.js';
-import { bahasaBrowser, inggris, kata, pakaiBahasa, satuan as satuanTampil } from './bahasa-hitung.js';
+import { bahasa, bahasaBrowser, isi as terjemahan, kata, pakaiBahasa, satuan as satuanTampil } from './bahasa-hitung.js';
 
 const JAM = 3600_000;
 const COBA_LAGI = 15_000; // [D]
@@ -40,7 +40,8 @@ function ikon(nama, kelas) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 24 24');
   s.setAttribute('aria-hidden', 'true');
-  if (kelas) s.setAttribute('class', kelas);
+  // Panah mengikuti arah baca (hitung.css, .arah).
+  s.setAttribute('class', [kelas, nama === 'kembali' || nama === 'kanan' ? 'arah' : ''].join(' ').trim());
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('d', JALUR[nama]);
   s.append(p);
@@ -50,11 +51,11 @@ function ikon(nama, kelas) {
 const tombol = (teks, aksi, utama) => h('button', { type: 'button', class: 'tombol' + (utama ? ' utama' : ''), onclick: aksi }, teks);
 const kemasan = b => {
   const nama = satuanTampil(b.kemasan, 1);
-  return b.isi ? (inggris ? `${nama} (${b.isi})` : `${nama} ${b.isi}`).replaceAll(' ', '\u00A0') : nama;
+  return b.isi ? (bahasa === 'id' || terjemahan?.sambung ? `${nama} ${b.isi}` : `${nama} (${b.isi})`).replaceAll(' ', '\u00A0') : nama;
 };
 const sebut = (x, b) => `${angka(x)}\u00A0${satuanTampil(b.kemasan, x)}`;
-/** "1 ingredient", "3 ingredients". */
-const banyakBahan = n => `${n} ingredient${n === 1 ? '' : 's'}`;
+/** "3 bahan", "1 ingredient", "3 ingredients". */
+const banyakBahan = n => `${n} ${satuanTampil('bahan', n)}`;
 const terisi = () => S.isi.filter(x => x !== null).length;
 
 function simpan() {
@@ -182,12 +183,13 @@ addEventListener('popstate', e => {
 });
 
 /** [b]: bahasa aplikasi pembuat linknya. Link dari aplikasi lama tidak menyebutkannya, dan aplikasi itu hanya berbahasa Indonesia. */
-function pasangBahasa(b) {
-  pakaiBahasa(b);
-  akar.lang = inggris ? 'en' : 'id';
+async function pasangBahasa(b, desimal) {
+  await pakaiBahasa(b, desimal);
+  akar.lang = bahasa;
+  akar.dir = bahasa === 'ar' ? 'rtl' : 'ltr';
   document.title = kata('Hitung stok · Kloply', 'Stock count · Kloply');
 }
-const bahasaTugas = t => t.bahasa ?? 'id';
+const bahasaTugas = t => pasangBahasa(t.bahasa ?? 'id', t.desimal);
 
 function sampaikan(judul, ket, ...tombolnya) {
   layar.replaceChildren(
@@ -202,14 +204,14 @@ const mintaBaru = () => h('a', {
 // ---------- Mulai ----------
 
 async function mulai() {
-  pasangBahasa(bahasaBrowser());
+  await pasangBahasa(bahasaBrowser());
   if (!link) {
     sampaikan(kata('Link ini tidak lengkap', 'This link is incomplete'), kata('Buka lagi pesan WhatsApp-nya, lalu ketuk linknya langsung. Kalau tetap begini, minta link yang baru, ya.', 'Go back to the WhatsApp message and tap the link itself. If you still see this, ask for a new link.'), mintaBaru());
     return;
   }
   S = baca();
   if (S) {
-    pasangBahasa(bahasaTugas(S.tugas));
+    await bahasaTugas(S.tugas);
     ke(S.antre ? 'selesai' : 'mulai', true);
     if (S.antre) coba();
     return;
@@ -226,7 +228,7 @@ async function mulai() {
   } else {
     S = { ...j, pengirim: acak(), nama: '', isi: j.tugas.bahan.map(() => null), ubah: 0, terkirim: 0, antre: false };
     simpan();
-    pasangBahasa(bahasaTugas(S.tugas));
+    await bahasaTugas(S.tugas);
     ke('mulai', true);
   }
 }
@@ -234,18 +236,18 @@ async function mulai() {
 function layarMulai() {
   const n = S.isi.length, k = terisi();
   const [judul, ket, aksi] = S.terkirim
-    ? [kata(`Sudah terkirim jam ${jam(S.terkirim)}`, `Sent at ${jam(S.terkirim)}`),
+    ? [kata(`Sudah terkirim jam ${jam(S.terkirim)}`, 'Sent at {jam}', { jam: jam(S.terkirim) }),
       kata('Ada yang salah? Betulkan angkanya, lalu kirim lagi. Pemilik melihat yang terbaru.', 'Something wrong? Fix the number and send again. The owner sees the latest one.'), kata('Kirim perbaikan', 'Send a fix')]
-    : k ? [kata(`${k} dari ${n} bahan sudah diisi`, `${k} of ${banyakBahan(n)} filled in`),
+    : k ? [kata(`${k} dari ${n} bahan sudah diisi`, '{k} of {n} filled in', { k, n: banyakBahan(n) }),
       kata('Isianmu masih tersimpan di HP ini. Tinggal lanjutkan.', 'Your numbers are still saved on this phone. Just carry on.'), kata('Lanjutkan hitungan', 'Continue counting')]
-      : [kata(`Yuk, hitung ${n} bahan`, `Let's count ${banyakBahan(n)}`),
+      : [kata(`Yuk, hitung ${n} bahan`, "Let's count {n}", { n: banyakBahan(n) }),
         kata(`Cuma sekitar ${menit(n)} menit. Hitung yang ada di rak dan kulkas, termasuk kemasan yang sudah dibuka. Setelah halaman ini terbuka, kamu bisa menghitung tanpa sinyal.`,
-          `It only takes about ${menit(n)} min. Count what's on the shelves and in the fridge, opened packs too. Once this page is open, you can count without a signal.`),
+          "It only takes about {menit} min. Count what's on the shelves and in the fridge, opened packs too. Once this page is open, you can count without a signal.", { menit: menit(n) }),
         kata('Mulai hitung', 'Start counting')];
   return [
-    h('p', { class: 'info ket' }, kata(`Tanpa akun dan tanpa aplikasi · berlaku sampai ${waktu(S.sampai)}`, `No account, no app · valid until ${waktu(S.sampai)}`)),
+    h('p', { class: 'info ket' }, kata(`Tanpa akun dan tanpa aplikasi · berlaku sampai ${waktu(S.sampai)}`, 'No account, no app · valid until {waktu}', { waktu: waktu(S.sampai) })),
     h('div', { class: 'tumpuk' },
-      h('p', { class: 'ket atas24' }, S.tugas.usaha ? kata(`${S.tugas.usaha} mengajakmu menghitung stok`, `${S.tugas.usaha} is asking you to count stock`)
+      h('p', { class: 'ket atas24' }, S.tugas.usaha ? kata(`${S.tugas.usaha} mengajakmu menghitung stok`, '{usaha} is asking you to count stock', { usaha: S.tugas.usaha })
         : kata('Kamu diajak menghitung stok', "You're invited to count stock")),
       h('h1', { tabindex: -1 }, judul), h('p', { class: 'kecil' }, ket)),
     h('div', { class: 'atas24' },
@@ -293,24 +295,24 @@ function layarIsi() {
 
   function segar(ketik) {
     const b = bahan[posisi], x = S.isi[posisi];
-    nomor.textContent = `${posisi + 1} ${kata('dari', 'of')} ${bahan.length}`;
+    nomor.textContent = kata(`${posisi + 1} dari ${bahan.length}`, '{i} of {banyak}', { i: posisi + 1, banyak: bahan.length });
     rak.textContent = b.tempat ?? '';
     rak.hidden = !b.tempat;
     maju.value = posisi + 1;
     judul.textContent = b.nama;
-    dalam.textContent = kata(`dalam ${kemasan(b)} · hitung yang ada di semua tempat`, `by the ${kemasan(b)} · count every spot it's kept in`);
+    dalam.textContent = kata(`dalam ${kemasan(b)} · hitung yang ada di semua tempat`, "by the {kemasan} · count every spot it's kept in", { kemasan: kemasan(b) });
     const [u, s] = x === null ? ['–', null] : pecahan(x);
     utuh.textContent = u;
     sisa.textContent = s ? `+ ${s}` : '';
     satuan.textContent = satuanTampil(b.kemasan, x ?? 0);
     if (!ketik) isian.value = x === null ? '' : angka(x);
-    isian.setAttribute('aria-label', kata(`Jumlah ${b.nama} dalam ${b.kemasan}`, `Amount of ${b.nama} in ${satuanTampil(b.kemasan)}`));
+    isian.setAttribute('aria-label', kata(`Jumlah ${b.nama} dalam ${b.kemasan}`, 'Amount of {nama} in {satuan}', { nama: b.nama, satuan: satuanTampil(b.kemasan) }));
     kotak.classList.toggle('panjang', Math.max(isian.value.length, u.length) > 8);
     isian.enterKeyHint = membetulkan || akhir() ? 'done' : 'next';
     // Batasnya dari aplikasi. Angka hitungan lalu sendiri tidak ditampilkan (hitung buta, 01_mekanisme.md §7).
     const janggal = x !== null && b.wajar && x > b.wajar;
-    petunjuk.textContent = salah ? kata('Isi dengan angka, contoh: 1,5', 'Enter a number, like 1.5')
-      : janggal ? kata(`Yakin ${sebut(x, b)}? Cek lagi angkanya, ya.`, `Is ${sebut(x, b)} right? Please check the number.`)
+    petunjuk.textContent = salah ? kata('Isi dengan angka, contoh: 1,5', 'Enter a number, like {x}', { x: angka(1.5) })
+      : janggal ? kata(`Yakin ${sebut(x, b)}? Cek lagi angkanya, ya.`, 'Is {x} right? Please check the number.', { x: sebut(x, b) })
         : catatan ?? (ketukan >= 5 && !ditahan && x % 1 === 0 ? kata('Tahan tombolnya supaya lebih cepat', 'Hold the button to go faster')
           : x === null ? kata('Ketuk angka untuk mengetik', 'Tap the number to type') : x === 0 ? `${kata('Habis', 'Out')}, ${sebut(0, b)}` : x % 1 ? `= ${sebut(x, b)}` : '');
     petunjuk.classList.toggle('awas', salah || janggal);
@@ -388,7 +390,7 @@ function layarIsi() {
   function habis() {
     const lama = S.isi[posisi], di = posisi;
     atur(0);
-    if (lama) kabari(kata(`${bahan[di].nama} jadi 0`, `${bahan[di].nama} set to 0`), () => { S.isi[di] = lama; simpan(); if (kini === 'isi') segar(); });
+    if (lama) kabari(kata(`${bahan[di].nama} jadi 0`, '{nama} set to 0', { nama: bahan[di].nama }), () => { S.isi[di] = lama; simpan(); if (kini === 'isi') segar(); });
   }
 
   function tempatLain() {
@@ -401,7 +403,7 @@ function layarIsi() {
       if (!x) { kurangnya.classList.add('awas'); banyak.focus(); return; }
       lembar.close();
       atur(sini + x);
-      catatan = kata(`${angka(sini)} di sini + ${angka(x)} di ${di.value.trim() || 'tempat lain'}`, `${angka(sini)} here + ${angka(x)} in ${di.value.trim() || 'another spot'}`) + ` = ${sebut(S.isi[posisi], b)}`;
+      catatan = kata(`${angka(sini)} di sini + ${angka(x)} di ${di.value.trim() || 'tempat lain'}`, '{sini} here + {x} in {tempat}', { sini: angka(sini), x: angka(x), tempat: di.value.trim() || kata('tempat lain', 'another spot') }) + ` = ${sebut(S.isi[posisi], b)}`;
       segar();
     }, true);
     const periksa = () => { const siap = !!bacaAngka(banyak.value); pakai.classList.toggle('belum', !siap); kurangnya.hidden = siap; };
@@ -411,13 +413,13 @@ function layarIsi() {
     di.addEventListener('keydown', enter(() => banyak.focus()));
     banyak.addEventListener('keydown', enter(() => pakai.click()));
     periksa();
-    bukaLembar(kata('Ada di tempat lain', 'More in another spot'), kata(`${b.nama} di sini: ${sebut(sini, b)}`, `${b.nama} here: ${sebut(sini, b)}`),
+    bukaLembar(kata('Ada di tempat lain', 'More in another spot'), kata(`${b.nama} di sini: ${sebut(sini, b)}`, '{nama} here: {x}', { nama: b.nama, x: sebut(sini, b) }),
       h('div', null, h('label', { for: 'lainDi' }, kata('Tempatnya', 'Where')), di),
-      h('div', null, h('label', { for: 'lainBanyak' }, kata(`Jumlah di sana (${b.kemasan})`, `Amount there (${satuanTampil(b.kemasan)})`)), banyak),
+      h('div', null, h('label', { for: 'lainBanyak' }, kata(`Jumlah di sana (${b.kemasan})`, 'Amount there ({satuan})', { satuan: satuanTampil(b.kemasan) })), banyak),
       kurangnya, pakai);
   }
 
-  const pilih = () => bukaLembar(kata('Pilih bahan', 'Choose ingredient'), kata(`${terisi()} dari ${bahan.length} bahan sudah dihitung`, `${terisi()} of ${banyakBahan(bahan.length)} counted`),
+  const pilih = () => bukaLembar(kata('Pilih bahan', 'Choose ingredient'), kata(`${terisi()} dari ${bahan.length} bahan sudah dihitung`, '{k} of {n} counted', { k: terisi(), n: banyakBahan(bahan.length) }),
     h('div', null, bahan.map((b, i) => baris(b, i, () => { lembar.close(); pindah(i); }))));
 
   const cepat = [
@@ -469,9 +471,9 @@ function layarKirim() {
   return [
     h('div', { class: 'bilah' }, h('button', { type: 'button', class: 'ikon', 'aria-label': kata('Kembali', 'Back'), onclick: () => history.back() }, ikon('kembali')),
       h('h1', { tabindex: -1 }, kata('Hitungan siap dikirim', 'Ready to send'))),
-    h('p', { class: 'angka atas8' }, kata(`${n - k} dari ${n} bahan sudah dihitung`, `${n - k} of ${banyakBahan(n)} counted`)),
+    h('p', { class: 'angka atas8' }, kata(`${n - k} dari ${n} bahan sudah dihitung`, '{k} of {n} counted', { k: n - k, n: banyakBahan(n) })),
     h('p', { class: 'kecil atas4' }, k ? kata(`${k} bahan belum dihitung. Ketuk untuk mengisi, atau kirim dulu. Yang kosong tidak dianggap 0.`,
-      `${banyakBahan(k)} not counted yet. Tap to fill in, or send now. Blanks don't count as 0.`) : kata('Ketuk bahan kalau ada yang mau dibetulkan.', 'Tap an ingredient to fix its number.')),
+      "{n} not counted yet. Tap to fill in, or send now. Blanks don't count as 0.", { n: banyakBahan(k) }) : kata('Ketuk bahan kalau ada yang mau dibetulkan.', 'Tap an ingredient to fix its number.')),
     h('div', { class: 'daftar' }, urut.map(i => baris(S.tugas.bahan[i], i, () => { posisi = i; membetulkan = true; ke('isi'); }, true))),
     h('div', { class: 'kaki' }, kurang, kirim),
   ];
@@ -507,7 +509,7 @@ function betulkan() {
 }
 
 function layarSelesai() {
-  const k = S.isi.length - terisi(), sisa = k ? kata(` ${k} bahan yang belum dihitung tidak ikut dibandingkan.`, ` ${banyakBahan(k)} not counted, so left out of the comparison.`) : '';
+  const k = S.isi.length - terisi(), sisa = k ? ' ' + kata(`${k} bahan yang belum dihitung tidak ikut dibandingkan.`, '{n} not counted, so left out of the comparison.', { n: banyakBahan(k) }) : '';
   const gambar = (nama, tunda) => h('div', { class: 'bulatan' + (tunda ? ' tunda' : '') }, ikon(nama));
   const isi = (g, judul, ket) => h('div', { class: 'kosong', role: 'status' }, g, h('h1', { tabindex: -1 }, judul), h('p', { class: 'kecil' }, ket));
   if (S.antre) {

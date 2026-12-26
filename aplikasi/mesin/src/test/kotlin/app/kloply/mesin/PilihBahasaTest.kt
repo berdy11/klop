@@ -9,6 +9,7 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -154,5 +155,14 @@ class PilihBahasaTest {
         assertEquals(12.0, bacaAngka("๑๒"))
         assertEquals("kopi 12 é", angkaLatin("kopi\u00A0١٢ é"))
         assertEquals(12L, bacaRekap("لاتيه ١٢", hariIni).baris.single().jumlah)
+    }
+
+     fun namaDicocokkanDalamSemuaBahasa() {
+        assertEquals(kunciKasir("iskender"), kunciKasir("İSKENDER"))
+        assertEquals(kunciKasir("Ph\u1EDF b\u00F2"), kunciKasir("PHO\u031B\u0309 BO\u0300"))
+        assertNotEquals(kunciKasir("ไข่"), kunciKasir("ไข้"))
+        assertEquals(kunciKasir("Es Kopi"), kunciKasir("iced coffee"))
+        bahasa = Bahasa.TR
+        assertEquals(listOf("ikram", "İslak", "ısı"), listOf("İkram".hurufKecil(), "islak".awalBesar(), "Isı".awalKecil()))
     }
 }

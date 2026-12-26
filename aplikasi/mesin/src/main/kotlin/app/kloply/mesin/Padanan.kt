@@ -1,5 +1,7 @@
 package app.kloply.mesin
 
+import java.text.Normalizer
+
 import kotlin.math.abs
 
 /** Singkatan dan bahasa Inggris yang lazim di nama menu kasir; nilainya kata yang sama di daftar menu. */
@@ -13,7 +15,7 @@ private val KATA_SAMA = mapOf(
 
 /** Huruf besar, tanda baca, dan singkatan tidak membuat nama menjadi berbeda. */
 fun kunciKasir(nama: String): String =
-    nama.lowercase().map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").split(' ').filter { it.isNotEmpty() }
+    kunciHuruf(nama).map { if (it.isLetterOrDigit() || it.category in TANDA) it else ' ' }.joinToString("").split(' ').filter { it.isNotEmpty() }
         .joinToString(" ") { KATA_SAMA[it] ?: it }
 
 /** Tebakan menu untuk satu nama di laporan. [pasti] hanya bila namanya memang sama; selain itu pengguna yang memutuskan. */
@@ -71,3 +73,9 @@ private fun jarak(a: String, b: String): Int {
     }
     return lama[b.length]
 }
+
+/** Tanda yang menjadi bagian dari hurufnya, misalnya nada Thai: tanpa ini "ไข่" (telur) dan "ไข้" (demam) dianggap nama yang sama. */
+private val TANDA = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK)
+
+/** Huruf kecil untuk mencocokkan nama, apa pun bahasa HP-nya: "İSKENDER" sama dengan "iskender", dan "ế" sama walau ditulis terpisah. */
+fun kunciHuruf(teks: String): String = Normalizer.normalize(teks, Normalizer.Form.NFC).lowercase().replace("\u0307", "")

@@ -19,6 +19,7 @@ import app.kloply.mesin.Lembaran
 import app.kloply.mesin.Ragu
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.SebabGagal
+import app.kloply.mesin.awalBesar
 import app.kloply.mesin.bacaMenurut
 import app.kloply.mesin.banyakLaporan
 import app.kloply.mesin.barisTerbaca
@@ -209,7 +210,7 @@ class CekImpor(
      */
     fun simpan(daftar: DaftarMenu, jual: BukuPenjualan, ganti: List<Penjualan> = emptyList(), lewati: List<Penjualan> = emptyList(), tambahkan: Penjualan? = null): HasilImpor {
         val menuBaru = baris.filter { it.putusan == Putusan.BARU }.associate { b ->
-            b.kunci to daftar.tambahMenu(b.nama.replaceFirstChar { it.uppercase() }, tebakKelompok(b.nama, b.isi.first().kelompok), b.harga)
+            b.kunci to daftar.tambahMenu(b.nama.awalBesar(), tebakKelompok(b.nama, b.isi.first().kelompok), b.harga)
         }
         val cocok = HashMap<Rentang, LinkedHashMap<String, Terjual>>()
         val belum = HashMap<Rentang, ArrayList<BelumCocok>>()

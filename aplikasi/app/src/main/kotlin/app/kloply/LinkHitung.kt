@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.Bahasa
+import app.kloply.mesin.angka
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.duaDesimal
 import kotlinx.coroutines.delay
@@ -270,7 +271,7 @@ class LinkHitung(
         /** Batas wajarnya hanya untuk menanyakan "Yakin?". Angka hitungan lalu sendiri tidak dikirim sebagai angka lalu (hitung buta). */
         private fun tugas(usaha: String, bahan: List<BahanHitung>) = JSONObject()
             // Halaman karyawan memakai bahasa aplikasi pemilik; tanpa isian ini, halamannya berbahasa Indonesia.
-            .put("versi", 1).put("bahasa", bahasa.kode).put("usaha", usaha)
+            .put("versi", 1).put("bahasa", bahasa.kode).put("desimal", angka(1.5)[1].toString()).put("usaha", usaha)
             .put(
                 "bahan",
                 JSONArray(

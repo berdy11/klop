@@ -1,5 +1,6 @@
 package app.kloply.mesin
 
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -63,13 +64,13 @@ private val SATUAN: Map<Bahasa, Map<String, List<String>>> = mapOf(
     Bahasa.ES to nama(
         "gram" to "g", "ml" to "ml", "kg" to "kg", "liter" to "L", "pak" to "paquete|paquetes", "botol" to "botella|botellas", "kotak" to "caja|cajas",
         "butir" to "pieza|piezas", "buah" to "pieza|piezas", "potong" to "trozo|trozos", "lembar" to "hoja|hojas", "ikat" to "manojo|manojos",
-        "set" to "juego|juegos", "bak" to "bote|botes", "kaleng" to "lata|latas", "porsi" to "porción|porciones", "bahan" to "ingrediente|ingredientes",
+        "set" to "juego|juegos", "bak" to "bote|botes", "kaleng" to "lata|latas", "porsi" to "porción|porciones", "bahan" to "insumo|insumos",
         "sendok teh" to "cucharadita|cucharaditas", "sendok makan" to "cucharada|cucharadas", "centong" to "cucharón|cucharones", "gelas" to "vaso|vasos",
     ),
     Bahasa.PT to nama(
         "gram" to "g", "ml" to "ml", "kg" to "kg", "liter" to "L", "pak" to "pacote|pacotes", "botol" to "garrafa|garrafas", "kotak" to "caixa|caixas",
         "butir" to "unidade|unidades", "buah" to "unidade|unidades", "potong" to "pedaço|pedaços", "lembar" to "folha|folhas", "ikat" to "maço|maços",
-        "set" to "conjunto|conjuntos", "bak" to "pote|potes", "kaleng" to "lata|latas", "porsi" to "porção|porções", "bahan" to "ingrediente|ingredientes",
+        "set" to "conjunto|conjuntos", "bak" to "pote|potes", "kaleng" to "lata|latas", "porsi" to "porção|porções", "bahan" to "insumo|insumos",
         "sendok teh" to "colher de chá|colheres de chá", "sendok makan" to "colher de sopa|colheres de sopa", "centong" to "concha|conchas",
         "gelas" to "copo|copos",
     ),
@@ -129,3 +130,12 @@ fun satuanTampil(kode: String, banyak: Double = 1.0): String =
 /** Kemasan dan isinya, sudah diterjemahkan: "kotak 1 liter", atau "carton (1 L)" di bahasa yang tidak menyambungnya begitu saja. */
 fun kemasanBerisi(kemasan: String, isi: String): String =
     if (bahasa == Bahasa.ID || bahasa == Bahasa.MS) "${satuanTampil(kemasan)} $isi" else "${satuanTampil(kemasan)} ($isi)"
+
+/** Huruf kecil menurut bahasa aplikasi, untuk teks yang tampil: "İkram" menjadi "ikram" di bahasa Turki. Kunci pencocokan tetap memakai lowercase(). */
+fun String.hurufKecil(): String = lowercase(Locale.forLanguageTag(bahasa.tag))
+
+/** "ıslak" → "Islak", dan "islak" → "İslak" di bahasa Turki. */
+fun String.awalBesar(): String = Locale.forLanguageTag(bahasa.tag).let { l -> replaceFirstChar { it.titlecase(l) } }
+
+/** Kebalikannya, untuk nama di tengah kalimat. */
+fun String.awalKecil(): String = Locale.forLanguageTag(bahasa.tag).let { l -> replaceFirstChar { it.lowercase(l) } }

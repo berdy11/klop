@@ -8,6 +8,7 @@ import app.kloply.mesin.BahanResep
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungModal
 import app.kloply.mesin.isiPasti
+import app.kloply.mesin.kunciHuruf
 import app.kloply.mesin.takaranBeli
 import java.time.Instant
 import java.util.UUID
@@ -102,7 +103,7 @@ interface SimpananMenu {
 /** Huruf besar dan spasi ganda tidak membuat nama menjadi berbeda (butir 87). */
 fun samaNama(a: String, b: String) = kunciNama(a) == kunciNama(b)
 
-internal fun kunciNama(s: String) = s.trim().lowercase().replace(Regex("\\s+"), " ")
+internal fun kunciNama(s: String) = kunciHuruf(s.trim()).replace(Regex("\\s+"), " ")
 
 /** Menu, resep, dan bahan. Setiap perubahan langsung tersimpan di HP. */
 class DaftarMenu(

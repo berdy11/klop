@@ -55,6 +55,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.sisi
 import java.time.LocalTime
+import java.util.Locale
 import kotlin.math.abs
 
 /** Tinggi penuh dan pergeseran kepala, dibaca saat menata letak supaya menggulir tidak menyusun ulang layar. */
@@ -82,7 +83,7 @@ fun sapaan(jam: LocalTime): Int = when (bagianHari(jam)) {
 }
 
 private fun inisial(nama: String) =
-    nama.trim().split(Regex("\\s+")).take(2).joinToString("") { it.take(1) }.uppercase()
+    nama.trim().split(Regex("\\s+")).take(2).joinToString("") { it.take(1) }.uppercase(Locale.forLanguageTag(bahasa.tag))
 
 /** Yang ditulis besar di kepala. [angka] false berarti kalimat pendek, jadi hurufnya lebih kecil. */
 data class IsiKepala(
