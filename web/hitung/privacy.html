@@ -31,7 +31,7 @@
 
 <h2>Yang hanya ada di HP-mu</h2>
 <p>Tanpa akun, catatan stok, belanja, penjualan, menu, resep, dan harga tidak dikirim ke mana pun. Pengecualiannya hanya kalau kamu membagikan link hitung, yang dijelaskan di bawah.</p>
-<p>File laporan kasir, foto laporan, dan catatan WhatsApp yang kamu masukkan dibaca di HP. File dan fotonya tidak dikirim ke mana pun. Foto di Catatan tim selalu tetap di HP, juga setelah kamu masuk.</p>
+<p>File laporan kasir, foto laporan, dan catatan WhatsApp yang kamu masukkan dibaca di HP dulu. Isinya hanya dikirim kalau kamu menyetujui Baca laporan lewat internet, yang dijelaskan di bawah. Foto di Catatan tim selalu tetap di HP, juga setelah kamu masuk.</p>
 
 <h2>Yang disimpan di server kalau kamu masuk</h2>
 <ul>
@@ -61,6 +61,14 @@
 <p>Kalau pemilik menyalakan Kabari hitungan karyawan, HP-nya juga mengecek ke server saat Kloply tertutup. Ini hanya berjalan selama ada link yang masih menerima hitungan, paling lama 24 jam sejak linknya dibuat, dan paling sering sekitar 15 menit sekali. Notifikasinya hanya memberi tahu bahwa hitungan sudah masuk, tanpa nama dan angka.</p>
 <p>Nama panggilan lalu tersimpan di HP pemilik, tidak ikut cadangan akun, dan bisa dihapus pemilik di Lainnya. Halaman hitung juga menyimpan isiannya di browser karyawan supaya tidak hilang saat sinyal putus. Isian itu bisa dihapus lewat pengaturan browser.</p>
 
+<h2>Kalau kamu memakai Baca laporan lewat internet</h2>
+<p>Sebagian laporan bentuknya tidak dikenali HP. Kalau kamu masuk dengan akun dan menyetujuinya, laporan seperti itu dikirim lewat server kami ke OpenAI untuk dibaca dengan AI. Setelah kamu setuju, laporan berikutnya yang sulit dibaca langsung dikirim juga, sampai kamu mematikannya di Lainnya.</p>
+<ul>
+<li><b>Dari file dan catatan:</b> tulisan dan angka di dalamnya. Dari file yang panjang, hanya sebagian barisnya. Nomor telepon, email, dan kolom yang judulnya menyebut nama orang atau alamat dibuang di HP dulu. Nama orang yang tertulis di tempat lain bisa ikut terkirim.</li>
+<li><b>Dari foto:</b> fotonya utuh, termasuk nama yang terlihat di dalamnya.</li>
+</ul>
+<p>Server kami tidak menyimpan isi laporannya, hanya jumlah pemakaiannya per hari. OpenAI bisa menyimpannya paling lama 30 hari untuk mencegah penyalahgunaan, dan tidak memakainya untuk melatih AI. Hasil bacaannya baru tersimpan setelah kamu memeriksanya. Email dan nomor akunmu tidak dikirim ke OpenAI.</p>
+
 <h2>Kalau kamu berlangganan</h2>
 <p>Bagian ini berlaku setelah langganan tersedia di aplikasimu dan kamu membelinya. Pembayarannya diurus Google Play. Kami tidak menerima nomor kartu atau rekeningmu.</p>
 <p>Server kami menyimpan paket, status, masa berlaku, kapan masa cobamu dimulai, dan bentuk acak dari tanda pembelian Google. Tanda aslinya dikirim ke Google untuk memastikan langgananmu masih aktif. Supaya pembeliannya cocok dengan usahamu, nomor usaha dan bentuk acak dari nomor akunmu ikut dikirim ke Google Play.</p>
@@ -86,18 +94,19 @@
 <ul>
 <li><b>Supabase:</b> menyimpan akun, catatan, dan hitungan yang disandikan. Servernya di Singapura.</li>
 <li><b>Resend:</b> mengirim email kode masuk, kode ganti email, dan pemberitahuan akun. Email yang terkirim tersimpan di sana 30 hari.</li>
+<li><b>OpenAI:</b> membaca laporan yang kamu setujui untuk dikirim, seperti dijelaskan di atas.</li>
 <li><b>Cloudflare:</b> menampilkan halaman go.kloply.cloud.</li>
 <li><b>ImprovMX:</b> meneruskan surat yang kamu kirim ke __KONTAK__ ke kotak surat kami di Gmail. Isi suratnya dihapus dari sana setelah diteruskan, dan catatan pengirimannya setelah 7 hari.</li>
 <li><b>Google:</b> menyediakan aplikasinya di Google Play, dan mengurus pembayaran atau masuk dengan Google kalau kamu memakainya. Surat yang kamu kirim kepada kami tersimpan di Gmail.</li>
 </ul>
-<p>Supabase, Resend, dan Cloudflare memproses data atas nama kami menurut perjanjian pemrosesan datanya. ImprovMX mengikuti kebijakan privasinya sendiri, dan Google juga begitu untuk akun Google, Google Play, dan Gmail. Selain itu, data hanya diberikan kalau diwajibkan hukum.</p>
+<p>Supabase, Resend, OpenAI, dan Cloudflare memproses data atas nama kami menurut perjanjian pemrosesan datanya. ImprovMX mengikuti kebijakan privasinya sendiri, dan Google juga begitu untuk akun Google, Google Play, dan Gmail. Selain itu, data hanya diberikan kalau diwajibkan hukum.</p>
 <p>Laporan, file, atau pesan yang kamu bagikan lewat aplikasi lain, misalnya WhatsApp, diproses oleh aplikasi itu. Kalau kamu melaporkan masalah lewat WhatsApp, pesannya berisi versi Kloply, tipe HP, dan versi Android. Kamu bisa membacanya dulu sebelum mengirim.</p>
 
 <h2>Data yang diproses di luar Indonesia</h2>
-<p>Penyimpanan utamanya di Singapura. Resend dan Cloudflare juga bisa memproses data di negara lain, termasuk Jepang dan Amerika Serikat. Perlindungannya diatur di perjanjian pemrosesan data dengan mereka, dan semua kirimannya lewat sambungan terenkripsi. Surat yang kamu kirim kepada kami lewat ImprovMX di Eropa dan Amerika Serikat, lalu disimpan Google, yang servernya bisa di negara lain.</p>
+<p>Penyimpanan utamanya di Singapura. Resend, OpenAI, dan Cloudflare juga bisa memproses data di negara lain, termasuk Jepang dan Amerika Serikat. Perlindungannya diatur di perjanjian pemrosesan data dengan mereka, dan semua kirimannya lewat sambungan terenkripsi. Surat yang kamu kirim kepada kami lewat ImprovMX di Eropa dan Amerika Serikat, lalu disimpan Google, yang servernya bisa di negara lain.</p>
 
 <h2>Dasar kami memproses data</h2>
-<p>Kami memproses data untuk menjalankan yang kamu minta, yaitu akun, cadangan, link hitung, cabang, atau langganan. Alamat IP dan catatan teknis dipakai untuk menjaga layanan dari penyalahgunaan. Sebagian data juga bisa diproses untuk memenuhi kewajiban hukum. Kami tidak membuat keputusan otomatis tentang dirimu dari data ini.</p>
+<p>Kami memproses data untuk menjalankan yang kamu minta, yaitu akun, cadangan, link hitung, cabang, atau langganan. Laporan hanya dikirim ke OpenAI atas persetujuanmu, yang bisa kamu tarik kapan saja di Lainnya. Alamat IP dan catatan teknis dipakai untuk menjaga layanan dari penyalahgunaan. Sebagian data juga bisa diproses untuk memenuhi kewajiban hukum. Kami tidak membuat keputusan otomatis tentang dirimu dari data ini.</p>
 
 <h2>Keamanan</h2>
 <p>Semua kiriman ke server lewat sambungan terenkripsi. Tiap akun hanya bisa membuka data yang menjadi haknya, dan pembatasnya ada di server. Akses ke server dibatasi untuk pengelola Kloply.</p>
@@ -152,7 +161,7 @@
 
 <h2>What stays on your phone</h2>
 <p>Without an account, your stock, purchase, sales, menu, recipe, and price records aren't sent anywhere. The only exception is when you share a count link, described below.</p>
-<p>POS report files, photos of reports, and WhatsApp notes that you add are read on your phone. The files and photos aren't sent anywhere. Photos in team notes always stay on your phone, even after you sign in.</p>
+<p>POS report files, photos of reports, and WhatsApp notes that you add are read on your phone first. Their content is only sent if you agree to Read reports online, described below. Photos in team notes always stay on your phone, even after you sign in.</p>
 
 <h2>What the server stores if you sign in</h2>
 <ul>
@@ -182,6 +191,14 @@
 <p>If the owner turns on Kabari hitungan karyawan (Notify me about staff counts), their phone also checks the server while Kloply is closed. This only runs while a link still accepts counts, for up to 24 hours after the link was made, and about every 15 minutes at most. The notification only says that a count has arrived, without names or numbers.</p>
 <p>The nickname is then kept on the owner's phone, isn't part of the account backup, and can be deleted by the owner under Lainnya (More). The count page also keeps entries in the staff member's browser so they aren't lost when the signal drops. Those can be cleared in the browser settings.</p>
 
+<h2>If you use Read reports online</h2>
+<p>Your phone doesn't recognize every kind of report. If you sign in and agree, a report like that is sent through our server to OpenAI to be read with AI. Once you agree, later reports that are hard to read are sent right away too, until you turn it off under Lainnya (More).</p>
+<ul>
+<li><b>From files and notes:</b> the text and numbers in them. From long files, only some of the rows. Phone numbers, emails, and columns whose heading mentions a person's name or address are removed on your phone first. People's names written elsewhere may be included.</li>
+<li><b>From photos:</b> the whole photo, including any names visible in it.</li>
+</ul>
+<p>Our server doesn't keep the report's content, only how many times this was used per day. OpenAI may keep it for up to 30 days to prevent misuse, and doesn't use it to train AI. The result is saved only after you've checked it. Your email and account number aren't sent to OpenAI.</p>
+
 <h2>If you subscribe</h2>
 <p>This section applies once subscriptions are available in your app and you buy one. Google Play handles the payment. We don't receive your card or bank account number.</p>
 <p>Our server stores the plan, its status, its expiry date, when your trial started, and a scrambled form of the purchase token from Google. The original token is sent to Google to check that your subscription is still active. To match the purchase to your business, your business number and a scrambled form of your account number are also sent to Google Play.</p>
@@ -207,18 +224,19 @@
 <ul>
 <li><b>Supabase:</b> stores accounts, records, and encrypted counts. The server is in Singapore.</li>
 <li><b>Resend:</b> sends sign-in codes, email change codes, and account notices. Sent emails are kept there for 30 days.</li>
+<li><b>OpenAI:</b> reads the reports you agree to send, as described above.</li>
 <li><b>Cloudflare:</b> serves the go.kloply.cloud pages.</li>
 <li><b>ImprovMX:</b> forwards mail you send to __KONTAK__ to our Gmail inbox. It deletes the message once it's forwarded, and the delivery log after 7 days.</li>
 <li><b>Google:</b> provides the app on Google Play, and handles payment or Google sign-in if you use them. Mail you send us is kept in Gmail.</li>
 </ul>
-<p>Supabase, Resend, and Cloudflare process data on our behalf under their data processing agreements. ImprovMX follows its own privacy policy, and so does Google for Google accounts, Google Play, and Gmail. Otherwise we only hand over data when the law requires it.</p>
+<p>Supabase, Resend, OpenAI, and Cloudflare process data on our behalf under their data processing agreements. ImprovMX follows its own privacy policy, and so does Google for Google accounts, Google Play, and Gmail. Otherwise we only hand over data when the law requires it.</p>
 <p>Reports, files, or messages you share through another app, such as WhatsApp, are handled by that app. If you report a problem over WhatsApp, the message includes the Kloply version, phone model, and Android version. You can read it before you send it.</p>
 
 <h2>Data processed outside Indonesia</h2>
-<p>The main storage is in Singapore. Resend and Cloudflare may also process data in other countries, including Japan and the United States. Their data processing agreements set out how it's protected, and everything is sent over encrypted connections. Mail you send us goes through ImprovMX in Europe and the United States, then is stored by Google, whose servers may be in other countries.</p>
+<p>The main storage is in Singapore. Resend, OpenAI, and Cloudflare may also process data in other countries, including Japan and the United States. Their data processing agreements set out how it's protected, and everything is sent over encrypted connections. Mail you send us goes through ImprovMX in Europe and the United States, then is stored by Google, whose servers may be in other countries.</p>
 
 <h2>Why we're allowed to process data</h2>
-<p>We process data to provide what you ask for: an account, backup, count link, branches, or subscription. IP addresses and technical logs are used to protect the service from abuse. Some data may also be processed to meet legal duties. We don't make automated decisions about you with this data.</p>
+<p>We process data to provide what you ask for: an account, backup, count link, branches, or subscription. Reports are only sent to OpenAI with your consent, which you can withdraw at any time under Lainnya (More). IP addresses and technical logs are used to protect the service from abuse. Some data may also be processed to meet legal duties. We don't make automated decisions about you with this data.</p>
 
 <h2>Security</h2>
 <p>Everything sent to the server goes over an encrypted connection. Each account can only open data it has a right to, and the limits are enforced on the server. Access to the server is limited to the people who run Kloply.</p>

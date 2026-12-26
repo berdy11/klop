@@ -216,7 +216,7 @@ class ImporTest {
         assertEquals(GagalImpor.FOTO, GagalImpor.dari(app.kloply.mesin.SebabGagal.FOTO))
         assertEquals(GagalImpor.KOSONG, gagal(""))
         assertEquals(GagalImpor.TANPA_MENU, gagal("Halo apa kabar\nBesok libur ya"))
-        assertEquals(GagalImpor.entries.size - 3, app.kloply.mesin.SebabGagal.entries.map(GagalImpor::dari).distinct().size)
+        assertEquals(app.kloply.mesin.SebabGagal.entries.size - 1, app.kloply.mesin.SebabGagal.entries.map(GagalImpor::dari).distinct().size)
     }
 
     @Test fun kirimanDariAplikasiLain() {

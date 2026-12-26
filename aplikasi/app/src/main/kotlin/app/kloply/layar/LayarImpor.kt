@@ -302,7 +302,7 @@ fun LayarImpor(
                     kolom[tahap.laporan.sidik] = k
                     lingkup.launch { isian.tahap = cekLaporan(tahap.laporan, k, daftar, jual) }
                 }
-                is TahapImpor.Cek -> TahapCek(tahap.isi, usaha, pesan, bacaInternet, isian.dibantu, { isian.tahap = TahapImpor.PilihKolom(it) }, onTersimpan)
+                is TahapImpor.Cek -> TahapCek(tahap.isi, usaha, pesan, bacaInternet, isian.perluBantuan, isian.dibantu, { isian.tahap = TahapImpor.PilihKolom(it) }, onTersimpan)
             }
         }
     }
@@ -436,7 +436,7 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostSta
 
 @Composable
 private fun ColumnScope.TahapCek(
-    cek: CekImpor, usaha: Usaha, pesan: SnackbarHostState, onInternet: (() -> Unit)?, dibantu: Boolean, onGantiKolom: (LaporanKasir) -> Unit, onTersimpan: (HasilImpor) -> Unit,
+    cek: CekImpor, usaha: Usaha, pesan: SnackbarHostState, onInternet: (() -> Unit)?, meragukan: Boolean, dibantu: Boolean, onGantiKolom: (LaporanKasir) -> Unit, onTersimpan: (HasilImpor) -> Unit,
 ) {
     val w = Kloply.warna
     val umpan = Kloply.umpan
@@ -479,7 +479,7 @@ private fun ColumnScope.TahapCek(
         }
         cek.laporan?.let { l -> TombolTeks(stringResource(R.string.impor_ganti_kolom), Modifier.offset(x = (-12).dp)) { onGantiKolom(l) } }
         if (dibantu && cek.foto == null) Text(stringResource(R.string.bantu_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
-        if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.offset(x = (-12).dp), onInternet)
+        if (onInternet != null && meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.offset(x = (-12).dp), onInternet)
         cek.bedaTotal?.let { (total, terbaca) ->
             Text(stringResource(R.string.impor_beda_total, ribuan(total), ribuan(terbaca)), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
@@ -542,6 +542,8 @@ private fun ColumnScope.TahapCek(
                 if (cek.sisa.size > banyak) Text(teksBanyak(R.plurals.impor_sisa_lagi, cek.sisa.size - banyak), style = HurufKloply.keterangan, color = w.teks3)
             }
         }
+        // HP sudah yakin, jadi jalan ini cukup tersedia di bawah untuk yang ternyata salah baca.
+        if (onInternet != null && !meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 16.dp).offset(x = (-12).dp), onInternet)
     }
     PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
     KakiLayar {

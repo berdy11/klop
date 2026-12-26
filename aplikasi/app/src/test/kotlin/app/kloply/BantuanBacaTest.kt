@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import app.kloply.layar.LayarImpor
 import app.kloply.layar.LayarLainnya
@@ -48,6 +49,7 @@ import org.robolectric.annotation.Config
 
 /** Laporan yang tidak dikenal HP, dibaca lewat server/baca. Jawaban AI-nya ditiru. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class BantuanBacaTest {
     @get:Rule val aturan = aturanLayar()
 
@@ -102,7 +104,7 @@ class BantuanBacaTest {
     }
 
     private fun tunggu(teks: String) = aturan.waitUntil(5_000) { aturan.onAllNodesWithText(teks, substring = true).fetchSemanticsNodes().isNotEmpty() }
-    private fun ketuk(teks: String) = aturan.onNodeWithText(teks).performClick()
+    private fun ketuk(teks: String) = aturan.onNodeWithText(teks).let { runCatching { it.performScrollTo() }; it.performClick() }
 
     private fun potret(nama: String) {
         aturan.waitForIdle()
@@ -132,7 +134,7 @@ class BantuanBacaTest {
         assertEquals("2026-12-18", kiriman.getString("hari"))
         assertTrue("A=Caffe Latte | B=1" in kiriman.getString("isi") && "0812" !in kiriman.getString("isi"), kiriman.getString("isi"))
         potret("impor-bantu-cek")
-        (isian.tahap as TahapImpor.Cek).isi.simpan(u.daftar, u.jual)
+        (isian.tahap as TahapImpor.Cek).isi.also { c -> c.baris.filter { it.putusan == Putusan.BELUM }.forEach { it.baru() } }.simpan(u.daftar, u.jual)
         assertEquals(listOf(16 to mapOf("Caffe Latte" to 1L, "Americano" to 4L), 17 to mapOf("Caffe Latte" to 2L), 18 to mapOf("Caffe Latte" to 3L, "Americano" to 5L)), u.ringkas())
     }
 
@@ -164,7 +166,7 @@ class BantuanBacaTest {
         val u = usaha()
         u.setelan.bacaInternet = true
         server.putus = true
-        val isian = file("Kota;Alamat\nBalikpapan;Jl. Mawar 5\nSamarinda;Jl. Melati 7")
+        val isian = file("Tanggal;Tunai;Setoran\n16/12/2026;450000;1270000\n17/12/2026;390000;1300000")
         buka(isian, u)
         tunggu("Laporannya belum sempat dibaca")
         potret("impor-bantu-putus")
@@ -179,7 +181,7 @@ class BantuanBacaTest {
     @Test fun bisaDibatalkanSelamaMenunggu() {
         val u = usaha()
         u.setelan.bacaInternet = true
-        val isian = file("Kota;Alamat\nBalikpapan;Jl. Mawar 5\nSamarinda;Jl. Melati 7")
+        val isian = file("Tanggal;Tunai;Setoran\n16/12/2026;450000;1270000\n17/12/2026;390000;1300000")
         server.tahan = CompletableDeferred()
         buka(isian, u)
         tunggu("Membaca laporanmu lewat internet")

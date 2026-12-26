@@ -55,8 +55,8 @@ Dasar: halaman bantuan Google tentang Data safety, https://support.google.com/go
 
 | Pertanyaan | Jawaban |
 |---|---|
-| Apakah aplikasi mengumpulkan data? | Ya, hanya kalau pengguna memilih masuk |
-| Apakah data dibagikan ke pihak lain? | Tidak. Supabase, Resend, dan Cloudflare memproses atas nama Kloply |
+| Apakah aplikasi mengumpulkan data? | Ya, hanya kalau pengguna memilih masuk. Laporan hanya dikirim kalau pengguna juga menyetujui Baca laporan lewat internet |
+| Apakah data dibagikan ke pihak lain? | Tidak. Supabase, Resend, OpenAI, dan Cloudflare memproses atas nama Kloply |
 | Apakah semua data dikirim terenkripsi? | Ya, lewat HTTPS |
 | Bisa meminta data dihapus? | Ya, di aplikasi dan di web |
 
@@ -66,15 +66,19 @@ Dasar: halaman bantuan Google tentang Data safety, https://support.google.com/go
 | Personal info: User IDs | Nomor akun di server | Pilihan | Account management |
 | Personal info: Name | Nama usaha, kalau berisi nama orang **[AHLI]** | Pilihan | App functionality |
 | Financial info: Other financial info | Penjualan, harga, dan belanja usaha di cadangan **[AHLI]** | Pilihan | App functionality |
-| App activity: Other user-generated content | Catatan stok, resep, dan catatan tim di cadangan | Pilihan | App functionality |
+| App activity: Other user-generated content | Catatan stok, resep, dan catatan tim di cadangan; catatan penjualan yang dibaca lewat internet | Pilihan | App functionality |
+| Files and docs | Isi laporan kasir yang tidak dikenali HP, dibaca OpenAI setelah disetujui; tidak disimpan di server Kloply | Pilihan | App functionality |
+| Photos and videos: Photos | Foto laporan, dengan syarat yang sama | Pilihan | App functionality |
+
+Laporan yang dibaca lewat internet **tidak** dijawab "processed ephemerally", karena OpenAI bisa menyimpannya sampai 30 hari untuk mencegah penyalahgunaan (https://developers.openai.com/api/docs/guides/your-data, dibuka 26 Des 2026).
 
 **Tidak dinyatakan, dengan alasannya:**
-- File kasir, foto laporan, dan foto di Catatan tim: hanya diproses atau disimpan di HP.
+- File dan foto laporan yang dikenali HP, dan foto di Catatan tim: hanya diproses atau disimpan di HP.
 - Nama panggilan dan angka dari link hitung: disandikan di HP karyawan, dan server tidak memegang kuncinya. Pengecekan hitungan masuk saat aplikasi tertutup hanya mengirim tanda link milik pemilik, tanpa data usaha, dan hanya kalau dinyalakan.
 - Alamat IP, tipe HP, dan perkiraan kota dari IP: tercatat di log dan sesi masuk Supabase, paling lama 7 hari untuk log dan selama masuk untuk sesi (`google_play.md` §13). Kloply tidak memakainya untuk mengetahui lokasi. Google menganggap data yang keluar dari HP sebagai dikumpulkan, jadi pertimbangkan menyatakan **Approximate location** dan **Device or other IDs** bila ragu. **[AHLI]**
 - Lokasi, kontak, kalender, daftar aplikasi, data kerusakan, dan pelacak: tidak diambil.
 
-Isi ulang formulir ini kalau ada pustaka baru, corong analitik, AI, atau fitur berikut:
+Isi ulang formulir ini kalau ada pustaka baru, corong analitik, atau fitur berikut:
 
 | Fitur yang menyusul | Yang ditambahkan |
 |---|---|

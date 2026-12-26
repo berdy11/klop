@@ -465,7 +465,8 @@ def papanKetikMenutupi():
         for nama, ke in (("jumlah", 0), ("uang", -1)):
             bersih(); lembarBelanja()
             if ke:
-                geser(1000, 500, 400, 360); time.sleep(1)
+                for _ in range(2):  # sekali saja kadang menyisakan isiannya di balik tombol simpan
+                    geser(850, 450, 400, 360); time.sleep(1)
             isian(ke); time.sleep(1); terbuka = tepiPapan() is not None
             tutup_papan(); tertutup = tepiPapan() is None
             isian(ke); time.sleep(1.5)
