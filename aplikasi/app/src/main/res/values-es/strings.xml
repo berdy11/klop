@@ -1,0 +1,1907 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Navegación -->
+    <string name="tab_beranda">Inicio</string>
+    <string name="tab_hitung">Conteo</string>
+    <string name="tab_catat">Registro</string>
+    <string name="tab_menu">Menú</string>
+    <string name="tab_lainnya">Más</string>
+
+    <!-- Bienvenida -->
+    <string name="pembuka_kalimat">Tu punto de venta cuenta lo que vendes. Kloply cuenta lo que se pierde.</string>
+    <string name="pembuka_lanjut">Toca para continuar</string>
+    <string name="kenal_judul">Diferencias de inventario, en dinero</string>
+    <string name="kenal_isi">Kloply compara los insumos que debieron usarse según tus ventas con los que de verdad se usaron según tu inventario.</string>
+    <string name="kenal_mulai">Empezar</string>
+    <string name="kenal_masuk">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Inicio -->
+    <string name="beranda_laporan">Reporte</string>
+    <string name="beranda_hilang">Insumos perdidos esta semana</string>
+    <string name="beranda_turun">Bajó %1$s frente a la semana pasada</string>
+    <string name="beranda_naik">Subió %1$s frente a la semana pasada</string>
+    <string name="beranda_tetap">Igual que la semana pasada</string>
+    <string name="beranda_ini">Esta semana</string>
+    <string name="beranda_jelas">Causa conocida</string>
+    <string name="beranda_belum">Sin explicar</string>
+    <string name="beranda_cakupan">Lo contado = %1$s del costo de insumos</string>
+    <string name="beranda_terbesar">Donde más se pierde</string>
+    <string name="beranda_lainnya">Otros insumos</string>
+    <string name="beranda_lebih">%1$s de más</string>
+    <string name="beranda_pas">cuadra</string>
+    <string name="beranda_petunjuk">Una diferencia es una pista para revisar, no un motivo para descontarle del sueldo a nadie.</string>
+    <string name="beranda_grafik">Insumos perdidos por semana, de la más antigua a la más reciente: %1$s</string>
+    <string name="status_aman">Bien</string>
+    <string name="status_sedang">Diferencia media</string>
+    <string name="status_besar">Diferencia grande</string>
+    <string name="sapa_pagi">Buenos días</string>
+    <string name="sapa_siang">Buenas tardes</string>
+    <string name="sapa_sore">Buenas tardes</string>
+    <string name="sapa_malam">Buenas noches</string>
+    <string name="kepala_profil">Perfil y ajustes</string>
+    <string name="kepala_lonceng">Notificaciones</string>
+    <string name="kepala_lonceng_ada">Notificaciones, hay algo pendiente</string>
+    <string name="kepala_ringkas">Insumos perdidos</string>
+    <string name="kepala_usaha">Tu negocio</string>
+    <string name="kepala_hitung">Contar inventario</string>
+    <string name="kepala_catat">Registrar compra</string>
+    <string name="lonceng_kosong">Aún no hay notificaciones.</string>
+
+    <!-- Conteo -->
+    <string name="hitung_judul">Conteo de inventario</string>
+    <plurals name="hitung_opname">
+        <item quantity="one">%1$d insumo por contar</item>
+        <item quantity="many">%1$d de insumos por contar</item>
+        <item quantity="other">%1$d insumos por contar</item>
+    </plurals>
+    <string name="hitung_berikut">Próximo conteo</string>
+    <plurals name="hitung_perkiraan">
+        <item quantity="one">%1$d insumo · aprox. %2$d min</item>
+        <item quantity="many">%1$d de insumos · aprox. %2$d min</item>
+        <item quantity="other">%1$d insumos · aprox. %2$d min</item>
+    </plurals>
+    <string name="hitung_tersimpan">%1$d de %2$d insumos contados y guardados.</string>
+    <string name="hitung_mulai">Empezar conteo</string>
+    <string name="hitung_lanjutkan">Seguir contando</string>
+    <string name="hitung_ulang">Empezar de cero</string>
+    <string name="hitung_dikosongkan">Conteo vaciado</string>
+    <string name="hitung_wajib">Insumos por contar</string>
+    <string name="hitung_riwayat">Historial</string>
+    <plurals name="hitung_riwayat_isi">
+        <item quantity="one">%1$d insumo · ventas hasta el %2$s</item>
+        <item quantity="many">%1$d de insumos · ventas hasta el %2$s</item>
+        <item quantity="other">%1$d insumos · ventas hasta el %2$s</item>
+    </plurals>
+    <string name="hitung_riwayat_oleh">Contado por %1$s</string>
+    <string name="hitung_stok_awal">Inventario inicial</string>
+    <string name="hitung_lihat">Ver o corregir</string>
+    <string name="hitung_lihat_lagi">Ver %1$d más</string>
+    <string name="hitung_per">Se cuenta por %1$s</string>
+    <string name="hitung_contoh">Algunos insumos todavía son de ejemplo. La lista sigue las recetas de la pestaña Menú.</string>
+    <string name="hitung_pertama_label">Sin conteos</string>
+    <string name="hitung_pertama">Primer conteo</string>
+    <string name="hitung_pertama_ket">El resultado será tu inventario inicial.</string>
+    <string name="hitung_waktunya">Ya toca contar</string>
+    <string name="hitung_tanpa_bahan">Primer conteo</string>
+    <string name="hitung_tanpa_bahan_judul">Primero completa una receta</string>
+    <string name="hitung_tanpa_bahan_ket">Los insumos de la receta pasan solos a la lista de conteo.</string>
+    <string name="hitung_diperbarui">Conteo actualizado</string>
+    <string name="hitung_dihapus">Se eliminó el conteo del %1$s</string>
+    <string name="hitung_hapus">Eliminar este conteo</string>
+    <string name="hitung_betulkan">%1$s. Corrige los números que no estén bien.</string>
+    <string name="hitung_sampai">Conteo hasta el %1$s</string>
+    <string name="hitung_isi_satu">Completa al menos un insumo</string>
+    <string name="hitung_tambah_ket">También se cuenta. Su diferencia aparece cuando el insumo esté en una receta.</string>
+    <string name="hitung_sudah_ada">Ese insumo ya está en la lista</string>
+    <string name="hitung_per_apa">Se cuenta por</string>
+    <string name="hitung_isi_kemasan">Cuánto trae cada %1$s</string>
+    <string name="tempat_atur">Organizar lugares</string>
+    <string name="tempat_judul">Dónde se guarda</string>
+    <string name="tempat_ket">Los insumos del mismo lugar se cuentan seguidos, para que no vayas y vuelvas.</string>
+    <string name="tempat_mana">¿Qué lugar?</string>
+    <string name="tempat_nama">Nombre del lugar</string>
+    <string name="tempat_isi">¿Qué se guarda en %1$s?</string>
+    <string name="tempat_sekarang">Ahora en %1$s</string>
+    <string name="tempat_sisa">Lo que no marques también se cuenta, al final de todo.</string>
+    <string name="tempat_kurang">Primero elige un lugar</string>
+    <string name="tempat_tersimpan">Lugares actualizados</string>
+    <string-array name="tempat_bawaan">
+        <item>Refrigerador de barra</item>
+        <item>Estante seco</item>
+        <item>Congelador</item>
+    </string-array>
+    <string name="hitung_ikut">Ahora también se cuenta %1$s</string>
+    <string name="hitung_tidak_lagi">Ya no se cuenta %1$s</string>
+    <string name="hitung_hapus_bahan">Dejar de contar %1$s</string>
+
+    <!-- Mientras llega el primer reporte -->
+    <string name="siap_label">Inventario inicial guardado</string>
+    <string name="siap_utama">Tu primer reporte espera el segundo conteo</string>
+    <string name="siap_ket">Mientras tanto, registra tus compras y lo que vendes.</string>
+    <string name="siap_judul">Qué se necesita para la diferencia</string>
+    <string name="siap_porsi">Porciones vendidas desde el primer conteo: %1$s</string>
+    <string name="siap_porsi_awal">Porciones registradas: %1$s. Para ver la diferencia, registra ventas otra vez después del primer conteo.</string>
+    <string name="siap_porsi_kosong">Ninguna desde el primer conteo</string>
+    <string name="siap_belum">Aún no hay</string>
+    <string name="siap_resep">Recetas</string>
+    <plurals name="siap_resep_isi">
+        <item quantity="one">%1$d producto ya tiene receta</item>
+        <item quantity="many">%1$d de productos ya tienen receta</item>
+        <item quantity="other">%1$d productos ya tienen receta</item>
+    </plurals>
+    <string name="siap_resep_kosong">Aún no hay recetas</string>
+    <string name="siap_harga">Precios de insumos</string>
+    <string name="siap_harga_isi">%1$d de %2$d insumos con precio</string>
+    <string name="siap_kedua">Segundo conteo</string>
+    <string name="siap_sudah">Listo</string>
+
+    <!-- Reporte -->
+    <string name="lapor_contoh">Son datos de ejemplo, no de tu negocio. Tu reporte aparece después de dos conteos.</string>
+    <string name="lapor_hilang">Insumos perdidos del %1$s</string>
+    <string name="lapor_turun">Bajó %1$s frente al reporte anterior</string>
+    <string name="lapor_naik">Subió %1$s frente al reporte anterior</string>
+    <string name="lapor_tetap">Igual que el reporte anterior</string>
+    <string name="lapor_grafik">Insumos perdidos por reporte, del más antiguo al más reciente: %1$s</string>
+    <string name="lapor_belum_utama">Aún no se puede calcular la diferencia</string>
+    <string name="lapor_belum_ket">Abajo verás el motivo de cada insumo.</string>
+    <string name="lapor_periksa">Revisa que estén registradas las ventas entre los dos conteos.</string>
+    <string name="lapor_hari_kosong">No hay ventas registradas: %1$s. Si abriste, regístralas primero para que la diferencia no parezca más grande.</string>
+    <string name="lapor_hari_kosong_singkat">No hay ventas registradas: %1$s.</string>
+    <string name="lapor_tanpa_resep">Se vendió, pero aún no tiene receta: %1$s. Sus insumos todavía no se incluyen.</string>
+    <string name="lapor_resep_contoh">Algunas recetas todavía son de ejemplo. Ajusta las cantidades para que la diferencia sea correcta.</string>
+    <string name="lapor_dibagi">Algunos totales de ventas pasan de la fecha del conteo, así que se reparten por igual entre los días (estimado).</string>
+    <string name="lapor_dan_lain">%1$s y %2$d más</string>
+    <string name="lapor_buka_menu">Abrir Menú</string>
+    <string name="lapor_semua">Todos los insumos</string>
+    <string name="lapor_lihat_semua">Ver los %1$d insumos</string>
+    <string name="periode_judul">Periodo del reporte</string>
+    <string name="periode_ket">Va de un conteo de inventario al siguiente.</string>
+    <string name="periode_nama">Periodo del reporte: %1$s</string>
+    <string name="periode_ubah">Cambiar periodo</string>
+    <string name="periode_terbaru">Reporte más reciente</string>
+    <string name="periode_sebelumnya">Reporte anterior</string>
+    <string name="periode_terakhir">Últimos %1$d reportes</string>
+    <string name="periode_semua">Todos, %1$d reportes</string>
+    <string name="periode_kalender_ket">Toca una fecha y se elige todo su periodo.</string>
+    <plurals name="periode_ringkas">
+        <item quantity="one">%1$s, %2$d reporte</item>
+        <item quantity="many">%1$s, %2$d de reportes</item>
+        <item quantity="other">%1$s, %2$d reportes</item>
+    </plurals>
+    <string name="periode_perpanjang">Toca otra fecha para ampliarlo.</string>
+    <string name="periode_turun">Bajó %1$s frente a los %2$d reportes anteriores</string>
+    <string name="periode_naik">Subió %1$s frente a los %2$d reportes anteriores</string>
+    <string name="periode_tetap">Igual que los %1$d reportes anteriores</string>
+    <string name="periode_gabungan">Este periodo junta varios reportes, desde el primer inventario inicial hasta el último inventario final. El total puede ser un poco distinto a la suma de cada reporte.</string>
+    <string name="lapor_kurang">Se usó %1$s menos de lo que piden las recetas. Revisa las compras y el conteo.</string>
+    <string name="lapor_belum_bisa">Aún no se puede comparar</string>
+    <string name="lapor_cakupan">Lo contado = %1$s del costo de insumos registrado (estimado)</string>
+    <string name="lapor_kalibrasi">Kloply todavía está conociendo cómo trabaja tu negocio. En los primeros cuatro reportes el límite es 10%, un número inicial de Kloply y no un estándar.</string>
+
+    <!-- Detalle de un insumo -->
+    <string name="rincian_hilang">Insumo perdido</string>
+    <string name="rincian_hilang_kata">perdidos</string>
+    <string name="rincian_grafik">Lo que debió usarse y lo que se usó</string>
+    <string name="rincian_batang_seharusnya">Debió usarse</string>
+    <string name="rincian_batang_sebenarnya">Se usó</string>
+    <string name="rincian_batang_terbuang">Merma registrada</string>
+    <string name="rincian_selisih">Diferencia: %1$s de más · %2$s</string>
+    <string name="hitung_terakhir">último conteo: %1$s</string>
+    <string name="rincian_kurang_label">Menos que en las recetas</string>
+    <string name="rincian_kurang">Es menos de lo que debió usarse, así que no cuenta como perdido. Casi siempre es porque falta un registro.</string>
+    <string name="rincian_lebih">%1$s más de lo que debió usarse.</string>
+    <string name="rincian_pas">Cuadra con tus ventas y recetas.</string>
+    <string name="rincian_biasanya">Sin explicar: %1$s de lo que debió usarse. En tu negocio suele ser %2$s.</string>
+    <string name="rincian_batas_awal">Sin explicar: %1$s de lo que debió usarse. El límite inicial es %2$s, un número de Kloply y no un estándar.</string>
+    <string name="rincian_terbuang">Merma ya registrada, %1$s</string>
+    <string name="rincian_dipakai">Consumo propio</string>
+    <string name="rincian_bukan_hilang">No cuenta como perdido</string>
+    <string name="rincian_jejak">Registros incluidos</string>
+    <string name="rincian_masuk">Entra en el reporte del %1$s</string>
+    <string name="rincian_hapus">Eliminar este registro</string>
+
+    <!-- Cómo se calcula -->
+    <string name="cara_semua">Todos los insumos, %1$s</string>
+    <string name="cara_semua_jelas">en mal estado, derramado o mal preparado</string>
+    <string name="cara_semua_belum">más de lo que debió usarse, sin registro</string>
+    <string name="cara_banding">Para comparar</string>
+    <string name="cara_modal">Costo de lo que debió usarse</string>
+    <string name="cara_modal_ket">según lo vendido y las cantidades de la receta</string>
+    <string name="cara_bukan">No cuenta como perdido</string>
+    <string name="cara_bukan_ket">comida del personal, promos, degustaciones</string>
+    <string name="cara_tahu">Lo que conviene saber</string>
+    <string name="cara_harga_ket">Los precios son el promedio del inventario inicial y las compras de ese periodo.</string>
+    <string name="cara_cakupan">Los insumos contados cubren %1$s del costo de insumos registrado (estimado).</string>
+    <string name="cara_status">Los colores siguen lo que es habitual en tu negocio. Los límites son reglas de Kloply, no un estándar de la industria.</string>
+    <string name="cara_buka">Ver cómo se calcula</string>
+    <string name="cara_judul">Cómo se calcula</string>
+    <string name="cara_sebenarnya">Lo que se usó</string>
+    <string name="cara_sebenarnya_ket">Según los conteos y las compras registradas</string>
+    <string name="cara_seharusnya">Lo que debió usarse</string>
+    <string name="cara_seharusnya_ket">Según lo vendido y las cantidades de la receta</string>
+    <string name="cara_awal">Inventario inicial</string>
+    <string name="cara_akhir">Inventario final</string>
+    <string name="cara_di_wadah">Incluye %1$s en %2$s</string>
+    <string name="cara_awal_wadah">Inventario inicial en %1$s</string>
+    <string name="cara_akhir_wadah">Inventario final en %1$s</string>
+    <plurals name="cara_kali">
+        <item quantity="one">%1$d compra</item>
+        <item quantity="many">%1$d de compras</item>
+        <item quantity="other">%1$d compras</item>
+    </plurals>
+    <string name="cara_terpakai">Se usó</string>
+    <string name="cara_jumlah">Debió usarse</string>
+    <string name="cara_porsi">%1$s × %2$s por porción</string>
+    <plurals name="cara_menu_lain">
+        <item quantity="one">%1$d producto más</item>
+        <item quantity="many">%1$d de productos más</item>
+        <item quantity="other">%1$d productos más</item>
+    </plurals>
+    <string name="cara_selisih">La diferencia</string>
+    <string name="cara_terbuang">Merma, ya registrada</string>
+    <string name="cara_kurang">Menos</string>
+    <string name="cara_kurang_ket">Si se usó menos de lo que debió, no cuenta como perdido</string>
+    <string name="cara_rupiah">En dinero</string>
+    <string name="cara_rupiah_ket">Precio promedio del inventario inicial y las compras, %1$s</string>
+    <string name="cara_harga">%1$s por %2$s</string>
+    <string name="cara_kali_harga">%1$s × %2$s</string>
+
+    <!-- Causas posibles -->
+    <string name="sebab_judul">Causas posibles</string>
+    <string name="sebab_wajar">Sigue dentro de lo habitual, así que aún no hace falta buscar la causa.</string>
+    <string name="sebab_mungkin">Quizá</string>
+    <string name="sebab_cek">Revisa primero</string>
+    <string name="sebab_dobel">Una compra se registró dos veces</string>
+    <string name="sebab_dobel_isi">Hay dos compras idénticas el mismo día. Si una está repetida, elimínala en la lista de registros de abajo.</string>
+    <string name="sebab_kosong">Faltan ventas por registrar</string>
+    <string name="sebab_contoh">La receta todavía es de ejemplo</string>
+    <string name="sebab_contoh_isi">Ajusta la cantidad a lo que normalmente se usa en tu negocio.</string>
+    <string name="sebab_takaran">Las porciones salen más grandes que en la receta</string>
+    <string name="sebab_takaran_isi">Pesa este insumo en 3 porciones preparadas como siempre y compáralo con la receta.</string>
+    <string name="sebab_takaran_stabil">Lo que se usó de más se parece al reporte anterior. Pesa este insumo en 3 porciones preparadas como siempre y compáralo con la receta.</string>
+    <string name="sebab_lonjakan">Esta vez hubo algo distinto</string>
+    <string name="sebab_lonjakan_isi">Lo que se usó de más está muy por encima de lo habitual. Revisa si hubo un evento, un producto nuevo o insumos en mal estado.</string>
+    <string name="sebab_terbuang">Falta registrar la merma</string>
+    <string name="sebab_terbuang_isi">Este reporte aún no tiene merma. Si hubo, elige el motivo:</string>
+    <string name="sebab_penjualan">Algo se vendió y no se registró</string>
+    <string name="sebab_penjualan_isi">Por ejemplo, una bebida que se canceló cuando ya estaba preparada.</string>
+    <string name="sebab_belanja">Falta registrar una compra</string>
+    <string name="sebab_belanja_isi">Si se compró algo y no se registró, parece que se usó menos.</string>
+    <string name="sebab_hitung">El conteo no está bien</string>
+    <string name="sebab_hitung_isi">El inventario inicial quedó muy bajo o el final muy alto. Puedes corregir conteos anteriores.</string>
+    <string name="sebab_porsi">Las porciones salen más pequeñas que en la receta</string>
+    <string name="sebab_porsi_isi">Pesa este insumo en 3 porciones preparadas como siempre y compáralo con la receta.</string>
+    <string name="sebab_buka_resep">Abrir la receta de %1$s</string>
+    <string name="sebab_buka_hitung">Abrir Conteo</string>
+    <string name="rincian_lonjakan">La merma registrada es mucho mayor que la habitual: %1$s, cuando suele ser cerca de %2$s. Revisa los registros de abajo por si hay un error al escribir.</string>
+
+    <!-- Nota del equipo -->
+    <string name="tim_judul">Nota del equipo</string>
+    <string name="tim_ajak">Un mensaje para quien prepara este insumo, como la forma de medirlo o cómo saber si sigue en buen estado.</string>
+    <string name="tim_tambah">Agregar nota</string>
+    <string name="tim_ubah">Editar nota</string>
+    <string name="tim_hapus">Eliminar esta nota</string>
+    <string name="tim_isi">Nota</string>
+    <string name="tim_contoh">Ejemplo: abrir una caja nueva solo cuando se acabe la anterior</string>
+    <string name="tim_kurang">Primero escribe una nota o agrega una foto</string>
+    <string name="tim_foto">Foto de la nota</string>
+    <string name="tim_foto_judul">Foto (opcional)</string>
+    <string name="tim_foto_pilih">Elegir foto</string>
+    <string name="tim_foto_ambil">Tomar foto</string>
+    <string name="tim_foto_lepas">Eliminar foto</string>
+    <string name="tim_foto_ket">La foto se guarda solo en este teléfono.</string>
+    <string name="tim_foto_lain">La foto está guardada en otro teléfono.</string>
+    <string name="tim_foto_gagal">Esta foto no se puede abrir. Prueba con otra.</string>
+    <string name="tim_tanpa_kamera">Este teléfono no tiene app de cámara. Elige una foto que ya tengas.</string>
+    <string name="tim_tersimpan">Nota del equipo guardada</string>
+    <string name="tim_dihapus">Nota del equipo eliminada</string>
+
+    <!-- Historial de cambios -->
+    <string name="ubah_judul">Historial de cambios</string>
+    <string name="ubah_ket">Registros que se corrigieron o eliminaron</string>
+    <string name="ubah_bahan">Con cambios anteriores</string>
+    <string name="ubah_hitung">Conteo de inventario</string>
+    <string name="ubah_jual">Ventas</string>
+    <string name="ubah_catatan">Registro</string>
+    <string name="ubah_jadi">%1$s: de %2$s a %3$s</string>
+    <string name="ubah_hapus">Se eliminó %1$s: %2$s</string>
+
+    <!-- Prueba de porción -->
+    <string name="uji_judul">Prueba de porción</string>
+    <string name="uji_ajak">Pesa este insumo en 3 porciones preparadas como siempre y mira si coincide con la receta.</string>
+    <string name="uji_ket">Prepara unas porciones como siempre. Pesa cuánto se usa en cada una: %1$s.</string>
+    <string name="uji_menu">¿Para qué producto?</string>
+    <string name="uji_porsi">Porción %1$d, en %2$s</string>
+    <string name="uji_lebih">Pesa 3 más para confirmarlo</string>
+    <string name="uji_kurang">Escribe el peso de al menos 3 porciones</string>
+    <string name="uji_kurang_menu">Primero elige el producto</string>
+    <string name="uji_jauh">La porción %1$d es muy distinta a las demás. ¿Es correcto %2$s?</string>
+    <string name="uji_rata">Promedio: %1$s. La receta dice %2$s.</string>
+    <string name="uji_rata_saja">Promedio: %1$s. La receta aún no tiene cantidad.</string>
+    <string name="uji_tersimpan">Prueba de porción guardada. La receta no ha cambiado.</string>
+    <string name="uji_sama">Coincide con la receta</string>
+    <string name="uji_resep">La receta dice %1$s</string>
+    <string name="uji_belum_resep">La receta aún no tiene cantidad</string>
+    <string name="uji_kapan">%1$s, promedio de %2$d porciones</string>
+    <string name="uji_mulai">Empezar prueba</string>
+    <string name="uji_lagi">Probar otra vez</string>
+    <string name="uji_pakai">Usar %1$s en la receta</string>
+    <string name="uji_dipakai">La receta de %1$s ahora usa %2$s</string>
+
+    <!-- Por qué aún no se compara -->
+    <string name="belum_dua_kali">Falta contar el inventario inicial o el final</string>
+    <string name="belum_wadah">Falta contar dos veces %1$s, y este insumo va incluido ahí</string>
+    <string name="belum_resep">Se usó %1$s. Aún no está en ninguna receta, así que no se puede comparar</string>
+    <string name="belum_bertambah">El inventario subió %1$s. ¿Falta registrar una compra?</string>
+    <string name="belum_penjualan">Se usó %1$s, pero aún no hay ventas de productos que lo lleven</string>
+    <string name="belum_satuan">La unidad de sus registros no coincide con el paquete de este insumo</string>
+    <string name="belum_harga">%1$s más que en la receta, pero falta su precio</string>
+    <string name="belum_harga_pas">Falta su precio</string>
+
+    <!-- Hasta dónde llega el conteo -->
+    <string name="batas_judul">Ventas que ya incluye este conteo</string>
+    <string name="batas_hari_ini">Hasta hoy</string>
+    <string name="batas_kemarin">Hasta ayer</string>
+    <string name="batas_ket_hari_ini">Para un conteo después del cierre, %1$s.</string>
+    <string name="batas_ket_kemarin">Para un conteo antes de volver a abrir. Últimas ventas incluidas: %1$s.</string>
+    <string name="batas_ganti">Ya hay un conteo hasta el %1$s. Lo que escribas ahora reemplaza esos números.</string>
+
+    <!-- Contar un insumo -->
+    <string name="isi_tutup">Guardar y cerrar</string>
+    <string name="isi_pilih">Elegir insumo</string>
+    <string name="isi_dari">%1$d de %2$d</string>
+    <string name="isi_sudah">%1$d de %2$d insumos contados</string>
+    <string name="isi_tersimpan">Guardado. Insumos contados: %1$d. Sigue cuando quieras.</string>
+    <string name="isi_dalam">por %1$s · cuenta lo que haya en todos los lugares</string>
+    <string name="isi_ketuk">Toca el número para escribirlo</string>
+    <string name="isi_nol">Se acabó, 0 %1$s</string>
+    <string name="isi_yakin">¿Es correcto %1$s? El conteo anterior fue %2$s.</string>
+    <string name="isi_salah">Escribe un número, por ejemplo 1.5</string>
+    <string name="isi_jumlah">Cantidad de %1$s en %2$s</string>
+    <string name="isi_kurang">Quitar uno</string>
+    <string name="isi_tambah">Sumar uno</string>
+    <string name="isi_seperempat">Sumar un cuarto</string>
+    <string name="isi_setengah">Sumar medio</string>
+    <string name="isi_tigaperempat">Sumar tres cuartos</string>
+    <string name="isi_utuh">Entero</string>
+    <string name="isi_habis">Se acabó</string>
+    <string name="isi_jadi_nol">%1$s quedó en 0</string>
+    <string name="isi_tempat_lain">En otro lugar</string>
+    <string name="isi_tempat_bawaan">otro lugar</string>
+    <string name="isi_gabungan">%1$s aquí + %2$s en %3$s = %4$s</string>
+    <string name="isi_sebelumnya">Anterior</string>
+    <string name="isi_tahan">Mantén presionado el botón para ir más rápido</string>
+    <string name="isi_lewati">Saltar por ahora</string>
+    <string name="isi_belum">Sin contar</string>
+    <string name="lain_judul">También hay en otro lugar</string>
+    <string name="lain_isi">%1$s aquí: %2$s</string>
+    <string name="lain_tempat">Dónde (opcional)</string>
+    <string name="lain_tempat_contoh">Ejemplo: almacén</string>
+    <string name="lain_jumlah">Cantidad allá (%1$s)</string>
+    <string name="lain_jumlah_contoh">Ejemplo: 1.5</string>
+    <string name="lain_kurang">Primero escribe la cantidad</string>
+    <string name="lain_tambahkan">Agregar</string>
+    <string name="kirim_judul">Conteo listo para enviar</string>
+    <string name="kirim_kosong">Sin contar: %1$d. Toca para completar o envía así. Lo vacío no se toma como 0.</string>
+    <string name="kirim_lengkap">Toca un insumo si quieres corregirlo.</string>
+    <string name="kirim_kurang">Primero cuenta al menos un insumo</string>
+    <string name="kirim_kirim">Enviar conteo</string>
+    <string name="terkirim_judul">Conteo terminado</string>
+    <string name="terkirim_awal">Este será tu inventario inicial. Tu primer reporte aparece después del próximo conteo.</string>
+    <string name="terkirim_laporan">Tu reporte ya está listo en Inicio.</string>
+    <string name="terkirim_lihat">Ver reporte</string>
+    <string name="terkirim_ingatkan">Recordarme</string>
+    <string name="terkirim_sisa">Sin contar, por eso no se comparan: %1$d.</string>
+
+    <!-- Enlace de conteo para el equipo -->
+    <string name="link_nama">Enlace de conteo</string>
+    <string name="link_bagikan">Compartir enlace</string>
+    <string name="link_bagikan_lagi">Compartir el enlace otra vez</string>
+    <string name="link_ket">Tu equipo cuenta desde su propio teléfono, sin cuenta y sin instalar nada. El enlace dura 12 horas.</string>
+    <plurals name="link_isi">
+        <item quantity="one">%1$d insumo, aprox. %2$d min. El resultado entra al reporte solo cuando lo apruebas.</item>
+        <item quantity="many">%1$d de insumos, aprox. %2$d min. El resultado entra al reporte solo cuando lo apruebas.</item>
+        <item quantity="other">%1$d insumos, aprox. %2$d min. El resultado entra al reporte solo cuando lo apruebas.</item>
+    </plurals>
+    <string name="link_masih">Es el mismo enlace y vale hasta el %1$s. Puedes enviarlo a más de una persona.</string>
+    <string name="link_berubah">Tu lista de insumos cambió después de crear este enlace. Si tu equipo necesita la lista nueva, primero cancela este enlace.</string>
+    <string name="link_proses">Creando enlace…</string>
+    <string name="link_salin">Copiar enlace</string>
+    <string name="link_disalin">Enlace copiado</string>
+    <string name="link_putus">Sin conexión a internet. Para crear el enlace de conteo se necesita internet. Prueba otra vez cuando tengas señal.</string>
+    <string name="link_tanpa_aplikasi">No hay ninguna app para enviar mensajes. Mejor copia el enlace.</string>
+    <string name="link_untuk">" en %1$s"</string>
+    <string name="link_pesan">Hola, ¿me ayudas con el conteo de inventario%1$s? Insumos: %2$d, aprox. %3$d min. Abre este enlace en tu teléfono:\n%4$s\n\nVale hasta el %5$s.</string>
+    <string name="link_aktif">Enlace de conteo activo</string>
+    <string name="link_sampai">Hasta el %1$s</string>
+    <string name="link_batal">Cancelar</string>
+    <string name="link_batal_judul">¿Cancelar el enlace de conteo?</string>
+    <string name="link_batal_isi">Quien tenga este enlace ya no podrá enviar conteos. Los conteos que ya llegaron se quedan.</string>
+    <string name="link_batal_tombol">Cancelar enlace</string>
+    <string name="link_dibatalkan">El enlace ya no es válido</string>
+    <string name="link_dibatalkan_nanti">El enlace dejará de funcionar en cuanto este teléfono tenga internet</string>
+    <string name="sebut_dua">%1$s y %2$s</string>
+    <string name="sebut_banyak">%1$s y %2$s</string>
+
+    <!-- Aprobar el conteo del equipo -->
+    <string name="setuju_karyawan">Persona</string>
+    <string name="setuju_judul">Conteo de %1$s</string>
+    <string name="setuju_tanpa_nama">Conteo del equipo</string>
+    <string name="setuju_banyak">%1$d conteos</string>
+    <plurals name="setuju_menunggu">
+        <item quantity="one">Por aprobar · %1$d insumo</item>
+        <item quantity="many">Por aprobar · %1$d de insumos</item>
+        <item quantity="other">Por aprobar · %1$d insumos</item>
+    </plurals>
+    <string name="setuju_menunggu_banyak">De %1$s. Elige cuál usar.</string>
+    <string name="setuju_info">Contado el %1$s con el enlace, sin ver el conteo anterior.</string>
+    <string name="setuju_info_banyak">%1$s usaron el mismo enlace. Elige qué números van al reporte.</string>
+    <plurals name="setuju_saat">
+        <item quantity="one">%1$s: %2$s, %3$d insumo</item>
+        <item quantity="many">%1$s: %2$s, %3$d de insumos</item>
+        <item quantity="other">%1$s: %2$s, %3$d insumos</item>
+    </plurals>
+    <plurals name="setuju_kosong">
+        <item quantity="one">%1$d insumo está sin contar y no se toma como 0.</item>
+        <item quantity="many">%1$d de insumos están sin contar y no se toman como 0.</item>
+        <item quantity="other">%1$d insumos están sin contar y no se toman como 0.</item>
+    </plurals>
+    <string name="setuju_ganti">Ya hay un conteo hasta el %1$s. Lo que apruebes reemplaza esos números.</string>
+    <string name="setuju_jauh">Muy distinto al conteo anterior, %1$s. Quizá es un error al escribir.</string>
+    <string name="setuju_lalu">Conteo anterior: %1$s</string>
+    <string name="setuju_beda">Lo que no coincide</string>
+    <string name="setuju_beda_ket">Si cada quien contó una parte, elige Sumado.</string>
+    <string name="setuju_dijumlah">Sumado: %1$s</string>
+    <string name="setuju_tulis">Escribir otro</string>
+    <string name="setuju_angkamu">Tu número: %1$s</string>
+    <string name="setuju_betulkan">Corregir el número</string>
+    <string name="setuju_betulkan_ket">¿Ves un error al escribir? Toca el insumo para corregirlo.</string>
+    <string name="setuju_dibetulkan">Lo corregiste, antes decía %1$s</string>
+    <string name="setuju_ditulis">Lo escribiste tú</string>
+    <string name="setuju_angka_karyawan">Conteo del equipo: %1$s</string>
+    <string name="setuju_angka_kosong">El equipo no lo contó</string>
+    <string name="setuju_isi_angka">Primero escribe la cantidad</string>
+    <string name="setuju_jauh_lalu">Muy distinto al conteo anterior. Quizá es un error al escribir.</string>
+    <string name="setuju_pakai">Usar este número</string>
+    <string name="setuju_kembalikan">Volver a %1$s</string>
+    <string name="setuju_kosongkan">Dejar vacío otra vez</string>
+    <string name="setuju_semua">Usar todos los números de</string>
+    <string name="setuju_lainnya">Otros insumos</string>
+    <plurals name="setuju_kurang">
+        <item quantity="one">Primero elige el número de %1$d insumo</item>
+        <item quantity="many">Primero elige los números de %1$d de insumos</item>
+        <item quantity="other">Primero elige los números de %1$d insumos</item>
+    </plurals>
+    <string name="setuju_tanpa_isi">Aún no hay insumos contados</string>
+    <string name="setuju_tombol">Aprobar conteo</string>
+    <string name="setuju_ulang">Pedir otro conteo</string>
+    <string name="setuju_ulang_ket">Estos conteos no se usarán. Tu equipo vuelve a contar desde cero con un enlace nuevo.</string>
+    <string name="setuju_jadi">Conteo de %1$s aprobado</string>
+    <string name="setuju_jadi_tanpa_nama">Conteo del equipo aprobado</string>
+    <string name="setuju_baru">Los números se acaban de actualizar desde el teléfono de tu equipo. Revísalos otra vez.</string>
+    <string name="panggilan_judul">Nombres del equipo</string>
+    <string name="panggilan_ket">Los nombres eliminados ya no salen en el historial. Sus conteos se quedan. Estos nombres solo se guardan en este teléfono.</string>
+    <string name="panggilan_hapus">Eliminar el nombre %1$s</string>
+    <string name="panggilan_dihapus">Se eliminó el nombre %1$s</string>
+
+    <!-- Registro -->
+    <string name="jenis_belanja">Compra</string>
+    <string name="jenis_basi">En mal estado</string>
+    <string name="jenis_tumpah">Derramado</string>
+    <string name="jenis_gagal">Salió mal</string>
+    <string name="jenis_makan">Comida del personal</string>
+    <string name="jenis_promo">Promo</string>
+    <string name="jenis_tester">Degustación</string>
+    <string name="catat_ket">Compras, ventas y merma</string>
+    <string name="catat_terbuang_judul">Merma o consumo propio</string>
+    <string name="catat_terbuang_ket">Cuenta como perdido, pero ya se sabe la causa</string>
+    <string name="catat_dipakai_ket">Consumo propio, no cuenta como perdido</string>
+    <string name="catat_terbuang_jenis">Merma, %1$s</string>
+    <string name="catat_hari">Hoy</string>
+    <string name="catat_belanja">Compras</string>
+    <string name="catat_terbuang">Merma</string>
+    <string name="catat_kosong_hari">Hoy aún no hay registros</string>
+    <string name="catat_kosong">Aún no hay registros</string>
+    <string name="catat_kosong_ket">Aquí aparecen las compras, las ventas y la merma que registres.</string>
+    <string name="catat_kosong_terjual">Después del cierre, escribe las porciones vendidas de cada producto.</string>
+    <string name="catat_terjual">Vendido</string>
+    <string name="catat_kosong_terbuang">¿Algo se echó a perder, se derramó o salió mal? Elige el motivo arriba.</string>
+    <string name="catat_tanpa_harga">Aún sin precio</string>
+    <string name="catat_ubah">Editar registro</string>
+    <string name="catat_hapus">Eliminar registro: %1$s</string>
+    <string name="catat_dihapus">Registro eliminado: %1$s</string>
+    <string name="catat_diperbarui">Registro actualizado</string>
+    <string name="catat_tersimpan">Registrado: %1$s, %2$s</string>
+    <string name="catat_belanja_tersimpan">Compra de %1$s registrada: %2$s</string>
+    <plurals name="catat_banyak_tersimpan">
+        <item quantity="one">%1$d registro guardado</item>
+        <item quantity="many">%1$d de registros guardados</item>
+        <item quantity="other">%1$d registros guardados</item>
+    </plurals>
+    <string name="catat_belum_disimpan">Lo que escribiste aún no está guardado</string>
+    <string name="catat_buka_lagi">Reabrir</string>
+    <string name="catat_lihat_lagi">Ver %1$d más</string>
+    <string name="catat_bahan">Insumo o producto</string>
+    <string name="catat_lainnya">Otro</string>
+    <string name="catat_nama">Nombre</string>
+    <string name="catat_nama_contoh">Ejemplo: bolsitas de té</string>
+    <string name="catat_satuan">Se cuenta por</string>
+    <string name="catat_jumlah">Cantidad</string>
+    <string name="catat_lagi">Guardar y registrar otro</string>
+    <string name="catat_simpan_total">Guardar, %1$s</string>
+    <string name="catat_tercatat">Registrados %1$d: %2$s</string>
+    <string name="terbuang_judul">Registrar merma: %1$s</string>
+    <string name="dipakai_judul">Registrar: %1$s</string>
+
+    <!-- Compras -->
+    <string name="belanja_judul">Compra rápida</string>
+    <string name="belanja_ket">Usa el último precio</string>
+    <string name="rutin_judul">Compras habituales</string>
+    <plurals name="rutin_baris">
+        <item quantity="one">%1$d insumo que compras a menudo</item>
+        <item quantity="many">%1$d de insumos que compras a menudo</item>
+        <item quantity="other">%1$d insumos que compras a menudo</item>
+    </plurals>
+    <string name="rutin_ket">Desmarca lo que no compraste y ajusta las cantidades.</string>
+    <string name="rutin_harga">Se usan los precios de la última compra. Si alguno cambió, corrígelo en la lista de Registro.</string>
+    <string name="rutin_lewati">Esta vez no se compró</string>
+    <string name="rutin_kurang">Marca al menos uno</string>
+    <string name="rutin_keluarkan">Quitar %1$s de las compras habituales</string>
+    <string name="rutin_dikeluarkan">Se quitó %1$s de las compras habituales</string>
+    <string name="rutin_ikut">Agregar a las compras habituales</string>
+    <string name="rutin_ikut_ket">La próxima vez solo lo marcas</string>
+    <string name="tanggal_judul">Fecha</string>
+    <string name="tanggal_lain">Otra fecha</string>
+    <string name="belanja_bahan">Insumo</string>
+    <string name="belanja_jumlah">Número de paquetes</string>
+    <string name="belanja_total">Total de la nota</string>
+    <string name="belanja_total_contoh">Ejemplo: %1$s</string>
+    <string name="harga_per">%1$s por %2$s</string>
+    <string name="harga_naik">Subió %1$d%% desde la última compra, %2$s por %3$s.</string>
+    <string name="harga_jauh">Muy distinto a la última compra, %1$s por %2$s.</string>
+    <string name="harga_kecil">El total parece muy bajo. ¿Falta un cero?</string>
+    <string name="harga_usul">¿Querías poner %1$s?</string>
+    <string name="kurang_bahan">Primero elige el insumo</string>
+    <string name="kurang_nama">Primero escribe el nombre</string>
+    <string name="kurang_satuan">Primero elige la unidad</string>
+    <string name="kurang_jumlah">Primero escribe la cantidad, por ejemplo 1.5</string>
+    <string name="kurang_total">Primero escribe el total de la nota</string>
+    <string name="umum_tutup">Cerrar</string>
+
+    <!-- Menú y recetas -->
+    <string name="kelompok_kopi">Café</string>
+    <string name="kelompok_non_kopi">Otras bebidas</string>
+    <string name="kelompok_makanan">Comida</string>
+    <string name="kelompok_camilan">Snacks</string>
+    <string name="menu_ket">Recetas, costos y precios de venta</string>
+    <string name="menu_judul">%1$s · precio de venta y costo por porción</string>
+    <string name="menu_contoh">Estos productos son de ejemplo. Cámbialos según tu menú, o elimínalos y agrega los tuyos.</string>
+    <string name="menu_hapus_contoh">Eliminar los de ejemplo</string>
+    <string name="menu_contoh_dihapus">Productos de ejemplo eliminados</string>
+    <string name="menu_baris_modal">costo %1$s</string>
+    <string name="menu_baris_persen">costo %1$s (%2$d%%)</string>
+    <string name="menu_tanpa_resep">Aún sin receta</string>
+    <string name="menu_tanpa_harga">Aún sin precio</string>
+    <string name="menu_harga_kurang">Faltan precios de insumos</string>
+    <string name="menu_harga_kurang_isi">El costo aparece cuando pongas estos precios: %1$s.</string>
+    <string name="menu_kosong">Aún no hay productos aquí</string>
+    <string name="menu_kosong_ket">Empieza por el que más se vende.</string>
+    <string name="menu_tidak_ketemu">No hay nada con ese nombre en la lista</string>
+    <string name="menu_cari">Buscar producto</string>
+    <string name="menu_tambah">Agregar producto</string>
+    <string name="menu_nama">Nombre del producto</string>
+    <string name="menu_nama_contoh">Ejemplo: café con leche</string>
+    <string name="menu_nama_dipakai">Ese producto ya existe</string>
+    <string name="menu_kelompok">Categoría</string>
+    <string name="menu_harga_jual">Precio de venta, sin impuestos</string>
+    <string name="menu_harga_contoh">Ejemplo: %1$s</string>
+    <string name="menu_menyusul">Puedes ponerlo después</string>
+    <string name="menu_modal">Costo por porción</string>
+    <string name="menu_modal_porsi">Costo por porción: %1$s</string>
+    <string name="menu_untung">Ganas %1$s por porción. El costo es %2$d%% del precio de venta.</string>
+    <string name="menu_rugi">Pierdes %1$s por porción. El costo es %2$d%% del precio de venta.</string>
+    <string name="menu_ubah_nama">Cambiar nombre</string>
+    <string name="menu_hapus">Eliminar producto</string>
+    <string name="menu_isi_resep">Completar receta</string>
+    <string name="menu_ubah_resep">Editar receta</string>
+    <string name="menu_dihapus">Se eliminó %1$s</string>
+    <string name="menu_diperbarui">Se actualizó %1$s</string>
+    <string name="menu_harga_jadi">El precio de %1$s ahora es %2$s</string>
+    <string name="menu_harga_kosong">Precio de venta borrado</string>
+    <string name="resep_judul">Receta de una porción</string>
+    <string name="resep_ket">Empieza por los insumos más caros. Si aún no sabes una cantidad, déjala vacía.</string>
+    <string name="resep_kosong">Aún no hay insumos</string>
+    <string name="resep_kosong_ket">Agrega primero un insumo principal.</string>
+    <string name="resep_tambah">Agregar insumo</string>
+    <string name="resep_hapus">Quitar de la receta</string>
+    <string name="resep_hapus_bahan">Quitar %1$s de la receta</string>
+    <string name="resep_dihapus">Se quitó %1$s de la receta</string>
+    <string name="resep_isi_harga">Pon su precio de compra</string>
+    <string name="resep_ubah_harga">Editar el precio o quitar de la receta</string>
+    <string name="resep_takaran">Cantidad de %1$s en %2$s</string>
+    <string name="resep_kurangi">Menos %1$s</string>
+    <string name="resep_tambahkan">Más %1$s</string>
+    <string name="resep_es">El hielo no se cuenta; va en otros gastos.</string>
+    <plurals name="resep_harga_kurang">
+        <item quantity="one">Falta el precio de %1$d insumo</item>
+        <item quantity="many">Falta el precio de %1$d de insumos</item>
+        <item quantity="other">Falta el precio de %1$d insumos</item>
+    </plurals>
+    <string name="resep_belum_diisi">Aún sin cantidad</string>
+    <string name="resep_simpan">Guardar receta</string>
+    <string name="resep_nanti">Completar después</string>
+    <string name="resep_tersimpan">Receta de %1$s guardada</string>
+    <string name="resep_judul_banyak">Receta por tanda</string>
+    <string name="resep_satu_porsi">Una porción</string>
+    <string name="resep_sekali_buat">Por tanda</string>
+    <string name="resep_banyak_buka">Preparar por tanda</string>
+    <string name="resep_hasil">¿Cuántas porciones salen de una tanda?</string>
+    <string name="resep_hasil_contoh">Ejemplo: 40</string>
+    <string name="resep_hasil_ket">Si varía, usa el resultado más común.</string>
+    <string name="resep_hasil_kurang">Primero escribe cuántas porciones salen de una tanda</string>
+    <string name="resep_per_porsi">%1$s por porción</string>
+
+    <!-- Preparaciones propias -->
+    <string name="buatan_buka">¿Lo preparas tú? Completa su receta</string>
+    <string name="buatan_judul">Receta por tanda</string>
+    <string name="buatan_ket">Escribe los insumos de una tanda. El precio se calcula de aquí, así que no hace falta ponerlo.</string>
+    <string name="buatan_hasil">¿Cuánto sale de una tanda, en %1$s?</string>
+    <string name="buatan_hasil_contoh">Ejemplo: 900</string>
+    <string name="buatan_hasil_ket">Pésalo o mídelo una vez cuando esté listo, porque al cocinarse el peso puede cambiar.</string>
+    <string name="buatan_hasil_kurang">Primero escribe cuánto sale de una tanda, en %1$s</string>
+    <string name="buatan_modal">Cuesta %1$s</string>
+    <string name="buatan_harga">Preparación propia, %1$s</string>
+    <string name="buatan_lengkapi">Preparación propia, falta completar la receta</string>
+    <string name="buatan_tanpa_harga">Preparación propia, faltan precios de insumos</string>
+    <string name="buatan_jadi">Preparación propia. De una tanda sale: %1$s.</string>
+    <string name="buatan_ubah">Editar su receta</string>
+    <string name="buatan_sekali">Costo por tanda</string>
+    <string name="buatan_per">Costo por %1$s</string>
+    <string name="buatan_dibeli">En realidad se compra</string>
+    <string name="buatan_jadi_dibeli">%1$s ahora cuenta como insumo comprado</string>
+
+    <!-- Medidas -->
+    <string name="sendok_buka">Medir con cuchara</string>
+    <string name="sendok_judul">Calcular una medida</string>
+    <string name="sendok_ket">Pon un recipiente en la báscula, ponla en cero y agrega varias cucharadas juntas para que el resultado sea más parejo.</string>
+    <string name="sendok_bahan">¿Para qué insumo?</string>
+    <string name="sendok_alat">¿Con qué lo mides?</string>
+    <string name="sendok_banyak">Cantidad de %1$s</string>
+    <string name="sendok_banyak_contoh">Ejemplo: 5</string>
+    <string name="sendok_berat_semua">Peso total, en gramos</string>
+    <string name="sendok_isi_semua">Volumen total, en ml</string>
+    <string name="sendok_berat_contoh">Ejemplo: 60</string>
+    <string name="sendok_satu">1 %1$s = %2$s</string>
+    <string name="sendok_ulang">Pesar otra vez</string>
+    <string name="sendok_pakai_porsi">¿Cuánto lleva una porción, en %1$s?</string>
+    <string name="sendok_pakai_banyak">¿Cuánto lleva una tanda, en %1$s?</string>
+    <string name="sendok_pakai">Usar %1$s</string>
+    <string name="sendok_pakai_saja">Usar</string>
+    <string name="sendok_jadi">La cantidad de %1$s ahora es %2$s</string>
+    <string name="sendok_kurang_alat">Primero elige con qué lo mides</string>
+    <string name="sendok_kurang_berat">Primero escribe la cantidad y el peso</string>
+    <string name="sendok_kurang_pakai">Primero escribe cuánto se usa</string>
+    <string name="bersih_buka">¿Se tira una parte al pelarlo?</string>
+    <string name="bersih_judul">Pésalo una vez</string>
+    <string name="bersih_ket">Pésalo antes y después de pelarlo o limpiarlo. Así, las cantidades de la receta son de lo que ya está limpio.</string>
+    <string name="bersih_sebelum">Antes, en gramos</string>
+    <string name="bersih_sebelum_contoh">Ejemplo: 1,000</string>
+    <string name="bersih_sesudah">Después, en gramos</string>
+    <string name="bersih_sesudah_contoh">Ejemplo: 850</string>
+    <string name="bersih_hasil">Rendimiento: %1$d%%</string>
+    <string name="bersih_ada">Rendimiento: %1$d%%. Las cantidades de la receta son de lo que ya está limpio.</string>
+    <string name="bersih_pendek">rinde %1$d%%</string>
+    <string name="bersih_hapus">Se aprovecha todo</string>
+    <string name="satuan_lain">Otra unidad</string>
+    <string name="satuan_nama">Nombre de la unidad</string>
+    <string name="satuan_contoh">Ejemplo: bidón</string>
+
+    <!-- Insumos -->
+    <string name="bahan_cari">Buscar insumo</string>
+    <string name="bahan_nama">Nombre del insumo</string>
+    <string name="bahan_nama_contoh">Ejemplo: leche en polvo</string>
+    <string name="bahan_tersedia">Ya los usaste, toca para agregar</string>
+    <string name="bahan_takar">Se mide en</string>
+    <string name="bahan_pilih">Elige un insumo o escribe su nombre</string>
+    <string name="bahan_sudah_ada">Ese insumo ya está en esta receta</string>
+    <string name="bahan_harga_ket">Este precio se usa en todas las recetas</string>
+    <string name="bahan_harga">Precio de compra</string>
+    <string name="bahan_harga_contoh">Ejemplo: %1$s</string>
+    <string name="bahan_kemasan">Ese precio es por</string>
+    <string name="bahan_isi">Cuánto trae cada %1$s, en %2$s</string>
+    <string name="bahan_isi_contoh">Ejemplo: 1,000</string>
+    <string name="bahan_harga_jadi">El precio de %1$s ahora es %2$s por %3$s</string>
+    <string name="kurang_harga">Primero escribe el precio</string>
+    <string name="kurang_harga_angka">El precio no puede ser 0</string>
+    <string name="kurang_isi">Primero escribe cuánto trae el paquete, con un número</string>
+    <string name="kurang_satuan_nama">Primero escribe el nombre de la unidad</string>
+    <string name="kurang_timbang">Revisa los pesos: después no puede ser más que antes</string>
+    <string name="kurang_satuan_isi">Primero elige en qué unidad se mide lo que trae</string>
+
+    <!-- Ventas -->
+    <string name="jual_judul">Registrar ventas</string>
+    <string name="jual_judul_ket">Porciones por producto</string>
+    <plurals name="jual_lanjutkan">
+        <item quantity="one">Continuar, %1$d producto listo</item>
+        <item quantity="many">Continuar, %1$d de productos listos</item>
+        <item quantity="other">Continuar, %1$d productos listos</item>
+    </plurals>
+    <string name="jual_bilah">Ventas</string>
+    <string name="jual_tanya">¿Cuánto se vendió?</string>
+    <string name="jual_ket">Basta con los productos que sepas. Si tienes dudas, es mejor dejarlo vacío que adivinar.</string>
+    <string name="jual_kemarin">Ayer</string>
+    <string name="jual_seminggu">Total semanal</string>
+    <string name="jual_untuk">Del %1$s</string>
+    <string name="jual_sudah_ada">Ya hay ventas del %1$s (porciones: %2$s). Al guardar, puedes reemplazarlas o sumarlas.</string>
+    <string name="jual_sebagian_ada">Algunas de estas fechas ya tienen ventas: %1$s</string>
+    <string name="jual_terjual">Vendido: %1$s</string>
+    <string name="jual_isi_bulat">Escribe un número entero, por ejemplo 12</string>
+    <string name="jual_banyak_sekali">%1$s porciones de un solo producto, ¿es correcto?</string>
+    <string name="jual_kurang_isi">Primero completa al menos un producto</string>
+    <string name="jual_kurang_angka">Primero corrige el número de %1$s</string>
+    <plurals name="jual_porsi">
+        <item quantity="one">%1$s porción</item>
+        <item quantity="many">%1$s de porciones</item>
+        <item quantity="other">%1$s porciones</item>
+    </plurals>
+    <string name="jual_porsi_nilai">Porciones: %1$s, cerca de %2$s sin impuestos</string>
+    <plurals name="jual_menu">
+        <item quantity="one">%1$d producto</item>
+        <item quantity="many">%1$d de productos</item>
+        <item quantity="other">%1$d productos</item>
+    </plurals>
+    <string name="jual_kosongkan">Borrar todo</string>
+    <string name="jual_dikosongkan">Se borraron todas las cantidades</string>
+    <string name="jual_tanpa_menu">Aún no hay productos</string>
+    <string name="jual_tanpa_menu_ket">Agrega primero el que más se vende.</string>
+    <string name="jual_ubah_judul">Ventas del %1$s</string>
+    <string name="jual_ubah">Editar cantidades</string>
+    <string name="jual_lihat">Ver detalle</string>
+    <string name="jual_bentrok_judul">Ya hay ventas del %1$s</string>
+    <string name="jual_bentrok_judul_sebagian">Algunas de estas fechas ya tienen ventas</string>
+    <string name="jual_bentrok_sama">Porciones guardadas: %1$s. Nuevas: %2$s.</string>
+    <string name="jual_bentrok_sebagian">Este registro se reemplazará para no contar la misma fecha dos veces.</string>
+    <string name="jual_ganti">Reemplazar lo anterior</string>
+    <string name="jual_tambahkan">Sumar a lo anterior</string>
+    <string name="jual_tersimpan">Ventas del %1$s guardadas, porciones: %2$s</string>
+    <plurals name="jual_tertunda">
+        <item quantity="one">%1$d producto listo, sin guardar. Sigue cuando quieras.</item>
+        <item quantity="many">%1$d de productos listos, sin guardar. Sigue cuando quieras.</item>
+        <item quantity="other">%1$d productos listos, sin guardar. Sigue cuando quieras.</item>
+    </plurals>
+    <string name="jual_dihapus">Ventas del %1$s eliminadas</string>
+
+    <!-- Palabras comunes -->
+    <string name="umum_tambah">Agregar</string>
+    <string name="umum_cari">Buscar</string>
+    <string name="umum_cari_contoh">Escribe parte del nombre</string>
+    <string name="umum_masih_ada">Hay %1$d más. Escribe un nombre para buscar.</string>
+    <plurals name="umum_bahan">
+        <item quantity="one">%1$d insumo</item>
+        <item quantity="many">%1$d de insumos</item>
+        <item quantity="other">%1$d insumos</item>
+    </plurals>
+    <string name="umum_kembali">Atrás</string>
+    <string name="umum_lanjut">Siguiente</string>
+    <string name="umum_simpan">Guardar</string>
+    <string name="umum_batal">Cancelar</string>
+    <string name="umum_coba_lagi">Reintentar</string>
+    <string name="umum_selesai">Listo</string>
+    <string name="umum_urungkan">Deshacer</string>
+    <string name="umum_aktif">Activado</string>
+    <string name="umum_nonaktif">Desactivado</string>
+    <string name="umum_terbuka">Desplegado</string>
+    <string name="umum_tertutup">Contraído</string>
+
+    <!-- Evaluación del menú -->
+    <string name="rapor_judul">Evaluación del menú</string>
+    <string name="rapor_ket">precio de venta sin impuestos</string>
+    <string name="rapor_buka">Abrir Evaluación del menú</string>
+    <string name="rapor_ajakan">Mira qué productos se venden más y cuáles dejan más ganancia. Aparece cuando al menos 3 productos tengan ventas, receta y precio de venta.</string>
+    <string name="rapor_andalan">Estrella</string>
+    <string name="rapor_laris">Popular, poca ganancia</string>
+    <string name="rapor_untung">Mucha ganancia, se vende poco</string>
+    <string name="rapor_kurang">Se vende poco, poca ganancia</string>
+    <string name="rapor_laris_pendek">Popular</string>
+    <string name="rapor_untung_pendek">Mucha ganancia</string>
+    <string name="rapor_kurang_pendek">Se vende poco</string>
+    <string name="rapor_nyaris_andalan">casi Estrella</string>
+    <string name="rapor_nyaris_laris">casi Popular</string>
+    <string name="rapor_nyaris_untung">casi Mucha ganancia</string>
+    <string name="rapor_rawan">podría bajar</string>
+    <string name="rapor_masih_rugi">deja pérdida</string>
+    <string name="rapor_belum_untung">aún sin ganancia</string>
+    <string name="rapor_baris">Vendidos: %1$s, ganas %2$s por porción</string>
+    <string name="rapor_baris_rugi">Vendidos: %1$s, pierdes %2$s por porción</string>
+    <string name="rapor_sebutan">%1$s, %2$s, vendidos: %3$s</string>
+    <string name="rapor_lagi">+%1$d más</string>
+    <plurals name="rapor_lagi_sebutan">
+        <item quantity="one">%1$d producto más, míralo en la lista</item>
+        <item quantity="many">%1$d de productos más, míralos en la lista</item>
+        <item quantity="other">%1$d productos más, míralos en la lista</item>
+    </plurals>
+    <string name="rapor_lihat_semua">Ver los %1$d productos</string>
+    <string name="rapor_semua">Todos los productos</string>
+    <string name="rapor_ukuran">Cuanto más grande la burbuja, más ganancia deja.</string>
+    <string name="rapor_hentikan">Detener</string>
+    <string name="rapor_gerakkan">Mover</string>
+    <string name="rapor_cara">Cómo leerlo</string>
+    <string name="rapor_kaki">Se compara con otros productos de %1$s en este rango, no con todo el menú.</string>
+    <string name="rapor_tanpa_catatan">No se incluyen porque sus ventas no se registraron en este rango: %1$s.</string>
+    <string name="rapor_contoh">Algunas recetas todavía son de ejemplo. Ajusta las cantidades para que la ganancia sea correcta.</string>
+    <string name="rapor_resep_diganti">Cambió la receta: %1$s. La ganancia se calcula con la receta actual.</string>
+    <string name="rapor_dibagi">Algunas ventas se registraron como total de varios días, así que se reparten por igual entre los días (estimado).</string>
+    <string name="rapor_kalimat_rugi">%1$s todavía pierde %2$s por porción.</string>
+    <string name="rapor_kalimat_laris">%1$s se vende mucho, pero deja menos ganancia por porción que el promedio.</string>
+    <string name="rapor_kalimat_untung">%1$s deja mucha ganancia, pero se vende poco.</string>
+    <string name="rapor_kalimat_andalan">%1$s es lo que más ganancia aporta.</string>
+    <string name="rapor_nol">Aún no hay ventas</string>
+    <string name="rapor_nol_isi">Registra cuántas porciones se venden de cada producto. Después de 14 días de venta verás cuáles son tus Estrellas y cuáles se venden poco.</string>
+    <string name="rapor_nol_kelompok">Aún no hay ventas en %1$s</string>
+    <string name="rapor_nol_kelompok_isi">No hay cantidades vendidas en este rango. Elige otro rango u otra categoría, o registra las ventas.</string>
+    <string name="rapor_tanpa_menu">Aún no hay productos en %1$s</string>
+    <string name="rapor_tanpa_menu_isi">Primero agrega los productos, con su receta y precio de venta.</string>
+    <plurals name="rapor_belum_lengkap">
+        <item quantity="one">Primero completa %1$d producto</item>
+        <item quantity="many">Primero completa %1$d de productos</item>
+        <item quantity="other">Primero completa %1$d productos</item>
+    </plurals>
+    <string name="rapor_belum_lengkap_isi">Si alguno está incompleto, el promedio de la categoría tampoco sale bien.</string>
+    <string name="rapor_sedikit">Aún no alcanza para comparar</string>
+    <string name="rapor_sedikit_isi">Los productos se comparan cuando se hayan vendido al menos 3.</string>
+    <string name="rapor_harga">Hubo cambios de precio en este rango</string>
+    <string name="rapor_harga_isi">Cambió el precio de %1$s, así que su ganancia se promedia. La comparación vuelve después de %2$d días de venta con el mismo precio.</string>
+    <plurals name="rapor_pendek">
+        <item quantity="one">Solo hay %1$d día de venta</item>
+        <item quantity="many">Solo hay %1$d de días de venta</item>
+        <item quantity="other">Solo hay %1$d días de venta</item>
+    </plurals>
+    <string name="rapor_pendek_isi">Las Estrellas y lo que se vende poco se ven a partir de %1$d días de venta, para incluir dos fines de semana. Abajo ya están las cantidades vendidas y la ganancia.</string>
+    <string name="rapor_sama">Aún no hay una diferencia clara</string>
+    <string name="rapor_sama_isi">Todos los productos se venden igual y dejan la misma ganancia.</string>
+    <string name="cara_ukuran">Tamaño de la burbuja</string>
+    <string name="cara_ukuran_isi">Cuanto más grande, más ganancia total. Las más pequeñas se agrandan un poco para que se lea el nombre. El lugar y el movimiento no significan nada.</string>
+    <string name="cara_laku">Se vende bien</string>
+    <string name="cara_laku_isi">Vende al menos 70%% de lo que le tocaría si todos vendieran igual. Con %1$d productos, el límite es %2$s de todas las porciones, cerca de %3$s porciones.</string>
+    <string name="cara_untung">Mucha ganancia</string>
+    <string name="cara_untung_isi">Su ganancia por porción es al menos el promedio de la categoría, %1$s. Poca ganancia no quiere decir pérdida.</string>
+    <string name="cara_tipis">“Casi” y “podría bajar”</string>
+    <string name="cara_tipis_isi">El número está muy cerca del límite. “Casi Estrella” quiere decir que con un poco más sube; “podría bajar”, que con un poco menos baja.</string>
+    <string name="cara_belum">Lo que no se incluye</string>
+    <string name="cara_belum_isi">La ganancia aún no descuenta la comisión de las apps de entrega, las promos ni los sueldos. El costo usa las recetas y los precios de insumos actuales.</string>
+
+    <!-- Simulación de precio -->
+    <string name="simulasi_terjual">Vendidos: %1$s, del %2$s</string>
+    <string name="simulasi_ket">%1$s. %2$s</string>
+    <string name="antar_judul">Apps de entrega</string>
+    <string name="antar_ket">Para calcular la ganancia después de la comisión de la app. Los números están en tu reporte de socio.</string>
+    <string name="antar_kosong">Sin datos. La ganancia se calcula con el precio de venta completo.</string>
+    <string name="antar_isi">%1$s de los pedidos, comisión de %2$s</string>
+    <string name="antar_bagian">De cada 100 pedidos, ¿cuántos llegan por una app?</string>
+    <string name="antar_bagian_contoh">Puede ser un estimado</string>
+    <string name="antar_potongan">Comisión de la app, en porcentaje</string>
+    <string name="antar_potongan_contoh">Búscala en tu reporte de socio</string>
+    <string name="antar_naik">¿Qué porcentaje más caros son tus precios en la app?</string>
+    <string name="antar_naik_contoh">Déjalo vacío si son iguales</string>
+    <string name="antar_rata">Se aplica por igual a todos los productos, así que es un estimado.</string>
+    <string name="antar_hasil">De un precio de venta de %1$s, recibes en promedio %2$s (estimado)</string>
+    <string name="antar_hapus">No vendo por apps</string>
+    <string name="antar_tersimpan">Comisión de entrega guardada</string>
+    <string name="antar_dihapus">Comisión de entrega eliminada</string>
+    <string name="antar_kurang_bagian">Escribe cuántos pedidos llegan por una app</string>
+    <string name="antar_salah_bagian">Los pedidos por app deben ser entre 1 y 100</string>
+    <string name="antar_kurang_potongan">Escribe la comisión de la app</string>
+    <string name="antar_salah_potongan">La comisión debe ser menor a 100 por ciento</string>
+    <string name="antar_salah_naik">No se entiende la diferencia de precio. Escribe solo el número.</string>
+    <string name="promo_judul">Promo</string>
+    <string name="promo_catat">Registrar promo</string>
+    <string name="promo_ubah">Editar promo</string>
+    <string name="promo_porsi">¿Cuántas porciones se vendieron con precio de promo?</string>
+    <string name="promo_porsi_contoh">Porciones vendidas en total: %1$s</string>
+    <string name="promo_harga">Precio de promo por porción</string>
+    <string name="promo_ket">Complétalo solo si las ventas se registraron con el precio normal. Si el reporte de tu punto de venta ya trae el precio de promo, no hace falta.</string>
+    <string name="promo_hasil">El precio promedio queda en %1$s</string>
+    <string name="promo_kurang_porsi">Primero escribe cuántas porciones</string>
+    <string name="promo_kurang_harga">Primero escribe el precio de promo</string>
+    <string name="promo_lebih">Solo se vendieron: %1$s</string>
+    <string name="promo_hapus">Sin promo</string>
+    <string name="promo_tersimpan">Promo guardada</string>
+    <string name="promo_dihapus">Promo eliminada</string>
+    <string name="menu_pindah">La evaluación compara productos de la misma categoría. Si pasas este de %1$s a %2$s, pueden cambiar los resultados de otros productos en las dos categorías.</string>
+    <string name="simulasi_bersih">Precio que recibes</string>
+    <string name="simulasi_bersih_ket">De un precio de venta de %1$s, después de promos y comisión de apps</string>
+    <string name="simulasi_untung">Ganancia por porción</string>
+    <string name="simulasi_rugi">Pérdida por porción</string>
+    <string name="simulasi_rata">Promedio de la categoría: %1$s</string>
+    <string name="simulasi_rasio">Este producto está en %1$d%% del promedio</string>
+    <string name="simulasi_perlu">Aumento para igualar el promedio</string>
+    <string name="simulasi_harga_beda">El precio ahora es %1$s. En este rango todavía es %2$s.</string>
+    <string name="simulasi_arah">Lo que se suele probar</string>
+    <string name="simulasi_arah_andalan">Cuida su porción y su calidad, ofrécelo primero y luego prueba un aumento pequeño de precio.</string>
+    <string name="simulasi_arah_laris">Sube el precio poco a poco o baja el costo de sus insumos.</string>
+    <string name="simulasi_arah_jauh">Primero revisa las cantidades y el costo de sus insumos. Su ganancia está muy por debajo del promedio, así que no basta con subir el precio.</string>
+    <string name="simulasi_arah_untung">Dale un mejor lugar en el menú, recomiéndalo a tus clientes o baja un poco el precio.</string>
+    <string name="simulasi_arah_kurang">Cámbialo por algo parecido, o quítalo si ningún otro producto usa sus insumos.</string>
+    <string name="simulasi_harga">Simular un aumento de precio</string>
+    <string name="simulasi_ketik">O escribe el nuevo precio de venta</string>
+    <string name="simulasi_harga_baru">Nuevo precio de venta</string>
+    <string name="simulasi_aman">Lo mínimo que debes vender para ganar lo mismo</string>
+    <string name="simulasi_aman_naik">Mientras se vendan al menos %1$s porciones (ahora %2$s) en el mismo tiempo, la ganancia total de este producto no baja.</string>
+    <string name="simulasi_aman_turun">Tienen que venderse al menos %1$s porciones (ahora %2$s) en el mismo tiempo para que la ganancia total de este producto no baje.</string>
+    <string name="simulasi_masih_rugi">Cada porción todavía pierde %1$s. Cuanto más se vende, más se pierde.</string>
+    <string name="simulasi_balik_modal">Aquí no ganas ni pierdes.</string>
+    <string name="simulasi_mulai_untung">Con este precio, cada porción empieza a dejar %1$s.</string>
+    <string name="simulasi_catatan">Esto es un cálculo, no un consejo. Ninguna fórmula puede saber cuántos clientes se quedan después de subir el precio. Prueba 2 semanas y revisa la siguiente evaluación.</string>
+
+    <!-- Rango de fechas -->
+    <string name="rentang_judul">Rango de fechas</string>
+    <string name="rentang_data">Hay ventas registradas del %1$s.</string>
+    <plurals name="rentang_hari">
+        <item quantity="one">%1$d día de venta</item>
+        <item quantity="many">%1$d de días de venta</item>
+        <item quantity="other">%1$d días de venta</item>
+    </plurals>
+    <plurals name="rentang_nama">
+        <item quantity="one">Rango de fechas %1$s, %2$d día de venta</item>
+        <item quantity="many">Rango de fechas %1$s, %2$d de días de venta</item>
+        <item quantity="other">Rango de fechas %1$s, %2$d días de venta</item>
+    </plurals>
+    <string name="rentang_ubah">Cambiar rango de fechas</string>
+    <string name="rentang_sebelumnya">Rango anterior</string>
+    <string name="rentang_berikutnya">Rango siguiente</string>
+    <string name="rentang_terakhir">Últimos %1$d días de venta</string>
+    <string name="rentang_bulan_ini">Este mes</string>
+    <string name="rentang_bulan_lalu">Mes pasado</string>
+    <string name="rentang_sendiri">Elegir otras fechas</string>
+    <string name="rentang_kalender">Elegir fechas</string>
+    <string name="rentang_kalender_ket">Toca la fecha de inicio y luego la fecha final.</string>
+    <string name="rentang_tampilkan">Mostrar</string>
+    <string name="rentang_bulan_mundur">Mes anterior</string>
+    <string name="rentang_bulan_maju">Mes siguiente</string>
+    <string name="rentang_mulai">Desde el %1$s</string>
+    <plurals name="rentang_ringkas">
+        <item quantity="one">%1$s, %2$d día de venta</item>
+        <item quantity="many">%1$s, %2$d de días de venta</item>
+        <item quantity="other">%1$s, %2$d días de venta</item>
+    </plurals>
+    <string name="rentang_ketuk_akhir">Ahora toca la fecha final.</string>
+    <string name="rentang_pendek">Lo vendido y la ganancia sí se muestran. La comparación entre productos aparece a partir de %1$d días de venta.</string>
+
+    <!-- Preparación inicial -->
+    <string name="jenis_kopi">Cafetería</string>
+    <string name="jenis_kopi_isi">Café con leche, latte, otras bebidas</string>
+    <string name="jenis_kafe">Cafetería con comida</string>
+    <string name="jenis_kafe_isi">Bebidas y comida ligera</string>
+    <string name="jenis_resto">Restaurante o comedor</string>
+    <string name="jenis_resto_isi">Arroz, guarniciones, pollo por pieza</string>
+    <string name="jenis_bakeri">Panadería</string>
+    <string name="jenis_bakeri_isi">Pan y pasteles</string>
+    <string name="jenis_lain">Otro tipo</string>
+    <string name="jenis_lain_isi">¿No está en la lista? Escríbelo tú</string>
+    <string name="setup_nanti">Después</string>
+    <string name="setup_langkah">Paso %1$d de %2$d</string>
+    <string name="setup_tersimpan">Guardado. Sigue cuando quieras desde Inicio.</string>
+    <string name="setup_jenis">¿Qué tipo de negocio tienes?</string>
+    <string name="setup_jenis_ket">Así Kloply prepara productos de ejemplo que te sirvan. Después puedes cambiar todo.</string>
+    <string name="setup_jenis_lain">Tu tipo de negocio</string>
+    <string name="setup_jenis_lain_contoh">Ejemplo: casa de té, juguería, puesto de comida</string>
+    <string name="setup_jenis_lain_ket">El menú empieza vacío. Tú agregas los productos y los insumos.</string>
+    <string name="setup_boleh_nanti">El nombre y la hora de abajo puedes ponerlos después.</string>
+    <string name="setup_nama">Nombre del negocio</string>
+    <string name="setup_nama_contoh">Ejemplo: Café La Sombra</string>
+    <string name="setup_jam">Hora del conteo, normalmente después del cierre</string>
+    <string name="setup_jam_pilih">Elegir hora</string>
+    <string name="setup_jam_ket">Usa la hora de este teléfono, %1$s. ¿Abres las 24 horas? Elige la hora más tranquila.</string>
+    <string name="setup_jam_dini">Las ventas antes de las %1$s cuentan para el día anterior.</string>
+    <string name="setup_jam_judul">Hora del conteo</string>
+    <string name="setup_jam_sheet">Elige una hora que puedas cumplir cada vez que cuentes.</string>
+    <string name="setup_kurang_jenis">Primero elige tu tipo de negocio</string>
+    <string name="setup_kurang_jenis_lain">Primero escribe tu tipo de negocio</string>
+    <string name="setup_kurang_nama">Primero escribe el nombre de tu negocio</string>
+    <string name="setup_kurang_hari">Primero elige de qué día son las ventas</string>
+    <string name="setup_belum_dicatat">Nunca las he registrado</string>
+    <string name="setup_belum_dicatat_ket">No pasa nada. Al terminar esta preparación, anota cada día lo que vendes en la pestaña Registro.</string>
+    <string name="setup_resep">Receta de %1$s</string>
+    <string name="setup_resep_pertama">La receta de tu primer producto</string>
+    <string name="setup_resep_perkiraan">Son cantidades de ejemplo, solo un estimado. Ajústalas a como lo haces tú.</string>
+    <string name="setup_ganti_menu">Cambiar producto</string>
+    <string name="setup_ganti_judul">¿Qué receta primero?</string>
+    <string name="setup_ganti_ket">Elige el producto cuyas cantidades conozcas mejor.</string>
+    <string name="setup_lewati">Saltar por ahora</string>
+    <string name="setup_harga">¿Cuánto pagas por estos insumos?</string>
+    <string name="setup_harga_ket">Escríbelo como en la nota de compra. ¿No te acuerdas? Déjalo vacío y por ahora el resultado se muestra en cantidades.</string>
+    <string name="setup_harga_satu">Precio por %1$s</string>
+    <string name="setup_harga_isi">Precio por %1$s, trae %2$s</string>
+    <string name="setup_harga_contoh">Ejemplo: %1$s</string>
+    <string name="setup_harga_kosong">Sin precio</string>
+    <string name="setup_kemasan_lain">Lo compro en otro paquete</string>
+    <string name="setup_lihat_hasil">Ver resultado</string>
+    <string name="roda_jam">Hora</string>
+    <string name="roda_menit">Minuto</string>
+    <string name="hasil_jual">Ventas del %1$s</string>
+    <string name="hasil_resep">Tu receta está guardada</string>
+    <string name="hasil_siap">Todo listo para contar</string>
+    <string name="hasil_seharusnya">Para %1$s debió usarse: %2$s.</string>
+    <string name="hasil_dan">" y "</string>
+    <string name="hasil_dari">Porciones vendidas: %1$s</string>
+    <string name="hasil_dari_perkiraan">Porciones vendidas: %1$s. Las cantidades todavía son un estimado.</string>
+    <plurals name="hasil_tercatat">
+        <item quantity="one">Ventas registradas: %1$s, de %2$d producto.</item>
+        <item quantity="many">Ventas registradas: %1$s, de %2$d de productos.</item>
+        <item quantity="other">Ventas registradas: %1$s, de %2$d productos.</item>
+    </plurals>
+    <string name="hasil_isi_resep">Completa las cantidades de un producto para que Kloply calcule lo que debió usarse.</string>
+    <string name="hasil_tanpa_jual">Tu primer conteo será el inventario inicial.</string>
+
+    <!-- Traer ventas del punto de venta, de una foto o de notas -->
+    <string name="impor_dari_file">De un archivo de ventas</string>
+    <string name="impor_dari_foto">De una foto</string>
+    <string name="impor_dari_catatan">Pegar notas de WhatsApp</string>
+    <string name="impor_membaca">Leyendo tu archivo</string>
+    <string name="impor_membaca_catatan">Leyendo tus notas</string>
+    <string name="impor_membaca_foto">Leyendo tu foto</string>
+    <string name="impor_membaca_foto_ket">Se lee en este teléfono. La foto no se envía a ningún lado.</string>
+    <string name="impor_foto_judul">Leer de una foto</string>
+    <string name="impor_foto_ket">Una foto del reporte que muestre los nombres de los productos y cuánto se vendió.</string>
+    <string name="impor_foto_saran">Lo más fácil de leer es una captura de pantalla de tu punto de venta. Si tomas foto de una pantalla o un ticket, acércate, ponte derecho y busca buena luz.</string>
+    <string name="impor_foto_lain">Usar otra foto</string>
+    <string name="impor_foto_banding">Primero compara con la foto. Los números de las fotos pueden leerse mal.</string>
+    <string name="impor_foto_lihat">Ver la foto</string>
+    <string name="impor_foto_laporan">Foto de tu reporte</string>
+    <string name="impor_foto_potongan">Parte de la foto con %1$s</string>
+    <string name="impor_samar">Revisa los números</string>
+    <string name="impor_samar_ket">Estos números no se ven claros en la foto. Compáralos con la parte que se muestra.</string>
+    <string name="impor_samar_beres">Todos los números revisados.</string>
+    <string name="impor_isi_angka">Escribir número</string>
+    <string name="impor_sudah_benar">Correcto</string>
+    <string name="impor_file_lain">Elegir otro archivo</string>
+    <string name="impor_ketik">Escribir cantidades</string>
+    <string name="impor_betulkan">Corregir</string>
+    <string name="impor_tempel_judul">Pega tus notas</string>
+    <string name="impor_tempel_ket">Copia el mensaje con el resumen desde WhatsApp y pégalo aquí. Kloply busca los nombres de los productos y las cantidades.</string>
+    <string name="impor_tempel_label">Notas de ventas</string>
+    <string name="impor_tempel_contoh">Ejemplo:\ncapuchino 41\nlatte 18, americano 12</string>
+    <string name="impor_tempel_baca">Pegar y leer</string>
+    <string name="impor_baca">Leer notas</string>
+    <string name="impor_papan_kosong">Aún no has copiado nada</string>
+    <string name="impor_kolom_judul">¿Cuál es la cantidad vendida?</string>
+    <string name="impor_kolom_ket">Tu reporte tiene varias columnas de números. Elige una sola vez y se usará también en los próximos reportes.</string>
+    <string name="impor_kolom_ke">Columna %1$d</string>
+    <string name="impor_ganti_kolom">Cambiar columna</string>
+    <string name="impor_cek_judul">¿Está bien?</string>
+    <plurals name="impor_terbaca">
+        <item quantity="one">Se leyó %1$d nombre. Toca una fila para corregirla.</item>
+        <item quantity="many">Se leyeron %1$d de nombres. Toca una fila para corregirla.</item>
+        <item quantity="other">Se leyeron %1$d nombres. Toca una fila para corregirla.</item>
+    </plurals>
+    <plurals name="impor_terbaca_tanggal">
+        <item quantity="one">Se leyó %1$d nombre del %2$s. Toca una fila para corregirla.</item>
+        <item quantity="many">Se leyeron %1$d de nombres del %2$s. Toca una fila para corregirla.</item>
+        <item quantity="other">Se leyeron %1$d nombres del %2$s. Toca una fila para corregirla.</item>
+    </plurals>
+    <string name="impor_beda_total">El total del reporte es de %1$s porciones, pero se leyeron %2$s. Revisa las filas otra vez.</string>
+    <string name="impor_kembali">Porciones canceladas o con reembolso: %1$s. ¿Ya estaban preparadas?</string>
+    <string name="impor_belum_dibuat">Sin preparar</string>
+    <string name="impor_sudah_dibuat">Ya preparadas</string>
+    <string name="impor_belum_dibuat_ket">No se usaron insumos, así que esas porciones se descuentan.</string>
+    <string name="impor_sudah_dibuat_ket">Los insumos ya se usaron, así que esas porciones sí cuentan.</string>
+    <string name="impor_perlu">Por relacionar</string>
+    <plurals name="impor_perlu_ket">
+        <item quantity="one">%1$d nombre aún no está en tu menú. Lo que no respondas se guarda, pero todavía no cuenta.</item>
+        <item quantity="many">%1$d de nombres aún no están en tu menú. Los que no respondas se guardan, pero todavía no cuentan.</item>
+        <item quantity="other">%1$d nombres aún no están en tu menú. Los que no respondas se guardan, pero todavía no cuentan.</item>
+    </plurals>
+    <string name="impor_perlu_beres">Todos los nombres están resueltos.</string>
+    <plurals name="impor_semua_baru">
+        <item quantity="one">Agregar %1$d nombre como producto nuevo</item>
+        <item quantity="many">Agregar %1$d de nombres como productos nuevos</item>
+        <item quantity="other">Agregar %1$d nombres como productos nuevos</item>
+    </plurals>
+    <string name="impor_cocok">Coinciden</string>
+    <string name="impor_sisa">No cuentan</string>
+    <plurals name="impor_sisa_lagi">
+        <item quantity="one">y %1$d fila más</item>
+        <item quantity="many">y %1$d de filas más</item>
+        <item quantity="other">y %1$d filas más</item>
+    </plurals>
+    <string name="impor_ringkas">Porciones que cuentan: %1$s</string>
+    <string name="impor_ringkas_tahan">Porciones que cuentan: %1$s; por relacionar: %2$s</string>
+    <string name="impor_ringkas_kosong">Porciones que cuentan: %1$s; productos sin número: %2$d</string>
+    <string name="impor_kurang_isi">Aún no hay nada que guardar</string>
+    <string name="impor_kurang_tanggal">Primero elige la fecha de las ventas</string>
+    <string name="impor_kurang_menu">Primero elige una opción</string>
+    <string name="impor_tanggal">¿De qué fecha son las ventas?</string>
+    <string name="impor_tanggal_sisa">Algunas filas no tienen fecha. ¿De qué fecha son?</string>
+    <string name="impor_tanggal_ket">Toca una fecha. Si el resumen es de varios días, toca también la fecha final.</string>
+    <string name="impor_tanggal_satu">Toca una fecha.</string>
+    <string name="impor_tanggal_akhir">Toca la fecha final si el resumen es de varios días</string>
+    <string name="impor_pakai_tanggal">Usar esta fecha</string>
+    <string name="impor_masuk">Va a %1$s</string>
+    <string name="impor_jadi_baru">Será un producto nuevo</string>
+    <string name="impor_diabaikan">No es un producto, no cuenta</string>
+    <string name="impor_mungkin">¿Quizá %1$s?</string>
+    <string name="impor_asing">Aún no está en tu menú</string>
+    <string name="impor_kurung">Tiene una nota: %1$s</string>
+    <string name="impor_pilih_menu">Elegir producto</string>
+    <string name="impor_pilih_lain">Elegir otro</string>
+    <string name="impor_ya_cocok">Sí, coincide</string>
+    <string name="impor_menu_baru">Producto nuevo</string>
+    <string name="impor_menu_baru_ket">El nombre se agrega a tu menú</string>
+    <string name="impor_bukan_menu">No es un producto</string>
+    <string name="impor_bukan_menu_ket">No cuenta y no se vuelve a preguntar</string>
+    <string name="impor_atau_menu">O súmalo a un producto que ya existe</string>
+    <string name="impor_jumlah">Cantidad vendida</string>
+    <string name="impor_di_laporan">En el reporte: %1$s</string>
+    <string name="impor_ragu_rupiah">%1$s se tomó como dinero, no como cantidad</string>
+    <string name="impor_ragu_besar">El número es grande. ¿Son porciones o dinero?</string>
+    <string name="impor_ragu_dua">Esta fila tiene dos números. Se usa %1$s.</string>
+    <string name="impor_ragu_bulat">Decía %1$s, se redondeó a %2$s</string>
+    <string name="impor_ragu_jumlah">Aparece más de una vez, sumado da %1$s</string>
+    <string name="impor_ragu_samar">El número no se ve claro</string>
+    <string name="impor_ragu_kosong">El número no se puede leer</string>
+    <string name="impor_bentrok_ket">Los registros reemplazados se eliminan para no contar la misma fecha dos veces.</string>
+    <string name="impor_lewati">Omitir esa fecha</string>
+    <string name="impor_tersimpan">Ventas del %1$s guardadas, porciones: %2$s</string>
+    <string name="impor_tersimpan_tahan">Ventas del %1$s guardadas. Porciones por relacionar: %2$s.</string>
+    <string name="impor_belum_disimpan">Lo que se leyó aún no está guardado</string>
+    <string name="impor_tertinggal">Relacionar nombres del menú</string>
+    <plurals name="impor_tertinggal_baris">
+        <item quantity="one">%1$d nombre, porciones que aún no cuentan: %2$s</item>
+        <item quantity="many">%1$d de nombres, porciones que aún no cuentan: %2$s</item>
+        <item quantity="other">%1$d nombres, porciones que aún no cuentan: %2$s</item>
+    </plurals>
+    <string name="impor_tertinggal_ket">Las ventas ya están guardadas. En cuanto relaciones los nombres, empiezan a contar.</string>
+    <plurals name="impor_nama_beres">
+        <item quantity="one">%1$d nombre relacionado</item>
+        <item quantity="many">%1$d de nombres relacionados</item>
+        <item quantity="other">%1$d nombres relacionados</item>
+    </plurals>
+    <plurals name="impor_banyak_hari">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d de días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="impor_lihat_hari">Toca una fecha para verla o editarla.</string>
+
+    <!-- Lectura por internet -->
+    <string name="bantu_baca">Leer por internet</string>
+    <string name="bantu_judul">¿Leer el reporte por internet?</string>
+    <string name="bantu_ket">Los reportes que este teléfono no reconoce se envían a la IA de OpenAI para leerlos. Tú revisas el resultado antes de guardar.</string>
+    <string name="bantu_isi_file">En archivos y notas, primero se quitan los teléfonos, los correos y las columnas con nombres de personas.</string>
+    <string name="bantu_isi_foto">Las fotos se envían completas, con los nombres de personas que se vean en ellas.</string>
+    <string name="bantu_isi_simpan">OpenAI puede guardarlo hasta 30 días para prevenir el mal uso, y no lo usa para entrenar su IA. El servidor de Kloply no guarda el contenido.</string>
+    <string name="bantu_isi_berikutnya">Una vez que aceptes, otros reportes difíciles de leer también se envían sin preguntar. Puedes desactivarlo en la pestaña Más.</string>
+    <string name="bantu_contoh">Lo que se envía, por ejemplo:</string>
+    <string name="bantu_setuju_baca">Aceptar y leer</string>
+    <string name="bantu_setuju">Aceptar</string>
+    <string name="bantu_masuk">Primero inicia sesión con tu cuenta. Tu reporte sigue abierto.</string>
+    <string name="bantu_membaca">Leyendo tu reporte por internet</string>
+    <string name="bantu_membaca_ket">Después revisas el resultado.</string>
+    <string name="bantu_lambat">Sigue leyendo. Los reportes largos tardan más.</string>
+    <string name="bantu_foto_dulu">Primero se lee en este teléfono.</string>
+    <string name="bantu_banding">Leído por internet. Primero compáralo con tu reporte.</string>
+    <string name="bantu_beda">Este número no está en tu reporte</string>
+    <string name="bantu_beda_ket">Los números no coinciden con lo escrito. Primero compáralos.</string>
+    <string name="bantu_tertulis">Dice: %1$s</string>
+    <string name="bantu_gagal_sambungan">Tu reporte aún no se leyó</string>
+    <string name="bantu_gagal_sambungan_ket">Se cortó la conexión a internet. Prueba otra vez o escribe las cantidades por producto.</string>
+    <string name="bantu_gagal_jatah">Ya usaste las lecturas de hoy</string>
+    <string name="bantu_gagal_jatah_ket">Puedes leer por internet 10 veces al día. Prueba mañana o escribe las cantidades por producto.</string>
+    <string name="bantu_gagal_tutup">La lectura por internet no está disponible ahora</string>
+    <string name="bantu_gagal_tutup_ket">Prueba otra vez en un momento o escribe las cantidades por producto.</string>
+    <string name="impor_pdf_banding">Primero compara con el reporte. Los números de los PDF pueden leerse mal.</string>
+    <string name="impor_pdf_lihat">Ver el reporte</string>
+    <string name="impor_pdf_laporan">Tu reporte</string>
+    <string name="impor_samar_ket_pdf">Estos números no se ven claros. Compáralos con la parte del reporte que se muestra.</string>
+    <string name="lain_baca">Leer reportes por internet</string>
+    <string name="lain_baca_aktif">los reportes difíciles de leer se envían a OpenAI</string>
+    <string name="lain_baca_mati">todos los reportes se leen solo en este teléfono</string>
+
+    <!-- Cuando no se puede leer -->
+    <string name="impor_gagal_foto">La foto no se ve bien para leerla</string>
+    <string name="impor_gagal_foto_ket">Tómala otra vez de cerca, derecha y con buena luz. Lo más fácil de leer es una captura de pantalla de tu punto de venta.</string>
+    <string name="impor_gagal_foto_buka">Esta foto no se puede abrir</string>
+    <string name="impor_gagal_foto_buka_ket">Prueba con otra foto. Si sigue igual, libera un poco de espacio en tu teléfono.</string>
+    <string name="impor_gagal_besar">Este archivo es demasiado grande</string>
+    <string name="impor_gagal_besar_ket">Descarga un reporte de menos días, por ejemplo una semana.</string>
+    <string name="impor_gagal_jenis">Este tipo de archivo aún no se puede leer</string>
+    <string name="impor_gagal_jenis_ket">Elige un reporte de Excel, CSV, PDF o Word de tu punto de venta.</string>
+    <string name="impor_gagal_rusak">Este archivo está incompleto</string>
+    <string name="impor_gagal_rusak_ket">Quizá se cortó la descarga. Descarga el reporte otra vez.</string>
+    <string name="impor_gagal_kunci">Este archivo tiene contraseña</string>
+    <string name="impor_gagal_kunci_ket">Descarga el reporte sin contraseña y elígelo otra vez.</string>
+    <string name="impor_gagal_kosong">Este reporte no tiene ventas</string>
+    <string name="impor_gagal_kosong_ket">Elige fechas que tengan ventas y descárgalo otra vez.</string>
+    <string name="impor_gagal_menu">No se encontraron nombres ni cantidades</string>
+    <string name="impor_gagal_menu_ket">Usa un reporte que muestre cuánto se vendió de cada producto, no solo el total de dinero.</string>
+    <string name="impor_gagal_buka">Este archivo no se puede abrir</string>
+    <string name="impor_gagal_buka_ket">Si el archivo está en internet, primero descárgalo al teléfono y elígelo otra vez.</string>
+    <string name="lapor_belum_cocok">Aún no cuentan porque falta relacionar los nombres: %1$s</string>
+
+    <!-- Resultado de la preparación -->
+    <string name="hasil_tanpa_jual_ket">La diferencia se puede calcular cuando también registres lo que vendes.</string>
+    <string name="hasil_modal">Costo por porción</string>
+    <string name="hasil_dari_harga">%1$s del precio de venta</string>
+    <plurals name="hasil_harga_kurang">
+        <item quantity="one">Falta %1$d precio</item>
+        <item quantity="many">Faltan %1$d de precios</item>
+        <item quantity="other">Faltan %1$d precios</item>
+    </plurals>
+    <string name="hasil_belum_resep">Aún sin receta</string>
+    <string name="hasil_berikutnya">Tu primer conteo</string>
+    <plurals name="hasil_ajakan">
+        <item quantity="one">%1$s, cuenta %2$d insumo, aprox. %3$d min. Registra lo que vendes hasta el %4$s y vuelve a contar. Después verás tu primera diferencia.</item>
+        <item quantity="many">%1$s, cuenta %2$d de insumos, aprox. %3$d min. Registra lo que vendes hasta el %4$s y vuelve a contar. Después verás tu primera diferencia.</item>
+        <item quantity="other">%1$s, cuenta %2$d insumos, aprox. %3$d min. Registra lo que vendes hasta el %4$s y vuelve a contar. Después verás tu primera diferencia.</item>
+    </plurals>
+    <string name="hasil_tanpa_bahan">Escribe los insumos más caros en la receta de un producto y cuéntalos. Vuelve a contar una semana después y verás tu primera diferencia.</string>
+    <string name="hasil_kapan_saja">Cuando quieras</string>
+    <string name="hasil_beranda">Ir a Inicio</string>
+    <string name="kapan_hari_ini">Hoy, %1$s</string>
+    <string name="kapan_besok">Mañana, %1$s</string>
+    <string name="baru_lanjutkan">Continuar preparación</string>
+    <string name="baru_lanjutkan_ket">Lo que escribiste está guardado. También puedes contar el inventario ya y dejar lo demás para después.</string>
+    <string name="baru_lanjutkan_tombol">Continuar</string>
+    <string name="baru_terputus">Tu conteo quedó a medias</string>
+    <string name="baru_hitung">Haz tu primer conteo de inventario</string>
+    <string name="baru_kapan">La primera diferencia aparece después de dos conteos. La gráfica, después de tres reportes.</string>
+    <string name="baru_contoh">Ver un reporte de ejemplo</string>
+    <string name="baru_tutup_contoh">Cerrar ejemplo</string>
+
+    <!-- Más -->
+    <string name="lain_ket">Negocio, apariencia y datos</string>
+    <string name="lain_belum">Sin completar</string>
+    <string name="lengkapi_judul">Completa los datos de tu negocio</string>
+    <string name="lengkapi_ket">El nombre sale en las tarjetas de reporte. La hora sirve para programar el próximo conteo.</string>
+    <string name="lengkapi_ket_nama">El nombre sale en Inicio y en las tarjetas de reporte.</string>
+    <string name="lengkapi_ket_jam">Sirve para programar el próximo conteo.</string>
+    <string name="ajak_judul">Haz una copia de tus registros</string>
+    <string name="ajak_isi">Por ahora tus registros solo están en este teléfono. Con una cuenta, todo vuelve si pierdes o cambias el teléfono. Solo necesitas un correo.</string>
+    <string name="ajak_masuk">Entrar con correo</string>
+    <string name="lengkapi_nanti">No, gracias</string>
+    <string name="lain_jam">Hora del conteo</string>
+    <string name="lain_jam_hari">Cada %1$s, %2$s</string>
+    <string name="lain_jam_belum">Sin elegir</string>
+    <string name="lain_ingat">Recordatorio de conteo</string>
+    <string name="lain_ingat_aktif">una vez a su hora y otra al día siguiente si falta contar</string>
+    <string name="lain_ingat_mati">sin notificaciones</string>
+    <string name="lain_ingat_tertahan">las notificaciones de Kloply están desactivadas en el teléfono. Toca para abrir los ajustes.</string>
+    <string name="lain_kabari">Avisos de conteos</string>
+    <string name="lain_kabari_aktif">una notificación cuando llega un conteo, puede tardar 15 minutos o más</string>
+    <string name="kabar_judul">Llegó un conteo de tu equipo</string>
+    <string name="kabar_isi">Ábrelo para revisarlo y aprobarlo.</string>
+    <string name="ingat_judul">Hora de contar el inventario</string>
+    <plurals name="ingat_isi">
+        <item quantity="one">Hay %1$d insumo por contar.</item>
+        <item quantity="many">Hay %1$d de insumos por contar.</item>
+        <item quantity="other">Hay %1$d insumos por contar.</item>
+    </plurals>
+    <string name="lain_nama_ket">Sale en Inicio y en el nombre de los archivos exportados.</string>
+    <string name="lain_nama_jadi">El negocio ahora se llama %1$s</string>
+    <string name="lain_jenis">Tipo de negocio</string>
+    <string name="lain_jenis_ket">El menú y las recetas que ya completaste no cambian.</string>
+    <string name="lain_jenis_contoh">También se cambian los productos de ejemplo que no hayas tocado.</string>
+    <string name="lain_jenis_hapus">También se eliminan los productos de ejemplo que no hayas tocado.</string>
+    <string name="lain_jenis_jadi">Tipo de negocio: %1$s</string>
+    <string name="lain_jam_jadi">Nueva hora del conteo: %1$s</string>
+    <string name="lain_batas">Límite de diferencia grande</string>
+    <string name="lain_batas_isi">%1$s por reporte</string>
+    <string name="lain_batas_awal">%1$s, un número inicial de Kloply</string>
+    <string name="lain_batas_ket">Un insumo se marca con Diferencia grande cuando su diferencia está muy por encima de lo habitual y vale al menos esto. Empieza después de los primeros cuatro reportes.</string>
+    <string name="lain_batas_label">Límite por reporte</string>
+    <string name="lain_batas_contoh">Ejemplo: %1$s</string>
+    <string name="lain_batas_kurang">Primero escribe el límite</string>
+    <string name="lain_batas_angka">El límite no puede ser 0</string>
+    <string name="lain_batas_besar">Este límite es muy alto, así que casi ningún insumo se marcará.</string>
+    <string name="lain_batas_kembali">Usar el número inicial, %1$s</string>
+    <string name="lain_batas_jadi">El límite de diferencia grande ahora es %1$s</string>
+    <string name="lain_tampilan">Apariencia y sonido</string>
+    <string name="lain_mode">Modo oscuro</string>
+    <string name="lain_mode_terang">apariencia clara</string>
+    <string name="lain_mode_gelap">apariencia oscura</string>
+    <string name="lain_suara">Sonidos</string>
+    <string name="lain_suara_aktif">siguen el volumen multimedia, en silencio si el teléfono lo está</string>
+    <string name="lain_suara_getar_saja">no se oyen, tu teléfono está en modo vibración</string>
+    <string name="lain_suara_senyap">no se oyen, tu teléfono está en silencio</string>
+    <string name="lain_suara_nol">no se oyen, el volumen multimedia está en cero</string>
+    <string name="lain_suara_musik">en silencio mientras tu teléfono reproduce música</string>
+    <string name="lain_suara_mati">app sin sonidos</string>
+    <string name="lain_gerak">Reducir animaciones</string>
+    <string name="lain_gerak_aktif">las pantallas cambian sin movimiento</string>
+    <string name="lain_gerak_mati">movimiento normal</string>
+    <string name="lain_gerak_hp">sigue los ajustes del teléfono</string>
+    <string name="lain_getar">Vibración</string>
+    <string name="lain_getar_aktif">vibración suave con cada acción</string>
+    <string name="lain_getar_hp">sigue los ajustes del teléfono</string>
+    <string name="lain_getar_hemat">no se siente, tu teléfono está ahorrando batería</string>
+    <string name="lain_getar_mati">app sin vibración</string>
+    <string name="lain_kaca">Efecto de vidrio</string>
+    <string name="lain_kaca_aktif">tarjetas translúcidas</string>
+    <string name="lain_kaca_mati">tarjetas de color liso</string>
+    <string name="lain_bahasa">Idioma</string>
+    <string name="lain_bahasa_ket">Los registros y los nombres que escribiste no se traducen.</string>
+
+    <!-- Datos y archivos -->
+    <string name="lain_data">Datos</string>
+    <string name="lain_data_ket">Todos tus registros están solo en este teléfono. Guarda una copia de vez en cuando, por si el teléfono se pierde o se daña.</string>
+    <string name="lain_ekspor">Exportar datos</string>
+    <string name="lain_ekspor_isi">Guardar los registros en un archivo de Excel</string>
+    <string name="impor_kloply">Este archivo se exportó de Kloply</string>
+    <string name="impor_kloply_ket">Contiene registros de Kloply, no un reporte de ventas. Si este es tu teléfono nuevo, cárgalo para recuperar tus registros.</string>
+    <string name="impor_kloply_lihat">Ver contenido</string>
+    <string name="lain_masukkan">Cargar archivo exportado</string>
+    <string name="lain_masukkan_isi">Recuperar registros de un archivo de Excel de Kloply</string>
+    <string name="masukkan_membaca">Leyendo archivo…</string>
+    <string name="masukkan_dibuat">creado el %1$s</string>
+    <string name="masukkan_banding">%1$s en el archivo, %2$s en el teléfono</string>
+    <string name="masukkan_bahan">Insumos</string>
+    <string name="masukkan_ganti">Reemplazar lo de este teléfono</string>
+    <string name="masukkan_pakai">Cargar</string>
+    <string name="masukkan_akibat">Todos los registros de este teléfono se reemplazan con los del archivo, incluido un conteo sin terminar. El archivo no trae fotos.</string>
+    <string name="masukkan_foto">El archivo no trae fotos, así que no se recuperan.</string>
+    <string name="masukkan_jadi">El archivo ya está cargado</string>
+    <string name="masukkan_bukan">No se reconoce este archivo. Elige un archivo de Excel creado con Exportar datos en Kloply.</string>
+    <string name="masukkan_lebih_baru">Este archivo se creó con una versión más nueva de Kloply. Primero actualiza Kloply en este teléfono desde Play Store.</string>
+    <string name="masukkan_gagal">El archivo no se puede abrir. Primero guárdalo en este teléfono y elígelo otra vez.</string>
+    <string name="masukkan_penuh">El archivo no se cargó. Los registros de este teléfono no cambiaron. Libera un poco de espacio y prueba otra vez.</string>
+    <string name="ekspor_salinan">Copia de Kloply</string>
+    <string name="ekspor_salinan_ket">Copia completa de tus registros para volver a cargarlos en Kloply. No la modifiques. Elimina esta hoja si el archivo es para otra persona.</string>
+
+    <!-- Tarjeta para WhatsApp -->
+    <string name="kartu_judul">Tarjeta de WhatsApp</string>
+    <string name="kartu_ket">Reporte del %1$s. Después eliges a quién enviarla.</string>
+    <string name="kartu_kirim">Enviar por WhatsApp</string>
+    <string name="kartu_proses">Creando tarjeta…</string>
+    <string name="kartu_gagal">No se pudo crear la tarjeta. Libera un poco de espacio en el teléfono y prueba otra vez.</string>
+    <string name="kartu_pemilik">Versión del dueño</string>
+    <string name="kartu_pemilik_ket">Con montos de dinero. Para ti o tu socio.</string>
+    <string name="kartu_tim">Versión del equipo</string>
+    <string name="kartu_tim_ket">Sin montos de dinero. Para el grupo del equipo.</string>
+    <string name="kartu_isi">Contenido de la tarjeta: %1$s</string>
+    <string name="kartu_waktu">%1$s\u00A0%2$s</string>
+    <string name="kartu_nomor">%1$d.</string>
+    <string name="kartu_hilang">Insumos perdidos</string>
+    <string name="kartu_cek_bareng">Para revisar entre todos</string>
+    <string name="kartu_pas">Todos los insumos cuadran</string>
+    <string name="kartu_tidak_lebih">Ningún insumo pasó de lo que piden las recetas</string>
+    <string name="kartu_terima_kasih">Gracias por medir con cuidado.</string>
+    <string name="kartu_sementara">Números provisionales: faltan ventas o recetas por completar.</string>
+    <string name="kartu_merek">Revisado con Kloply</string>
+    <string name="ekspor_ket">Un archivo de Excel con tus registros, para abrir en el teléfono o la computadora.</string>
+    <string name="ekspor_catatan_file">El archivo se puede volver a cargar en Kloply, por ejemplo en un teléfono nuevo. Lo que cambies en Excel no se carga.</string>
+    <string name="ekspor_bagikan">Compartir archivo</string>
+    <string name="ekspor_simpan">Guardar en este teléfono</string>
+    <string name="ekspor_proses">Creando archivo…</string>
+    <string name="ekspor_judul">Compartir registros del negocio</string>
+    <string name="ekspor_tersimpan">Archivo guardado</string>
+    <string name="ekspor_gagal">No se pudo crear el archivo. Libera un poco de espacio en el teléfono y prueba otra vez.</string>
+    <string name="ekspor_tanpa_aplikasi">Este teléfono no tiene una app para eso. Prueba la otra opción.</string>
+    <string name="ekspor_hitungan">Conteos</string>
+    <string name="ekspor_catatan">Compras y merma</string>
+    <string name="ekspor_penjualan">Ventas</string>
+    <string name="ekspor_menu">Menú y recetas</string>
+    <string name="ekspor_harga">Precios de insumos</string>
+    <string name="ekspor_contoh">Ejemplo de Kloply</string>
+    <string name="ekspor_buatan">Preparación propia</string>
+    <string-array name="ekspor_kolom_hitungan">
+        <item>Fecha del conteo</item>
+        <item>Ventas hasta</item>
+        <item>Insumo</item>
+        <item>Cantidad</item>
+        <item>Paquete</item>
+        <item>Contenido por paquete</item>
+        <item>Unidad</item>
+        <item>Precio por paquete (%1$s)</item>
+    </string-array>
+    <string-array name="ekspor_kolom_catatan">
+        <item>Fecha</item>
+        <item>Tipo</item>
+        <item>Nombre</item>
+        <item>Cantidad</item>
+        <item>Unidad</item>
+        <item>Valor (%1$s)</item>
+    </string-array>
+    <string name="ekspor_belum_cocok">Sin relacionar con un producto</string>
+    <string-array name="ekspor_kolom_penjualan">
+        <item>Desde</item>
+        <item>Hasta</item>
+        <item>Producto</item>
+        <item>Vendido (porciones)</item>
+        <item>Precio de venta (%1$s)</item>
+        <item>Notas</item>
+    </string-array>
+    <string-array name="ekspor_kolom_menu">
+        <item>Producto</item>
+        <item>Categoría</item>
+        <item>Precio de venta (%1$s)</item>
+        <item>Insumo</item>
+        <item>Cantidad</item>
+        <item>Unidad</item>
+        <item>Para cuántas porciones</item>
+        <item>Notas</item>
+    </string-array>
+    <string-array name="ekspor_kolom_harga">
+        <item>Insumo</item>
+        <item>Paquete</item>
+        <item>Contenido por paquete</item>
+        <item>Unidad</item>
+        <item>Precio por paquete (%1$s)</item>
+        <item>Rendimiento (%)</item>
+        <item>Notas</item>
+    </string-array>
+
+    <!-- Cuenta -->
+    <string name="akun_judul">Cuenta</string>
+    <string name="akun_belum">Sin sesión, los registros solo están en este teléfono</string>
+    <string name="masuk_judul">Entra a Kloply</string>
+    <string name="masuk_isi">Tus registros tendrán una copia de seguridad y los recuperas si cambias de teléfono. Kloply también funciona sin cuenta.</string>
+    <string name="masuk_email">Correo</string>
+    <string name="masuk_email_contoh">Ejemplo: nombre@gmail.com</string>
+    <string name="masuk_daftar">¿Aún no tienes cuenta? Se hace igual. Tu cuenta se crea cuando el código sea correcto.</string>
+    <string name="masuk_data">Lo que se envía al servidor de Kloply: correo, nombre del negocio, menú, recetas, precios, ventas, compras, merma, conteos, notas del equipo, historial de cambios y ajustes de tu negocio. Otros usuarios no pueden verlo, excepto los gerentes de sucursal que invites.</string>
+    <string name="masuk_kurang_email">Primero escribe tu correo</string>
+    <string name="masuk_kurang_lengkap">El correo está incompleto</string>
+    <string name="masuk_kirim">Enviar código</string>
+    <string name="masuk_mengirim">Enviando código…</string>
+    <string name="masuk_memeriksa">Revisando código…</string>
+    <string name="masuk_mengirim_ulang">Enviando otra vez…</string>
+    <string name="masuk_menyambung">Preparando la copia…</string>
+    <string name="masuk_lambat">La señal está lenta. Espera un momento, no hace falta tocar otra vez.</string>
+    <string name="masuk_tombol">Entrar</string>
+    <string name="masuk_tertunda">Ya iniciaste sesión, pero aún no se lee tu copia de seguridad. Revisa tu internet y prueba otra vez.</string>
+    <string name="masuk_beres">Ya iniciaste sesión. Los registros de este teléfono también se copian en tu cuenta.</string>
+    <string name="masuk_memilih">Ya iniciaste sesión. Elige en Más qué registros usar.</string>
+    <string name="masuk_menyusul">Ya iniciaste sesión. La copia de seguridad se hará cuando tengas internet.</string>
+    <string name="masuk_kembali">Se recuperaron los registros de %1$s</string>
+    <string name="ganti_email_judul">Cambiar correo</string>
+    <string name="ganti_email_kini">Ahora: %1$s</string>
+    <string name="ganti_email_baru">Correo nuevo</string>
+    <string name="ganti_email_ket">Se envían códigos al correo nuevo y al anterior, así que necesitas poder abrir los dos.</string>
+    <string name="ganti_email_kurang">Primero escribe tu correo nuevo</string>
+    <string name="ganti_email_sama">Ese ya es tu correo</string>
+    <string name="ganti_email_kirim">Enviar códigos</string>
+    <string name="ganti_email_kode_baru">Código del correo nuevo</string>
+    <string name="ganti_email_kode_lama">Código del correo anterior</string>
+    <string name="ganti_email_lanjut">Siguiente</string>
+    <string name="ganti_email_belum">El correo aún no ha cambiado</string>
+    <string name="ganti_email_jadi">El correo de tu cuenta ahora es %1$s</string>
+    <string name="kode_judul">Escribe el código</string>
+    <string name="kode_ket">6 dígitos enviados a\n%1$s</string>
+    <string name="kode_nama">Código de acceso</string>
+    <string name="kode_baca">Código de acceso, 6 dígitos</string>
+    <string name="kode_kurang">Escribe los 6 dígitos de tu correo</string>
+    <string name="kode_tempel">Pegar código</string>
+    <string name="kode_tidak_ada">Aún no has copiado ningún código. Primero cópialo de tu correo.</string>
+    <string name="kode_ulang">Enviar otra vez</string>
+    <plurals name="kode_tunggu">
+        <item quantity="one">Enviar otra vez en %1$d segundo</item>
+        <item quantity="many">Enviar otra vez en %1$d de segundos</item>
+        <item quantity="other">Enviar otra vez en %1$d segundos</item>
+    </plurals>
+    <string name="ganggu_sambungan">Sin conexión. Revisa tu internet y prueba otra vez.</string>
+    <string name="ganggu_sering">Demasiados intentos. Espera unos minutos y prueba otra vez.</string>
+    <string name="ganggu_kode">El código no es correcto o ya pasaron 10 minutos. Revísalo o pide otro.</string>
+    <string name="ganggu_email">Este correo no se puede usar. Revisa cómo está escrito.</string>
+    <string name="ganggu_email_dipakai">Este correo ya lo usa otra cuenta de Kloply.</string>
+    <string name="ganggu_sesi">Primero tienes que iniciar sesión otra vez.</string>
+    <string name="ganggu_server">El servidor tiene problemas. Prueba otra vez en un momento.</string>
+
+    <!-- Copia de seguridad -->
+    <string name="cadang_judul">Copia automática</string>
+    <string name="cadang_belum">Sin activar</string>
+    <string name="cadang_terputus">En pausa. Inicia sesión otra vez para continuar.</string>
+    <string name="cadang_memilih">Primero elige qué registros usar</string>
+    <string name="cadang_mengirim">Enviando registros…</string>
+    <string name="cadang_masalah">Aún no se envía. El servidor tiene problemas.</string>
+    <string name="cadang_menunggu">Esperando internet</string>
+    <plurals name="cadang_menunggu_isi">
+        <item quantity="one">%1$d cambio en espera de internet</item>
+        <item quantity="many">%1$d de cambios en espera de internet</item>
+        <item quantity="other">%1$d cambios en espera de internet</item>
+    </plurals>
+    <string name="cadang_beres">Todo enviado. Última vez: %1$s</string>
+    <string name="cadang_kosong">Aún no hay nada copiado</string>
+    <string name="cadang_ket">Cada cambio se envía cuando hay internet. Si cambias de teléfono, inicia sesión con la misma cuenta y recuperas tus registros.</string>
+    <string name="cadang_ket_belum">Por ahora tus registros solo están en este teléfono. Inicia sesión para guardarlos también en tu cuenta.</string>
+    <string name="cadang_ket_terputus">Tu sesión se cerró en este teléfono. Tus registros aquí están a salvo.</string>
+    <string name="cadang_ket_gagal">Tus registros están a salvo en este teléfono. Kloply sigue intentando mientras la app esté abierta.</string>
+    <string name="pilih_judul">Elige qué registros usar</string>
+    <string name="pilih_ket">Tu cuenta ya tiene una copia de seguridad.</string>
+    <string name="pilih_kurang">Primero elige una opción</string>
+    <string name="pilih_tombol">Usar esto</string>
+    <string name="pilih_mengambil">Trayendo registros…</string>
+    <string name="pilih_terakhir">Última copia: %1$s</string>
+    <string name="pilih_cadangan">Copia de tu cuenta</string>
+    <string name="pilih_hp">Registros de este teléfono</string>
+    <string name="pilih_awal">Empezar de cero</string>
+    <string name="pilih_hp_ket">La copia anterior se queda en tu cuenta.</string>
+    <string name="pilih_akibat">Los registros que están ahora en este teléfono se reemplazan y no se pueden recuperar.</string>
+    <string name="keluar_judul">¿Cerrar sesión?</string>
+    <string name="keluar_isi">Los registros de este teléfono se quedan. La copia de seguridad se detiene hasta que vuelvas a entrar.</string>
+    <plurals name="keluar_tertunda">
+        <item quantity="one">%1$d cambio sin enviar. Envíalo primero si ya no vas a usar este teléfono.</item>
+        <item quantity="many">%1$d de cambios sin enviar. Envíalos primero si ya no vas a usar este teléfono.</item>
+        <item quantity="other">%1$d cambios sin enviar. Envíalos primero si ya no vas a usar este teléfono.</item>
+    </plurals>
+    <string name="keluar_tombol">Cerrar sesión</string>
+    <string name="keluar_jadi">Cerraste sesión. Los registros de este teléfono se quedan.</string>
+    <string name="hapus_akun">Eliminar cuenta</string>
+    <string name="hapus_akun_judul">¿Eliminar la cuenta?</string>
+    <string name="hapus_akun_isi">Tu correo y todos tus registros del servidor se eliminan y no se pueden recuperar. Los registros de este teléfono se quedan.</string>
+    <string name="hapus_akun_proses">Eliminando cuenta…</string>
+    <string name="hapus_akun_jadi">Cuenta eliminada. Los registros de este teléfono se quedan.</string>
+
+    <!-- Acerca de -->
+    <string name="lain_tentang">Acerca de</string>
+    <string name="lain_masalah">Reportar un problema</string>
+    <string name="lain_masalah_isi">Por WhatsApp. No se envían los registros de tu negocio.</string>
+    <string name="masalah_teks">Hola, Kloply, quiero reportar un problema:\n\n\n\nKloply %1$s, teléfono %2$s, Android %3$s</string>
+    <string name="masalah_gagal">WhatsApp no se puede abrir en este teléfono</string>
+    <string name="privasi_judul">Política de privacidad</string>
+    <string name="privasi_isi">Qué datos se guardan y cómo eliminarlos</string>
+    <string name="syarat_judul">Condiciones de uso</string>
+    <string name="syarat_isi">Lo que debes saber antes de usar Kloply</string>
+    <string name="alamat_gagal">Este teléfono no tiene navegador.</string>
+    <string name="tentang_judul">Acerca de Kloply</string>
+    <string name="tentang_versi">Versión %1$s</string>
+    <string name="tentang_isi">Kloply compara los insumos que debieron usarse con los que se usaron, y te muestra la diferencia en dinero.</string>
+    <string name="tentang_lisensi">Hecho con la ayuda de</string>
+    <string name="tentang_buka">Abrir el texto de la licencia</string>
+
+    <!-- Sucursales -->
+    <string name="cadang_batas_cabang">Tu sucursal nueva aún no tiene copia de seguridad porque pasas del límite de sucursales de tu plan.</string>
+    <string name="cadang_cabang_dikunci">Hay registros sin enviar porque su sucursal pasa del límite de tu plan.</string>
+    <string name="cabang_judul">Sucursales</string>
+    <string name="cabang_banyak">Sucursales: %1$d</string>
+    <string name="cabang_banyak_tutup">Abiertas: %1$d, cerradas: %2$d</string>
+    <string name="cabang_kosong">¿Tienes más de un local?</string>
+    <string name="cabang_kosong_ket">Cada sucursal tiene su propio inventario, compras y reporte. El menú y las recetas se comparten.</string>
+    <string name="cabang_tambah">Agregar sucursal</string>
+    <string name="cabang_batas_paket">Tu plan es para 1 sucursal. Para agregar más, usa el plan Negocio.</string>
+    <string name="cabang_pakai_judul">¿Cambiar a %1$s?</string>
+    <string name="cabang_pakai_ket">Tu plan es para 1 sucursal. Al cambiar, por ahora no se registra nada en %1$s.</string>
+    <string name="cabang_pakai_isi">Todos sus registros y reportes siguen en Todas las sucursales. Puedes volver cuando quieras, o usar el plan Negocio para registrar todas.</string>
+    <string name="cabang_pakai">Usar %1$s</string>
+    <string name="cabang_lihat_paket">Ver planes</string>
+    <string name="cabang_penuh">Puedes tener hasta %1$d sucursales abiertas. Cierra una para agregar otra.</string>
+    <string name="cabang_nama_kini">Nombre de tu sucursal actual</string>
+    <string name="cabang_nama_kini_contoh">Ejemplo: Centro</string>
+    <string name="cabang_nama_baru">Nombre de la sucursal nueva</string>
+    <string name="cabang_nama_baru_contoh">Ejemplo: Del Valle</string>
+    <string name="cabang_nama">Nombre de la sucursal</string>
+    <string name="cabang_nama_ket">Lo que ya registraste queda en tu sucursal actual.</string>
+    <string name="cabang_kurang_kini">Escribe el nombre de tu sucursal actual</string>
+    <string name="cabang_kurang_baru">Escribe el nombre de la sucursal nueva</string>
+    <string name="cabang_kurang_nama">Escribe el nombre de la sucursal</string>
+    <string name="cabang_sama">Ese nombre ya está en uso</string>
+    <string name="cabang_ditambah">Se agregó %1$s. Empieza por contar su inventario inicial.</string>
+    <string name="cabang_buka">Abrir</string>
+    <string name="cabang_ganti_nama">Cambiar nombre</string>
+    <string name="cabang_nama_jadi">La sucursal ahora se llama %1$s</string>
+    <string name="cabang_dibuka">Actual</string>
+    <string name="cabang_ketuk">Administrar esta sucursal</string>
+    <string name="cabang_bagian_tutup">Cerradas</string>
+    <string name="cabang_tutup">Cerrar esta sucursal</string>
+    <string name="cabang_tutup_judul">¿Cerrar %1$s?</string>
+    <string name="cabang_tutup_ket">No podrás volver a abrir esta sucursal ni registrar nada en ella. Sus reportes se quedan.</string>
+    <string name="cabang_tutup_jalan">Envíos de insumos que aún no se marcan como recibidos: %1$d. Márcalos primero, porque después de cerrar no se pueden cambiar.</string>
+    <string name="cabang_tutup_tombol">Cerrar sucursal</string>
+    <string name="cabang_ditutup">Se cerró %1$s. Sus reportes se quedan.</string>
+    <string name="cabang_ditutup_sejak">Cerrada el %1$s</string>
+    <string name="cabang_di">Sucursal %1$s</string>
+    <string name="cabang_ganti">Cambiar de sucursal, ahora en %1$s</string>
+    <string name="cabang_pilih">Elegir sucursal</string>
+    <string name="cabang_sekarang">Ahora en la sucursal %1$s</string>
+    <string name="cabang_belum">Sin contar</string>
+    <string name="cabang_sekali">Solo un conteo</string>
+    <string name="cabang_lama">Último reporte: %1$s</string>
+    <string name="cabang_hilang">%1$s perdidos\u00A0· %2$s</string>
+    <string name="cabang_hilang_rp">%1$s perdidos</string>
+    <string name="cabang_kiriman">Llegó un conteo del equipo</string>
+    <string name="cabang_lihat_semua">Ver todas las sucursales</string>
+    <string name="cabang_semua">Todas las sucursales</string>
+    <string name="cabang_semua_sebagian">%1$d de %2$d sucursales con conteo</string>
+    <string name="cabang_semua_lengkap">Todas con conteo</string>
+    <string name="cabang_semua_belum">Aún no hay reporte</string>
+    <string name="cabang_semua_belum_ket">Una sucursal tiene su reporte después de dos conteos de inventario.</string>
+    <string name="cabang_termasuk_tutup">Incluye sucursales cerradas: %1$d.</string>
+    <string name="cabang_per">Por sucursal</string>
+    <string name="cabang_persen">%1$s de los insumos usados</string>
+    <string name="cabang_persen_ket">El porcentaje se calcula sobre el costo de lo que debió usarse en esa sucursal. Así puedes comparar sucursales grandes y pequeñas.</string>
+    <string name="cabang_laporan">Último reporte</string>
+    <string name="cabang_laporan_ket">%1$s, ya cerrada</string>
+    <string name="cabang_laporan_pas">No se perdieron insumos</string>
+
+    <!-- Mover insumos entre sucursales -->
+    <string name="pindah_judul">Mover insumos</string>
+    <string name="pindah_baris">Entre sucursales, para que cuadren los dos inventarios</string>
+    <string name="pindah_baris_menunggu">Envíos por marcar como recibidos: %1$d</string>
+    <string name="pindah_catat">Registrar traslado</string>
+    <string name="pindah_kosong">Aún no hay traslados</string>
+    <string name="pindah_kosong_ket">¿Otra sucursal te prestó leche? Regístralo aquí para que cuadren los dos inventarios.</string>
+    <string name="pindah_satu_cabang">Puedes mover insumos cuando haya dos sucursales abiertas.</string>
+    <string name="pindah_ket">El inventario de la sucursal que envía baja de inmediato. El de la que recibe sube cuando llegan los insumos.</string>
+    <string name="pindah_ket_kepala">El inventario de tu sucursal baja de inmediato. La sucursal que recibe marca cuando llegan los insumos.</string>
+    <string name="pindah_kosong_ket_kepala">¿Envías insumos a otra sucursal? Regístralo aquí. También verás los envíos que vienen a la tuya.</string>
+    <string name="pindah_menuju">En camino a tu sucursal</string>
+    <string name="pindah_lainnya">Otros traslados</string>
+    <string name="pindah_tersimpan_kepala">Guardado. En %1$s marcarán cuando llegue.</string>
+    <string name="pindah_sudah_diterima">En %1$s ya se marcó como recibido, así que este registro no se puede eliminar. Aún puedes corregir la cantidad y la fecha.</string>
+    <string name="pindah_dari_tujuan">Este registro se hizo en %1$s, así que solo se puede cambiar desde ahí.</string>
+    <string name="pindah_asal">Desde</string>
+    <string name="pindah_tujuan">Hacia</string>
+    <string name="pindah_bahan">Insumo</string>
+    <string name="pindah_kurang_tujuan">Elige a qué sucursal va</string>
+    <string name="pindah_nilai">Vale %1$s, con el precio de %2$s.</string>
+    <string name="pindah_tanpa_harga">Aún no se sabe el precio en %1$s, así que solo se registra la cantidad.</string>
+    <string name="pindah_stok">En el último conteo de %1$s solo quedaba: %2$s.</string>
+    <string name="pindah_sampai">Ya llegó</string>
+    <string name="pindah_sampai_ya">El inventario de las dos sucursales cambia de inmediato</string>
+    <string name="pindah_sampai_belum">Márcalo cuando llegue</string>
+    <string name="pindah_antara">De %1$s a %2$s</string>
+    <string name="pindah_dari">Vino de %1$s</string>
+    <string name="pindah_ke">Enviado a %1$s</string>
+    <string name="pindah_di_jalan">En camino</string>
+    <string name="pindah_tiba">Ya llegó</string>
+    <string name="pindah_sebagian">Llegó %1$s de %2$s</string>
+    <string name="pindah_tidak_sampai">No llegó</string>
+    <string name="pindah_tersimpan">Traslado de %1$s guardado</string>
+    <string name="pindah_tersimpan_jalan">Guardado. Márcalo cuando llegue a %1$s.</string>
+    <string name="pindah_diperbarui">Traslado actualizado</string>
+    <string name="pindah_dihapus">Traslado de %1$s eliminado</string>
+    <string name="pindah_hapus">Eliminar este traslado</string>
+    <string name="pindah_tutup">%1$s ya cerró, así que este traslado no se puede cambiar.</string>
+    <string name="pindah_lihat">Abrir traslado</string>
+    <string name="pindah_terima_judul">¿Ya llegó a %1$s?</string>
+    <string name="pindah_terima_ket">%1$s de %2$s, enviado el %3$s</string>
+    <string name="pindah_terima_jumlah">Cantidad recibida</string>
+    <string name="pindah_terima_simpan">Marcar como recibido</string>
+    <string name="pindah_kurang_jalan">Faltó %1$s en el camino. Se anota aparte y no entra en la diferencia de ninguna sucursal.</string>
+    <string name="pindah_lebih_jalan">Es más de lo que se envió. Revisa la cantidad.</string>
+    <string name="pindah_nihil">No llegó nada</string>
+    <string name="pindah_belum">En realidad aún no llega</string>
+    <string name="pindah_ubah_kirim">Editar lo enviado</string>
+    <string name="pindah_diterima">Recibido</string>
+    <string name="pindah_diterima_jadi">Se guardó la entrega de %1$s</string>
+    <string name="pindah_kembali_jalan">%1$s sigue en camino</string>
+    <string name="duga_judul">Quizá se movió un insumo</string>
+    <string name="duga_isi">%1$s: se usó %2$s de más en %3$s, pero %4$s de menos en %5$s. Si se movió de una a otra, regístralo para que cuadren los dos reportes.</string>
+    <string name="duga_bukan">No se movió</string>
+    <string name="duga_beres">De acuerdo, los reportes no cambian</string>
+    <string name="cara_pindah_masuk">De otra sucursal</string>
+    <string name="cara_pindah_keluar">A otra sucursal</string>
+    <string name="ingat_isi_cabang">Insumos por contar en %1$s: %2$d.</string>
+    <string name="kabar_isi_cabang">De la sucursal %1$s. Ábrelo para revisarlo y aprobarlo.</string>
+    <string name="ekspor_cabang">Sucursal</string>
+    <string name="ekspor_pindah">Traslados</string>
+    <string-array name="ekspor_kolom_pindah">
+        <item>Fecha</item>
+        <item>De la sucursal</item>
+        <item>A la sucursal</item>
+        <item>Insumo</item>
+        <item>Cantidad enviada</item>
+        <item>Unidad</item>
+        <item>Valor (%1$s)</item>
+        <item>Fecha de llegada</item>
+        <item>Cantidad recibida</item>
+    </string-array>
+
+    <!-- Invitación para gerentes de sucursal -->
+    <string name="kenal_undangan">¿Te invitaron a una sucursal?</string>
+    <string name="undang_buka_isi">Para gerentes de sucursal invitados por el dueño del negocio</string>
+    <string name="undang_masuk_judul">Inicia sesión para abrir la invitación</string>
+    <string name="undang_masuk_isi">Lo que registres en la sucursal se guarda a tu nombre. Al entrar, verás quién te invita antes de aceptar.</string>
+    <string name="undang_masuk_data">Lo que se envía al servidor de Kloply: tu correo, los registros que ya están en este teléfono y lo que registres después en la sucursal. El dueño del negocio puede ver los registros de la sucursal.</string>
+    <string name="undang_sebut_cabang">%1$s, sucursal %2$s</string>
+    <string name="undang_sebut_kepala">%1$s, como gerente de sucursal</string>
+    <string name="undang_tempel_judul">Abrir invitación</string>
+    <string name="undang_tempel_isi">Pega el mensaje con la invitación que te enviaron. Puede ser el mensaje completo.</string>
+    <string name="undang_tempel">Pegar</string>
+    <string name="undang_tempel_label">Mensaje o código de invitación</string>
+    <string name="undang_tempel_contoh">Ejemplo: go.kloply.cloud/join#…</string>
+    <string name="undang_tempel_kurang">Primero pega el mensaje de invitación</string>
+    <string name="undang_tempel_salah">El código de invitación no está o quedó cortado. Copia otra vez el mensaje completo.</string>
+    <string name="undang_tempel_lain">Usar otra invitación</string>
+    <string name="undang_judul">Invitación a una sucursal</string>
+    <string name="undang_membuka">Abriendo invitación…</string>
+    <string name="undang_lewat">Esta invitación no es válida. Quizá pasaron más de 3 días, ya se usó o se reemplazó por otra. Pide una nueva al dueño del negocio.</string>
+    <string name="undang_sendiri">Esta invitación es de tu propio negocio. Envíala a quien va a llevar la sucursal.</string>
+    <string name="undang_belum_siap">Esta sucursal aún no llega al servidor. Espera a que termine de enviarse tu copia de seguridad y prueba otra vez.</string>
+    <string name="undang_dari">%1$s te invita</string>
+    <string name="undang_jadi">Lleva la sucursal %1$s como gerente</string>
+    <string name="undang_panggilan">Te anotaron como %1$s</string>
+    <string name="undang_kerja">Lo que haces tú</string>
+    <string name="undang_kerja_isi">Conteos, compras, merma y ventas de esta sucursal.</string>
+    <string name="undang_lihat">Lo que puedes ver</string>
+    <string name="undang_lihat_isi">El reporte de insumos de esta sucursal.</string>
+    <string name="undang_pemilik">Lo que solo ve el dueño</string>
+    <string name="undang_pemilik_isi">Otras sucursales, precios de venta, Evaluación del menú y suscripción.</string>
+    <string name="undang_terlihat">El dueño del negocio puede ver todo lo que registres en esta sucursal.</string>
+    <string name="undang_terima">Aceptar invitación</string>
+    <string name="undang_menerima">Aceptando invitación…</string>
+    <string name="undang_nanti">Ahora no</string>
+    <string name="undang_sudah">Ya eres gerente de sucursal</string>
+    <string name="undang_sudah_isi">Esta invitación ya no es válida. Tu cuenta ahora lleva la sucursal %1$s de %2$s.</string>
+    <string name="undang_sudah_buka">Abrir la sucursal %1$s</string>
+    <string name="undang_ambil_gagal">La invitación ya se aceptó, pero aún faltan los registros de la sucursal. Revisa tu internet y prueba otra vez.</string>
+    <string name="undang_ada_catatan">Este teléfono ya tiene otros registros. Si aceptas, se reemplazan con los de la sucursal %1$s.</string>
+    <string name="undang_ganti_judul">¿Reemplazar los registros de este teléfono?</string>
+    <string name="undang_ganti_isi">Se eliminan los registros que hay ahora en este teléfono y se cargan los de la sucursal %1$s.</string>
+    <string name="undang_ganti_aman">La copia de seguridad de tus registros se queda en tu cuenta.</string>
+    <string name="undang_ganti_belum">Estos registros aún no tienen copia de seguridad. Si todavía los necesitas, primero guárdalos en un archivo.</string>
+    <string name="undang_ganti_simpan">Primero guardar en un archivo</string>
+    <string name="undang_ganti_tombol">Aceptar y reemplazar</string>
+    <string name="undang_diterima">Ahora llevas la sucursal %1$s</string>
+    <string name="undang_dilepas_judul">Tu sucursal ya no está conectada</string>
+    <string name="undang_dilepas_isi">La cuenta de este teléfono ya no lleva una sucursal de %1$s, así que su copia de los registros se eliminó de aquí. Lo que ya se envió lo conserva el dueño del negocio. Lo que faltaba enviar también se eliminó.</string>
+    <string name="undang_dilepas_salah">Si es un error, pide otra invitación al dueño del negocio.</string>
+
+    <!-- Gerentes de sucursal, del lado del dueño -->
+    <string name="kepala_judul">Gerente de sucursal</string>
+    <string name="kepala_kosong">Aún no hay. Tú llevas esta sucursal.</string>
+    <string name="kepala_belum_masuk">Primero inicia sesión en tu cuenta. Cada gerente registra desde su propio teléfono y los registros te llegan por tu cuenta.</string>
+    <string name="kepala_memuat">Cargando gerentes…</string>
+    <string name="kepala_sejak">Desde el %1$s</string>
+    <string name="kepala_menunggu">Invitación sin aceptar. Vale hasta el %1$s</string>
+    <string name="kepala_kirim_lagi">Enviar otra vez</string>
+    <string name="kepala_batal">Cancelar invitación</string>
+    <string name="kepala_membatalkan">Cancelando…</string>
+    <string name="kepala_dibatalkan">Se canceló la invitación para %1$s</string>
+    <string name="kepala_undang">Invitar a un gerente</string>
+    <string name="kepala_undang_isi">Usa su propio teléfono y su propia cuenta, y solo ve la sucursal %1$s.</string>
+    <string name="kepala_nama">Nombre o apodo</string>
+    <string name="kepala_nama_contoh">Ejemplo: Ana</string>
+    <string name="kepala_nama_kurang">Primero escribe su nombre</string>
+    <string name="kepala_sekali">La invitación vale 3 días y sirve para una sola persona. No verá los precios de venta, la Evaluación del menú ni los reportes de otras sucursales.</string>
+    <string name="kepala_masih">Es la misma invitación para %1$s y vale hasta el %2$s.</string>
+    <string name="kepala_membuat">Creando invitación…</string>
+    <string name="kepala_pesan">Hola, %1$s. Te invitan a llevar la sucursal %2$s%3$s en Kloply. Abre la invitación en tu teléfono Android:\n%4$s\n\nVale hasta el %5$s, solo para ti.</string>
+    <string name="kepala_pesan_usaha">" de %1$s"</string>
+    <string name="kepala_link">Invitación a una sucursal</string>
+    <string name="kepala_keluarkan">Quitar</string>
+    <string name="kepala_keluarkan_nama">Quitar a %1$s</string>
+    <string name="kepala_keluarkan_judul">¿Quitar a %1$s de la sucursal %2$s?</string>
+    <string name="kepala_keluarkan_isi">%1$s ya no podrá abrir esta sucursal. La copia de los registros en su teléfono se elimina cuando se conecte a internet. Lo que ya se envió se queda.</string>
+    <string name="kepala_mengeluarkan">Quitando…</string>
+    <string name="kepala_dikeluarkan">%1$s ya no está en la sucursal %2$s</string>
+    <string name="kepala_cabangmu">La sucursal que llevas</string>
+    <string name="kepala_tanpa_bahan">El dueño del negocio completa la lista de insumos. Aparece aquí cuando esté lista.</string>
+    <string name="kepala_pilih_menu">Sumar a un producto que ya existe</string>
+    <string name="kepala_keluar_isi">Se elimina la copia de los registros de la sucursal en este teléfono. Lo que ya se envió se queda, y vuelve cuando inicies sesión otra vez.</string>
+    <string name="kepala_keluar_tertunda">Registros sin enviar que también se eliminarán: %1$d. Conéctate primero a internet para que se envíen.</string>
+    <string name="kepala_hapus_akun_isi">Tu cuenta se elimina y no se puede recuperar. Ya no llevarás esta sucursal, y la copia de sus registros en este teléfono se elimina. Lo que ya se envió lo conserva el dueño del negocio.</string>
+
+    <!-- Suscripción -->
+    <string name="paket_langganan">Suscripción</string>
+    <string name="paket_gratis">Gratis</string>
+    <string name="paket_pro">Pro</string>
+    <string name="paket_usaha">Negocio</string>
+    <string name="paket_baris_gratis">Gratis · %1$d insumos</string>
+    <string name="paket_baris_selesai">Gratis · terminó la prueba de Pro</string>
+    <string name="paket_baris_coba">Prueba de Pro · termina el %1$s</string>
+    <string name="paket_baris_lanjut">%1$s · se renueva el %2$s</string>
+    <string name="paket_baris_sampai">%1$s · hasta el %2$s</string>
+    <string name="paket_baris_bayar">%1$s · el pago no se completó</string>
+    <string name="paket_baris_jeda">%1$s · en pausa</string>
+    <string name="paket_baris_tunggu">%1$s · esperando el pago</string>
+    <string name="paywall_link">Comparte el conteo con tu equipo</string>
+    <string name="paywall_link_ket">Los enlaces de conteo son parte de Pro.</string>
+    <string name="paywall_link_isi">Tu equipo cuenta desde su teléfono</string>
+    <string name="paywall_rapor">Mira qué productos dejan más ganancia</string>
+    <string name="paywall_rapor_ket">La Evaluación del menú es parte de Pro.</string>
+    <string name="paywall_rapor_isi">Evaluación del menú: ventas y ganancia</string>
+    <string name="paywall_bahan">Incluye más de %1$d insumos</string>
+    <string name="paywall_bahan_ket">El plan Gratis incluye %1$d insumos.</string>
+    <string name="paywall_bahan_isi">Todos los insumos, no solo %1$d</string>
+    <string name="paywall_foto">Lee fotos de resúmenes de ventas</string>
+    <string name="paywall_foto_ket">La lectura de fotos es parte de Pro. Los archivos exportados y escribir a mano siguen gratis.</string>
+    <string name="paywall_foto_isi">Las fotos de resúmenes de ventas se leen solas</string>
+    <string name="paywall_umum">Usa todo lo que trae Pro</string>
+    <string name="paywall_umum_ket">Todo se abre de inmediato.</string>
+    <string name="paywall_selesai">Tu prueba terminó. Tus datos siguen aquí.</string>
+    <string name="paywall_laporan_isi">Evaluación del menú y avisos de precio</string>
+    <string name="paywall_harga_isi">Avisos cuando sube el precio de un insumo</string>
+    <string name="paywall_banding">Comparar Gratis y Pro</string>
+    <string name="paywall_ringkas">Ver versión corta</string>
+    <string name="paywall_semua">¿Tienes varias sucursales? Mira todos los planes</string>
+    <string name="paywall_semua_paket">Ver todos los planes</string>
+    <string name="harga_bulanan">Mensual</string>
+    <string name="harga_tahunan">Anual</string>
+    <string name="harga_mau_bulanan">Si quieres seguir, mensual</string>
+    <string name="harga_mau_tahunan">O anual</string>
+    <string name="harga_hemat">Ahorras %1$d%% frente al mensual</string>
+    <string name="harga_tiap_bulan">cada mes</string>
+    <string name="harga_setahun">al año</string>
+    <string name="harga_setahun_hemat">al año, ahorras %1$d%%</string>
+    <string name="harga_memuat">Consultando precios en Google Play…</string>
+    <string name="harga_gagal">No se pudieron consultar los precios en Google Play. Revisa tu internet y prueba otra vez.</string>
+    <string name="harga_belum">La suscripción aún no está disponible en Google Play de este teléfono.</string>
+    <string name="harga_pilihan">Opciones de suscripción</string>
+    <string name="coba_tombol">Probar Pro gratis %1$d días</string>
+    <string name="coba_syarat">Sin tarjeta. El %1$s vuelves a Gratis, sin ningún cobro.</string>
+    <string name="coba_mulai">Tienes Pro hasta el %1$s</string>
+    <string name="beli_bulan">Suscribirme por %1$s/mes</string>
+    <string name="beli_tahun">Suscribirme por %1$s/año</string>
+    <string name="beli_belum">Suscribirme</string>
+    <string name="beli_syarat_bulan">Se renueva sola cada mes. Cancela cuando quieras en Google Play, en Suscripciones.</string>
+    <string name="beli_syarat_tahun">Se renueva sola cada año. Cancela cuando quieras en Google Play, en Suscripciones.</string>
+    <string name="beli_saat_coba">Tu prueba sigue hasta el %1$s. Si te suscribes ahora, el cobro empieza hoy.</string>
+    <string name="beli_cara">Paga con Google Play: tarjeta, billetera digital, cobro a la línea con algunos operadores o saldo de Google Play.</string>
+    <string name="beli_tetap">Seguir con Gratis</string>
+    <string name="beli_pulihkan">Restaurar compra</string>
+    <string name="beli_membuka">Abriendo Google Play…</string>
+    <string name="beli_memeriksa">Consultando Google Play…</string>
+    <string name="beli_jadi">Tu suscripción %1$s está activa</string>
+    <string name="beli_menunggu">Tu pago aún no llega. %1$s se abre cuando Google Play lo reciba.</string>
+    <string name="beli_punya">Esta cuenta de Google Play ya tiene una suscripción. Toca Restaurar compra.</string>
+    <string name="beli_sambungan">No hay conexión con Google Play. Revisa tu internet y prueba otra vez. No se te cobró nada.</string>
+    <string name="beli_tidak_ada">Google Play de este teléfono aún no puede recibir pagos. Abre la app de Google Play y revisa que tengas la sesión iniciada.</string>
+    <string name="beli_gagal">El pago no se completó. Prueba otra vez o cambia la forma de pago en Google Play.</string>
+    <string name="pulih_jadi">Tu suscripción %1$s está de vuelta</string>
+    <string name="pulih_kosong">No hay ninguna suscripción activa en esta cuenta de Google Play. Si te suscribiste con otra cuenta de Google, cámbiala en la app de Google Play.</string>
+
+    <!-- Comparación de planes -->
+    <string name="banding_selisih">Revisar diferencias</string>
+    <string name="banding_bahan">Insumos incluidos</string>
+    <string name="banding_riwayat">Historial</string>
+    <string name="banding_link">Enlace de conteo</string>
+    <string name="banding_rapor">Evaluación del menú</string>
+    <string name="banding_harga">Avisos de precio</string>
+    <string name="banding_foto">Leer fotos de resúmenes de ventas</string>
+    <string name="banding_jual">Registrar ventas y recetas</string>
+    <string name="banding_sebab">Causas posibles</string>
+    <string name="banding_kartu">Tarjeta de resumen para WhatsApp</string>
+    <string name="banding_cabang">Sucursales</string>
+    <string name="banding_pindah">Mover insumos entre sucursales</string>
+    <string name="banding_antar">Comparar sucursales</string>
+    <string name="banding_semua_pro">Todo lo de Pro</string>
+    <string name="banding_ya">Sí</string>
+    <string name="banding_tidak">No incluye</string>
+    <string name="banding_semua">Todos</string>
+    <string name="banding_bulan">%1$d meses</string>
+    <string name="banding_penuh">Completo</string>
+    <string name="banding_sampai">Hasta %1$d</string>
+    <string name="banding_dua">%1$s: %2$s</string>
+    <string name="pilih_paket">Elige un plan</string>
+    <string name="pilih_paket_ket">Revisar diferencias es gratis para siempre.</string>
+    <string name="pilih_paket_nol">Gratis para siempre</string>
+    <string name="pilih_paket_satu">Para 1 sucursal</string>
+    <string name="pilih_paket_banyak">Para hasta %1$d sucursales</string>
+    <string name="pilih_paket_kini">Este es tu plan actual.</string>
+    <string name="langganan_gratis">Revisar diferencias es gratis para siempre: %1$d insumos y %2$d meses de historial.</string>
+    <string name="langganan_coba">Termina el %1$s. Después vuelves a Gratis, sin ningún cobro. Tus datos se quedan.</string>
+    <string name="langganan_lanjut">Se renueva sola el %1$s. Cancela cuando quieras en Google Play, en Suscripciones.</string>
+    <string name="langganan_lanjut_play">Se renueva sola. La fecha del próximo cobro está en Google Play. Cancela ahí cuando quieras, en Suscripciones.</string>
+    <string name="langganan_sampai">Vale hasta el %1$s y no se renueva. Después vuelves a Gratis.</string>
+    <string name="langganan_sampai_play">No se renueva. La fecha final está en Google Play. Después vuelves a Gratis.</string>
+    <string name="langganan_tenggang">El pago de la renovación no se completó. Todo sigue abierto. Revisa tu forma de pago en Google Play para que no se detenga.</string>
+    <string name="langganan_ditahan">El pago de la renovación no se completó, así que por ahora usas Gratis. Revisa tu forma de pago en Google Play para volver a tu plan.</string>
+    <string name="langganan_jeda">Tu suscripción está en pausa, así que por ahora usas Gratis. Reactívala en Google Play.</string>
+    <string name="langganan_tertunda">Tu pago aún no llega. Tu plan se abre cuando Google Play lo reciba.</string>
+    <string name="langganan_atur">Administrar en Google Play</string>
+    <string name="langganan_atur_gagal">No se pudo abrir Google Play en este teléfono</string>
+    <string name="langganan_uji">Prueba de Pro</string>
+    <string name="kabar_akan">Tu prueba de Pro termina el %1$s</string>
+    <string name="kabar_akan_isi">Después, Kloply vuelve a Gratis, sin ningún cobro. No se pierden tus datos.</string>
+    <string name="kabar_akan_bahan">Después, Kloply vuelve a Gratis, sin ningún cobro. No se pierden tus datos y sigues con %1$d insumos.</string>
+    <string name="kabar_habis">Tu prueba de Pro terminó</string>
+    <string name="kabar_habis_isi">Vuelves a usar Gratis. Todos tus registros siguen aquí.</string>
+    <string name="kabar_habis_bahan">Vuelves a usar Gratis. Se incluyen los %1$d insumos en los que más gastas, y puedes cambiarlos. Todos tus registros siguen aquí.</string>
+    <string name="kabar_bayar">El pago de tu suscripción no se completó</string>
+    <string name="kabar_tutup">Entendido</string>
+
+    <!-- Insumos que se siguen en el plan Gratis -->
+    <string name="pantau_judul">Elige %1$d insumos</string>
+    <string name="pantau_ket">El plan Gratis incluye %1$d insumos. Los demás dejan de contarse, pero sus registros se quedan.</string>
+    <string name="pantau_jumlah">%1$d de %2$d elegidos</string>
+    <string name="pantau_penuh">Ya son %1$d insumos. Primero desmarca uno.</string>
+    <string name="pantau_kosong">Elige al menos un insumo.</string>
+    <string name="pantau_belanja">Compras de los últimos %1$d meses: %2$s</string>
+    <string name="pantau_tanpa">Aún no hay compras registradas</string>
+    <string name="pantau_simpan">Guardar selección</string>
+    <string name="pantau_jadi">Insumos incluidos: %1$d</string>
+    <string name="pantau_catatan">Insumos fuera del plan Gratis: %1$d. Sus registros se quedan.</string>
+    <string name="pantau_ganti">Cambiar los insumos incluidos</string>
+    <string name="riwayat_catatan">El plan Gratis muestra los últimos %1$d meses de historial. Lo anterior sigue guardado.</string>
+</resources>
