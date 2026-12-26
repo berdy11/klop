@@ -314,10 +314,11 @@ def fotoLaporan():
     tulis(f"foto terbaca dalam {bacaFoto():.0f} detik, termasuk jeda alat uji")
     # Angka yang terbaca sebagai huruf ditanyakan, tidak didiamkan.
     semua = set()
-    for i in range(7):
+    # Separuh layar tiap kali: sekali geser penuh pernah melewati satu baris, dan di Android 8 yang terpotong tidak disebut.
+    for i in range(14):
         for n in pohon().iter("node"):
             semua.add(n.get("text") or "")
-        geser(1700, 700); time.sleep(1); potret(f"foto_cek_{i}")
+        geser(1700, 1200); time.sleep(1); potret(f"foto_cek_{i}")
     ditanya = [n for n, q, _ in ISI if n in semua and f"{q} porsi" not in semua and "–" in semua]
     if ditanya:
         tulis(f"angkanya ditanyakan ke pengguna: {', '.join(ditanya)}")
