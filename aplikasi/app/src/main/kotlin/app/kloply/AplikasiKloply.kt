@@ -1,6 +1,7 @@
 package app.kloply
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -136,6 +138,7 @@ import app.kloply.tema.bilahSistem
 import app.kloply.tema.diamSaatKeluar
 import app.kloply.tema.gantiHalaman
 import app.kloply.tema.gantiTab
+import app.kloply.tema.geserMaju
 import app.kloply.tema.jarakBawah
 import app.kloply.tema.latarCahaya
 import app.kloply.tema.papanKetik
@@ -272,7 +275,8 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         cadangan != null && masuk -> Pintu.MASUK
         else -> Pintu.KENAL
     }
-    val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
+    val geser = geserMaju(30.dp)
+    val layar = LocalActivity.current
     // Yang sedang dikerjakan tetap ada setelah undangannya ditutup.
     val simpan = rememberSaveableStateHolder()
     CompositionLocalProvider(LokalKepala provides usaha.kepalaCabang) { AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
@@ -283,6 +287,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
                 LayarMasuk(c, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
             }
             Pintu.KENAL -> LayarPerkenalan(
+                onBahasa = { layar?.pakaiBahasa(it, setelan) },
                 onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }),
                 onUndangan = if (cadangan == null) null else ({ undangan = "" }),
             )
@@ -700,7 +705,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
         }
     }
 
-    val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
+    val geser = geserMaju(30.dp)
     AnimatedContent(
         halaman, Modifier.fillMaxSize().latarCahaya(), { gantiHalaman(targetState.dalam >= initialState.dalam, geser) }, label = "halaman",
     ) { h ->
@@ -1031,7 +1036,7 @@ fun KerangkaTab(
             pesan, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(jarakBawah(0.dp, 92.dp)).padding(horizontal = sisi()),
         )
         BilahTab(tab, if (usaha.kepalaCabang) Tab.entries - Tab.MENU else Tab.entries, onPilih, Modifier.align(Alignment.BottomCenter), tiba) { letakCatat = it }
-        if (terbang > tiba && letakCatat.isSpecified) key(terbang) { CatatanTerbang(letakCatat) { tiba = terbang } }
+        if (terbang > tiba && letakCatat.isSpecified) key(terbang) { CatatanTerbang(letakCatat, Modifier.align(AbsoluteAlignment.TopLeft)) { tiba = terbang } }
     }
 }
 
@@ -1041,7 +1046,7 @@ private fun pindahDiCatat(u: Usaha, onHalaman: () -> Unit, onBuka: (DuaSisi) -> 
 
 /** Catatan kecil yang terbang dari tombol simpan ke tab Catat, seperti barang yang masuk keranjang. Hanya hiasan. */
 @Composable
-private fun CatatanTerbang(tujuan: Offset, onTiba: () -> Unit) {
+private fun CatatanTerbang(tujuan: Offset, modifier: Modifier, onTiba: () -> Unit) {
     val w = Kloply.warna
     val jalan = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -1052,7 +1057,7 @@ private fun CatatanTerbang(tujuan: Offset, onTiba: () -> Unit) {
     val setengah = with(LocalDensity.current) { 20.dp.toPx() }
     val naik = with(LocalDensity.current) { 130.dp.toPx() }
     Box(
-        Modifier
+        modifier
             .graphicsLayer {
                 val k = jalan.value
                 val awal = Offset(layar.width / 2f, tujuan.y - setengah * 2)

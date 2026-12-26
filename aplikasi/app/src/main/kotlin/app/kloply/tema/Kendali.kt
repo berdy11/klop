@@ -136,7 +136,9 @@ fun BarisSakelar(
                 val panjang = tinggi + lebar.dp.toPx()
                 val tepi = (6 - 2 * t).dp.toPx()
                 val x = tepi + (size.width - panjang - 2 * tepi) * t
-                drawRoundRect(lerp(mati, Color.White, t), Offset(x, (size.height - tinggi) / 2), Size(panjang, tinggi), CornerRadius(tinggi / 2))
+                searahBaca {
+                    drawRoundRect(lerp(mati, Color.White, t), Offset(x, (size.height - tinggi) / 2), Size(panjang, tinggi), CornerRadius(tinggi / 2))
+                }
             },
         )
     }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,11 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.kloply.Ekspor
 import app.kloply.HasilBuka
@@ -42,14 +45,13 @@ import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
-import app.kloply.mesin.Bahasa
-import app.kloply.mesin.bahasa
 import app.kloply.mesin.waktu
 import app.kloply.bagikan
 import app.kloply.mesin.bacaRupiah
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tulisExcel
+import app.kloply.salin
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
@@ -78,23 +80,6 @@ internal fun LembarNamaUsaha(nama: String, onUbah: (String) -> Unit, onTutup: ()
         },
     ) {
         IsianTeks(stringResource(R.string.setup_nama), stringResource(R.string.setup_nama_contoh), nama, onUbah, papanNamaUsaha, Modifier.padding(top = 20.dp))
-    }
-}
-
-internal val Bahasa.nama get() = when (this) {
-    Bahasa.ID -> R.string.bahasa_id
-    Bahasa.EN -> R.string.bahasa_en
-}
-
-/** Namanya selalu dalam bahasanya sendiri, supaya yang salah pilih masih bisa kembali. */
-@Composable
-internal fun LembarBahasa(onTutup: () -> Unit, onPilih: (Bahasa) -> Unit) {
-    val nama = Bahasa.entries.associateBy { stringResource(it.nama) }
-    Lembar(stringResource(R.string.lain_bahasa), stringResource(R.string.lain_bahasa_ket), onTutup) {
-        PilihanTunggal(
-            nama.keys.toList(), stringResource(bahasa.nama), { nama[it].let { b -> if (b == null || b == bahasa) onTutup() else onPilih(b) } },
-            Modifier.padding(top = 20.dp),
-        )
     }
 }
 
@@ -382,6 +367,27 @@ internal fun LembarTentang(onTutup: () -> Unit) {
                 Panah()
             }
         }
+        InfoHp()
+    }
+}
+
+@Composable
+private fun InfoHp() {
+    val w = Kloply.warna
+    val konteks = LocalContext.current
+    val versi = versiAplikasi()
+    val info = remember { infoHp(konteks, versi) }
+    val nama = stringResource(R.string.info_hp)
+    var disalin by remember { mutableStateOf(false) }
+    Text(nama, Modifier.padding(top = 24.dp).semantics { heading() }, style = HurufKloply.kartu, color = w.teks)
+    Text(stringResource(R.string.info_hp_ket), Modifier.padding(top = 4.dp), style = HurufKloply.keterangan, color = w.teks2)
+    // Isinya kode dan nama bahasa Inggris, jadi arahnya selalu dari kiri.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(info, Modifier.fillMaxWidth().padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
+    }
+    TombolTeks(stringResource(if (disalin) R.string.info_hp_disalin else R.string.info_hp_salin), Modifier.offset(x = (-12).dp)) {
+        salin(konteks, nama, info)
+        disalin = true
     }
 }
 

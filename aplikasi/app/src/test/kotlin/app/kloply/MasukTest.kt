@@ -418,7 +418,7 @@ class MasukTest {
     }
 
     @Test fun potretPerkenalan() {
-        aturan.setContent { TemaKloply(false) { LayarPerkenalan({}, {}, {}) } }
+        aturan.setContent { TemaKloply(false) { LayarPerkenalan(onMasuk = {}, onUndangan = {}, onMulai = {}) } }
         potret("masuk-perkenalan")
     }
 

@@ -5,8 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.core.content.edit
-import app.kloply.mesin.Bahasa
-import app.kloply.mesin.bahasa
+import app.kloply.mesin.kemasanBerisi
 import app.kloply.mesin.duaDesimal
 import app.kloply.mesin.satuanTampil
 
@@ -26,11 +25,7 @@ data class BahanHitung(
     /** Harga per kemasan saat ini. */
     val harga: Double? = null,
 ) {
-    val kemasanLengkap = when {
-        isi == null -> satuanTampil(kemasan)
-        bahasa == Bahasa.EN -> "${satuanTampil(kemasan)} ($isi)"
-        else -> "$kemasan $isi"
-    }.let { if (isi == null) it else it.replace(' ', '\u00A0') }
+    val kemasanLengkap = if (isi == null) satuanTampil(kemasan) else kemasanBerisi(kemasan, isi).replace(' ', '\u00A0')
 }
 
 /** Tempat menyimpan hitungan yang belum dikirim. */

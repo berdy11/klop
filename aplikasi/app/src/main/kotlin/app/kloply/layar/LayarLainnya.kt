@@ -247,7 +247,7 @@ fun LayarLainnya(
                     stringResource(R.string.lain_kaca), stringResource(if (setelan.kaca) R.string.lain_kaca_aktif else R.string.lain_kaca_mati),
                     setelan.kaca, { setelan.kaca = it },
                 )
-                BarisBuka(stringResource(R.string.lain_bahasa), stringResource(bahasa.nama)) { buka(LembarLain.BAHASA) }
+                BarisBuka(stringResource(R.string.lain_bahasa), bahasa.nama) { buka(LembarLain.BAHASA) }
             }
         }
         item { JudulBagian(stringResource(R.string.lain_data), tepi) }

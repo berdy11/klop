@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -16,7 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.kloply.R
+import app.kloply.mesin.Bahasa
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.TombolTeks
@@ -44,11 +50,15 @@ fun LayarPerkenalan(
     /** Null bila akunnya belum tersedia. */
     onMasuk: (() -> Unit)? = null,
     onUndangan: (() -> Unit)? = null,
+    /** Null berarti mengikuti bahasa HP. */
+    onBahasa: (Bahasa?) -> Unit = {},
     onMulai: () -> Unit,
 ) {
     val w = Kloply.warna
+    var gantiBahasa by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().cahayaTepi()) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp)) {
+            TombolBahasa(Modifier.align(Alignment.End).offset(x = 12.dp)) { gantiBahasa = true }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -79,6 +89,7 @@ fun LayarPerkenalan(
             if (onUndangan != null) TombolTeks(stringResource(R.string.kenal_undangan), Modifier.align(Alignment.CenterHorizontally), onClick = onUndangan)
         }
     }
+    if (gantiBahasa) LembarBahasa({ gantiBahasa = false }) { gantiBahasa = false; onBahasa(it) }
 }
 
 /** Cahaya jingga kecil di tepi, hanya untuk layar pembuka dan masuk (aturan pemilik butir 35). Diam, tanpa blur. */

@@ -59,6 +59,7 @@ import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
 import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.searahBaca
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -295,7 +296,7 @@ private fun Tanggal(t: LocalDate, dari: LocalDate, sampai: LocalDate?, bisa: Boo
                 val kiri = if (t == dari) size.width / 2 else 0f
                 val kanan = if (t == sampai) size.width / 2 else size.width
                 val tinggi = 32.dp.toPx()
-                drawRect(w.aksenPucat, Offset(kiri, (size.height - tinggi) / 2), Size(kanan - kiri, tinggi))
+                searahBaca { drawRect(w.aksenPucat, Offset(kiri, (size.height - tinggi) / 2), Size(kanan - kiri, tinggi)) }
             }
             .clickable(enabled = bisa, role = Role.Button, onClick = onPilih)
             .semantics { contentDescription = nama; selected = antara || ujung },

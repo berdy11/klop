@@ -123,7 +123,7 @@ class LinkHitung(
     val berlaku: Boolean get() = aktif?.let { !it.tutup && jam() < it.sampai } == true
 
     /** Alamat yang terakhir dibagikan. */
-    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else if (bahasa == Bahasa.EN) kartu + KARTU else kartu}#${l.token}${l.kunci}"
+    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else if (bahasa == Bahasa.ID) kartu else kartu + KARTU}#${l.token}${l.kunci}"
 
     /** Alamat untuk dibagikan sekarang. Setiap kali dibagikan, gambar kartunya di WhatsApp berganti; hitungan yang dibuka tetap sama. */
     fun bagikan(l: LinkAktif): String {
