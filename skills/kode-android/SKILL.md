@@ -36,6 +36,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 - Tinggi baris memakai `LineHeightStyle(Center, Trim.None)` di `gaya()` supaya sama dengan CSS. Kartu WhatsApp (`KartuWa.kt`) sengaja memakai bawaan lama, karena gambarnya sudah disetujui dan ukurannya tetap.
 - Nama baris yang membuka sesuatu, sakelar, dan tombol tulisan memakai `HurufKloply.label`; judul di dalam kartu memakai `judul`. Jangan memakai `isi` atau `kecil` untuk itu.
 - Kartu yang bergeser bisa berhenti di balik bilah tab, lalu ketukan di tes mengenai tab. Gulir ke tulisannya sendiri, atau panggil aksinya dengan `performSemanticsAction`.
+- `clip()` pada wadah memotong gambar yang sengaja keluar sedikit, misalnya titik di ujung grafik. Untuk area tanpa kartu yang bisa diketuk, pakai `tekan(sumber)` tanpa `clip`.
 
 ## Git
 

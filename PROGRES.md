@@ -42,6 +42,14 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 **Ada tenggatnya**
 - Pemulihan status masuk di HP baru (TEK-7): wajib mulai April 2027.
 
+**Menunggu persetujuan pemilik (hasil membandingkan dengan rancangan awal, 26 Des 2026; rinciannya di dokumen lokal pemilik)**
+- Beri tahu saat tambahan menu (misalnya extra shot) di laporan kasir tidak ikut dihitung.
+- Hitungan 0 atau yang jauh lebih kecil dari biasanya ditanyakan lagi.
+- Kata "HPP" di samping "Modal per porsi", karena deskripsi Play Store menyebutnya.
+- Mencatat bahan yang dikembalikan ke pemasok. Server sudah menerima jenis `retur`, aplikasinya belum.
+- Cara mengambil laporan untuk tiap aplikasi kasir.
+- Hasil pertama dalam 1–2 hari lewat 5 bahan, tidak menunggu seminggu.
+
 **Setelah versi pertama**
 - Usaha dengan satu tempat mengundang kepala cabang; sekarang harus menambah cabang kedua dulu.
 - Satu file kasir berisi beberapa cabang, dan resep yang berbeda di satu cabang (`desain/04_banyak_cabang.md`).
