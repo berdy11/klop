@@ -78,14 +78,36 @@ test('angka, waktu, dan satuan dalam bahasa Inggris', () => {
   assert.match(waktu(t), /^Jum 18\u00A0Des, 21\.05\u00A0/);
 });
 
-test('setiap alamat kartu punya gambarnya sendiri', async () => {
+test('setiap alamat kartu punya gambar dan bahasanya sendiri', async () => {
   execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji' } });
-  for (const [halaman, n] of [['index', 1], ['1', 1], ['2', 2], ['3', 3], ['4', 1], ['5', 2], ['6', 3]]) {
-    const isi = await readFile(new URL(`../keluar/${halaman}.html`, import.meta.url), 'utf8');
-    assert.deepEqual([...isi.matchAll(/og:image" content="([^"]+)/g)].map(m => m[1]), [`https://go.kloply.cloud/kartu-${n}.jpg`]);
-    // Alamat 4 sampai 6 dipakai aplikasi yang berbahasa Inggris: tidak ada kalimat Indonesia yang tertinggal.
-    const kepala = isi.slice(0, isi.indexOf('<div id="pesan"')), indonesia = /tanpa akun|Ketuk|Hitung stok|Membuka|lang="id"/;
-    (halaman > '3' && halaman < '7' ? assert.doesNotMatch : assert.match)(kepala, indonesia, halaman);
+  const baca = nama => readFile(new URL(`../keluar/${nama}.html`, import.meta.url), 'utf8');
+  const og = (isi, apa) => [...isi.matchAll(new RegExp(`og:${apa}" content="([^"]+)`, 'g'))].map(m => m[1]);
+  // Tidak ada kalimat Indonesia yang tertinggal di bahasa lain. "Ketik" dan "bahan" juga kata Melayu.
+  const indonesia = /tanpa akun\b|Ketuk|Hitung stok|Membuka daftar|Undangan|lang="id"/;
+  const kepala = isi => isi.slice(0, isi.indexOf('<div id="pesan"'));
+  const bahasa = ['id', 'en', 'es', 'pt', 'ms', 'vi', 'th', 'tr', 'ar'], judul = new Set(), undangan = new Set();
+  // Urutannya sama dengan Bahasa.kt, yang memilih alamatnya.
+  const kotlin = await readFile(new URL('../../aplikasi/mesin/src/main/kotlin/app/kloply/mesin/Bahasa.kt', import.meta.url), 'utf8');
+  assert.deepEqual([...kotlin.matchAll(/^    ([A-Z]{2})\("/gm)].map(m => m[1].toLowerCase()), bahasa);
+  assert.equal(await baca('index').then(x => og(x, 'title')[0]), 'Ketuk untuk mulai hitung');
+  for (const [ke, b] of bahasa.entries()) {
+    for (const n of [1, 2, 3]) {
+      const isi = await baca(ke * 3 + n);
+      assert.deepEqual(og(isi, 'image'), [`https://go.kloply.cloud/kartu-${n}.jpg`]);
+      assert.match(isi, new RegExp(`<html lang="${b}"${b === 'ar' ? ' dir="rtl"' : ''}>`));
+      (b === 'id' ? assert.match : assert.doesNotMatch)(kepala(isi), indonesia, b);
+      judul.add(og(isi, 'title')[0]);
+    }
+    const j = await baca(ke ? `join-${ke + 1}` : 'join');
+    assert.match(j, new RegExp(`<html lang="${b}"`));
+    (b === 'id' ? assert.match : assert.doesNotMatch)(kepala(j), indonesia, b);
+    assert.ok(og(j, 'title')[0].includes('Kloply') && og(j, 'description')[0], b);
+    undangan.add(og(j, 'title')[0]);
+  }
+  assert.deepEqual([judul.size, undangan.size], [9, 9]);
+  await assert.rejects(baca('28'));
+  await assert.rejects(baca('join-10'));
+  for (const n of [1, 2, 3]) {
     const gambar = await readFile(new URL(`../keluar/kartu-${n}.jpg`, import.meta.url));
     assert.equal(gambar.readUInt16BE(0), 0xFFD8);
     // Batas Meta 600 KB; beberapa sumber lain menyebut 300 KB (server/relay/README.md).
@@ -662,7 +684,7 @@ test('tujuh bahasa lain: isinya lengkap, dan tidak ada kunci yang tertinggal', a
   } finally {
     await pakaiBahasa('id');
   }
-  assert.deepEqual([['in-ID'], ['jv-ID', 'en-US'], ['pt-PT'], ['zh-CN', 'vi-VN'], ['ja-JP'], [], ['ban-ID']].map(bahasaDari), ['id', 'id', 'pt', 'vi', 'en', 'en', 'id']);
+  assert.deepEqual([['in-ID'], ['jv-ID', 'en-US'], ['pt-PT'], ['zh-CN', 'vi-VN'], ['ja-JP'], [], ['ban-ID'], ['fr-MA'], ['zh-Hans-MY'], ['fr-FR', 'en-GB']].map(bahasaDari), ['id', 'id', 'pt', 'vi', 'en', 'en', 'id', 'ar', 'ms', 'en']);
 });
 
 test('tujuh bahasa lain di layar 320: tidak ada yang keluar layar, dan Arab dari kanan', async () => {

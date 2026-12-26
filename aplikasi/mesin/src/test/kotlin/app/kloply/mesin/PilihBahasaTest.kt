@@ -50,6 +50,20 @@ class PilihBahasaTest {
         assertEquals(harapan, harapan.mapValues { dari(it.key) })
     }
 
+    /** Bahasa yang belum dipunyai mengikuti tempatnya; yang dipilih pengguna di HP-nya tetap menang di mana pun ia berada. */
+    @Test fun negaraHanyaUntukBahasaYangBelumAda() {
+        val harapan = mapOf(
+            ("fr-FR" to "ID") to Bahasa.ID, ("zh-Hans-CN" to "id") to Bahasa.ID, ("zh-Hans-CN" to "MY") to Bahasa.MS, ("de-DE" to "ES") to Bahasa.ES, ("ru-RU" to "TR") to Bahasa.TR,
+            ("ja-JP" to "TH") to Bahasa.TH, ("ko-KR" to "VN") to Bahasa.VI, ("hi-IN" to "AE") to Bahasa.AR, ("fr-FR" to "MA") to Bahasa.AR, ("ca-ES" to "BR") to Bahasa.PT,
+            // Negaranya juga belum dipunyai: kerabatnya, lalu Inggris.
+            ("ca-ES" to "FR") to Bahasa.ES, ("fr-FR" to "FR") to Bahasa.EN, ("de-DE" to "US") to Bahasa.EN, ("und" to null) to Bahasa.EN, ("fr-MA" to null) to Bahasa.AR,
+            // Bahasa yang dipunyai tidak ikut berganti, juga dengan kartu SIM negara lain.
+            ("id-ID" to "US") to Bahasa.ID, ("en-US" to "ID") to Bahasa.EN, ("tr-TR" to "SA") to Bahasa.TR, ("fr-FR,en-GB" to "ID") to Bahasa.EN,
+        )
+        assertEquals(harapan, harapan.mapValues { (k, _) -> bahasaDari(listOf(k.first).flatMap { it.split(',') }.map(Locale::forLanguageTag), k.second) })
+        assertNull(bahasaNegara("XX"))
+    }
+
     /** Android lama menulis Locale tanpa tag, dan sebagian HP mengosongkannya. */
     @Test fun localeBuatanAndroidLama() {
         @Suppress("DEPRECATION")

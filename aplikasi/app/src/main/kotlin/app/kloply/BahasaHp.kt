@@ -5,23 +5,27 @@ import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.icu.util.TimeZone
 import android.os.Build
 import android.os.LocaleList
+import android.telephony.TelephonyManager
 import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import app.kloply.mesin.Bahasa
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.bahasaDari
+import app.kloply.mesin.bahasaNegara
 import app.kloply.mesin.bahasaUntuk
 import app.kloply.mesin.ribuan
+import java.time.ZoneId
 import java.util.Locale
 
-/** [HP]: ada di daftar bahasa HP. [BAWAAN]: tidak ada satu pun yang dipunyai aplikasi. */
-enum class SumberBahasa { PILIHAN, HP, BAWAAN }
+/** [HP]: ada di daftar bahasa HP. [NEGARA]: tidak ada, jadi mengikuti tempatnya. [BAWAAN]: bahasa negaranya juga belum dipunyai. */
+enum class SumberBahasa { PILIHAN, HP, NEGARA, BAWAAN }
 
-/** Yang dipakai, dari mana asalnya, dan daftar bahasa HP yang terbaca. Alamat internet tidak pernah dilihat, jadi VPN tidak berpengaruh. */
-class BahasaTerpilih(val bahasa: Bahasa, val sumber: SumberBahasa, val hp: List<Locale>)
+/** Yang dipakai, dari mana asalnya, daftar bahasa HP yang terbaca, dan negaranya. Alamat internet tidak pernah dilihat, jadi VPN tidak berpengaruh. */
+class BahasaTerpilih(val bahasa: Bahasa, val sumber: SumberBahasa, val hp: List<Locale>, val negara: String?)
 
 private fun LocaleList.daftar() = List(size()) { get(it) }
 
@@ -37,6 +41,17 @@ private fun bahasaHp(konteks: Context): List<Locale> {
     return (sistem?.takeIf { !it.isEmpty } ?: Resources.getSystem().configuration.locales).daftar()
 }
 
+/**
+ * Kode negara tempat HP ini dipakai: kartu SIM, jaringan, wilayah HP, lalu zona waktu. Tanpa izin dan tanpa internet;
+ * simCountryIso dan networkCountryIso boleh dibaca semua aplikasi. Null bila tidak ada petunjuk.
+ */
+fun negaraHp(konteks: Context): String? {
+    val telepon = konteks.getSystemService(TelephonyManager::class.java)
+    fun coba(baca: () -> String?) = runCatching(baca).getOrNull()?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 && it.all(Char::isLetter) }
+    return coba { telepon?.simCountryIso } ?: coba { telepon?.networkCountryIso } ?: bahasaHp(konteks).firstNotNullOfOrNull { l -> coba { l.country } }
+        ?: coba { TimeZone.getRegion(ZoneId.systemDefault().id) }
+}
+
 /** Pilihan pengguna untuk aplikasi ini. Yang disimpan sistem bisa berisi bahasa yang tidak dipunyai aplikasi; itu dianggap tidak memilih. */
 private fun pilihanBahasa(konteks: Context): Bahasa? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -48,8 +63,10 @@ private fun pilihanBahasa(konteks: Context): Bahasa? {
 
 fun bacaBahasa(konteks: Context): BahasaTerpilih {
     val hp = bahasaHp(konteks)
-    pilihanBahasa(konteks)?.let { return BahasaTerpilih(it, SumberBahasa.PILIHAN, hp) }
-    return BahasaTerpilih(bahasaDari(hp), if (hp.any { bahasaUntuk(it) != null }) SumberBahasa.HP else SumberBahasa.BAWAAN, hp)
+    val negara = negaraHp(konteks)
+    pilihanBahasa(konteks)?.let { return BahasaTerpilih(it, SumberBahasa.PILIHAN, hp, negara) }
+    val sumber = if (hp.any { bahasaUntuk(it) != null }) SumberBahasa.HP else if (bahasaNegara(negara) != null) SumberBahasa.NEGARA else SumberBahasa.BAWAAN
+    return BahasaTerpilih(bahasaDari(hp, negara), sumber, hp, negara)
 }
 
 fun bahasaAplikasi(konteks: Context): Bahasa = bacaBahasa(konteks).bahasa
@@ -78,7 +95,7 @@ fun teksBerbahasa(konteks: Context): Resources {
  */
 fun Activity.pakaiBahasa(b: Bahasa?, setelan: Setelan) {
     val lama = bahasa
-    val baru = b ?: bahasaDari(bahasaHp(this))
+    val baru = b ?: bahasaDari(bahasaHp(this), negaraHp(this))
     bahasaDipilihDiSini = baru != lama
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         setelan.bahasa = null

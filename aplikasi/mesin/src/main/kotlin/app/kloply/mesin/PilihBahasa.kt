@@ -27,14 +27,25 @@ fun bahasaUntuk(l: Locale): Bahasa? {
     return LANGSUNG[kode] ?: RAGAM[kode] ?: Bahasa.ID.takeIf { kode in DAERAH || l.country.equals("ID", ignoreCase = true) }
 }
 
+/** Bahasa resmi yang dipakai sehari-hari menurut CLDR (territoryInfo) [S], hanya untuk negara yang bahasanya dipunyai aplikasi. */
+private val BAHASA_NEGARA: Map<String, Bahasa> =
+    Bahasa.ID.untuk("ID") + Bahasa.ES.untuk("ES MX AR BO CL CO CR CU DO EC GQ GT HN NI PA PE PR PY SV UY VE") + Bahasa.PT.untuk("BR PT AO CV GW MZ ST") +
+        Bahasa.MS.untuk("MY BN") + Bahasa.VI.untuk("VN") + Bahasa.TH.untuk("TH") + Bahasa.TR.untuk("TR") +
+        Bahasa.AR.untuk("AE BH DJ DZ EG IQ JO KW LB LY MA MR OM PS QA SA SD SY TN YE")
+
+/** Null bila aplikasinya belum punya bahasa negara itu. */
+fun bahasaNegara(kode: String?): Bahasa? = BAHASA_NEGARA[kode?.uppercase(Locale.ROOT)]
+
 /**
- * Bahasa untuk yang belum memilih, dari daftar bahasa di HP menurut urutannya:
+ * Bahasa untuk yang belum memilih, dari daftar bahasa di HP menurut urutannya, dan [negara] tempat HP itu dipakai:
  * 1. yang pertama dipunyai aplikasi; wilayahnya tidak dilihat (es-MX dan es-ES sama-sama Spanyol), dan bahasa daerah di Indonesia
  *    memakai bahasa Indonesia;
- * 2. bila tidak ada satu pun, kerabat terdekatnya menurut CLDR;
- * 3. selain itu bahasa Inggris [D].
+ * 2. bila tidak ada satu pun, bahasa negaranya (keputusan pemilik, 27 Des 2026);
+ * 3. kerabat terdekatnya menurut CLDR;
+ * 4. selain itu bahasa Inggris [D].
  *
  * Alamat internet tidak pernah dilihat: VPN tidak mengubah bahasa.
  */
-fun bahasaDari(hp: List<Locale>): Bahasa =
-    hp.firstNotNullOfOrNull(::bahasaUntuk) ?: hp.firstNotNullOfOrNull { KERABAT[it.language.lowercase()] } ?: Bahasa.EN
+fun bahasaDari(hp: List<Locale>, negara: String? = null): Bahasa =
+    hp.firstNotNullOfOrNull(::bahasaUntuk) ?: bahasaNegara(negara ?: hp.firstNotNullOfOrNull { it.country.ifEmpty { null } })
+        ?: hp.firstNotNullOfOrNull { KERABAT[it.language.lowercase()] } ?: Bahasa.EN

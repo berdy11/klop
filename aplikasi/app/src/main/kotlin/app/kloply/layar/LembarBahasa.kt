@@ -81,8 +81,9 @@ internal fun infoHp(konteks: Context, versi: String): String {
     val sumber = when (b.sumber) {
         SumberBahasa.PILIHAN -> "app"
         SumberBahasa.HP -> "phone"
+        SumberBahasa.NEGARA -> "country"
         SumberBahasa.BAWAAN -> "default"
     }
     return "Kloply $versi · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
-        "${b.bahasa.tag} ($sumber) · ${b.hp.joinToString(", ") { it.toLanguageTag() }}"
+        "${b.bahasa.tag} ($sumber) · ${b.hp.joinToString(", ") { it.toLanguageTag() }} · ${b.negara ?: "-"}"
 }

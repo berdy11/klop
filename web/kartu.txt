@@ -1,0 +1,12 @@
+# Tulisan kartu link di WhatsApp, dibaca rakit.sh. Urutannya sama dengan Bahasa.kt, karena baris ke-n menentukan alamatnya:
+# hitungan 3(n-1)+1 sampai 3n, dan undangan join-n (baris pertama: join). Bahasa baru ditambahkan di bawah.
+# kode | judul hitungan | keterangan hitungan | judul tab | sedang membuka | judul undangan | keterangan undangan
+id|Ketuk untuk mulai hitung|Cukup dari HP-mu, tanpa akun dan tanpa aplikasi.|Hitung stok · Kloply|Membuka daftar bahan…|Undangan cabang di Kloply|Ketuk untuk membukanya di aplikasi Kloply.
+en|Tap to start counting|Right on your phone, no account and no app.|Stock count · Kloply|Opening the ingredient list…|Branch invitation on Kloply|Tap to open it in the Kloply app.
+es|Toca para empezar a contar|Desde tu teléfono, sin cuenta y sin instalar nada.|Conteo de inventario · Kloply|Abriendo la lista de insumos…|Invitación a una sucursal en Kloply|Toca para abrirla en la app Kloply.
+pt|Toque para começar a contar|No seu celular, sem conta e sem instalar nada.|Contagem de estoque · Kloply|Abrindo a lista de insumos…|Convite de uma loja no Kloply|Toque para abrir no app Kloply.
+ms|Ketik untuk mula mengira|Terus dari telefon anda, tanpa akaun dan tanpa aplikasi.|Kira stok · Kloply|Membuka senarai bahan…|Jemputan cawangan di Kloply|Ketik untuk membukanya dalam aplikasi Kloply.
+vi|Chạm để bắt đầu kiểm kê|Ngay trên điện thoại của bạn, không cần tài khoản hay ứng dụng.|Kiểm kê kho · Kloply|Đang mở danh sách nguyên liệu…|Lời mời vào chi nhánh trên Kloply|Chạm để mở trong ứng dụng Kloply.
+th|แตะเพื่อเริ่มนับ|ใช้มือถือของคุณได้เลย ไม่ต้องมีบัญชีหรือติดตั้งแอป|นับสต๊อก · Kloply|กำลังเปิดรายการวัตถุดิบ…|คำเชิญเข้าสาขาใน Kloply|แตะเพื่อเปิดในแอป Kloply
+tr|Saymaya başlamak için dokunun|Telefonunuzdan, hesap ve uygulama gerekmeden.|Stok sayımı · Kloply|Malzeme listesi açılıyor…|Kloply’de şube daveti|Kloply uygulamasında açmak için dokunun.
+ar|اضغط لبدء الجرد|من هاتفك مباشرة، بلا حساب وبلا تطبيق.|جرد المخزون · Kloply|جارٍ فتح قائمة المكونات…|دعوة إلى فرع في Kloply|اضغط لفتحها في تطبيق Kloply.

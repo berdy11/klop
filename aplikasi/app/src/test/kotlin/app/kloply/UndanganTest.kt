@@ -2,6 +2,8 @@ package app.kloply
 
 import android.content.Intent
 import android.net.Uri
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -59,6 +61,11 @@ class UndanganTest {
         assertEquals(KODE_UNDANGAN, ambilUndangan("  ${KODE_UNDANGAN.uppercase()} "))
         assertEquals(KODE_UNDANGAN, ambilUndangan("kloply://join/$KODE_UNDANGAN"))
         assertNull(ambilUndangan("https://go.kloply.cloud/join#${KODE_UNDANGAN.take(30)}"))
+        // Kartu WhatsApp-nya berbahasa sendiri, tetapi kodenya tetap terbaca oleh HP berbahasa apa pun.
+        assertEquals("https://go.kloply.cloud/join#$KODE_UNDANGAN", tautanUndangan(KODE_UNDANGAN))
+        assertEquals(listOf("join", "join-2", "join-9"), listOf(Bahasa.ID, Bahasa.EN, Bahasa.AR).map { bahasa = it; tautanUndangan(KODE_UNDANGAN).substringAfterLast('/').substringBefore('#') })
+        assertEquals(KODE_UNDANGAN, ambilUndangan("Hi, open ${tautanUndangan(KODE_UNDANGAN)} today"))
+        bahasa = Bahasa.ID
         // Link hitung berisi 64 huruf, bukan undangan.
         assertNull(ambilUndangan("https://go.kloply.cloud/1#$KODE_UNDANGAN$KODE_UNDANGAN"))
 

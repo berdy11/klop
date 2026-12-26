@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.kloply.layar.pesanLink
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import app.kloply.tema.TemaKloply
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -162,6 +164,11 @@ class LinkHitungTest {
         val l = link().dibuat()
         val a = l.aktif!!
         assertEquals(listOf("1", "2", "3", "1"), List(4) { l.bagikan(a).removePrefix("$ALAMAT/").substringBefore('#') })
+        bahasa = Bahasa.EN
+        assertEquals("4", l.tautan(a).removePrefix("$ALAMAT/").substringBefore('#'))
+        bahasa = Bahasa.AR
+        assertEquals("25", l.tautan(a).removePrefix("$ALAMAT/").substringBefore('#'))
+        bahasa = Bahasa.ID
         // Urutannya diingat setelah aplikasinya ditutup dan setelah linknya diganti.
         assertEquals("$ALAMAT/2#${a.token}${a.kunci}", link().bagikan(a))
         assertTrue(link().dibuat().let { it.bagikan(it.aktif!!) }.startsWith("$ALAMAT/3#"))
