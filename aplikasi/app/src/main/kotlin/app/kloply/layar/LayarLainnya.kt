@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,9 +49,11 @@ import app.kloply.SetupAwal
 import app.kloply.Usaha
 import app.kloply.bukaEkspor
 import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.jam
 import app.kloply.mesin.namaHari
 import app.kloply.mesin.rupiah
+import app.kloply.pakaiBahasa
 import app.kloply.tema.BarisSakelar
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
@@ -74,7 +77,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang menyusul
@@ -84,8 +87,11 @@ private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PI
 fun LayarLainnya(
     usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA,
     kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+    onUndangan: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
+    // Nama, jenis, jam, dan batas selisih berlaku untuk semua cabang, jadi hanya diatur pemilik. File ekspornya juga memuat menu.
+    val kepala = usaha.kepalaCabang
     val tepi = Modifier.padding(horizontal = sisi())
     val setup = usaha.setup
     val setelan = usaha.setelan
@@ -94,6 +100,7 @@ fun LayarLainnya(
     val zona = usaha.riwayat.zona
     val teks = LocalResources.current
     val konteks = LocalContext.current
+    val layar = LocalActivity.current
     val lingkup = rememberCoroutineScope()
     val umpan = Kloply.umpan
     val versiAplikasi = versiAplikasi()
@@ -160,21 +167,24 @@ fun LayarLainnya(
         }
         item {
             Wadah(tepi.padding(top = 20.dp)) {
-                BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
+                if (kepala) {
+                    BarisBuka(stringResource(R.string.kepala_cabangmu), stringResource(R.string.undang_sebut_cabang, setup.nama, usaha.namaCabang(usaha.cabang)), null)
+                } else BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
                 if (akun != null) {
                     BarisBuka(
                         stringResource(R.string.akun_judul), akun.email.takeIf { akun.masuk } ?: stringResource(R.string.akun_belum),
                         if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
                 }
-                LokalPaket.current?.takeUnless { it.langganan.kepala }?.let { p ->
+                LokalPaket.current?.takeUnless { kepala }?.let { p ->
                     BarisBuka(stringResource(R.string.paket_langganan), sebutLangganan(p)) { pesan.currentSnackbarData?.dismiss(); p.lembar = LembarPaket.LANGGANAN }
                 }
-                BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
-                BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
+                if (onUndangan != null && !kepala) BarisBuka(stringResource(R.string.kenal_undangan), stringResource(R.string.undang_buka_isi), onUndangan)
+                if (!kepala) BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
+                if (!kepala) BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
                 BarisPengingat(setelan)
                 if (usaha.link != null) BarisKabari(setelan)
-                BarisBuka(
+                if (!kepala) BarisBuka(
                     stringResource(R.string.lain_batas),
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
                 ) { buka(LembarLain.BATAS, rupiah(setelan.batasRp)) }
@@ -232,6 +242,7 @@ fun LayarLainnya(
                     stringResource(R.string.lain_kaca), stringResource(if (setelan.kaca) R.string.lain_kaca_aktif else R.string.lain_kaca_mati),
                     setelan.kaca, { setelan.kaca = it },
                 )
+                BarisBuka(stringResource(R.string.lain_bahasa), stringResource(bahasa.nama)) { buka(LembarLain.BAHASA) }
             }
         }
         item { JudulBagian(stringResource(R.string.lain_data), tepi) }
@@ -242,8 +253,8 @@ fun LayarLainnya(
                         buka(if (cadangan.keadaan == KeadaanCadangan.MEMILIH) LembarLain.PILIH else LembarLain.CADANGAN)
                     }
                 }
-                BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
-                if (usaha.isiHp != null) {
+                if (!kepala) BarisBuka(stringResource(R.string.lain_ekspor), stringResource(R.string.lain_ekspor_isi)) { buka(LembarLain.EKSPOR) }
+                if (usaha.isiHp != null && !kepala) {
                     BarisBuka(stringResource(R.string.lain_masukkan), stringResource(R.string.lain_masukkan_isi)) { pilihEkspor.launch(arrayOf("*/*")) }
                 }
                 if (usaha.tambahan.perubahan.isNotEmpty()) {
@@ -371,6 +382,7 @@ fun LayarLainnya(
         LembarLain.MASUKKAN -> LembarMasukkan(usaha, dibaca, { terbuka = null }) { pilihEkspor.launch(arrayOf("*/*")) }
         LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
+        LembarLain.BAHASA -> LembarBahasa({ terbuka = null }) { baru -> simpan(LembarLain.BAHASA) { layar?.pakaiBahasa(baru, setelan) } }
     } }
 }
 
@@ -386,7 +398,7 @@ private fun sebutJam(u: Usaha): String {
 }
 
 @Composable
-private fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
+internal fun Wadah(modifier: Modifier, isi: @Composable () -> Unit) =
     Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) { isi() }
 
 internal const val ALAMAT_PRIVASI = BuildConfig.HITUNG_ALAMAT + "/privacy"

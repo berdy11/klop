@@ -105,6 +105,9 @@ android {
         buildConfig = true
     }
 
+    // Play Store membagi teks menurut bahasa HP. Kloply bisa berganti bahasa sendiri, jadi semua bahasa ikut terpasang.
+    bundle { language { enableSplit = false } }
+
     lint {
         abortOnError = true
         // Versi pustaka dinaikkan dengan sengaja, bukan karena lint.

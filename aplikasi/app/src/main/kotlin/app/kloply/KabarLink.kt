@@ -63,7 +63,8 @@ class KabarLink(private val konteks: Context, private val server: Sambungan? = s
         val kini = simpanan.baca()
         if (kini["pemilik"] != pemilik || banyak <= (kini["ada"]?.toIntOrNull() ?: 0)) return
         simpanan.tulis(kini + ("ada" to banyak.toString()))
-        kanal.tampilkan(konteks.getString(R.string.kabar_judul), konteks.getString(R.string.kabar_isi), Notification.CATEGORY_STATUS, AKSI_SETUJU)
+        val teks = teksBerbahasa(konteks)
+        kanal.tampilkan(teks.getString(R.string.kabar_judul), teks.getString(R.string.kabar_isi), Notification.CATEGORY_STATUS, AKSI_SETUJU)
     }
 
     private companion object {

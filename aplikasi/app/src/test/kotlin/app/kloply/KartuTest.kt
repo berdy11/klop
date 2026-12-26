@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import app.kloply.mesin.PeriodeBahan
 import app.kloply.mesin.Rentang
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -20,6 +21,8 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class KartuTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private val konteks = RuntimeEnvironment.getApplication()
     private val minggu = Rentang(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 12, 18))
     private val biasa = LaporanSendiri(minggu, 1, true, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), false, false, null, 5)

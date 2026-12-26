@@ -42,6 +42,8 @@ import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.waktu
 import app.kloply.bagikan
 import app.kloply.mesin.bacaRupiah
@@ -54,6 +56,7 @@ import app.kloply.tema.IsianUang
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
+import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
@@ -75,6 +78,23 @@ internal fun LembarNamaUsaha(nama: String, onUbah: (String) -> Unit, onTutup: ()
         },
     ) {
         IsianTeks(stringResource(R.string.setup_nama), stringResource(R.string.setup_nama_contoh), nama, onUbah, papanNamaUsaha, Modifier.padding(top = 20.dp))
+    }
+}
+
+internal val Bahasa.nama get() = when (this) {
+    Bahasa.ID -> R.string.bahasa_id
+    Bahasa.EN -> R.string.bahasa_en
+}
+
+/** Namanya selalu dalam bahasanya sendiri, supaya yang salah pilih masih bisa kembali. */
+@Composable
+internal fun LembarBahasa(onTutup: () -> Unit, onPilih: (Bahasa) -> Unit) {
+    val nama = Bahasa.entries.associateBy { stringResource(it.nama) }
+    Lembar(stringResource(R.string.lain_bahasa), stringResource(R.string.lain_bahasa_ket), onTutup) {
+        PilihanTunggal(
+            nama.keys.toList(), stringResource(bahasa.nama), { nama[it].let { b -> if (b == null || b == bahasa) onTutup() else onPilih(b) } },
+            Modifier.padding(top = 20.dp),
+        )
     }
 }
 

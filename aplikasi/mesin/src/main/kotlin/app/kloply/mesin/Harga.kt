@@ -4,14 +4,16 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 private val POLA_SINGKAT = Regex("([\\d.,]+)(rb|ribu|k|jt|juta)", RegexOption.IGNORE_CASE)
+private val POLA_SINGKAT_EN = Regex("([\\d.,]+)(k|m|rb|jt)", RegexOption.IGNORE_CASE)
 
-/** "Rp390.000", "390000", "390rb", dan "1,2jt" sama-sama dibaca. Kosong, 0, atau bukan angka menghasilkan null. */
+/** "Rp390.000", "390000", "390rb", dan "1,2jt" sama-sama dibaca; dalam bahasa Inggris juga "1.2m". Kosong, 0, atau bukan angka menghasilkan null. */
 fun bacaRupiah(teks: String): Long? {
     val t = teks.trim().replace(Regex("^[Rr][Pp]\\.?"), "").filterNot { it.isWhitespace() || it == '\u00A0' }.removeSuffix(",-")
-    val singkat = POLA_SINGKAT.matchEntire(t)
+    val inggris = bahasa == Bahasa.EN
+    val singkat = (if (inggris) POLA_SINGKAT_EN else POLA_SINGKAT).matchEntire(t)
     val nilai = if (singkat != null) {
-        val kali = if (singkat.groupValues[2].startsWith("j", ignoreCase = true)) 1_000_000 else 1_000
-        singkat.groupValues[1].replace(',', '.').toDoubleOrNull()?.times(kali)
+        val kali = if (singkat.groupValues[2].lowercase().first() in "jm") 1_000_000 else 1_000
+        (if (inggris) bacaAngka(singkat.groupValues[1]) else singkat.groupValues[1].replace(',', '.').toDoubleOrNull())?.times(kali)
     } else {
         bacaAngka(t)
     }

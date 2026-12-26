@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.duaDesimal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -121,7 +123,7 @@ class LinkHitung(
     val berlaku: Boolean get() = aktif?.let { !it.tutup && jam() < it.sampai } == true
 
     /** Alamat yang terakhir dibagikan. */
-    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else kartu}#${l.token}${l.kunci}"
+    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else if (bahasa == Bahasa.EN) kartu + KARTU else kartu}#${l.token}${l.kunci}"
 
     /** Alamat untuk dibagikan sekarang. Setiap kali dibagikan, gambar kartunya di WhatsApp berganti; hitungan yang dibuka tetap sama. */
     fun bagikan(l: LinkAktif): String {
@@ -255,7 +257,7 @@ class LinkHitung(
         private const val JEDA_AMBIL = 60_000L // [D]
         private const val PANJANG_NAMA = 30
 
-        /** Banyaknya halaman kartu yang dibuat web/rakit.sh. */
+        /** Banyaknya gambar kartu yang dibuat web/rakit.sh. Alamat setelahnya memakai gambar yang sama dengan tulisan berbahasa Inggris. */
         private const val KARTU = 3
 
         /** Isi HP diganti cadangan: linknya milik catatan yang lama, jadi hanya tersisa untuk dihapus di server. */
@@ -267,7 +269,8 @@ class LinkHitung(
 
         /** Batas wajarnya hanya untuk menanyakan "Yakin?". Angka hitungan lalu sendiri tidak dikirim sebagai angka lalu (hitung buta). */
         private fun tugas(usaha: String, bahan: List<BahanHitung>) = JSONObject()
-            .put("versi", 1).put("usaha", usaha)
+            // Halaman karyawan memakai bahasa aplikasi pemilik; tanpa isian ini, halamannya berbahasa Indonesia.
+            .put("versi", 1).put("bahasa", bahasa.kode).put("usaha", usaha)
             .put(
                 "bahan",
                 JSONArray(

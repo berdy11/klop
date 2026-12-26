@@ -17,7 +17,16 @@ rm -rf keluar
 cp -R hitung keluar
 versi=$(cat hitung/*.* | sha256sum | cut -c1-12)
 # Alamat /1, /2, dan /3 membuka halaman yang sama; bedanya hanya gambar kartunya di WhatsApp (LinkHitung.kt, KARTU).
-for n in 1 2 3; do sed "s|kartu-1\.jpg|kartu-$n.jpg|" hitung/index.html > "keluar/$n.html"; done
+# /4, /5, dan /6 gambarnya sama, tetapi tulisan kartunya berbahasa Inggris. Yang mengganti bahasa halamannya isi linknya (bahasa-hitung.js).
+for n in 1 2 3; do
+  sed "s|kartu-1\.jpg|kartu-$n.jpg|" hitung/index.html > "keluar/$n.html"
+  sed 's|<html lang="id">|<html lang="en">|
+    s|Hitung stok dari HP sendiri, tanpa akun dan tanpa aplikasi\.|Count stock on your own phone, no account and no app.|
+    s|Ketuk untuk mulai hitung|Tap to start counting|
+    s|Cukup dari HP-mu, tanpa akun dan tanpa aplikasi\.|Right on your phone, no account and no app.|
+    s|Hitung stok · Kloply|Stock count · Kloply|
+    s|Membuka daftar bahan…|Opening the ingredient list…|' "keluar/$n.html" > "keluar/$((n + 3)).html"
+done
 sed -i "s|__KLOPLY_SERVER_KUNCI__|$kunci|" keluar/setelan.js
 sed -i "s|__VERSI__|$versi|" keluar/sw.js
 

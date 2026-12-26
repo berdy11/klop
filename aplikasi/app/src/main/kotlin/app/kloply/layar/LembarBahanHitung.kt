@@ -21,6 +21,7 @@ import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.usulIsiKemasan
 import app.kloply.samaNama
 import app.kloply.tema.IsianTeks
@@ -110,7 +111,7 @@ fun LembarBahanHitung(
         PilihanSatuan((satuanUmum + kemasanLain).distinct(), i.kemasan, { i.kemasan = it })
         if (kemasan == null || !satuanSah(kemasan) || i.takarPasti != null) return@Lembar
         IsianTeks(
-            stringResource(R.string.hitung_isi_kemasan, kemasan), stringResource(R.string.bahan_isi_contoh), i.isi, { i.isi = it },
+            stringResource(R.string.hitung_isi_kemasan, satuanTampil(kemasan)), stringResource(R.string.bahan_isi_contoh), i.isi, { i.isi = it },
             KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
         )
         PilihanSatuan((satuanTakar + takarLain).distinct(), i.takar, { i.takar = it }, Modifier.padding(top = 12.dp))

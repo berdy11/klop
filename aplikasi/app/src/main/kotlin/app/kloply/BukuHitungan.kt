@@ -175,6 +175,9 @@ class Usaha(
     /** Hari terlama yang ditampilkan paketnya. Null: semuanya. */
     private val sejak: LocalDate? get() = pantauan?.langganan?.sejak
 
+    /** HP ini milik kepala cabang, bukan pemilik usaha. Semua pembatasannya membaca ini. */
+    val kepalaCabang: Boolean get() = cadangan?.peran == Peran.KEPALA
+
     /** Cabang yang sedang dibuka. */
     val cabang: String get() = buku.cabang
 

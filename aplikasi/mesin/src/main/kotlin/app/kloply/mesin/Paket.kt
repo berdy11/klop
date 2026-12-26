@@ -193,5 +193,5 @@ fun terpantau(urut: List<String>, batas: Int?, pilihan: Collection<String>?): Se
     return (if (ada.isNullOrEmpty()) urut.take(batas) else ada).toSet()
 }
 
-/** "9 Jan 2027": tanggal berakhir bisa jatuh di tahun berikutnya. */
-fun tanggalTahun(t: LocalDate): String = "${tanggal(t)}\u00A0${t.year}"
+/** "9 Jan 2027", atau "Jan 9, 2027" */
+fun tanggalTahun(t: LocalDate): String = if (inggris) "${tanggal(t)},\u00A0${t.year}" else "${tanggal(t)}\u00A0${t.year}"

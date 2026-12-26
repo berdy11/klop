@@ -17,7 +17,16 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 | P7 | Yang tidak pernah tertahan paywall: baca foto selama persiapan awal, link hitung yang sudah dibagikan sampai habis waktunya, dan menutup paywall. Paywall hanya muncul karena ketukan |
 | P8 | Langganan bisa dibeli tanpa akun Kloply. Bila masuk akun, langganannya tercatat untuk usahanya di server. Bila server tidak menjawab selama sehari, HP sendiri yang mengakui pembeliannya ke Google supaya uangnya tidak dikembalikan otomatis |
 | P9 | Naik ke Usaha berlaku saat itu juga dan Google Play menagih selisihnya. Turun ke Pro berlaku di perpanjangan berikutnya. Paket Usaha tidak ditampilkan selama produknya belum dijual |
-| P10 | HP kepala cabang mengikuti paket pemiliknya: tidak ada batas, baris Langganan, atau paywall di sana. Cabang di luar batas paket dijaga server |
+| P10 | Satu cabang boleh punya lebih dari satu kepala cabang, dan pemilik bisa mengundang lagi kapan saja. Undangan baru membatalkan undangan sebelumnya untuk cabang yang sama |
+| P11 | Kode undangan yang belum diterima disimpan di HP pemilik, supaya undangan yang sama bisa dikirim lagi selama 3 hari |
+| P12 | Undangan yang salah, lewat 3 hari, atau sudah dipakai memakai satu kalimat, karena server sengaja tidak membedakannya |
+| P13 | HP kepala cabang yang dikeluarkan menghapus salinannya saat tersambung. Catatan yang belum terkirim ikut hilang, dan itu ditulis di kabarnya |
+| P14 | Keluar dari akun atau menghapus akun di HP kepala cabang juga menghapus salinan catatan cabangnya dari HP itu |
+| P15 | Kepala cabang tidak bisa mengubah daftar bahan, tempat simpan, resep, uji takar, jam hitung, batas selisih, dan nama usaha, dan tidak bisa mengekspor atau memasukkan file. Semua itu berlaku untuk seluruh usaha |
+| P16 | Kepala cabang mencatat jumlah porsi yang terjual, tetapi nilai rupiah penjualannya tidak ditampilkan |
+| P17 | HP yang sudah berisi catatan memakai satu usaha pada satu waktu: menerima undangan mengganti isinya, setelah diberi tahu dan ditawari menyimpan ke file |
+| P18 | Halaman undangan menulis "Tidak terbuka?" bila aplikasinya tidak terbuka dalam 2,5 detik |
+| P19 | HP kepala cabang mengikuti paket pemiliknya: tidak ada batas, baris Langganan, atau paywall di sana. Cabang di luar batas paket dijaga server |
 
 ## Sudah disetujui
 

@@ -24,7 +24,6 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -115,7 +114,7 @@ private fun Usaha.berisi() = apply {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class LainnyaTest {
-    @get:Rule val aturan = createComposeRule()
+    @get:Rule val aturan = aturanLayar()
 
     private fun buka(u: Usaha) {
         aturan.setContent { TemaKloply(false, getar = { u.setelan.getar }) { AlurUtama(u) } }
@@ -520,6 +519,8 @@ class LainnyaTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi", instrumentedPackages = ["app.kloply.ruang_sendiri"])
 class TampilanTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private fun tunggu() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
 
     @Test fun modeDanGerakLangsungBerlakuDiLayarSungguhan() {

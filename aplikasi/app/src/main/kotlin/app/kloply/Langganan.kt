@@ -62,7 +62,7 @@ class Langganan(
     var kini: Instant by mutableStateOf(CatatanPaket.dari(isi).waktu(jam()))
         private set
 
-    /** HP kepala cabang mengikuti paket pemiliknya, dan batasnya dijaga server. Di sini tidak ada yang dibatasi atau dijual [D] (P10). */
+    /** HP kepala cabang mengikuti paket pemiliknya, dan batasnya dijaga server. Di sini tidak ada yang dibatasi atau dijual [D] (P19). */
     val kepala: Boolean get() = cadangan?.peran == Peran.KEPALA
     val hak: Hak by derivedStateOf { if (kepala) Hak.TERBUKA else catatan.hak(kini) }
 

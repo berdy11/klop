@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -21,6 +22,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 33, 36])
 class PengingatTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private val konteks: Context get() = RuntimeEnvironment.getApplication()
     private var kini = Instant.parse("2026-12-24T14:00:00Z")
     private val saat = Instant.parse("2026-12-24T15:00:00Z")

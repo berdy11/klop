@@ -39,6 +39,7 @@ import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
+import app.kloply.mesin.satuanTampil
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.Kloply
@@ -180,11 +181,11 @@ fun LembarSendok(
         key(b?.id) { PilihanSatuan(pilihan, i.alat, { i.alat = it; i.ulang = false }) }
         if (b == null || alat == null) return@Lembar
         if (lama != null) {
-            Text(stringResource(R.string.sendok_satu, alat, jumlah(lama, b.takar)), Modifier.padding(top = 20.dp), style = HurufKloply.isi, color = w.teks)
+            Text(stringResource(R.string.sendok_satu, satuanTampil(alat), jumlah(lama, b.takar)), Modifier.padding(top = 20.dp), style = HurufKloply.isi, color = w.teks)
             TombolTeks(stringResource(R.string.sendok_ulang), Modifier.offset(x = (-12).dp)) { i.ulang = true }
         } else {
             DuaKolom(Modifier.padding(top = 20.dp)) { m ->
-                IsianTeks(stringResource(R.string.sendok_banyak, alat), stringResource(R.string.sendok_banyak_contoh), i.banyak, { i.banyak = it }, papanAngka(false), m)
+                IsianTeks(stringResource(R.string.sendok_banyak, satuanTampil(alat, 2.0)), stringResource(R.string.sendok_banyak_contoh), i.banyak, { i.banyak = it }, papanAngka(false), m)
                 IsianTeks(
                     stringResource(if (b.takar == "ml") R.string.sendok_isi_semua else R.string.sendok_berat_semua), stringResource(R.string.sendok_berat_contoh),
                     i.berat, { i.berat = it }, papanAngka(false), m,
@@ -192,13 +193,13 @@ fun LembarSendok(
             }
             if (satu != null) {
                 Text(
-                    stringResource(R.string.sendok_satu, alat, jumlah(satu, b.takar)), Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    stringResource(R.string.sendok_satu, satuanTampil(alat), jumlah(satu, b.takar)), Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     style = HurufKloply.kecil, color = w.teks2,
                 )
             }
         }
         IsianTeks(
-            stringResource(if (sekaliBuat) R.string.sendok_pakai_banyak else R.string.sendok_pakai_porsi, alat), "1", i.pakai, { i.pakai = it }, papanAngka(true),
+            stringResource(if (sekaliBuat) R.string.sendok_pakai_banyak else R.string.sendok_pakai_porsi, satuanTampil(alat, 2.0)), "1", i.pakai, { i.pakai = it }, papanAngka(true),
             Modifier.padding(top = 20.dp),
         )
     }

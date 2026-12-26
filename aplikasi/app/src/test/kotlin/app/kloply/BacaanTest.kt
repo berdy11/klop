@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -19,7 +18,7 @@ import kotlin.test.assertTrue
 /** Pemeriksa di Bacaan.kt sendiri: yang tidak terlihat TalkBack harus ditolaknya. */
 @RunWith(RobolectricTestRunner::class)
 class BacaanTest {
-    @get:Rule val aturan = createComposeRule()
+    @get:Rule val aturan = aturanLayar()
 
     private fun tombol(alpha: Float) = aturan.setContent {
         Box(Modifier.size(48.dp).alpha(alpha).clickable {}.semantics { contentDescription = "Jumlah" })

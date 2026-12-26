@@ -15,6 +15,19 @@ def adb(*a, cek=True, biner=False):
     return r.stdout if biner else r.stdout.decode(errors="replace")
 
 
+def pasang(apk):
+    """Dipasang dari awal dalam bahasa Indonesia: emulatornya berbahasa Inggris, dan aplikasinya mengikuti bahasa HP."""
+    adb("uninstall", PAKET, cek=False); adb("install", "-r", apk)
+    if int(adb("shell", "getprop", "ro.build.version.sdk")) >= 33:
+        adb("shell", "cmd", "locale", "set-app-locales", PAKET, "--locales", "id")
+        return
+    folder = f"/data/data/{PAKET}"
+    isi = "<map><string name=\"bahasa\">id</string></map>"
+    adb("root", cek=False); time.sleep(4); adb("wait-for-device")
+    adb("shell", f"mkdir -p {folder}/shared_prefs && echo '{isi}' > {folder}/shared_prefs/setelan.xml && chown -R $(stat -c %U:%G {folder}) {folder}/shared_prefs "
+        f"&& chmod 771 {folder}/shared_prefs && chmod 660 {folder}/shared_prefs/setelan.xml && restorecon -R {folder}")
+
+
 def tulis(s):
     print(s, flush=True); catatan.append(s)
 

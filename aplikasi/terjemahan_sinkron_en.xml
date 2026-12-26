@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Inggris untuk teks yang ditambahkan di cabang "sinkron"; dipindahkan ke values-en saat bahasa Inggris digabung. -->
-<resources>
-    <string name="cadang_batas_cabang">Your new branch isn’t backed up yet because you’re over your plan’s branch limit.</string>
-    <string name="cadang_cabang_dikunci">Some records haven’t been sent because their branch is over your plan’s limit.</string>
-</resources>

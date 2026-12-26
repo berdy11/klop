@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -91,12 +92,16 @@ import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarSetuju
 import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.LayarUndangan
+import app.kloply.layar.LembarDilepas
 import app.kloply.layar.LembarLembarPaket
 import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarPerluCocok
+import app.kloply.layar.LokalKepala
 import app.kloply.layar.LokalPaket
 import app.kloply.layar.Pemicu
 import app.kloply.layar.PenyimpanRentang
+import app.kloply.layar.ingatUndangan
 import app.kloply.layar.jaga
 import app.kloply.layar.pemilihBerkas
 import app.kloply.layar.pemilihFoto
@@ -149,7 +154,7 @@ private enum class Halaman(val dalam: Int) {
 /** Paling lama menunggu kiriman terbaru sebelum hitungan karyawan disetujui [D]. */
 private const val TUNGGU_KIRIMAN = 4_000L
 
-private enum class Pintu { PEMBUKA, KENAL, MASUK, UTAMA }
+private enum class Pintu { PEMBUKA, KENAL, MASUK, UTAMA, UNDANGAN }
 
 @Composable
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
@@ -190,7 +195,7 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
 private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor, isiHp: IsiHp, langganan: Langganan?) {
     val konteks = LocalContext.current.applicationContext
     // Cabang yang terakhir dibuka bisa sudah tidak ada setelah isi HP diganti.
-    val cabang = remember { setelan.cabang.takeIf { c -> basis.bacaTambahan().any { it is Cabang && it.id == c } } ?: Cabang.PERTAMA }
+    val cabang = remember { setelan.cabang.takeIf { c -> cadangan?.peran == Peran.KEPALA || basis.bacaTambahan().any { it is Cabang && it.id == c } } ?: Cabang.PERTAMA }
     val link = remember { linkHitung(sambungan, DrafHp(konteks, perCabang("link", cabang))) }
     val usaha = remember {
         val buku = BukuCatatan(basis, cabang)
@@ -227,8 +232,16 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
     }
     var masuk by rememberSaveable { mutableStateOf(false) }
     // Hanya sekali, untuk pengguna baru. Kembali dari persiapan ke perkenalan tidak mengulangnya.
-    var dibuka by rememberSaveable { mutableStateOf(usaha.setup.kenal) }
+    var dibuka by rememberSaveable { mutableStateOf(usaha.setup.kenal || (cadangan?.dikembalikan ?: 0) > 0) }
+    // Undangan cabang bisa datang kapan saja lewat link. Kosong berarti kodenya ditempel sendiri.
+    var undangan by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(titipan.undangan) {
+        titipan.undangan?.let { undangan = it }
+        titipan.undangan = null
+    }
+    val kode = undangan
     val pintu = when {
+        cadangan != null && kode != null -> Pintu.UNDANGAN
         usaha.setup.kenal -> Pintu.UTAMA
         !dibuka -> Pintu.PEMBUKA
         // Yang ganti HP bisa mengambil catatannya sebelum persiapan.
@@ -236,23 +249,36 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         else -> Pintu.KENAL
     }
     val geser = with(LocalDensity.current) { 30.dp.roundToPx() }
-    AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
+    // Yang sedang dikerjakan tetap ada setelah undangannya ditutup.
+    val simpan = rememberSaveableStateHolder()
+    CompositionLocalProvider(LokalKepala provides usaha.kepalaCabang) { AnimatedContent(pintu, Modifier.background(Kloply.warna.latar), { gantiHalaman(targetState > initialState, geser) }, label = "pintu") { p ->
         when (p) {
             Pintu.PEMBUKA -> LayarPembuka { dibuka = true }
-            Pintu.UTAMA -> AlurUtama(usaha, titipan)
+            Pintu.UTAMA -> simpan.SaveableStateProvider(p) { AlurUtama(usaha, titipan, onUndangan = if (cadangan == null) null else ({ undangan = "" })) }
             Pintu.MASUK -> cadangan?.let { c ->
                 LayarMasuk(c, usaha::untukCadangan, onTutup = { masuk = false }, onSelesai = { usaha.setup.kenal = true })
             }
-            Pintu.KENAL -> LayarPerkenalan(onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }))
+            Pintu.KENAL -> LayarPerkenalan(
+                onMulai = { usaha.setup.kenal = true }, onMasuk = if (cadangan == null) null else ({ masuk = true }),
+                onUndangan = if (cadangan == null) null else ({ undangan = "" }),
+            )
+            Pintu.UNDANGAN -> cadangan?.let { c ->
+                // Setelah ditutup, isinya tetap terlihat sampai layarnya selesai bergeser.
+                val tampil = remember { arrayOf("") }
+                if (kode != null) tampil[0] = kode
+                LayarUndangan(usaha, c, ingatUndangan(c), tampil[0]) { undangan = null }
+            }
         }
-    }
+    } }
+    LembarUntuk(cadangan?.dikeluarkan) { nama -> LembarDilepas(nama) { cadangan?.dikeluarkan = null } }
 }
 
 @Composable
-fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() }) = DenganPaket(usaha) { IsiAlur(usaha, titipan) }
+fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() }, onUndangan: (() -> Unit)? = null) =
+    DenganPaket(usaha) { IsiAlur(usaha, titipan, onUndangan) }
 
 @Composable
-private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
+private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, onUndangan: (() -> Unit)?) {
     val konteks = LocalContext.current
     val paket = LokalPaket.current
     // Layar yang dibuka lagi setelah "Pilih paket" ditutup.
@@ -262,7 +288,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
     val jual = usaha.jual
     val setup = usaha.setup
     var tab by rememberSaveable { mutableStateOf(Tab.BERANDA) }
-    var halaman by rememberSaveable { mutableStateOf(if (setup.selesai || setup.ditunda) Halaman.TAB else Halaman.SETUP) }
+    var halaman by rememberSaveable { mutableStateOf(if (setup.selesai || setup.ditunda || usaha.kepalaCabang) Halaman.TAB else Halaman.SETUP) }
     var posisi by rememberSaveable { mutableIntStateOf(0) }
     var membetulkan by rememberSaveable { mutableStateOf(false) }
     var kosong by rememberSaveable { mutableIntStateOf(0) }
@@ -399,7 +425,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
             lingkup.launch { if (pesan.tanya(teks.getString(R.string.catat_belum_disimpan), teks.getString(R.string.catat_buka_lagi))) bukaJual(i) }
         } else {
             val terisi = jual.terisiDraf { daftar.menu(it) != null }
-            if (terisi > 0) kabari(teks.getString(R.string.jual_tertunda, terisi))
+            if (terisi > 0) kabari(teks.teksBanyak(R.plurals.jual_tertunda, terisi))
         }
     }
 
@@ -546,7 +572,9 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
     LaunchedEffect(dikembalikan) {
         if (dikembalikan != null) {
             usaha.cadangan?.kabar = null
-            kabari(teks.getString(R.string.masuk_kembali, dikembalikan))
+            kabari(
+                if (usaha.kepalaCabang) teks.getString(R.string.undang_diterima, usaha.namaCabang(usaha.cabang)) else teks.getString(R.string.masuk_kembali, dikembalikan),
+            )
         }
     }
 
@@ -624,6 +652,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
                     pesan.currentSnackbarData?.dismiss()
                     mencocokkan = true
                 },
+                onUndangan = onUndangan,
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
                 hitungan.kosongkan()
@@ -762,7 +791,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor) {
         LembarPerluCocok(usaha) { dijawab ->
             if (mencocokkan) {
                 mencocokkan = false
-                if (dijawab.isNotEmpty()) kabari(teks.getString(R.string.impor_nama_beres, dijawab.size)) { dijawab.reversed().forEach { it() } }
+                if (dijawab.isNotEmpty()) kabari(teks.teksBanyak(R.plurals.impor_nama_beres, dijawab.size)) { dijawab.reversed().forEach { it() } }
             }
         }
     }
@@ -802,6 +831,7 @@ fun KerangkaTab(
     onBagikan: () -> Unit = {},
     onSetuju: () -> Unit = {},
     onCocok: () -> Unit = {},
+    onUndangan: (() -> Unit)? = null,
     onUlang: () -> Unit,
 ) {
     // Tanpa papan ketik: bilah tab dan pita pudarnya diam di tempatnya, di belakang papan ketik.
@@ -834,7 +864,7 @@ fun KerangkaTab(
                     tambahan = usaha.tambahan,
                 )
                 Tab.MENU -> LayarMenu(usaha.daftar, usaha.jual, pesan, ruang, kelompok, onKelompok, bukaMenu, onMenuTerbuka, onRapor, onResep, usaha.tambahan)
-                Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk)
+                Tab.LAINNYA -> LayarLainnya(usaha, pesan, ruang, onMasuk, onUndangan = onUndangan)
             } } }
         }
         // Isi memudar di belakang navbar, supaya tidak bertabrakan dengan ikonnya.
@@ -848,7 +878,7 @@ fun KerangkaTab(
         PesanBawah(
             pesan, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(jarakBawah(0.dp, 92.dp)).padding(horizontal = sisi()),
         )
-        BilahTab(tab, onPilih, Modifier.align(Alignment.BottomCenter), tiba) { letakCatat = it }
+        BilahTab(tab, if (usaha.kepalaCabang) Tab.entries - Tab.MENU else Tab.entries, onPilih, Modifier.align(Alignment.BottomCenter), tiba) { letakCatat = it }
         if (terbang > tiba && letakCatat.isSpecified) key(terbang) { CatatanTerbang(letakCatat) { tiba = terbang } }
     }
 }
@@ -887,7 +917,7 @@ private fun CatatanTerbang(tujuan: Offset, onTiba: () -> Unit) {
 
 /** Ikon saja tanpa nama (aturan pemilik butir 24); namanya tetap dibacakan pembaca layar. */
 @Composable
-private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier, tiba: Int, onLetakCatat: (Offset) -> Unit) {
+private fun BilahTab(tab: Tab, semua: List<Tab>, onPilih: (Tab) -> Unit, modifier: Modifier, tiba: Int, onLetakCatat: (Offset) -> Unit) {
     val w = Kloply.warna
     // Tab Catat berdenyut sekali saat catatan barunya tiba.
     val denyut = remember { Animatable(1f) }
@@ -907,13 +937,13 @@ private fun BilahTab(tab: Tab, onPilih: (Tab) -> Unit, modifier: Modifier, tiba:
             .shadow(if (w.gelap) 0.dp else 3.dp, CircleShape, ambientColor = w.teks2, spotColor = w.teks2)
             .background(w.kartu, CircleShape),
     ) {
-        val lebar = maxWidth / Tab.entries.size
-        val geser by animateDpAsState(lebar * tab.ordinal, spring(dampingRatio = 0.85f, stiffness = 500f), label = "penanda")
+        val lebar = maxWidth / semua.size
+        val geser by animateDpAsState(lebar * semua.indexOf(tab), spring(dampingRatio = 0.85f, stiffness = 500f), label = "penanda")
         Box(Modifier.offset { IntOffset(geser.roundToPx(), 0) }.size(lebar, 56.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(48.dp, 36.dp).background(w.aksenPucat, CircleShape))
         }
         Row(Modifier.fillMaxSize().selectableGroup()) {
-            Tab.entries.forEach { t ->
+            semua.forEach { t ->
                 val aktif = t == tab
                 val nama = stringResource(t.nama)
                 val warna by animateColorAsState(if (aktif) w.teksAksen else w.teks3, tween(200), label = "ikon tab")

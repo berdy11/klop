@@ -24,6 +24,7 @@ private const val PALING_BANYAK = 2
 class Pengingat(private val konteks: Context, private val jam: () -> Instant = Instant::now) {
     private val simpanan = DrafHp(konteks, "pengingat")
     private val alarm = konteks.getSystemService(AlarmManager::class.java)
+    private val teks get() = teksBerbahasa(konteks)
     val kanal = Kanal(konteks, "hitung", 1, R.string.lain_ingat)
 
     /** Mengikuti jadwal terbaru. [saat] null: pengingatnya dimatikan, atau jam hitungnya belum dipilih. */
@@ -53,7 +54,7 @@ class Pengingat(private val konteks: Context, private val jam: () -> Instant = I
         if (seminggu.size >= PALING_BANYAK) return
         simpanan.tulis(simpanan.baca() + ("tampil" to (seminggu + jam().toEpochMilli()).joinToString(",")))
         kanal.tampilkan(
-            konteks.getString(R.string.ingat_judul), konteks.getString(R.string.ingat_isi, bahan), Notification.CATEGORY_REMINDER, AKSI_HITUNG,
+            teks.getString(R.string.ingat_judul), teks.teksBanyak(R.plurals.ingat_isi, bahan), Notification.CATEGORY_REMINDER, AKSI_HITUNG,
         )
     }
 }

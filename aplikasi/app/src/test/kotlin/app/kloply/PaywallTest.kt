@@ -20,9 +20,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import app.kloply.mesin.BATAS_BAHAN
+import app.kloply.mesin.Bahasa
 import app.kloply.mesin.Paket
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.StatusLangganan
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.tanggalTahun
 import app.kloply.tema.TemaKloply
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -48,7 +50,8 @@ private const val KECIL = "w320dp-h640dp-xhdpi"
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class PaywallTest {
-    @get:Rule val aturan = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 0) val bahasaUji = BahasaUji()
+    @get:Rule(order = 1) val aturan = createAndroidComposeRule<ComponentActivity>()
     private val konteks get() = RuntimeEnvironment.getApplication()
     private val zona = ZoneId.of("Asia/Makassar")
     private var kini = TokoTiruan.KINI
@@ -274,6 +277,19 @@ class PaywallTest {
     @Test fun potretBayarGelap() = potretPaywall("paywall-bayar-gelap", coba = false, gelap = true, banding = true)
     @Test @Config(qualifiers = KECIL) fun potretBayarKecil() = potretPaywall("paywall-bayar-320", coba = false)
     @Test @Config(qualifiers = KECIL, fontScale = 2f) fun potretBayarHurufBesar() = potretPaywall("paywall-bayar-huruf-besar", coba = false)
+
+    /** Terjemahannya lebih panjang di beberapa tempat, jadi dilihat di layar tersempit. */
+    @Test @Config(qualifiers = KECIL) fun potretBayarInggris() {
+        RuntimeEnvironment.setQualifiers("+en")
+        bahasa = Bahasa.EN
+        aturan.activityRule.scenario.recreate()
+        cobaHabis()
+        buka(usaha())
+        aturan.onNodeWithContentDescription(aturan.activity.getString(R.string.tab_hitung)).performClick()
+        gulir(aturan.activity.getString(R.string.link_bagikan))
+        ketuk(aturan.activity.getString(R.string.link_bagikan))
+        potret("paywall-bayar-inggris-320")
+    }
 
     private fun potretPaket(nama: String, pilih: String? = null, gelap: Boolean = false) {
         buka(usaha(), gelap)

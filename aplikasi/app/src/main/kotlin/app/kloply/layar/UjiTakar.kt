@@ -35,6 +35,7 @@ import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rataTakar
 import app.kloply.mesin.sampelJauh
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.tanggal
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
@@ -114,7 +115,7 @@ fun LembarUji(i: IsianUji, bahan: Bahan, menu: List<Menu>, onTutup: () -> Unit, 
         Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             i.teks.forEachIndexed { ke, teks ->
                 IsianTeks(
-                    stringResource(R.string.uji_porsi, ke + 1, bahan.takar), "", teks, { i.teks[ke] = it },
+                    stringResource(R.string.uji_porsi, ke + 1, satuanTampil(bahan.takar, 2.0)), "", teks, { i.teks[ke] = it },
                     KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = if (ke == i.teks.lastIndex) ImeAction.Done else ImeAction.Next), Modifier,
                 )
             }

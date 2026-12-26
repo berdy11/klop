@@ -24,6 +24,7 @@ import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanTampil
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianLangkah
 import app.kloply.tema.Kloply
@@ -92,7 +93,7 @@ fun LembarRutin(i: IsianRutin, rutin: List<RutinSiap>, hariIni: LocalDate, onTut
                 AnimatedVisibility(beli) {
                     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         IsianLangkah(
-                            i.teks(r), { i.tulis(r, it) }, stringResource(R.string.resep_takaran, r.rutin.nama, r.rutin.satuan), r.rutin.satuan,
+                            i.teks(r), { i.tulis(r, it) }, stringResource(R.string.resep_takaran, r.rutin.nama, satuanTampil(r.rutin.satuan, 2.0)), r.rutin.satuan,
                             stringResource(R.string.resep_kurangi, r.rutin.nama), stringResource(R.string.resep_tambahkan, r.rutin.nama),
                             { arah -> i.tulis(r, angka(maxOf(1.0, (i.nilai(r) ?: 0.0) + arah))) }, Modifier.weight(1f), bisaKurang = (i.nilai(r) ?: 0.0) > 1,
                         )

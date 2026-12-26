@@ -24,6 +24,8 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanTampil
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -49,7 +51,7 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
         Langkah(stringResource(R.string.cara_sebenarnya), stringResource(R.string.cara_sebenarnya_ket)) {
             Baris("", stringResource(R.string.cara_awal), r?.let { ketStok(it, it.awal, zona) { d -> d.awal } }, jumlah(p.stokAwal, s))
             if (p.belanja.isNotEmpty()) {
-                Baris("+", stringResource(R.string.jenis_belanja), stringResource(R.string.cara_kali, p.belanja.size), jumlah(p.belanja.sumOf { it.jumlah }, s))
+                Baris("+", stringResource(R.string.jenis_belanja), teksBanyak(R.plurals.cara_kali, p.belanja.size), jumlah(p.belanja.sumOf { it.jumlah }, s))
             }
             Baris("−", stringResource(R.string.cara_akhir), r?.let { ketStok(it, it.akhir, zona) { d -> d.akhir } }, jumlah(p.stokAkhir, s))
             Baris("=", stringResource(R.string.cara_terpakai), null, jumlah(h.sebenarnya, s), hasil = true)
@@ -61,7 +63,7 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
                 laku.take(BANYAK_MENU).forEachIndexed { i, m ->
                     Baris(if (i == 0) "" else "+", m.nama, stringResource(R.string.cara_porsi, angka(m.porsi), jumlah(m.takaran, r.takar)), r.tulis(m.jumlah))
                 }
-                if (sisa.isNotEmpty()) Baris("+", stringResource(R.string.cara_menu_lain, sisa.size), null, r.tulis(sisa.sumOf { it.jumlah }))
+                if (sisa.isNotEmpty()) Baris("+", teksBanyak(R.plurals.cara_menu_lain, sisa.size), null, r.tulis(sisa.sumOf { it.jumlah }))
             }
             Baris("=", stringResource(R.string.cara_jumlah), null, jumlah(p.seharusnya, s), hasil = true)
         }
@@ -75,7 +77,7 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
         }
         val harga = h.hargaRata
         if (harga != null) {
-            val per = stringResource(R.string.cara_harga, rupiah(harga.roundToLong()), s)
+            val per = stringResource(R.string.cara_harga, rupiah(harga.roundToLong()), satuanTampil(s))
             Langkah(stringResource(R.string.cara_rupiah), stringResource(R.string.cara_rupiah_ket, per)) {
                 Baris(
                     "", stringResource(R.string.beranda_belum),
