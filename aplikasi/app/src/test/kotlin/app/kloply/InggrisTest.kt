@@ -325,7 +325,7 @@ class InggrisTest(private val ukuran: String, private val lebar: Int, private va
     }
 
     @Test fun perkenalan() {
-        buka { LayarPerkenalan({}, {}) }
+        buka { LayarPerkenalan({}, {}, {}) }
         potret("perkenalan")
     }
 
