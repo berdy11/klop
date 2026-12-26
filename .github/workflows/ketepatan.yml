@@ -42,6 +42,6 @@ jobs:
       - if: always()
         run: |
           cat aplikasi/app/build/ketepatan.md >> "$GITHUB_STEP_SUMMARY" || true
-          echo "Biaya: $(curl -s http://127.0.0.1:8787/) (sepersejuta dolar)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Biaya: $(curl -s http://127.0.0.1:8787/) (sepersejuta dolar)" | tee -a "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/ai.log"
           cat aplikasi/app/build/ketepatan.md || true
