@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -636,6 +637,11 @@ fun Lembar(
         dragHandle = null,
         contentWindowInsets = { jarakBawah(28.dp, 28.dp).union(WindowInsets.statusBars.only(WindowInsetsSides.Top)) },
     ) {
+        val jendela = LocalView.current
+        DisposableEffect(jendela) {
+            jendela.tahanFokusAwal()
+            onDispose {}
+        }
         // Jarak tepinya di dalam bagian yang tergulir, supaya bayangan kartu tidak terpotong.
         val tepi = Modifier.padding(horizontal = 24.dp)
         CompositionLocalProvider(LokalLembarTerbuka provides { keadaan.currentValue == SheetValue.Expanded && !keadaan.isAnimationRunning }) { Column {

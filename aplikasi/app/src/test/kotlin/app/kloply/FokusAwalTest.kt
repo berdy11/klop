@@ -27,7 +27,10 @@ class FokusAwalTest {
         pengendali.start().postCreate(null).resume().visible().windowFocusChanged(true)
         shadowOf(Looper.getMainLooper()).idle()
         // Yang dilakukan ViewRootImpl Android 8 saat layar pertama kali digambar; Robolectric tidak menirunya.
-        layar.window.decorView.restoreDefaultFocus()
-        assertEquals(android.R.id.content, layar.currentFocus?.id)
+        val akar = layar.window.decorView
+        val dapat = akar.restoreDefaultFocus()
+        fun isi(v: android.view.View, dalam: Int): String = "\n" + " ".repeat(dalam) + v.javaClass.simpleName + " id=${v.id} fokus=${v.isFocused} bisa=${v.isFocusable}/${v.isFocusableInTouchMode} tampak=${v.visibility} ${v.width}x${v.height}" +
+            ((v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).joinToString("") { isi(g.getChildAt(it), dalam + 1) } } ?: "")
+        assertEquals(android.R.id.content, layar.currentFocus?.id, "dapat=$dapat terpasang=${akar.isAttachedToWindow}${isi(akar, 0)}")
     }
 }

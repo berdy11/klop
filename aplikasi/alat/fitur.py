@@ -89,7 +89,10 @@ def terasa(judul, aksi, bersuara=True):
     else:
         # Emulator Android 9 tidak punya motor getar; Kloply menyembunyikan sakelarnya di HP seperti itu.
         tulis(f"DILEWATI {judul}: getar, perangkatnya tanpa motor getar")
-    if bersuara:
+    if bersuara and VERSI < 28:
+        # PlaybackActivityMonitor.playerEvent di Android 8 membuang kabar dari SoundPool sebelum mencatatnya.
+        tulis(f"DILEWATI {judul}: bunyi, Android 8 tidak mencatatnya")
+    elif bersuara:
         periksa(f"{judul}: bunyi", b > 0, f"{b}")
 
 
@@ -247,7 +250,9 @@ def pasangUlang():
 
 def pindahHp():
     """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
-    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
+    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
+    periksa("papan ketik tidak naik sendiri di lembar", "mInputShown=true" not in adb("shell", "dumpsys", "input_method"))
+    ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
     # Letak tombolnya dibaca sebelum mengetik: di Android 9 isi layar tidak terbaca selama kursornya berkedip.
     tombol = cari("Simpan", persis=True)
     isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja")
