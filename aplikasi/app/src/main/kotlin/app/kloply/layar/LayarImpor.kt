@@ -87,7 +87,9 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.tanggalTahun
 import app.kloply.susunCek
+import app.kloply.tanyaTanggal
 import app.kloply.teksBanyak
 import app.kloply.teksPorsi
 import app.kloply.tema.BilahSub
@@ -448,7 +450,7 @@ private fun ColumnScope.TahapTanggal(t: TahapImpor.PilihTanggal, pesan: Snackbar
                     Modifier.fillMaxWidth().clickable(role = Role.Button) { onPilih(benar) }.heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(tanggalPenuh(hari), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
+                    Text(tanggalTahun(hari), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
                     Panah()
                 }
             }
