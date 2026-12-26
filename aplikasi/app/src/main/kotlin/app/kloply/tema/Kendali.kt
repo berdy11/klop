@@ -63,7 +63,7 @@ fun Segmen(pilihan: List<String>, terpilih: Int, onPilih: (Int) -> Unit, modifie
     fun Satu(i: Int, isi: Modifier) = Box(
         isi.clip(SudutPilihan).selectable(i == terpilih, role = Role.RadioButton) { onPilih(i) }.heightIn(min = TINGGI_SEGMEN),
         contentAlignment = Alignment.Center,
-    ) { Text(pilihan[i], style = HurufKloply.kecil, color = if (i == terpilih) w.teksAksen else w.teks2) }
+    ) { Text(pilihan[i], style = HurufKloply.label, color = if (i == terpilih) w.teksAksen else w.teks2) }
 
     if (hurufBesar()) {
         Column(alas.selectableGroup()) { pilihan.indices.forEach { i -> Satu(i, Modifier.fillMaxWidth().then(if (i == terpilih) penanda else Modifier)) } }
@@ -110,7 +110,7 @@ fun BarisSakelar(
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(nama, style = HurufKloply.isi, color = w.teks)
+            Text(nama, style = HurufKloply.label, color = w.teks)
             val keadaan = stringResource(if (aktif) R.string.umum_aktif else R.string.umum_nonaktif)
             Text(
                 buildAnnotatedString {

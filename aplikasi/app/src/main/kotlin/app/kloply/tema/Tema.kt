@@ -140,6 +140,12 @@ object HurufKloply {
     val isi = gaya(15, 22)
     val angka = gaya(15, 22, FontWeight.Medium)
     val kecil = gaya(14, 20)
+    /** Nama baris yang membuka sesuatu, sakelar, dan tombol tulisan. */
+    val label = gaya(14, 20, FontWeight.Medium)
+    /** Judul di dalam kartu. */
+    val judul = gaya(16, 24, FontWeight.Medium)
+    val pecahan = gaya(16, 22)
+    val angkaRincian = gaya(28, 36, FontWeight.Medium, -0.01f)
     val keterangan = gaya(12, 18)
 }
 

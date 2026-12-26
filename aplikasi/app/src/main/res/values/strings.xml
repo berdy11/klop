@@ -168,6 +168,13 @@
     <string name="lapor_kalibrasi" formatted="false">Kloply masih mengenali kebiasaan usahamu. Sampai empat laporan pertama, batasnya 10%, angka awal dari Kloply dan bukan standar.</string>
 
     <string name="rincian_hilang">Bahan hilang</string>
+    <string name="rincian_hilang_kata">hilang</string>
+    <string name="rincian_grafik">Seharusnya vs sebenarnya terpakai</string>
+    <string name="rincian_batang_seharusnya">Seharusnya</string>
+    <string name="rincian_batang_sebenarnya">Sebenarnya</string>
+    <string name="rincian_batang_terbuang">Terbuang tercatat</string>
+    <string name="rincian_selisih">Selisih: lebih %1$s · %2$s</string>
+    <string name="hitung_terakhir">dihitung %1$s</string>
     <string name="rincian_kurang_label">Lebih sedikit dari resep</string>
     <string name="rincian_kurang">Kurang dari seharusnya, jadi tidak dihitung hilang. Biasanya karena catatan.</string>
     <string name="rincian_lebih">Lebih %1$s dari seharusnya.</string>
@@ -517,7 +524,7 @@
     <string name="kelompok_camilan">Camilan</string>
 
     <string name="menu_ket">Resep, modal, harga jual</string>
-    <string name="menu_judul">Harga jual dan modal per porsi</string>
+    <string name="menu_judul">%1$s · harga jual dan modal per porsi</string>
     <string name="menu_contoh">Ini menu contoh. Ubah sesuai menumu, atau hapus lalu isi sendiri.</string>
     <string name="menu_hapus_contoh">Hapus menu contoh</string>
     <string name="menu_contoh_dihapus">Menu contoh dihapus</string>
@@ -721,7 +728,7 @@
 
     <!-- Rapor Menu -->
     <string name="rapor_judul">Rapor Menu</string>
-    <string name="rapor_ket">Harga jual tanpa pajak, modal menurut resep</string>
+    <string name="rapor_ket">harga jual tanpa pajak</string>
     <string name="rapor_buka">Buka Rapor Menu</string>
     <string name="rapor_ajakan">Menu mana yang laris, dan mana yang paling untung. Muncul setelah ada penjualan, resep, dan harga jual untuk minimal 3 menu.</string>
     <string name="rapor_andalan">Andalan</string>

@@ -91,7 +91,7 @@ fun LayarKirimHitung(
                 .padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
         ) {
             if (cabang != null) Text(stringResource(R.string.cabang_di, cabang), Modifier.padding(bottom = 4.dp), style = HurufKloply.kecil, color = w.teks2)
-            Text(stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), style = HurufKloply.angka, color = w.teks)
+            Text(stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), style = HurufKloply.label, color = w.teks)
             Text(
                 if (kosong > 0) stringResource(R.string.kirim_kosong, kosong) else stringResource(R.string.kirim_lengkap),
                 Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,

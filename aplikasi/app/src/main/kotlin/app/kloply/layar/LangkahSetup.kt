@@ -108,7 +108,7 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
         }
     }
     JudulLangkah(stringResource(R.string.setup_jenis), stringResource(R.string.setup_jenis_ket))
-    Column(Modifier.padding(top = 20.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = 20.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         JenisUsaha.entries.forEach { j -> KartuJenis(j, j == setup.jenis) { setup.jenis = j } }
     }
     AnimatedVisibility(setup.jenis == JenisUsaha.LAIN) {
@@ -153,7 +153,7 @@ internal fun KartuJenis(j: JenisUsaha, aktif: Boolean, onPilih: () -> Unit) {
     ) {
         Icon(painterResource(j.ikon), null, Modifier.size(24.dp), tint = if (aktif) w.teksAksen else w.teks)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(j.nama), style = HurufKloply.angka, color = w.teks)
+            Text(stringResource(j.nama), style = HurufKloply.label, color = w.teks)
             Text(stringResource(j.isi), style = HurufKloply.keterangan, color = w.teks3)
         }
     }

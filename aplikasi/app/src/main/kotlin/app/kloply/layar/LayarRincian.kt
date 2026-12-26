@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,6 +53,20 @@ import app.kloply.JenisCatatan
 import app.kloply.Laporan
 import app.kloply.PilihanCepat
 import app.kloply.R
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import app.kloply.RincianBahan
 import app.kloply.mesin.PetunjukData
 import app.kloply.mesin.Sebab
@@ -148,7 +161,12 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), aksi.kembali) {
-                Text(nama, Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks, maxLines = 2)
+                Column(Modifier.weight(1f)) {
+                    Text(nama, Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks, maxLines = 2)
+                    Text(
+                        listOfNotNull(laporan.rentang, isiBahan?.tempat).joinToString("\u00A0· "), style = HurufKloply.keterangan, color = w.teks3,
+                    )
+                }
             }
             Column(
                 Modifier
@@ -158,7 +176,6 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     .navigationBarsPadding()
                     .padding(start = sisi(), end = sisi(), top = 8.dp, bottom = 96.dp),
             ) {
-                Text(laporan.rentang, style = HurufKloply.kecil, color = w.teks2)
                 if (laporan.sendiri == null) Text(stringResource(R.string.lapor_contoh), style = HurufKloply.keterangan, color = w.teks3)
                 if (bahan != null) {
                     Angka(bahan)
@@ -190,7 +207,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 }
                 Text(
                     stringResource(R.string.beranda_petunjuk), Modifier.padding(top = 32.dp),
-                    style = HurufKloply.kecil, color = w.teks3,
+                    style = HurufKloply.kecil, color = w.teks2,
                 )
             }
         }
@@ -302,18 +319,15 @@ private fun Angka(b: BarisBahan) {
     val w = Kloply.warna
     val h = b.hasil
     val kurang = h.belumJelas < 0 && h.hilang == 0.0
-    Column(Modifier.padding(top = 20.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.padding(top = 12.dp)) {
+        if (kurang) Text(stringResource(R.string.rincian_kurang_label), style = HurufKloply.kecil, color = w.teks2) else Pil(b.status)
+        FlowRow(Modifier.padding(top = 8.dp).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
             Text(
-                stringResource(if (kurang) R.string.rincian_kurang_label else R.string.rincian_hilang),
-                style = HurufKloply.kecil, color = w.teks2,
+                if (kurang) jumlah(-h.belumJelas, b.satuan) else rupiah(h.hilangRp ?: 0),
+                style = HurufKloply.angkaRincian, color = w.teks,
             )
-            if (!kurang) Pil(b.status)
+            if (!kurang) Text(stringResource(R.string.rincian_hilang_kata), Modifier.padding(bottom = 3.dp), style = HurufKloply.label, color = w.teks2)
         }
-        Text(
-            if (kurang) jumlah(-h.belumJelas, b.satuan) else rupiah(h.hilangRp ?: 0),
-            Modifier.padding(top = 2.dp), style = HurufKloply.angkaKepala, color = w.teks,
-        )
         val s = nilaiStatus(h, b.riwayat, b.aturan)
         val rasio = h.rasio
         Text(
@@ -334,83 +348,160 @@ private fun Angka(b: BarisBahan) {
     }
 }
 
-/** Dua bilah dengan skala yang sama, lalu bagian lebihnya satu per satu. Warnanya sama dengan titik di barisnya. */
+/** Satu batang atau satu baris di bagian perbandingan. Warna dan arsirannya sama di keduanya. */
+private class Batang(val nama: String, val jumlah: Double, val warna: Color, val arsir: Boolean = false)
+
+/** Seharusnya, sebenarnya, dan yang sudah dicatat, dengan skala yang sama. Lebihnya dirinci satu per satu di bawahnya. */
 @Composable
 private fun Perbandingan(b: BarisBahan, onCara: () -> Unit) {
     val w = Kloply.warna
     val h = b.hasil
     val p = b.periode
-    val abu = w.teks3.copy(alpha = 0.3f)
-    val sendiri = w.teks3
-    val jelas = w.aksen.copy(alpha = 0.45f)
-    val puncak = maxOf(p.seharusnya, h.sebenarnya)
-    val belum = maxOf(h.belumJelas, 0.0)
-    Column(Modifier.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Bilah(stringResource(R.string.cara_seharusnya), jumlah(p.seharusnya, b.satuan), puncak, listOf(p.seharusnya to abu))
-            Bilah(
-                stringResource(R.string.cara_sebenarnya), jumlah(h.sebenarnya, b.satuan), puncak,
-                listOf(
-                    maxOf(h.sebenarnya - p.dikeluarkan - p.terbuang - belum, 0.0) to abu,
-                    p.dikeluarkan to sendiri, p.terbuang to jelas, belum to w.aksen,
-                ),
+    val batang = listOfNotNull(
+        Batang(stringResource(R.string.rincian_batang_seharusnya), p.seharusnya, w.teks3.copy(alpha = 0.35f)),
+        Batang(stringResource(R.string.rincian_batang_sebenarnya), h.sebenarnya, w.aksen),
+        if (p.terbuang > 0) Batang(stringResource(R.string.rincian_batang_terbuang), p.terbuang, w.teks3, arsir = true) else null,
+        if (p.dikeluarkan > 0) Batang(stringResource(R.string.rincian_dipakai), p.dikeluarkan, w.teks3) else null,
+    )
+    Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+        Text(stringResource(R.string.rincian_grafik), style = HurufKloply.label, color = w.teks)
+        if (hurufBesar()) {
+            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                batang.forEach { Bilah(it, jumlah(it.jumlah, b.satuan), batang.maxOf { x -> x.jumlah }) }
+            }
+        } else {
+            GrafikBatang(batang, b.satuan, Modifier.padding(top = 16.dp))
+        }
+        if (h.hilang > 0) {
+            Text(
+                stringResource(R.string.rincian_selisih, jumlah(h.hilang, b.satuan), rupiah(h.hilangRp ?: 0)), Modifier.padding(top = 12.dp),
+                style = HurufKloply.label, color = w.teks,
             )
         }
+    }
+    val belum = maxOf(h.belumJelas, 0.0)
+    Column(Modifier.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
         if (belum > 0) {
-            BarisBagian(w.aksen, stringResource(R.string.beranda_belum), stringResource(R.string.beranda_lebih, jumlah(belum, b.satuan)), rupiah(h.belumJelasRp ?: 0))
+            BarisBagian(w.aksen, false, stringResource(R.string.beranda_belum), stringResource(R.string.beranda_lebih, jumlah(belum, b.satuan)), rupiah(h.belumJelasRp ?: 0))
         }
         if (p.terbuang > 0) {
-            BarisBagian(jelas, stringResource(R.string.beranda_jelas), stringResource(R.string.rincian_terbuang, jumlah(p.terbuang, b.satuan)), rupiah(h.sudahJelasRp ?: 0))
+            BarisBagian(w.teks3, true, stringResource(R.string.beranda_jelas), stringResource(R.string.rincian_terbuang, jumlah(p.terbuang, b.satuan)), rupiah(h.sudahJelasRp ?: 0))
         }
         if (p.dikeluarkan > 0) {
-            BarisBagian(sendiri, stringResource(R.string.rincian_dipakai), stringResource(R.string.rincian_bukan_hilang), jumlah(p.dikeluarkan, b.satuan))
+            BarisBagian(w.teks3, false, stringResource(R.string.rincian_dipakai), stringResource(R.string.rincian_bukan_hilang), jumlah(p.dikeluarkan, b.satuan))
         }
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCara).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.cara_buka), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
+            Text(stringResource(R.string.cara_buka), Modifier.weight(1f), style = HurufKloply.label, color = w.teks)
             Panah()
         }
     }
 }
 
+private val TinggiBatang = 120.dp
+
+/** Garis takar jingga menandai batas "seharusnya" di batang "sebenarnya" (butir 43). */
 @Composable
-private fun Bilah(nama: String, nilai: String, puncak: Double, bagian: List<Pair<Double, Color>>) {
+private fun GrafikBatang(batang: List<Batang>, satuan: String, modifier: Modifier) {
     val w = Kloply.warna
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(nama, style = HurufKloply.kecil, color = w.teks2)
-            Text(nilai, style = HurufKloply.angka, color = w.teks)
+    val puncak = batang.maxOf { it.jumlah }.takeIf { it > 0 } ?: 1.0
+    val takar = (batang.first().jumlah / puncak).toFloat()
+    val dibaca = batang.joinToString(", ") { "${it.nama} ${jumlah(it.jumlah, satuan)}" }
+    var tampil by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { tampil = true }
+    val tumbuh by animateFloatAsState(if (tampil) 1f else 0f, tween(350), label = "batang")
+    val jarak = Arrangement.spacedBy(8.dp)
+    Column(modifier.clearAndSetSemantics { contentDescription = dibaca }) {
+        Row(
+            Modifier.fillMaxWidth().drawBehind { drawLine(w.garisTombol, Offset(0f, size.height), Offset(size.width, size.height), 1.5.dp.toPx()) }
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = jarak, verticalAlignment = Alignment.Bottom,
+        ) {
+            batang.forEachIndexed { i, x ->
+                val bagian = (x.jumlah / puncak).toFloat()
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(jumlah(x.jumlah, satuan), Modifier.padding(bottom = 4.dp), style = HurufKloply.keterangan, color = w.teks, textAlign = TextAlign.Center)
+                    Box(
+                        Modifier.widthIn(max = 56.dp).fillMaxWidth().height(maxOf(TinggiBatang * bagian, 2.dp)).drawBehind {
+                            // Hanya gambarnya yang tumbuh; tempatnya tetap, supaya angkanya tidak ikut bergeser.
+                            val tinggi = size.height * tumbuh
+                            if (!x.arsir) drawRoundRect(x.warna, Offset(0f, size.height - tinggi), Size(size.width, tinggi), sudutBatang(tinggi))
+                            else gambarArsir(x.warna, Offset(0f, size.height - tinggi), Size(size.width, tinggi))
+                            if (i == 1 && takar < 1f && tumbuh == 1f) {
+                                val y = size.height - TinggiBatang.toPx() * takar
+                                drawLine(w.kartu, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                                drawLine(w.aksen, Offset(-22.dp.toPx(), y), Offset(-4.dp.toPx(), y), 2.dp.toPx())
+                            }
+                        },
+                    )
+                }
+            }
         }
-        Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(10.dp).clip(CircleShape).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            val isi = bagian.filter { it.first > 0 }
-            isi.forEach { (n, warna) -> Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(warna)) }
-            val sisa = puncak - isi.sumOf { it.first }
-            if (sisa > puncak * 0.001) Box(Modifier.weight(sisa.toFloat()))
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp), horizontalArrangement = jarak) {
+            batang.forEach { Text(it.nama, Modifier.weight(1f), style = HurufKloply.keterangan, color = w.teks3, textAlign = TextAlign.Center) }
         }
     }
 }
 
+private fun DrawScope.sudutBatang(tinggi: Float) = CornerRadius(minOf(6.dp.toPx(), tinggi / 2))
+
+/** Garis miring, untuk yang sudah dicatat: bedanya tidak hanya dari warna. */
+private fun DrawScope.gambarArsir(warna: Color, letak: Offset, bidang: Size) = clipRect(letak.x, letak.y, letak.x + bidang.width, letak.y + bidang.height) {
+    val jarak = 5.dp.toPx()
+    var x = letak.x - bidang.height
+    while (x < letak.x + bidang.width) {
+        drawLine(warna, Offset(x, letak.y + bidang.height), Offset(x + bidang.height, letak.y), 1.5.dp.toPx())
+        x += jarak
+    }
+    drawRect(warna, letak, bidang, style = Stroke(1.dp.toPx()))
+}
+
+/** Untuk huruf besar: tiap batang rebah dan mendapat baris sendiri. */
 @Composable
-private fun BarisBagian(warna: Color, nama: String, keterangan: String, nilai: String) {
+private fun Bilah(x: Batang, nilai: String, puncak: Double) {
+    val w = Kloply.warna
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(x.nama, style = HurufKloply.kecil, color = w.teks2)
+            Text(nilai, style = HurufKloply.angka, color = w.teks)
+        }
+        Box(
+            Modifier.padding(top = 6.dp).fillMaxWidth().height(10.dp).drawBehind {
+                val bidang = Size(size.width * (x.jumlah / puncak).toFloat(), size.height)
+                if (x.arsir) gambarArsir(x.warna, Offset.Zero, bidang) else drawRoundRect(x.warna, Offset.Zero, bidang, CornerRadius(size.height / 2))
+            },
+        )
+    }
+}
+
+@Composable
+private fun BarisBagian(warna: Color, arsir: Boolean, nama: String, keterangan: String, nilai: String) {
     val w = Kloply.warna
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(horizontal = 20.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.padding(top = 6.dp).size(10.dp).background(warna, CircleShape))
-        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 2) {
+        Box(
+            Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).drawBehind {
+                if (arsir) gambarArsir(warna, Offset.Zero, size) else drawRect(warna)
+            },
+        )
+        FlowRow(
+            Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically,
+            maxItemsInEachRow = if (hurufBesar()) 1 else 2,
+        ) {
             Column(Modifier.weight(1f)) {
-                Text(nama, style = HurufKloply.isi, color = w.teks)
-                Text(keterangan, style = HurufKloply.kecil, color = w.teks3)
+                Text(nama, style = HurufKloply.label, color = w.teks)
+                Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
             }
             Text(nilai, style = HurufKloply.angka, color = w.teks)
         }
     }
 }
 
-@Composable
+
 private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: AksiRincian, onUji: (() -> Unit)?, onCatat: (JenisCatatan) -> Unit) {
     val r = b.rincian
     val kosong = l.sendiri?.hariKosong.orEmpty()
@@ -477,11 +568,13 @@ private fun namaSebab(s: Sebab) = when (s) {
 private fun KartuSebab(judul: String, mungkin: Boolean, isi: String, langkah: @Composable () -> Unit) {
     val w = Kloply.warna
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+        // Pilnya di kanan; huruf besar menurunkannya ke bawah judul.
         FlowRow(
             Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically,
+            maxItemsInEachRow = if (hurufBesar()) 1 else 2,
         ) {
-            Text(judul, style = HurufKloply.isi, color = w.teks)
+            Text(judul, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
             Text(
                 stringResource(if (mungkin) R.string.sebab_mungkin else R.string.sebab_cek),
                 Modifier.background(w.teks3.copy(alpha = 0.14f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),

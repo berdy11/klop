@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -134,7 +135,8 @@ fun gambarKartu(isi: IsiKartu, huruf: FontFamily.Resolver): ImageBitmap {
     var y = 0f
 
     fun ukur(teks: String, gaya: TextStyle, warna: Color, maks: Float = dalam) =
-        pengukur.measure(teks, gaya.copy(color = warna), constraints = Constraints(maxWidth = maks.toInt()))
+        // Tinggi baris kartunya tidak ikut berubah: gambarnya sudah disetujui dan ukurannya tetap.
+        pengukur.measure(teks, gaya.copy(color = warna, lineHeightStyle = LineHeightStyle.Default), constraints = Constraints(maxWidth = maks.toInt()))
 
     fun tulis(teks: String?, gaya: TextStyle, warna: Color, jarak: Int) {
         if (teks == null) return

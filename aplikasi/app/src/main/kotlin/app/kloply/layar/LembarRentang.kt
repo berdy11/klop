@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HARI_RAPOR
 import app.kloply.R
+import androidx.compose.foundation.layout.FlowRow
 import app.kloply.mesin.HARI_PENDEK
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.bulanTahun
@@ -99,15 +100,17 @@ fun BilahRentang(r: Rentang, hari: List<LocalDate>, onUbah: (Rentang) -> Unit, o
                 .background(w.kartu)
                 .clickable(onClickLabel = ubah, role = Role.Button, onClick = onBuka)
                 .semantics { contentDescription = nama }
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            Column(Modifier.weight(1f, fill = false).clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tanggalRentang(r), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
-                Text(teksBanyak(R.plurals.rentang_hari, hari.didalam(r)), style = HurufKloply.keterangan, color = w.teks3, textAlign = TextAlign.Center)
+            FlowRow(
+                Modifier.weight(1f, fill = false).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            ) {
+                Text(tanggalRentang(r), style = HurufKloply.label, color = w.teks, textAlign = TextAlign.Center)
+                Text(teksBanyak(R.plurals.rentang_hari, hari.didalam(r)), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center)
             }
-            Panah(putar = 90f)
+            Panah(Modifier.size(14.dp), putar = 90f)
         }
         PanahRentang(1, geserRentang(r, hari, 1), onUbah)
     }

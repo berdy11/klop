@@ -168,7 +168,7 @@ fun LayarIsiHitung(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.isi_dari, posisi + 1, hitungan.total), style = HurufKloply.angka, color = w.teks)
+                    Text(stringResource(R.string.isi_dari, posisi + 1, hitungan.total), style = HurufKloply.label, color = w.teks)
                     if (!membetulkan) Panah(putar = 90f, warna = w.teks2)
                 }
                 val tempat = listOfNotNull(cabang?.let { stringResource(R.string.cabang_di, it) }, b.tempat).joinToString("\u00A0· ")
@@ -228,7 +228,7 @@ fun LayarIsiHitung(
                                 Triple("¾", 0.75, R.string.isi_tigaperempat), Triple(stringResource(R.string.isi_utuh), 1.0, R.string.isi_tambah),
                             ).forEach { (teks, tambah, bacaan) ->
                                 val nama = stringResource(bacaan)
-                                TombolPilihan(teks, Modifier.weight(lebarPecahan(teks)).semantics { contentDescription = nama }) {
+                                TombolPilihan(teks, Modifier.weight(lebarPecahan(teks)).semantics { contentDescription = nama }, HurufKloply.pecahan) {
                                     ubah(b, (hitungan[b] ?: 0.0) + tambah)
                                 }
                             }
@@ -352,7 +352,8 @@ private fun Petunjuk(b: BahanHitung, nilai: Double?, salah: Boolean, catatan: St
     Text(
         teks,
         Modifier.fillMaxWidth().semantics { if (salah || janggal) liveRegion = LiveRegionMode.Polite },
-        style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),
+        // Ajakan mengetik boleh kecil; yang menyebut angka tetap 14 sp.
+        style = (if (nilai == null && !salah && catatan == null) HurufKloply.keterangan else HurufKloply.kecil).copy(lineBreak = LineBreak.Heading),
         color = if (salah || janggal) w.sedangTeks else w.teks3, textAlign = TextAlign.Center,
     )
 }
@@ -405,9 +406,9 @@ private fun IsianJumlah(
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(utuh, style = HurufKloply.angkaIsian, color = if (nilai == null) w.teks3 else w.teks, maxLines = 1)
+                Text(utuh, style = HurufKloply.angkaIsian, color = w.teks, maxLines = 1)
                 if (sisa != null) Text("+ $sisa", style = HurufKloply.isi, color = w.teks, maxLines = 1)
-                Text(satuanTampil(b.kemasan, nilai ?: 0.0), style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                Text(if (nilai == null) b.kemasanLengkap else satuanTampil(b.kemasan, nilai), style = HurufKloply.label, color = w.teks2, maxLines = 1)
             }
         }
     }

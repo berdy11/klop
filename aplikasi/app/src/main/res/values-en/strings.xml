@@ -170,6 +170,13 @@
     <string name="lapor_kalibrasi" formatted="false">Kloply is still learning how your business runs. For the first four reports the limit is 10%, a starting number from Kloply and not a standard.</string>
 
     <string name="rincian_hilang">Stock lost</string>
+    <string name="rincian_hilang_kata">lost</string>
+    <string name="rincian_grafik">Should have used vs actually used</string>
+    <string name="rincian_batang_seharusnya">Should have</string>
+    <string name="rincian_batang_sebenarnya">Actually</string>
+    <string name="rincian_batang_terbuang">Logged waste</string>
+    <string name="rincian_selisih">Gap: %1$s over · %2$s</string>
+    <string name="hitung_terakhir">counted %1$s</string>
     <string name="rincian_kurang_label">Less than the recipes</string>
     <string name="rincian_kurang">Less than it should be, so it isn\'t counted as lost. Usually it\'s down to a missing log.</string>
     <string name="rincian_lebih">%1$s more than it should be.</string>
@@ -510,7 +517,7 @@
     <string name="kelompok_camilan">Snacks</string>
 
     <string name="menu_ket">Recipes, costs, selling prices</string>
-    <string name="menu_judul">Selling price and cost per serving</string>
+    <string name="menu_judul">%1$s · selling price and cost per serving</string>
     <string name="menu_contoh">These are sample items. Change them to match your menu, or delete them and add your own.</string>
     <string name="menu_hapus_contoh">Delete sample items</string>
     <string name="menu_contoh_dihapus">Sample items deleted</string>
@@ -719,7 +726,7 @@
     <string name="umum_tertutup">Collapsed</string>
 
     <string name="rapor_judul">Menu report card</string>
-    <string name="rapor_ket">Selling price before tax, cost from recipes</string>
+    <string name="rapor_ket">selling price before tax</string>
     <string name="rapor_buka">Open Menu report card</string>
     <string name="rapor_ajakan">See which items sell best and which earn the most. It appears once at least 3 items have sales, a recipe, and a selling price.</string>
     <string name="rapor_andalan">Winner</string>

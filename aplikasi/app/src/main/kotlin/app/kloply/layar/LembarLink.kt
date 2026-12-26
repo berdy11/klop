@@ -78,15 +78,15 @@ internal fun KartuMenunggu(kiriman: List<KirimanLink>, modifier: Modifier, onBuk
     val teks = LocalResources.current
     Row(
         modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka)
-            .heightIn(min = 72.dp).padding(horizontal = 24.dp, vertical = 16.dp),
+            .heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(judulKiriman(kiriman), style = HurufKloply.isi, color = w.teks)
+            Text(judulKiriman(kiriman), style = HurufKloply.label, color = w.teks)
             Text(
                 if (kiriman.size > 1) stringResource(R.string.setuju_menunggu_banyak, sebutNama(teks, sebutPengirim(teks, kiriman)))
                 else teksBanyak(R.plurals.setuju_menunggu, kiriman.single().jumlah.count { it != null }),
-                Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2,
+                Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3,
             )
         }
         Panah()
@@ -103,10 +103,10 @@ internal fun KartuLinkAktif(link: LinkHitung, zona: ZoneId, modifier: Modifier, 
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.link_aktif), style = HurufKloply.isi, color = w.teks)
+                Text(stringResource(R.string.link_aktif), style = HurufKloply.label, color = w.teks)
                 Text(
                     stringResource(R.string.link_sampai, waktu(l.sampai.atZone(zona))), Modifier.padding(top = 2.dp),
-                    style = HurufKloply.kecil, color = w.teks2,
+                    style = HurufKloply.kecil, color = w.teks3,
                 )
             }
             TombolTeks(stringResource(R.string.link_batal), onClick = onBatal)

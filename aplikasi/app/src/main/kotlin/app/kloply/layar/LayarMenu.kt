@@ -45,6 +45,7 @@ import app.kloply.DaftarMenu
 import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.R
+import app.kloply.tema.TombolTambah
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungUntung
 import app.kloply.mesin.rupiah
@@ -58,7 +59,6 @@ import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.SudutKartu
-import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
@@ -157,7 +157,7 @@ fun LayarMenu(
             Row(
                 Modifier.padding(top = 20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = s).selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok) { onKelompok(k) } } }
+            ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
         }
         if (daftar.menuContoh.isNotEmpty()) {
             item {
@@ -175,7 +175,7 @@ fun LayarMenu(
             }
         }
         item { KartuRapor(daftar, jual, tambahan, kelompok, tepi.padding(top = 20.dp), onRapor) }
-        item { JudulBagian(stringResource(R.string.menu_judul), tepi) }
+        item { JudulBagian(stringResource(R.string.menu_judul, stringResource(kelompok.nama)), tepi) }
         if (semua.size > 20) {
             item {
                 IsianTeks(
@@ -208,7 +208,7 @@ fun LayarMenu(
             }
         }
         item {
-            TombolKedua(stringResource(R.string.menu_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
+            TombolTambah(stringResource(R.string.menu_tambah), tepi.padding(top = 8.dp).fillMaxWidth()) {
                 buka(IsianMenu(null, true, "", kelompok, ""))
             }
         }

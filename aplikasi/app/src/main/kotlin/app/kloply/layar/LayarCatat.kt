@@ -66,6 +66,9 @@ import app.kloply.DuaSisi
 import app.kloply.JenisCatatan
 import app.kloply.Penjualan
 import app.kloply.R
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import app.kloply.tema.BarisLentur
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlah
@@ -248,40 +251,48 @@ fun LayarCatat(
             }
         }
         item {
-            Column(tepi.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-                BarisAksi(R.drawable.ic_nota, stringResource(R.string.belanja_judul), stringResource(R.string.belanja_ket)) {
-                    buka(Borang(JenisCatatan.BELANJA))
-                }
-                val rutin = tambahan.rutin
-                if (rutin.isNotEmpty()) {
-                    BarisAksi(R.drawable.ic_kotak, stringResource(R.string.rutin_judul), teksBanyak(R.plurals.rutin_baris, rutin.size)) {
-                        pesan.currentSnackbarData?.dismiss()
-                        isianRutin = IsianRutin()
-                    }
-                }
-                val terisi = jual.terisiDraf { daftar.menu(it) != null }
-                BarisAksi(
+            val terisi = jual.terisiDraf { daftar.menu(it) != null }
+            val belanja: @Composable (Modifier) -> Unit = { m ->
+                Ubin(R.drawable.ic_nota, stringResource(R.string.belanja_judul), stringResource(R.string.belanja_ket), m) { buka(Borang(JenisCatatan.BELANJA)) }
+            }
+            val terjual: @Composable (Modifier) -> Unit = { m ->
+                Ubin(
                     R.drawable.ic_terjual, stringResource(R.string.jual_judul),
-                    if (terisi > 0) teksBanyak(R.plurals.jual_lanjutkan, terisi) else stringResource(R.string.jual_judul_ket),
+                    if (terisi > 0) teksBanyak(R.plurals.jual_lanjutkan, terisi) else stringResource(R.string.jual_judul_ket), m,
                 ) {
                     pesan.currentSnackbarData?.dismiss()
                     onJual(null)
                 }
+            }
+            if (hurufBesar()) {
+                Column(tepi.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    belanja(Modifier.fillMaxWidth())
+                    terjual(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(tepi.padding(top = 24.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    belanja(Modifier.weight(1f).fillMaxHeight())
+                    terjual(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+        val rutin = tambahan.rutin
+        if (rutin.isNotEmpty() || pindah != null) item {
+            Column(tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                if (rutin.isNotEmpty()) {
+                    BarisAksi(stringResource(R.string.rutin_judul), teksBanyak(R.plurals.rutin_baris, rutin.size)) {
+                        pesan.currentSnackbarData?.dismiss()
+                        isianRutin = IsianRutin()
+                    }
+                }
                 if (pindah != null) {
                     BarisAksi(
-                        R.drawable.ic_kotak, stringResource(R.string.pindah_judul),
+                        stringResource(R.string.pindah_judul),
                         if (pindah.menunggu > 0) stringResource(R.string.pindah_baris_menunggu, pindah.menunggu) else stringResource(R.string.pindah_baris),
                     ) {
                         pesan.currentSnackbarData?.dismiss()
                         pindah.halaman()
                     }
-                }
-                val perlu = jual.perluCocok
-                if (perlu.isNotEmpty()) {
-                    BarisAksi(
-                        R.drawable.ic_daftar_centang, stringResource(R.string.impor_tertinggal),
-                        teksBanyak(R.plurals.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })), onCocok,
-                    )
                 }
             }
         }
@@ -293,6 +304,15 @@ fun LayarCatat(
                     stringResource(R.string.catat_dipakai_ket),
                     listOf(JenisCatatan.MAKAN, JenisCatatan.PROMO, JenisCatatan.TESTER), Modifier.padding(top = 20.dp),
                 ) { buka(Borang(it)) }
+            }
+        }
+        val perlu = jual.perluCocok
+        if (perlu.isNotEmpty()) item {
+            Column(tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                BarisAksi(
+                    stringResource(R.string.impor_tertinggal), teksBanyak(R.plurals.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })),
+                    ribuan(perlu.size), onCocok,
+                )
             }
         }
         item { PilihSaring(saring, { saring = it }, tepi.padding(top = 32.dp)) }
@@ -395,16 +415,31 @@ fun LayarCatat(
     }
 }
 
+/** Dua hal yang paling sering dicatat, bersebelahan supaya langsung terjangkau. */
 @Composable
-private fun BarisAksi(ikon: Int, judul: String, keterangan: String, onClick: () -> Unit) {
+private fun Ubin(ikon: Int, judul: String, keterangan: String, modifier: Modifier, onClick: () -> Unit) {
+    val w = Kloply.warna
+    Column(modifier.kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onClick).padding(20.dp)) {
+        Icon(painterResource(ikon), null, Modifier.size(24.dp), tint = w.teks2)
+        Text(judul, Modifier.padding(top = 12.dp), style = HurufKloply.label, color = w.teks)
+        Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+    }
+}
+
+@Composable
+private fun BarisAksi(judul: String, keterangan: String, /** Angka kecil di kiri, misalnya banyaknya yang menunggu. */ tanda: String? = null, onClick: () -> Unit) {
     val w = Kloply.warna
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(painterResource(ikon), null, Modifier.size(24.dp), tint = w.teks2)
+        if (tanda != null) {
+            Box(Modifier.widthIn(min = 24.dp).background(w.sedangLatar, CircleShape).padding(horizontal = 7.dp, vertical = 3.dp), contentAlignment = Alignment.Center) {
+                Text(tanda, style = HurufKloply.keterangan, color = w.sedangTeks, maxLines = 1)
+            }
+        }
         Column(Modifier.weight(1f)) {
-            Text(judul, style = HurufKloply.angka, color = w.teks)
+            Text(judul, style = HurufKloply.label, color = w.teks)
             Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
         }
         Panah()
@@ -415,17 +450,8 @@ private fun BarisAksi(ikon: Int, judul: String, keterangan: String, onClick: () 
 private fun Kelompok(judul: String, jenis: List<JenisCatatan>, modifier: Modifier = Modifier, onPilih: (JenisCatatan) -> Unit) {
     Column(modifier) {
         Text(judul, style = HurufKloply.keterangan.copy(lineBreak = LineBreak.Heading), color = Kloply.warna.teks3)
-        if (hurufBesar()) {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                jenis.forEach { j -> TombolPilihan(stringResource(j.nama), Modifier.fillMaxWidth(), HurufKloply.kecil) { onPilih(j) } }
-            }
-        } else {
-            // Tingginya disamakan dengan yang tulisannya dua baris.
-            Row(Modifier.padding(top = 8.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                jenis.forEach { j ->
-                    TombolPilihan(stringResource(j.nama), Modifier.weight(1f).fillMaxHeight(), HurufKloply.kecil) { onPilih(j) }
-                }
-            }
+        BarisLentur(Modifier.padding(top = 8.dp)) {
+            jenis.forEach { j -> TombolPilihan(stringResource(j.nama), Modifier, HurufKloply.kecil, 14.dp) { onPilih(j) } }
         }
     }
 }
@@ -449,7 +475,7 @@ private fun PilihSaring(terpilih: Saring, onPilih: (Saring) -> Unit, modifier: M
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(s.nama), style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks2,
+                    stringResource(s.nama), style = HurufKloply.label, color = if (aktif) w.teksAksen else w.teks2,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -565,7 +591,7 @@ private fun BarisLog(
                 .heightIn(min = 56.dp).padding(start = 8.dp, top = 12.dp, bottom = 12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(nama, Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
+                Text(nama, Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
                 if (!tumpuk) Harga(nilai, adaNilai)
             }
             Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)

@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,6 +82,8 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
@@ -97,6 +100,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -219,7 +223,7 @@ fun TombolBahaya(teks: String, modifier: Modifier = Modifier, proses: Boolean = 
 
 /** Pilihan kecil di dalam layar, misalnya pecahan kemasan. */
 @Composable
-fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle = HurufKloply.isi, onClick: () -> Unit) {
+fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle = HurufKloply.isi, tepi: Dp = 4.dp, onClick: () -> Unit) {
     val w = Kloply.warna
     val getar = LocalHapticFeedback.current
     val sumber = remember { MutableInteractionSource() }
@@ -231,9 +235,39 @@ fun TombolPilihan(teks: String, modifier: Modifier = Modifier, gaya: TextStyle =
             .border(1.dp, w.garis, SudutPilihan)
             .clickable(sumber, null, role = Role.Button) { getar.detik(); onClick() }
             .heightIn(min = 48.dp)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = tepi, vertical = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(teks, style = gaya, color = w.teks, textAlign = TextAlign.Center) }
+    ) { Text(teks, style = gaya, color = w.teks2, textAlign = TextAlign.Center) }
+}
+
+/**
+ * Pilihan yang selebar tulisannya lalu mengisi barisnya, bukan kolom sama lebar (butir 66): sisa tempat dibagi rata, dan yang
+ * tidak muat turun utuh ke baris berikutnya.
+ */
+@Composable
+fun BarisLentur(modifier: Modifier = Modifier, isi: @Composable () -> Unit) = Layout(isi, modifier) { anak, batas ->
+    val jarak = 8.dp.roundToPx()
+    val penuh = batas.maxWidth
+    val baris = ArrayList<ArrayList<Pair<Measurable, Int>>>()
+    anak.forEach { a ->
+        val lebar = minOf(a.maxIntrinsicWidth(Constraints.Infinity), penuh)
+        val kini = baris.lastOrNull()
+        if (kini == null || kini.sumOf { it.second + jarak } + lebar > penuh) baris.add(arrayListOf(a to lebar)) else kini.add(a to lebar)
+    }
+    val susunan = baris.map { b ->
+        val sisa = penuh - b.sumOf { it.second } - jarak * (b.size - 1)
+        val lebar = b.mapIndexed { i, (_, l) -> l + sisa / b.size + if (i < sisa % b.size) 1 else 0 }
+        val tinggi = b.indices.maxOf { b[it].first.minIntrinsicHeight(lebar[it]) }
+        b.indices.map { b[it].first.measure(Constraints.fixed(lebar[it], tinggi)) }
+    }
+    layout(penuh, susunan.sumOf { it.first().height } + jarak * maxOf(susunan.size - 1, 0)) {
+        var y = 0
+        susunan.forEach { b ->
+            var x = 0
+            b.forEach { it.placeRelative(x, y); x += it.width + jarak }
+            y += b.first().height + jarak
+        }
+    }
 }
 
 /** Aksi kecil di dalam isi, misalnya "Ubah nama". Bidang sentuhnya tetap 48 dp. */
@@ -242,7 +276,22 @@ fun TombolTeks(teks: String, modifier: Modifier = Modifier, onClick: () -> Unit)
     Box(
         modifier.clip(SudutPilihan).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
-    ) { Text(teks, style = HurufKloply.angka, color = Kloply.warna.teksAksen) }
+    ) { Text(teks, style = HurufKloply.label, color = Kloply.warna.teksAksen) }
+}
+
+/** Menambah satu butir ke daftar di atasnya: tulisan jingga dengan tanda tambah, bukan tombol berkotak. */
+@Composable
+fun TombolTambah(teks: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val warna = Kloply.warna.teksAksen
+    val sumber = remember { MutableInteractionSource() }
+    Row(
+        modifier.tekan(sumber).clip(SudutTombol).clickable(sumber, LocalIndication.current, role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        Icon(painterResource(R.drawable.ic_tambah), null, Modifier.size(20.dp), tint = warna)
+        Text(teks, style = HurufKloply.angka, color = warna)
+    }
 }
 
 /** Menampilkan pesan sekitar 10 detik; true bila tombolnya ditekan. */
@@ -317,8 +366,8 @@ fun ButirWaktu(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(judul, style = HurufKloply.kecil, color = w.teks)
-            Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
+            Text(judul, style = HurufKloply.label, color = w.teks)
+            Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
             // Huruf besar: turun ke bawah, supaya tidak menghimpit judulnya.
             if (besar && kanan.isNotEmpty()) Text(kanan, style = HurufKloply.keterangan, color = w.teks2)
         }

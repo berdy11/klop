@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.kloply.DugaPindah
 import app.kloply.DuaSisi
 import app.kloply.R
+import app.kloply.tema.TombolUtama
 import app.kloply.RingkasCabang
 import app.kloply.Usaha
 import app.kloply.mesin.duaDesimal
@@ -81,13 +82,16 @@ fun LayarSemuaCabang(usaha: Usaha, pesan: SnackbarHostState, aksi: AksiSemua) {
     var dilihat by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), aksi.kembali) {
-            Text(stringResource(R.string.cabang_semua), Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.cabang_semua), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+                r.rentang?.let { Text(tanggalRentang(it), style = HurufKloply.keterangan, color = w.teks3) }
+            }
         }
         Column(
             Modifier.weight(1f).pudarBawah().verticalScroll(rememberScrollState())
                 .padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp).windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            Total(r.totalRp.takeIf { r.ikut.isNotEmpty() }, r.rentang?.let(::tanggalRentang), r.ikut.count { it.cabang.ditutup == null }, buka.size, r.ikut.count { it.cabang.ditutup != null })
+            Total(r.totalRp.takeIf { r.ikut.isNotEmpty() }, r.ikut.count { it.cabang.ditutup == null }, buka.size, r.ikut.count { it.cabang.ditutup != null })
             r.duga.take(DUGA_TERLIHAT).forEach { d -> KartuDuga(d, { aksi.catat(d) }) { aksi.bukan(d) } }
             JudulBagian(stringResource(R.string.cabang_per))
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
@@ -119,15 +123,14 @@ fun LayarSemuaCabang(usaha: Usaha, pesan: SnackbarHostState, aksi: AksiSemua) {
 }
 
 @Composable
-private fun Total(rp: Long?, rentang: String?, dihitung: Int, semua: Int, tutup: Int) {
+private fun Total(rp: Long?, dihitung: Int, semua: Int, tutup: Int) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
-            stringResource(if (rp == null) R.string.cabang_semua_belum else R.string.kepala_ringkas), style = if (rp == null) HurufKloply.kartu else HurufKloply.kecil,
+            stringResource(if (rp == null) R.string.cabang_semua_belum else R.string.kepala_ringkas), style = if (rp == null) HurufKloply.judul else HurufKloply.kecil,
             color = if (rp == null) w.teks else w.teks2,
         )
-        if (rp != null) Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaKepala, color = w.teks)
-        rentang?.let { Text(it, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3) }
+        if (rp != null) Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaRincian, color = w.teks)
         Text(
             listOfNotNull(
                 when {
@@ -137,7 +140,7 @@ private fun Total(rp: Long?, rentang: String?, dihitung: Int, semua: Int, tutup:
                 },
                 if (tutup > 0) stringResource(R.string.cabang_termasuk_tutup, tutup) else null,
             ).joinToString("\n"),
-            Modifier.padding(top = if (rp == null) 4.dp else 12.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
+            Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
         )
     }
 }
@@ -170,14 +173,14 @@ private fun BarisLaporan(r: RingkasCabang, onBuka: (() -> Unit)?) {
 private fun KartuDuga(d: DugaPindah, onCatat: () -> Unit, onBukan: () -> Unit) {
     val w = Kloply.warna
     fun sebut(x: Double) = jumlah(duaDesimal(x / d.bahan.isi), d.bahan.kemasan)
-    Column(Modifier.padding(top = 16.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
-        Text(stringResource(R.string.duga_judul), Modifier.semantics { heading() }, style = HurufKloply.isi, color = w.teks)
+    Column(Modifier.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+        Text(stringResource(R.string.duga_judul), Modifier.semantics { heading() }, style = HurufKloply.judul, color = w.teks)
         Text(
             stringResource(R.string.duga_isi, d.bahan.nama, sebut(d.lebih), d.dari.nama, sebut(d.kurang), d.ke.nama), Modifier.padding(top = 4.dp),
             style = HurufKloply.kecil, color = w.teks2,
         )
-        TombolKedua(stringResource(R.string.pindah_catat), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onCatat)
-        TombolTeks(stringResource(R.string.duga_bukan), Modifier.padding(top = 4.dp).align(Alignment.CenterHorizontally), onClick = onBukan)
+        TombolUtama(stringResource(R.string.pindah_catat), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = onCatat)
+        TombolKedua(stringResource(R.string.duga_bukan), Modifier.padding(top = 8.dp).fillMaxWidth(), onClick = onBukan)
     }
 }
 

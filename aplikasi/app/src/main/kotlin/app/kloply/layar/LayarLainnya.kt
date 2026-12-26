@@ -443,7 +443,7 @@ internal fun BarisBuka(nama: String, isi: String, /** Null bila barisnya hanya u
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(nama, style = HurufKloply.isi, color = w.teks)
+            Text(nama, style = HurufKloply.label, color = w.teks)
             Text(isi, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
         }
         if (onClick != null) Panah()

@@ -167,7 +167,7 @@ fun LayarRapor(
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), aksi.kembali) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.rapor_judul), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
-                Text(stringResource(R.string.rapor_ket), style = HurufKloply.keterangan, color = w.teks3)
+                Text("${teksBanyak(R.plurals.jual_menu, rapor.hasil.menu.size)}\u00A0· ${stringResource(R.string.rapor_ket)}", style = HurufKloply.keterangan, color = w.teks3)
             }
         }
         LazyColumn(Modifier.weight(1f).pudarBawah(), gulir, PaddingValues(bottom = navigasi + 40.dp)) {
@@ -175,7 +175,7 @@ fun LayarRapor(
                 Row(
                     Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = s).selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok) { onKelompok(k) } } }
+                ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
             }
             if (rentang != null) {
                 item { BilahRentang(rentang, hari, { dipilih = it }, { pilihRentang = true }, tepi.padding(top = 16.dp)) }
@@ -293,7 +293,7 @@ private fun BarisAntar(isi: PesanAntar?, modifier: Modifier, onClick: () -> Unit
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.antar_judul), style = HurufKloply.isi, color = w.teks)
+            Text(stringResource(R.string.antar_judul), style = HurufKloply.label, color = w.teks)
             Text(
                 if (isi == null) stringResource(R.string.antar_kosong) else stringResource(R.string.antar_isi, persen(isi.bagian, 0), persen(isi.potongan)),
                 Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3,
@@ -314,7 +314,7 @@ private fun TombolGerak(bergerak: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(painterResource(if (bergerak) R.drawable.ic_jeda else R.drawable.ic_putar), null, Modifier.size(18.dp), tint = w.teksAksen)
-        Text(stringResource(if (bergerak) R.string.rapor_hentikan else R.string.rapor_gerakkan), style = HurufKloply.angka, color = w.teksAksen)
+        Text(stringResource(if (bergerak) R.string.rapor_hentikan else R.string.rapor_gerakkan), style = HurufKloply.label, color = w.teksAksen)
     }
 }
 
@@ -548,23 +548,23 @@ fun KartuRapor(daftar: DaftarMenu, jual: BukuPenjualan, tambahan: BukuTambahan, 
     val rentang = rentangHari(hari, HARI_RAPOR)
     val rapor = ingatRapor(kelompok, rentang, jual, daftar, tambahan)
     Column(
-        modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.rapor_judul), style = HurufKloply.kartu, color = w.teks)
-            if (rentang != null) Text(tanggalRentang(rentang), style = HurufKloply.keterangan, color = w.teks3)
+            Text(stringResource(R.string.rapor_judul), style = HurufKloply.judul, color = w.teks)
+            if (rentang != null) Text("${tanggalRentang(rentang)}\u00A0· ${teksBanyak(R.plurals.rentang_hari, hari.didalam(rentang))}", style = HurufKloply.keterangan, color = w.teks3)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Huruf besar butuh seluruh lebarnya untuk kalimatnya.
             if (rapor.belum == null && !hurufBesar()) BalonKecil(pilihBalon(rapor.hasil.menu).first.take(4), 88.dp)
             Text(
                 if (rapor.belum == null) kalimatRapor(rapor) else if (hari.isEmpty()) stringResource(R.string.rapor_ajakan) else alasanRapor(rapor, false).first,
-                Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks2,
+                Modifier.weight(1f), style = HurufKloply.kecil, color = if (rapor.belum == null) w.teks else w.teks2,
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.rapor_buka), Modifier.weight(1f), style = HurufKloply.angka, color = w.teksAksen)
+            Text(stringResource(R.string.rapor_buka), Modifier.weight(1f), style = HurufKloply.label, color = w.teksAksen)
             Panah(warna = w.teksAksen)
         }
     }

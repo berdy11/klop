@@ -1394,7 +1394,8 @@ class LayarTest {
         aturan.setContent { TemaKloply(false) { AlurUtama(usaha()) } }
         aturan.onAllNodes(hasScrollToIndexAction())[0].performScrollToIndex(1)
         aturan.onNodeWithText("Lihat contoh laporan").performScrollTo().performClick()
-        aturan.onNodeWithText("Susu UHT full cream").performScrollTo().performClick()
+        // Kartunya bisa berhenti di balik bilah tab, jadi aksinya dipanggil langsung.
+        aturan.onNodeWithText("Susu UHT full cream").performSemanticsAction(SemanticsActions.OnClick)
         aturan.onNodeWithText("Data contoh, bukan data usahamu.", substring = true).assertIsDisplayed()
         aturan.onNodeWithText("Buka resep", substring = true).assertDoesNotExist()
         aturan.onNodeWithText("Lihat cara menghitungnya").performScrollTo().performClick()

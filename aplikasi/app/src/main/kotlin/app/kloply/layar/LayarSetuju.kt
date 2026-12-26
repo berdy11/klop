@@ -113,7 +113,7 @@ fun LayarSetuju(
             Modifier.weight(1f).pudarBawah().verticalScroll(rememberScrollState()).padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
         ) {
             if (cabang != null) Text(stringResource(R.string.cabang_di, cabang), Modifier.padding(bottom = 4.dp), style = HurufKloply.kecil, color = w.teks2)
-            Text(stringResource(R.string.isi_sudah, terisi, p.link.bahan.size), style = HurufKloply.angka, color = w.teks)
+            Text(stringResource(R.string.isi_sudah, terisi, p.link.bahan.size), style = HurufKloply.label, color = w.teks)
             Text(
                 listOfNotNull(
                     if (banyak) stringResource(R.string.setuju_info_banyak, sebutNama(teks, nama))
@@ -285,7 +285,7 @@ private fun BarisPilih(
     val sebutan = isi.associate<Int, PilihAngka, String> { PilihAngka.Dari(it) to "${nama[it]}: ${jumlahKemasan(p.kiriman[it].jumlah[bahan]!!, b)}" } +
         (PilihAngka.Dijumlah to stringResource(R.string.setuju_dijumlah, jumlahKemasan(p.dijumlah(bahan), b)))
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text(b.nama, style = HurufKloply.isi, color = w.teks)
+        Text(b.nama, style = HurufKloply.label, color = w.teks)
         b.hitunganLalu?.let {
             Text(stringResource(R.string.setuju_lalu, jumlahKemasan(it, b)), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
         }

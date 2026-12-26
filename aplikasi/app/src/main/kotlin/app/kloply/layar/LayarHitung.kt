@@ -44,6 +44,9 @@ import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.LinkHitung
 import app.kloply.R
+import app.kloply.tema.TombolTambah
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
 import app.kloply.Setelan
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
@@ -148,9 +151,8 @@ fun LayarHitung(
                 )
             }
         }
-        if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
         item {
-            Column(tepi.padding(top = if (kiriman.isEmpty()) 24.dp else 12.dp).fillMaxWidth().kaca(SudutKartu).padding(24.dp)) {
+            Column(tepi.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(24.dp)) {
                 Text(
                     stringResource(
                         when {
@@ -168,20 +170,22 @@ fun LayarHitung(
                         berikut == null -> stringResource(R.string.hitung_pertama)
                         else -> "${hariTanggal(berikut.toLocalDate())} · ${jam(berikut.toLocalTime(), zona)}"
                     },
-                    Modifier.padding(top = 4.dp), style = HurufKloply.kartu, color = w.teks,
+                    Modifier.padding(top = 4.dp), style = HurufKloply.judul, color = w.teks,
                 )
                 Text(
                     when {
                         hitungan.total == 0 -> stringResource(if (kepala) R.string.kepala_tanpa_bahan else R.string.hitung_tanpa_bahan_ket)
                         hitungan.terisi > 0 -> stringResource(R.string.hitung_tersimpan, hitungan.terisi, hitungan.total)
-                        else -> listOfNotNull(
-                            teksBanyak(R.plurals.hitung_perkiraan, hitungan.total, menit(hitungan.total)),
-                            hitungan.bahan.mapNotNull { it.tempat }.distinct().joinToString(", ").ifEmpty { null },
-                            if (berikut == null) stringResource(R.string.hitung_pertama_ket) else null,
-                        ).joinToString("\n")
+                        else -> teksBanyak(R.plurals.hitung_perkiraan, hitungan.total, menit(hitungan.total))
                     },
                     Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2,
                 )
+                if (hitungan.total > 0 && hitungan.terisi == 0) {
+                    UrutanTempat(hitungan.bahan.mapNotNull { it.tempat }.distinct())
+                    if (berikut == null) {
+                        Text(stringResource(R.string.hitung_pertama_ket), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2)
+                    }
+                }
                 if (hitungan.total == 0) {
                     GambarKosong(Ilustrasi.BAHAN, Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp, bottom = 4.dp))
                     if (kepala) return@Column
@@ -204,6 +208,7 @@ fun LayarHitung(
                 }
             }
         }
+        if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 12.dp), onSetuju) }
         if (link != null && linkBerlaku) {
             item { KartuLinkAktif(link, zona, tepi.padding(top = 12.dp), setelan) { membatalkan = true } }
         }
@@ -216,7 +221,12 @@ fun LayarHitung(
                 Column(tepi.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     if (cocok.isEmpty()) TidakKetemu(Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
                     val (tersebar, berkelompok) = cocok.partition { it.tempat == null }
-                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> if (tempat != null) Kelompok(tempat, isi, kunci.isNotEmpty(), if (kepala) null else ::hapusBahan) }
+                    berkelompok.groupBy { it.tempat }.forEach { (tempat, isi) -> 
+                        if (tempat != null) {
+                            val terakhir = riwayat.isi.lastOrNull { h -> h.isi.any { x -> isi.any { it.id == x.bahanId } } }
+                            Kelompok(tempat, isi, kunci.isNotEmpty(), terakhir?.let { tanggal(it.saat.atZone(zona).toLocalDate()) }, if (kepala) null else ::hapusBahan)
+                        }
+                    }
                     // Hasil cari langsung berganti; gerakan masuk dan keluar hanya untuk bahan yang ditambah atau dihapus.
                     key(kunci) {
                         BarisBergerak(tersebar.take(banyakBahan), { it.id }) { b, _ ->
@@ -231,14 +241,16 @@ fun LayarHitung(
                 }
             }
             if (!kepala) item {
-                TombolKedua(stringResource(R.string.resep_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
+                TombolTambah(stringResource(R.string.resep_tambah), tepi.padding(top = 8.dp).fillMaxWidth()) {
                     // Yang dicari tetapi tidak ada tidak perlu diketik lagi.
                     val dicari = cari.trim().takeIf { c -> hitungan.total > BANYAK_CARI && hitungan.bahan.none { it.nama.contains(c, ignoreCase = true) } }
                     bukaTambah(IsianBahanHitung(dicari.orEmpty()))
                 }
-                if (hitungan.total > 1) TombolKedua(stringResource(R.string.tempat_atur), tepi.padding(top = 8.dp).fillMaxWidth()) {
-                    pesan.currentSnackbarData?.dismiss()
-                    menempatkan = IsianTempat.dari(daftar.bahanDihitung)
+                if (hitungan.total > 1) Column(tepi.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    TombolTeks(stringResource(R.string.tempat_atur)) {
+                        pesan.currentSnackbarData?.dismiss()
+                        menempatkan = IsianTempat.dari(daftar.bahanDihitung)
+                    }
                 }
             }
             if (paket != null && paket.pantauan.terkunci > 0) item { CatatanPantau(tepi.padding(top = 16.dp)) }
@@ -404,6 +416,22 @@ internal fun TidakKetemu(modifier: Modifier) = Text(
     stringResource(R.string.menu_tidak_ketemu), modifier.fillMaxWidth(), style = HurufKloply.kecil, color = Kloply.warna.teks2, textAlign = TextAlign.Center,
 )
 
+/** Urutan tempat yang dilewati saat menghitung. */
+@Composable
+private fun UrutanTempat(tempat: List<String>) {
+    val w = Kloply.warna
+    if (tempat.isNotEmpty()) FlowRow(
+        Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        tempat.forEachIndexed { i, t ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(t, Modifier.weight(1f, fill = false), style = HurufKloply.kecil, color = w.teks2)
+                if (i < tempat.lastIndex) Panah(Modifier.size(14.dp))
+            }
+        }
+    }
+}
+
 @Composable
 private fun BarisBahanHitung(b: BahanHitung, onHapus: (() -> Unit)?) {
     val w = Kloply.warna
@@ -417,7 +445,7 @@ private fun BarisBahanHitung(b: BahanHitung, onHapus: (() -> Unit)?) {
 }
 
 @Composable
-private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean, onHapus: ((BahanHitung) -> Unit)?) {
+private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean, /** Null bila belum pernah dihitung. */ terakhir: String?, onHapus: ((BahanHitung) -> Unit)?) {
     val w = Kloply.warna
     var dibuka by rememberSaveable(tempat) { mutableStateOf(false) }
     // Yang dicari selalu terlihat, juga bila kelompoknya sedang tertutup.
@@ -436,8 +464,12 @@ private fun Kelompok(tempat: String, bahan: List<BahanHitung>, mencari: Boolean,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(tempat, style = HurufKloply.kecil, color = w.teks)
-                Text(teksBanyak(R.plurals.umum_bahan, bahan.size), style = HurufKloply.keterangan, color = w.teks3)
+                Text(tempat, style = HurufKloply.label, color = w.teks)
+                val banyak = teksBanyak(R.plurals.umum_bahan, bahan.size)
+                Text(
+                    if (terakhir == null) banyak else "$banyak\u00A0· ${stringResource(R.string.hitung_terakhir, terakhir)}", Modifier.padding(top = 2.dp),
+                    style = HurufKloply.keterangan, color = w.teks3,
+                )
             }
             Panah(putar = putar)
         }

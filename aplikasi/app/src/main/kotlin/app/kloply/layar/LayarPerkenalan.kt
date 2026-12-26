@@ -59,15 +59,15 @@ fun LayarPerkenalan(
                     // Tepi transparan gambar 1024 px dipotong, supaya jaraknya diatur oleh layar.
                     remember(gambar) { BitmapPainter(gambar, IntOffset(90, 87), IntSize(845, 861)) },
                     contentDescription = null,
-                    modifier = Modifier.widthIn(max = 240.dp).fillMaxWidth(),
+                    modifier = Modifier.padding(horizontal = 48.dp).widthIn(max = 240.dp).fillMaxWidth(),
                     contentScale = ContentScale.FillWidth,
                 )
-                Spacer(Modifier.height(40.dp))
+                Spacer(Modifier.height(32.dp))
                 Text(
                     stringResource(R.string.kenal_judul),
-                    style = HurufKloply.pembuka, color = w.teks, textAlign = TextAlign.Center,
+                    style = HurufKloply.layar, color = w.teks, textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.kenal_isi),
                     modifier = Modifier.widthIn(max = 320.dp),

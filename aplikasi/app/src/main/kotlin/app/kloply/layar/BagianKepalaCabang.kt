@@ -96,7 +96,7 @@ fun BagianKepalaCabang(
     LaunchedEffect(cabang, undangan.masuk, muat) { if (undangan.masuk) hasil = undangan.kepala(cabang) }
 
     Column(modifier) {
-        Text(stringResource(R.string.kepala_judul), Modifier.semantics { heading() }, style = HurufKloply.isi, color = w.teks)
+        Text(stringResource(R.string.kepala_judul), Modifier.semantics { heading() }, style = HurufKloply.label, color = w.teks)
         val h = hasil
         when {
             !undangan.masuk -> {

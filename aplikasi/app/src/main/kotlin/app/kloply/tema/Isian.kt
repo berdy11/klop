@@ -187,7 +187,7 @@ fun PengaturJumlah(teks: String, satuan: String, onUbah: (String) -> Unit, modif
                 Triple("¾", 0.75, R.string.isi_tigaperempat), Triple(stringResource(R.string.isi_utuh), 1.0, R.string.isi_tambah),
             ).forEach { (tulisan, bagian, bacaan) ->
                 val dibaca = stringResource(bacaan)
-                TombolPilihan(tulisan, Modifier.weight(lebarPecahan(tulisan)).semantics { contentDescription = dibaca }) { onUbah(angka((nilai ?: 0.0) + bagian)) }
+                TombolPilihan(tulisan, Modifier.weight(lebarPecahan(tulisan)).semantics { contentDescription = dibaca }, HurufKloply.pecahan) { onUbah(angka((nilai ?: 0.0) + bagian)) }
             }
         }
     }
@@ -243,19 +243,23 @@ fun PilihanSatuan(
 private const val PANJANG_SATUAN = 16
 
 @Composable
-fun ChipPilihan(teks: String, aktif: Boolean, onPilih: () -> Unit) {
+fun ChipPilihan(
+    teks: String,
+    aktif: Boolean,
+    /** Untuk saringan sebaris: bentuknya 36 dp, bidang sentuhnya tetap 48 dp. */
+    ringkas: Boolean = false,
+    onPilih: () -> Unit,
+) {
     val w = Kloply.warna
     val getar = LocalHapticFeedback.current
+    val rupa = Modifier.clip(SudutPilihan).background(if (aktif) w.aksenPucat else w.kartu)
+        .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.22f) else w.garis, SudutPilihan)
+    val sentuh = Modifier.selectable(aktif, role = Role.RadioButton) { getar.detik(); onPilih() }.heightIn(min = 48.dp)
     Box(
-        Modifier
-            .clip(SudutPilihan)
-            .background(if (aktif) w.aksenPucat else w.kartu)
-            .border(1.dp, if (aktif) w.aksen.copy(alpha = 0.5f) else w.garis, SudutPilihan)
-            .selectable(aktif, role = Role.RadioButton) { getar.detik(); onPilih() }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+        if (ringkas) sentuh.padding(vertical = 6.dp).then(rupa).heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 4.dp)
+        else rupa.then(sentuh).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(teks, style = HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks) }
+    ) { Text(teks, style = if (aktif) HurufKloply.label else HurufKloply.kecil, color = if (aktif) w.teksAksen else w.teks2) }
 }
 
 /** Pilihan panjang: delapan dulu [D], sisanya lewat kolom cari (butir 87). [akhir] selalu terlihat, misalnya "Lainnya". */
@@ -306,7 +310,7 @@ fun IsianTeks(
     val jumlah = papanKetik.keyboardType == KeyboardType.Decimal || papanKetik.keyboardType == KeyboardType.Number
     LaunchedEffect(fokus) { if (fokus && jumlah) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Column(modifier) {
-        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)
         BasicTextField(
             isian,
             { baru ->
@@ -330,7 +334,7 @@ fun IsianCatatan(label: String, contoh: String, teks: String, onUbah: (String) -
     val w = Kloply.warna
     var fokus by remember { mutableStateOf(false) }
     Column(modifier) {
-        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)
         BasicTextField(
             teks, onUbah, Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics { contentDescription = label },
             textStyle = HurufKloply.isi.copy(color = w.teks), cursorBrush = SolidColor(w.aksen), minLines = baris,
@@ -366,7 +370,7 @@ fun IsianUang(
     // Tanpa ini, mengetik 85000 di atas Rp60.000 menjadi Rp6.000.085.000 (butir 72).
     LaunchedEffect(fokus) { if (fokus) isian = isian.copy(selection = TextRange(0, isian.text.length)) }
     Column(modifier) {
-        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)
         BasicTextField(
             isian,
             { baru ->
@@ -429,7 +433,7 @@ fun IsianPilih(label: String, contoh: String, nilai: String?, onBuka: () -> Unit
     val w = Kloply.warna
     val bentuk = RoundedCornerShape(12.dp)
     Column(modifier) {
-        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks)
+        Text(label, Modifier.clearAndSetSemantics {}, style = HurufKloply.kecil, color = w.teks2)
         Row(
             Modifier
                 .padding(top = 8.dp)
