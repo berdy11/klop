@@ -52,7 +52,7 @@ private fun SemanticsNodeInteractionsProvider.tulisGaya(layar: String) {
                 val rapat = n.layoutInfo.density.density
                 val b = n.boundsInRoot
                 val c = i.style.color
-                fun k(x: Float) = (x * 255).toInt().coerceIn(0, 255)
+                fun k(x: Float) = (x * 255 + 0.5f).toInt().coerceIn(0, 255)
                 if (b.width > 1 && i.text.isNotBlank()) baris += listOf(
                     "%.0f".format(b.top / rapat), "%.0f".format(b.left / rapat), "%.0f".format(i.style.fontSize.value), "${i.style.fontWeight?.weight}",
                     "%.0f".format(i.style.lineHeight.value), "rgba(${k(c.red)}, ${k(c.green)}, ${k(c.blue)}, ${"%.2f".format(c.alpha)})", i.text.text.replace("\n", " ").take(90),

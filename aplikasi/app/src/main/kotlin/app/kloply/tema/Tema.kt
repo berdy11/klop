@@ -19,11 +19,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
@@ -97,23 +95,16 @@ private val LokalKaca = staticCompositionLocalOf { true }
 private val LokalUmpan = staticCompositionLocalOf { Umpan({ _, _ -> }, null) }
 
 /**
- * Inter, satu berkas variabel untuk semua bobot. Lisensi SIL OFL 1.1 ada di assets/lisensi/Inter-OFL.txt.
- * Android tidak memilih ukuran optik sendiri, jadi huruf 24 sp ke atas memakai potongan besarnya.
+ * Inter. Lisensi SIL OFL 1.1 ada di assets/lisensi/Inter-OFL.txt. Satu berkas untuk tiap ketebalan: sebagian HP mengabaikan
+ * pengaturan tebal di berkas variabel, sehingga semua tulisannya tampil tipis (laporan pemilik, 26 Des 2026). Berkas "besar" memakai
+ * potongan untuk huruf 24 sp ke atas (opsz 28). Dibuat dari Inter variabel dengan fonttools: `varLib.instancer opsz=.. wght=.. --static`.
  */
-@OptIn(ExperimentalTextApi::class)
-private fun inter(ukuranOptik: Float) = FontFamily(
-    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.ExtraBold).map { bobot ->
-        Font(
-            R.font.inter, bobot,
-            variationSettings = FontVariation.Settings(
-                FontVariation.weight(bobot.weight), FontVariation.Setting("opsz", ukuranOptik),
-            ),
-        )
-    },
+private val HurufTeks = FontFamily(
+    Font(R.font.inter_teks_400, FontWeight.Normal), Font(R.font.inter_teks_500, FontWeight.Medium), Font(R.font.inter_teks_600, FontWeight.SemiBold),
 )
-
-private val HurufTeks = inter(14f)
-private val HurufBesar = inter(28f)
+private val HurufBesar = FontFamily(
+    Font(R.font.inter_besar_500, FontWeight.Medium), Font(R.font.inter_besar_600, FontWeight.SemiBold), Font(R.font.inter_besar_800, FontWeight.ExtraBold),
+)
 
 /** Skala huruf tenang (aturan pemilik butir 46): hanya angka utama yang besar, nama dan angka di kepala Beranda serta nama bahan yang dihitung 600. */
 object HurufKloply {
