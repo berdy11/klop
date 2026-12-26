@@ -28,10 +28,19 @@ import androidx.compose.ui.test.performTextReplacement
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarSetup
 import app.kloply.mesin.Bahasa
+import app.kloply.mesin.Negara
 import app.kloply.mesin.Rentang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TestRule
@@ -41,14 +50,6 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Pilihan di Lainnya. Aturan memilih dari daftar bahasa HP diuji tanpa Android di modul mesin. */
 @RunWith(RobolectricTestRunner::class)
@@ -96,8 +97,9 @@ private val saat = Instant.parse("2026-12-18T14:00:00Z")
 private fun des(h: Int) = LocalDate.of(2026, 12, h)
 
 /** Usaha yang bahan dan menunya dari contoh. Dengan [berjalan], sudah ada belanja, penjualan, dan tiga hitungan. */
-internal fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null, langganan: Langganan? = null): Usaha {
+internal fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null, langganan: Langganan? = null, g: Negara = Negara.INDONESIA): Usaha {
     val konteks = RuntimeEnvironment.getApplication()
+    if (g != Negara.INDONESIA) DrafHp(konteks, "setup").tulis(mapOf(KUNCI_NEGARA to g.kode))
     val basis = BasisData(konteks)
     val buku = BukuCatatan(basis) { saat }
     val jual = BukuPenjualan(basis, DrafHp(konteks), zona) { saat }

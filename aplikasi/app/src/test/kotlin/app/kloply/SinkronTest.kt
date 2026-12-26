@@ -1,11 +1,8 @@
 package app.kloply
 
+import app.kloply.mesin.Negara
 import app.kloply.mesin.Rentang
-import kotlinx.coroutines.runBlocking
-import org.json.JSONObject
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import app.kloply.mesin.negara
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Random
@@ -15,6 +12,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Dua HP atau lebih dengan satu server tiruan. */
 @RunWith(RobolectricTestRunner::class)
@@ -358,6 +360,45 @@ class SinkronTest {
         assertEquals(1, lagi.u.buku.semua.count { it.jumlah == 3.0 })
         assertEquals("Kedai Senja", lagi.u.setup.nama)
         tuntas(lagi, b)
+    }
+
+    /** HP baru menebak Amerika, tetapi usahanya dibuat aplikasi versi lama yang tidak menyimpan negaranya: tetap rupiah. */
+    @Test fun hpBaruIkutNegaraUsahanya() = runBlocking<Unit> {
+        val a = pertama()
+        assertTrue(kejadian().none { "\"negara\"" in it.toString() })
+        val hp = Hp(server, "b")
+        DrafHp(hp.konteks, "setup").tulis(mapOf(KUNCI_NEGARA to "US"))
+        hp.masuk()
+        assertEquals(HasilSambung.DIKEMBALIKAN, hp.cadangan.setelahMasuk(hp.usaha().untukCadangan()))
+        val b = Pegangan(hp, hp.usaha())
+        assertEquals("ID", b.u.setup.negara.kode)
+        assertEquals(isi(a.u), isi(b.u))
+        tuntas(a, b)
+    }
+
+    /** Dua HP memilih negara berbeda saat terputus: uang yang sudah tersimpan di usaha yang dipakai, dan yang lain dikosongkan, bukan dicampur. */
+    @Test fun duaMataUangTidakPernahDicampur() = runBlocking<Unit> {
+        val hp = Hp(server, "a")
+        val a = Pegangan(hp, hp.usaha().apply { setup.nama = "Shade Coffee"; setup.jenis = JenisUsaha.KOPI; setup.selesai = true })
+        hp.masuk()
+        a.samakan()
+        val b = kedua()
+        a.luring {
+            assertTrue(a.u.gantiNegara(Negara.dari("US")!!))
+            a.u.belanja(1.0)
+        }
+        b.luring { b.u.belanja(2.0) }
+        a.samakan()
+        b.samakan()
+        tuntas(a, b)
+        listOf(a, b).forEach {
+            assertEquals("US", it.u.setup.negara.kode)
+            assertEquals(500L, it.u.setelan.batasRp)
+            assertEquals(mapOf(1.0 to 58_000L, 2.0 to null), it.u.buku.semua.associate { c -> c.jumlah to c.nilaiRp })
+        }
+        assertEquals(1, b.c.uangDikosongkan)
+        assertEquals(0, a.c.uangDikosongkan)
+        negara = Negara.INDONESIA
     }
 
     @Test fun mengulangTarikanTidakMengubahApaPun() = runBlocking<Unit> {

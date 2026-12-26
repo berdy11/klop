@@ -238,7 +238,7 @@ class LainnyaTest {
         ketuk("Simpan")
         aturan.onNodeWithText("Isi batasnya dulu").assertIsDisplayed()
         isian.performTextReplacement("0")
-        aturan.onNodeWithText("Batasnya belum boleh Rp0").assertIsDisplayed()
+        aturan.onNodeWithText("Batasnya belum boleh 0").assertIsDisplayed()
         isian.performTextReplacement("50")
         ketuk("Maksudnya Rp50.000?")
         ketuk("Simpan")
