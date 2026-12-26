@@ -41,7 +41,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 **Sedang berjalan sejak 26 Des 2026: Kloply untuk semua negara** (perintah pemilik; cabang gabungan `global-negara`)
 - Agen dijalankan **bergiliran** supaya hemat (permintaan pemilik, 26 Des 2026). Urutannya: `uang-negara`, lalu satuan. Hasil dan catatan penerjemah: `hasil-agen.md` di folder catatan sesi.
-- `samakan-prototipe`: tampilan disamakan dengan prototipe. Tinggal menunggu `fitur.yml` 51942614289 lolos, lalu digabung ke `main` dan APK-nya dikirim ke pemilik.
 - Teks baru yang belum diterjemahkan ke tujuh bahasa: `aplikasi/alat/menunggu_terjemahan.txt`. Jangan rilis selama masih berisi, karena tampilnya dalam bahasa Indonesia.
 - Setelah `uang-negara` selesai: isi `pilihanJam12` dari negaranya, tanda minus di teks Arab, tanggal Turki `18.12.26`, dan `BahasaTest.yangDitulisTerbacaLagi` untuk semua bahasa.
 - `uang-negara`: negara usaha, mata uang dan sennya, pembaca uang, impor dan ekspor.
@@ -50,7 +49,8 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Uji akhir juga di Android 8, karena belum pernah diuji padahal `minSdk` 26.
 - **Keputusan pemilik, 26 Des 2026:** Amerika Serikat dibuka di putaran pertama, jadi satuannya (lb, oz, fl oz, pint, quart, galon) dan dolar wajib ada. Bahasa bawaan Inggris, diatur pemilik di Play Console; di aplikasi, HP berbahasa lain yang belum didukung juga memakai Inggris.
 - Harga langganan per negara: sudah disetujui pemilik (27 Des 2026, `03_harga.md` dan `riset/harga_lintas_negara.md` §0, lokal). Sisanya: pemilik mengisinya manual per negara di Play Console saat produk langganan dibuat.
-- `fokus-android8`: papan ketik naik sendiri di Android 8. Tinggal menunggu `aplikasi.yml` dan `fitur.yml` 51973735343 lolos, lalu digabung.
+- `fokus-android8`: papan ketik naik sendiri di Android 8, di layar dan di lembar. Tinggal menunggu `aplikasi.yml` 51976270231 dan `fitur.yml` 51976259724 lolos, lalu digabung. `FokusAwalTest` belum bisa meniru fokus awal di Robolectric.
+- Nama bahan, menu, dan usaha contoh di tujuh bahasa baru masih Inggris (`Contoh.kt`). Dikerjakan setelah `uang-negara`, supaya tidak bertabrakan.
 - Listing Play Store berbahasa Inggris: cocokkan `bahasa/04_listing_play_store.md` §4 dengan isi aplikasi, lalu buat screenshot Inggris dengan dolar. Sesudah mata uang digabung.
 - Setelah semuanya digabung: tes layar dan emulator, uji silang tanpa emulator, APK, lalu perbarui butir mata uang di bawah.
 
