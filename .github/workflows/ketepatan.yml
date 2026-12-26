@@ -1,0 +1,47 @@
+name: Ketepatan baca laporan
+
+# Memakai OpenAI sungguhan dan memotong saldonya, jadi hanya dijalankan dengan tangan. Semua laporannya buatan; tidak ada data pengguna.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Kosong: model yang dipakai server"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  ukur:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      KLOPLY_UJI_AI: http://127.0.0.1:8787
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Nyalakan perantara
+        env:
+          OPENAI_API_KEY: ${{ secrets.KLOPLY_OPENAI_KUNCI }}
+          OPENAI_MODEL: ${{ inputs.model }}
+        run: |
+          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Rahasia KLOPLY_OPENAI_KUNCI belum diisi"; exit 1; }
+          nohup deno run --no-lock --allow-net=127.0.0.1:8787,api.openai.com --allow-env=OPENAI_API_KEY,OPENAI_MODEL server/baca/uji/layani.ts > "$RUNNER_TEMP/ai.log" 2>&1 &
+          curl -sSf --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8787/
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.9.4
+      - working-directory: aplikasi
+        run: gradle :app:testDebugUnitTest --tests '*KetepatanTest' --console=plain
+      - if: always()
+        run: |
+          cat aplikasi/app/build/ketepatan.md >> "$GITHUB_STEP_SUMMARY" || true
+          echo "Biaya: $(curl -s http://127.0.0.1:8787/) (sepersejuta dolar)" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/ai.log"
+          cat aplikasi/app/build/ketepatan.md || true

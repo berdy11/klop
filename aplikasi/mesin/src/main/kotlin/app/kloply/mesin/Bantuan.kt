@@ -39,9 +39,6 @@ private fun tulisSel(k: Kotak?): String = when (k) {
     is Kotak.Waktu -> if (k.isi.toLocalTime().toSecondOfDay() == 0) k.isi.toLocalDate().toString() else k.isi.toString()
 }
 
-/** 0 → "A", 27 → "AB" */
-fun hurufKolom(i: Int): String = if (i < 26) ('A' + i).toString() else hurufKolom(i / 26 - 1) + ('A' + i % 26)
-
 /** [semua]: tidak ada baris yang ditinggalkan. */
 class KirimanTabel(val isi: String, val semua: Boolean)
 
