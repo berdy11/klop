@@ -240,8 +240,8 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 200 | Change history | **Riwayat perubahan** · **{lama} menjadi {baru}** | Change history | "Audit log", "Log aktivitas" | [D] 25 Des 2026 |
 | 201 | Branch manager | **Kepala cabang** · **Undang kepala cabang** · **Keluarkan** | Branch manager · Remove | "Admin", "Staf", "Hapus karyawan" | [D] 26 Des 2026 |
 | 202 | Branch invitation | **Undangan cabang** · **Terima undangan** · **Punya undangan cabang?** | Branch invitation · Accept invitation | "Invite", "Kode referral", "Join" | [D] 26 Des 2026 |
-| 201 | Delivery commission | **Potongan aplikasi** · **Harga yang kamu terima** | Delivery app fee | "Komisi", "Net price" | [D] 25 Des 2026 |
-| 202 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
+| 223 | Delivery commission | **Potongan aplikasi** · **Harga yang kamu terima** | Delivery app fee | "Komisi", "Net price" | [D] 25 Des 2026 |
+| 224 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
 | 203 | Report a problem | **Kirim masalah** | Report a problem | "Tiket", "Feedback" | [D] 25 Des 2026 |
 | 204 | Terms of use | **Syarat pemakaian** | Terms of use | "Ketentuan layanan", "T&C" | [D] 25 Des 2026 |
 | 205 | Read from a photo | **Dari foto** · **Pilih foto** · **Ambil foto** | From a photo | "Scan", "OCR", "Pindai" | [D] 25 Des 2026 |
