@@ -173,6 +173,11 @@ class SemuaBahasaTest(private val b: Bahasa, private val lebar: Int) {
 
     private fun gulir(id: Int) { aturan.onAllNodes(hasScrollToIndexAction()).onLast().performScrollToNode(hasText(kata(id))); aturan.waitForIdle() }
 
+    /** hasVisualOverflow juga menyala karena pembulatan satu piksel, jadi yang dihitung hanya "…", baris yang hilang, dan huruf yang melewati tepinya. */
+    private fun terpotong(r: TextLayoutResult): Boolean =
+        r.multiParagraph.didExceedMaxLines || r.multiParagraph.height > r.size.height + 4 ||
+            (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) - r.getLineLeft(it) > r.size.width + 2 }
+
     private fun potret(nama: String) {
         aturan.waitForIdle()
         val layar = "bahasa-${b.kode}-$nama-$lebar"
@@ -182,7 +187,7 @@ class SemuaBahasaTest(private val b: Bahasa, private val lebar: Int) {
             val teks = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
             val hasil = ArrayList<TextLayoutResult>()
             n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(hasil)
-            hasil.forEach { r -> if (r.hasVisualOverflow || (0 until r.lineCount).any(r::isLineEllipsized)) terpotong += "$nama: $teks" }
+            hasil.forEach { r -> if (terpotong(r)) terpotong += "$nama: $teks" }
             n.children.forEach(::telusur)
         }
         aturan.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::telusur)

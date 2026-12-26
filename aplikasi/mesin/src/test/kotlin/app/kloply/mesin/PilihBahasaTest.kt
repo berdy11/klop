@@ -157,7 +157,7 @@ class PilihBahasaTest {
         assertEquals(12L, bacaRekap("لاتيه ١٢", hariIni).baris.single().jumlah)
     }
 
-     fun namaDicocokkanDalamSemuaBahasa() {
+    @Test fun namaDicocokkanDalamSemuaBahasa() {
         assertEquals(kunciKasir("iskender"), kunciKasir("İSKENDER"))
         assertEquals(kunciKasir("Ph\u1EDF b\u00F2"), kunciKasir("PHO\u031B\u0309 BO\u0300"))
         assertNotEquals(kunciKasir("ไข่"), kunciKasir("ไข้"))
