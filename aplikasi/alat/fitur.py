@@ -89,7 +89,10 @@ def terasa(judul, aksi, bersuara=True):
     else:
         # Emulator Android 9 tidak punya motor getar; Kloply menyembunyikan sakelarnya di HP seperti itu.
         tulis(f"DILEWATI {judul}: getar, perangkatnya tanpa motor getar")
-    if bersuara:
+    if bersuara and VERSI < 28:
+        # PlaybackActivityMonitor.playerEvent di Android 8 membuang kabar dari SoundPool sebelum mencatatnya.
+        tulis(f"DILEWATI {judul}: bunyi, Android 8 tidak mencatatnya")
+    elif bersuara:
         periksa(f"{judul}: bunyi", b > 0, f"{b}")
 
 
@@ -144,6 +147,7 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     if VERSI < 30:
         # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
         time.sleep(1); bersih()
+        periksa("papan ketik tidak naik sendiri saat dibuka lagi", "mInputShown=true" not in adb("shell", "dumpsys", "input_method"))
     geser(1500, 700); time.sleep(1); jam = "Jam hitung stok, biasanya"; gulirSampai(lambda: cari(jam)); ketuk("Pilih jam", wajib=False, persis=True, kali=1) or ketuk(jam); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
@@ -246,7 +250,9 @@ def pasangUlang():
 
 def pindahHp():
     """Ekspor disimpan sebagai file, aplikasinya dihapus seperti di HP baru, lalu filenya dimasukkan lagi."""
-    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1); ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
+    tab("Catat"); ketuk("Catat belanja", wajib=False, kali=1) or ketuk("Belanja cepat"); time.sleep(1)
+    periksa("papan ketik tidak naik sendiri di lembar", "mInputShown=true" not in adb("shell", "dumpsys", "input_method"))
+    ketuk("Susu UHT full cream"); time.sleep(1); geser(1700, 700); time.sleep(1)
     # Letak tombolnya dibaca sebelum mengetik: di Android 9 isi layar tidak terbaca selama kursornya berkedip.
     tombol = cari("Simpan", persis=True)
     isian(-1); ketik("85000"); tutup_papan(); potret("pindah_belanja")
