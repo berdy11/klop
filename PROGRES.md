@@ -39,6 +39,14 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Bisa dikerjakan agen
 
+**Sedang berjalan sejak 26 Des 2026: Kloply untuk semua negara** (perintah pemilik; cabang gabungan `global-negara`)
+- `samakan-prototipe`: tampilan disamakan dengan prototipe. Tinggal menunggu `fitur.yml` 51942614289 lolos, lalu digabung ke `main` dan APK-nya dikirim ke pemilik.
+- `bahasa-otomatis`: pemilihan bahasa, tanggal, kanan ke kiri, dan skill "jangan hanya bergantung pada emulator".
+- `uang-negara`: negara usaha, mata uang dan sennya, pembaca uang, impor dan ekspor.
+- `values-es, pt, ms, vi, th, tr, ar`: diterjemahkan AI, belum dicek penutur asli. Periksa dengan `perl aplikasi/alat/cek_terjemahan.pl <bahasa>`. Setelah cabang lain digabung, teks barunya harus diterjemahkan juga.
+- Satuan setempat (jerigen, dus isi N, galon, dan lainnya): audit dulu, lalu ditulis di kode.
+- Setelah semuanya digabung: tes layar dan emulator, uji silang tanpa emulator, APK, lalu perbarui butir mata uang di bawah.
+
 **Ada tenggatnya**
 - Pemulihan status masuk di HP baru (TEK-7): wajib mulai April 2027.
 
