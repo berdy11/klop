@@ -39,7 +39,7 @@
     <string name="cabang_belum">Not counted yet</string>
     <string name="cabang_sekali">Counted only once</string>
     <string name="cabang_lama">Last report %1$s</string>
-    <string name="cabang_hilang">%1$s lost · %2$s</string>
+    <string name="cabang_hilang">%1$s lost\u00A0· %2$s</string>
     <string name="cabang_hilang_rp">%1$s lost</string>
     <string name="cabang_kiriman">A staff count has arrived</string>
     <string name="cabang_lihat_semua">See all branches</string>
@@ -66,6 +66,7 @@
     <string name="pindah_ket">Stock goes down at the sending branch right away. It goes up at the other branch once it arrives.</string>
     <string name="pindah_asal">From</string>
     <string name="pindah_tujuan">To</string>
+    <string name="pindah_bahan">Ingredient</string>
     <string name="pindah_kurang_tujuan">Choose where it’s going</string>
     <string name="pindah_nilai">Worth %1$s, at the price in %2$s.</string>
     <string name="pindah_tanpa_harga">The price in %1$s isn’t known yet, so only the amount is recorded.</string>

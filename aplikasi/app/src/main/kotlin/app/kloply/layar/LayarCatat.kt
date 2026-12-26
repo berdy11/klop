@@ -262,7 +262,7 @@ fun LayarCatat(
                 }
                 if (pindah != null) {
                     BarisAksi(
-                        R.drawable.ic_toko, stringResource(R.string.pindah_judul),
+                        R.drawable.ic_kotak, stringResource(R.string.pindah_judul),
                         if (pindah.menunggu > 0) stringResource(R.string.pindah_baris_menunggu, pindah.menunggu) else stringResource(R.string.pindah_baris),
                     ) {
                         pesan.currentSnackbarData?.dismiss()

@@ -151,7 +151,7 @@ class LayarCabangTest {
         buka()
         tab("Hitung")
         ketuk("Mulai hitung")
-        tampak("Dago")
+        tampak("Cabang Dago")
         ketuk("Stoknya habis")
         ketukNama("Simpan dan tutup")
         tampak("Lanjutkan hitungan")
@@ -170,8 +170,8 @@ class LayarCabangTest {
         tigaCabang()
         buka()
         ketukNama("Ganti cabang, sekarang Dago")
-        tampak("Hilang Rp207.500 · 43,2%")
-        tampak("Hilang Rp12.000 · 4,7%")
+        tampak("Hilang Rp207.500\u00A0· 43,2%")
+        tampak("Hilang Rp12.000\u00A0· 4,7%")
         tampak("Belum dihitung")
     }
 
@@ -429,6 +429,10 @@ class LayarCabangTest {
         tigaCabang(); dikirim("p1", 9, 5.0); dikirim("p2", 5, 0.0); dikirim("p3", 3, 6.0); dikirim()
         dikirim("p4"); buka(); tab("Catat"); ketuk("Pindah bahan"); potret("pindah-daftar-320")
     }
+
+    @Test fun potretTutup() { tigaCabang(); dikirim(); buka(); keCabang(); ketuk("Dago"); ketuk("Tutup cabang ini"); potret("cabang-tutup") }
+
+    @Test fun potretUbahNama() { tigaCabang(); buka(); keCabang(); ketuk("Dago"); potret("cabang-nama") }
 
     @Test fun potretIsiHitung() { tigaCabang(); buka(); tab("Hitung"); ketuk("Mulai hitung"); potret("cabang-isi-hitung") }
 }

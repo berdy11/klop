@@ -168,8 +168,9 @@ fun LayarIsiHitung(
                     Text(stringResource(R.string.isi_dari, posisi + 1, hitungan.total), style = HurufKloply.angka, color = w.teks)
                     if (!membetulkan) Panah(putar = 90f, warna = w.teks2)
                 }
-                val tempat = listOfNotNull(cabang, b.tempat).joinToString("\u00A0· ")
-                if (tempat.isNotEmpty()) Text(tempat, style = HurufKloply.keterangan, color = w.teks3)
+                val tempat = listOfNotNull(cabang?.let { stringResource(R.string.cabang_di, it) }, b.tempat).joinToString("\u00A0· ")
+                // Salah cabang berarti salah semua angka, jadi namanya tidak memakai huruf terkecil.
+                if (tempat.isNotEmpty()) Text(tempat, style = if (cabang != null) HurufKloply.kecil else HurufKloply.keterangan, color = if (cabang != null) w.teks2 else w.teks3)
             }
         }
         Kemajuan((posisi + 1f) / hitungan.total, Modifier.padding(horizontal = samping))

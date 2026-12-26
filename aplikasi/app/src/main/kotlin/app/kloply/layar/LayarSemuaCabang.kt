@@ -121,9 +121,9 @@ fun LayarSemuaCabang(usaha: Usaha, pesan: SnackbarHostState, aksi: AksiSemua) {
 @Composable
 private fun Total(rp: Long?, rentang: String?, dihitung: Int, semua: Int, tutup: Int) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(24.dp)) {
+    Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
         Text(
-            stringResource(if (rp == null) R.string.cabang_semua_belum else R.string.beranda_hilang), style = if (rp == null) HurufKloply.kartu else HurufKloply.kecil,
+            stringResource(if (rp == null) R.string.cabang_semua_belum else R.string.kepala_ringkas), style = if (rp == null) HurufKloply.kartu else HurufKloply.kecil,
             color = if (rp == null) w.teks else w.teks2,
         )
         if (rp != null) Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaKepala, color = w.teks)

@@ -1351,7 +1351,7 @@
     <string name="cabang_belum">Belum dihitung</string>
     <string name="cabang_sekali">Baru sekali dihitung</string>
     <string name="cabang_lama">Laporan terakhir %1$s</string>
-    <string name="cabang_hilang">Hilang %1$s · %2$s</string>
+    <string name="cabang_hilang">Hilang %1$s\u00A0· %2$s</string>
     <string name="cabang_hilang_rp">Hilang %1$s</string>
     <string name="cabang_kiriman">Hitungan karyawan sudah masuk</string>
     <string name="cabang_lihat_semua">Lihat semua cabang</string>
@@ -1378,6 +1378,7 @@
     <string name="pindah_ket">Stok cabang asal langsung berkurang. Stok cabang tujuan bertambah setelah bahannya sampai.</string>
     <string name="pindah_asal">Dari cabang</string>
     <string name="pindah_tujuan">Ke cabang</string>
+    <string name="pindah_bahan">Bahan</string>
     <string name="pindah_kurang_tujuan">Pilih cabang tujuannya</string>
     <string name="pindah_nilai">Nilainya %1$s, memakai harga di %2$s.</string>
     <string name="pindah_tanpa_harga">Harganya di %1$s belum diketahui, jadi yang dicatat jumlahnya saja.</string>

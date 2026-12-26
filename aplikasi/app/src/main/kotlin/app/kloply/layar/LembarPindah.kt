@@ -272,7 +272,7 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
             PilihanTunggal(buka.map { it.nama }, usaha.namaCabang(i.dari), { n -> i.pilihDari(buka.first { it.nama == n }.id, id, usaha.cabang) })
             JudulIsian(stringResource(R.string.pindah_tujuan))
             PilihanTunggal(buka.map { it.nama }, i.ke?.let(usaha::namaCabang), { n -> i.pilihKe(buka.first { it.nama == n }.id, id, usaha.cabang) })
-            JudulIsian(stringResource(R.string.catat_bahan))
+            JudulIsian(stringResource(R.string.pindah_bahan))
             val pilihan = remember(i) { usaha.daftar.pilihanCatat(false).filter { it.satuan != "porsi" } }
             PilihanCari(pilihan.map { it.nama }, p?.nama, { n -> i.pilihan = pilihan.find { it.nama == n } })
         }
