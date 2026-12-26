@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'Acabou o estoque',
     'In another spot': 'Em outro lugar',
     'Not counted yet': 'Ainda não contado',
+    'Really out? If you haven\'t counted it, clear the number.': 'Acabou mesmo? Se ainda não contou, apague o número.',
+    'Far from the usual amount. Please check it.': 'Bem diferente da quantidade habitual. Confira, por favor.',
     'Count at least one ingredient first': 'Conte pelo menos um insumo primeiro',
     'Send count': 'Enviar contagem',
     'Back': 'Voltar',

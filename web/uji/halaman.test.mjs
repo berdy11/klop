@@ -318,6 +318,38 @@ test('kebijakan privasi dan syarat terbaca di layar kecil, dalam bahasa browsern
   await polos.close();
 });
 
+test('nol dan angka yang terlalu kecil ditanya lagi, tanpa menahan', async () => {
+  const [susu, gula, es] = BAHAN;
+  const l = await buatLink({ bahan: [{ ...susu, sedikit: 1.88 }, { ...gula, sedikit: 0 }, { ...es, sedikit: null }] });
+  const h = await buka(l.alamat);
+  await h.tekan('Mulai hitung');
+  await h.tekan('Tambah satu');
+  await h.getByText('Yakin 1 kotak? Cek lagi angkanya, ya.').waitFor();
+  // Yang ketukannya sudah cukup tidak ditanya lagi.
+  await h.tekan('Tambah satu');
+  await h.waitForTimeout(900);
+  assert.equal(await h.locator('.petunjuk.awas').count(), 0);
+  await h.tekan('Stoknya habis');
+  await h.getByText('Yakin habis? Kalau belum dihitung, hapus angkanya.').waitFor();
+  await h.tekan('Lanjut');
+  // Hitungan lalunya memang nol.
+  await h.tekan('Stoknya habis');
+  await h.waitForTimeout(900);
+  assert.equal(await h.locator('.petunjuk.awas').count(), 0);
+  await h.tekan('Lanjut');
+  // Pertama kali dihitung.
+  await h.tekan('Stoknya habis');
+  await h.getByText('Yakin habis? Kalau belum dihitung, hapus angkanya.').waitFor();
+  await h.tekan('Selesai');
+  await h.judul('Hitungan siap dikirim');
+  assert.deepEqual(await h.locator('.baris').evaluateAll(x => x.map(e => [e.querySelector('.isi-baris > span').firstChild.textContent, !!e.querySelector('.awas')])),
+    [[susu.nama, true], [es.nama, true], [gula.nama, false]]);
+  await h.tekan('Kirim hitungan');
+  await h.getByRole('status').waitFor();
+  assert.deepEqual(h.galat, []);
+  await h.context().close();
+});
+
 test('menghitung tanpa sinyal, halamannya dimuat ulang, lalu terkirim sendiri', async () => {
   const l = await buatLink();
   // Lewat alamat kartu kedua, yang tidak disimpan terpisah di HP.

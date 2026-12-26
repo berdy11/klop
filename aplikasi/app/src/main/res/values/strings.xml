@@ -332,6 +332,8 @@
     <string name="isi_ketuk">Ketuk angka untuk mengetik</string>
     <string name="isi_nol">Habis, 0 %1$s</string>
     <string name="isi_yakin">Yakin %1$s? Hitungan lalu %2$s.</string>
+    <string name="isi_habis_yakin">Yakin habis? Kalau belum dihitung, hapus angkanya.</string>
+    <string name="isi_habis_lalu">Yakin habis? Hitungan lalu %1$s.</string>
     <string name="isi_salah">Isi dengan angka, contoh: 1,5</string>
     <string name="isi_jumlah">Jumlah %1$s dalam %2$s</string>
     <string name="isi_kurang">Kurangi satu</string>

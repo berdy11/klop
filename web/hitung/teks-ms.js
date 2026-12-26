@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'Stoknya habis',
     'In another spot': 'Di tempat lain',
     'Not counted yet': 'Belum dikira',
+    'Really out? If you haven\'t counted it, clear the number.': 'Betul sudah habis? Jika belum dikira, padamkan nombornya.',
+    'Far from the usual amount. Please check it.': 'Jauh daripada jumlah biasa. Sila semak semula.',
     'Count at least one ingredient first': 'Kira sekurang-kurangnya satu bahan dahulu',
     'Send count': 'Hantar kiraan',
     'Back': 'Kembali',

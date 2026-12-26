@@ -77,7 +77,7 @@ Baca laporan lewat internet (AI dari OpenAI). Diputuskan pemilik, 26 Des 2026: f
 |---|---|
 | H1 | Hitungan mulai jam 15.00 dianggap setelah tutup toko, sebelumnya dianggap sebelum buka. Bisa diganti sebelum dikirim |
 | H2 | Hitungan berikutnya seminggu setelah yang terakhir, di jam yang dipilih. Roda jam mulai dari 22.00, menit per 5 |
-| H3 | Jumlah lebih dari 3 kali hitungan lalu ditanya ulang |
+| H3 | Jumlah lebih dari 3 kali hitungan lalu, nol, atau di bawah seperempat hitungan lalu ditanya ulang, tanpa menahan. Nol tidak ditanya bila hitungan lalunya juga nol. Yang terlalu sedikit baru ditanya setelah 0,7 detik, karena menambah satu per satu selalu melewati angka kecil. Karyawan tidak diberi tahu hitungan lalunya. Bagian nol dan sedikit: disetujui 27 Des 2026; angka seperempat dan 0,7 detik [D] |
 | H4 | Bahan yang dikeluarkan dari daftar hitung tetap ada di resep dan bisa dipilih lagi |
 | H5 | Bahan yang belum ada di resep dihitung stoknya, tetapi selisihnya ditulis "belum bisa dibandingkan" |
 | H6 | Petunjuk "Tahan tombolnya supaya lebih cepat" muncul setelah lima ketukan |

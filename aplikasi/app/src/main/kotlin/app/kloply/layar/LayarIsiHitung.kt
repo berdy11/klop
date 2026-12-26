@@ -78,8 +78,10 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.pecahan
+import app.kloply.mesin.perluDicek
 import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.terlaluBanyak
+import app.kloply.mesin.terlaluSedikit
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
@@ -99,12 +101,16 @@ import app.kloply.tema.lebarPecahan
 import app.kloply.tema.searahBaca
 import app.kloply.tema.sisi
 import kotlin.math.sign
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal fun jumlahKemasan(x: Double, b: BahanHitung) = jumlah(x, b.kemasan)
 
 /** Ketukan + sebelum diberi tahu bahwa tombolnya bisa ditahan [D]. */
 private const val KETUKAN_BANYAK = 5
+
+/** Dalam milidetik [D]. */
+private const val JEDA_TANYA = 700L
 
 /**
  * Satu bahan per layar. Nama di atas, alat hitungnya di bawah dekat tombol Lanjut supaya selesai dengan satu jempol
@@ -339,13 +345,32 @@ private fun NamaBahan(hitungan: HitunganStok, posisi: Int) {
     }
 }
 
+@Composable
+private fun teksHabis(b: BahanHitung): String =
+    b.hitunganLalu?.let { stringResource(R.string.isi_habis_lalu, jumlahKemasan(it, b)) } ?: stringResource(R.string.isi_habis_yakin)
+
+/** Di daftar sebelum dikirim dan sebelum disetujui: angka yang jauh dari hitungan lalu, atau nol. */
+@Composable
+internal fun CekLagi(b: BahanHitung, nilai: Double?) {
+    if (nilai == null || !perluDicek(nilai, b.hitunganLalu)) return
+    Text(
+        if (nilai == 0.0) teksHabis(b) else stringResource(R.string.setuju_jauh, jumlahKemasan(b.hitunganLalu ?: 0.0, b)),
+        Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = Kloply.warna.sedangTeks,
+    )
+}
+
 /** Satu kalimat tentang satu hal, tepat di atas angkanya. */
 @Composable
 private fun Petunjuk(b: BahanHitung, nilai: Double?, salah: Boolean, catatan: String?) {
     val w = Kloply.warna
-    val janggal = nilai != null && terlaluBanyak(nilai, b.hitunganLalu)
+    // Menambah satu per satu selalu melewati angka kecil, jadi yang terlalu sedikit baru ditanya setelah ketukannya berhenti.
+    var berhenti by remember(b, nilai) { mutableStateOf(false) }
+    LaunchedEffect(b, nilai) { delay(JEDA_TANYA); berhenti = true }
+    val banyak = nilai != null && terlaluBanyak(nilai, b.hitunganLalu)
+    val janggal = banyak || nilai != null && berhenti && terlaluSedikit(nilai, b.hitunganLalu)
     val teks = when {
         salah -> stringResource(R.string.isi_salah)
+        janggal && nilai == 0.0 -> teksHabis(b)
         janggal -> stringResource(R.string.isi_yakin, jumlahKemasan(nilai, b), jumlahKemasan(b.hitunganLalu ?: 0.0, b))
         catatan != null -> catatan
         nilai == null -> stringResource(R.string.isi_ketuk)

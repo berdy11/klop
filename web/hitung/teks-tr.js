@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'Stokta kalmadı',
     'In another spot': 'Başka yerde',
     'Not counted yet': 'Henüz sayılmadı',
+    'Really out? If you haven\'t counted it, clear the number.': 'Gerçekten bitti mi? Henüz saymadıysanız sayıyı silin.',
+    'Far from the usual amount. Please check it.': 'Her zamanki miktardan çok farklı. Lütfen kontrol edin.',
     'Count at least one ingredient first': 'Önce en az bir malzeme sayın',
     'Send count': 'Sayımı gönder',
     'Back': 'Geri',

@@ -283,7 +283,7 @@ function layarIsi() {
   const tambah = h('button', { type: 'button', class: 'bulat', 'aria-label': kata('Tambah satu', 'Add one') }, ikon('tambah'));
   const mundur = tombol(kata('Sebelumnya', 'Previous'), () => pindah(posisi - 1));
   const lanjut = tombol('', maju_, true);
-  let catatan = null, salah = false, ketukan = 0, ditahan = false;
+  let catatan = null, salah = false, ketukan = 0, ditahan = false, berhenti = false, ditanya, jedaTanya;
 
   function atur(x, ketik) {
     S.isi[posisi] = x === null ? null : Math.max(0, duaDesimal(x));
@@ -296,6 +296,13 @@ function layarIsi() {
 
   function segar(ketik) {
     const b = bahan[posisi], x = S.isi[posisi];
+    // Menambah satu per satu selalu melewati angka kecil, jadi yang terlalu sedikit baru ditanya setelah ketukannya berhenti (700 ms, [D]).
+    if (ditanya !== `${posisi} ${x}`) {
+      ditanya = `${posisi} ${x}`;
+      berhenti = false;
+      clearTimeout(jedaTanya);
+      jedaTanya = setTimeout(() => { berhenti = true; if (judul.isConnected) segar(document.activeElement === isian); }, 700);
+    }
     nomor.textContent = kata(`${posisi + 1} dari ${bahan.length}`, '{i} of {banyak}', { i: posisi + 1, banyak: bahan.length });
     rak.textContent = b.tempat ?? '';
     rak.hidden = !b.tempat;
@@ -311,8 +318,9 @@ function layarIsi() {
     kotak.classList.toggle('panjang', Math.max(isian.value.length, u.length) > 8);
     isian.enterKeyHint = membetulkan || akhir() ? 'done' : 'next';
     // Batasnya dari aplikasi. Angka hitungan lalu sendiri tidak ditampilkan (hitung buta, 01_mekanisme.md §7).
-    const janggal = x !== null && b.wajar && x > b.wajar;
+    const janggal = perluDicek(b, x) && (x > b.wajar || berhenti);
     petunjuk.textContent = salah ? kata('Isi dengan angka, contoh: 1,5', 'Enter a number, like {x}', { x: angka(1.5) })
+      : janggal && x === 0 ? kata(...YAKIN_HABIS)
       : janggal ? kata(`Yakin ${sebut(x, b)}? Cek lagi angkanya, ya.`, 'Is {x} right? Please check the number.', { x: sebut(x, b) })
         : catatan ?? (ketukan >= 5 && !ditahan && x % 1 === 0 ? kata('Tahan tombolnya supaya lebih cepat', 'Hold the button to go faster')
           : x === null ? kata('Ketuk angka untuk mengetik', 'Tap the number to type') : x === 0 ? `${kata('Habis', 'Out')}, ${sebut(0, b)}` : x % 1 ? `= ${sebut(x, b)}` : '');
@@ -447,9 +455,14 @@ function layarIsi() {
   return hasil;
 }
 
+/** Batasnya dari aplikasi (Hitungan.kt), tanpa angka hitungan lalunya. Aplikasi lama tidak mengirim `sedikit`, jadi nol tidak ditanya. */
+const perluDicek = (b, x) => x !== null && ((!!b.wajar && x > b.wajar) || (b.sedikit === null ? x === 0 : x < b.sedikit));
+const YAKIN_HABIS = ['Yakin habis? Kalau belum dihitung, hapus angkanya.', "Really out? If you haven't counted it, clear the number."];
+
 const baris = (b, i, aksi, panah) => h('button', { type: 'button', class: 'baris', onclick: aksi },
   h('span', { class: 'isi-baris' },
-    h('span', null, b.nama, b.tempat && !panah ? h('span', { class: 'ket blok' }, b.tempat) : null),
+    h('span', null, b.nama, b.tempat && !panah ? h('span', { class: 'ket blok' }, b.tempat) : null,
+      panah && perluDicek(b, S.isi[i]) ? h('span', { class: 'kecil blok awas' }, S.isi[i] === 0 ? kata(...YAKIN_HABIS) : kata('Angkanya jauh dari biasanya. Cek lagi, ya.', 'Far from the usual amount. Please check it.')) : null),
     S.isi[i] === null ? h('span', { class: 'belum-isi' }, kata('Belum dihitung', 'Not counted yet')) : h('span', { class: 'angka' }, sebut(S.isi[i], b))),
   panah ? ikon('kanan', 'panah') : null);
 
@@ -457,7 +470,9 @@ const baris = (b, i, aksi, panah) => h('button', { type: 'button', class: 'baris
 
 function layarKirim() {
   const n = S.isi.length, k = n - terisi();
-  const urut = S.tugas.bahan.map((b, i) => i).sort((a, b) => (S.isi[a] !== null) - (S.isi[b] !== null) || a - b);
+  // Yang belum dihitung di atas, lalu yang angkanya perlu dicek.
+  const giliran = i => S.isi[i] === null ? 0 : perluDicek(S.tugas.bahan[i], S.isi[i]) ? 1 : 2;
+  const urut = S.tugas.bahan.map((b, i) => i).sort((a, b) => giliran(a) - giliran(b) || a - b);
   const kurang = h('p', { class: 'kecil tengah' }, kata('Hitung minimal satu bahan dulu', 'Count at least one ingredient first'));
   kurang.hidden = k < n;
   const kirim = tombol(kata('Kirim hitungan', 'Send count'), () => {

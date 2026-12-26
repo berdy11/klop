@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -47,6 +48,7 @@ import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.denganHpp
 import app.kloply.tema.goyang
 import app.kloply.tema.hurufBesar
 
@@ -130,7 +132,7 @@ fun LembarMenu(
         if (modal is Modal.Ada) {
             Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), rupiah(r.nilaiRp)) }
-                BarisModal(stringResource(R.string.menu_modal), null, rupiah(modal.rp))
+                BarisModal(denganHpp(stringResource(R.string.menu_modal)), null, rupiah(modal.rp))
             }
         }
         FlowRow(Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
@@ -142,7 +144,10 @@ fun LembarMenu(
 
 /** Baris jumlah ([takaran] null) ditulis lebih tebal. */
 @Composable
-internal fun BarisModal(nama: String, takaran: String?, nilai: String) {
+internal fun BarisModal(nama: String, takaran: String?, nilai: String) = BarisModal(AnnotatedString(nama), takaran, nilai)
+
+@Composable
+private fun BarisModal(nama: AnnotatedString, takaran: String?, nilai: String) {
     val w = Kloply.warna
     val gaya = if (takaran == null) HurufKloply.angka else HurufKloply.kecil
     val tumpuk = hurufBesar()

@@ -98,10 +98,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -117,6 +120,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -341,7 +346,25 @@ fun Panah(modifier: Modifier = Modifier, putar: Float = 0f, warna: Color = Klopl
 }
 
 @Composable
-fun JudulBagian(teks: String, modifier: Modifier = Modifier) {
+fun JudulBagian(teks: String, modifier: Modifier = Modifier) = JudulBagian(AnnotatedString(teks), modifier)
+
+/**
+ * "Modal per porsi" dengan "HPP" kecil di sebelahnya: kata itu dicari pemilik kafe Indonesia dan dipakai di listing Play Store
+ * (`bahasa/01_glosarium_ui.md` no. 127). Bahasa lain tidak punya singkatan yang sama.
+ */
+@Composable
+fun denganHpp(teks: String): AnnotatedString = buildAnnotatedString {
+    append(teks)
+    if (bahasa == Bahasa.ID) {
+        append("\u00A0 ")
+        withStyle(HurufKloply.kecil.toSpanStyle().copy(color = Kloply.warna.teks2)) { append(HPP) }
+    }
+}
+
+private const val HPP = "HPP"
+
+@Composable
+fun JudulBagian(teks: AnnotatedString, modifier: Modifier = Modifier) {
     Text(
         teks,
         modifier.padding(top = 40.dp, bottom = 14.dp).semantics { heading() },

@@ -40,6 +40,7 @@ import app.kloply.HitunganStok
 import app.kloply.R
 import app.kloply.tema.BarisSakelar
 import app.kloply.mesin.hariTanggalPendek
+import app.kloply.mesin.perluDicek
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.KakiLayar
@@ -98,7 +99,8 @@ fun LayarKirimHitung(
             )
             BatasPenjualan(pilihan, sampai, hariIni, sampai == terakhir) { sampai = it }
             Column(Modifier.padding(top = 24.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
-                hitungan.bahan.withIndex().sortedBy { (_, b) -> hitungan[b] != null }.forEach { (i, b) ->
+                // Yang belum dihitung di atas, lalu yang angkanya perlu dicek.
+                hitungan.bahan.withIndex().sortedBy { (_, b) -> hitungan[b].let { x -> if (x == null) 0 else if (perluDicek(x, b.hitunganLalu)) 1 else 2 } }.forEach { (i, b) ->
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -111,6 +113,7 @@ fun LayarKirimHitung(
                         Column(Modifier.weight(1f)) {
                             Text(b.nama, style = HurufKloply.isi, color = w.teks)
                             if (tumpuk) NilaiBahan(b, hitungan[b])
+                            CekLagi(b, hitungan[b])
                         }
                         if (!tumpuk) NilaiBahan(b, hitungan[b])
                         Panah()

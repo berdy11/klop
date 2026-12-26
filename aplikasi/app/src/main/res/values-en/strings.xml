@@ -334,6 +334,8 @@
     <string name="isi_ketuk">Tap the number to type</string>
     <string name="isi_nol">Out, 0 %1$s</string>
     <string name="isi_yakin">Is %1$s right? The last count was %2$s.</string>
+    <string name="isi_habis_yakin">Really out? If you haven’t counted it, clear the number.</string>
+    <string name="isi_habis_lalu">Really out? Last count was %1$s.</string>
     <string name="isi_salah">Enter a number, like 1.5</string>
     <string name="isi_jumlah">Amount of %1$s in %2$s</string>
     <string name="isi_kurang">Take away one</string>

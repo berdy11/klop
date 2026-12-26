@@ -239,6 +239,28 @@ class LayarTest {
         assertNull(simpanan.isi["Susu UHT full cream"])
     }
 
+    @Test fun nolDanTerlaluSedikitDitanyaLagi() {
+        val simpanan = SimpananUji()
+        val h = HitunganStok(simpanan) { HitungUji.hitungan }
+        aturan.setContent { TemaKloply(false) { LayarIsiHitung(h, 0, false, SnackbarHostState(), {}, {}, {}) } }
+        // Menambah satu per satu tidak ditegur di tengah jalan.
+        val tambah = aturan.onAllNodes(hasContentDescription("Tambah satu"))[0]
+        aturan.mainClock.autoAdvance = false
+        tambah.performClick()
+        aturan.mainClock.advanceTimeBy(200)
+        aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
+        aturan.mainClock.advanceTimeBy(1_000)
+        aturan.onNodeWithText("Yakin 1", substring = true).assertIsDisplayed()
+        tambah.performClick()
+        aturan.mainClock.advanceTimeBy(1_000)
+        aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
+        aturan.onNodeWithText("Stoknya habis").performClick()
+        aturan.mainClock.advanceTimeBy(1_000)
+        aturan.onNodeWithText("Yakin habis? Hitungan lalu 7,5", substring = true).assertIsDisplayed()
+        // Hanya ditanya: angkanya tetap tersimpan.
+        assertEquals(0.0, simpanan.isi["Susu UHT full cream"])
+    }
+
     @Test fun hitunganDilanjutkanSetelahDitutup() {
         val simpanan = SimpananUji()
         HitunganStok(simpanan) { HitungUji.hitungan }[HitungUji.hitungan[0]] = 3.0

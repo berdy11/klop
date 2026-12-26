@@ -37,8 +37,8 @@ import app.kloply.PilihanLink
 import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.perluDicek
 import app.kloply.mesin.satuanTampil
-import app.kloply.mesin.terlaluBanyak
 import app.kloply.mesin.waktu
 import app.kloply.teksBanyak
 import app.kloply.tema.BilahSub
@@ -147,7 +147,7 @@ fun LayarSetuju(
             }
             // Urutannya menurut angka karyawan, supaya barisnya tidak berpindah saat dibetulkan.
             val lainnya = p.link.bahan.indices.filter { it !in p.beda }
-                .sortedBy { i -> p.asli(i).let { x -> if (x == null) 1 else if (terlaluBanyak(x, p.link.bahan[i].hitunganLalu)) 0 else 2 } }
+                .sortedBy { i -> p.asli(i).let { x -> if (x == null) 1 else if (perluDicek(x, p.link.bahan[i].hitunganLalu)) 0 else 2 } }
             if (lainnya.isNotEmpty()) {
                 if (p.beda.isNotEmpty()) JudulBagian(stringResource(R.string.setuju_lainnya))
                 Text(
@@ -242,8 +242,11 @@ private fun LembarBetulkan(
             stringResource(R.string.resep_tambahkan, b.nama), { onUbah(angka(maxOf(0.0, (x ?: 0.0) + it))) }, Modifier.padding(top = 20.dp).fillMaxWidth(),
             bisaKurang = (x ?: 0.0) > 0, terakhir = true,
         )
-        if (x != null && b.hitunganLalu != null && terlaluBanyak(x, b.hitunganLalu)) {
-            Text(stringResource(R.string.setuju_jauh_lalu), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.sedangTeks)
+        if (x != null && perluDicek(x, b.hitunganLalu)) {
+            Text(
+                stringResource(if (b.hitunganLalu == null) R.string.isi_habis_yakin else R.string.setuju_jauh_lalu), Modifier.padding(top = 12.dp),
+                style = HurufKloply.kecil, color = w.sedangTeks,
+            )
         }
     }
 }
@@ -264,7 +267,7 @@ private fun BarisSetuju(b: BahanHitung, nilai: Double?, asli: Double?, onBetulka
                 if (asli == null) stringResource(R.string.setuju_ditulis) else stringResource(R.string.setuju_dibetulkan, jumlahKemasan(asli, b)),
                 Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2,
             )
-            Jauh(b, nilai)
+            CekLagi(b, nilai)
         }
         if (!tumpuk) NilaiBahan(b, nilai)
         Panah()
@@ -293,17 +296,6 @@ private fun BarisPilih(
             sebutan.values.toList() + tulis, ditulis ?: sebutan[terpilih],
             { x -> if (x == tulis) onTulis() else onPilih(sebutan.entries.first { it.value == x }.key) }, Modifier.padding(top = 8.dp),
         )
-        Jauh(b, p.nilai(bahan, pilih))
-    }
-}
-
-@Composable
-private fun Jauh(b: BahanHitung, nilai: Double?) {
-    val lalu = b.hitunganLalu
-    if (nilai != null && lalu != null && terlaluBanyak(nilai, lalu)) {
-        Text(
-            stringResource(R.string.setuju_jauh, jumlahKemasan(lalu, b)), Modifier.padding(top = 2.dp),
-            style = HurufKloply.kecil, color = Kloply.warna.sedangTeks,
-        )
+        CekLagi(b, p.nilai(bahan, pilih))
     }
 }

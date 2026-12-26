@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import app.kloply.mesin.angka
 import app.kloply.mesin.bahasa
+import app.kloply.mesin.batasSedikit
 import app.kloply.mesin.duaDesimal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -278,6 +279,7 @@ class LinkHitung(
                         JSONObject().put("nama", b.nama).put("kemasan", b.kemasan).put("isi", b.isi ?: JSONObject.NULL)
                             .put("tempat", b.tempat ?: JSONObject.NULL)
                             .put("wajar", b.hitunganLalu?.takeIf { it > 0 }?.let { duaDesimal(it * 3) } ?: JSONObject.NULL)
+                            .put("sedikit", batasSedikit(b.hitunganLalu)?.let(::duaDesimal) ?: JSONObject.NULL)
                     },
                 ),
             ).toString()
