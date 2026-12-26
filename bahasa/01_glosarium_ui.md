@@ -262,6 +262,16 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 220 | Staff count notification | **Kabari hitungan karyawan** | Staff count alerts | "Push notification" | [D] 26 Des 2026 |
 | 221 | App language | **Bahasa** (baris di Lainnya) · pilihannya ditulis dalam bahasanya sendiri: **Bahasa Indonesia** · **English** | Language | "Bahasa aplikasi", bendera negara | [D] 26 Des 2026 |
 | 222 | Units | **kotak** · **botol** · **pak** · **kaleng** · **bak** · **porsi** · **potong** · **lembar** | carton · bottle · pack · can · tub · serving · piece · sheet | Daftar lengkapnya di `aplikasi/mesin`, `Bahasa.kt`. Yang disimpan selalu kode Indonesianya | [D] 26 Des 2026 |
+| 230 | Branch | **Cabang** · **Tambah cabang** · **Nama cabang** | Branch · Add a branch · Branch name | "Outlet", "Store", "Unit" | [D] 26 Des 2026 |
+| 231 | Switch branch | **Pilih cabang** · **Sekarang di cabang Dago** | Choose a branch · You are in the Dago branch | "Switch", "Beralih outlet" | [D] 26 Des 2026 |
+| 232 | Close a branch | **Tutup cabang ini** · **Cabang ini tidak bisa dibuka lagi** | Close this branch · You can’t reopen this branch | "Nonaktifkan", "Arsipkan", "Hapus cabang" | [D] 26 Des 2026 |
+| 233 | All branches | **Semua cabang** · **Baru 2 dari 3 cabang yang dihitung** | All branches · Only 2 of 3 branches counted | "Konsolidasi", "Peringkat cabang", "Cabang terburuk" | [D] 26 Des 2026 |
+| 234 | Transfer stock | **Pindah bahan** · **Dari cabang** · **Ke cabang** | Move ingredients · From branch · To branch | "Transfer stok", "Mutasi" | [D] 26 Des 2026 |
+| 235 | Transfer status | **Di jalan** · **Sudah sampai** · **Sampai 5 dari 6** · **Tidak sampai** | On the way · Arrived · 5 of 6 arrived · Did not arrive | "In transit", "Pending", "Hilang" | [D] 26 Des 2026 |
+| 236 | Mark as received | **Tandai sudah sampai** · **Ternyata belum sampai** | Mark as arrived · It hasn't arrived after all | "Konfirmasi penerimaan" | [D] 26 Des 2026 |
+| 237 | Short on arrival | **Kurang 1 kotak di jalan** | 1 box short on the way | "Hilang di jalan", "Diambil" | [D] 26 Des 2026 |
+| 238 | Possible unrecorded transfer | **Mungkin ada bahan yang pindah** · **Bukan pindah bahan** | Some ingredients may have been moved · Not a move | "Anomali", "Terdeteksi" | [D] 26 Des 2026 |
+| 239 | Moved in / out (report) | **Dari cabang lain** · **Ke cabang lain** | From other branches · To other branches | "Transfer masuk", "Transfer keluar" | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

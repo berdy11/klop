@@ -78,6 +78,8 @@ fun LayarSetuju(
     onKembali: () -> Unit,
     onSetujui: (Map<Int, PilihAngka>, LocalDate) -> Unit,
     onUlang: () -> Unit,
+    /** Null bila usahanya hanya punya satu tempat. */
+    cabang: String? = null,
 ) {
     val w = Kloply.warna
     val samping = sisi()
@@ -110,6 +112,7 @@ fun LayarSetuju(
         Column(
             Modifier.weight(1f).pudarBawah().verticalScroll(rememberScrollState()).padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
         ) {
+            if (cabang != null) Text(stringResource(R.string.cabang_di, cabang), Modifier.padding(bottom = 4.dp), style = HurufKloply.kecil, color = w.teks2)
             Text(stringResource(R.string.isi_sudah, terisi, p.link.bahan.size), style = HurufKloply.angka, color = w.teks)
             Text(
                 listOfNotNull(

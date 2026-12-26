@@ -66,6 +66,8 @@ fun LayarKirimHitung(
     onKembali: () -> Unit,
     onBetulkan: (Int) -> Unit,
     onKirim: (LocalDate) -> Unit,
+    /** Null bila usahanya hanya punya satu tempat. */
+    cabang: String? = null,
 ) {
     val w = Kloply.warna
     val samping = sisi()
@@ -88,6 +90,7 @@ fun LayarKirimHitung(
                 .verticalScroll(rememberScrollState())
                 .padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
         ) {
+            if (cabang != null) Text(stringResource(R.string.cabang_di, cabang), Modifier.padding(bottom = 4.dp), style = HurufKloply.kecil, color = w.teks2)
             Text(stringResource(R.string.isi_sudah, hitungan.terisi, hitungan.total), style = HurufKloply.angka, color = w.teks)
             Text(
                 if (kosong > 0) stringResource(R.string.kirim_kosong, kosong) else stringResource(R.string.kirim_lengkap),

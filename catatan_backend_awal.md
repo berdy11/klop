@@ -33,8 +33,6 @@ Perkiraan kasar, perlu dihitung ulang saat skema dibuat:
 
 Risikonya ada pada jeda otomatis. Kalau sepi seminggu, misalnya saat uji coba, link hitung bisa gagal sampai proyek dibangunkan. Karena itu, sebelum dipakai pelanggan berbayar, pindah ke Pro.
 
-Hitungan titik impas (perkiraan): US$25 ≈ Rp400 ribu. Itu setara pendapatan bersih dari sekitar 14 pelanggan Pro bulanan, dengan asumsi ±Rp29.900 per pelanggan setelah potongan Google dan PPN.
-
 ## Keputusan
 
 Kandidat utama adalah Supabase, mengikuti preferensi pemilik. Aturannya:

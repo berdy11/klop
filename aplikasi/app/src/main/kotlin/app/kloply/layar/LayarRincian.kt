@@ -99,7 +99,7 @@ class AksiRincian(
  * Catatan yang terlupa ditambahkan ke laporan ini juga, jadi angkanya langsung berubah di layar ini.
  */
 @Composable
-fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: DaftarMenu, zona: ZoneId, pesan: SnackbarHostState, aksi: AksiRincian, tambahan: BukuTambahan = remember { BukuTambahan() }) {
+fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: DaftarMenu, zona: ZoneId, pesan: SnackbarHostState, aksi: AksiRincian, tambahan: BukuTambahan = remember { BukuTambahan() }, namaCabang: (String) -> String? = { it }) {
     val w = Kloply.warna
     val kepala = LokalKepala.current
     val teks = LocalResources.current
@@ -182,7 +182,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     }
                 }
                 if (isiBahan != null) BagianTim(tambahan.tim(isiBahan.id), zona, { bukaTim(IsianTim(null)) }) { bukaTim(IsianTim.dari(it)) }
-                if (rincian != null) CatatanDipakai(rincian, zona) { buka(Borang.dari(it)) }
+                if (rincian != null) CatatanDipakai(rincian, zona, namaCabang) { buka(Borang.dari(it)) }
                 val perubahan = tambahan.perubahan.filter { samaNama(it.nama, nama) }
                 if (laporan.sendiri != null && perubahan.isNotEmpty()) {
                     JudulBagian(stringResource(R.string.ubah_bahan))
@@ -518,7 +518,7 @@ private class Jejak(val saat: Instant, val judul: String, val kanan: String, val
 
 /** Asal angkanya, terbaru di atas. Belanja dan yang terbuang bisa dibetulkan atau dihapus dari sini. */
 @Composable
-private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, onBuka: (Catatan) -> Unit) {
+private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, namaCabang: (String) -> String?, onBuka: (Catatan) -> Unit) {
     val teks = LocalResources.current
     var semua by rememberSaveable { mutableStateOf(false) }
     val jejak = buildList {
@@ -530,6 +530,12 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, onBuka: (Catatan) -> U
             // Menu yang terbuang ditulis bersama bahan yang ikut terpakai.
             val namanya = if (samaNama(c.nama, r.akhir.nama)) "" else " ${c.nama}"
             Jejak(c.saat, "${teks.getString(c.jenis.nama)}$namanya ${jumlah(c.jumlah, c.satuan)}", r.tulis(n), c)
+        } + r.pindah.map { (p, n) ->
+            // Kepala cabang tidak mengenal nama cabang lain.
+            val arah = namaCabang(p.lawan)?.let { teks.getString(if (p.masuk) R.string.pindah_dari else R.string.pindah_ke, it) }
+                ?: teks.getString(if (p.masuk) R.string.cara_pindah_masuk else R.string.cara_pindah_keluar)
+            val namanya = if (samaNama(p.nama, r.akhir.nama)) "" else ", ${p.nama}"
+            Jejak(p.saat, "$arah$namanya", (if (p.masuk) "+" else "−") + r.tulis(n), null)
         }
         addAll(catatan.sortedByDescending { it.saat })
         add(Jejak(r.awal.saat, teks.getString(R.string.cara_awal), jumlah(r.awal.jumlah, r.awal.kemasan), null))

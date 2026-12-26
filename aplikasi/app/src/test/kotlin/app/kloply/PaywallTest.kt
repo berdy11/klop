@@ -34,6 +34,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -130,6 +131,32 @@ class PaywallTest {
         assertTrue(langganan.hak.coba)
         tidakAda("Coba Pro gratis")
         assertNull(toko.dibeli)
+    }
+
+    @Test fun batasCabangMengikutiPaket() {
+        val u = usaha()
+        assertFalse(u.bolehTambahCabang(1))
+        beliDulu()
+        assertFalse(u.bolehTambahCabang(1))
+        runBlocking {
+            toko.punya = listOf(Pembelian("u", Paket.USAHA, StatusLangganan.AKTIF, true, kini))
+            langganan.selaraskan()
+        }
+        assertTrue(u.bolehTambahCabang(2))
+        assertFalse(u.bolehTambahCabang(3))
+        assertTrue(usaha(nyala = false).bolehTambahCabang(2))
+    }
+
+    @Test fun cabangKeduaMengarahKeHalamanPaket() {
+        buka(usaha())
+        keTab("Lainnya")
+        gulir("Cabang")
+        ketuk("Cabang")
+        tidakAda("Tambah cabang")
+        ada("Paketmu untuk 1 cabang")
+        potret("cabang-batas-paket")
+        ketuk("Lihat paket")
+        ada("Pilih paket")
     }
 
     @Test fun ditutupTidakMengubahApaPun() {

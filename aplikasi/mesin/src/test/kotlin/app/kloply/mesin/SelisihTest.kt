@@ -54,6 +54,15 @@ class SelisihTest {
         assertEquals(13_000.0, h.hargaRata)
     }
 
+    @Test fun bahanDariCabangLainIkutRataRataHarganya() {
+        val p = PeriodeBahan(2.0, 30_000.0, stokAkhir = 1.0, seharusnya = 7.0, transferMasuk = 6.0, transferMasukRp = 120_000.0)
+        assertEquals(22_500.0, hitungSelisih(p).hargaRata)
+        assertEquals(0.0, hitungSelisih(p).belumJelas)
+        // Harganya tidak diketahui: hanya jumlahnya yang ikut.
+        assertEquals(30_000.0, hitungSelisih(p.copy(transferMasukRp = null)).hargaRata)
+        assertEquals(20_000.0, hitungSelisih(p.copy(stokAwal = 0.0, stokAkhir = 0.0, seharusnya = 6.0)).hargaRata)
+    }
+
     @Test fun tanpaStokDanBelanjaHargaKosong() {
         val h = hitungSelisih(PeriodeBahan(0.0, 0.0, stokAkhir = 0.0, seharusnya = 0.0))
         assertNull(h.hargaRata)

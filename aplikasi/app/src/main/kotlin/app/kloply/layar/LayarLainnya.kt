@@ -80,13 +80,14 @@ import kotlinx.coroutines.withContext
 private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA }
 
 /**
- * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): cabang menyusul
- * bersama fiturnya, langganan tampil bila dinyalakan (KLOPLY_LANGGANAN); bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
+ * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): langganan tampil bila dinyalakan
+ * (KLOPLY_LANGGANAN); bantuan dan kebijakan privasi tampil setelah nomor dan halamannya ada.
  */
 @Composable
 fun LayarLainnya(
     usaha: Usaha, pesan: SnackbarHostState, ruang: PaddingValues, onMasuk: () -> Unit, bantuan: String = BuildConfig.BANTUAN_WA,
     kebijakan: Boolean = BuildConfig.KEBIJAKAN,
+    onCabang: () -> Unit = {},
     onUndangan: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
@@ -178,6 +179,10 @@ fun LayarLainnya(
                 }
                 LokalPaket.current?.takeUnless { kepala }?.let { p ->
                     BarisBuka(stringResource(R.string.paket_langganan), sebutLangganan(p)) { pesan.currentSnackbarData?.dismiss(); p.lembar = LembarPaket.LANGGANAN }
+                }
+                if (!kepala) BarisBuka(stringResource(R.string.cabang_judul), sebutCabang(usaha)) {
+                    pesan.currentSnackbarData?.dismiss()
+                    onCabang()
                 }
                 if (onUndangan != null && !kepala) BarisBuka(stringResource(R.string.kenal_undangan), stringResource(R.string.undang_buka_isi), onUndangan)
                 if (!kepala) BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
@@ -384,6 +389,13 @@ fun LayarLainnya(
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
         LembarLain.BAHASA -> LembarBahasa({ terbuka = null }) { baru -> simpan(LembarLain.BAHASA) { layar?.pakaiBahasa(baru, setelan) } }
     } }
+}
+
+@Composable
+private fun sebutCabang(u: Usaha): String {
+    val buka = u.cabangBuka.size
+    val tutup = u.semuaCabang.size - buka
+    return if (tutup > 0) stringResource(R.string.cabang_banyak_tutup, buka, tutup) else stringResource(R.string.cabang_banyak, maxOf(buka, 1))
 }
 
 @Composable

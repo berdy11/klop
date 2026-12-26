@@ -130,6 +130,7 @@ fun LayarBeranda(
     setup: SetupAwal? = null,
     /** Null bila sudah masuk, atau aplikasinya dirakit tanpa server. */
     onMasuk: (() -> Unit)? = null,
+    cabang: CabangAktif? = null,
 ) {
     val w = Kloply.warna
     val tepi = Modifier.padding(horizontal = sisi())
@@ -160,7 +161,7 @@ fun LayarBeranda(
     Column(Modifier.fillMaxSize().latarMadu(28.dp, { kepala.tinggiPenuh }) { kepala.tinggi }) {
         BarisKepala(puncak, jam, kepala, ruangAtas, onProfil = onProfil, onLonceng = { lonceng = true }, adaKabar = kiriman.isNotEmpty())
         LazyColumn(Modifier.fillMaxWidth().weight(1f), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
-            item { BadanKepala(puncak, kepala, onHitung, onCatat) }
+            item { BadanKepala(puncak, kepala, onHitung, onCatat, cabang) }
             if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
             if (paket != null && kabarPaket != null) item { KartuPaket(paket, kabarPaket, tepi.padding(top = 24.dp)) }
             if (persiapan != null) {

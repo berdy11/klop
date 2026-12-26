@@ -34,7 +34,7 @@ Angka contoh, bukan data nyata.
 
 ## Alur
 
-1. **Tambah cabang:** Lainnya → Cabang → Tambah. Isi nama, resep yang sama menyala sejak awal, lalu hitung stok awalnya.
+1. **Tambah cabang:** Lainnya → Cabang → Tambah. isi nama, lalu hitung stok awalnya. Menu dan resepnya sama.
 2. **Ganti cabang:** nama cabang di bawah judul Beranda, Hitung, dan Catat. Semua yang dicatat masuk ke cabang yang tertulis di sana.
 3. **Semua cabang:** total, daftar cabang, dan bahan yang dipindah.
 4. **Pindah bahan:** dari, ke, bahan, jumlah. Bisa "sudah sampai" atau "masih di jalan".
@@ -52,9 +52,9 @@ Angka contoh, bukan data nyata.
 | Satu file kasir berisi semua cabang | Dibaca dari kolom cabang, lalu pengguna mencocokkan namanya sekali. **Belum ada di prototipe** |
 | Resep satu cabang berbeda | Menu itu dilepas dari resep bersama. **Belum ada di prototipe** |
 | Harga beli berbeda | Modal per porsi dihitung per cabang |
-| Cabang tutup | Tidak bisa dicatat lagi; laporannya tetap tersimpan |
+| Cabang tutup | Tidak bisa dicatat dan tidak bisa dibuka lagi; laporannya tetap tersimpan. Salah tekan: "Urungkan" di pesan bawah, sebelum penutupannya dikirim. Catatan pindah dengan cabang itu hanya bisa dibaca |
 | Bahan datang tapi cabang asal lupa mencatat | Kepala cabang mencatat yang diterima, cabang asal diminta mengiyakan |
-| Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas. **Belum ada di prototipe** |
+| Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas |
 | Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
 
 ## Tahap
@@ -80,6 +80,9 @@ Keputusan pemilik, 23 Des 2026: **memakai HP dan akun sendiri**. Karyawan lain t
 1. Dapur pusat: disarankan setelah versi pertama.
 
 ## Rancangan data (26 Des 2026) [D]
+
+Sudah ada di kode: basis data versi 10, buku per cabang, layar cabang, pindah bahan, Semua cabang, ekspor, pengingat, dan kabar link per cabang. Aturan kecilnya di `desain/05_aturan_sementara.md` P20–P27. Menyamakan dua HP ada di `Cadangan.kt`.
+
 
 - **Basis data HP versi 10:** kolom `cabang` di `catatan`, `penjualan`, dan `hitungan` (bawaan "pertama"); batas unik hitungan menjadi (cabang, sampai), jadi tabelnya dibuat ulang lewat salinan sementara; kolom `cabang` dan `ke` di tabel tanda `cadangan`. Tes kenaikannya di `BasisLama.kt`.
 - **`Cabang`, `Pindah`, dan `Terima`** menjadi jenis baru di `Tambahan.kt`. Id cabang di HP sama dengan di server, kecuali "pertama" = cabang tertua di server, termasuk yang sudah ditutup.

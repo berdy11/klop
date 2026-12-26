@@ -93,6 +93,7 @@ fun LayarHitung(
     onSetuju: () -> Unit = {},
     tambahan: BukuTambahan = remember { BukuTambahan() },
     setelan: Setelan? = null,
+    cabang: CabangAktif? = null,
 ) {
     val w = Kloply.warna
     // Daftar bahan dan tempatnya sama untuk semua cabang, jadi hanya diatur pemilik.
@@ -140,6 +141,7 @@ fun LayarHitung(
         item {
             Column(tepi) {
                 Text(stringResource(R.string.hitung_judul), Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+                cabang?.let { BarisCabang(it) }
                 if (hitungan.total > 0) Text(
                     teksBanyak(R.plurals.hitung_opname, hitungan.total),
                     Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3,
