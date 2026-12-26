@@ -83,4 +83,14 @@ class BahasaTest {
         assertEquals(indonesia?.jumlah, inggris?.jumlah)
         assertEquals(12, inggris?.jumlah)
     }
+
+    @Test fun tanggalInggrisDiRekapTidakMenjadiMenu() {
+        val hariIni = LocalDate.of(2026, 12, 18)
+        listOf("17 December", "Thursday, December 17", "Sales Thursday 17 Dec 2026", "Dec 17:").forEach { judul ->
+            val r = bacaRekap("$judul\nlatte 18 cups\nginger tea 4", hariIni)
+            assertEquals(listOf("latte" to 18L, "ginger tea" to 4L), r.baris.map { it.nama.lowercase() to it.jumlah }, judul)
+            assertEquals(LocalDate.of(2026, 12, 17), r.rentang?.dari, judul)
+        }
+        assertEquals("decaf", bacaRekap("decaf 12", hariIni).baris.single().nama.lowercase())
+    }
 }

@@ -48,8 +48,8 @@
 
     <string name="hitung_judul">Stock count</string>
     <plurals name="hitung_opname">
-        <item quantity="one">Stock count, %1$d ingredient</item>
-        <item quantity="other">Stock count, %1$d ingredients</item>
+        <item quantity="one">%1$d ingredient to count</item>
+        <item quantity="other">%1$d ingredients to count</item>
     </plurals>
     <string name="hitung_berikut">Next count</string>
     <plurals name="hitung_perkiraan">
@@ -322,7 +322,7 @@
     <string name="isi_seperempat">Add a quarter</string>
     <string name="isi_setengah">Add a half</string>
     <string name="isi_tigaperempat">Add three quarters</string>
-    <string name="isi_utuh">Whole</string>
+    <string name="isi_utuh">Full</string>
     <string name="isi_habis">It\'s out of stock</string>
     <string name="isi_jadi_nol">%1$s set to 0</string>
     <string name="isi_tempat_lain">In another spot</string>

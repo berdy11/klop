@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -108,7 +109,8 @@ class PilihBahasaTest {
         assertEquals(Bahasa.EN, dari())
     }
 
-    @Test fun bahasaDipilihDariLainnya() {
+    @Test @Config(qualifiers = "w360dp-h1800dp-xhdpi")
+    fun bahasaDipilihDariLainnya() {
         val u = usahaInggris()
         // LocaleManager tiruan mengingat pilihannya per layar, bukan per aplikasi seperti di HP.
         lateinit var layar: Activity
@@ -169,14 +171,14 @@ private fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null): 
         }
         listOf(7, 14).forEach { h ->
             val pagi = des(h).atTime(9, 0).atZone(zona).toInstant()
-            listOf(0 to 14, 1 to 96, 2 to 9).forEach { (n, banyak) ->
+            listOf(0 to 14, 1 to 96, 2 to 9, 3 to 1, 5 to 700).forEach { (n, banyak) ->
                 val b = Contoh.bahan[n]
                 buku.tambah(JenisCatatan.BELANJA, b.nama, banyak.toDouble(), b.kemasan, banyak * b.harga!!, pagi)
             }
         }
         buku.tambah(JenisCatatan.BASI, Contoh.bahan[1].nama, 1.0, "kotak", null, saat.minusSeconds(3600))
         listOf(11, 18).forEach { h ->
-            val laku = listOf(310L, 145L, 105L, 90L, 35L, 45L, 20L).mapIndexed { i, n -> Contoh.menu[i].let { Terjual(it.id, it.nama, n, it.hargaJual) } }
+            val laku = listOf(310L, 145L, 105L, 90L, 35L).mapIndexed { i, n -> Contoh.menu[i].let { Terjual(it.id, it.nama, n, it.hargaJual) } }
             jual.simpan(jual.baru(Rentang(des(h - 6), des(h)), laku), emptyList())
         }
     }
@@ -298,6 +300,7 @@ class InggrisTest(private val ukuran: String, private val lebar: Int, private va
         val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(null, "17 December\nlatte 18\namericano 12\nginger tea 4") }
         buka { AlurUtama(u, titipan) }
         aturan.waitUntil(5_000) { aturan.onAllNodes(hasText(kata(R.string.impor_cek_judul))).fetchSemanticsNodes().isNotEmpty() }
+        aturan.onAllNodes(hasText("December")).assertCountEquals(0)
         potret("impor")
     }
 

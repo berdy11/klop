@@ -422,7 +422,7 @@ function layarIsi() {
 
   const cepat = [
     ['¼', .25, kata('Tambah seperempat', 'Add a quarter')], ['½', .5, kata('Tambah setengah', 'Add a half')], ['¾', .75, kata('Tambah tiga perempat', 'Add three quarters')],
-    [kata('Utuh', 'Whole'), 1, kata('Utuh, tambah satu', 'Whole, add one')],
+    [kata('Utuh', 'Full'), 1, kata('Utuh, tambah satu', 'Full, add one')],
   ];
   const hasil = [
     h('div', { class: 'bilah' },
