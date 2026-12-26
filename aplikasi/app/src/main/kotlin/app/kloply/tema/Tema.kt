@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -62,6 +63,10 @@ data class WarnaKloply(
     val kepalaTeks: Color,
     val kepalaTeks2: Color,
     val kepalaKaca: Color,
+    /** Titik di lonceng: ada yang menunggu. */
+    val kabar: Color,
+    /** Cincin di sekeliling titiknya, sewarna kepala Beranda di sudut itu. */
+    val kabarTepi: Color,
 )
 
 internal val Terang = WarnaKloply(
@@ -75,6 +80,7 @@ internal val Terang = WarnaKloply(
     besarTeks = Color(0xFFA3253C), besarLatar = Color(0xFFFADDE2), bahaya = Color(0xFFC4314B),
     aksenAtas = Color(0xFFF27A28),
     kepalaTeks = Color(0xFF1C1916), kepalaTeks2 = Color(0xD61C1916), kepalaKaca = Color(0x6BFFFFFF),
+    kabar = Color(0xFFB3261E), kabarTepi = Color(0xFFFFCF9F),
 )
 
 private val Gelap = WarnaKloply(
@@ -88,6 +94,7 @@ private val Gelap = WarnaKloply(
     besarTeks = Color(0xFFFF9EAB), besarLatar = Color(0xFF45202A), bahaya = Color(0xFFC4314B),
     aksenAtas = Color(0xFFFF9A57),
     kepalaTeks = Color(0xFFFFF3E6), kepalaTeks2 = Color(0xDBFFF3E6), kepalaKaca = Color(0x21FFF3E6),
+    kabar = Color(0xFFFFB4A8), kabarTepi = Color(0xFF683012),
 )
 
 private val LokalWarna = staticCompositionLocalOf { Terang }
@@ -116,6 +123,8 @@ object HurufKloply {
         letterSpacing = rapat.em,
         fontFeatureSettings = "tnum",
         lineBreak = LineBreak.Paragraph,
+        // Tinggi baris utuh seperti di prototipe. Bawaannya memotong sisi atas dan bawah, sehingga semua jarak 3 dp lebih rapat.
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
     val pembuka = gaya(24, 32, FontWeight.Medium)

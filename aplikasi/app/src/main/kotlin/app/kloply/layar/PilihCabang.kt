@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.kloply.R
@@ -42,7 +43,10 @@ class CabangAktif(val nama: String, val ganti: () -> Unit)
 
 /** Nama cabang di bawah judul Beranda, Hitung, dan Catat; ketuk untuk memilih cabang lain. */
 @Composable
-internal fun BarisCabang(c: CabangAktif, modifier: Modifier = Modifier, warna: Color = Kloply.warna.teks2) {
+internal fun BarisCabang(
+    c: CabangAktif, modifier: Modifier = Modifier, warna: Color = Kloply.warna.teks2,
+    huruf: TextStyle = HurufKloply.kecil.copy(fontWeight = FontWeight.Medium),
+) {
     val nama = stringResource(R.string.cabang_ganti, c.nama)
     Row(
         // Bantalan bidang sentuhnya digeser, supaya tulisannya sejajar dengan judul di atasnya.
@@ -52,7 +56,7 @@ internal fun BarisCabang(c: CabangAktif, modifier: Modifier = Modifier, warna: C
     ) {
         Text(
             stringResource(R.string.cabang_di, c.nama), Modifier.weight(1f, fill = false),
-            style = HurufKloply.kecil.copy(fontWeight = FontWeight.Medium), color = warna,
+            style = huruf, color = warna,
         )
         Panah(putar = 90f, warna = warna)
     }

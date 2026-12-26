@@ -73,15 +73,33 @@ data class RincianBahan(
 /** Bahan hilang di satu laporan, untuk grafiknya. */
 data class TitikTren(val rentang: Rentang, val rp: Long)
 
+/** Letak satu laporan di antara laporan lain, untuk grafik, pembanding, dan pilihan periodenya. */
+interface WaktuLaporan {
+    val rentang: Rentang
+
+    /** Banyaknya laporan yang digabung: 1, atau lebih bila pengguna memilih periode yang panjang. */
+    val banyak: Int
+
+    /** Laporan paling baru, yang juga tertulis di kepala Beranda. */
+    val terbaru: Boolean
+
+    /** Dari yang terlama. Laporan yang belum punya hasil dilewati. */
+    val tren: List<TitikTren>
+
+    /** Bahan hilang di sejumlah laporan sebelumnya, sebanyak [banyak]. Hanya terisi bila lama harinya hampir sama. */
+    val sebelumnya: Long?
+}
+
+data class WaktuContoh(
+    override val rentang: Rentang, override val banyak: Int, override val terbaru: Boolean, override val tren: List<TitikTren>, override val sebelumnya: Long?,
+) : WaktuLaporan
+
 /** Keterangan yang hanya ada di laporan dari data pengguna. */
 data class LaporanSendiri(
-    val rentang: Rentang,
-    /** Banyaknya laporan yang digabung: 1, atau lebih bila pengguna memilih periode yang panjang. */
-    val banyak: Int,
-    /** Laporan paling baru, yang juga tertulis di kepala Beranda. */
-    val terbaru: Boolean,
-    /** Dari yang terlama. Laporan yang belum punya hasil dilewati. */
-    val tren: List<TitikTren>,
+    override val rentang: Rentang,
+    override val banyak: Int,
+    override val terbaru: Boolean,
+    override val tren: List<TitikTren>,
     val belumBisa: List<BelumBisa>,
     /** Hari tanpa catatan penjualan; bisa tutup, bisa lupa dicatat. */
     val hariKosong: List<LocalDate>,
@@ -93,11 +111,10 @@ data class LaporanSendiri(
     val resepContoh: Boolean,
     /** Ada total beberapa hari yang melewati tanggal hitung, jadi dibagi rata per hari (perkiraan). */
     val dibagiRata: Boolean,
-    /** Sejumlah laporan sebelumnya, sebanyak [banyak]. Hanya dibandingkan bila lama harinya hampir sama. */
-    val sebelumnya: Long?,
+    override val sebelumnya: Long?,
     /** Banyaknya laporan sampai yang ini. */
     val ke: Int,
-)
+) : WaktuLaporan
 
 /** Cukup untuk tren dan kebiasaan usaha tanpa menghitung ulang seluruh riwayat [D]. */
 private const val BATAS_TREN = 12
@@ -157,7 +174,7 @@ fun susunLaporan(
         usaha = "", rentang = tanggalRentang(p.rentang), bahan = p.bahan.map { (id, b) ->
             val biasanya = lonjakanTerbuang(TerbuangTercatat(b.hasil.sudahJelasRp ?: 0, p.rentang.lama), terbuang[id].orEmpty(), b.aturan.batasRp)
             if (biasanya == null) b else b.copy(terbuangBiasa = biasanya)
-        }, mingguLalu = emptyList(), cakupan = p.cakupan,
+        }, cakupan = p.cakupan,
         sendiri = LaporanSendiri(
             p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.belumCocok, p.resepContoh, p.dibagiRata,
             banding?.takeIf { it.bahan.isNotEmpty() && abs(it.rentang.lama - p.rentang.lama) <= banyak }?.hilangRp,

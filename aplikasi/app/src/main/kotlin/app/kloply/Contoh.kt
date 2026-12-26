@@ -5,12 +5,16 @@ import app.kloply.mesin.Bahasa
 import app.kloply.mesin.Belanja
 import app.kloply.mesin.HasilSelisih
 import app.kloply.mesin.PeriodeBahan
+import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.hitungSelisih
 import app.kloply.mesin.nilaiStatus
+import app.kloply.mesin.tanggalRentang
 import java.time.Instant
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToLong
 
 data class BarisBahan(
     val nama: String,
@@ -31,13 +35,15 @@ data class Laporan(
     val usaha: String,
     val rentang: String,
     val bahan: List<BarisBahan>,
-    /** Bahan hilang minggu-minggu sebelumnya, dari yang terlama. Hanya untuk contoh; laporan sendiri memakai [LaporanSendiri.tren]. */
-    val mingguLalu: List<Pair<String, Long>>,
+    /** Terisi hanya di laporan contoh. */
+    val contoh: WaktuLaporan? = null,
     /** Porsi biaya bahan yang ikut dihitung, 0 sampai 1; null bila tidak ada biaya yang tercatat. */
     val cakupan: Double?,
     /** Null untuk laporan contoh. */
     val sendiri: LaporanSendiri? = null,
 ) {
+    val waktu: WaktuLaporan? get() = sendiri ?: contoh
+
     val sudahJelasRp = bahan.sumOf { it.hasil.sudahJelasRp ?: 0 }
     val belumJelasRp = bahan.sumOf { it.hasil.belumJelasRp ?: 0 }
     val hilangRp = sudahJelasRp + belumJelasRp
@@ -62,52 +68,82 @@ private class PerBahasa<T : Any>(private val buat: () -> T) {
 object Contoh {
     private val normal = listOf(0.02, 0.03, 0.025, 0.02)
 
-    private val laporanSiap = PerBahasa {
-        Laporan(
-            usaha = "Kedai Teduh",
-            rentang = menurutBahasa("12–18 Des", "Dec 12–18"),
-            cakupan = 0.82,
-            mingguLalu = listOf(
-                menurutBahasa("9 Nov", "Nov 9") to 520_000L, menurutBahasa("16 Nov", "Nov 16") to 610_000L, menurutBahasa("23 Nov", "Nov 23") to 455_000L,
-                menurutBahasa("30 Nov", "Nov 30") to 540_000L, menurutBahasa("7 Des", "Dec 7") to 488_000L,
+    /** Enam minggu contoh sampai Jumat 18 Desember. Tahunnya tidak pernah tampil. */
+    val periode: List<Rentang> = LocalDate.of(2026, 12, 18).let { akhir -> List(6) { akhir.minusWeeks(5L - it) }.map { Rentang(it.minusDays(6), it) } }
+    private val totalMinggu = listOf(520_000L, 610_000L, 455_000L, 540_000L, 488_000L, 412_000L)
+
+    /** Satu bahan di minggu terbaru: berapa yang hilang, dan berapa di antaranya yang tercatat terbuang. */
+    private class Contohan(
+        val nama: String, val satuan: String, val harga: Double, val awal: Double, val akhir: Double, val seharusnya: Double,
+        val hilang: Double = 0.0, val terbuang: Double = 0.0, val riwayat: List<Double> = normal,
+    )
+
+    private val isiSiap = PerBahasa {
+        listOf(
+            Contohan(menurutBahasa("Susu UHT full cream", "Full cream UHT milk"), "liter", 18_500.0, 18.0, 7.5, 96.0, 10.5, 2.0),
+            Contohan(menurutBahasa("Gula aren cair", "Liquid palm sugar"), "liter", 58_000.0, 4.0, 7.0, 7.8, 1.2, riwayat = listOf(0.08, 0.09, 0.10, 0.08)),
+            Contohan("Espresso blend", "kg", 210_000.0, 2.6, 4.0, 6.3, 0.3, riwayat = listOf(0.03, 0.04, 0.03, 0.04)),
+            Contohan(menurutBahasa("Krimer cair", "Liquid creamer"), "kotak", 22_000.0, 3.0, 4.0, 9.0, 1.0, 1.0),
+            Contohan(menurutBahasa("Susu oat", "Oat milk"), "liter", 38_000.0, 3.0, 3.0, 10.0, 0.5, 0.5),
+            Contohan(menurutBahasa("Gelas plastik 16\u00A0oz", "Plastic cup 16\u00A0oz"), "buah", 900.0, 200.0, 150.0, 640.0, 20.0, 20.0),
+            Contohan(menurutBahasa("Sirup karamel", "Caramel syrup"), "botol", 56_600.0, 3.0, 3.0, 5.0, 0.25),
+            Contohan(
+                menurutBahasa("Susu kental manis putih 490\u00A0gram", "Sweetened condensed milk 490\u00A0g"), "kaleng", 12_000.0, 12.0, 9.0, 26.0, 1.0,
+                riwayat = listOf(0.04, 0.05, 0.04, 0.03),
             ),
-            bahan = listOf(
-                BarisBahan(
-                    menurutBahasa("Susu UHT full cream", "Full cream UHT milk"), "liter",
-                    PeriodeBahan(18.0, 18_500.0, listOf(Belanja(96.0, 1_776_000)), stokAkhir = 7.5, seharusnya = 96.0, terbuang = 2.0),
-                    normal,
-                ),
-                BarisBahan(
-                    menurutBahasa("Gula aren cair", "Liquid palm sugar"), "liter",
-                    PeriodeBahan(4.0, 58_000.0, listOf(Belanja(12.0, 696_000)), stokAkhir = 7.0, seharusnya = 7.8),
-                    listOf(0.08, 0.09, 0.10, 0.08),
-                ),
-                BarisBahan(
-                    "Espresso blend", "kg",
-                    PeriodeBahan(2.6, 210_000.0, listOf(Belanja(8.0, 1_680_000)), stokAkhir = 4.0, seharusnya = 6.3),
-                    listOf(0.03, 0.04, 0.03, 0.04),
-                ),
-                BarisBahan(
-                    menurutBahasa("Susu kental manis putih 490\u00A0gram", "Sweetened condensed milk 490\u00A0g"), "kaleng",
-                    PeriodeBahan(12.0, 12_000.0, listOf(Belanja(24.0, 288_000)), stokAkhir = 9.0, seharusnya = 26.0),
-                    listOf(0.04, 0.05, 0.04, 0.03),
-                ),
-                BarisBahan(
-                    menurutBahasa("Bubuk cokelat", "Cocoa powder"), "kg",
-                    PeriodeBahan(3.0, 95_000.0, stokAkhir = 2.0, seharusnya = 1.0), normal,
-                ),
-                BarisBahan(
-                    menurutBahasa("Matcha bubuk", "Matcha powder"), "pak",
-                    PeriodeBahan(6.0, 85_000.0, stokAkhir = 5.0, seharusnya = 1.0), normal,
-                ),
-                BarisBahan(
-                    menurutBahasa("Es krim vanila", "Vanilla ice cream"), "bak",
-                    PeriodeBahan(3.0, 95_000.0, stokAkhir = 2.0, seharusnya = 1.0), normal,
-                ),
-            ),
+            Contohan(menurutBahasa("Bubuk cokelat", "Cocoa powder"), "kg", 95_000.0, 3.0, 2.0, 1.0),
+            Contohan(menurutBahasa("Matcha bubuk", "Matcha powder"), "pak", 85_000.0, 6.0, 5.0, 1.0),
+            Contohan(menurutBahasa("Es krim vanila", "Vanilla ice cream"), "bak", 95_000.0, 3.0, 2.0, 1.0),
+            Contohan(menurutBahasa("Sirup pandan", "Pandan syrup"), "botol", 61_800.0, 3.0, 2.0, 1.0),
         )
     }
+
+    /**
+     * Yang hilang di satu minggu. Minggu lama sebanding dengan totalnya, dibulatkan ke 0,1 supaya enak dibaca;
+     * sisa pembulatannya masuk ke susu, jadi totalnya tetap tepat.
+     */
+    private fun hilang(minggu: Int): List<Pair<Double, Double>> {
+        val isi = isiSiap.kini
+        if (minggu == periode.lastIndex) return isi.map { it.hilang to it.terbuang }
+        val kali = totalMinggu[minggu].toDouble() / totalMinggu.last()
+        fun bulat(x: Double) = (x * kali * 10).roundToLong() / 10.0
+        val lain = isi.drop(1).map { b -> bulat(b.hilang).let { it to if (b.terbuang > 0) it else 0.0 } }
+        val susu = (totalMinggu[minggu] - lain.indices.sumOf { lain[it].first * isi[it + 1].harga }) / isi[0].harga
+        return listOf(susu to bulat(isi[0].terbuang)) + lain
+    }
+
+    private fun susun(awal: Int, akhir: Int): Laporan {
+        val banyak = akhir - awal + 1
+        val hilang = (awal..akhir).map(::hilang)
+        val rentang = Rentang(periode[awal].dari, periode[akhir].sampai)
+        return Laporan(
+            usaha = "Kedai Teduh",
+            rentang = tanggalRentang(rentang),
+            cakupan = 0.82,
+            contoh = WaktuContoh(
+                rentang, banyak, awal == periode.lastIndex, periode.zip(totalMinggu, ::TitikTren),
+                if (awal < banyak) null else totalMinggu.subList(awal - banyak, awal).sum(),
+            ),
+            bahan = isiSiap.kini.mapIndexed { i, b ->
+                val seharusnya = b.seharusnya * banyak
+                val masuk = b.akhir + seharusnya + hilang.sumOf { it[i].first } - b.awal
+                BarisBahan(
+                    b.nama, b.satuan,
+                    PeriodeBahan(b.awal, b.harga, listOf(Belanja(masuk, (masuk * b.harga).roundToLong())), stokAkhir = b.akhir, seharusnya = seharusnya, terbuang = hilang.sumOf { it[i].second }),
+                    b.riwayat, aturan = AturanStatus().let { it.copy(batasRp = it.batasRp * banyak) },
+                )
+            },
+        )
+    }
+
+    private val laporanSiap = PerBahasa { susun(periode.lastIndex, periode.lastIndex) }
     val laporan get() = laporanSiap.kini
+
+    fun laporanUntuk(r: Rentang): Laporan? {
+        val awal = periode.indexOfFirst { it.dari == r.dari }
+        val akhir = periode.indexOfFirst { it.sampai == r.sampai }
+        return if (awal < 0 || akhir < awal) null else susun(awal, akhir)
+    }
 
     // Takaran dan harga contoh mengikuti prototipe; modalnya selalu dihitung, tidak ditulis tangan.
     private fun bahan(id: String, nama: String, takar: String, kemasan: String, isi: Double, harga: Long) =

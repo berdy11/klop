@@ -825,7 +825,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                 // Catatan yang dibetulkan di rincian langsung mengubah laporan periode itu juga.
                 val lama = remember(rincianPeriode) { derivedStateOf { rincianPeriode?.let(usaha::laporanUntuk) } }.value
                 LayarRincian(
-                    rincianNama, lama ?: usaha.laporan ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
+                    rincianNama, lama ?: usaha.laporan ?: rincianPeriode?.let(Contoh::laporanUntuk) ?: Contoh.laporan, usaha.buku, daftar, usaha.riwayat.zona, pesan,
                     tambahan = usaha.tambahan, aksi =
                     AksiRincian(
                         kembali = ::tutupRincian, penjualan = { bukaJual(jual.mulai()) }, resep = ::bukaResep,

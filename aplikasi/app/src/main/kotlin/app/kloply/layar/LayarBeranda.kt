@@ -60,14 +60,18 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kloply.BarisBahan
 import app.kloply.KirimanLink
+import app.kloply.Contoh
 import app.kloply.Laporan
 import app.kloply.LaporanSendiri
+import app.kloply.WaktuLaporan
 import app.kloply.R
 import app.kloply.SetupAwal
 import app.kloply.mesin.AturanStatus
@@ -152,7 +156,9 @@ fun LayarBeranda(
     var pilihPeriode by rememberSaveable { mutableStateOf(false) }
     var kartu by rememberSaveable { mutableStateOf(false) }
     var melengkapi by rememberSaveable { mutableStateOf<Lengkapi?>(null) }
-    val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
+    val contoh = laporan.sendiri == null
+    val pilihan = if (contoh) Contoh.periode else periode
+    val lama = remember(dipilih, laporanUntuk, contoh) { derivedStateOf { dipilih?.let(if (contoh) Contoh::laporanUntuk else laporanUntuk) } }.value.takeIf { lapor }
     val dilihat = lama ?: laporan
     val paket = LokalPaket.current
     val kabarPaket = paket?.langganan?.kabar
@@ -162,7 +168,8 @@ fun LayarBeranda(
         BarisKepala(puncak, jam, kepala, ruangAtas, onProfil = onProfil, onLonceng = { lonceng = true }, adaKabar = kiriman.isNotEmpty())
         LazyColumn(Modifier.fillMaxWidth().weight(1f), daftar, contentPadding = PaddingValues(bottom = ruangBawah)) {
             item { BadanKepala(puncak, kepala, onHitung, onCatat, cabang) }
-            if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
+            val menunggu: (@Composable () -> Unit)? = if (kiriman.isEmpty()) null else ({ KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) })
+            if (persiapan != null) menunggu?.let { item { it() } }
             if (paket != null && kabarPaket != null) item { KartuPaket(paket, kabarPaket, tepi.padding(top = 24.dp)) }
             if (persiapan != null) {
                 if (persiapan.langkah != null && !kepalaCabang) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
@@ -170,17 +177,17 @@ fun LayarBeranda(
             } else {
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
-                    onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
+                    onPeriode = if (pilihan.size > 1) ({ pilihPeriode = true }) else null,
                     onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf { !kepalaCabang && belumLengkap(it) && kabarPaket == null }, onLengkapi = { melengkapi = it },
-                    onMasuk = onMasuk.takeIf { !kepalaCabang && setup?.tanpaAkun == false && kabarPaket == null }, onTanpaAkun = { setup?.tanpaAkun = true },
+                    onMasuk = onMasuk.takeIf { !kepalaCabang && setup?.tanpaAkun == false && kabarPaket == null }, onTanpaAkun = { setup?.tanpaAkun = true }, menunggu = menunggu,
                 )
                 if (dilihat.sendiri != null) item { CatatanPantau(tepi.padding(top = 24.dp)) }
             }
         }
     }
-    LembarUntuk(dilihat.sendiri?.rentang.takeIf { pilihPeriode }) { r ->
-        LembarPeriode(r, periode, onTutup = { pilihPeriode = false }) {
-            dipilih = it.takeIf { p -> p != periode.last() }
+    LembarUntuk(dilihat.waktu?.rentang.takeIf { pilihPeriode && lapor }) { r ->
+        LembarPeriode(r, pilihan, onTutup = { pilihPeriode = false }) {
+            dipilih = it.takeIf { p -> p != pilihan.last() }
             pilihPeriode = false
         }
     }
@@ -212,7 +219,7 @@ private fun isiKepala(l: Laporan, persiapan: Persiapan?, usaha: String?): IsiKep
     )
     l.sendiri == null -> IsiKepala(
         l.usaha, stringResource(R.string.beranda_hilang), rupiah(l.hilangRp),
-        beda = l.mingguLalu.lastOrNull()?.let { l.hilangRp - it.second }, contoh = true,
+        beda = l.contoh?.sebelumnya?.let { l.hilangRp - it }, contoh = true,
     )
     l.bahan.isEmpty() -> IsiKepala(
         usaha, l.rentang, stringResource(R.string.lapor_belum_utama), angka = false, keterangan = stringResource(R.string.lapor_belum_ket),
@@ -250,13 +257,17 @@ private fun LazyListScope.isiLaporan(
     /** Null bila tidak perlu ditawari akun. */
     onMasuk: (() -> Unit)?,
     onTanpaAkun: () -> Unit,
+    /** Hitungan karyawan yang menunggu disetujui. */
+    menunggu: (@Composable () -> Unit)?,
 ) {
     val sendiri = laporan.sendiri
+    val waktu = laporan.waktu
     val adaHasil = laporan.bahan.isNotEmpty()
     item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onPeriode, onTutupContoh) }
-    if (sendiri != null && !sendiri.terbaru) item { TotalPeriode(laporan, sendiri, tepi.padding(top = 4.dp)) }
+    if (waktu?.terbaru == false) item { TotalPeriode(laporan, waktu, tepi.padding(top = 4.dp)) }
     if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu, onCocok) }
-    if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 16.dp)) }
+    if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 12.dp)) }
+    menunggu?.let { item { it() } }
     if (laporan.terbesar.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }
         // Periode lain mulai lagi dari kartu pertamanya.
@@ -286,7 +297,7 @@ private fun LazyListScope.isiLaporan(
                 if (sendiri != null && sendiri.banyak > 1) stringResource(R.string.periode_gabungan) else null,
             )
             Column(tepi.padding(top = if (sendiri == null) 32.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                catatan.forEach { Text(it, style = HurufKloply.kecil, color = Kloply.warna.teks3) }
+                catatan.forEach { Text(it, Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = Kloply.warna.teks3, textAlign = TextAlign.Center) }
             }
         }
     }
@@ -328,7 +339,7 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier, onPeriode: (() -> Unit)
 
 /** Total periode lama. Kepala Beranda tetap menampilkan laporan terbaru, jadi angkanya ditulis di sini (butir 81). */
 @Composable
-private fun TotalPeriode(l: Laporan, s: LaporanSendiri, modifier: Modifier) {
+private fun TotalPeriode(l: Laporan, s: WaktuLaporan, modifier: Modifier) {
     val w = Kloply.warna
     if (l.bahan.isEmpty()) {
         Text(stringResource(R.string.lapor_belum_utama), modifier, style = HurufKloply.isi, color = w.teks)
@@ -353,12 +364,12 @@ private fun TotalPeriode(l: Laporan, s: LaporanSendiri, modifier: Modifier) {
 private fun <T> DaftarRingkas(isi: List<T>, modifier: Modifier, baris: @Composable (T) -> Unit) {
     var semua by rememberSaveable { mutableStateOf(false) }
     val ringkas = !semua && isi.size > BARIS_RINGKAS
-    Column(modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-        isi.take(BARIS_RINGKAS).forEach { baris(it) }
-        if (ringkas) {
-            TombolTeks(stringResource(R.string.lapor_lihat_semua, isi.size), Modifier.padding(horizontal = 8.dp)) { semua = true }
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+            isi.take(BARIS_RINGKAS).forEach { baris(it) }
+            AnimatedVisibility(semua && isi.size > BARIS_RINGKAS) { Column { isi.drop(BARIS_RINGKAS).forEach { baris(it) } } }
         }
-        AnimatedVisibility(semua && isi.size > BARIS_RINGKAS) { Column { isi.drop(BARIS_RINGKAS).forEach { baris(it) } } }
+        if (ringkas) TombolTeks(stringResource(R.string.lapor_lihat_semua, isi.size), Modifier.padding(top = 4.dp)) { semua = true }
     }
 }
 
@@ -369,7 +380,7 @@ private const val BARIS_RINGKAS = 5
 private fun Ringkasan(l: Laporan, modifier: Modifier) {
     Column(modifier) {
         // Dua titik belum menjadi tren; grafiknya menyusul setelah tiga laporan.
-        val tren = (l.sendiri?.tren?.size ?: (l.mingguLalu.size + 1)) >= 3
+        val tren = (l.waktu?.tren?.size ?: 0) >= 3
         if (tren) if (hurufBesar()) TrenBaris(l, Modifier) else Tren(l, Modifier)
         FlowRow(
             Modifier.padding(top = if (tren) 24.dp else 0.dp),
@@ -390,11 +401,10 @@ private fun Ringkasan(l: Laporan, modifier: Modifier) {
 @Composable
 private fun Tren(l: Laporan, modifier: Modifier) {
     val w = Kloply.warna
-    val sendiri = l.sendiri
-    val data = sendiri?.tren?.map { tanggal(it.rentang.sampai) to it.rp }
-        ?: (l.mingguLalu + (stringResource(R.string.beranda_ini) to l.hilangRp))
-    val terpilih = sendiri?.let { s -> s.tren.indices.filter { i -> s.tren[i].rentang.let { it.dari >= s.rentang.dari && it.sampai <= s.rentang.sampai } } }.orEmpty()
-    val pita = if (terpilih.isEmpty() || sendiri?.terbaru != false || terpilih.size == data.size) null else terpilih.first()..terpilih.last()
+    val waktu = l.waktu ?: return
+    val data = tren(l, waktu)
+    val terpilih = waktu.let { s -> s.tren.indices.filter { i -> s.tren[i].rentang.let { it.dari >= s.rentang.dari && it.sampai <= s.rentang.sampai } } }
+    val pita = if (terpilih.isEmpty() || waktu.terbaru || terpilih.size == data.size) null else terpilih.first()..terpilih.last()
     val titikPilih = terpilih.lastOrNull() ?: data.lastIndex
     val uraian = stringResource(if (l.sendiri == null) R.string.beranda_grafik else R.string.lapor_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
     // Tergambar dari kiri satu kali; setelah itu diam, juga saat kembali dari tab lain (butir 17).
@@ -450,9 +460,8 @@ private fun Tren(l: Laporan, modifier: Modifier) {
 @Composable
 private fun TrenBaris(l: Laporan, modifier: Modifier) {
     val w = Kloply.warna
-    val sendiri = l.sendiri
-    val data = sendiri?.tren?.map { Triple(tanggal(it.rentang.sampai), it.rp, it.rentang.dari >= sendiri.rentang.dari && it.rentang.sampai <= sendiri.rentang.sampai) }
-        ?: (l.mingguLalu.map { Triple(it.first, it.second, false) } + Triple(stringResource(R.string.beranda_ini), l.hilangRp, true))
+    val waktu = l.waktu ?: return
+    val data = tren(l, waktu).zip(waktu.tren) { (nama, rp), t -> Triple(nama, rp, t.rentang.dari >= waktu.rentang.dari && t.rentang.sampai <= waktu.rentang.sampai) }
     val puncak = data.maxOf { it.second }.coerceAtLeast(1)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         data.takeLast(BARIS_TREN).asReversed().forEach { (nama, rp, dilihat) ->
@@ -474,14 +483,23 @@ private fun TrenBaris(l: Laporan, modifier: Modifier) {
 
 private const val BARIS_TREN = 6
 
+/** Laporan contoh selalu mingguan, jadi memakai kata "Minggu ini". Laporan sendiri jaraknya bisa berapa hari saja. */
+@Composable
+private fun tren(l: Laporan, s: WaktuLaporan): List<Pair<String, Long>> {
+    val ini = stringResource(R.string.beranda_ini)
+    return s.tren.mapIndexed { i, t ->
+        (if (l.sendiri != null) tanggal(t.rentang.sampai) else if (i == s.tren.lastIndex) ini else tanggal(t.rentang.dari)) to t.rp
+    }
+}
+
 private fun titikTren(nilai: List<Long>, ukuran: Size, tepiDalam: Float): List<Offset> {
     val puncak = nilai.max().toFloat()
     val dasar = nilai.min() * 0.8f
     val rentang = (puncak - dasar).takeIf { it > 0 } ?: 1f
-    val lebar = ukuran.width - 2 * tepiDalam
+    val lebar = ukuran.width
     return nilai.mapIndexed { i, n ->
         val x = if (nilai.size == 1) lebar else lebar * i / (nilai.size - 1)
-        Offset(tepiDalam + x, tepiDalam + (puncak - n) / rentang * (ukuran.height - 2 * tepiDalam))
+        Offset(x, tepiDalam + (puncak - n) / rentang * (ukuran.height - 2 * tepiDalam))
     }
 }
 
@@ -516,11 +534,17 @@ private fun KartuGeser(bahan: List<BarisBahan>, onBahan: (String) -> Unit) {
     HorizontalPager(
         rememberPagerState { bahan.size },
         contentPadding = PaddingValues(horizontal = sisi()),
-        pageSize = PageSize.Fixed(248.dp * besarHuruf),
+        pageSize = remember(besarHuruf) { LebarKartu(besarHuruf) },
         verticalAlignment = Alignment.Top,
         pageSpacing = 12.dp,
         beyondViewportPageCount = bahan.size,
     ) { i -> KartuBahan(bahan[i]) { onBahan(bahan[i].nama) } }
+}
+
+/** Tiga perempat lebar isi, supaya kartu berikutnya selalu mengintip (butir 33 dan 80). */
+private class LebarKartu(private val kali: Float) : PageSize {
+    override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int) =
+        ((availableSpace * 0.74f).coerceIn(240.dp.toPx(), 340.dp.toPx()) * kali).toInt().coerceAtMost(availableSpace)
 }
 
 /** Empat unsur saja (aturan butir 48): nama, satu angka, bilah takar, lalu satu baris kaki. Sebabnya ada di rincian. */
@@ -568,7 +592,7 @@ private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
     val tumpuk = hurufBesar()
     val kurang = b.hasil.belumJelas < 0
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBuka).heightIn(min = 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onBuka).heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -577,7 +601,7 @@ private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(16.dp), maxItemsInEachRow = if (tumpuk) 1 else 2,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(b.nama, style = HurufKloply.isi, color = w.teks2)
+                Text(b.nama, style = HurufKloply.isi, color = w.teks)
                 // Lebih sedikit dari resep juga selisih: biasanya ada catatan yang kurang (01_mekanisme.md §8).
                 if (kurang) {
                     Text(
@@ -589,12 +613,11 @@ private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
             Column(horizontalAlignment = if (tumpuk) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (rp > 0 || !kurang) Text(
                     if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
-                    style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil, color = if (rp > 0) w.teks else w.teks3,
+                    style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil.copy(fontWeight = FontWeight.Medium), color = if (rp > 0) w.teks else w.teks3,
                 )
                 if (b.status != Status.AMAN) Pil(b.status)
             }
         }
-        Panah()
     }
 }
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -149,7 +150,7 @@ fun BarisKepala(
         }
         Bulatan(stringResource(if (adaKabar) R.string.kepala_lonceng_ada else R.string.kepala_lonceng), onLonceng) {
             Icon(painterResource(R.drawable.ic_lonceng), null, Modifier.size(24.dp), tint = w.kepalaTeks)
-            if (adaKabar) Box(Modifier.offset(9.dp, (-9).dp).size(8.dp).background(w.kepalaTeks, CircleShape))
+            if (adaKabar) Box(Modifier.offset(7.dp, (-7).dp).size(13.dp).background(w.kabarTepi, CircleShape).padding(2.dp).background(w.kabar, CircleShape))
         }
     }
 }
@@ -163,9 +164,8 @@ fun BadanKepala(isi: IsiKepala, keadaan: KeadaanKepala, onHitung: () -> Unit, on
             .fillMaxWidth()
             .onSizeChanged { keadaan.tinggiIsi = it.height }
             .graphicsLayer { alpha = (1f - keadaan.susut * 1.25f).coerceIn(0f, 1f) }
-            .padding(start = sisi(), end = sisi(), top = if (cabang == null) 12.dp else 0.dp, bottom = 24.dp),
+            .padding(start = sisi(), end = sisi(), top = 12.dp, bottom = 24.dp),
     ) {
-        cabang?.let { BarisCabang(it, warna = w.kepalaTeks) }
         Text(isi.label, style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2)
         Text(
             isi.utama, Modifier.padding(top = 2.dp),
@@ -173,7 +173,8 @@ fun BadanKepala(isi: IsiKepala, keadaan: KeadaanKepala, onHitung: () -> Unit, on
         )
         isi.keterangan?.let { Text(it, Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2) }
         isi.beda?.let { Banding(it, isi.contoh) }
-        Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        cabang?.let { BarisCabang(it, Modifier.padding(top = 4.dp), w.kepalaTeks, HurufKloply.kartu.copy(fontWeight = FontWeight.SemiBold)) }
+        Row(Modifier.padding(top = if (cabang == null) 12.dp else 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Aksi(R.drawable.ic_daftar_centang, stringResource(R.string.kepala_hitung), Modifier.weight(1f), onHitung)
             Aksi(R.drawable.ic_nota, stringResource(R.string.kepala_catat), Modifier.weight(1f), onCatat)
         }
