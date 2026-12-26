@@ -16,7 +16,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.performScrollToNode
 import app.kloply.layar.LayarImpor
 import app.kloply.layar.LayarLainnya
@@ -98,11 +97,8 @@ class BantuanBacaTest {
 
     private val pesan = SnackbarHostState()
 
-    private fun menungguBantuan(isian: IsianImpor) = try {
-        aturan.waitUntil(5_000) { isian.dibantu }
-    } catch (e: ComposeTimeoutException) {
-        throw AssertionError("tahap ${isian.tahap}, dikirim $dikirim, perlu ${isian.perluBantuan}, pesan ${pesan.currentSnackbarData?.visuals?.message}", e)
-    }
+    /** Layarnya baru bergerak bila keadaannya dibaca lewat Compose, jadi setiap kali dicek ditunggu diam dulu. */
+    private fun menungguBantuan(isian: IsianImpor) = aturan.waitUntil(5_000) { aturan.waitForIdle(); isian.dibantu }
 
     private fun buka(isian: IsianImpor, u: Usaha, gelap: Boolean = false, onMasuk: () -> Unit = {}, pembaca: PembacaFoto = PembacaFoto { emptyList() }, pdf: PembacaPdf? = null) {
         aturan.setContent {
