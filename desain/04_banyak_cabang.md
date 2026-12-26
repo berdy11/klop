@@ -55,7 +55,7 @@ Angka contoh, bukan data nyata.
 | Cabang tutup | Tidak bisa dicatat dan tidak bisa dibuka lagi; laporannya tetap tersimpan. Salah tekan: "Urungkan" di pesan bawah, sebelum penutupannya dikirim. Catatan pindah dengan cabang itu hanya bisa dibaca |
 | Bahan datang tapi cabang asal lupa mencatat | Kepala cabang mencatat yang diterima, cabang asal diminta mengiyakan |
 | Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas |
-| Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
+| Langganan berakhir | Yang dipakai adalah cabang yang sedang dibuka; berpindah ditanyakan dulu. Cabang lain hanya bisa dilihat, catatannya tetap ada (P40) |
 
 ## Tahap
 

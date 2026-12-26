@@ -1296,7 +1296,7 @@
     <string name="masuk_email">Email</string>
     <string name="masuk_email_contoh">Example: name@gmail.com</string>
     <string name="masuk_daftar">No account yet? It works the same way. Your account is created once your code matches.</string>
-    <string name="masuk_data">Sent to Kloply\'s server: email, business name, menu, recipes, prices, sales, purchases, waste, stock counts, team notes, change history, and your business settings. Other users can\'t see them.</string>
+    <string name="masuk_data">Sent to Kloply\'s server: email, business name, menu, recipes, prices, sales, purchases, waste, stock counts, team notes, change history, and your business settings. Other users can\'t see them, except branch managers you invite.</string>
     <string name="masuk_kurang_email">Fill in your email first</string>
     <string name="masuk_kurang_lengkap">The email isn\'t complete</string>
     <string name="masuk_kirim">Send sign-in code</string>

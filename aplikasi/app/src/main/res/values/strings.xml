@@ -1293,7 +1293,7 @@
     <string name="masuk_email">Email</string>
     <string name="masuk_email_contoh">Contoh: nama@gmail.com</string>
     <string name="masuk_daftar">Belum punya akun? Caranya sama. Akunnya dibuat saat kodemu cocok.</string>
-    <string name="masuk_data">Yang dikirim ke server Kloply: email, nama usaha, menu, resep, harga, penjualan, belanja, bahan terbuang, hitungan stok, catatan tim, riwayat perubahan, dan setelan usahamu. Pengguna lain tidak bisa melihatnya.</string>
+    <string name="masuk_data">Yang dikirim ke server Kloply: email, nama usaha, menu, resep, harga, penjualan, belanja, bahan terbuang, hitungan stok, catatan tim, riwayat perubahan, dan setelan usahamu. Pengguna lain tidak bisa melihatnya, kecuali kepala cabang yang kamu undang.</string>
     <string name="masuk_kurang_email">Isi emailmu dulu</string>
     <string name="masuk_kurang_lengkap">Emailnya belum lengkap</string>
     <string name="masuk_kirim">Kirim kode masuk</string>
