@@ -23,7 +23,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 3. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
 4. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
 5. Coba baca laporan lewat AI di APK terbaru: masuk akun, tempel catatan penjualan di Penjualan, setujui "Baca laporan lewat internet". Dari HP sampai OpenAI belum pernah dicoba dengan akun sungguhan. Selesai bila angkanya muncul di "Sudah benar?". Aturan P33–P39 di `desain/05_aturan_sementara.md` juga menunggu persetujuan.
-6. Mata uang masih rupiah saja: `rupiah()` di `Format.kt`, `bacaRupiah()` di `Harga.kt`, uang disimpan tanpa sen, dan ambang seperti Rp25.000 tetap. Sebelum dibuka di luar Indonesia: satu pertanyaan negara di awal, mata uang dan sennya, serta keputusan satuan dan negara lain (`riset/satuan_dan_variabel_negara.md` §11, lokal). Sampai itu selesai, di Play Console pilih Indonesia saja.
+6. Mata uang masih rupiah saja: `rupiah()` di `Format.kt`, `bacaRupiah()` di `Harga.kt`, uang disimpan tanpa sen, dan ambang seperti Rp25.000 tetap. Sebelum dibuka di luar Indonesia: satu pertanyaan negara di awal, mata uang dan sennya, serta keputusan satuan dan negara lain (`riset/satuan_dan_variabel_negara.md` §11, lokal). Sedang dikerjakan (lihat "Sedang berjalan"). Sampai itu selesai, di Play Console pilih Indonesia saja.
 7. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
 
 **Yang harus dilakukan pemilik supaya bisa rilis**
@@ -49,6 +49,10 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - `values-es, pt, ms, vi, th, tr, ar` dan `web/hitung/teks-*.js`: lengkap, dibuat AI, belum dicek penutur asli. Periksa dengan `perl aplikasi/alat/cek_terjemahan.pl <bahasa>`. Setelah cabang lain digabung, teks barunya harus diterjemahkan juga.
 - Satuan setempat (jerigen, dus isi N, galon, dan lainnya): auditnya selesai di `riset/audit_input_global.md` (lokal). Kodenya ditulis setelah `bahasa-otomatis` dan `uang-negara`. Yang juga salah di Indonesia: mengganti isi botol ikut mengubah belanja lama, mengganti kemasan di tengah hitungan, dan saran ×1.000.
 - Uji akhir juga di Android 8, karena belum pernah diuji padahal `minSdk` 26.
+- **Keputusan pemilik, 26 Des 2026:** Amerika Serikat dibuka di putaran pertama, jadi satuannya (lb, oz, fl oz, pint, quart, galon) dan dolar wajib ada. Bahasa bawaan Inggris, diatur pemilik di Play Console; di aplikasi, HP berbahasa lain yang belum didukung juga memakai Inggris.
+- Harga langganan per negara: sudah disetujui pemilik (27 Des 2026, `03_harga.md` dan `riset/harga_lintas_negara.md` §0, lokal). Sisanya: pemilik mengisinya manual per negara di Play Console saat produk langganan dibuat.
+- `fokus-android8`: papan ketik naik sendiri di Android 8. Tinggal menunggu `aplikasi.yml` dan `fitur.yml` 51973735343 lolos, lalu digabung.
+- Listing Play Store berbahasa Inggris: cocokkan `bahasa/04_listing_play_store.md` §4 dengan isi aplikasi, lalu buat screenshot Inggris dengan dolar. Sesudah mata uang digabung.
 - Setelah semuanya digabung: tes layar dan emulator, uji silang tanpa emulator, APK, lalu perbarui butir mata uang di bawah.
 
 **Ada tenggatnya**

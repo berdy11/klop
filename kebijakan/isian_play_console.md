@@ -21,11 +21,12 @@ Akunnya milik PT Vitalog Digital Nusantara dan berjenis organisasi, jadi uji 12 
 
 | Kolom | Isi |
 |---|---|
-| Nama, deskripsi singkat, deskripsi panjang | `bahasa/04_listing_play_store.md` §1–§3 (Indonesia saja) |
+| Nama, deskripsi singkat, deskripsi panjang | `bahasa/04_listing_play_store.md` §1–§3 untuk Indonesia, §4 untuk Inggris |
 | Ikon, grafis fitur, delapan screenshot | `desain/toko/hasil/` |
 | Teks alternatif | `bahasa/04_listing_play_store.md` §6 |
 | Kategori | Bisnis [D] |
-| Negara | Indonesia saja, sampai mata uang lain didukung. Aplikasinya masih menulis semua uang dalam rupiah |
+| Bahasa bawaan (default language) | Inggris (Amerika Serikat), diatur pemilik sendiri (keputusan pemilik, 26 Des 2026). Tambahkan terjemahan Indonesia supaya pengguna Indonesia tetap melihat listing berbahasa Indonesia |
+| Negara | Indonesia dan Amerika Serikat di putaran pertama (keputusan pemilik, 26 Des 2026), setelah APK yang mendukung dolar dan satuan Amerika lolos uji. Sampai APK itu ada, pilih Indonesia saja |
 | Email dan situs | Email kontak dari `web/identitas.properties` (`support@kloply.cloud`). Jangan memakai alamat usaha lain (keputusan pemilik, 26 Des 2026); situs `https://go.kloply.cloud/privacy` |
 
 ## 2. Konten aplikasi (AKN-6)
