@@ -56,6 +56,7 @@ import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.PilihanCepatHasil
 import app.kloply.layar.IsianUji
 import app.kloply.layar.LembarUji
 import app.kloply.layar.IsianAntar
@@ -1022,6 +1023,15 @@ class LayarTest {
     fun potretLembarHitunganHurufBesar() = potretJendela("lembar-hitungan-320-huruf-200", gelap = true) {
         val h = duaHitungan[1]
         LembarHitungan(h, IsianHitungan.dari(h), "Jumat 18 Des, 21.30", {}, {}, {})
+    }
+
+    @Test fun potretTerkirimCepat() = potret("terkirim-cepat") {
+        LayarTerkirim(0, false, "Kamis, 24\u00A0Des\u00A0· 22.00\u00A0WITA", false, {}, PilihanCepatHasil(listOf("Espresso blend", "Susu UHT full cream", "Bubuk matcha", "Sirup pandan", "Gula aren cair"), false) {}) {}
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi", fontScale = 2f)
+    fun potretTerkirimCepatDipilih() = potret("terkirim-cepat-320-huruf-200") {
+        LayarTerkirim(0, false, "Jumat, 18\u00A0Des\u00A0· 22.00\u00A0WITA", false, {}, PilihanCepatHasil(listOf("Espresso blend", "Susu UHT full cream", "Bubuk matcha", "Sirup pandan", "Gula aren cair"), true) {}) {}
     }
 
     @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true, "Kamis, 31\u00A0Des\u00A0· 22.00\u00A0WITA", true, {}) {} }

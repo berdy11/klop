@@ -47,6 +47,30 @@ data class Hitungan(
     val cabang: String = Cabang.PERTAMA,
 )
 
+/** Banyaknya bahan di hitungan singkat (01_mekanisme.md §11). */
+const val BAHAN_CEPAT = 5
+
+/** Hitungan singkat harus selesai dalam sekian hari setelah stok awal; lewat dari itu, jadwalnya kembali mingguan [D]. */
+private const val HARI_CEPAT = 2L
+
+/**
+ * Hitungan singkat setelah stok awal, dikenali dari isinya supaya sama di semua HP. Laporannya hanya angka awal: setelah ada
+ * hitungan berikutnya, laporan dihitung lagi dari stok awal supaya semua bahan ikut dibandingkan.
+ */
+fun hitunganCepat(riwayat: List<Hitungan>): Hitungan? {
+    val awal = riwayat.firstOrNull() ?: return null
+    return riwayat.getOrNull(1)?.takeIf { it.isi.size <= BAHAN_CEPAT && it.isi.size < awal.isi.size && it.sampai <= awal.sampai.plusDays(HARI_CEPAT) }
+}
+
+/** Bahan stok awal yang nilainya paling besar. Bahan buatan sendiri dan isinya dilewati, karena harus dihitung bersamaan. */
+fun bahanCepat(awal: Hitungan, daftar: DaftarMenu, dipantau: Set<String>? = null): List<Bahan> {
+    val wadah = daftar.bahan.mapNotNull { b -> daftar.mentah(b)?.let { it.keys + b.id } }.flatten().toSet()
+    val resep = daftar.bahanMenu(daftar.menu)
+    return awal.isi.filter { it.jumlah > 0 && (dipantau == null || it.bahanId in dipantau) && it.bahanId in resep && it.bahanId !in wadah }
+        .mapNotNull { i -> daftar.bahan(i.bahanId)?.let { b -> daftar.hargaKemasan(b)?.let { b to i.takaran / b.isi * it } } }
+        .sortedByDescending { it.second }.take(BAHAN_CEPAT).map { it.first }
+}
+
 interface SimpananRiwayat {
     fun bacaHitungan(): List<Hitungan>
     fun simpanHitungan(h: Hitungan)
@@ -60,6 +84,8 @@ class BukuHitungan(
     /** Jam hitung stok yang dipilih saat persiapan. */
     private val jamHitung: () -> LocalTime? = { null },
     val cabang: String = Cabang.PERTAMA,
+    /** Stok awal yang dilanjutkan dengan hitungan singkat ([Setelan.hitungCepat]). */
+    private val cepat: () -> String? = { null },
     private val jam: () -> Instant = Instant::now,
 ) {
     private val daftar = mutableStateListOf<Hitungan>().apply { addAll(simpanan.bacaHitungan().sortedBy { it.sampai }) }
@@ -80,8 +106,19 @@ class BukuHitungan(
     fun sekarang(): ZonedDateTime = jam().atZone(zona)
 
     /** Hari dan jam yang sama seminggu lagi (01_mekanisme.md §7). Tanpa jam pilihan, mengikuti jam hitungan terakhir. */
-    fun berikut(cabang: String): ZonedDateTime? =
-        daftar.lastOrNull { it.cabang == cabang }?.let { h -> jamHitung()?.let { jadwalBerikut(h.sampai, it).atZone(zona) } ?: h.saat.atZone(zona).plusWeeks(1) }
+    fun berikut(cabang: String): ZonedDateTime? {
+        val isi = daftar.filter { it.cabang == cabang }
+        val akhir = isi.lastOrNull() ?: return null
+        // Hitungan singkat tidak menggeser jadwal mingguannya, karena bahan lain masih menunggu.
+        val dasar = if (akhir === hitunganCepat(isi)) isi.first() else akhir
+        val seminggu = jamHitung()?.let { jadwalBerikut(dasar.sampai, it).atZone(zona) } ?: dasar.saat.atZone(zona).plusWeeks(1)
+        return if (awalCepat(cabang) == null) seminggu else seminggu.minusDays(6)
+    }
+
+    /** Stok awal yang menunggu hitungan singkatnya. Null bila tidak dipilih, sudah dihitung, atau sudah lewat. */
+    fun awalCepat(cabang: String = this.cabang): Hitungan? =
+        daftar.filter { it.cabang == cabang }.singleOrNull()?.takeIf { it.id == cepat() && tanggalHitung(sekarang()) <= it.sampai.plusDays(HARI_CEPAT) }
+
     val berikut: ZonedDateTime? get() = berikut(cabang)
 
     /** Hitungan pertama: jam pilihan yang paling dekat. */
@@ -141,10 +178,13 @@ class BukuHitungan(
 
 /** Bahan yang dihitung di rak, beserta hitungan terakhirnya. [dipantau] null: semuanya. */
 fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan, dipantau: Set<String>? = null): List<BahanHitung> {
-    val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
+    // Yang tidak ikut hitungan singkat dibandingkan dengan stok awalnya.
+    val lalu = listOfNotNull(riwayat.isi.firstOrNull()?.takeIf { hitunganCepat(riwayat.isi) === riwayat.terakhir }, riwayat.terakhir)
+        .flatMap { it.isi }.associateBy { it.bahanId }
+    val singkat = riwayat.awalCepat()?.let { bahanCepat(it, daftar, dipantau) }?.takeIf { it.isNotEmpty() }?.mapTo(HashSet()) { it.id }
     // Yang disimpan di tempat yang sama dihitung berurutan; yang belum ditentukan paling akhir (01_mekanisme.md §7).
     val tempat = daftar.tempatDipakai
-    return daftar.bahanDihitung.filter { dipantau == null || it.id in dipantau }.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
+    return daftar.bahanDihitung.filter { (dipantau == null || it.id in dipantau) && (singkat == null || it.id in singkat) }.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
         BahanHitung(
             b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, b.tempat,
             lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),

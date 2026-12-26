@@ -374,6 +374,17 @@
     <string name="terkirim_lihat">View report</string>
     <string name="terkirim_ingatkan">Remind me</string>
     <string name="terkirim_sisa">Left out of the comparison because they weren\'t counted: %1$d.</string>
+    <string name="cepat_tanya">Want to see a result sooner?</string>
+    <string name="cepat_mau">Yes, count tomorrow</string>
+    <string name="cepat_dipilih">Just count these tomorrow</string>
+    <string name="cepat_hitung_ket">A short count for an early number.</string>
+    <string name="cepat_semua">Count everything instead</string>
+    <string name="lapor_angka_awal">This is an early number from some ingredients over a day or two, so it can easily be off. The full report comes after your weekly count.</string>
+    <plurals name="cepat_ket">
+        <item quantity="one">Tomorrow, count your %1$d highest-value ingredient at the same time.</item>
+        <item quantity="other">Tomorrow, count your %1$d highest-value ingredients at the same time.</item>
+    </plurals>
+    <string name="cepat_dipilih_ket">Add tomorrow\'s sales too before you check the result. The full count is still a week away.</string>
 
     <string name="link_nama">Count link</string>
     <string name="link_bagikan">Share count link</string>

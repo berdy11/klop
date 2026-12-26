@@ -202,14 +202,14 @@ Rinciannya di `ilmu/02_menu_engineering.md`.
 ## 11. Onboarding
 
 1. Pilih jenis usaha. Aplikasi memuat resep contoh yang ditandai "perkiraan, sesuaikan".
-2. Pilih kasir. Muncul panduan ekspor dalam 3 gambar.
+2. Pilih kasir. Muncul langkah mengambil laporannya, dalam tulisan.
 3. Masukkan data penjualan 7 hari terakhir lewat tombol Bagikan Android.
 4. Cocokkan nama menu. Mulai dari menu yang paling laris.
 5. Isi resep cepat dari template.
 6. Isi harga per kemasan.
 
 - **Aha #1:** layar "seharusnya terpakai", HPP, dan margin.
-- **Aha #2:** Tantangan hitung 5 bahan A malam ini dan besok malam pada jam cut-off yang sama.
+- **Aha #2:** Setelah stok awal, tawaran menghitung 5 bahan yang nilainya paling besar besok pada jam cut-off yang sama. Hasilnya ditulis "angka awal", dan laporan mingguannya tetap dihitung dari stok awal. [D]
 - **Tanpa resep:** aplikasi menampilkan rasio belanja per bahan terhadap omzet.
 - **Tidak diminta:** akun, KTP, rekening. [D]
 

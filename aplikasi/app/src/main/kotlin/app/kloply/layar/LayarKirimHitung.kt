@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HitunganStok
 import app.kloply.R
+import app.kloply.teksBanyak
 import app.kloply.tema.BarisSakelar
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.perluDicek
@@ -48,6 +49,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.Panah
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
@@ -170,6 +172,9 @@ internal fun BatasPenjualan(
     )
 }
 
+/** Tawaran melihat hasil besok lewat beberapa bahan saja ([app.kloply.bahanCepat]). */
+class PilihanCepatHasil(val bahan: List<String>, val dipilih: Boolean, val onPilih: () -> Unit)
+
 @Composable
 fun LayarTerkirim(
     kosong: Int,
@@ -178,6 +183,7 @@ fun LayarTerkirim(
     berikut: String?,
     ingatkan: Boolean,
     onIngatkan: (Boolean) -> Unit,
+    cepat: PilihanCepatHasil? = null,
     onSelesai: () -> Unit,
 ) {
     val w = Kloply.warna
@@ -205,6 +211,14 @@ fun LayarTerkirim(
                         Text(berikut, Modifier.padding(top = 2.dp), style = HurufKloply.angka, color = w.teks)
                     }
                     BarisSakelar(stringResource(R.string.terkirim_ingatkan), stringResource(R.string.lain_ingat_aktif), ingatkan, onIngatkan)
+                }
+            }
+            if (cepat != null && cepat.bahan.isNotEmpty()) {
+                Column(Modifier.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
+                    Text(stringResource(if (cepat.dipilih) R.string.cepat_dipilih else R.string.cepat_tanya), style = HurufKloply.kartu, color = w.teks)
+                    Text(if (cepat.dipilih) stringResource(R.string.cepat_dipilih_ket) else teksBanyak(R.plurals.cepat_ket, cepat.bahan.size), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
+                    if (cepat.dipilih) Text(cepat.bahan.joinToString(", "), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks)
+                    else TombolKedua(stringResource(R.string.cepat_mau), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = cepat.onPilih)
                 }
             }
         }

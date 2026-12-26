@@ -118,13 +118,21 @@ data class LaporanSendiri(
     val ke: Int,
     /** Tambahan menu di laporan kasir, misalnya "Extra shot", yang bahannya tidak ikut dihitung. */
     val ekstra: List<String> = emptyList(),
+    /** Dari hitungan singkat setelah stok awal: baru sebagian bahan, dan hanya sehari atau dua hari. */
+    val angkaAwal: Boolean = false,
 ) : WaktuLaporan
 
 /** Cukup untuk tren dan kebiasaan usaha tanpa menghitung ulang seluruh riwayat [D]. */
 private const val BATAS_TREN = 12
 
 /** Semua periode laporan, dari yang terlama: selalu dari hitung stok ke hitung stok berikutnya (butir 81). */
-fun periodeLaporan(riwayat: List<Hitungan>): List<Rentang> = riwayat.zipWithNext { a, b -> Rentang(a.sampai.plusDays(1), b.sampai) }
+fun periodeLaporan(riwayat: List<Hitungan>): List<Rentang> = antarHitungan(untukLaporan(riwayat))
+
+private fun antarHitungan(riwayat: List<Hitungan>) = riwayat.zipWithNext { a, b -> Rentang(a.sampai.plusDays(1), b.sampai) }
+
+/** Hitungan singkat hanya dipakai selama menjadi yang terakhir ([hitunganCepat]). */
+private fun untukLaporan(riwayat: List<Hitungan>): List<Hitungan> =
+    if (riwayat.size > 2) hitunganCepat(riwayat)?.let { riwayat - it } ?: riwayat else riwayat
 
 /**
  * Laporan dari dua hitungan terakhir (01_mekanisme.md §2). Resep yang dibetulkan ikut membetulkan laporannya.
@@ -133,7 +141,7 @@ fun periodeLaporan(riwayat: List<Hitungan>): List<Rentang> = riwayat.zipWithNext
  * Null bila belum ada dua hitungan, atau bila periodenya sudah tidak ada.
  */
 fun susunLaporan(
-    riwayat: List<Hitungan>,
+    semuaHitungan: List<Hitungan>,
     catatan: List<Catatan>,
     penjualan: List<Penjualan>,
     daftar: DaftarMenu,
@@ -148,7 +156,8 @@ fun susunLaporan(
     /** Bahan yang masuk dari cabang lain dan yang keluar ke sana ([bahanPindah]). */
     pindah: List<BahanPindah> = emptyList(),
 ): Laporan? {
-    val periode = periodeLaporan(riwayat)
+    val riwayat = untukLaporan(semuaHitungan)
+    val periode = antarHitungan(riwayat)
     val awal = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.dari == pilihan.dari }
     val akhir = if (pilihan == null) periode.lastIndex else periode.indexOfFirst { it.sampai == pilihan.sampai }
     if (awal < 0 || akhir < awal) return null
@@ -182,7 +191,7 @@ fun susunLaporan(
         sendiri = LaporanSendiri(
             p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.belumCocok, p.resepContoh, p.dibagiRata,
             banding?.takeIf { it.bahan.isNotEmpty() && abs(it.rentang.lama - p.rentang.lama) <= banyak }?.hilangRp,
-            awal + 1, p.ekstra,
+            awal + 1, p.ekstra, semuaHitungan.size == 2 && hitunganCepat(semuaHitungan) != null,
         ),
     )
 }

@@ -372,6 +372,16 @@
     <string name="terkirim_lihat">Lihat laporan</string>
     <string name="terkirim_ingatkan">Ingatkan saya</string>
     <string name="terkirim_sisa">%1$d bahan yang belum dihitung tidak ikut dibandingkan.</string>
+    <string name="cepat_tanya">Mau lihat hasilnya lebih cepat?</string>
+    <string name="cepat_mau">Ya, hitung besok</string>
+    <string name="cepat_dipilih">Besok cukup hitung ini</string>
+    <string name="cepat_hitung_ket">Hitungan singkat untuk melihat angka awal.</string>
+    <string name="cepat_semua">Hitung semua bahan saja</string>
+    <string name="lapor_angka_awal">Ini angka awal dari sebagian bahan dalam satu atau dua hari, jadi masih mudah meleset. Laporan lengkapnya muncul setelah hitungan mingguanmu.</string>
+    <plurals name="cepat_ket">
+        <item quantity="other">Hitung %1$d bahan yang nilainya paling besar besok, di jam yang sama.</item>
+    </plurals>
+    <string name="cepat_dipilih_ket">Catat juga penjualan besok sebelum melihat hasilnya. Hitungan semua bahan tetap seminggu lagi.</string>
 
     <!-- Link hitung untuk karyawan -->
     <string name="link_nama">Link hitung</string>

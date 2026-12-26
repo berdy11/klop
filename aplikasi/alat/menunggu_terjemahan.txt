@@ -29,6 +29,14 @@ panduan_beda
 panduan_lain_cari
 panduan_lain_ekspor
 panduan_lain_gagal
+cepat_tanya
+cepat_mau
+cepat_dipilih
+cepat_hitung_ket
+cepat_semua
+lapor_angka_awal
+cepat_ket
+cepat_dipilih_ket
 # Terjemahannya sudah memakai isian lambang uang, tetapi values dan values-en belum (cabang uang-negara). Hapus setelah kodenya mengisinya.
 isian bahan_harga_contoh
 isian belanja_total_contoh
