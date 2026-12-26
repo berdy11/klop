@@ -296,7 +296,7 @@ class ImporTest {
         val u = usaha()
         var file = 0
         fun buka() {
-            aturan.onNodeWithText("Cara mengambil laporan kasir").performScrollTo().performClick()
+            aturan.onNodeWithText("Cara mengambil laporan kasir").performClick()
             aturan.waitForIdle()
         }
         aturan.setContent { TemaKloply(false) { app.kloply.layar.CaraCepatJual({ file++ }, {}, {}) } }

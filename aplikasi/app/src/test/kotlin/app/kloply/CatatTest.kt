@@ -105,7 +105,8 @@ class CatatTest {
 
     @Test fun yangDikembalikanKePemasok() {
         bukaCatat()
-        aturan.onNodeWithText("Dikembalikan ke pemasok").performClick()
+        aturan.onNodeWithText("Belanja cepat").performClick()
+        ketukDiLembar("Dikembalikan ke pemasok")
         // Yang ditawarkan hanya bahan yang dibeli, dengan satuan belanjanya.
         assertTrue(daftar.pilihanCatat(true).none { it.satuan == "porsi" })
         ketukDiLembar("Gula aren cair")
@@ -229,7 +230,8 @@ class CatatTest {
 
     @Test fun potretRetur() {
         bukaCatat()
-        aturan.onNodeWithText("Dikembalikan ke pemasok").performClick()
+        aturan.onNodeWithText("Belanja cepat").performClick()
+        ketukDiLembar("Dikembalikan ke pemasok")
         ketukDiLembar("Gula aren cair")
         aturan.waitForIdle()
         captureScreenRoboImage("build/tangkapan/catat-retur.png")

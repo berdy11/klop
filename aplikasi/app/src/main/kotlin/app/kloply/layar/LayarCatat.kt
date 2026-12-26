@@ -305,7 +305,6 @@ fun LayarCatat(
                     stringResource(R.string.catat_dipakai_ket),
                     listOf(JenisCatatan.MAKAN, JenisCatatan.PROMO, JenisCatatan.TESTER), Modifier.padding(top = 20.dp),
                 ) { buka(Borang(it)) }
-                Kelompok(stringResource(R.string.catat_retur_ket), listOf(JenisCatatan.RETUR), Modifier.padding(top = 20.dp)) { buka(Borang(it)) }
             }
         }
         val perlu = jual.perluCocok
@@ -413,6 +412,7 @@ fun LayarCatat(
             },
             tanggal = (lama?.saat?.atZone(zona)?.toLocalDate() ?: hariIni) to hariIni,
             sudahRutin = { nama, satuan -> tambahan.rutin(nama, satuan) != null },
+            onRetur = { borang = Borang(JenisCatatan.RETUR).apply { tanggal = b.tanggal; b.pilihan?.let(::pilih) } },
         )
     }
 }

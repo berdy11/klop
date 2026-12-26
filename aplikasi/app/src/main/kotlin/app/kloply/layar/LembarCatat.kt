@@ -70,6 +70,8 @@ fun LembarCatat(
     tanggal: Pair<LocalDate, LocalDate>? = null,
     /** Bahan ini sudah ada di belanja rutin. Null: tidak ditawarkan. */
     sudahRutin: ((String, String) -> Boolean)? = null,
+    /** Beralih dari belanja ke bahan yang dikembalikan. Null: tidak ditawarkan. */
+    onRetur: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
     val kurang = b.kurang
@@ -142,6 +144,10 @@ fun LembarCatat(
         if (tanggal != null) PilihTanggal(b.tanggal ?: tanggal.first, tanggal.second) { b.tanggal = it }
         if (sudahRutin != null && b.belanja && b.ubahId == null && b.namaAkhir.isNotEmpty() && b.satuan.isNotEmpty() && !sudahRutin(b.namaAkhir, b.satuan)) {
             BarisCentang(stringResource(R.string.rutin_ikut), stringResource(R.string.rutin_ikut_ket), b.rutin, Modifier.padding(top = 12.dp)) { b.rutin = it }
+        }
+        // Jarang terjadi, dan selalu soal belanja, jadi tidak memakan tempat di tab Catat.
+        if (onRetur != null && b.belanja && b.ubahId == null) {
+            TombolTeks(stringResource(R.string.jenis_retur), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onRetur)
         }
         if (onHapus != null) {
             TombolTeks(stringResource(R.string.rincian_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
