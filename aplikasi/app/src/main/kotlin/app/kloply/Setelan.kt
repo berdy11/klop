@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.kloply.mesin.negara
 import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Bahasa
 
@@ -94,7 +95,11 @@ class Setelan(private val simpanan: SimpananDraf) {
     val aturan: AturanStatus get() = AturanStatus(batasRp = batasRp)
 
     companion object {
-        val BATAS_AWAL = AturanStatus().batasRp
+        /** Menurut mata uang usahanya. */
+        val BATAS_AWAL: Long get() = negara.mataUang.batas
+
+        /** Untuk isi cadangan, yang negaranya bisa berbeda dari yang sedang dipakai di HP ini. */
+        fun batasAwal(setup: Map<String, String>): Long = negaraDari(setup).mataUang.batas
         private const val BANYAK_DUGAAN = 40
     }
 }

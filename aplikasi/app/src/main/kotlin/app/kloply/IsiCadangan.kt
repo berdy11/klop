@@ -230,10 +230,10 @@ data class IsiCadangan(
                 // Di satu cabang, satu batas penjualan hanya punya satu hitungan; yang terakhir dikirim yang dipakai.
             }.let { l -> if (utuh) l else l.sortedByDescending { it.saat }.distinctBy { it.cabang to it.sampai } }
             val setelan = data["setelan:usaha"]
-            val setup = setelan?.optJSONObject("setup")
+            val setup = setelan?.optJSONObject("setup")?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty()
             return IsiCadangan(
-                bahan, menu, catatan, penjualan, hitungan, setup?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty(),
-                setelan?.bulat("batas_rp") ?: Setelan.BATAS_AWAL,
+                bahan, menu, catatan, penjualan, hitungan, setup,
+                setelan?.bulat("batas_rp") ?: Setelan.batasAwal(setup),
                 data["setelan:padanan"]?.optJSONArray("isi").semua { p -> Padanan(p.getString("nama"), if (p.isNull("menu_id")) null else p.getString("menu_id")) },
                 data.mapNotNull { (k, o) ->
                     try {

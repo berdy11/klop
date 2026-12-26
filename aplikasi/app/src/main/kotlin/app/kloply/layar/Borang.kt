@@ -9,8 +9,8 @@ import app.kloply.JenisCatatan
 import app.kloply.PilihanCepat
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.bacaRupiah
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.bacaUang
+import app.kloply.mesin.uang
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
 import app.kloply.nilai
@@ -48,7 +48,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
     val namaAkhir get() = if (lainnya) nama.trim() else pilihan?.nama.orEmpty()
     val satuan get() = if (lainnya) satuanLain?.let(::satuanBaku)?.takeIf(::satuanSah).orEmpty() else pilihan?.satuan.orEmpty()
     val nilaiJumlah get() = bacaAngka(jumlah)?.takeIf { it > 0 }
-    val nilaiTotal get() = bacaRupiah(total)
+    val nilaiTotal get() = bacaUang(total)
 
     /** Ada isian yang akan hilang bila lembarnya ditutup. */
     val berubah get() = !jumlahBaru || totalDiketik || tanggal != null || ubahId == null && (pilihan != null || lainnya)
@@ -84,7 +84,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
     /** Total mengikuti harga terakhir sampai pengguna mengetik totalnya sendiri. */
     private fun isiTotal() {
         if (!belanja || totalDiketik) return
-        total = nilaiJumlah?.let { nilai(pilihan?.harga, it) }?.let(::rupiah).orEmpty()
+        total = nilaiJumlah?.let { nilai(pilihan?.harga, it) }?.let(::uang).orEmpty()
     }
 
     /** Terbuang dinilai dengan harga terakhir; null bila harganya belum diketahui. */
@@ -94,7 +94,7 @@ class Borang(val jenis: JenisCatatan, val ubahId: String? = null) {
         fun dari(c: Catatan) = Borang(c.jenis, c.id).apply {
             pilihan = PilihanCepat(c.nama, c.satuan, c.nilaiRp?.let { it / c.jumlah })
             jumlah = angka(c.jumlah)
-            total = c.nilaiRp?.let(::rupiah).orEmpty()
+            total = c.nilaiRp?.let(::uang).orEmpty()
         }
 
         val Penyimpan = listSaver<Borang?, String?>(

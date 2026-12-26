@@ -24,6 +24,7 @@ import app.kloply.mesin.bacaMenurut
 import app.kloply.mesin.banyakLaporan
 import app.kloply.mesin.barisTerbaca
 import app.kloply.mesin.bacaBerkas
+import app.kloply.mesin.TanggalRagu
 import app.kloply.mesin.bacaFoto
 import app.kloply.mesin.bacaRekap
 import app.kloply.mesin.bacaSemua
@@ -100,6 +101,8 @@ sealed interface TahapImpor {
     class FileKloply(val hasil: HasilBuka) : TahapImpor
     /** Lebih dari satu kolom mungkin berisi jumlah terjual. */
     class PilihKolom(val laporan: LaporanKasir) : TahapImpor
+    /** Tanggalnya bisa dibaca dua cara, misalnya 03/12/2026. [lanjut]: true untuk [dipakai], false untuk [lain]. */
+    class PilihTanggal(val tulisan: String, val dipakai: LocalDate, val lain: LocalDate, val lanjut: suspend (Boolean) -> TahapImpor) : TahapImpor
     class Cek(val isi: CekImpor) : TahapImpor
     /** Dibaca AI. [semula] dipakai lagi bila bacaannya gagal. */
     class Bantuan(val semula: TahapImpor) : TahapImpor
@@ -282,6 +285,11 @@ fun susunCek(
     return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan, foto, ingat)
 }
 
+/** Tanggal yang tidak pasti ditanyakan dulu, bukan disimpan ke hari yang ditebak. */
+internal suspend fun <T> tanyaTanggal(ragu: TanggalRagu<T>?, hasil: T, lanjut: suspend (T) -> TahapImpor): TahapImpor =
+    if (ragu == null) lanjut(hasil)
+    else TahapImpor.PilihTanggal(ragu.tulisan, ragu.dipakai, ragu.lain) { benar -> lanjut(if (benar) hasil else withContext(Dispatchers.Default) { ragu.ganti() }) }
+
 /** Membaca file, catatan, atau foto sampai tahap berikutnya. [kolomDulu]: kolom yang pernah dipilih untuk laporan yang sama. */
 suspend fun bacaImpor(
     isian: IsianImpor,
@@ -300,7 +308,7 @@ suspend fun bacaImpor(
         val hasil = withContext(Dispatchers.Default) { bacaRekap(isian.teks, jual.hariIni()) }
         siapkanBantuan(isian, hasil, daftar) { kirimanCatatan(isian.teks)?.let { BahanBantuan.Catatan(it) } }
         if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
-        return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
+        return tanyaTanggal(hasil.raguTanggal, hasil) { h -> TahapImpor.Cek(susunCek(isian.asal, h.baris, h.sisa, null, daftar, jual)) }
     }
     val alamat = isian.alamat ?: return TahapImpor.Gagal(GagalImpor.TIDAK_TERBUKA)
     if (isian.asal == AsalImpor.FOTO || jenisIsi(isi, alamat).startsWith("image/")) return bacaDariFoto(isian, alamat, isi, daftar, jual, pembaca)
@@ -323,8 +331,8 @@ suspend fun bacaImpor(
     }
     withContext(Dispatchers.Default) { bukaEkspor(lembar) }?.let { return TahapImpor.FileKloply(it) }
     isian.bahan = BahanBantuan.Tabel(lembar)
-    peta?.cari(lembar)?.let { j -> withContext(Dispatchers.Default) { bacaMenurut(lembar, j, jual.hariIni()) } }?.let { h ->
-        return TahapImpor.Cek(susunCek(isian.asal, h.baris, h.sisa, h.rentang, daftar, jual, h.bedaTotal))
+    peta?.cari(lembar)?.let { j -> withContext(Dispatchers.Default) { bacaMenurut(lembar, j, jual.hariIni()) } }?.let { hasil ->
+        return tanyaTanggal(hasil.raguTanggal, hasil) { h -> TahapImpor.Cek(susunCek(isian.asal, h.baris, h.sisa, h.rentang, daftar, jual, h.bedaTotal)) }
     }
     val laporan = withContext(Dispatchers.Default) { kenaliLaporan(lembar) }
     if (laporan == null) {
@@ -333,7 +341,7 @@ suspend fun bacaImpor(
         val hasil = teks?.let { withContext(Dispatchers.Default) { bacaRekap(it, jual.hariIni()) } }
         isian.perluBantuan = hasil?.meragukan != false && lembar.any { l -> l.baris.any { b -> b.any { it != null && (it !is Kotak.Teks || it.isi.any(Char::isDigit)) } } }
         if (hasil == null || hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
-        return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
+        return tanyaTanggal(hasil.raguTanggal, hasil) { h -> TahapImpor.Cek(susunCek(isian.asal, h.baris, h.sisa, null, daftar, jual)) }
     }
     if (laporan.ragu.size > 1) {
         val dulu = kolomDulu(laporan.sidik)?.takeIf { it in laporan.ragu } ?: run {
@@ -343,7 +351,7 @@ suspend fun bacaImpor(
         return cekLaporan(laporan, dulu, daftar, jual)
     }
     val tahap = cekLaporan(laporan, null, daftar, jual)
-    isian.perluBantuan = !laporan.yakin || tahap !is TahapImpor.Cek || tahap.isi.sisa.size > tahap.isi.baris.size || withContext(Dispatchers.Default) { banyakLaporan(lembar) } > 1
+    isian.perluBantuan = !laporan.yakin || tahap is TahapImpor.Gagal || tahap is TahapImpor.Cek && tahap.isi.sisa.size > tahap.isi.baris.size || withContext(Dispatchers.Default) { banyakLaporan(lembar) } > 1
     return tahap
 }
 
@@ -365,7 +373,7 @@ private suspend fun bacaDariFoto(isian: IsianImpor, alamat: Uri, isi: ContentRes
     if (alamat.scheme == ContentResolver.SCHEME_FILE) alamat.path?.let { File(it).delete() }
     if (hasil == null) return TahapImpor.Gagal(GagalImpor.FOTO)
     if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
-    return TahapImpor.Cek(susunCek(AsalImpor.FOTO, hasil.baris, hasil.sisa, hasil.rentang, daftar, jual, hasil.bedaTotal, foto = foto))
+    return tanyaTanggal(hasil.raguTanggal, hasil) { h -> TahapImpor.Cek(susunCek(AsalImpor.FOTO, h.baris, h.sisa, h.rentang, daftar, jual, h.bedaTotal, foto = foto)) }
 }
 
 /**
@@ -396,7 +404,7 @@ private suspend fun bacaDariPdf(isian: IsianImpor, isi: ByteArray, daftar: Dafta
     val hasil = withContext(Dispatchers.Default) { bacaFoto(h.kata, jual.hariIni()) { tebakMenu(it, calon) != null } }
     isian.perluBantuan = isian.bahan != null && hasil?.meragukan != false
     if (hasil == null || hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
-    return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, hasil.rentang, daftar, jual, hasil.bedaTotal, foto = h.foto))
+    return tanyaTanggal(hasil.raguTanggal, hasil) { b -> TahapImpor.Cek(susunCek(isian.asal, b.baris, b.sisa, b.rentang, daftar, jual, b.bedaTotal, foto = h.foto)) }
 }
 
 /** Sama dengan batas catatan di mesin (Bantuan.kt) [D]. */
@@ -412,9 +420,11 @@ private fun jenisIsi(isi: ContentResolver, alamat: Uri): String = try {
 suspend fun cekLaporan(laporan: LaporanKasir, kolom: Int?, daftar: DaftarMenu, jual: BukuPenjualan): TahapImpor {
     val hasil = withContext(Dispatchers.Default) { (if (kolom == null) laporan else laporan.pilihJumlah(kolom)).baca(jual.hariIni()) }
     if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.KOSONG)
-    // Rekap untuk tanggal yang belum terjadi pasti salah baca.
-    val rentang = hasil.rentang?.takeIf { !hasil.perHari && it.sampai <= jual.hariIni() }
-    return TahapImpor.Cek(susunCek(AsalImpor.FILE, hasil.baris, hasil.sisa, rentang, daftar, jual, hasil.bedaTotal, laporan.takeIf { kolom != null }))
+    return tanyaTanggal(hasil.raguTanggal, hasil) { h ->
+        // Rekap untuk tanggal yang belum terjadi pasti salah baca.
+        val rentang = h.rentang?.takeIf { !h.perHari && it.sampai <= jual.hariIni() }
+        TahapImpor.Cek(susunCek(AsalImpor.FILE, h.baris, h.sisa, rentang, daftar, jual, h.bedaTotal, laporan.takeIf { kolom != null }))
+    }
 }
 
 private fun namaBerkas(isi: ContentResolver, alamat: Uri): String = try {

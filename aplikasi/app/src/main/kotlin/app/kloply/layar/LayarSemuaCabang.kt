@@ -40,7 +40,7 @@ import app.kloply.Usaha
 import app.kloply.mesin.duaDesimal
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uangRingkas
 import app.kloply.mesin.tanggalRentang
 import app.kloply.persenHilang
 import app.kloply.tema.BilahSub
@@ -130,7 +130,7 @@ private fun Total(rp: Long?, dihitung: Int, semua: Int, tutup: Int) {
             stringResource(if (rp == null) R.string.cabang_semua_belum else R.string.kepala_ringkas), style = if (rp == null) HurufKloply.judul else HurufKloply.kecil,
             color = if (rp == null) w.teks else w.teks2,
         )
-        if (rp != null) Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaRincian, color = w.teks)
+        if (rp != null) Text(uangRingkas(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaRincian, color = w.teks)
         Text(
             listOfNotNull(
                 when {
@@ -150,7 +150,7 @@ private fun Total(rp: Long?, dihitung: Int, semua: Int, tutup: Int) {
 private fun BarisLaporan(r: RingkasCabang, onBuka: (() -> Unit)?) {
     val w = Kloply.warna
     val besar = hurufBesar()
-    val rp = r.laporan?.takeIf { r.ikut }?.let { rupiah(it.hilangRp) }
+    val rp = r.laporan?.takeIf { r.ikut }?.let { uangRingkas(it.hilangRp) }
     Row(
         Modifier.fillMaxWidth()
             .then(if (onBuka != null) Modifier.clickable(role = Role.Button, onClick = onBuka) else Modifier.semantics(mergeDescendants = true) {})
@@ -192,7 +192,7 @@ private fun LembarLaporanTutup(r: RingkasCabang, onTutup: () -> Unit) {
     val hilang = l.bahan.filter { (it.hasil.hilangRp ?: 0) > 0 }.sortedByDescending { it.hasil.hilangRp }
     Lembar(r.cabang.nama, stringResource(R.string.cabang_laporan_ket, tanggalRentang(l.sendiri!!.rentang)), onTutup, kaki = {}) {
         Text(stringResource(R.string.cabang_laporan), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = w.teks2)
-        Text(rupiah(l.hilangRp), style = HurufKloply.angkaKepala, color = w.teks)
+        Text(uangRingkas(l.hilangRp), style = HurufKloply.angkaKepala, color = w.teks)
         l.persenHilang?.let { Text(stringResource(R.string.cabang_persen, persen(it)), style = HurufKloply.kecil, color = w.teks3) }
         Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 12.dp)) {
             if (hilang.isEmpty()) Text(stringResource(R.string.cabang_laporan_pas), Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = HurufKloply.kecil, color = w.teks2)
@@ -202,7 +202,7 @@ private fun LembarLaporanTutup(r: RingkasCabang, onTutup: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(b.nama, Modifier.weight(1f), style = HurufKloply.kecil, color = w.teks)
-                    Text(rupiah(b.hasil.hilangRp ?: 0), style = HurufKloply.kecil, color = w.teks)
+                    Text(uangRingkas(b.hasil.hilangRp ?: 0), style = HurufKloply.kecil, color = w.teks)
                 }
             }
         }

@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uangRingkas
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Terang
 import app.kloply.tema.gambarMaduTerang
@@ -63,7 +63,7 @@ data class IsiKartu(
 
 /** "Turun Rp2.000 dari laporan sebelumnya". [banyak] adalah banyaknya laporan yang digabung. */
 fun teksBanding(r: Resources, beda: Long, banyak: Int): String {
-    val rp = rupiah(abs(beda))
+    val rp = uangRingkas(abs(beda))
     return when {
         banyak == 1 && beda < 0 -> r.getString(R.string.lapor_turun, rp)
         banyak == 1 && beda > 0 -> r.getString(R.string.lapor_naik, rp)
@@ -87,7 +87,7 @@ fun isiKartu(r: Resources, usaha: String, l: Laporan, s: LaporanSendiri, versi: 
         waktu = r.getString(R.string.kartu_waktu, tanggalRentang(s.rentang), s.rentang.sampai.year.toString()),
         label = if (pemilik) r.getString(R.string.kartu_hilang) else null,
         utama = when {
-            pemilik -> rupiah(l.hilangRp)
+            pemilik -> uangRingkas(l.hilangRp)
             ada -> r.getString(R.string.kartu_cek_bareng)
             else -> pas
         },
@@ -97,7 +97,7 @@ fun isiKartu(r: Resources, usaha: String, l: Laporan, s: LaporanSendiri, versi: 
         baris = l.terbesar.mapIndexed { i, b ->
             BarisKartu(
                 r.getString(R.string.kartu_nomor, i + 1), b.nama,
-                if (pemilik) rupiah(b.hasil.hilangRp ?: 0) else r.getString(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
+                if (pemilik) uangRingkas(b.hasil.hilangRp ?: 0) else r.getString(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
             )
         },
         pesan = if (ada) null else if (pemilik) "$pas." else r.getString(R.string.kartu_terima_kasih),

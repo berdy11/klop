@@ -31,9 +31,13 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.hitungUntung
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.negara
+import app.kloply.mesin.ribuan
 import app.kloply.mesin.satuanSah
 import app.kloply.mesin.satuanTampil
+import app.kloply.mesin.setara
+import app.kloply.mesin.uang
+import app.kloply.mesin.uangSatuan
 import app.kloply.mesin.usulIsiKemasan
 import app.kloply.samaNama
 import app.kloply.tema.HurufKloply
@@ -69,11 +73,14 @@ internal fun Kurangnya(teks: String?, diminta: Boolean) {
 internal fun JudulIsian(teks: String) =
     Text(teks, Modifier.padding(top = 20.dp, bottom = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
 
-/** Harga di bawah Rp500 hampir pasti kurang tiga nol (butir 87) [D]; tetap boleh disimpan. */
+/**
+ * Harga di bawah Rp500 hampir pasti kurang tiga nol (butir 87) [D]; tetap boleh disimpan. Hanya untuk mata uang yang harganya memang
+ * ribuan: 4 dolar atau 300 yen harga yang wajar.
+ */
 @Composable
 internal fun UsulHarga(harga: Long?, onPakai: (String) -> Unit) {
-    if (harga != null && harga < 500) {
-        TombolKedua(stringResource(R.string.harga_usul, rupiah(harga * 1000)), Modifier.padding(top = 8.dp)) { onPakai(rupiah(harga * 1000)) }
+    if (harga != null && harga < negara.mataUang.kurangNol) {
+        TombolKedua(stringResource(R.string.harga_usul, uang(harga * 1000)), Modifier.padding(top = 8.dp)) { onPakai(uang(harga * 1000)) }
     }
 }
 
@@ -95,7 +102,7 @@ fun LembarMenu(
     Lembar(
         isian.nama,
         when (modal) {
-            is Modal.Ada -> stringResource(R.string.menu_modal_porsi, rupiah(modal.rp))
+            is Modal.Ada -> stringResource(R.string.menu_modal_porsi, uang(modal.rp))
             is Modal.HargaKurang -> stringResource(R.string.menu_harga_kurang)
             Modal.BelumAda -> stringResource(R.string.menu_tanpa_resep)
         },
@@ -109,7 +116,7 @@ fun LembarMenu(
         },
     ) {
         IsianUang(
-            stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_harga_contoh), isian.harga, { isian.harga = it },
+            stringResource(R.string.menu_harga_jual), stringResource(R.string.menu_harga_contoh, uang(setara(20_000))), isian.harga, { isian.harga = it },
             Modifier.padding(top = 20.dp),
         )
         UsulHarga(isian.hargaJual) { isian.harga = it }
@@ -117,7 +124,7 @@ fun LembarMenu(
         if (harga != null && modal is Modal.Ada) {
             val u = hitungUntung(harga, modal.rp)
             Text(
-                stringResource(if (u.rugi) R.string.menu_rugi else R.string.menu_untung, rupiah(u.besarnya), u.persenModal),
+                stringResource(if (u.rugi) R.string.menu_rugi else R.string.menu_untung, uang(u.besarnya), u.persenModal),
                 Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = if (u.rugi) w.sedangTeks else w.teks2,
             )
         }
@@ -129,8 +136,8 @@ fun LembarMenu(
         }
         if (modal is Modal.Ada) {
             Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), rupiah(r.nilaiRp)) }
-                BarisModal(stringResource(R.string.menu_modal), null, rupiah(modal.rp))
+                modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), uang(r.nilaiRp)) }
+                BarisModal(stringResource(R.string.menu_modal), null, uang(modal.rp))
             }
         }
         FlowRow(Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
@@ -294,7 +301,7 @@ fun LembarHarga(
         },
     ) {
         IsianUang(
-            stringResource(R.string.bahan_harga), stringResource(R.string.bahan_harga_contoh), isian.harga, { isian.harga = it },
+            stringResource(R.string.bahan_harga), stringResource(R.string.bahan_harga_contoh, uang(setara(58_000))), isian.harga, { isian.harga = it },
             Modifier.padding(top = 20.dp),
         )
         UsulHarga(isian.hargaRp) { isian.harga = it }
@@ -303,7 +310,7 @@ fun LembarHarga(
         PilihanSatuan(pilihan, isian.kemasan, { isian.kemasan = it })
         if (!pasti && satuanSah(isian.satuan)) {
             IsianTeks(
-                stringResource(R.string.bahan_isi, satuanTampil(isian.satuan), satuanTampil(isian.takar, 2.0)), stringResource(R.string.bahan_isi_contoh), isian.isi,
+                stringResource(R.string.bahan_isi, satuanTampil(isian.satuan), satuanTampil(isian.takar, 2.0)), stringResource(R.string.bahan_isi_contoh, ribuan(1_000)), isian.isi,
                 { isian.isi = it }, KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
             )
             isian.isiKemasan?.let { usulIsiKemasan(it, isian.takar) }?.let { usul ->
@@ -312,7 +319,7 @@ fun LembarHarga(
         }
         isian.perSatuan?.let {
             Text(
-                stringResource(R.string.harga_per, "Rp" + angka(it), satuanTampil(isian.takar)), Modifier.padding(top = 12.dp),
+                stringResource(R.string.harga_per, uangSatuan(it), satuanTampil(isian.takar)), Modifier.padding(top = 12.dp),
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }

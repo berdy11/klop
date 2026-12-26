@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,23 +68,21 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kloply.BarisBahan
-import app.kloply.KirimanLink
 import app.kloply.Contoh
+import app.kloply.KirimanLink
 import app.kloply.Laporan
 import app.kloply.LaporanSendiri
-import app.kloply.WaktuLaporan
 import app.kloply.R
-import app.kloply.tema.searahBaca
-import app.kloply.tema.tekan
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.kloply.SetupAwal
+import app.kloply.WaktuLaporan
 import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggal
+import app.kloply.mesin.uang
+import app.kloply.mesin.uangRingkas
 import app.kloply.teksBanding
 import app.kloply.teksBanyak
 import app.kloply.tema.GambarKosong
@@ -101,7 +100,9 @@ import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.latarMadu
+import app.kloply.tema.searahBaca
 import app.kloply.tema.sisi
+import app.kloply.tema.tekan
 import java.time.LocalTime
 
 @Composable
@@ -223,14 +224,14 @@ private fun isiKepala(l: Laporan, persiapan: Persiapan?, usaha: String?): IsiKep
         keterangan = stringResource(R.string.siap_ket),
     )
     l.sendiri == null -> IsiKepala(
-        l.usaha, stringResource(R.string.beranda_hilang), rupiah(l.hilangRp),
+        l.usaha, stringResource(R.string.beranda_hilang), uangRingkas(l.hilangRp),
         beda = l.contoh?.sebelumnya?.let { l.hilangRp - it }, contoh = true,
     )
     l.bahan.isEmpty() -> IsiKepala(
         usaha, l.rentang, stringResource(R.string.lapor_belum_utama), angka = false, keterangan = stringResource(R.string.lapor_belum_ket),
     )
     else -> IsiKepala(
-        usaha, stringResource(R.string.lapor_hilang, l.rentang), rupiah(l.hilangRp), beda = l.sendiri.sebelumnya?.let { l.hilangRp - it },
+        usaha, stringResource(R.string.lapor_hilang, l.rentang), uangRingkas(l.hilangRp), beda = l.sendiri.sebelumnya?.let { l.hilangRp - it },
     )
 }
 
@@ -353,7 +354,7 @@ private fun TotalPeriode(l: Laporan, s: WaktuLaporan, modifier: Modifier) {
     }
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(stringResource(R.string.lapor_hilang, l.rentang), style = HurufKloply.kecil, color = w.teks2)
-        Text(rupiah(l.hilangRp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks)
+        Text(uangRingkas(l.hilangRp), Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks)
         s.sebelumnya?.let { lalu ->
             val beda = l.hilangRp - lalu
             Text(
@@ -414,7 +415,7 @@ private fun Tren(l: Laporan, modifier: Modifier) {
     val terpilih = waktu.let { s -> s.tren.indices.filter { i -> s.tren[i].rentang.let { it.dari >= s.rentang.dari && it.sampai <= s.rentang.sampai } } }
     val pita = if (terpilih.isEmpty() || waktu.terbaru || terpilih.size == data.size) null else terpilih.first()..terpilih.last()
     val titikPilih = terpilih.lastOrNull() ?: data.lastIndex
-    val uraian = stringResource(if (l.sendiri == null) R.string.beranda_grafik else R.string.lapor_grafik, data.joinToString { "${it.first} ${rupiah(it.second)}" })
+    val uraian = stringResource(if (l.sendiri == null) R.string.beranda_grafik else R.string.lapor_grafik, data.joinToString { "${it.first} ${uangRingkas(it.second)}" })
     // Tergambar dari kiri satu kali; setelah itu diam, juga saat kembali dari tab lain (butir 17).
     var sudah by rememberSaveable { mutableStateOf(false) }
     val terbuka = remember { Animatable(if (sudah) 1f else 0f) }
@@ -478,7 +479,7 @@ private fun TrenBaris(l: Laporan, modifier: Modifier) {
             Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(nama, Modifier.padding(end = 12.dp), style = HurufKloply.kecil, color = if (dilihat) w.teksAksen else w.teks2)
-                    Text(rupiah(rp), style = HurufKloply.kecil, color = w.teks)
+                    Text(uangRingkas(rp), style = HurufKloply.kecil, color = w.teks)
                 }
                 Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(8.dp).background(w.teks3.copy(alpha = 0.16f), CircleShape)) {
                     Box(
@@ -534,7 +535,7 @@ private fun AngkaPendukung(label: String, rp: Long, modifier: Modifier) {
     val w = Kloply.warna
     Column(modifier) {
         Text(label, style = HurufKloply.keterangan, color = w.teks3)
-        Text(rupiah(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angka, color = w.teks2)
+        Text(uangRingkas(rp), Modifier.padding(top = 2.dp), style = HurufKloply.angka, color = w.teks2)
     }
 }
 
@@ -564,7 +565,7 @@ private fun KartuBahan(b: BarisBahan, onBuka: () -> Unit) {
     Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).clickable(role = Role.Button, onClick = onBuka).padding(20.dp)) {
         Text(b.nama, style = HurufKloply.kecil, color = w.teks2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            b.hasil.hilangRp?.let(::rupiah).orEmpty(),
+            b.hasil.hilangRp?.let(::uang).orEmpty(),
             Modifier.padding(top = 2.dp), style = HurufKloply.angkaBesar, color = w.teks,
         )
         BilahTakar(b.periode.seharusnya, b.hasil.hilang, Modifier.padding(top = 24.dp))
@@ -623,7 +624,7 @@ private fun BarisLain(b: BarisBahan, onBuka: () -> Unit) {
             }
             Column(horizontalAlignment = if (tumpuk) Alignment.Start else Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (rp > 0 || !kurang) Text(
-                    if (rp > 0) rupiah(rp) else stringResource(R.string.beranda_pas),
+                    if (rp > 0) uangRingkas(rp) else stringResource(R.string.beranda_pas),
                     style = if (rp > 0) HurufKloply.angka else HurufKloply.kecil.copy(fontWeight = FontWeight.Medium), color = if (rp > 0) w.teks else w.teks3,
                 )
                 if (b.status != Status.AMAN) Pil(b.status)

@@ -24,10 +24,12 @@ import app.kloply.R
 import app.kloply.mesin.PesanAntar
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bacaUang
 import app.kloply.mesin.hargaDenganPromo
+import app.kloply.mesin.negara
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.setara
+import app.kloply.mesin.uang
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
@@ -80,7 +82,7 @@ fun LembarAntar(i: IsianAntar, onTutup: () -> Unit, onHapus: (() -> Unit)?, onSi
         kaki = {
             if (hasil != null) {
                 Text(
-                    stringResource(R.string.antar_hasil, rupiah(HARGA_MISAL), rupiah((HARGA_MISAL * hasil.sisa).roundToLong())),
+                    negara.mataUang.let { it.batas * 2 / 5 }.let { misal -> stringResource(R.string.antar_hasil, uang(misal), uang((misal * hasil.sisa).roundToLong())) },
                     Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, style = HurufKloply.kecil, color = w.teks,
                 )
             } else {
@@ -97,7 +99,7 @@ fun LembarAntar(i: IsianAntar, onTutup: () -> Unit, onHapus: (() -> Unit)?, onSi
     }
 }
 
-private const val HARGA_MISAL = 10_000L
+
 private fun papanAngka(aksi: ImeAction) = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = aksi)
 
 /** Isian promo satu menu di satu rentang. [lama]: promo yang sedang dibetulkan. */
@@ -106,10 +108,10 @@ class IsianPromo(val menuId: String, val lama: String?, porsi: String = "", harg
     var harga by mutableStateOf(harga)
 
     val porsiAngka get() = bacaAngka(porsi)?.takeIf { it > 0 }
-    val hargaRp get() = bacaRupiah(harga)
+    val hargaRp get() = bacaUang(harga)
 
     companion object {
-        fun dari(menuId: String, p: Promo?) = if (p == null) IsianPromo(menuId, null) else IsianPromo(menuId, p.id, angka(p.porsi), rupiah(p.harga))
+        fun dari(menuId: String, p: Promo?) = if (p == null) IsianPromo(menuId, null) else IsianPromo(menuId, p.id, angka(p.porsi), uang(p.harga))
 
         val Penyimpan = listSaver<IsianPromo?, String?>(
             save = { i -> if (i == null) emptyList() else listOf(i.menuId, i.lama, i.porsi, i.harga) },
@@ -136,7 +138,7 @@ fun LembarPromo(i: IsianPromo, nama: String, rentang: String, terjual: Double, h
         kaki = {
             if (kurang == null && porsi != null && promo != null) {
                 Text(
-                    stringResource(R.string.promo_hasil, rupiah(hargaDenganPromo(harga.toDouble(), terjual, porsi, promo).roundToLong())),
+                    stringResource(R.string.promo_hasil, uang(hargaDenganPromo(harga.toDouble(), terjual, porsi, promo).roundToLong())),
                     Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, style = HurufKloply.kecil, color = w.teks,
                 )
             } else {
@@ -148,7 +150,7 @@ fun LembarPromo(i: IsianPromo, nama: String, rentang: String, terjual: Double, h
         },
     ) {
         IsianTeks(stringResource(R.string.promo_porsi), stringResource(R.string.promo_porsi_contoh, ribuan(floor(terjual).toLong())), i.porsi, { i.porsi = it }, papanAngka(ImeAction.Next), Modifier.padding(top = 20.dp))
-        IsianUang(stringResource(R.string.promo_harga), stringResource(R.string.menu_harga_contoh), i.harga, { i.harga = it }, Modifier.padding(top = 16.dp))
+        IsianUang(stringResource(R.string.promo_harga), stringResource(R.string.menu_harga_contoh, uang(setara(20_000))), i.harga, { i.harga = it }, Modifier.padding(top = 16.dp))
         Text(stringResource(R.string.promo_ket), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks3)
         if (onHapus != null) TombolTeks(stringResource(R.string.promo_hapus), Modifier.padding(top = 8.dp).offset(x = (-12).dp), onClick = onHapus)
     }

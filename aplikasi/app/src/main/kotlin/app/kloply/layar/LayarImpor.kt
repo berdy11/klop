@@ -9,8 +9,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,8 +71,8 @@ import app.kloply.Menu
 import app.kloply.PdfHp
 import app.kloply.PembacaFoto
 import app.kloply.PembacaPdf
-import app.kloply.PetaKasir
 import app.kloply.Penjualan
+import app.kloply.PetaKasir
 import app.kloply.Putusan
 import app.kloply.R
 import app.kloply.TahapImpor
@@ -232,7 +232,9 @@ fun LayarImpor(
         when (val h = bantuan.baca(bahan, jual.hariIni())) {
             is HasilBantuan.Jadi -> {
                 isian.dibantu = true
-                isian.tahap = TahapImpor.Cek(susunCek(isian.asal, h.isi.baris, h.isi.sisa, h.isi.rentang, daftar, jual, h.isi.bedaTotal, foto = h.foto, ingat = h.ingat))
+                isian.tahap = tanyaTanggal(h.isi.raguTanggal, h.isi) { b ->
+                    TahapImpor.Cek(susunCek(isian.asal, b.baris, b.sisa, b.rentang, daftar, jual, b.bedaTotal, foto = h.foto, ingat = h.ingat))
+                }
             }
             is HasilBantuan.Gagal -> if (tahap.semula is TahapImpor.Gagal) isian.tahap = TahapImpor.Gagal(h.sebab) else {
                 isian.tahap = tahap.semula
@@ -302,6 +304,7 @@ fun LayarImpor(
                     kolom[tahap.laporan.sidik] = k
                     lingkup.launch { isian.tahap = cekLaporan(tahap.laporan, k, daftar, jual) }
                 }
+                is TahapImpor.PilihTanggal -> TahapTanggal(tahap, pesan) { benar -> lingkup.launch { isian.tahap = tahap.lanjut(benar) } }
                 is TahapImpor.Cek -> TahapCek(tahap.isi, usaha, pesan, bacaInternet, isian.perluBantuan, isian.dibantu, { isian.tahap = TahapImpor.PilihKolom(it) }, onTersimpan)
             }
         }
@@ -430,6 +433,26 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostSta
             }
         }
         if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onInternet)
+    }
+    PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
+}
+
+/** "03/12/2026" bisa 3 Desember atau 12 Maret. Yang lebih mungkin di atas. */
+@Composable
+private fun ColumnScope.TahapTanggal(t: TahapImpor.PilihTanggal, pesan: SnackbarHostState, onPilih: (Boolean) -> Unit) {
+    val w = Kloply.warna
+    Isi(stringResource(R.string.impor_tanggal_judul, t.tulisan), stringResource(R.string.impor_tanggal_ket)) {
+        Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
+            listOf(t.dipakai to true, t.lain to false).forEach { (hari, benar) ->
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPilih(benar) }.heightIn(min = 60.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(tanggalPenuh(hari), Modifier.weight(1f), style = HurufKloply.isi, color = w.teks)
+                    Panah()
+                }
+            }
+        }
     }
     PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
 }

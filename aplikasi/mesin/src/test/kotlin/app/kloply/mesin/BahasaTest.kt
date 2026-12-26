@@ -72,6 +72,7 @@ class BahasaTest {
     }
 
     @Test fun satuanDiterjemahkanSaatTampilSaja() {
+        negara = Negara.dari("US")
         assertEquals("1\u00A0bottle", jumlah(1.0, "botol"))
         assertEquals("2.5\u00A0bottles", jumlah(2.5, "botol"))
         assertEquals("1.5\u00A0L", jumlahBaca(1500.0, "ml"))
@@ -80,6 +81,9 @@ class BahasaTest {
         assertEquals("pak", satuanBaku("pack"))
         assertEquals("gram", satuanBaku("g"))
         bahasa = Bahasa.ID
+        // Kata mengikuti bahasa, tanda desimal mengikuti negara usahanya.
+        assertEquals("2.5\u00A0botol", jumlah(2.5, "botol"))
+        negara = Negara.INDONESIA
         assertEquals("2,5\u00A0botol", jumlah(2.5, "botol"))
         assertEquals("bottle", satuanBaku("bottle"))
     }

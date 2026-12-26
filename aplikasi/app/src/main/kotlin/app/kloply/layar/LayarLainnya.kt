@@ -6,9 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.clickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,13 +47,16 @@ import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
+import app.kloply.adaUang
 import app.kloply.bukaEkspor
-import app.kloply.mesin.bacaRupiah
+import app.kloply.gantiNegara
+import app.kloply.mesin.bacaUang
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.jam
 import app.kloply.mesin.namaHari
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.pakaiBahasa
+import app.kloply.sebutNegara
 import app.kloply.tema.BarisSakelar
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
@@ -77,7 +80,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA, BACA }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA, BACA, NEGARA }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): langganan tampil bila dinyalakan
@@ -143,7 +146,7 @@ fun LayarLainnya(
 
     fun tutupIsian(l: LembarLain, awal: String) {
         terbuka = null
-        val sama = if (l == LembarLain.BATAS) bacaRupiah(ketikan) == bacaRupiah(awal) else ketikan.trim() == awal
+        val sama = if (l == LembarLain.BATAS) bacaUang(ketikan) == bacaUang(awal) else ketikan.trim() == awal
         if (!sama) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { terbuka = l }
     }
 
@@ -186,13 +189,14 @@ fun LayarLainnya(
                 }
                 if (onUndangan != null && !kepala) BarisBuka(stringResource(R.string.kenal_undangan), stringResource(R.string.undang_buka_isi), onUndangan)
                 if (!kepala) BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
+                BarisBuka(stringResource(R.string.negara_judul), sebutNegara(setup.negara), if (kepala) null else ({ buka(LembarLain.NEGARA) }))
                 if (!kepala) BarisBuka(stringResource(R.string.lain_jam), sebutJam(usaha)) { buka(LembarLain.JAM) }
                 BarisPengingat(setelan)
                 if (usaha.link != null) BarisKabari(setelan)
                 if (!kepala) BarisBuka(
                     stringResource(R.string.lain_batas),
-                    stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, rupiah(setelan.batasRp)),
-                ) { buka(LembarLain.BATAS, rupiah(setelan.batasRp)) }
+                    stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, uang(setelan.batasRp)),
+                ) { buka(LembarLain.BATAS, uang(setelan.batasRp)) }
                 val nama = usaha.riwayat.nama
                 if (nama.isNotEmpty()) BarisBuka(stringResource(R.string.panggilan_judul), nama.joinToString(", ")) { buka(LembarLain.PANGGILAN) }
             }
@@ -326,6 +330,17 @@ fun LayarLainnya(
                 }
             }
         }
+        LembarLain.NEGARA -> LembarNegara(setup.negara, remember { usaha.untukCadangan().adaUang }, { terbuka = null }) { baru ->
+            simpan(LembarLain.NEGARA) {
+                val lama = setup.negara
+                val batas = setelan.batasRp
+                if (baru != lama && usaha.gantiNegara(baru)) {
+                    tersimpan(teks.getString(R.string.negara_jadi, sebutNegara(baru, teks.configuration.locales[0]))) {
+                        if (usaha.gantiNegara(lama)) setelan.batasRp = batas
+                    }
+                }
+            }
+        }
         LembarLain.JAM -> LembarJam(setup.jam ?: AWAL_RODA, { terbuka = null }) { baru ->
             simpan(LembarLain.JAM) {
                 val lama = setup.jam
@@ -335,13 +350,13 @@ fun LayarLainnya(
                 }
             }
         }
-        LembarLain.BATAS -> LembarBatas(ketikan, { ketikan = it }, { tutupIsian(LembarLain.BATAS, rupiah(setelan.batasRp)) }) {
+        LembarLain.BATAS -> LembarBatas(ketikan, { ketikan = it }, { tutupIsian(LembarLain.BATAS, uang(setelan.batasRp)) }) {
             simpan(LembarLain.BATAS) {
                 val lama = setelan.batasRp
-                val baru = bacaRupiah(ketikan)
+                val baru = bacaUang(ketikan)
                 if (baru != null && baru != lama) {
                     setelan.batasRp = baru
-                    tersimpan(teks.getString(R.string.lain_batas_jadi, rupiah(baru))) { setelan.batasRp = lama }
+                    tersimpan(teks.getString(R.string.lain_batas_jadi, uang(baru))) { setelan.batasRp = lama }
                 }
             }
         }

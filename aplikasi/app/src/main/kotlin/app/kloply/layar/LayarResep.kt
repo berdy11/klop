@@ -42,14 +42,13 @@ import app.kloply.IsiResep
 import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.R
-import app.kloply.tema.TombolTambah
 import app.kloply.mesin.Modal
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanTampil
+import app.kloply.mesin.uang
 import app.kloply.samaNama
 import app.kloply.teksBanyak
 import app.kloply.tema.BarisBergerak
@@ -65,6 +64,7 @@ import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolIkon
+import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -95,7 +95,7 @@ fun LayarResep(daftar: DaftarMenu, menuId: String, pesan: SnackbarHostState, onB
             val modal = daftar.modal(menu)
             Text(
                 when (modal) {
-                    is Modal.Ada -> stringResource(R.string.menu_modal_porsi, rupiah(modal.rp))
+                    is Modal.Ada -> stringResource(R.string.menu_modal_porsi, uang(modal.rp))
                     is Modal.HargaKurang -> teksBanyak(R.plurals.resep_harga_kurang, modal.bahan.size)
                     Modal.BelumAda -> stringResource(if (menu.hasilKosong) R.string.resep_hasil_kurang else R.string.resep_belum_diisi)
                 },
@@ -276,7 +276,7 @@ internal fun DaftarTakaran(
                     if (!i.sama(IsianHarga.dari(b, daftar.hargaKemasan(b)))) {
                         daftar.ubahHarga(b, i.satuan, isiBaru, harga, i.bersihAkhir)
                         umpan(Bunyi.SIMPAN)
-                        kabari(teks.getString(R.string.bahan_harga_jadi, b.nama, rupiah(harga), satuanTampil(i.satuan)), R.string.umum_urungkan) { daftar.taruh(b) }
+                        kabari(teks.getString(R.string.bahan_harga_jadi, b.nama, uang(harga), satuanTampil(i.satuan)), R.string.umum_urungkan) { daftar.taruh(b) }
                     }
                 }
             },
@@ -332,7 +332,7 @@ private fun KepalaHarga(b: Bahan, harga: Double?, onHarga: () -> Unit) {
             Text(
                 if (b.buatan != null) ketBuatan(b, harga)
                 else if (harga == null) stringResource(R.string.resep_isi_harga)
-                else stringResource(R.string.harga_per, rupiah(harga.roundToLong()), satuanTampil(b.kemasan)) +
+                else stringResource(R.string.harga_per, uang(harga.roundToLong()), satuanTampil(b.kemasan)) +
                     b.bersih?.let { " · " + stringResource(R.string.bersih_pendek, bulatPersen(it)) }.orEmpty(),
                 style = HurufKloply.kecil, color = if (harga == null) w.teksAksen else w.teks3,
             )
@@ -382,7 +382,7 @@ private fun BarisTakaran(
         )
         if (salah) {
             Text(
-                stringResource(R.string.isi_salah), Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp),
+                stringResource(R.string.isi_salah, angka(1.5)), Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp),
                 style = HurufKloply.kecil, color = w.sedangTeks,
             )
         }

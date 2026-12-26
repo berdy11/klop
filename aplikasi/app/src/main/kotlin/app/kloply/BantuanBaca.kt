@@ -140,7 +140,7 @@ internal fun bacaJawaban(o: JSONObject) = JawabanBantuan(
             Sumbu.dari(s.tulisan("kolom_akhir"))?.kolom, Sumbu.dari(s.getString("menu")) ?: return@semua null, Sumbu.dari(s.tulisan("tanggal")), s.bulan("bulan"), s.tanggal("tanggal_semua"),
         )
     },
-    o.semua("tulis") { t -> Tertulis(t.getInt("baris"), t.getString("nama"), t.getLong("jumlah"), t.tanggal("tanggal"), t.nomor("harga")?.toLong()) },
+    o.semua("tulis") { t -> Tertulis(t.getInt("baris"), t.getString("nama"), t.getLong("jumlah"), t.tanggal("tanggal"), if (t.isNull("harga")) null else t.getDouble("harga")) },
 )
 
 private val KOLOM_JAWABAN = mapOf(

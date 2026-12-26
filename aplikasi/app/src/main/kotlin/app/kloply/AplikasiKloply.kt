@@ -74,11 +74,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.kloply.layar.AksiRapor
 import app.kloply.layar.AksiRincian
-import app.kloply.layar.DenganPaket
 import app.kloply.layar.AksiSemua
 import app.kloply.layar.BagianKepalaCabang
 import app.kloply.layar.CabangAktif
+import app.kloply.layar.DenganPaket
 import app.kloply.layar.LayarBeranda
+import app.kloply.layar.LayarBuatan
 import app.kloply.layar.LayarCabang
 import app.kloply.layar.LayarCatat
 import app.kloply.layar.LayarHitung
@@ -94,20 +95,19 @@ import app.kloply.layar.LayarPenjualan
 import app.kloply.layar.LayarPerkenalan
 import app.kloply.layar.LayarPindah
 import app.kloply.layar.LayarRapor
-import app.kloply.layar.LayarSemuaCabang
-import app.kloply.layar.LayarBuatan
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
+import app.kloply.layar.LayarSemuaCabang
 import app.kloply.layar.LayarSetuju
 import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
 import app.kloply.layar.LayarUndangan
 import app.kloply.layar.LembarDilepas
 import app.kloply.layar.LembarLembarPaket
-import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarLembarPindah
-import app.kloply.layar.LembarPerluCocok
+import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarPakaiCabang
+import app.kloply.layar.LembarPerluCocok
 import app.kloply.layar.LembarPilihCabang
 import app.kloply.layar.LokalKepala
 import app.kloply.layar.LokalPaket
@@ -145,11 +145,11 @@ import app.kloply.tema.papanKetik
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
 import java.time.LocalDate
-import kotlinx.coroutines.Job
+import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -224,7 +224,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val buku = BukuCatatan(basis, cabang)
         val jual = BukuPenjualan(basis, DrafHp(konteks, perCabang("draf_penjualan", cabang)), cabang = cabang)
         val daftar = DaftarMenu(basis, buku, jual::pernah)
-        val setup = SetupAwal(DrafHp(konteks, "setup"))
+        val setup = SetupAwal(DrafHp(konteks, "setup")) { tebakNegara(konteks) }
         val riwayat = BukuHitungan(basis, jamHitung = { setup.jam }, cabang = cabang)
         val tambahan = BukuTambahan(basis, cabang)
         val pantauan = langganan?.let { Pantauan(it, daftar, buku, tambahan) }
@@ -488,7 +488,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
     fun tutupImpor() {
         val i = titipan.isian
         halaman = imporDari
-        if (i?.tahap is TahapImpor.Cek) {
+        if (i?.tahap is TahapImpor.Cek || i?.tahap is TahapImpor.PilihTanggal) {
             lingkup.launch { if (pesan.tanya(teks.getString(R.string.impor_belum_disimpan), teks.getString(R.string.catat_buka_lagi))) bukaImpor(i) }
         }
     }
@@ -667,6 +667,14 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
             kabari(
                 if (usaha.kepalaCabang) teks.getString(R.string.undang_diterima, usaha.namaCabang(usaha.cabang)) else teks.getString(R.string.masuk_kembali, dikembalikan),
             )
+        }
+    }
+
+    val dikosongkanUang = usaha.cadangan?.uangDikosongkan ?: 0
+    LaunchedEffect(dikosongkanUang) {
+        if (dikosongkanUang > 0) {
+            usaha.cadangan?.uangDikosongkan = 0
+            kabari(teks.getString(R.string.negara_uang_kosong, setup.negara.mataUang.kode, ribuan(dikosongkanUang.toLong())))
         }
     }
 

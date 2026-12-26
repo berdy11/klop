@@ -10,15 +10,16 @@ import app.kloply.mesin.Salinan
 import app.kloply.mesin.bacaBerkas
 import app.kloply.mesin.bacaSemua
 import app.kloply.mesin.bukaSalinan
+import app.kloply.mesin.negara
+import java.io.IOException
+import java.io.InputStream
+import java.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
-import java.io.IOException
-import java.io.InputStream
-import java.time.Instant
 
 /** Isi file ekspor yang siap dimasukkan lagi. */
 class IsiFile(val dibuat: Instant, val isi: IsiCadangan)
@@ -89,6 +90,8 @@ class IsiHp(
         if (lama == null) kembalikanDraf?.invoke()
         kembalikanDraf = tulisLagi.takeIf { lama != null }
         setup.tulis(baru.setup + ("kenal" to "1"))
+        // Lebih dulu dari batasnya: angka awalnya mengikuti mata uang.
+        negara = negaraDari(baru.setup)
         setelan.batasRp = baru.batasRp
         sebelum = lama
         diganti++

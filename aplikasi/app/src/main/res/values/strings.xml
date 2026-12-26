@@ -332,7 +332,7 @@
     <string name="isi_ketuk">Ketuk angka untuk mengetik</string>
     <string name="isi_nol">Habis, 0 %1$s</string>
     <string name="isi_yakin">Yakin %1$s? Hitungan lalu %2$s.</string>
-    <string name="isi_salah">Isi dengan angka, contoh: 1,5</string>
+    <string name="isi_salah">Isi dengan angka, contoh: %1$s</string>
     <string name="isi_jumlah">Jumlah %1$s dalam %2$s</string>
     <string name="isi_kurang">Kurangi satu</string>
     <string name="isi_tambah">Tambah satu</string>
@@ -355,7 +355,7 @@
     <string name="lain_tempat">Tempatnya (boleh kosong)</string>
     <string name="lain_tempat_contoh">Contoh: gudang</string>
     <string name="lain_jumlah">Jumlah di sana (%1$s)</string>
-    <string name="lain_jumlah_contoh">Contoh: 1,5</string>
+    <string name="lain_jumlah_contoh">Contoh: %1$s</string>
     <string name="lain_kurang">Isi jumlahnya dulu</string>
     <string name="lain_tambahkan">Tambahkan</string>
 
@@ -516,7 +516,7 @@
     <string name="belanja_bahan">Bahan</string>
     <string name="belanja_jumlah">Jumlah kemasan</string>
     <string name="belanja_total">Total di nota</string>
-    <string name="belanja_total_contoh">Contoh: Rp390.000</string>
+    <string name="belanja_total_contoh">Contoh: %1$s</string>
     <string name="harga_per">%1$s per %2$s</string>
     <string name="harga_naik">Naik %1$d%% dari belanja terakhir, %2$s per %3$s.</string>
     <string name="harga_jauh">Jauh dari belanja terakhir, %1$s per %2$s.</string>
@@ -526,7 +526,7 @@
     <string name="kurang_bahan">Pilih bahannya dulu</string>
     <string name="kurang_nama">Tulis namanya dulu</string>
     <string name="kurang_satuan">Pilih satuannya dulu</string>
-    <string name="kurang_jumlah">Isi jumlahnya dulu, contoh: 1,5</string>
+    <string name="kurang_jumlah">Isi jumlahnya dulu, contoh: %1$s</string>
     <string name="kurang_total">Isi total di notanya dulu</string>
 
     <string name="umum_tutup">Tutup</string>
@@ -556,7 +556,7 @@
     <string name="menu_nama_dipakai">Menu itu sudah ada</string>
     <string name="menu_kelompok">Kelompok</string>
     <string name="menu_harga_jual">Harga jual, tanpa pajak</string>
-    <string name="menu_harga_contoh">Contoh: Rp20.000</string>
+    <string name="menu_harga_contoh">Contoh: %1$s</string>
     <string name="menu_menyusul">Boleh menyusul</string>
     <string name="menu_modal">Modal per porsi</string>
     <string name="menu_modal_porsi">Modal per porsi %1$s</string>
@@ -642,7 +642,7 @@
     <string name="bersih_judul">Timbang sekali</string>
     <string name="bersih_ket">Timbang sebelum dan sesudah dikupas atau dibersihkan. Takaran di resep jadi untuk yang sudah bersih.</string>
     <string name="bersih_sebelum">Sebelum, gram</string>
-    <string name="bersih_sebelum_contoh">Contoh: 1.000</string>
+    <string name="bersih_sebelum_contoh">Contoh: %1$s</string>
     <string name="bersih_sesudah">Sesudah, gram</string>
     <string name="bersih_sesudah_contoh">Contoh: 850</string>
     <string name="bersih_hasil">Hasil bersih %1$d%%</string>
@@ -662,14 +662,14 @@
     <string name="bahan_sudah_ada">Bahan itu sudah ada di resep ini</string>
     <string name="bahan_harga_ket">Harga ini dipakai di semua resep</string>
     <string name="bahan_harga">Harga belanja</string>
-    <string name="bahan_harga_contoh">Contoh: Rp58.000</string>
+    <string name="bahan_harga_contoh">Contoh: %1$s</string>
     <string name="bahan_kemasan">Harga itu untuk satu</string>
     <string name="bahan_isi">Isi satu %1$s, dalam %2$s</string>
-    <string name="bahan_isi_contoh">Contoh: 1.000</string>
+    <string name="bahan_isi_contoh">Contoh: %1$s</string>
     <string name="bahan_harga_jadi">Harga %1$s jadi %2$s per %3$s</string>
 
     <string name="kurang_harga">Isi harganya dulu</string>
-    <string name="kurang_harga_angka">Harganya belum boleh Rp0</string>
+    <string name="kurang_harga_angka">Harganya belum boleh 0</string>
     <string name="kurang_isi">Isi kemasannya dulu, dengan angka</string>
     <string name="kurang_satuan_nama">Tulis nama satuannya dulu</string>
     <string name="kurang_timbang">Cek beratnya: sesudah tidak bisa lebih besar dari sebelum</string>
@@ -1167,6 +1167,17 @@
     <string name="ajak_isi">Sekarang catatanmu hanya ada di HP ini. Dengan akun, semuanya kembali kalau HP hilang atau diganti. Cukup pakai email.</string>
     <string name="ajak_masuk">Masuk dengan email</string>
     <string name="lengkapi_nanti">Tidak usah</string>
+    <string name="negara_judul">Negara dan mata uang</string>
+    <string name="negara_ket">Mata uang, tanggal, dan jam mengikuti negara usahamu.</string>
+    <string name="negara_cari">Cari negara atau mata uang</string>
+    <string name="negara_cari_contoh">Contoh: %1$s</string>
+    <string name="negara_tak_ada">Tidak ada negara yang cocok. Coba tulis lebih pendek.</string>
+    <string name="negara_terkunci">Sudah ada harga yang tersimpan dalam %1$s, jadi yang bisa dipilih hanya negara dengan mata uang yang sama. Kloply tidak menukar harga lama dengan kurs.</string>
+    <string name="negara_mulai_baru">Perlu mata uang lain? Simpan dulu catatanmu lewat Ekspor data. Setelah itu hapus data aplikasi Kloply di pengaturan HP, lalu mulai usaha baru.</string>
+    <string name="negara_jadi">Negara usaha jadi %1$s</string>
+    <string name="negara_uang_kosong">Usaha ini memakai %1$s. Harga di %2$s catatan dari HP ini dikosongkan, jumlahnya tetap.</string>
+    <string name="impor_tanggal_judul">%1$s itu tanggal yang mana?</string>
+    <string name="impor_tanggal_ket">Hari dan bulannya bisa dibaca dua cara. Semua tanggal di laporan ini mengikuti pilihanmu.</string>
     <string name="lain_jam">Jam hitung stok</string>
     <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
     <string name="lain_jam_belum">Belum dipilih</string>
@@ -1195,9 +1206,9 @@
     <string name="lain_batas_awal">%1$s, angka awal dari Kloply</string>
     <string name="lain_batas_ket">Sebuah bahan ditandai Selisih besar kalau selisihnya jauh di atas biasanya dan nilainya minimal sebesar ini. Berlaku setelah empat laporan pertama.</string>
     <string name="lain_batas_label">Batas per laporan</string>
-    <string name="lain_batas_contoh">Contoh: Rp25.000</string>
+    <string name="lain_batas_contoh">Contoh: %1$s</string>
     <string name="lain_batas_kurang">Isi batasnya dulu</string>
-    <string name="lain_batas_angka">Batasnya belum boleh Rp0</string>
+    <string name="lain_batas_angka">Batasnya belum boleh 0</string>
     <string name="lain_batas_besar">Batas ini besar sekali, jadi hampir tidak ada bahan yang ditandai.</string>
     <string name="lain_batas_kembali">Pakai angka awal, %1$s</string>
     <string name="lain_batas_jadi">Batas selisih besar jadi %1$s</string>
@@ -1299,7 +1310,7 @@
         <item>Kemasan</item>
         <item>Isi per kemasan</item>
         <item>Satuan</item>
-        <item>Harga per kemasan (Rp)</item>
+        <item>Harga per kemasan (%1$s)</item>
     </string-array>
     <string-array name="ekspor_kolom_catatan">
         <item>Waktu</item>
@@ -1307,7 +1318,7 @@
         <item>Nama</item>
         <item>Jumlah</item>
         <item>Satuan</item>
-        <item>Nilai (Rp)</item>
+        <item>Nilai (%1$s)</item>
     </string-array>
     <string name="ekspor_belum_cocok">Belum dicocokkan ke menu</string>
     <string-array name="ekspor_kolom_penjualan">
@@ -1315,13 +1326,13 @@
         <item>Sampai tanggal</item>
         <item>Menu</item>
         <item>Terjual (porsi)</item>
-        <item>Harga jual (Rp)</item>
+        <item>Harga jual (%1$s)</item>
         <item>Keterangan</item>
     </string-array>
     <string-array name="ekspor_kolom_menu">
         <item>Menu</item>
         <item>Kelompok</item>
-        <item>Harga jual (Rp)</item>
+        <item>Harga jual (%1$s)</item>
         <item>Bahan</item>
         <item>Takaran</item>
         <item>Satuan</item>
@@ -1333,7 +1344,7 @@
         <item>Kemasan</item>
         <item>Isi per kemasan</item>
         <item>Satuan</item>
-        <item>Harga per kemasan (Rp)</item>
+        <item>Harga per kemasan (%1$s)</item>
         <item>Hasil bersih (%)</item>
         <item>Keterangan</item>
     </string-array>
@@ -1585,7 +1596,7 @@
         <item>Bahan</item>
         <item>Jumlah dikirim</item>
         <item>Satuan</item>
-        <item>Nilai (Rp)</item>
+        <item>Nilai (%1$s)</item>
         <item>Waktu sampai</item>
         <item>Jumlah diterima</item>
     </string-array>
@@ -1770,7 +1781,7 @@
 
     <string name="pilih_paket">Pilih paket</string>
     <string name="pilih_paket_ket">Cek selisih tetap gratis selamanya.</string>
-    <string name="pilih_paket_nol">Rp0 selamanya</string>
+    <string name="pilih_paket_nol">Gratis selamanya</string>
     <string name="pilih_paket_satu">Untuk 1 cabang</string>
     <string name="pilih_paket_banyak">Untuk sampai %1$d cabang</string>
     <string name="pilih_paket_kini">Ini paketmu sekarang.</string>

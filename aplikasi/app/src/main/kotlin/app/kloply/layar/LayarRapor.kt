@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -47,19 +47,21 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kloply.BelumRapor
 import app.kloply.BukuPenjualan
+import app.kloply.BukuTambahan
 import app.kloply.DaftarMenu
 import app.kloply.HARI_RAPOR
 import app.kloply.Kelompok
 import app.kloply.Kurang
 import app.kloply.MenuKurang
+import app.kloply.Promo
 import app.kloply.R
-import androidx.compose.ui.text.style.LineBreak
-import app.kloply.tema.BarisSaring
 import app.kloply.RaporKelompok
+import app.kloply.SetelanAntar
 import app.kloply.hariJualan
 import app.kloply.mesin.Dekat
 import app.kloply.mesin.Golongan
@@ -70,18 +72,14 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.persen
 import app.kloply.mesin.rentangHari
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.tanggalRentang
-import app.kloply.Promo
-import app.kloply.SetelanAntar
-import app.kloply.BukuTambahan
+import app.kloply.mesin.uang
 import app.kloply.susunRapor
 import app.kloply.teksBanyak
-import app.kloply.tema.Bunyi
-import app.kloply.tema.PesanBawah
-import app.kloply.tema.tanya
+import app.kloply.tema.BarisSaring
 import app.kloply.tema.BilahSub
+import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
@@ -93,6 +91,7 @@ import app.kloply.tema.Lembar
 import app.kloply.tema.LembarBila
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.Panah
+import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
@@ -103,10 +102,11 @@ import app.kloply.tema.kaca
 import app.kloply.tema.papanKetik
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
-import kotlinx.coroutines.launch
+import app.kloply.tema.tanya
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.roundToLong
+import kotlinx.coroutines.launch
 
 /** Gelembung terbanyak di satu peta [D]; sisanya menjadi "+3 lagi". */
 private const val BALON_TERBANYAK = 10
@@ -428,7 +428,7 @@ private fun BarisRapor(n: NilaiMenu, dekat: Dekat?, golongan: String?, onClick: 
                     )
                 }
             }
-            val untung = stringResource(if (m.untung < 0) R.string.rapor_baris_rugi else R.string.rapor_baris, ribuan(m.terjual.roundToLong()), rupiah(abs(m.untung)))
+            val untung = stringResource(if (m.untung < 0) R.string.rapor_baris_rugi else R.string.rapor_baris, ribuan(m.terjual.roundToLong()), uang(abs(m.untung)))
             Text(if (golongan == null) untung else "$golongan\n$untung", style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks3)
         }
         Panah()
@@ -523,7 +523,7 @@ fun LembarCaraRapor(r: RaporKelompok, onTutup: () -> Unit) {
                 stringResource(R.string.cara_laku) to stringResource(
                     R.string.cara_laku_isi, h.menu.size, persen(h.batasLaku), angka(h.batasLaku * h.terjual, 0),
                 ),
-                stringResource(R.string.cara_untung) to stringResource(R.string.cara_untung_isi, rupiah(h.rataUntung.roundToLong())),
+                stringResource(R.string.cara_untung) to stringResource(R.string.cara_untung_isi, uang(h.rataUntung.roundToLong())),
                 stringResource(R.string.cara_tipis) to stringResource(R.string.cara_tipis_isi),
                 stringResource(R.string.cara_belum) to stringResource(R.string.cara_belum_isi),
             ).forEach { (judul, isi) ->
@@ -570,7 +570,7 @@ fun KartuRapor(daftar: DaftarMenu, jual: BukuPenjualan, tambahan: BukuTambahan, 
 @Composable
 private fun kalimatRapor(r: RaporKelompok): String {
     val urut = r.hasil.menu.filter { it.menu.terjual > 0 }.sortedByDescending { it.menu.terjual }
-    urut.find { it.menu.untung < 0 }?.let { return stringResource(R.string.rapor_kalimat_rugi, it.menu.nama, rupiah(-it.menu.untung)) }
+    urut.find { it.menu.untung < 0 }?.let { return stringResource(R.string.rapor_kalimat_rugi, it.menu.nama, uang(-it.menu.untung)) }
     urut.find { it.golongan == Golongan.LARIS_TIPIS }?.let { return stringResource(R.string.rapor_kalimat_laris, it.menu.nama) }
     urut.find { it.golongan == Golongan.UNTUNG_KURANG_LAKU }?.let { return stringResource(R.string.rapor_kalimat_untung, it.menu.nama) }
     return stringResource(R.string.rapor_kalimat_andalan, urut.maxBy { it.menu.untungTotal }.menu.nama)

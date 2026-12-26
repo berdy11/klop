@@ -27,8 +27,8 @@ import app.kloply.R
 import app.kloply.RingkasCabang
 import app.kloply.Usaha
 import app.kloply.mesin.persen
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uangRingkas
 import app.kloply.persenHilang
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
@@ -69,7 +69,7 @@ internal fun sebutKeadaan(r: RingkasCabang): String {
     return when {
         l == null -> stringResource(if (r.pernahDihitung) R.string.cabang_sekali else R.string.cabang_belum)
         !r.ikut -> stringResource(R.string.cabang_lama, tanggalRentang(l.sendiri!!.rentang))
-        else -> l.persenHilang?.let { stringResource(R.string.cabang_hilang, rupiah(l.hilangRp), persen(it)) } ?: stringResource(R.string.cabang_hilang_rp, rupiah(l.hilangRp))
+        else -> l.persenHilang?.let { stringResource(R.string.cabang_hilang, uangRingkas(l.hilangRp), persen(it)) } ?: stringResource(R.string.cabang_hilang_rp, uangRingkas(l.hilangRp))
     }
 }
 

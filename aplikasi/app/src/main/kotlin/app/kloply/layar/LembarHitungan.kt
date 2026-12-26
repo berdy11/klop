@@ -67,7 +67,7 @@ fun LembarHitungan(h: Hitungan, isian: IsianHitungan, waktu: String, onTutup: ()
         stringResource(R.string.hitung_sampai, hariTanggalPendek(h.sampai).replace(' ', '\u00A0')), stringResource(R.string.hitung_betulkan, waktu), onTutup,
         kaki = {
             if (kurang != null) {
-                Text(stringResource(kurang), Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.sedangTeks, textAlign = TextAlign.Center)
+                Text(stringResource(kurang, angka(1.5)), Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.sedangTeks, textAlign = TextAlign.Center)
             }
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null) { if (kurang == null) onSimpan() }
         },

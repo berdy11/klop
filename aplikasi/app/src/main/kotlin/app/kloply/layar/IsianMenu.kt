@@ -9,10 +9,10 @@ import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bacaUang
 import app.kloply.mesin.hasilBersih
 import app.kloply.mesin.isiPasti
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
 import kotlin.math.roundToLong
@@ -23,7 +23,7 @@ class IsianMenu(val id: String?, val ubahNama: Boolean, nama: String, kelompok: 
     var kelompok by mutableStateOf(kelompok)
     var harga by mutableStateOf(harga)
 
-    val hargaJual get() = bacaRupiah(harga)
+    val hargaJual get() = bacaUang(harga)
 
     /** Kosong boleh, tetapi tulisan yang bukan angka tidak dibuang diam-diam. */
     val hargaSalah get() = harga.isNotBlank() && hargaJual == null
@@ -33,7 +33,7 @@ class IsianMenu(val id: String?, val ubahNama: Boolean, nama: String, kelompok: 
         else nama.trim() != lama.nama || kelompok != lama.kelompok || hargaJual != lama.hargaJual || hargaSalah
 
     companion object {
-        fun dari(m: Menu, ubahNama: Boolean) = IsianMenu(m.id, ubahNama, m.nama, m.kelompok, m.hargaJual?.let(::rupiah).orEmpty())
+        fun dari(m: Menu, ubahNama: Boolean) = IsianMenu(m.id, ubahNama, m.nama, m.kelompok, m.hargaJual?.let(::uang).orEmpty())
 
         val Penyimpan = listSaver<IsianMenu?, String?>(
             save = { i -> if (i == null) emptyList() else listOf(i.id, i.ubahNama.toString(), i.nama, i.kelompok.name, i.harga) },
@@ -66,7 +66,7 @@ class IsianHarga(
     var sebelum by mutableStateOf(sebelum)
     var sesudah by mutableStateOf(sesudah)
 
-    val hargaRp get() = bacaRupiah(harga)
+    val hargaRp get() = bacaUang(harga)
     val satuan get() = satuanBaku(kemasan)
     val isiKemasan get() = if (satuanSah(satuan)) isiPasti(satuan, takar) ?: bacaAngka(isi)?.takeIf { it > 0 } else null
 
@@ -80,7 +80,7 @@ class IsianHarga(
 
     companion object {
         fun dari(b: Bahan, hargaKemasan: Double?) = IsianHarga(
-            b.id, b.takar, hargaKemasan?.let { rupiah(it.roundToLong()) }.orEmpty(), b.kemasan,
+            b.id, b.takar, hargaKemasan?.let { uang(it.roundToLong()) }.orEmpty(), b.kemasan,
             if (isiPasti(b.kemasan, b.takar) == null) angka(b.isi) else "", b.bersih,
         )
 

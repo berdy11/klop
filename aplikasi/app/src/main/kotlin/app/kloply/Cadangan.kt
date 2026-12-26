@@ -7,6 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
+import app.kloply.mesin.Negara
+import app.kloply.mesin.negara
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -18,9 +23,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.util.UUID
 
 /** Yang sudah diterima server untuk satu butir. [versi] bertambah setiap kiriman, supaya isi yang kembali ke semula tetap terkirim.
  * [cabang] dan [ke] diingat supaya kabar penghapusannya sampai di cabang yang sama. */
@@ -91,6 +93,9 @@ class Cadangan(
 
     /** Nama usaha yang baru dikembalikan, untuk dikabarkan satu kali. */
     var kabar by mutableStateOf<String?>(null)
+
+    /** Banyaknya catatan yang uangnya dikosongkan karena usahanya memakai mata uang lain, untuk dikabarkan satu kali. */
+    var uangDikosongkan by mutableIntStateOf(0)
 
     /** Nama usaha yang tidak bisa dibuka lagi oleh kepala cabang di HP ini, untuk dikabarkan satu kali. */
     var dikeluarkan by mutableStateOf<String?>(null)
@@ -369,6 +374,7 @@ class Cadangan(
                 return false
             }
             u.pasang(g.isi, g.pindah)
+            if (g.tanpaUang > 0) uangDikosongkan = g.tanpaUang
             if (g.pindah.isNotEmpty()) pindahkanDraf(g.pindah)
             sudah = null
             val asing = if (g.asing || t.dari > 0 && ingatan["asing"] != null) versi else null
@@ -586,6 +592,7 @@ class Cadangan(
         withContext(latar) { basis.gantiSemua(KOSONG, emptyMap()) }
         // Kembali ke perkenalan: di sana ada pintu masuk dan undangan.
         setup.tulis(emptyMap())
+        negara = Negara.INDONESIA
         setelan.batasRp = Setelan.BATAS_AWAL
         setelan.cabang = Cabang.PERTAMA
         lupakanServer()
@@ -635,6 +642,7 @@ class Cadangan(
             angkatan++
             kosongkanDraf()
             setup.tulis(g.isi.setup + ("kenal" to "1"))
+            negara = negaraDari(g.isi.setup)
             setelan.batasRp = g.isi.batasRp
             if (kepala != null) setelan.cabang = kepala
             lupakanServer()
@@ -702,7 +710,7 @@ class Cadangan(
         const val ULANG_NAMA = 20
         const val PANJANG_NAMA = 60 // batas di server/usaha/001_usaha.sql
         const val NAMA_SEMENTARA = "Usahaku"
-        val KOSONG = IsiCadangan(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), Setelan.BATAS_AWAL)
+        val KOSONG = IsiCadangan(emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap(), Setelan.batasAwal(emptyMap()))
 
         /** Setelan bawaan di HP kosong bukan perubahan, jadi selalu kalah dari cadangannya. */
         val TANDA_KOSONG = KOSONG.butir().associate { it.kunci to Tanda(it.sidik, 0) }
@@ -717,8 +725,9 @@ internal fun Usaha.pasang(baru: IsiCadangan, pindah: Map<String, String>) = Snap
     if (baru.penjualan != lama.penjualan || baru.padanan != lama.padanan) jual.pasang(baru.penjualan, baru.padanan)
     if (baru.hitungan != lama.hitungan) riwayat.pasang(baru.hitungan)
     if (baru.tambahan != lama.tambahan) tambahan.pasang(baru.tambahan)
-    if (baru.batasRp != lama.batasRp) setelan.batasRp = baru.batasRp
+    // Negaranya lebih dulu: angka awal batasnya mengikuti mata uang.
     setup.pasang(baru.setup)
+    if (setelan.batasRp != baru.batasRp) setelan.batasRp = baru.batasRp
     if (pindah.isNotEmpty()) hitungan.pindahkan(pindah)
 }
 

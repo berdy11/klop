@@ -27,11 +27,12 @@ import app.kloply.R
 import app.kloply.RaporKelompok
 import app.kloply.mesin.Golongan
 import app.kloply.mesin.NilaiMenu
-import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bacaUang
 import app.kloply.mesin.batasAman
+import app.kloply.mesin.negara
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uang
 import app.kloply.teksPorsi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianUang
@@ -78,12 +79,15 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
     val untungKini = bersih(hargaKini) - m.modal
     val perlu = if (r.belum == null) ceil(maxOf(0L, rata - untungKini) / r.sisa).toLong() else 0L
     val tercatat = r.hargaTercatat[m.id] ?: m.harga
-    val terbesar = maxOf(5_000f, ceil(perlu * 1.2 / 1000).toFloat() * 1000)
-    var geser by rememberSaveable { mutableFloatStateOf(if (perlu > 0) ceil(perlu / 500.0).toFloat() * 500 else 1_000f) }
+    // Rp100, Rp500, Rp1.000, dan Rp5.000 untuk rupiah; mata uang lain sebanding dengan batasnya [D].
+    val u = negara.mataUang
+    val besar = u.batas / 25
+    val terbesar = maxOf(u.batas / 5, ceil(perlu * 1.2 / besar).toLong() * besar).toFloat()
+    var geser by rememberSaveable { mutableFloatStateOf(if (perlu > 0) ceil(perlu / (u.batas / 50.0)).toFloat() * (u.batas / 50) else besar.toFloat()) }
     var ketik by rememberSaveable { mutableStateOf("") }
-    val harga = bacaRupiah(ketik) ?: (hargaKini + (geser / 100).roundToInt() * 100L)
+    val harga = bacaUang(ketik) ?: (hargaKini + (geser / u.langkah).roundToInt() * u.langkah)
     val beda = harga - hargaKini
-    val bedaTeks = (if (beda < 0) "−" else "+") + rupiah(abs(beda))
+    val bedaTeks = (if (beda < 0) "−" else "+") + uang(abs(beda))
     val judulHarga = stringResource(R.string.simulasi_harga)
 
     val golongan = if (r.belum == null) stringResource(n.golongan.nama) else null
@@ -93,14 +97,14 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
         kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
     ) {
         Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (m.harga != tercatat) Nilai(stringResource(R.string.simulasi_bersih), rupiah(m.harga), stringResource(R.string.simulasi_bersih_ket, rupiah(tercatat)))
-            Nilai(stringResource(if (m.untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(m.untung)))
+            if (m.harga != tercatat) Nilai(stringResource(R.string.simulasi_bersih), uang(m.harga), stringResource(R.string.simulasi_bersih_ket, uang(tercatat)))
+            Nilai(stringResource(if (m.untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), uang(abs(m.untung)))
             if (golongan != null) {
                 Nilai(
-                    stringResource(R.string.simulasi_rata, stringResource(r.kelompok.nama)), rupiah(rata),
+                    stringResource(R.string.simulasi_rata, stringResource(r.kelompok.nama)), uang(rata),
                     n.rasio?.takeIf { m.untung > 0 }?.let { stringResource(R.string.simulasi_rasio, (it * 100).roundToInt()) },
                 )
-                if (perlu > 0) Nilai(stringResource(R.string.simulasi_perlu), rupiah(perlu))
+                if (perlu > 0) Nilai(stringResource(R.string.simulasi_perlu), uang(perlu))
             }
         }
         if (onPromo != null && m.terjual > 0) {
@@ -108,7 +112,7 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
         }
         if (hargaKini != tercatat) {
             Text(
-                stringResource(R.string.simulasi_harga_beda, rupiah(hargaKini), rupiah(tercatat)), Modifier.padding(top = 8.dp),
+                stringResource(R.string.simulasi_harga_beda, uang(hargaKini), uang(tercatat)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.kecil, color = w.teks2,
             )
         }
@@ -126,10 +130,10 @@ fun LembarSimulasi(n: NilaiMenu, r: RaporKelompok, hargaKini: Long, adaPromo: Bo
             { geser = it; ketik = "" },
         )
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(rupiah(0), style = HurufKloply.keterangan, color = w.teks3)
-            Text(rupiah(terbesar.toLong()), style = HurufKloply.keterangan, color = w.teks3)
+            Text(uang(0), style = HurufKloply.keterangan, color = w.teks3)
+            Text(uang(terbesar.toLong()), style = HurufKloply.keterangan, color = w.teks3)
         }
-        IsianUang(stringResource(R.string.simulasi_ketik), rupiah(hargaKini), ketik, { ketik = it }, Modifier.padding(top = 16.dp))
+        IsianUang(stringResource(R.string.simulasi_ketik), uang(hargaKini), ketik, { ketik = it }, Modifier.padding(top = 16.dp))
         Hasil(n, harga, bersih(harga) - m.modal, beda)
         Text(stringResource(R.string.simulasi_catatan), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks3)
     }
@@ -145,13 +149,13 @@ private fun Hasil(n: NilaiMenu, harga: Long, untung: Long, beda: Long) {
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Nilai(stringResource(R.string.simulasi_harga_baru), rupiah(harga))
-        Nilai(stringResource(if (untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), rupiah(abs(untung)))
+        Nilai(stringResource(R.string.simulasi_harga_baru), uang(harga))
+        Nilai(stringResource(if (untung < 0) R.string.simulasi_rugi else R.string.simulasi_untung), uang(abs(untung)))
         if (aman != null && m.terjual > 0) Nilai(stringResource(R.string.simulasi_aman), teksPorsi(aman))
         val penjelasan = when {
-            untung < 0 -> stringResource(R.string.simulasi_masih_rugi, rupiah(-untung))
+            untung < 0 -> stringResource(R.string.simulasi_masih_rugi, uang(-untung))
             untung == 0L -> stringResource(R.string.simulasi_balik_modal)
-            m.untung <= 0 -> stringResource(R.string.simulasi_mulai_untung, rupiah(untung))
+            m.untung <= 0 -> stringResource(R.string.simulasi_mulai_untung, uang(untung))
             aman == null || m.terjual <= 0 -> null
             else -> stringResource(
                 if (beda < 0) R.string.simulasi_aman_turun else R.string.simulasi_aman_naik, ribuan(aman), ribuan(m.terjual.roundToLong()),

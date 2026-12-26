@@ -18,8 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.kloply.DugaPindah
 import app.kloply.DuaSisi
+import app.kloply.DugaPindah
 import app.kloply.PilihanCepat
 import app.kloply.R
 import app.kloply.Usaha
@@ -33,7 +33,7 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.duaDesimal
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.waktu
 import app.kloply.stokTerakhir
 import app.kloply.tema.BarisSakelar
@@ -271,7 +271,7 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
         if (lama == null) stringResource(if (kepala) R.string.pindah_ket_kepala else R.string.pindah_ket) else stringResource(R.string.pindah_antara, usaha.namaCabang(lama.dari), usaha.namaCabang(lama.ke)),
         onTutup,
         kaki = {
-            Kurangnya(kurang?.let { stringResource(it) }, diminta)
+            Kurangnya(kurang?.let { stringResource(it, angka(1.5)) }, diminta)
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = kurang == null) { if (kurang == null) onSimpan() else diminta = true }
         },
     ) {
@@ -302,7 +302,7 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
             val harga = remember(i.dari, p) { usaha.hargaDi(i.dari, p.nama, p.satuan) }
             Text(
                 if (harga == null) stringResource(R.string.pindah_tanpa_harga, usaha.namaCabang(i.dari))
-                else stringResource(R.string.pindah_nilai, rupiah((harga * n).roundToLong()), usaha.namaCabang(i.dari)),
+                else stringResource(R.string.pindah_nilai, uang((harga * n).roundToLong()), usaha.namaCabang(i.dari)),
                 Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks3,
             )
         }
@@ -338,7 +338,7 @@ private fun LembarTerima(usaha: Usaha, i: IsianTerima, d: DuaSisi, onTutup: () -
         stringResource(R.string.pindah_terima_ket, "${jumlah(d.jumlah, d.satuan)} ${d.nama}", usaha.namaCabang(d.dari), waktu(d.saat.atZone(zona))),
         onTutup,
         kaki = {
-            Kurangnya(if (n == null) stringResource(R.string.kurang_jumlah) else null, diminta)
+            Kurangnya(if (n == null) stringResource(R.string.kurang_jumlah, angka(1.5)) else null, diminta)
             TombolUtama(stringResource(if (d.diJalan) R.string.pindah_terima_simpan else R.string.umum_simpan), Modifier.fillMaxWidth(), siap = n != null) {
                 if (n != null) onSimpan(n) else diminta = true
             }

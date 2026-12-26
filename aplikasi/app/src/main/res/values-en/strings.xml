@@ -8,7 +8,7 @@
 
     <string name="pembuka_kalimat">Your POS app counts the sales. Kloply counts the leaks.</string>
     <string name="pembuka_lanjut">Tap to continue</string>
-    <string name="kenal_judul">Stock gaps, in rupiah</string>
+    <string name="kenal_judul">What your stock gaps cost</string>
     <string name="kenal_isi">Kloply compares the ingredients your sales should have used with what your stock says was actually used.</string>
     <string name="kenal_mulai">Start</string>
     <string name="kenal_masuk">Already have an account? Sign in</string>
@@ -228,7 +228,7 @@
     <string name="cara_terbuang">Wasted, already logged</string>
     <string name="cara_kurang">Less</string>
     <string name="cara_kurang_ket">Less than it should be isn\'t counted as lost</string>
-    <string name="cara_rupiah">In rupiah</string>
+    <string name="cara_rupiah">Money value</string>
     <string name="cara_rupiah_ket">Average price of opening stock and purchases, %1$s</string>
     <string name="cara_harga">%1$s per %2$s</string>
     <string name="cara_kali_harga">%1$s × %2$s</string>
@@ -334,7 +334,7 @@
     <string name="isi_ketuk">Tap the number to type</string>
     <string name="isi_nol">Out, 0 %1$s</string>
     <string name="isi_yakin">Is %1$s right? The last count was %2$s.</string>
-    <string name="isi_salah">Enter a number, like 1.5</string>
+    <string name="isi_salah">Enter a number, like %1$s</string>
     <string name="isi_jumlah">Amount of %1$s in %2$s</string>
     <string name="isi_kurang">Take away one</string>
     <string name="isi_tambah">Add one</string>
@@ -357,7 +357,7 @@
     <string name="lain_tempat">Where (optional)</string>
     <string name="lain_tempat_contoh">Example: storeroom</string>
     <string name="lain_jumlah">Amount there (%1$s)</string>
-    <string name="lain_jumlah_contoh">Example: 1.5</string>
+    <string name="lain_jumlah_contoh">Example: %1$s</string>
     <string name="lain_kurang">Fill in the amount first</string>
     <string name="lain_tambahkan">Add</string>
 
@@ -509,7 +509,7 @@
     <string name="belanja_bahan">Ingredient</string>
     <string name="belanja_jumlah">Number of packs</string>
     <string name="belanja_total">Total on the receipt</string>
-    <string name="belanja_total_contoh">Example: Rp390,000</string>
+    <string name="belanja_total_contoh">Example: %1$s</string>
     <string name="harga_per">%1$s per %2$s</string>
     <string name="harga_naik">Up %1$d%% from the last purchase, %2$s per %3$s.</string>
     <string name="harga_jauh">Far from the last purchase, %1$s per %2$s.</string>
@@ -519,7 +519,7 @@
     <string name="kurang_bahan">Pick the ingredient first</string>
     <string name="kurang_nama">Write the name first</string>
     <string name="kurang_satuan">Pick the unit first</string>
-    <string name="kurang_jumlah">Fill in the amount first, like 1.5</string>
+    <string name="kurang_jumlah">Fill in the amount first, like %1$s</string>
     <string name="kurang_total">Fill in the receipt total first</string>
 
     <string name="umum_tutup">Close</string>
@@ -549,7 +549,7 @@
     <string name="menu_nama_dipakai">That menu item already exists</string>
     <string name="menu_kelompok">Group</string>
     <string name="menu_harga_jual">Selling price, before tax</string>
-    <string name="menu_harga_contoh">Example: Rp20,000</string>
+    <string name="menu_harga_contoh">Example: %1$s</string>
     <string name="menu_menyusul">You can add this later</string>
     <string name="menu_modal">Cost per serving</string>
     <string name="menu_modal_porsi">Cost per serving %1$s</string>
@@ -636,7 +636,7 @@
     <string name="bersih_judul">Weigh once</string>
     <string name="bersih_ket">Weigh it before and after peeling or cleaning. Recipe portions then mean the cleaned amount.</string>
     <string name="bersih_sebelum">Before, grams</string>
-    <string name="bersih_sebelum_contoh">Example: 1,000</string>
+    <string name="bersih_sebelum_contoh">Example: %1$s</string>
     <string name="bersih_sesudah">After, grams</string>
     <string name="bersih_sesudah_contoh">Example: 850</string>
     <string name="bersih_hasil">Usable part %1$d%%</string>
@@ -656,14 +656,14 @@
     <string name="bahan_sudah_ada">That ingredient is already in this recipe</string>
     <string name="bahan_harga_ket">This price is used in every recipe</string>
     <string name="bahan_harga">Purchase price</string>
-    <string name="bahan_harga_contoh">Example: Rp58,000</string>
+    <string name="bahan_harga_contoh">Example: %1$s</string>
     <string name="bahan_kemasan">That price is for one</string>
     <string name="bahan_isi">What one %1$s holds, in %2$s</string>
-    <string name="bahan_isi_contoh">Example: 1,000</string>
+    <string name="bahan_isi_contoh">Example: %1$s</string>
     <string name="bahan_harga_jadi">%1$s price is now %2$s per %3$s</string>
 
     <string name="kurang_harga">Fill in the price first</string>
-    <string name="kurang_harga_angka">The price can\'t be Rp0</string>
+    <string name="kurang_harga_angka">The price can\'t be 0</string>
     <string name="kurang_isi">Fill in what the pack holds first, as a number</string>
     <string name="kurang_satuan_nama">Write the unit name first</string>
     <string name="kurang_timbang">Check the weights: after can\'t be more than before</string>
@@ -1060,8 +1060,8 @@
     <string name="impor_atau_menu">Or put it into an existing item</string>
     <string name="impor_jumlah">Number sold</string>
     <string name="impor_di_laporan">In the report: %1$s</string>
-    <string name="impor_ragu_rupiah">%1$s was read as rupiah, not a quantity</string>
-    <string name="impor_ragu_besar">This number is large. Is it servings or rupiah?</string>
+    <string name="impor_ragu_rupiah">%1$s was read as money, not a quantity</string>
+    <string name="impor_ragu_besar">This number is large. Is it servings or money?</string>
     <string name="impor_ragu_dua">There are two numbers in this row. Using %1$s.</string>
     <string name="impor_ragu_bulat">Written as %1$s, rounded to %2$s</string>
     <string name="impor_ragu_jumlah">Listed more than once, added up to %1$s</string>
@@ -1175,6 +1175,17 @@
     <string name="lengkapi_ket_nama">The name shows on Home and on report cards.</string>
     <string name="lengkapi_ket_jam">Used to schedule the next count.</string>
     <string name="lengkapi_nanti">No thanks</string>
+    <string name="negara_judul">Country and currency</string>
+    <string name="negara_ket">Currency, dates, and times follow your business country.</string>
+    <string name="negara_cari">Search country or currency</string>
+    <string name="negara_cari_contoh">Example: %1$s</string>
+    <string name="negara_tak_ada">No matching country. Try typing less.</string>
+    <string name="negara_terkunci">Prices are already saved in %1$s, so you can only choose countries with the same currency. Kloply doesn\'t convert old prices with exchange rates.</string>
+    <string name="negara_mulai_baru">Need another currency? First save your records with Export data. Then clear Kloply\'s app data in your phone settings and start a new business.</string>
+    <string name="negara_jadi">Business country is now %1$s</string>
+    <string name="negara_uang_kosong">This business uses %1$s. Prices in %2$s records from this phone were cleared. The quantities stay.</string>
+    <string name="impor_tanggal_judul">Which date is %1$s?</string>
+    <string name="impor_tanggal_ket">The day and month can be read two ways. Every date in this report will follow your choice.</string>
     <string name="lain_jam">Stock count time</string>
     <string name="lain_jam_hari">Every %1$s, %2$s</string>
     <string name="lain_jam_belum">Not chosen</string>
@@ -1200,9 +1211,9 @@
     <string name="lain_batas_awal">%1$s, a starting number from Kloply</string>
     <string name="lain_batas_ket">An ingredient is marked Big gap when its gap is far above usual and worth at least this much. This starts after the first four reports.</string>
     <string name="lain_batas_label">Limit per report</string>
-    <string name="lain_batas_contoh">Example: Rp25,000</string>
+    <string name="lain_batas_contoh">Example: %1$s</string>
     <string name="lain_batas_kurang">Fill in the limit first</string>
-    <string name="lain_batas_angka">The limit can\'t be Rp0</string>
+    <string name="lain_batas_angka">The limit can\'t be 0</string>
     <string name="lain_batas_besar">This limit is very high, so almost no ingredients will be marked.</string>
     <string name="lain_batas_kembali">Use the starting number, %1$s</string>
     <string name="lain_batas_jadi">Big gap limit is now %1$s</string>
@@ -1266,9 +1277,9 @@
     <string name="kartu_proses">Creating card…</string>
     <string name="kartu_gagal">The card couldn\'t be created. Free up some space on your phone, then try again.</string>
     <string name="kartu_pemilik">Owner version</string>
-    <string name="kartu_pemilik_ket">Includes rupiah amounts. For you or your business partner.</string>
+    <string name="kartu_pemilik_ket">Includes money amounts. For you or your business partner.</string>
     <string name="kartu_tim">Team version</string>
-    <string name="kartu_tim_ket">No rupiah amounts. For the staff group.</string>
+    <string name="kartu_tim_ket">No money amounts. For the staff group.</string>
     <string name="kartu_isi">Card contents: %1$s</string>
     <string name="kartu_waktu">%1$s, %2$s</string>
     <string name="kartu_nomor">%1$d.</string>
@@ -1304,7 +1315,7 @@
         <item>Pack</item>
         <item>Amount per pack</item>
         <item>Unit</item>
-        <item>Price per pack (Rp)</item>
+        <item>Price per pack (%1$s)</item>
     </string-array>
     <string-array name="ekspor_kolom_catatan">
         <item>Time</item>
@@ -1312,7 +1323,7 @@
         <item>Name</item>
         <item>Amount</item>
         <item>Unit</item>
-        <item>Value (Rp)</item>
+        <item>Value (%1$s)</item>
     </string-array>
     <string name="ekspor_belum_cocok">Not matched to a menu item</string>
     <string-array name="ekspor_kolom_penjualan">
@@ -1320,13 +1331,13 @@
         <item>To date</item>
         <item>Menu item</item>
         <item>Sold (servings)</item>
-        <item>Selling price (Rp)</item>
+        <item>Selling price (%1$s)</item>
         <item>Notes</item>
     </string-array>
     <string-array name="ekspor_kolom_menu">
         <item>Menu item</item>
         <item>Group</item>
-        <item>Selling price (Rp)</item>
+        <item>Selling price (%1$s)</item>
         <item>Ingredient</item>
         <item>Portion</item>
         <item>Unit</item>
@@ -1338,7 +1349,7 @@
         <item>Pack</item>
         <item>Amount per pack</item>
         <item>Unit</item>
-        <item>Price per pack (Rp)</item>
+        <item>Price per pack (%1$s)</item>
         <item>Usable part (%)</item>
         <item>Notes</item>
     </string-array>
@@ -1437,7 +1448,7 @@
     <string name="alamat_gagal">There\'s no browser on this phone.</string>
     <string name="tentang_judul">About Kloply</string>
     <string name="tentang_versi">Version %1$s</string>
-    <string name="tentang_isi">Kloply compares the ingredients that should have been used with what was actually used, then shows the gap in rupiah.</string>
+    <string name="tentang_isi">Kloply compares the ingredients that should have been used with what was actually used, then shows what the gap is worth.</string>
     <string name="tentang_lisensi">Made with the help of</string>
     <string name="tentang_buka">Open the license text</string>
     <string name="info_hp">About this phone</string>
@@ -1665,7 +1676,7 @@
 
     <string name="pilih_paket">Choose a plan</string>
     <string name="pilih_paket_ket">Checking stock gaps stays free forever.</string>
-    <string name="pilih_paket_nol">Rp0 forever</string>
+    <string name="pilih_paket_nol">Free forever</string>
     <string name="pilih_paket_satu">For 1 branch</string>
     <string name="pilih_paket_banyak">For up to %1$d branches</string>
     <string name="pilih_paket_kini">This is your current plan.</string>
@@ -1836,7 +1847,7 @@
         <item>Ingredient</item>
         <item>Amount sent</item>
         <item>Unit</item>
-        <item>Value (Rp)</item>
+        <item>Value (%1$s)</item>
         <item>Arrived</item>
         <item>Amount received</item>
     </string-array>

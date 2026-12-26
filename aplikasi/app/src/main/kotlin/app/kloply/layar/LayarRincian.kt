@@ -1,5 +1,7 @@
 package app.kloply.layar
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,12 +18,15 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,21 +36,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.Alasan
 import app.kloply.BarisBahan
 import app.kloply.BelumBisa
 import app.kloply.BukuCatatan
 import app.kloply.BukuTambahan
-import app.kloply.UjiTakar
 import app.kloply.Catatan
 import app.kloply.CatatanTim
 import app.kloply.DaftarMenu
@@ -53,29 +66,15 @@ import app.kloply.JenisCatatan
 import app.kloply.Laporan
 import app.kloply.PilihanCepat
 import app.kloply.R
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animateFloatAsState
 import app.kloply.RincianBahan
+import app.kloply.UjiTakar
 import app.kloply.mesin.PetunjukData
 import app.kloply.mesin.Sebab
-import app.kloply.mesin.angka
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.kemungkinanSebab
 import app.kloply.mesin.nilaiStatus
 import app.kloply.mesin.persen
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.waktu
 import app.kloply.samaNama
 import app.kloply.tema.BilahSub
@@ -95,9 +94,9 @@ import app.kloply.tema.pudarBawah
 import app.kloply.tema.searahBaca
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /** Ke mana tombol di rincian membawa pengguna. Kembalinya selalu ke rincian ini, kecuali pindah tab. */
 class AksiRincian(
@@ -184,7 +183,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                     // Pencatatan "basi" yang melonjak perlu dilihat, bukan dituduhkan (01_mekanisme.md §3).
                     bahan.terbuangBiasa?.let {
                         Column(Modifier.padding(top = 16.dp)) {
-                            CatatanInfo(stringResource(R.string.rincian_lonjakan, rupiah(bahan.hasil.sudahJelasRp ?: 0), rupiah(it)), null) {}
+                            CatatanInfo(stringResource(R.string.rincian_lonjakan, uang(bahan.hasil.sudahJelasRp ?: 0), uang(it)), null) {}
                         }
                     }
                     DaftarSebab(bahan, laporan, daftar, aksi, mulaiUji.takeIf { menuUji.isNotEmpty() }, ::catat)
@@ -324,7 +323,7 @@ private fun Angka(b: BarisBahan) {
         if (kurang) Text(stringResource(R.string.rincian_kurang_label), style = HurufKloply.kecil, color = w.teks2) else Pil(b.status)
         FlowRow(Modifier.padding(top = 8.dp).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
             Text(
-                if (kurang) jumlah(-h.belumJelas, b.satuan) else rupiah(h.hilangRp ?: 0),
+                if (kurang) jumlah(-h.belumJelas, b.satuan) else uang(h.hilangRp ?: 0),
                 style = HurufKloply.angkaRincian, color = w.teks,
             )
             if (!kurang) Text(stringResource(R.string.rincian_hilang_kata), Modifier.padding(bottom = 3.dp), style = HurufKloply.label, color = w.teks2)
@@ -375,7 +374,7 @@ private fun Perbandingan(b: BarisBahan, onCara: () -> Unit) {
         }
         if (h.hilang > 0) {
             Text(
-                stringResource(R.string.rincian_selisih, jumlah(h.hilang, b.satuan), rupiah(h.hilangRp ?: 0)), Modifier.padding(top = 12.dp),
+                stringResource(R.string.rincian_selisih, jumlah(h.hilang, b.satuan), uang(h.hilangRp ?: 0)), Modifier.padding(top = 12.dp),
                 style = HurufKloply.label, color = w.teks,
             )
         }
@@ -383,10 +382,10 @@ private fun Perbandingan(b: BarisBahan, onCara: () -> Unit) {
     val belum = maxOf(h.belumJelas, 0.0)
     Column(Modifier.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
         if (belum > 0) {
-            BarisBagian(w.aksen, false, stringResource(R.string.beranda_belum), stringResource(R.string.beranda_lebih, jumlah(belum, b.satuan)), rupiah(h.belumJelasRp ?: 0))
+            BarisBagian(w.aksen, false, stringResource(R.string.beranda_belum), stringResource(R.string.beranda_lebih, jumlah(belum, b.satuan)), uang(h.belumJelasRp ?: 0))
         }
         if (p.terbuang > 0) {
-            BarisBagian(w.teks3, true, stringResource(R.string.beranda_jelas), stringResource(R.string.rincian_terbuang, jumlah(p.terbuang, b.satuan)), rupiah(h.sudahJelasRp ?: 0))
+            BarisBagian(w.teks3, true, stringResource(R.string.beranda_jelas), stringResource(R.string.rincian_terbuang, jumlah(p.terbuang, b.satuan)), uang(h.sudahJelasRp ?: 0))
         }
         if (p.dikeluarkan > 0) {
             BarisBagian(w.teks3, false, stringResource(R.string.rincian_dipakai), stringResource(R.string.rincian_bukan_hilang), jumlah(p.dikeluarkan, b.satuan))
@@ -619,7 +618,7 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, namaCabang: (String) -
         add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir), jumlah(r.akhir.jumlah, r.akhir.kemasan), null))
         r.diWadah.forEach { add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir_wadah, it.nama), r.tulis(it.akhir), null)) }
         val catatan = r.belanja.map { c ->
-            Jejak(c.saat, "${teks.getString(c.jenis.nama)} ${jumlah(c.jumlah, c.satuan)}", c.nilaiRp?.let(::rupiah).orEmpty(), c)
+            Jejak(c.saat, "${teks.getString(c.jenis.nama)} ${jumlah(c.jumlah, c.satuan)}", c.nilaiRp?.let(::uang).orEmpty(), c)
         } + r.keluar.map { (c, n) ->
             // Menu yang terbuang ditulis bersama bahan yang ikut terpakai.
             val namanya = if (samaNama(c.nama, r.akhir.nama)) "" else " ${c.nama}"

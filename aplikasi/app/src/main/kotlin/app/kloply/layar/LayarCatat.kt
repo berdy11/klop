@@ -15,20 +15,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
@@ -58,28 +60,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BelanjaRutin
 import app.kloply.BukuCatatan
-import app.kloply.BukuTambahan
 import app.kloply.BukuPenjualan
+import app.kloply.BukuTambahan
 import app.kloply.Catatan
 import app.kloply.DaftarMenu
 import app.kloply.DuaSisi
 import app.kloply.JenisCatatan
 import app.kloply.Penjualan
 import app.kloply.R
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import app.kloply.tema.BarisLentur
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.hurufKecil
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uang
 import app.kloply.mesin.waktu
 import app.kloply.teksBanyak
 import app.kloply.teksPorsi
 import app.kloply.tema.BarisBergerak
+import app.kloply.tema.BarisLentur
 import app.kloply.tema.Bunyi
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
@@ -97,11 +97,11 @@ import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private enum class Saring(val nama: Int) {
     HARI(R.string.catat_hari), BELANJA(R.string.catat_belanja), TERBUANG(R.string.catat_terbuang), TERJUAL(R.string.catat_terjual)
@@ -190,7 +190,7 @@ fun LayarCatat(
         onTercatat()
         val isi = when {
             semua.size > 1 -> teks.teksBanyak(R.plurals.catat_banyak_tersimpan, semua.size)
-            c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, rupiah(c.nilaiRp ?: 0))
+            c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, uang(c.nilaiRp ?: 0))
             else -> teks.getString(R.string.catat_tersimpan, c.nama, jumlahSatuan(c))
         }
         kabari(isi, R.string.umum_urungkan) { semua.forEach(buku::hapus); batalkan() }
@@ -525,7 +525,7 @@ private fun BarisCatatan(
     val jenis = stringResource(c.jenis.nama)
     val sebab = if (c.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.hurufKecil()) else jenis
     BarisLog(
-        c.nama, c.nilaiRp?.let(::rupiah) ?: stringResource(R.string.catat_tanpa_harga), c.nilaiRp != null,
+        c.nama, c.nilaiRp?.let(::uang) ?: stringResource(R.string.catat_tanpa_harga), c.nilaiRp != null,
         // Titik pemisah menempel pada kata sebelumnya, supaya tidak jatuh di awal baris.
         "${waktuCatat(c.saat, zona, hariIni)}\u00A0· $sebab\u00A0· ${jumlahSatuan(c)}",
         pertama, terakhir, sorot, stringResource(R.string.catat_ubah), stringResource(R.string.catat_hapus, c.nama), onUbah, onHapus,

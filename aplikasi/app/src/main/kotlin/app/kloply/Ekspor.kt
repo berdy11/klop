@@ -6,6 +6,7 @@ import app.kloply.mesin.Sel
 import app.kloply.mesin.Tabel
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.lembarSalinan
+import app.kloply.mesin.negara
 import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.tulisExcel
 import java.io.File
@@ -18,7 +19,7 @@ const val JENIS_EXCEL = "application/vnd.openxmlformats-officedocument.spreadshe
 
 private fun teks(s: String?) = s?.takeIf { it.isNotEmpty() }?.let(Sel::Teks)
 private fun angka(x: Double?) = x?.let(Sel::Angka)
-private fun uang(x: Long?) = x?.let(Sel::Uang)
+private fun uang(x: Long?) = x?.let { Sel.Uang(it, negara.mataUang.desimal) }
 
 /** Semua catatan pengguna menjadi satu lembar per jenisnya, dari yang terlama. Yang belum diisi tetap kosong. */
 class Ekspor(u: Usaha) {
@@ -50,12 +51,14 @@ class Ekspor(u: Usaha) {
     val namaBerkas: String get() = namaBerkas(usaha, hari, "xlsx")
 
     fun tabel(r: Resources): List<Tabel> {
-        fun lembar(nama: Int, kolom: Int, baris: List<List<Sel?>>) = Tabel(r.getString(nama), r.getStringArray(kolom).toList(), baris)
+        // Hanya judul uang yang berisi kode mata uangnya; yang lain bisa memuat tanda persen.
+        fun judul(kolom: Int) = r.getStringArray(kolom).map { if ("%1\$s" in it) it.format(negara.mataUang.kode) else it }
+        fun lembar(nama: Int, kolom: Int, baris: List<List<Sel?>>) = Tabel(r.getString(nama), judul(kolom), baris)
         val contoh = teks(r.getString(R.string.ekspor_contoh))
         // Kolom cabang paling depan, dan hanya bila ada lebih dari satu tempat.
         fun lembarCabang(nama: Int, kolom: Int, baris: List<Pair<String, List<Sel?>>>) =
             if (cabang == null) lembar(nama, kolom, baris.map { it.second })
-            else Tabel(r.getString(nama), listOf(r.getString(R.string.ekspor_cabang)) + r.getStringArray(kolom), baris.map { (c, isi) -> listOf(teks(namaCabang[c])) + isi })
+            else Tabel(r.getString(nama), listOf(r.getString(R.string.ekspor_cabang)) + judul(kolom), baris.map { (c, isi) -> listOf(teks(namaCabang[c])) + isi })
         fun waktu(saat: Instant) = Sel.Waktu(saat.atZone(zona).toLocalDateTime())
         val perBahan = bahan.associate { (b, _) -> b.id to b }
         return listOfNotNull(

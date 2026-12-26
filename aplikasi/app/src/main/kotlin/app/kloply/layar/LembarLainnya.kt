@@ -45,12 +45,13 @@ import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.SetupAwal
 import app.kloply.Usaha
-import app.kloply.mesin.waktu
 import app.kloply.bagikan
-import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bacaUang
+import app.kloply.mesin.negara
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tulisExcel
+import app.kloply.mesin.uang
+import app.kloply.mesin.waktu
 import app.kloply.salin
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
@@ -63,10 +64,10 @@ import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tulisSementara
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 @Composable
 internal fun LembarNamaUsaha(nama: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onSimpan: () -> Unit) {
@@ -126,7 +127,7 @@ internal fun LembarJenis(setup: SetupAwal, adaContoh: Boolean, onTutup: () -> Un
 @Composable
 internal fun LembarBatas(batas: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onSimpan: () -> Unit) {
     var diminta by remember { mutableStateOf(false) }
-    val nilai = bacaRupiah(batas)
+    val nilai = bacaUang(batas)
     val kurang = when {
         batas.isBlank() -> R.string.lain_batas_kurang
         nilai == null -> R.string.lain_batas_angka
@@ -139,21 +140,21 @@ internal fun LembarBatas(batas: String, onUbah: (String) -> Unit, onTutup: () ->
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), kurang == null) { if (kurang == null) onSimpan() else diminta = true }
         },
     ) {
-        IsianUang(stringResource(R.string.lain_batas_label), stringResource(R.string.lain_batas_contoh), batas, onUbah, Modifier.padding(top = 20.dp))
+        IsianUang(stringResource(R.string.lain_batas_label), stringResource(R.string.lain_batas_contoh, uang(Setelan.BATAS_AWAL)), batas, onUbah, Modifier.padding(top = 20.dp))
         UsulHarga(nilai, onUbah)
-        if (nilai != null && nilai > BATAS_BESAR) {
+        if (nilai != null && nilai > negara.mataUang.batas * KALI_BESAR) {
             Text(stringResource(R.string.lain_batas_besar), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
         }
         if (nilai != Setelan.BATAS_AWAL) {
-            TombolTeks(stringResource(R.string.lain_batas_kembali, rupiah(Setelan.BATAS_AWAL)), Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
-                onUbah(rupiah(Setelan.BATAS_AWAL))
+            TombolTeks(stringResource(R.string.lain_batas_kembali, uang(Setelan.BATAS_AWAL)), Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
+                onUbah(uang(Setelan.BATAS_AWAL))
             }
         }
     }
 }
 
-/** Di atas ini hampir tidak ada bahan yang sampai ditandai [D]; angkanya sama dengan prototipe. */
-private const val BATAS_BESAR = 1_000_000L
+/** Di atas 40 kali batas bawaannya (Rp1.000.000) hampir tidak ada bahan yang sampai ditandai [D]; angkanya sama dengan prototipe. */
+private const val KALI_BESAR = 40
 
 private enum class Cara { BAGIKAN, SIMPAN }
 

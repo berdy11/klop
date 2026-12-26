@@ -69,7 +69,7 @@ private fun rapi(k: Kotak?): String = when (k) {
 
 /** Titik gabungan "İ" dibuang, supaya "MİKTAR" sama dengan "miktar". */
 private fun rapi(t: String): String =
-    t.lowercase().filter { it != '\u0307' }.map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").replace(Regex("\\s+"), " ").trim()
+    t.lowercase().filter { it != '\u0307' }.replace('ı', 'i').map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").replace(Regex("\\s+"), " ").trim()
 
 private fun tulis(k: Kotak?): String = when (k) {
     null -> ""

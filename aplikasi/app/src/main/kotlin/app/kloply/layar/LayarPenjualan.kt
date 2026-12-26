@@ -45,16 +45,15 @@ import app.kloply.IsianJual
 import app.kloply.Kelompok
 import app.kloply.Penjualan
 import app.kloply.R
-import app.kloply.tema.TombolTambah
-import app.kloply.tema.BarisSaring
 import app.kloply.Terjual
 import app.kloply.gabungkan
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uang
 import app.kloply.nilaiJual
 import app.kloply.teksPorsi
+import app.kloply.tema.BarisSaring
 import app.kloply.tema.BilahSub
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
@@ -71,6 +70,7 @@ import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.goyang
@@ -256,7 +256,7 @@ fun LayarPenjualan(
 @Composable
 private fun ringkasan(porsi: Long, nilai: Long?) =
     if (nilai == null || LokalKepala.current) teksPorsi(porsi)
-    else stringResource(R.string.jual_porsi_nilai, ribuan(porsi), rupiah(nilai))
+    else stringResource(R.string.jual_porsi_nilai, ribuan(porsi), uang(nilai))
 
 /** Hari ini, kemarin, total seminggu, lalu hari lain dalam seminggu terakhir, untuk rekap yang tertinggal. */
 @Composable

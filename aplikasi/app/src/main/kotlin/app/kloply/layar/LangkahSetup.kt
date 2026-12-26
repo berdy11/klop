@@ -49,20 +49,21 @@ import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.Penjualan
 import app.kloply.R
-import app.kloply.tema.TombolTambah
 import app.kloply.SetupAwal
 import app.kloply.Usaha
+import app.kloply.adaUang
+import app.kloply.gantiNegara
 import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
-import app.kloply.mesin.angka
-import app.kloply.mesin.bacaRupiah
+import app.kloply.mesin.bacaUang
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.namaZona
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uang
+import app.kloply.mesin.uangSatuan
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianPilih
@@ -76,6 +77,7 @@ import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.RodaJam
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -95,11 +97,13 @@ internal val AWAL_RODA = LocalTime.of(22, 0)
  * lagi di Beranda setelah laporan pertama (keputusan pemilik, 25 Des 2026).
  */
 @Composable
-internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, diminta: Int) {
+internal fun LangkahUsaha(usaha: Usaha, zona: ZoneId, gulir: ScrollState, diminta: Int) {
+    val setup = usaha.setup
     val w = Kloply.warna
     val fokusLain = remember { FocusRequester() }
     val fokus = LocalFocusManager.current
     var pilihJam by rememberSaveable { mutableStateOf(false) }
+    var pilihNegara by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(diminta) {
         when {
             diminta == 0 -> Unit
@@ -119,6 +123,11 @@ internal fun LangkahUsaha(setup: SetupAwal, zona: ZoneId, gulir: ScrollState, di
             )
             Text(stringResource(R.string.setup_jenis_lain_ket), Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
         }
+    }
+    // Sudah terisi menurut HP-nya; cukup dilihat, dan hanya diketuk bila salah.
+    IsianPilih(stringResource(R.string.negara_judul), "", sebutNegara(setup.negara), { fokus.clearFocus(); pilihNegara = true }, Modifier.padding(top = 24.dp))
+    LembarBila(pilihNegara) {
+        LembarNegara(setup.negara, remember { usaha.untukCadangan().adaUang }, { pilihNegara = false }) { usaha.gantiNegara(it); pilihNegara = false }
     }
     Text(stringResource(R.string.setup_boleh_nanti), Modifier.padding(top = 28.dp), style = HurufKloply.kecil, color = w.teks2)
     IsianTeks(
@@ -301,13 +310,13 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
     val w = Kloply.warna
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
-    var tulisan by rememberSaveable { mutableStateOf(daftar.hargaKemasan(b)?.roundToLong()?.let(::rupiah).orEmpty()) }
+    var tulisan by rememberSaveable { mutableStateOf(daftar.hargaKemasan(b)?.roundToLong()?.let(::uang).orEmpty()) }
     var kemasan by rememberSaveable(stateSaver = IsianHarga.Penyimpan) { mutableStateOf<IsianHarga?>(null) }
-    val harga = bacaRupiah(tulisan)
+    val harga = bacaUang(tulisan)
 
     fun ubah(t: String) {
         tulisan = t
-        daftar.ubahHarga(b, b.kemasan, b.isi, bacaRupiah(t))
+        daftar.ubahHarga(b, b.kemasan, b.isi, bacaUang(t))
     }
     Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) {
         Text(b.nama, style = HurufKloply.kartu, color = w.teks)
@@ -316,7 +325,7 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
             else stringResource(R.string.setup_harga_isi, satuanTampil(b.kemasan), jumlah(b.isi, b.takar))
         val contoh = Contoh.bahan.find { it.id == b.id }?.harga
         IsianUang(
-            label, if (contoh != null) stringResource(R.string.setup_harga_contoh, rupiah(contoh)) else stringResource(R.string.setup_harga_kosong),
+            label, if (contoh != null) stringResource(R.string.setup_harga_contoh, uang(contoh)) else stringResource(R.string.setup_harga_kosong),
             tulisan, ::ubah, Modifier.padding(top = 8.dp), namaBaca = "${b.nama}, $label", terakhir = terakhir,
         )
         if (tulisan.isNotBlank() && harga == null) {
@@ -325,7 +334,7 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
         UsulHarga(harga, ::ubah)
         if (harga != null && b.isi != 1.0) {
             Text(
-                stringResource(R.string.harga_per, "Rp" + angka(harga / b.isi), satuanTampil(b.takar)), Modifier.padding(top = 8.dp),
+                stringResource(R.string.harga_per, uangSatuan(harga / b.isi), satuanTampil(b.takar)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }
@@ -350,7 +359,7 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
                 if (kemasan === i && rp != null && isi != null) {
                     kemasan = null
                     daftar.ubahHarga(b, i.satuan, isi, rp, i.bersihAkhir)
-                    tulisan = rupiah(rp)
+                    tulisan = uang(rp)
                 }
             },
             onHapus = null, kemasanLain = daftar.kemasanDipakai,

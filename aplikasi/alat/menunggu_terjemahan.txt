@@ -7,14 +7,20 @@ info_hp
 info_hp_ket
 info_hp_salin
 info_hp_disalin
-# Terjemahannya sudah memakai isian lambang uang, tetapi values dan values-en belum (cabang uang-negara). Hapus setelah kodenya mengisinya.
-isian bahan_harga_contoh
-isian belanja_total_contoh
-isian lain_batas_contoh
-isian menu_harga_contoh
-isian ekspor_kolom_catatan
-isian ekspor_kolom_harga
-isian ekspor_kolom_hitungan
-isian ekspor_kolom_menu
-isian ekspor_kolom_penjualan
-isian ekspor_kolom_pindah
+negara_judul
+negara_ket
+negara_cari
+negara_cari_contoh
+negara_tak_ada
+negara_terkunci
+negara_mulai_baru
+negara_jadi
+negara_uang_kosong
+impor_tanggal_judul
+impor_tanggal_ket
+# Contoh angkanya sekarang diisi kode menurut negara usaha. Di bahasa lain masih tertulis tetap: ganti angkanya dengan %1$s, lalu hapus barisnya.
+isian isi_salah
+isian lain_jumlah_contoh
+isian kurang_jumlah
+isian bersih_sebelum_contoh
+isian bahan_isi_contoh

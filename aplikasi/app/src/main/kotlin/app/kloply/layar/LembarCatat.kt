@@ -32,10 +32,12 @@ import androidx.compose.ui.unit.dp
 import app.kloply.PilihanCepat
 import app.kloply.R
 import app.kloply.mesin.NilaiHarga
+import app.kloply.mesin.angka
 import app.kloply.mesin.hurufKecil
 import app.kloply.mesin.nilaiHarga
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanTampil
+import app.kloply.mesin.setara
+import app.kloply.mesin.uang
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
@@ -100,7 +102,7 @@ fun LembarCatat(
                             Kurang.SATUAN -> R.string.kurang_satuan
                             Kurang.JUMLAH -> R.string.kurang_jumlah
                             Kurang.TOTAL -> R.string.kurang_total
-                        },
+                        }, angka(1.5),
                     ),
                     Modifier.fillMaxWidth().goyang(diminta).semantics { if (diminta) liveRegion = LiveRegionMode.Polite },
                     style = HurufKloply.kecil, color = if (diminta) w.sedangTeks else w.teks2, textAlign = TextAlign.Center,
@@ -108,7 +110,7 @@ fun LembarCatat(
             }
             val total = if (b.belanja) b.nilaiTotal else null
             TombolUtama(
-                if (total != null) stringResource(R.string.catat_simpan_total, rupiah(total)) else stringResource(R.string.umum_simpan),
+                if (total != null) stringResource(R.string.catat_simpan_total, uang(total)) else stringResource(R.string.umum_simpan),
                 Modifier.fillMaxWidth(), siap = kurang == null,
             ) { if (kurang == null) onSimpan() else diminta = true }
             if (!b.belanja && b.ubahId == null && untuk == null && !LokalSempit.current) {
@@ -130,7 +132,7 @@ fun LembarCatat(
         PengaturJumlah(b.jumlah, b.satuan, b::ubahJumlah)
         if (b.belanja) {
             IsianUang(
-                stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh), b.total, b::ubahTotal,
+                stringResource(R.string.belanja_total), stringResource(R.string.belanja_total_contoh, uang(setara(390_000))), b.total, b::ubahTotal,
                 Modifier.padding(top = 20.dp),
             )
             val lihat = remember { BringIntoViewRequester() }
@@ -181,14 +183,14 @@ private fun TanyaHarga(b: Borang, lihat: BringIntoViewRequester) {
     val jumlah = b.nilaiJumlah ?: return
     if (b.satuan.isEmpty()) return
     val lama = b.pilihan?.harga
-    val hargaLama = lama?.let { rupiah(it.roundToLong()) }.orEmpty()
+    val hargaLama = lama?.let { uang(it.roundToLong()) }.orEmpty()
     // Peringatan harga naik ada di paket Pro. Angka yang janggal tetap ditanyakan di semua paket.
     val hasil = nilaiHarga(total, jumlah, lama).let { if (it is NilaiHarga.Naik && LokalPaket.current?.langganan?.hak?.peringatanHarga == false) NilaiHarga.Wajar else it }
     // Pertanyaannya tidak boleh tersembunyi di bawah tombol simpan atau papan ketik.
     if (hasil != NilaiHarga.Wajar) LaunchedEffect(hasil) { withFrameNanos {}; lihat.bringIntoView() }
     Text(
         when (hasil) {
-            NilaiHarga.Wajar -> stringResource(R.string.harga_per, rupiah((total / jumlah).roundToLong()), satuanTampil(b.satuan))
+            NilaiHarga.Wajar -> stringResource(R.string.harga_per, uang((total / jumlah).roundToLong()), satuanTampil(b.satuan))
             is NilaiHarga.Naik -> stringResource(R.string.harga_naik, hasil.persen, hargaLama, satuanTampil(b.satuan))
             is NilaiHarga.Jauh ->
                 if (lama == null) stringResource(R.string.harga_kecil) else stringResource(R.string.harga_jauh, hargaLama, satuanTampil(b.satuan))
@@ -198,7 +200,7 @@ private fun TanyaHarga(b: Borang, lihat: BringIntoViewRequester) {
         color = if (hasil == NilaiHarga.Wajar) w.teks3 else w.sedangTeks,
     )
     (hasil as? NilaiHarga.Jauh)?.usul?.let { usul ->
-        TombolKedua(stringResource(R.string.harga_usul, rupiah(usul)), Modifier.padding(top = 8.dp)) { b.ubahTotal(rupiah(usul)) }
+        TombolKedua(stringResource(R.string.harga_usul, uang(usul)), Modifier.padding(top = 8.dp)) { b.ubahTotal(uang(usul)) }
     }
     if (hasil != NilaiHarga.Wajar) Spacer(Modifier.height(24.dp))
 }

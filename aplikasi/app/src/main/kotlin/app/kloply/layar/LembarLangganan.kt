@@ -34,8 +34,8 @@ import app.kloply.mesin.Berbayar
 import app.kloply.mesin.KabarPaket
 import app.kloply.mesin.Paket
 import app.kloply.mesin.StatusLangganan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalTahun
+import app.kloply.mesin.uang
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
@@ -221,7 +221,7 @@ fun LembarPantau(akses: AksesPaket, onTutup: () -> Unit, /** Pilihan sebelumnya 
         if (tampil.isEmpty()) TidakKetemu(Modifier.padding(vertical = 20.dp))
         Column(Modifier.padding(top = 8.dp)) {
             tampil.forEach { b ->
-                val keterangan = if (b.belanja > 0) stringResource(R.string.pantau_belanja, BULAN_RIWAYAT, rupiah(b.belanja.roundToLong())) else stringResource(R.string.pantau_tanpa)
+                val keterangan = if (b.belanja > 0) stringResource(R.string.pantau_belanja, BULAN_RIWAYAT, uang(b.belanja.roundToLong())) else stringResource(R.string.pantau_tanpa)
                 BarisCentang(nama[b.id].orEmpty(), keterangan, b.id in dipilih) { ya ->
                     when {
                         !ya -> { dipilih -= b.id; ditolak = 0 }

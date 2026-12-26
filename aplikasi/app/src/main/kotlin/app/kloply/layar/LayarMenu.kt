@@ -42,11 +42,10 @@ import app.kloply.DaftarMenu
 import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.R
-import app.kloply.tema.BarisSaring
-import app.kloply.tema.TombolTambah
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungUntung
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
+import app.kloply.tema.BarisSaring
 import app.kloply.tema.Bunyi
 import app.kloply.tema.ChipPilihan
 import app.kloply.tema.GambarKosong
@@ -57,6 +56,7 @@ import app.kloply.tema.JudulBagian
 import app.kloply.tema.Kloply
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
@@ -134,7 +134,7 @@ fun LayarMenu(
                 val isi = when {
                     i.ubahNama -> teks.getString(R.string.menu_diperbarui, baru.nama)
                     harga == null -> teks.getString(R.string.menu_harga_kosong)
-                    else -> teks.getString(R.string.menu_harga_jadi, baru.nama, rupiah(harga))
+                    else -> teks.getString(R.string.menu_harga_jadi, baru.nama, uang(harga))
                 }
                 kabari(isi, R.string.umum_urungkan) { daftar.taruh(lama) }
             }
@@ -240,7 +240,7 @@ private fun BarisMenu(m: Menu, modal: Modal, onBuka: () -> Unit) {
     val tumpuk = hurufBesar()
     val nilai: @Composable () -> Unit = {
         Text(
-            if (harga != null) rupiah(harga) else stringResource(R.string.menu_tanpa_harga),
+            if (harga != null) uang(harga) else stringResource(R.string.menu_tanpa_harga),
             style = if (harga != null) HurufKloply.angka else HurufKloply.kecil, color = if (harga != null) w.teks else w.teks3,
         )
     }
@@ -253,8 +253,8 @@ private fun BarisMenu(m: Menu, modal: Modal, onBuka: () -> Unit) {
             Text(
                 when (modal) {
                     is Modal.Ada ->
-                        if (harga == null) stringResource(R.string.menu_baris_modal, rupiah(modal.rp))
-                        else stringResource(R.string.menu_baris_persen, rupiah(modal.rp), hitungUntung(harga, modal.rp).persenModal)
+                        if (harga == null) stringResource(R.string.menu_baris_modal, uang(modal.rp))
+                        else stringResource(R.string.menu_baris_persen, uang(modal.rp), hitungUntung(harga, modal.rp).persenModal)
                     is Modal.HargaKurang -> stringResource(R.string.menu_harga_kurang)
                     Modal.BelumAda -> stringResource(R.string.menu_tanpa_resep)
                 },

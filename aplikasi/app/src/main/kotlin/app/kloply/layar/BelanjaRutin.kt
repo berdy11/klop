@@ -23,7 +23,7 @@ import app.kloply.BukuCatatan
 import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.satuanTampil
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianLangkah
@@ -79,9 +79,9 @@ fun LembarRutin(i: IsianRutin, rutin: List<RutinSiap>, hariIni: LocalDate, onTut
     Lembar(
         stringResource(R.string.rutin_judul), stringResource(R.string.rutin_ket), onTutup,
         kaki = {
-            Kurangnya(kurang?.let { stringResource(it) }, diminta)
+            Kurangnya(kurang?.let { stringResource(it, angka(1.5)) }, diminta)
             TombolUtama(
-                if (kurang == null) stringResource(R.string.catat_simpan_total, rupiah(dibeli.sumOf { i.total(it) ?: 0 })) else stringResource(R.string.umum_simpan),
+                if (kurang == null) stringResource(R.string.catat_simpan_total, uang(dibeli.sumOf { i.total(it) ?: 0 })) else stringResource(R.string.umum_simpan),
                 Modifier.fillMaxWidth(), siap = kurang == null,
             ) { if (kurang == null) onSimpan() else diminta = true }
         },
@@ -89,7 +89,7 @@ fun LembarRutin(i: IsianRutin, rutin: List<RutinSiap>, hariIni: LocalDate, onTut
         Column(Modifier.padding(top = 12.dp)) {
             rutin.forEach { r ->
                 val beli = i.dibeli(r)
-                BarisCentang(r.rutin.nama, if (beli) i.total(r)?.let(::rupiah) else stringResource(R.string.rutin_lewati), beli) { i.centang(r, it) }
+                BarisCentang(r.rutin.nama, if (beli) i.total(r)?.let(::uang) else stringResource(R.string.rutin_lewati), beli) { i.centang(r, it) }
                 AnimatedVisibility(beli) {
                     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         IsianLangkah(

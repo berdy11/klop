@@ -19,14 +19,15 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import app.kloply.tema.BatasUlang
-import app.kloply.tema.BentukRupiah
+import app.kloply.tema.BentukUang
+import app.kloply.mesin.negara
 import app.kloply.tema.Bunyi
 import app.kloply.tema.IsianKode
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.TombolUtama
-import app.kloply.tema.angkaUang
+import app.kloply.mesin.mentahUang
 import app.kloply.tema.GetarHp
 import app.kloply.tema.Rasa
 import app.kloply.tema.kerasDiHp
@@ -124,21 +125,21 @@ class UmpanTest {
     }
 
     @Test fun angkaUangMembuangYangBukanAngka() {
-        assertEquals("", angkaUang(""))
-        assertEquals("", angkaUang("banyak"))
-        assertEquals("0", angkaUang("000"))
-        assertEquals("5", angkaUang("05"))
-        assertEquals("3000", angkaUang("3000,"))
-        assertEquals("99999999999", angkaUang("999999999999999"))
+        assertEquals("", mentahUang(""))
+        assertEquals("", mentahUang("banyak"))
+        assertEquals("0", mentahUang("000"))
+        assertEquals("5", mentahUang("05"))
+        assertEquals("3000", mentahUang("3000,"))
+        assertEquals("99999999999", mentahUang("999999999999999"))
     }
 
     @Test fun letakKursorCocokDenganAngkanya() {
         listOf("0", "7", "300", "3000", "12345", "1250000", "99999999999").forEach { angka ->
-            val t = BentukRupiah.filter(AnnotatedString(angka))
+            val t = BentukUang(negara).filter(AnnotatedString(angka))
             for (i in 0..angka.length) assertEquals(i, t.offsetMapping.transformedToOriginal(t.offsetMapping.originalToTransformed(i)), "$angka di $i")
             for (i in 0..t.text.length) assertTrue(t.offsetMapping.transformedToOriginal(i) in 0..angka.length)
         }
-        assertEquals("", BentukRupiah.filter(AnnotatedString("")).text.text)
+        assertEquals("", BentukUang(negara).filter(AnnotatedString("")).text.text)
     }
 
     @Test fun setiapKotakKodeBernadaLebihTinggi() {

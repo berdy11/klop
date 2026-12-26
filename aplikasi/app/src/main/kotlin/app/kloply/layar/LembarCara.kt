@@ -27,7 +27,7 @@ import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.persen
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.satuanTampil
 import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
@@ -83,17 +83,17 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
         }
         val harga = h.hargaRata
         if (harga != null) {
-            val per = stringResource(R.string.cara_harga, rupiah(harga.roundToLong()), satuanTampil(s))
+            val per = stringResource(R.string.cara_harga, uang(harga.roundToLong()), satuanTampil(s))
             Langkah(stringResource(R.string.cara_rupiah), stringResource(R.string.cara_rupiah_ket, per)) {
                 Baris(
                     "", stringResource(R.string.beranda_belum),
                     if (kurang) stringResource(R.string.cara_kurang_ket) else stringResource(R.string.cara_kali_harga, jumlah(h.belumJelas, s), per),
-                    rupiah(h.belumJelasRp ?: 0),
+                    uang(h.belumJelasRp ?: 0),
                 )
                 if (p.terbuang > 0) {
-                    Baris("+", stringResource(R.string.cara_terbuang), stringResource(R.string.cara_kali_harga, jumlah(p.terbuang, s), per), rupiah(h.sudahJelasRp ?: 0))
+                    Baris("+", stringResource(R.string.cara_terbuang), stringResource(R.string.cara_kali_harga, jumlah(p.terbuang, s), per), uang(h.sudahJelasRp ?: 0))
                 }
-                Baris("=", stringResource(R.string.rincian_hilang), null, rupiah(h.hilangRp ?: 0), hasil = true)
+                Baris("=", stringResource(R.string.rincian_hilang), null, uang(h.hilangRp ?: 0), hasil = true)
             }
         }
     }
@@ -104,15 +104,15 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
 fun LembarCaraSemua(l: Laporan, onTutup: () -> Unit) {
     val w = Kloply.warna
     val s = l.sendiri
-    fun nilai(isi: (BarisBahan) -> Double) = rupiah(l.bahan.sumOf { isi(it) * (it.hasil.hargaRata ?: 0.0) }.roundToLong())
+    fun nilai(isi: (BarisBahan) -> Double) = uang(l.bahan.sumOf { isi(it) * (it.hasil.hargaRata ?: 0.0) }.roundToLong())
     Lembar(
         stringResource(R.string.cara_judul), stringResource(R.string.cara_semua, l.rentang), onTutup,
         kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
     ) {
         Langkah(stringResource(R.string.rincian_hilang), null, garis = false) {
-            Baris("", stringResource(R.string.beranda_jelas), stringResource(R.string.cara_semua_jelas), rupiah(l.sudahJelasRp))
-            Baris("+", stringResource(R.string.beranda_belum), stringResource(R.string.cara_semua_belum), rupiah(l.belumJelasRp))
-            Baris("=", stringResource(R.string.rincian_hilang), null, rupiah(l.hilangRp), hasil = true)
+            Baris("", stringResource(R.string.beranda_jelas), stringResource(R.string.cara_semua_jelas), uang(l.sudahJelasRp))
+            Baris("+", stringResource(R.string.beranda_belum), stringResource(R.string.cara_semua_belum), uang(l.belumJelasRp))
+            Baris("=", stringResource(R.string.rincian_hilang), null, uang(l.hilangRp), hasil = true)
         }
         Langkah(stringResource(R.string.cara_banding), null) {
             Baris("", stringResource(R.string.cara_modal), stringResource(R.string.cara_modal_ket), nilai { it.periode.seharusnya })

@@ -28,9 +28,9 @@ import app.kloply.mesin.jam
 import app.kloply.mesin.jumlahBaca
 import app.kloply.mesin.persen
 import app.kloply.mesin.ribuan
-import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalHitung
 import app.kloply.mesin.tanggalRentang
+import app.kloply.mesin.uang
 import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.JudulBagian
@@ -105,7 +105,7 @@ private fun BarisHasil(m: Menu, modal: Modal) {
     val w = Kloply.warna
     val tumpuk = hurufBesar()
     val nilai = when (modal) {
-        is Modal.Ada -> rupiah(modal.rp)
+        is Modal.Ada -> uang(modal.rp)
         is Modal.HargaKurang -> teksBanyak(R.plurals.hasil_harga_kurang, modal.bahan.size)
         Modal.BelumAda -> stringResource(R.string.hasil_belum_resep)
     }

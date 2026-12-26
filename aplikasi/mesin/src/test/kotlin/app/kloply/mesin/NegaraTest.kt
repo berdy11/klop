@@ -129,10 +129,10 @@ class NegaraTest {
             Triple("VN", "cà phê sữa 32 ly 800.000đ", "Cà phê sữa" to 32L), Triple("TH", "ลาเต้ 12 แก้ว 660 บาท", "ลาเต้" to 12L), Triple("TR", "Latte 12 bardak 1.080 TL", "Latte" to 12L),
             Triple("SA", "لاتيه ١٢ ٢١٦ ر.س", "لاتيه" to 12L), Triple("ZA", "Latte 12 R540", "Latte" to 12L), Triple("ID", "latte 18 324.000", "Latte" to 18L),
         ).forEach { (kode, tulisan, hasil) ->
-            val j = pada(kode) { satuMenu(tulisan) }
+            val j = pada(kode) { satuMenu(angkaLatin(tulisan)) }
             assertEquals(hasil, j?.let { it.nama to it.jumlah }, "$kode $tulisan")
         }
-        listOf("BR" to "Pix 300", "TR" to "Toplam 120", "TH" to "รวม 120", "US" to "Tax 12.40", "SA" to "المجموع 120", "MX" to "Efectivo 1,200").forEach { (kode, tulisan) -> assertNull(pada(kode) { satuMenu(tulisan) }, "$kode $tulisan") }
+        listOf("BR" to "Pix 300", "TR" to "Toplam 120", "TH" to "รวม 120", "US" to "Tax 12.40", "SA" to "المجموع 120", "MX" to "Efectivo 1,200").forEach { (kode, tulisan) -> assertNull(pada(kode) { satuMenu(angkaLatin(tulisan)) }, "$kode $tulisan") }
     }
 
     private fun kasir(kode: String, teks: String) = pada(kode) { assertNotNull(kenaliLaporan(bacaBerkas(teks.trimIndent().toByteArray()))).baca(hari) }

@@ -32,7 +32,7 @@ private fun pengaturBahasa(konteks: Context): LocaleManager? =
  * Bahasa HP menurut urutannya. Sejak Android 13 `Resources.getSystem()` ikut berganti bila aplikasinya punya bahasa sendiri, jadi yang
  * ditanya pengaturnya. Sebelum itu selalu bahasa HP, dan ikut diperbarui saat diganti selagi aplikasinya hidup.
  */
-private fun bahasaHp(konteks: Context): List<Locale> {
+internal fun bahasaHp(konteks: Context): List<Locale> {
     val sistem = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runCatching { pengaturBahasa(konteks)?.systemLocales }.getOrNull() else null
     return (sistem?.takeIf { !it.isEmpty } ?: Resources.getSystem().configuration.locales).daftar()
 }
@@ -69,6 +69,7 @@ fun aturanBahasa(b: Bahasa) = Configuration().apply {
 /** Teks untuk yang berjalan di luar layar, misalnya notifikasi. Prosesnya bisa baru saja lahir, jadi [bahasa] ikut dipasang. */
 fun teksBerbahasa(konteks: Context): Resources {
     bahasa = bahasaAplikasi(konteks)
+    pasangNegara(konteks)
     return konteks.createConfigurationContext(aturanBahasa(bahasa)).resources
 }
 
@@ -111,5 +112,6 @@ fun teksBanyak(@PluralsRes id: Int, banyak: Int, vararg lain: Any): String = plu
 
 fun Resources.teksBanyak(@PluralsRes id: Int, banyak: Int, vararg lain: Any): String = getQuantityString(id, banyak, banyak, *lain)
 
+/** Banyaknya yang asli yang memilih bentuk katanya: Arab membedakan 3, 11, dan 100. */
 @Composable
-fun teksPorsi(n: Long): String = pluralStringResource(R.plurals.jual_porsi, if (n == 1L) 1 else 2, ribuan(n))
+fun teksPorsi(n: Long): String = pluralStringResource(R.plurals.jual_porsi, n.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(), ribuan(n))

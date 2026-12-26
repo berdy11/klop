@@ -52,7 +52,7 @@ import app.kloply.mesin.BagianHari
 import app.kloply.mesin.Bahasa
 import app.kloply.mesin.bagianHari
 import app.kloply.mesin.bahasa
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uangRingkas
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.hurufBesar
@@ -198,8 +198,8 @@ private fun Banding(beda: Long, contoh: Boolean) {
         }
         Text(
             when {
-                beda < 0 -> stringResource(if (contoh) R.string.beranda_turun else R.string.lapor_turun, rupiah(abs(beda)))
-                beda > 0 -> stringResource(if (contoh) R.string.beranda_naik else R.string.lapor_naik, rupiah(beda))
+                beda < 0 -> stringResource(if (contoh) R.string.beranda_turun else R.string.lapor_turun, uangRingkas(abs(beda)))
+                beda > 0 -> stringResource(if (contoh) R.string.beranda_naik else R.string.lapor_naik, uangRingkas(beda))
                 else -> stringResource(if (contoh) R.string.beranda_tetap else R.string.lapor_tetap)
             },
             style = HurufKloply.kecil, color = w.kepalaTeks2,

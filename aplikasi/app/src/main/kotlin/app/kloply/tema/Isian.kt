@@ -66,11 +66,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.R
+import app.kloply.mesin.Negara
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.bacaRupiah
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.ketikUang
+import app.kloply.mesin.mentahUang
+import app.kloply.mesin.negara
 import app.kloply.mesin.satuanTampil
+import app.kloply.mesin.tampilUang
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -348,8 +351,8 @@ fun IsianCatatan(label: String, contoh: String, teks: String, onUbah: (String) -
 }
 
 /**
- * Isian harga: mengetik 3000 langsung tertulis "Rp3.000" (keputusan pemilik, 24 Des 2026). Yang dikirim ke [onUbah] hanya
- * angkanya. "38rb" atau "Rp38.000" yang ditempel ikut dibaca.
+ * Isian harga: mengetik 3000 langsung tertulis "Rp3.000" (keputusan pemilik, 24 Des 2026), dan 4.50 tertulis "$4.50". Yang dikirim ke
+ * [onUbah] hanya angkanya. "38rb" atau "$1,200.00" yang ditempel ikut dibaca.
  */
 @Composable
 fun IsianUang(
@@ -362,7 +365,8 @@ fun IsianUang(
     terakhir: Boolean = true,
 ) {
     val w = Kloply.warna
-    val angka = angkaUang(teks)
+    val angka = mentahUang(teks)
+    var lewatRibuan by remember { mutableStateOf(false) }
     var fokus by remember { mutableStateOf(false) }
     var isian by remember { mutableStateOf(TextFieldValue(angka, TextRange(angka.length))) }
     if (isian.text != angka) isian = TextFieldValue(angka, TextRange(angka.length))
@@ -373,35 +377,26 @@ fun IsianUang(
         BasicTextField(
             isian,
             { baru ->
-                val bersih = angkaUang(baru.text)
-                // Kursornya tetap di depan angka yang sama.
-                val sisa = baru.text.substring(baru.selection.end).count { it in '0'..'9' }
-                isian = if (bersih == baru.text) baru else TextFieldValue(bersih, TextRange((bersih.length - sisa).coerceAtLeast(0)))
-                if (bersih != angka) onUbah(bersih)
+                val k = ketikUang(angka, baru.text, baru.selection.end, lewatRibuan)
+                lewatRibuan = k.lewatRibuan
+                isian = if (k.teks == baru.text) baru else TextFieldValue(k.teks, TextRange(k.kursor))
+                if (k.teks != angka) onUbah(k.teks)
             },
             Modifier.onFocusChanged { fokus = it.isFocused }.kotakIsian(fokus).semantics { contentDescription = namaBaca },
             textStyle = HurufKloply.isi.copy(color = w.teks), singleLine = true, cursorBrush = SolidColor(w.aksen),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next),
-            visualTransformation = BentukRupiah,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (negara.mataUang.desimal > 0) KeyboardType.Decimal else KeyboardType.Number, imeAction = if (terakhir) ImeAction.Done else ImeAction.Next,
+            ),
+            visualTransformation = BentukUang(negara),
             decorationBox = { IsiKotak(contoh.takeIf { angka.isEmpty() }, it) },
         )
     }
 }
 
-/** Angkanya saja, paling banyak sebelas, tanpa nol di depan. */
-internal fun angkaUang(teks: String): String {
-    val angka = if (teks.all { it in '0'..'9' }) teks else bacaRupiah(teks)?.toString() ?: teks.filter { it in '0'..'9' }
-    return angka.trimStart('0').ifEmpty { angka.take(1) }.take(11)
-}
-
-/** Menulis "Rp" dan titik ribuan di layar tanpa mengubah angka yang diketik. */
-internal object BentukRupiah : VisualTransformation {
+/** Menulis lambang uang dan pemisah ribuan di layar tanpa mengubah angka yang diketik. */
+internal data class BentukUang(private val g: Negara) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
-        val nilai = text.text.toLongOrNull() ?: return TransformedText(text, OffsetMapping.Identity)
-        val hasil = rupiah(nilai)
-        val letak = hasil.indices.filter { hasil[it] in '0'..'9' }
-        // Angka yang tertulis harus sebanyak yang diketik; kalau tidak, letak kursornya meleset.
-        if (letak.size != text.length) return TransformedText(text, OffsetMapping.Identity)
+        val (hasil, letak) = tampilUang(text.text, g)?.let { it.teks to it.letak } ?: return TransformedText(text, OffsetMapping.Identity)
         return TransformedText(
             AnnotatedString(hasil),
             object : OffsetMapping {

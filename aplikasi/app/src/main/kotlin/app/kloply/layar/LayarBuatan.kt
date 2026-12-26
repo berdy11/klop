@@ -35,7 +35,7 @@ import app.kloply.mesin.Modal
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.rupiah
+import app.kloply.mesin.uang
 import app.kloply.mesin.satuanTampil
 import app.kloply.teksBanyak
 import app.kloply.tema.BilahSub
@@ -56,7 +56,7 @@ import kotlin.math.roundToLong
 internal fun ketBuatan(b: Bahan, harga: Double?): String = when {
     b.buatan?.lengkap != true -> stringResource(R.string.buatan_lengkapi)
     harga == null -> stringResource(R.string.buatan_tanpa_harga)
-    else -> stringResource(R.string.buatan_harga, stringResource(R.string.harga_per, rupiah(harga.roundToLong()), satuanTampil(b.kemasan)))
+    else -> stringResource(R.string.buatan_harga, stringResource(R.string.harga_per, uang(harga.roundToLong()), satuanTampil(b.kemasan)))
 }
 
 /**
@@ -87,7 +87,7 @@ fun LayarBuatan(daftar: DaftarMenu, bahanId: String, pesan: SnackbarHostState, o
                 KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
             )
             Text(
-                stringResource(if (salah) R.string.isi_salah else R.string.buatan_hasil_ket), Modifier.padding(top = 8.dp),
+                stringResource(if (salah) R.string.isi_salah else R.string.buatan_hasil_ket, angka(1.5)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.kecil, color = if (salah) w.sedangTeks else w.teks3,
             )
             DaftarTakaran(
@@ -104,7 +104,7 @@ fun LayarBuatan(daftar: DaftarMenu, bahanId: String, pesan: SnackbarHostState, o
                     modal is Modal.HargaKurang -> teksBanyak(R.plurals.resep_harga_kurang, modal.bahan.size)
                     modal == Modal.BelumAda -> stringResource(R.string.resep_belum_diisi)
                     !buatan.lengkap || harga == null -> stringResource(R.string.buatan_hasil_kurang, satuanTampil(b.takar, 2.0))
-                    else -> stringResource(R.string.buatan_modal, stringResource(R.string.harga_per, rupiah(harga.roundToLong()), satuanTampil(b.kemasan)))
+                    else -> stringResource(R.string.buatan_modal, stringResource(R.string.harga_per, uang(harga.roundToLong()), satuanTampil(b.kemasan)))
                 },
                 Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center,
             )
@@ -124,9 +124,9 @@ internal fun LembarBuatan(b: Bahan, daftar: DaftarMenu, onTutup: () -> Unit, onU
     ) {
         if (modal is Modal.Ada) {
             Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), rupiah(r.nilaiRp)) }
-                BarisModal(stringResource(R.string.buatan_sekali), null, rupiah(modal.rp))
-                daftar.hargaKemasan(b)?.takeIf { buatan.lengkap }?.let { BarisModal(stringResource(R.string.buatan_per, satuanTampil(b.kemasan)), null, rupiah(it.roundToLong())) }
+                modal.rincian.forEach { r -> BarisModal(r.nama, jumlah(r.jumlah, r.satuan), uang(r.nilaiRp)) }
+                BarisModal(stringResource(R.string.buatan_sekali), null, uang(modal.rp))
+                daftar.hargaKemasan(b)?.takeIf { buatan.lengkap }?.let { BarisModal(stringResource(R.string.buatan_per, satuanTampil(b.kemasan)), null, uang(it.roundToLong())) }
             }
         } else if (modal is Modal.HargaKurang) {
             Text(

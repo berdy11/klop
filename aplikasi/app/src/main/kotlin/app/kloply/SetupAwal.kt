@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.kloply.mesin.Negara
 import app.kloply.mesin.Modal
 import java.time.Instant
 import java.time.LocalTime
@@ -31,8 +32,12 @@ enum class LangkahSetup {
  * Isian persiapan. Setiap ketikan langsung tersimpan, jadi persiapannya bisa ditunda dan dilanjutkan
  * dari tempat yang sama (butir 56).
  */
-class SetupAwal(private val simpanan: SimpananDraf) {
+class SetupAwal(private val simpanan: SimpananDraf, /** Kode negara menurut HP ini, untuk usaha yang baru dibuat. */ private val tebakan: () -> String? = { null }) {
     private var isi by mutableStateOf(simpanan.baca())
+
+    init {
+        app.kloply.mesin.negara = negaraDari(isi)
+    }
 
     /** Semua isian, untuk dicadangkan. */
     val semua: Map<String, String> get() = isi
@@ -43,7 +48,16 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         if (jadi == isi) return
         isi = jadi
         simpanan.tulis(jadi)
+        app.kloply.mesin.negara = negaraDari(jadi)
     }
+
+    /** Menentukan mata uang, tanda baca angka, dan jamnya. Menggantinya lewat [gantiNegara], yang menjaga uang lama. */
+    var negara: Negara
+        get() = negaraDari(isi)
+        internal set(v) {
+            tulis(KUNCI_NEGARA, v.kode)
+            app.kloply.mesin.negara = v
+        }
 
     private fun tulis(kunci: String, nilai: String?) {
         isi = if (nilai.isNullOrEmpty()) isi - kunci else isi + (kunci to nilai)
@@ -125,7 +139,14 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         if (u.buku.isi.isNotEmpty() || u.jual.isi.isNotEmpty() || u.riwayat.isi.isNotEmpty() || u.daftar.semuaMenu.any { !it.contoh }) {
             kenal = true
             selesai = true
+            return
         }
+        // Hanya untuk usaha yang benar-benar baru; yang lama tetap rupiah walau HP-nya sedang di luar negeri.
+        if (isi.keys.none { it != "kenal" && it != KUNCI_NEGARA }) tebakNegara()
+    }
+
+    private fun tebakNegara() {
+        if (isi[KUNCI_NEGARA] == null) tebakan()?.let(Negara::dari)?.let { negara = it }
     }
 
     /**

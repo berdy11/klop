@@ -37,6 +37,7 @@ import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.ribuan
 import app.kloply.mesin.satuanBaku
 import app.kloply.mesin.satuanSah
 import app.kloply.mesin.satuanTampil
@@ -81,7 +82,7 @@ internal fun TakaranUntuk(menu: Menu, tampak: Boolean, onHasil: (Double?) -> Uni
                 { isian = it; onHasil(bacaAngka(it)?.takeIf { v -> v > 0 } ?: 0.0) }, papanAngka(true), Modifier,
             )
             Text(
-                stringResource(if (isian.isNotBlank() && nilai == null) R.string.isi_salah else R.string.resep_hasil_ket), Modifier.padding(top = 8.dp),
+                stringResource(if (isian.isNotBlank() && nilai == null) R.string.isi_salah else R.string.resep_hasil_ket, angka(1.5)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.kecil, color = if (isian.isNotBlank() && nilai == null) Kloply.warna.sedangTeks else Kloply.warna.teks3,
             )
         }
@@ -221,7 +222,7 @@ internal fun HasilBersih(isian: IsianHarga) {
     JudulIsian(stringResource(R.string.bersih_judul))
     Text(stringResource(R.string.bersih_ket), style = HurufKloply.kecil, color = w.teks2)
     DuaKolom(Modifier.padding(top = 12.dp)) { m ->
-        IsianTeks(stringResource(R.string.bersih_sebelum), stringResource(R.string.bersih_sebelum_contoh), isian.sebelum, { isian.sebelum = it }, papanAngka(false), m)
+        IsianTeks(stringResource(R.string.bersih_sebelum), stringResource(R.string.bersih_sebelum_contoh, ribuan(1_000)), isian.sebelum, { isian.sebelum = it }, papanAngka(false), m)
         IsianTeks(stringResource(R.string.bersih_sesudah), stringResource(R.string.bersih_sesudah_contoh), isian.sesudah, { isian.sesudah = it }, papanAngka(true), m)
     }
     isian.hasilTimbang?.let {

@@ -9,12 +9,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
-import app.kloply.mesin.Bahasa
+import app.kloply.mesin.Negara
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
-import app.kloply.mesin.bahasa
 import app.kloply.mesin.kunciKasir
+import app.kloply.mesin.negara
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalJual
 import java.time.Instant
@@ -160,7 +160,7 @@ class BukuPenjualan(
         padanan.forEach { ingatan[it.kunci] = it }
     }
 
-    private var draf by mutableStateOf(kiniBahasanya(simpananDraf.baca()))
+    private var draf by mutableStateOf(menurutNegara(simpananDraf.baca()))
 
     fun pernah(menuId: String) = daftar.any { p -> p.isi.any { it.menuId == menuId } }
 
@@ -188,9 +188,16 @@ class BukuPenjualan(
             emptyMap()
         } else {
             i.teks.mapKeys { MENU + it.key } + listOfNotNull(
-                "dari" to i.rentang.dari.toString(), "sampai" to i.rentang.sampai.toString(), ("bahasa" to bahasa.kode).takeIf { bahasa != Bahasa.ID },
+                "dari" to i.rentang.dari.toString(), "sampai" to i.rentang.sampai.toString(), ("negara" to negara.kode).takeIf { negara != Negara.INDONESIA },
             )
         }
+        simpananDraf.tulis(draf)
+    }
+
+    /** Setelah negaranya diganti, angka yang sudah diketik ditulis dengan tanda bacanya yang baru. */
+    fun tulisUlangDraf() {
+        if (draf.isEmpty()) return
+        draf = menurutNegara(draf) - "bahasa" - "negara" + listOfNotNull(("negara" to negara.kode).takeIf { negara != Negara.INDONESIA })
         simpananDraf.tulis(draf)
     }
 
@@ -281,10 +288,11 @@ class BukuPenjualan(
     private companion object {
         const val MENU = "menu:"
 
-        /** "1.250" yang diketik dalam bahasa Indonesia menjadi "1,250" setelah aplikasinya berbahasa Inggris, dan sebaliknya. */
-        fun kiniBahasanya(isi: Map<String, String>): Map<String, String> {
-            val lama = Bahasa.entries.find { it.kode == isi["bahasa"] } ?: Bahasa.ID
-            if (lama == bahasa) return isi
+        /** "1.250" yang diketik saat negaranya Indonesia menjadi "1,250" setelah negaranya diganti ke Amerika, dan sebaliknya. */
+        fun menurutNegara(isi: Map<String, String>): Map<String, String> {
+            // Versi lama mengikuti bahasa, dan bahasa lain saat itu hanya Inggris.
+            val lama = Negara.dari(isi["negara"] ?: "US".takeIf { "bahasa" in isi }) ?: Negara.INDONESIA
+            if (lama == negara) return isi
             return isi.mapValues { (k, v) -> if (k.startsWith(MENU)) bacaAngka(v, lama)?.let { angka(it) } ?: v else v }
         }
     }

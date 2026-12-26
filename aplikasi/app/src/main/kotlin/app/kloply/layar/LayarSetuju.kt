@@ -227,7 +227,7 @@ private fun LembarBetulkan(
         ).joinToString("\n").ifEmpty { null },
         onTutup,
         kaki = {
-            Kurangnya(if (x == null) stringResource(if (teks.isBlank()) R.string.setuju_isi_angka else R.string.isi_salah) else null, diminta)
+            Kurangnya(if (x == null) stringResource(if (teks.isBlank()) R.string.setuju_isi_angka else R.string.isi_salah, angka(1.5)) else null, diminta)
             TombolUtama(stringResource(R.string.setuju_pakai), Modifier.fillMaxWidth(), siap = x != null) { if (x == null) diminta = true else onSimpan(x) }
             if (lama != null) {
                 TombolKedua(

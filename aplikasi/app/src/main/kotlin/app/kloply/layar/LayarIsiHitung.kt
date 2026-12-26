@@ -345,7 +345,7 @@ private fun Petunjuk(b: BahanHitung, nilai: Double?, salah: Boolean, catatan: St
     val w = Kloply.warna
     val janggal = nilai != null && terlaluBanyak(nilai, b.hitunganLalu)
     val teks = when {
-        salah -> stringResource(R.string.isi_salah)
+        salah -> stringResource(R.string.isi_salah, angka(1.5))
         janggal -> stringResource(R.string.isi_yakin, jumlahKemasan(nilai, b), jumlahKemasan(b.hitunganLalu ?: 0.0, b))
         catatan != null -> catatan
         nilai == null -> stringResource(R.string.isi_ketuk)
@@ -473,7 +473,7 @@ private fun TempatLain(b: BahanHitung, disini: Double, onTutup: () -> Unit, onTa
             KeyboardOptions(imeAction = ImeAction.Next), Modifier.padding(top = 20.dp),
         )
         IsianTeks(
-            stringResource(R.string.lain_jumlah, satuanTampil(b.kemasan, 2.0)), stringResource(R.string.lain_jumlah_contoh), jumlah, { jumlah = it },
+            stringResource(R.string.lain_jumlah, satuanTampil(b.kemasan, 2.0)), stringResource(R.string.lain_jumlah_contoh, angka(1.5)), jumlah, { jumlah = it },
             KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
         )
         if (nilai == null) {

@@ -31,6 +31,7 @@ import app.kloply.R
 import app.kloply.UjiTakar
 import app.kloply.mesin.SAMPEL_CEPAT
 import app.kloply.mesin.SAMPEL_LENGKAP
+import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rataTakar
@@ -101,7 +102,7 @@ fun LembarUji(i: IsianUji, bahan: Bahan, menu: List<Menu>, onTutup: () -> Unit, 
                     style = HurufKloply.kecil, color = w.teks,
                 )
             } else {
-                Kurangnya(stringResource(if (m == null) R.string.uji_kurang_menu else if (salah != null) R.string.isi_salah else R.string.uji_kurang), diminta)
+                Kurangnya(stringResource(if (m == null) R.string.uji_kurang_menu else if (salah != null) R.string.isi_salah else R.string.uji_kurang, angka(1.5)), diminta)
             }
             TombolUtama(stringResource(R.string.umum_simpan), Modifier.fillMaxWidth(), siap = hasil != null && m != null) {
                 if (m != null && i.cukup) onSimpan(m, resep) else diminta = true

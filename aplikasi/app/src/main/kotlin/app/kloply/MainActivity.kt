@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
         val setelan = Setelan(DrafHp(applicationContext, "setelan"))
         pindahkanPilihanLama(setelan)
+        pasangNegara(applicationContext)
         listOf(Pengingat(applicationContext).kanal, KabarLink(applicationContext, null).kanal).forEach(Kanal::segarkan)
         pemutar = PemutarBunyi(applicationContext) { setelan.suara }
         tampilkan(setelan, pemutar::putar) { AplikasiKloply(setelan, titipan = titipan) }
