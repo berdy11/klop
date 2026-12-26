@@ -54,6 +54,9 @@ internal class ServerTiruan : Sambungan {
     /** Dijalankan tepat sebelum permintaan dengan nama ini dijawab. */
     val sebelum = mutableMapOf<String, () -> Unit>()
 
+    /** Jawaban server/baca. */
+    var bacaPenjualan: (JSONObject) -> Jawaban = { Jawaban(503, """{"galat":"belum_siap"}""") }
+
     /** Menahan semua jawaban sampai diselesaikan. */
     var tahan: CompletableDeferred<Unit>? = null
 
@@ -127,6 +130,7 @@ internal class ServerTiruan : Sambungan {
             KOSONG
         }
         "kejadian_kirim" -> kirim(tempat(o.getString("usaha")), o.getJSONArray("daftar"), saya)
+        "baca-penjualan" -> bacaPenjualan(o)
         "akun_hapus" -> { tempat.removeAll { it.pemilik == saya }; tempat.forEach { it.anggota.remove(saya) }; KOSONG }
         "undangan_buat" -> milik(o, saya) { t ->
             if (!t.buka(o.getString("cabang"))) tolak("cabang tidak ada") else {

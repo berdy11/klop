@@ -40,7 +40,7 @@ class SambunganHttp(
             try {
                 s.requestMethod = metode
                 s.connectTimeout = 15_000 // [D]
-                s.readTimeout = 30_000 // [D]
+                s.readTimeout = if (jalur == BantuanBaca.JALUR) 145_000 else 30_000 // [D]; AI dihentikan server setelah 120 detik
                 s.setRequestProperty("apikey", kunci)
                 s.setRequestProperty("Accept", "application/json")
                 if (token != null) s.setRequestProperty("Authorization", "Bearer $token")

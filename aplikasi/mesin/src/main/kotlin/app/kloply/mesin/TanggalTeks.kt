@@ -58,6 +58,10 @@ fun cariTanggal(teks: String, bulanDulu: Boolean = false, hariIni: LocalDate? = 
 
 private fun MatchResult.angka(i: Int): Int? = groupValues[i].toIntOrNull()
 
+/** Bulan yang disebut di sebuah judul, misalnya "Rekap Desember". */
+internal fun bulanDi(teks: String): Int? =
+    Regex("(?<![a-z])$NAMA_BULAN", RegexOption.IGNORE_CASE).find(teks)?.let { BULAN_BACA.getValue(it.groupValues[1].take(3).lowercase()) }
+
 /** Laporan yang menulis bulan di depan ketahuan dari angka keduanya yang lebih dari 12. */
 internal fun bulanDulu(contoh: Iterable<String>): Boolean {
     var ya = false

@@ -16,6 +16,8 @@ sealed interface Ragu {
     data object KurangJelas : Ragu
     /** Nama menunya terbaca, angkanya tidak. Jumlahnya 0 sampai diisi. */
     data object TakTerbaca : Ragu
+    /** Ditulis AI, tetapi tidak ketemu di laporan aslinya. */
+    data object TakCocok : Ragu
 }
 
 /** Satu menu yang terbaca. [tanggal] null bila tidak tertulis. [kembali]: porsi yang dibatalkan atau uangnya dikembalikan. */
@@ -33,6 +35,8 @@ data class JualTerbaca(
     val catatan: String = "",
     /** Letak barisnya di foto. */
     val letak: Letak? = null,
+    /** Tulisan aslinya, untuk dibandingkan. */
+    val asal: String = "",
 )
 
 /** [sisa]: baris yang tidak dibaca sebagai penjualan. Selalu ditampilkan, tidak pernah dibuang diam-diam. */
@@ -103,7 +107,7 @@ fun bacaRekap(teks: String, hariIni: LocalDate): HasilBaca {
 }
 
 /** Emoji, tanda tebal WhatsApp, serta jam dan nama pengirim di pesan yang disalin tidak ikut dibaca. */
-private fun bersihkan(l: String): String = buildString {
+internal fun bersihkan(l: String): String = buildString {
     POLA_PENGIRIM.replace(l, "").codePoints().forEach { c ->
         val jenis = Character.getType(c).toByte()
         when {

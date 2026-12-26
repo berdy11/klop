@@ -1039,8 +1039,8 @@
     <string name="impor_ragu_dua">Ada dua angka di baris ini. Yang dipakai %1$s.</string>
     <string name="impor_ragu_bulat">Tertulis %1$s, dibulatkan jadi %2$s</string>
     <string name="impor_ragu_jumlah">Tertulis lebih dari sekali, dijumlahkan jadi %1$s</string>
-    <string name="impor_ragu_samar">Angkanya kurang jelas di foto</string>
-    <string name="impor_ragu_kosong">Angkanya tidak terbaca di foto</string>
+    <string name="impor_ragu_samar">Angkanya kurang jelas</string>
+    <string name="impor_ragu_kosong">Angkanya tidak terbaca</string>
     <string name="impor_bentrok_ket">Catatan yang diganti dihapus, supaya tanggal yang sama tidak terhitung dua kali.</string>
     <string name="impor_lewati">Lewati tanggal itu</string>
     <string name="impor_tersimpan">Penjualan %1$s tersimpan, %2$s porsi</string>
@@ -1058,8 +1058,40 @@
         <item quantity="other">%1$d hari</item>
     </plurals>
     <string name="impor_lihat_hari">Ketuk satu tanggal untuk melihat atau mengubahnya.</string>
-    <string name="impor_gagal_pdf">File PDF belum bisa dibaca</string>
-    <string name="impor_gagal_pdf_ket">Buka lagi laporannya di aplikasi kasir, lalu unduh sebagai Excel atau CSV.</string>
+    <!-- Dibaca AI lewat server (server/baca). Persetujuannya harus menyebut apa yang dikirim dan ke mana. -->
+    <string name="bantu_baca">Baca lewat internet</string>
+    <string name="bantu_judul">Baca laporan lewat internet?</string>
+    <string name="bantu_ket">Laporan yang bentuknya belum dikenal HP ini dikirim ke AI dari OpenAI untuk dibaca. Hasilnya tetap kamu periksa sebelum disimpan.</string>
+    <string name="bantu_isi_file">Dari file dan catatan, nomor telepon, email, dan kolom nama orang dibuang dulu.</string>
+    <string name="bantu_isi_foto">Foto dikirim utuh, termasuk nama orang yang terlihat di dalamnya.</string>
+    <string name="bantu_isi_simpan">OpenAI bisa menyimpannya paling lama 30 hari untuk mencegah penyalahgunaan, dan tidak memakainya untuk melatih AI. Server Kloply tidak menyimpan isinya.</string>
+    <string name="bantu_isi_berikutnya">Setelah kamu setuju, laporan lain yang sulit dibaca langsung dikirim juga. Bisa dimatikan di tab Lainnya.</string>
+    <string name="bantu_contoh">Yang dikirim, misalnya:</string>
+    <string name="bantu_setuju_baca">Setuju dan baca</string>
+    <string name="bantu_setuju">Setuju</string>
+    <string name="bantu_masuk">Masuk dengan akun dulu. Laporanmu tetap terbuka.</string>
+    <string name="bantu_membaca">Membaca laporanmu lewat internet</string>
+    <string name="bantu_membaca_ket">Setelah ini kamu periksa dulu hasilnya.</string>
+    <string name="bantu_lambat">Masih dibaca. Laporan yang panjang butuh waktu lebih lama.</string>
+    <string name="bantu_foto_dulu">Dibaca di HP ini dulu.</string>
+    <string name="bantu_banding">Dibaca lewat internet. Bandingkan dulu dengan laporanmu.</string>
+    <string name="bantu_beda">Angka ini tidak ketemu di laporanmu</string>
+    <string name="bantu_beda_ket">Angkanya tidak sama dengan yang tertulis. Bandingkan dulu.</string>
+    <string name="bantu_tertulis">Tertulis: %1$s</string>
+    <string name="bantu_gagal_sambungan">Laporannya belum sempat dibaca</string>
+    <string name="bantu_gagal_sambungan_ket">Sambungan internetnya terputus. Coba lagi, atau ketik jumlah per menu.</string>
+    <string name="bantu_gagal_jatah">Jatah baca hari ini sudah habis</string>
+    <string name="bantu_gagal_jatah_ket">Baca lewat internet bisa dipakai 10 kali sehari. Coba lagi besok, atau ketik jumlah per menu.</string>
+    <string name="bantu_gagal_tutup">Baca lewat internet sedang tidak bisa</string>
+    <string name="bantu_gagal_tutup_ket">Coba lagi sebentar lagi, atau ketik jumlah per menu.</string>
+    <string name="impor_pdf_banding">Bandingkan dulu dengan laporannya. Angka di PDF bisa salah terbaca.</string>
+    <string name="impor_pdf_lihat">Lihat laporannya</string>
+    <string name="impor_pdf_laporan">Laporanmu</string>
+    <string name="impor_samar_ket_pdf">Angkanya kurang jelas. Bandingkan dengan potongan laporannya.</string>
+    <string name="lain_baca">Baca laporan lewat internet</string>
+    <string name="lain_baca_aktif">laporan yang sulit dibaca dikirim ke OpenAI</string>
+    <string name="lain_baca_mati">semua laporan dibaca di HP ini saja</string>
+
     <string name="impor_gagal_foto">Fotonya kurang jelas untuk dibaca</string>
     <string name="impor_gagal_foto_ket">Ambil lagi dari dekat, lurus, dan terang. Tangkapan layar dari aplikasi kasir paling mudah terbaca.</string>
     <string name="impor_gagal_foto_buka">Foto ini tidak bisa dibuka</string>
@@ -1067,7 +1099,7 @@
     <string name="impor_gagal_besar">File ini terlalu besar</string>
     <string name="impor_gagal_besar_ket">Unduh laporan untuk tanggal yang lebih pendek, misalnya seminggu.</string>
     <string name="impor_gagal_jenis">Jenis file ini belum bisa dibaca</string>
-    <string name="impor_gagal_jenis_ket">Pilih laporan berbentuk Excel atau CSV dari aplikasi kasirmu.</string>
+    <string name="impor_gagal_jenis_ket">Pilih laporan berbentuk Excel, CSV, PDF, atau Word dari aplikasi kasirmu.</string>
     <string name="impor_gagal_rusak">File ini tidak utuh</string>
     <string name="impor_gagal_rusak_ket">Mungkin unduhannya terputus. Coba unduh laporannya sekali lagi.</string>
     <string name="impor_gagal_kunci">File ini dikunci kata sandi</string>

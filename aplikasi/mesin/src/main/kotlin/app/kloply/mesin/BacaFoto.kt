@@ -19,7 +19,7 @@ data class Letak(val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int)
  * di foto yang lebih jelas paling tinggi 82. Perlu diukur ulang dengan foto dari kafe.
  */
 private const val YAKIN_FOTO = 75.0
-private const val YAKIN_ANGKA = 85f
+internal const val YAKIN_ANGKA = 85f
 
 /** Banyaknya angka terbaca sebelum letak kolomnya dipercaya [D]. */
 private const val MIN_SEKOLOM = 3
@@ -140,14 +140,14 @@ private class Sisa(val teks: String, val kata: List<KataFoto>, val uang: Boolean
 }
 
 /** Cukup lebar supaya barisnya dikenali, cukup sempit supaya angkanya terlihat besar di layar HP [D]. */
-private fun KataFoto.sekitar(tepiKiri: Int, tepiKanan: Int): Letak {
+internal fun KataFoto.sekitar(tepiKiri: Int, tepiKanan: Int): Letak {
     val lebar = maxOf(tinggi * 9, kanan - kiri)
     val awal = (kanan - lebar * 2 / 3).coerceAtMost(tepiKanan - lebar).coerceAtLeast(tepiKiri)
     return Letak(awal, atas, maxOf(kanan, awal + lebar), bawah)
 }
 
 /** Huruf yang mirip angka di dalam sebuah angka: "4l" menjadi "41". */
-private fun angkaRapi(t: String): String =
+internal fun angkaRapi(t: String): String =
     if (t.any { it.isDigit() } && POLA_MIRIP_ANGKA.matches(t)) t.replace('O', '0').replace('o', '0').replace(Regex("[Il|]"), "1") else t
 
 /**
@@ -160,14 +160,14 @@ private fun angkaDariHuruf(t: String): Long? =
 private val HURUF_MIRIP_ANGKA = mapOf('A' to '4', 'O' to '0', 'o' to '0', 'I' to '1', 'l' to '1', '|' to '1', 'S' to '5', 's' to '5', 'B' to '8', 'G' to '6', 'Z' to '2', 'z' to '2')
 
 /** Tanggal lengkap di mana pun di barisnya, atau tanggal pendek yang berdiri sendiri. "Ayam 1/2 ekor 12" bukan tanggal. */
-private fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
+internal fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
     cariTanggal(teks).ifEmpty { null }?.let { return it }
     val m = POLA_AWAL_TANGGAL.find(teks) ?: return emptyList()
     return if (teks.substring(m.range.last + 1).none { it.isLetter() }) cariTanggal(teks, hariIni = hariIni) else emptyList()
 }
 
 /** Jam dan persen baterai di bilah atas HP tidak ikut, huruf yang mirip angka dibetulkan, dan rupiahnya disamakan menjadi 738.000. */
-private fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { angkaRapi(it).replace('|', ' ') }.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
+internal fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { angkaRapi(it).replace('|', ' ') }.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
     .replace(Regex("\\s+"), " ").trim()
 
 private class Lereng(val y: Double, val miring: Double, val lebar: Double)

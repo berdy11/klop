@@ -77,7 +77,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA }
+private enum class LembarLain { NAMA, JENIS, JAM, BATAS, PANGGILAN, CADANGAN, PILIH, EKSPOR, MASUKKAN, PERUBAHAN, TENTANG, EMAIL, KELUAR, HAPUS, BAHASA, BACA }
 
 /**
  * Akun, usaha, tampilan, suara, dan data. Hanya berisi yang benar-benar berjalan (butir 86): langganan tampil bila dinyalakan
@@ -262,6 +262,12 @@ fun LayarLainnya(
                 if (usaha.isiHp != null && !kepala) {
                     BarisBuka(stringResource(R.string.lain_masukkan), stringResource(R.string.lain_masukkan_isi)) { pilihEkspor.launch(arrayOf("*/*")) }
                 }
+                if (akun?.masuk == true) {
+                    BarisSakelar(
+                        stringResource(R.string.lain_baca), stringResource(if (setelan.bacaInternet) R.string.lain_baca_aktif else R.string.lain_baca_mati),
+                        setelan.bacaInternet, { if (it) buka(LembarLain.BACA) else setelan.bacaInternet = false },
+                    )
+                }
                 if (usaha.tambahan.perubahan.isNotEmpty()) {
                     BarisBuka(stringResource(R.string.ubah_judul), stringResource(R.string.ubah_ket)) { buka(LembarLain.PERUBAHAN) }
                 }
@@ -387,6 +393,7 @@ fun LayarLainnya(
         LembarLain.MASUKKAN -> LembarMasukkan(usaha, dibaca, { terbuka = null }) { pilihEkspor.launch(arrayOf("*/*")) }
         LembarLain.PERUBAHAN -> LembarPerubahan(usaha.tambahan.perubahan, zona) { terbuka = null }
         LembarLain.TENTANG -> LembarTentang { terbuka = null }
+        LembarLain.BACA -> LembarBacaInternet(emptyList(), R.string.bantu_setuju, false, { terbuka = null }) { setelan.bacaInternet = true; terbuka = null }
         LembarLain.BAHASA -> LembarBahasa({ terbuka = null }) { baru -> simpan(LembarLain.BAHASA) { layar?.pakaiBahasa(baru, setelan) } }
     } }
 }

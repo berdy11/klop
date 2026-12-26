@@ -59,7 +59,7 @@ private fun InputStream.readNBytesAman(batas: Int): ByteArray {
 }
 
 /**
- * Membaca .xlsx, .xls, .csv, .txt, dan .zip berisi file seperti itu. Jenisnya dikenali dari isinya, bukan dari namanya, karena
+ * Membaca .xlsx, .xls, .ods, .docx, .csv, .txt, dan .zip berisi file seperti itu. Jenisnya dikenali dari isinya, bukan dari namanya, karena
  * banyak laporan ".xls" sebenarnya tabel web atau CSV. Lembar kosong tidak ikut.
  */
 fun bacaBerkas(isi: ByteArray, nama: String = ""): List<Lembaran> {
@@ -96,6 +96,8 @@ private fun bacaZip(isi: ByteArray, dalam: Int): List<Lembaran> {
     // Gambar dan grafik di dalam file tidak dibutuhkan.
     val bagian = isiZip(isi) { n -> !n.startsWith("xl/") || n.endsWith(".xml") || n.endsWith(".rels") }
     if ("xl/workbook.xml" in bagian) return bacaXlsx(bagian)
+    bagian["word/document.xml"]?.let { return bacaWord(it) }
+    if ("META-INF/manifest.xml" in bagian) bagian["content.xml"]?.let { return bacaTabelXml(it, "") }
     if (dalam > 0) throw GagalBaca(SebabGagal.TIDAK_DIKENAL)
     // Laporan yang dikirim sebagai ZIP berisi beberapa file; yang bukan tabel dilewati.
     val hasil = bagian.filterKeys { !it.startsWith("__MACOSX") }.flatMap { (n, b) ->
@@ -321,7 +323,7 @@ internal class SusunBaris {
 internal fun kotakTeks(t: String): Kotak? = t.replace('\u00A0', ' ').trim().takeIf { it.isNotEmpty() }?.let(Kotak::Teks)
 
 /** "AB12" → 27 */
-private fun nomorKolom(alamat: String): Int {
+internal fun nomorKolom(alamat: String): Int {
     var n = 0
     for (c in alamat) {
         if (c !in 'A'..'Z') break
@@ -368,6 +370,7 @@ private fun bacaTulisan(isi: ByteArray, nama: String): List<Lembaran> {
     val contoh = teks.take(4_000)
     // File biner lain, misalnya gambar atau dokumen Word lama.
     if (contoh.count { it < ' ' && it !in "\r\n\t" } > contoh.length / 100) throw GagalBaca(SebabGagal.TIDAK_DIKENAL)
+    if ("urn:schemas-microsoft-com:office:spreadsheet" in teks.take(4_000)) return bacaTabelXml(isi, nama)
     if (Regex("<table[\\s>]", RegexOption.IGNORE_CASE).containsMatchIn(teks.take(200_000))) return listOf(Lembaran(nama, bacaTabelWeb(teks)))
     return listOf(Lembaran(nama, bacaCsv(teks).map { b -> b.map(::kotakTeks) }))
 }
@@ -435,3 +438,99 @@ private fun bacaTabelWeb(teks: String): List<List<Kotak?>> = POLA_BARIS_WEB.find
 private fun tandaWeb(t: String) = t.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
     .replace(Regex("&#(\\d{1,6});")) { m -> m.groupValues[1].toInt().takeIf { it in 32..0xFFFF }?.toChar()?.toString().orEmpty() }
     .replace("&amp;", "&").replace(Regex("\\s+"), " ")
+
+// ---------- Word, OpenDocument, dan Excel berbentuk XML ----------
+
+/** Tabel di dokumen Word menjadi baris dan kolom; tulisan biasa menjadi satu baris per paragraf. */
+private class IsiWord : Penangan() {
+    val susun = SusunBaris()
+    private val kini = StringBuilder()
+    private var baris = 0
+    private var kolom = 0
+    private var dalam = 0
+    private var diTeks = false
+
+    override fun startElement(uri: String?, lokal: String?, q: String, a: Attributes) {
+        when (pendek(q)) {
+            "tbl" -> dalam++
+            "tr" -> if (dalam == 1) kolom = 0
+            "tc" -> if (dalam == 1) kini.setLength(0)
+            "p" -> if (dalam == 0) kini.setLength(0)
+            "t" -> diTeks = true
+            "tab", "br" -> if (kini.isNotEmpty()) kini.append(if (dalam == 0 && pendek(q) == "tab") '\t' else ' ')
+        }
+    }
+
+    override fun characters(ch: CharArray, awal: Int, banyak: Int) { if (diTeks) kini.append(ch, awal, banyak) }
+
+    override fun endElement(uri: String?, lokal: String?, q: String) {
+        when (pendek(q)) {
+            "t" -> diTeks = false
+            "tbl" -> dalam--
+            "tc" -> if (dalam == 1) susun.taruh(baris, kolom++, kotakTeks(kini.toString()))
+            "tr" -> if (dalam == 1) baris++
+            "p" -> if (dalam > 0) kini.append(' ') else {
+                if (kini.isNotBlank()) kini.toString().split('\t').forEachIndexed { i, t -> susun.taruh(baris, i, kotakTeks(t)) }.also { baris++ }
+            }
+        }
+    }
+}
+
+/** LibreOffice (.ods), dan Excel 2003 berbentuk XML yang masih dipakai sebagian kasir dengan nama ".xls". */
+private class IsiTabelXml(private val nama: String) : Penangan() {
+    private val lembar = ArrayList<Pair<String, SusunBaris>>()
+    private val kini = StringBuilder()
+    private var baris = -1
+    private var kolom = -1
+    private var ulangBaris = 1
+    private var ulangSel = 1
+    private var jenis = ""
+    private var nilai: String? = null
+    private var diSel = false
+    val hasil get() = lembar.map { (n, s) -> Lembaran(n, s.baris) }
+
+    override fun startElement(uri: String?, lokal: String?, q: String, a: Attributes) {
+        when (pendek(q)) {
+            "Worksheet", "table" -> { lembar += a.nilai(if (pendek(q) == "table") "name" else "Name").orEmpty().ifEmpty { nama } to SusunBaris(); baris = -1; ulangBaris = 1 }
+            "Row", "table-row" -> {
+                baris = a.nilai("Index")?.toIntOrNull()?.minus(1) ?: (baris + ulangBaris)
+                ulangBaris = a.nilai("number-rows-repeated")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                kolom = -1
+                ulangSel = 1
+            }
+            "Cell", "table-cell", "covered-table-cell" -> {
+                kolom = a.nilai("Index")?.toIntOrNull()?.minus(1) ?: (kolom + ulangSel)
+                ulangSel = a.nilai("number-columns-repeated")?.toIntOrNull()?.coerceAtLeast(1) ?: ((a.nilai("MergeAcross")?.toIntOrNull() ?: 0) + 1)
+                jenis = a.nilai("value-type").orEmpty()
+                nilai = a.nilai("date-value") ?: a.nilai("value")
+                kini.setLength(0)
+                diSel = true
+            }
+            "Data" -> jenis = a.nilai("Type").orEmpty()
+        }
+    }
+
+    override fun characters(ch: CharArray, awal: Int, banyak: Int) { if (diSel) kini.append(ch, awal, banyak) }
+
+    override fun endElement(uri: String?, lokal: String?, q: String) {
+        if (pendek(q) !in setOf("Cell", "table-cell")) return
+        diSel = false
+        val isi = (nilai ?: kini.toString()).trim()
+        val sel = when (jenis) {
+            "Number", "float", "currency", "percentage" -> isi.toDoubleOrNull()?.let(Kotak::Angka)
+            "DateTime", "date" -> waktuIso(isi)
+            else -> kotakTeks(kini.toString())
+        } ?: return
+        lembar.lastOrNull()?.second?.taruh(baris, kolom, sel)
+    }
+}
+
+private fun waktuIso(t: String): Kotak? = try {
+    Kotak.Waktu(if (t.length <= 10) LocalDate.parse(t).atStartOfDay() else LocalDateTime.parse(t.removeSuffix("Z")))
+} catch (_: DateTimeParseException) {
+    kotakTeks(t)
+}
+
+private fun bacaWord(isi: ByteArray) = listOf(Lembaran("", IsiWord().also { bacaXml(isi, it) }.susun.baris))
+
+private fun bacaTabelXml(isi: ByteArray, nama: String) = IsiTabelXml(nama).also { bacaXml(isi, it) }.hasil

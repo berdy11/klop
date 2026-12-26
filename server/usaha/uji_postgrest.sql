@@ -6,6 +6,7 @@ create function auth.uid() returns uuid language sql stable as $$ select (nullif
 \ir 001_usaha.sql
 \ir 002_akun_cadangan.sql
 \ir 003_batas_dan_langganan.sql
+\ir 004_bantuan_baca.sql
 -- Pengganti Supabase Auth. Hanya ada di sini.
 create function public.uji_daftar(id uuid) returns void language sql security definer as $$ insert into auth.users values ($1) on conflict do nothing $$;
 -- Menyalakan batas langganan, seperti yang nanti dilakukan pemilik lewat SQL Editor.

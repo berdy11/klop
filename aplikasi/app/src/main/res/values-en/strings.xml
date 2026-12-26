@@ -1046,8 +1046,8 @@
     <string name="impor_ragu_dua">There are two numbers in this row. Using %1$s.</string>
     <string name="impor_ragu_bulat">Written as %1$s, rounded to %2$s</string>
     <string name="impor_ragu_jumlah">Listed more than once, added up to %1$s</string>
-    <string name="impor_ragu_samar">Number unclear in the photo</string>
-    <string name="impor_ragu_kosong">Number can\'t be read in the photo</string>
+    <string name="impor_ragu_samar">Number unclear</string>
+    <string name="impor_ragu_kosong">Number can\'t be read</string>
     <string name="impor_bentrok_ket">The replaced entries are deleted, so the same date isn\'t counted twice.</string>
     <string name="impor_lewati">Skip that date</string>
     <string name="impor_tersimpan">%1$s sales saved, %2$s sold</string>
@@ -1068,8 +1068,40 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="impor_lihat_hari">Tap a date to view or edit it.</string>
-    <string name="impor_gagal_pdf">PDF files can\'t be read yet</string>
-    <string name="impor_gagal_pdf_ket">Open the report in your POS app again, then download it as Excel or CSV.</string>
+    <!-- Dibaca AI lewat server (server/baca). Persetujuannya harus menyebut apa yang dikirim dan ke mana. -->
+    <string name="bantu_baca">Read it online</string>
+    <string name="bantu_judul">Read this report online?</string>
+    <string name="bantu_ket">Reports this phone doesn\'t recognize are sent to AI from OpenAI to be read. You still check the result before saving.</string>
+    <string name="bantu_isi_file">For files and notes, phone numbers, emails, and columns with people\'s names are removed first.</string>
+    <string name="bantu_isi_foto">Photos are sent whole, including any people\'s names visible in them.</string>
+    <string name="bantu_isi_simpan">OpenAI may keep it for up to 30 days to prevent misuse, and doesn\'t use it to train AI. Kloply\'s server doesn\'t keep the content.</string>
+    <string name="bantu_isi_berikutnya">Once you agree, other hard-to-read reports are sent right away too. You can turn this off in the More tab.</string>
+    <string name="bantu_contoh">What gets sent, for example:</string>
+    <string name="bantu_setuju_baca">Agree and read</string>
+    <string name="bantu_setuju">Agree</string>
+    <string name="bantu_masuk">Sign in first. Your report stays open.</string>
+    <string name="bantu_membaca">Reading your report online</string>
+    <string name="bantu_membaca_ket">You\'ll check the result next.</string>
+    <string name="bantu_lambat">Still reading. Long reports take more time.</string>
+    <string name="bantu_foto_dulu">Read on this phone first.</string>
+    <string name="bantu_banding">Read online. Compare it with your report first.</string>
+    <string name="bantu_beda">This number isn\'t in your report</string>
+    <string name="bantu_beda_ket">These numbers don\'t match what\'s written. Compare them first.</string>
+    <string name="bantu_tertulis">Written: %1$s</string>
+    <string name="bantu_gagal_sambungan">Your report wasn\'t read yet</string>
+    <string name="bantu_gagal_sambungan_ket">The internet connection dropped. Try again, or type the numbers per item.</string>
+    <string name="bantu_gagal_jatah">Today\'s reading limit is used up</string>
+    <string name="bantu_gagal_jatah_ket">You can read online 10 times a day. Try again tomorrow, or type the numbers per item.</string>
+    <string name="bantu_gagal_tutup">Reading online isn\'t available right now</string>
+    <string name="bantu_gagal_tutup_ket">Try again in a moment, or type the numbers per item.</string>
+    <string name="impor_pdf_banding">Compare with the report first. Numbers in PDFs can be misread.</string>
+    <string name="impor_pdf_lihat">View report</string>
+    <string name="impor_pdf_laporan">Your report</string>
+    <string name="impor_samar_ket_pdf">These numbers are unclear. Compare them with the part shown.</string>
+    <string name="lain_baca">Read reports online</string>
+    <string name="lain_baca_aktif">hard-to-read reports are sent to OpenAI</string>
+    <string name="lain_baca_mati">every report is read on this phone only</string>
+
     <string name="impor_gagal_foto">The photo isn\'t clear enough to read</string>
     <string name="impor_gagal_foto_ket">Take it again up close, straight, and in good light. A screenshot from your POS app is easiest to read.</string>
     <string name="impor_gagal_foto_buka">This photo can\'t be opened</string>
@@ -1077,7 +1109,7 @@
     <string name="impor_gagal_besar">This file is too big</string>
     <string name="impor_gagal_besar_ket">Download a report for a shorter time, such as one week.</string>
     <string name="impor_gagal_jenis">This type of file can\'t be read yet</string>
-    <string name="impor_gagal_jenis_ket">Choose an Excel or CSV report from your POS app.</string>
+    <string name="impor_gagal_jenis_ket">Choose an Excel, CSV, PDF, or Word report from your POS app.</string>
     <string name="impor_gagal_rusak">This file is incomplete</string>
     <string name="impor_gagal_rusak_ket">The download may have been cut off. Try downloading the report again.</string>
     <string name="impor_gagal_kunci">This file is locked with a password</string>

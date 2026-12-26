@@ -72,6 +72,11 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["minta_notifikasi"] != null
         set(v) = tulis("minta_notifikasi", if (v) "1" else null)
 
+    /** Laporan yang belum dikenal boleh dikirim ke server dan dibaca AI. Mati sampai pengguna menyetujuinya (kebijakan PRV-8). */
+    var bacaInternet: Boolean
+        get() = isi["baca_internet"] != null
+        set(v) = tulis("baca_internet", if (v) "1" else null)
+
     var kaca: Boolean
         get() = isi["tanpa_kaca"] == null
         set(v) = tulis("tanpa_kaca", if (v) null else "1")

@@ -90,12 +90,14 @@ class LaporanKasir internal constructor(
     private val judul: Int,
     private val peta: Map<Kolom, Int>,
     val ragu: List<Int>,
+    /** Nama kolomnya dikenal dan kolom jumlahnya hanya satu, jadi tidak perlu ditanyakan. */
+    val yakin: Boolean = false,
 ) {
     val nama get() = lembar.nama
     val kolomJumlah: Int? get() = peta[Kolom.JUMLAH]
 
     /** Sama untuk setiap laporan dari kasir yang sama. */
-    val sidik: String get() = if (judul < 0) "tanpa judul:${lembar.baris.maxOf { it.size }}" else lembar.baris[judul].joinToString("|") { rapi(it) }
+    val sidik: String get() = if (judul < 0) "tanpa judul:${lembar.baris.maxOf { it.size }}" else sidikBaris(lembar.baris[judul])
 
     /** Nama kolom, atau null bila tabelnya tanpa nama kolom. */
     fun namaKolom(i: Int): String? = lembar.baris.getOrNull(judul)?.getOrNull(i)?.let(::tulis)?.takeIf { it.isNotBlank() }
@@ -202,6 +204,12 @@ class HasilKasir(
     val kembali get() = baris.sumOf { it.kembali }
 }
 
+/** Lebih dari satu berarti penjualannya terbagi, misalnya satu lembar per hari. */
+fun banyakLaporan(lembar: List<Lembaran>): Int = lembar.count { l -> kenali(l)?.second?.kolomJumlah != null }
+
+/** Sama untuk setiap laporan yang nama kolomnya sama. */
+fun sidikBaris(b: List<Kotak?>): String = b.joinToString("|") { rapi(it) }
+
 /** Lembar yang paling jelas berisi penjualan per menu, atau null bila tidak ada yang bisa dikenali. */
 fun kenaliLaporan(lembar: List<Lembaran>): LaporanKasir? =
     lembar.mapNotNull { l -> kenali(l) }.maxByOrNull { (nilai, _) -> nilai }?.second
@@ -216,7 +224,7 @@ private fun kenali(l: Lembaran): Pair<Int, LaporanKasir>? {
         val nilai = peta.size * 10 + (if (Kolom.JUMLAH in peta) 50 else 0) + minOf(l.baris.size - i, 40)
         if (terbaik == null || nilai > terbaik.first) {
             val pilih = calon.first()
-            terbaik = nilai to LaporanKasir(l, i, peta + (Kolom.JUMLAH to pilih) - Kolom.entries.filter { k -> k != Kolom.JUMLAH && peta[k] == pilih }.toSet(), calon)
+            terbaik = nilai to LaporanKasir(l, i, peta + (Kolom.JUMLAH to pilih) - Kolom.entries.filter { k -> k != Kolom.JUMLAH && peta[k] == pilih }.toSet(), calon, calon.size == 1 && peta[Kolom.JUMLAH] == pilih)
         }
     }
     return terbaik ?: tanpaJudul(l)

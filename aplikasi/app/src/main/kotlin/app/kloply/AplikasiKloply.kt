@@ -340,6 +340,8 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
     var isianJual by rememberSaveable(stateSaver = IsianJual.Penyimpan) { mutableStateOf<IsianJual?>(null) }
     // Layar yang dibuka lagi bila memasukkan penjualan dibatalkan.
     var imporDari by rememberSaveable { mutableStateOf(Halaman.TAB) }
+    // Layar yang dibuka lagi setelah masuk akun; laporan yang sedang dibaca tidak hilang.
+    var masukDari by rememberSaveable { mutableStateOf(Halaman.TAB) }
     var mencocokkan by rememberSaveable { mutableStateOf(false) }
     // Lembar link hitung: false untuk membagikan, true untuk minta hitung ulang.
     var membagikan by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -693,7 +695,8 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
             Halaman.IMPOR -> tutupImpor()
             Halaman.PINDAH -> halaman = pindahDari
             Halaman.PAKET -> halaman = sebelumPaket
-            Halaman.MASUK, Halaman.SETUJU, Halaman.CABANG, Halaman.SEMUA -> halaman = Halaman.TAB
+            Halaman.MASUK -> { halaman = masukDari; masukDari = Halaman.TAB }
+            Halaman.SETUJU, Halaman.CABANG, Halaman.SEMUA -> halaman = Halaman.TAB
         }
     }
 
@@ -854,8 +857,9 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                 }
             }
             Halaman.MASUK -> usaha.cadangan?.let { c ->
-                LayarMasuk(c, usaha::untukCadangan, onTutup = { halaman = Halaman.TAB }) {
-                    halaman = Halaman.TAB
+                LayarMasuk(c, usaha::untukCadangan, onTutup = { halaman = masukDari; masukDari = Halaman.TAB }) {
+                    halaman = masukDari
+                    masukDari = Halaman.TAB
                     kabari(
                         teks.getString(
                             when (c.keadaan) {
@@ -903,6 +907,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                     LayarImpor(
                         i, pilihFile, pilihFoto, usaha, pesan, ::tutupImpor,
                         onKetik = { if (imporDari == Halaman.TAB) { halaman = Halaman.TAB; bukaJual(jual.mulai()) } else halaman = imporDari },
+                        onMasuk = { masukDari = Halaman.IMPOR; halaman = Halaman.MASUK },
                     ) { h -> if (halaman == Halaman.IMPOR) imporTersimpan(h) }
                 }
             }

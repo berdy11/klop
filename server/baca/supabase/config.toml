@@ -1,0 +1,5 @@
+# Dipakai "supabase functions deploy --workdir server/baca". Tanpa kunci apa pun.
+project_id = "kloply"
+
+[functions.baca-penjualan]
+verify_jwt = true

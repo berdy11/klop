@@ -6,6 +6,7 @@ on:
     paths:
       - "server/usaha/**"
       - "server/langganan/**"
+      - "server/baca/**"
       - ".github/workflows/usaha.yml"
       - "aplikasi/app/src/main/kotlin/app/kloply/Sambungan.kt"
       - "aplikasi/app/src/main/kotlin/app/kloply/Akun.kt"
@@ -32,10 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: psql -h localhost -U postgres -f server/usaha/tes.sql
-      - name: Batas, langganan, dan cabang (001 + 002 + 003)
+      - name: Batas, langganan, dan cabang (001 sampai 004)
         run: |
           createdb -h localhost -U postgres tiga
-          psql -q -o /dev/null -h localhost -U postgres -d tiga -f server/usaha/tes_003.sql
+          psql -q -o /dev/null -h localhost -U postgres -d tiga -f server/usaha/tes_004.sql
       - name: Nyalakan PostgREST
         # Server HTTP yang dipakai Supabase (lisensi MIT), hanya untuk pengujian ini.
         run: |
@@ -62,6 +63,11 @@ jobs:
         run: |
           deno check supabase/functions/*/*.ts uji/*.ts
           deno test --no-lock --allow-net=localhost:3000 --allow-env=KLOPLY_UJI_SERVER,KLOPLY_UJI_JWT uji/
+      - name: Perantara AI untuk membaca laporan, dengan OpenAI tiruan
+        working-directory: server/baca
+        run: |
+          deno check supabase/functions/*/*.ts uji/*.ts
+          deno test --no-lock uji/
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

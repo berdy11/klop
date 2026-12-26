@@ -52,18 +52,26 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.kloply.AsalImpor
+import app.kloply.BantuanBaca
 import app.kloply.BarisImpor
 import app.kloply.CekImpor
 import app.kloply.DaftarMenu
+import app.kloply.DrafHp
 import app.kloply.Foto
 import app.kloply.FotoBaca
+import app.kloply.GagalImpor
+import app.kloply.HasilBantuan
 import app.kloply.HasilImpor
 import app.kloply.IsianImpor
 import app.kloply.KolomKasir
 import app.kloply.Menu
+import app.kloply.PdfHp
 import app.kloply.PembacaFoto
+import app.kloply.PembacaPdf
+import app.kloply.PetaKasir
 import app.kloply.Penjualan
 import app.kloply.Putusan
 import app.kloply.R
@@ -79,6 +87,7 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
+import app.kloply.susunCek
 import app.kloply.teksBanyak
 import app.kloply.teksPorsi
 import app.kloply.tema.BilahSub
@@ -108,6 +117,7 @@ import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
 import java.time.LocalDate
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val SEKALI_TAMPIL = 20
@@ -189,6 +199,9 @@ fun LayarImpor(
     onKembali: () -> Unit,
     onKetik: () -> Unit,
     pembaca: PembacaFoto? = null,
+    pdf: PembacaPdf? = null,
+    /** Membuka layar masuk, lalu kembali ke sini. Null: baca lewat internet tidak ditawarkan ke yang belum masuk. */
+    onMasuk: (() -> Unit)? = null,
     onTersimpan: (HasilImpor) -> Unit,
 ) {
     val konteks = LocalContext.current
@@ -196,6 +209,11 @@ fun LayarImpor(
     val kolom = remember { KolomKasir(konteks) }
     val daftar = usaha.daftar
     val jual = usaha.jual
+    val teks = LocalResources.current
+    val peta = remember { PetaKasir(DrafHp(konteks, "peta_kasir")) }
+    val bantuan = remember(usaha) { usaha.cadangan?.let { BantuanBaca(it.akun, peta) } }
+    val disetujui = bantuan?.siap == true && usaha.setelan.bacaInternet
+    var menyetujui by rememberSaveable { mutableStateOf(false) }
 
     fun baca() {
         isian.tahap = TahapImpor.Membaca
@@ -203,8 +221,31 @@ fun LayarImpor(
 
     val tahap = isian.tahap
     LaunchedEffect(isian, tahap == TahapImpor.Membaca) {
-        if (isian.tahap == TahapImpor.Membaca) isian.tahap = bacaImpor(isian, konteks.contentResolver, daftar, jual, pembaca ?: TesseractFoto(konteks.applicationContext)) { kolom[it] }
+        if (isian.tahap == TahapImpor.Membaca) {
+            val hasil = bacaImpor(isian, konteks.contentResolver, daftar, jual, pembaca ?: TesseractFoto(konteks.applicationContext), pdf ?: PdfHp(konteks.applicationContext), peta) { kolom[it] }
+            isian.tahap = if (isian.perluBantuan && isian.bahan != null && disetujui) TahapImpor.Bantuan(hasil) else hasil
+        }
     }
+    LaunchedEffect(isian, tahap) {
+        val bahan = isian.bahan
+        if (tahap !is TahapImpor.Bantuan || bantuan == null || bahan == null) return@LaunchedEffect
+        when (val h = bantuan.baca(bahan, jual.hariIni())) {
+            is HasilBantuan.Jadi -> {
+                isian.dibantu = true
+                isian.tahap = TahapImpor.Cek(susunCek(isian.asal, h.isi.baris, h.isi.sisa, h.isi.rentang, daftar, jual, h.isi.bedaTotal, foto = h.foto, ingat = h.ingat))
+            }
+            is HasilBantuan.Gagal -> if (tahap.semula is TahapImpor.Gagal) isian.tahap = TahapImpor.Gagal(h.sebab) else {
+                isian.tahap = tahap.semula
+                lingkup.launch { pesan.showSnackbar(teks.getString(h.sebab.judul)) }
+            }
+        }
+    }
+
+    // Bacaan HP ini tetap dipakai sampai pengguna memintanya, atau sudah pernah menyetujuinya.
+    val bacaInternet: (() -> Unit)? = if (bantuan == null || !bantuan.siap && onMasuk == null || isian.bahan == null || isian.dibantu) null else ({
+        pesan.currentSnackbarData?.dismiss()
+        if (disetujui) isian.tahap = TahapImpor.Bantuan(tahap) else menyetujui = true
+    })
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
@@ -221,22 +262,28 @@ fun LayarImpor(
                             AsalImpor.FOTO -> R.string.impor_membaca_foto
                         },
                     ),
-                    if (isian.asal == AsalImpor.FOTO) stringResource(R.string.impor_membaca_foto_ket) else null,
+                    if (isian.asal == AsalImpor.FOTO) stringResource(if (disetujui) R.string.bantu_foto_dulu else R.string.impor_membaca_foto_ket) else null,
                 ) {
                     Row(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalArrangement = Arrangement.Center) {
                         CircularProgressIndicator(Modifier.size(32.dp), color = Kloply.warna.aksen, trackColor = Kloply.warna.cekung)
                     }
                 }
+                is TahapImpor.Bantuan -> TahapBantuan { isian.tahap = tahap.semula }
                 is TahapImpor.Gagal -> {
+                    val ulang = tahap.sebab == GagalImpor.BANTUAN_SAMBUNGAN || tahap.sebab == GagalImpor.BANTUAN_TUTUP
+                    val internet = bacaInternet.takeIf { tahap.sebab != GagalImpor.BANTUAN_KOSONG && tahap.sebab != GagalImpor.BANTUAN_JATAH }
+                    val (lain, pilihLain) = when (isian.asal) {
+                        AsalImpor.FILE -> R.string.impor_file_lain to pilihFile
+                        AsalImpor.FOTO -> R.string.impor_foto_lain to pilihFoto
+                        AsalImpor.CATATAN -> R.string.impor_betulkan to { isian.tahap = TahapImpor.Tempel }
+                    }
                     Isi(stringResource(tahap.sebab.judul), stringResource(tahap.sebab.keterangan)) {
                         if (isian.nama.isNotEmpty()) Text(isian.nama, Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
+                        if (internet != null) TombolTeks(stringResource(lain), Modifier.padding(top = 8.dp).offset(x = (-12).dp), pilihLain)
                     }
                     KakiLayar {
-                        when (isian.asal) {
-                            AsalImpor.FILE -> TombolUtama(stringResource(R.string.impor_file_lain), Modifier.fillMaxWidth(), onClick = pilihFile)
-                            AsalImpor.FOTO -> TombolUtama(stringResource(R.string.impor_foto_lain), Modifier.fillMaxWidth(), onClick = pilihFoto)
-                            AsalImpor.CATATAN -> TombolUtama(stringResource(R.string.impor_betulkan), Modifier.fillMaxWidth()) { isian.tahap = TahapImpor.Tempel }
-                        }
+                        if (internet != null) TombolUtama(stringResource(if (ulang) R.string.umum_coba_lagi else R.string.bantu_baca), Modifier.fillMaxWidth(), onClick = internet)
+                        else TombolUtama(stringResource(lain), Modifier.fillMaxWidth(), onClick = pilihLain)
                         TombolKedua(stringResource(R.string.impor_ketik), Modifier.fillMaxWidth(), onClick = onKetik)
                     }
                 }
@@ -251,11 +298,69 @@ fun LayarImpor(
                     }
                     if (melihat) LembarMasukkan(usaha, tahap.hasil, { melihat = false }, pilihFile)
                 }
-                is TahapImpor.PilihKolom -> TahapKolom(tahap.laporan) { k ->
+                is TahapImpor.PilihKolom -> TahapKolom(tahap.laporan, pesan, bacaInternet) { k ->
                     kolom[tahap.laporan.sidik] = k
                     lingkup.launch { isian.tahap = cekLaporan(tahap.laporan, k, daftar, jual) }
                 }
-                is TahapImpor.Cek -> TahapCek(tahap.isi, usaha, pesan, { isian.tahap = TahapImpor.PilihKolom(it) }, onTersimpan)
+                is TahapImpor.Cek -> TahapCek(tahap.isi, usaha, pesan, bacaInternet, isian.dibantu, { isian.tahap = TahapImpor.PilihKolom(it) }, onTersimpan)
+            }
+        }
+    }
+    LembarUntuk(isian.bahan.takeIf { menyetujui }) { b ->
+        LembarBacaInternet(
+            remember(b) { b.contoh }, if (bantuan?.siap == true) R.string.bantu_setuju_baca else R.string.masuk_tombol, bantuan?.siap != true, { menyetujui = false },
+        ) {
+            menyetujui = false
+            if (bantuan?.siap == true) {
+                usaha.setelan.bacaInternet = true
+                isian.tahap = TahapImpor.Bantuan(isian.tahap)
+            } else {
+                onMasuk?.invoke()
+            }
+        }
+    }
+}
+
+/** Menunggu jawaban server. Bacaan HP ini, kalau ada, masih bisa dipakai kapan saja. */
+@Composable
+private fun ColumnScope.TahapBantuan(onBatal: () -> Unit) {
+    var lambat by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(10_000)
+        lambat = true
+    }
+    Isi(stringResource(R.string.bantu_membaca), stringResource(if (lambat) R.string.bantu_lambat else R.string.bantu_membaca_ket)) {
+        Row(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalArrangement = Arrangement.Center) {
+            CircularProgressIndicator(Modifier.size(32.dp), color = Kloply.warna.aksen, trackColor = Kloply.warna.cekung)
+        }
+    }
+    KakiLayar { TombolKedua(stringResource(R.string.umum_batal), Modifier.fillMaxWidth(), onClick = onBatal) }
+}
+
+/**
+ * Persetujuan sekali sebelum isi laporan dikirim ke server dan OpenAI (kebijakan PRV-8). [contoh]: beberapa baris yang akan dikirim.
+ * Dipakai juga dari tab Lainnya, tanpa contoh.
+ */
+@Composable
+internal fun LembarBacaInternet(contoh: List<String>, tombol: Int, masukDulu: Boolean, onTutup: () -> Unit, onSetuju: () -> Unit) {
+    val w = Kloply.warna
+    Lembar(
+        stringResource(R.string.bantu_judul), stringResource(R.string.bantu_ket), onTutup,
+        kaki = {
+            if (masukDulu) Text(stringResource(R.string.bantu_masuk), Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center)
+            TombolUtama(stringResource(tombol), Modifier.fillMaxWidth(), onClick = onSetuju)
+            TombolKedua(stringResource(R.string.undang_nanti), Modifier.fillMaxWidth(), onClick = onTutup)
+        },
+    ) {
+        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(R.string.bantu_isi_file, R.string.bantu_isi_foto, R.string.bantu_isi_simpan, R.string.bantu_isi_berikutnya).forEach {
+                Text(stringResource(it), style = HurufKloply.kecil, color = w.teks)
+            }
+            if (contoh.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.bantu_contoh), style = HurufKloply.kecil, color = w.teks2)
+                    contoh.forEach { Text(it, style = HurufKloply.keterangan, color = w.teks3, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                }
             }
         }
     }
@@ -303,7 +408,7 @@ private const val BATAS_TEMPEL = 100_000
 
 /** Laporannya punya beberapa kolom angka. Ditanya sekali, lalu diingat untuk laporan yang sama. */
 @Composable
-private fun ColumnScope.TahapKolom(laporan: LaporanKasir, onPilih: (Int) -> Unit) {
+private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostState, onInternet: (() -> Unit)?, onPilih: (Int) -> Unit) {
     val w = Kloply.warna
     val contoh = remember(laporan) { laporan.contoh() }
     Isi(stringResource(R.string.impor_kolom_judul), stringResource(R.string.impor_kolom_ket)) {
@@ -324,11 +429,15 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, onPilih: (Int) -> Unit
                 }
             }
         }
+        if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onInternet)
     }
+    PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
 }
 
 @Composable
-private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHostState, onGantiKolom: (LaporanKasir) -> Unit, onTersimpan: (HasilImpor) -> Unit) {
+private fun ColumnScope.TahapCek(
+    cek: CekImpor, usaha: Usaha, pesan: SnackbarHostState, onInternet: (() -> Unit)?, dibantu: Boolean, onGantiKolom: (LaporanKasir) -> Unit, onTersimpan: (HasilImpor) -> Unit,
+) {
     val w = Kloply.warna
     val umpan = Kloply.umpan
     val daftar = usaha.daftar
@@ -363,11 +472,14 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
 
     var melihatFoto by rememberSaveable { mutableStateOf(false) }
     Isi(stringResource(R.string.impor_cek_judul), ringkasBaca(cek)) {
+        val pdf = cek.asal != AsalImpor.FOTO
         if (cek.foto != null) {
-            Text(stringResource(R.string.impor_foto_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
-            TombolTeks(stringResource(R.string.impor_foto_lihat), Modifier.offset(x = (-12).dp)) { melihatFoto = true }
+            Text(stringResource(if (pdf) R.string.impor_pdf_banding else R.string.impor_foto_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
+            TombolTeks(stringResource(if (pdf) R.string.impor_pdf_lihat else R.string.impor_foto_lihat), Modifier.offset(x = (-12).dp)) { melihatFoto = true }
         }
         cek.laporan?.let { l -> TombolTeks(stringResource(R.string.impor_ganti_kolom), Modifier.offset(x = (-12).dp)) { onGantiKolom(l) } }
+        if (dibantu && cek.foto == null) Text(stringResource(R.string.bantu_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
+        if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.offset(x = (-12).dp), onInternet)
         cek.bedaTotal?.let { (total, terbaca) ->
             Text(stringResource(R.string.impor_beda_total, ribuan(total), ribuan(terbaca)), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
@@ -401,7 +513,14 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
         if (samar.isNotEmpty()) {
             JudulBagian(stringResource(R.string.impor_samar))
             Text(
-                stringResource(if (samar.none { it.angkaRagu }) R.string.impor_samar_beres else R.string.impor_samar_ket), Modifier.padding(bottom = 12.dp),
+                stringResource(
+                    when {
+                        samar.none { it.angkaRagu } -> R.string.impor_samar_beres
+                        cek.foto == null -> R.string.bantu_beda_ket
+                        cek.asal != AsalImpor.FOTO -> R.string.impor_samar_ket_pdf
+                        else -> R.string.impor_samar_ket
+                    },
+                ), Modifier.padding(bottom = 12.dp),
                 style = HurufKloply.kecil, color = w.teks2,
             )
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
@@ -446,9 +565,10 @@ private fun ColumnScope.TahapCek(cek: CekImpor, usaha: Usaha, pesan: SnackbarHos
     }
 
     LembarUntuk(cek.foto.takeIf { melihatFoto }) { f ->
-        Lembar(stringResource(R.string.impor_foto_laporan), null, { melihatFoto = false }) {
+        val judul = stringResource(if (cek.asal == AsalImpor.FOTO) R.string.impor_foto_laporan else R.string.impor_pdf_laporan)
+        Lembar(judul, null, { melihatFoto = false }) {
             Image(
-                remember(f) { f.gambar.asImageBitmap() }, stringResource(R.string.impor_foto_laporan), Modifier.padding(top = 16.dp).fillMaxWidth().clip(SudutPilihan),
+                remember(f) { f.gambar.asImageBitmap() }, judul, Modifier.padding(top = 16.dp).fillMaxWidth().clip(SudutPilihan),
                 contentScale = ContentScale.FillWidth,
             )
         }
@@ -582,6 +702,7 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
                 b.isi.firstOrNull { it.catatan.isNotEmpty() }?.takeIf { b.betul == null }?.let {
                     Text(stringResource(R.string.impor_kurung, it.catatan), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.sedangTeks)
                 }
+                if (b.angkaRagu && b.asal.isNotEmpty() && cek.foto == null) Text(stringResource(R.string.bantu_tertulis, b.asal), Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2)
                 if (bertumpuk) porsi()
             }
             if (!bertumpuk) porsi()
@@ -631,6 +752,7 @@ internal fun alasanRagu(r: Ragu, dipakai: Long): String = when (r) {
     Ragu.Dijumlahkan -> stringResource(R.string.impor_ragu_jumlah, ribuan(dipakai))
     Ragu.KurangJelas -> stringResource(R.string.impor_ragu_samar)
     Ragu.TakTerbaca -> stringResource(R.string.impor_ragu_kosong)
+    Ragu.TakCocok -> stringResource(R.string.bantu_beda)
 }
 
 /** Semua pilihan untuk satu nama: menu yang mana, menu baru, atau bukan menu; dan jumlahnya bila bisa dibetulkan. */

@@ -211,7 +211,7 @@ class ImporTest {
     @Test fun sebabGagalDisebut() {
         val u = usaha()
         fun gagal(isi: String) = runBlocking { (bacaImpor(IsianImpor(AsalImpor.FILE, alamat(isi)), konteks.contentResolver, u.daftar, u.jual) { null } as TahapImpor.Gagal).sebab }
-        assertEquals(GagalImpor.PDF, gagal("%PDF-1.4"))
+        assertEquals(GagalImpor.RUSAK, gagal("%PDF-1.4"))
         // Fotonya hanya bisa dibuka lagi dengan memilih yang lain, bukan dengan mengunduh ulang laporannya.
         assertEquals(GagalImpor.FOTO, GagalImpor.dari(app.kloply.mesin.SebabGagal.FOTO))
         assertEquals(GagalImpor.KOSONG, gagal(""))
@@ -434,7 +434,7 @@ class ImporTest {
     @Test @Config(qualifiers = "w360dp-h1000dp-xhdpi")
     fun potretLembarBaris() = potret("impor-lembar-baris", catatan()) { ketuk("Pilih menu") }
 
-    @Test fun potretGagal() = potret("impor-gagal", IsianImpor(AsalImpor.FILE, alamat("%PDF-1.4", "laporan.pdf")))
+    @Test fun potretGagal() = potret("impor-gagal", IsianImpor(AsalImpor.FILE, alamat("\u0000bukan laporan", "laporan.dat")))
 
     @Test fun potretTanggal() = potret("impor-tanggal", catatan("latte 18")) { gulirKetuk("Pilih tanggal sendiri") }
 
