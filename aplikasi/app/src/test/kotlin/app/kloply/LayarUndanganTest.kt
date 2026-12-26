@@ -202,9 +202,12 @@ class LayarUndanganTest {
         tunggu("Kamu sekarang memegang cabang Buah Batu")
         t.anggota.clear()
         tab("Lainnya")
-        // Layar yang terlihat memeriksa server tiap menit.
-        aturan.mainClock.advanceTimeBy(61_000)
-        tunggu("Cabangmu sudah tidak terhubung")
+        // Layar yang terlihat memeriksa server tiap menit. Jamnya dimajukan berulang, karena pemeriksaan sebelumnya bisa masih berjalan di utas lain.
+        aturan.waitUntil(15_000) {
+            aturan.mainClock.advanceTimeBy(61_000)
+            aturan.onAllNodesWithText("Cabangmu sudah tidak terhubung").fetchSemanticsNodes().isNotEmpty()
+        }
+        aturan.waitForIdle()
         potret("kepala-dilepas")
         ketuk("Tutup")
         aturan.waitForIdle()
