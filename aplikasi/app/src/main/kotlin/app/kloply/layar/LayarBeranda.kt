@@ -73,6 +73,8 @@ import app.kloply.Laporan
 import app.kloply.LaporanSendiri
 import app.kloply.WaktuLaporan
 import app.kloply.R
+import app.kloply.tema.tekan
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.kloply.SetupAwal
 import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.Rentang
@@ -381,8 +383,9 @@ private const val BARIS_RINGKAS = 5
 /** Langsung di atas latar, tanpa kartu. Angka utamanya ada di kepala dan tidak ditulis dua kali (butir 76). */
 @Composable
 private fun Ringkasan(l: Laporan, modifier: Modifier, onCara: () -> Unit) {
-    // Mengetuk grafik atau angkanya menjelaskan asalnya.
-    Column(modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = stringResource(R.string.cara_buka), role = Role.Button, onClick = onCara)) {
+    // Mengetuk grafik atau angkanya menjelaskan asalnya. Tanpa clip: titik ujung grafiknya sedikit keluar dari lebarnya.
+    val sumber = remember { MutableInteractionSource() }
+    Column(modifier.tekan(sumber).clickable(sumber, null, onClickLabel = stringResource(R.string.cara_buka), role = Role.Button, onClick = onCara)) {
         // Dua titik belum menjadi tren; grafiknya menyusul setelah tiga laporan.
         val tren = (l.waktu?.tren?.size ?: 0) >= 3
         if (tren) if (hurufBesar()) TrenBaris(l, Modifier) else Tren(l, Modifier)

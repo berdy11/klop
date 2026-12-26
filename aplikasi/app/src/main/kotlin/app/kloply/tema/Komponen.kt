@@ -145,7 +145,7 @@ fun hurufBesar(): Boolean {
 
 /** Tombol mengecil sedikit saat ditekan. Kurangi animasi di pengaturan HP membuatnya diam dengan sendirinya. */
 @Composable
-private fun Modifier.tekan(sumber: MutableInteractionSource): Modifier {
+internal fun Modifier.tekan(sumber: MutableInteractionSource): Modifier {
     val ditekan by sumber.collectIsPressedAsState()
     val skala by animateFloatAsState(if (ditekan) 0.97f else 1f, tween(if (ditekan) 100 else 250), label = "tekan")
     return graphicsLayer { scaleX = skala; scaleY = skala }

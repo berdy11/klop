@@ -257,7 +257,7 @@ fun LayarCatat(
             }
             val terjual: @Composable (Modifier) -> Unit = { m ->
                 Ubin(
-                    R.drawable.ic_terjual, stringResource(R.string.jual_judul),
+                    R.drawable.ic_laporan, stringResource(R.string.jual_judul),
                     if (terisi > 0) teksBanyak(R.plurals.jual_lanjutkan, terisi) else stringResource(R.string.jual_judul_ket), m,
                 ) {
                     pesan.currentSnackbarData?.dismiss()
