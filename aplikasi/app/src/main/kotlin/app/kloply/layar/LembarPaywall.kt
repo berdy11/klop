@@ -38,7 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -78,6 +80,9 @@ import java.time.LocalDate
 
 private val SudutHarga = RoundedCornerShape(20.dp)
 
+/** Di bawah lebar ini nominal tahunan patah di ubin yang berdampingan [D]. */
+private val LayarSempit = 360.dp
+
 @Composable
 internal fun namaPaket(p: Paket) =
     stringResource(when (p) { Paket.GRATIS -> R.string.paket_gratis; Paket.PRO -> R.string.paket_pro; Paket.USAHA -> R.string.paket_usaha })
@@ -98,27 +103,35 @@ fun LembarPaywall(p: Pemicu, akses: AksesPaket, onTutup: () -> Unit, onCoba: () 
     val selesai = remember { !coba && l.catatan.coba != null }
     var banding by rememberSaveable { mutableStateOf(false) }
     var tahunan by rememberSaveable { mutableStateOf(false) }
+    val besar = hurufBesar()
     LaunchedEffect(Unit) { l.ambilHarga() }
     Lembar(
         stringResource(p.judul, BATAS_BAHAN), stringResource(if (selesai) R.string.paywall_selesai else p.keterangan, BATAS_BAHAN), onTutup,
         kaki = {
             if (coba) {
                 TombolUtama(stringResource(R.string.coba_tombol, HARI_COBA), Modifier.fillMaxWidth(), onClick = onCoba)
-                SyaratBayar(stringResource(R.string.coba_syarat, tanggalTahun(cobaBerakhir(akses))))
+                if (!besar) SyaratCoba(akses)
                 TombolKecil(stringResource(R.string.beli_tetap), Modifier.fillMaxWidth(), onTutup)
             } else {
                 KakiBeli(akses, Paket.PRO, tahunan, onJadi)
-                Berdampingan(
-                    { TombolKecil(stringResource(R.string.beli_tetap), it, onTutup) },
-                    { TombolPulihkan(akses, it, onJadi) },
-                )
+                if (besar) TombolKecil(stringResource(R.string.beli_tetap), Modifier.fillMaxWidth(), onTutup)
+                else Row(Modifier.fillMaxWidth()) {
+                    TombolKecil(stringResource(R.string.beli_tetap), Modifier.weight(1f), onTutup)
+                    TombolPulihkan(akses, Modifier.weight(1f), onJadi)
+                }
             }
         },
     ) {
+        val harga = @Composable { if (coba) HargaKeterangan(akses, Paket.PRO) else HargaPilihan(akses, Paket.PRO, tahunan) { tahunan = it } }
+        // Huruf besar: harga dan syaratnya paling atas, supaya terbaca sebelum tombolnya ditekan.
+        if (besar) {
+            harga()
+            if (coba) SyaratCoba(akses) else SyaratBeli(tahunan)
+        }
         if (banding) TabelPaket(R.string.paket_gratis, R.string.paket_pro, bandingPro(ringkas = true), Modifier.padding(top = 16.dp))
         else Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { butir(p).forEach { Butir(it) } }
         TombolTeks(stringResource(if (banding) R.string.paywall_ringkas else R.string.paywall_banding), Modifier.offset(x = (-12).dp).padding(vertical = 4.dp)) { banding = !banding }
-        if (coba) HargaKeterangan(akses, Paket.PRO) else HargaPilihan(akses, Paket.PRO, tahunan) { tahunan = it }
+        if (!besar) harga()
         if (banding) {
             if (!coba) Text(stringResource(R.string.beli_cara), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = w.teks2)
             val adaUsaha = (l.harga as? HargaToko.Ada)?.isi.orEmpty().any { it.paket == Paket.USAHA }
@@ -127,6 +140,7 @@ fun LembarPaywall(p: Pemicu, akses: AksesPaket, onTutup: () -> Unit, onCoba: () 
                 akses.keHalaman()
             }
         }
+        if (besar && !coba) TombolPulihkan(akses, Modifier.fillMaxWidth(), onJadi)
     }
 }
 
@@ -145,7 +159,7 @@ private fun Butir(teks: String) {
     }
 }
 
-/** Tombol bayar dengan harganya, dan syaratnya persis di bawahnya (BYR-3). */
+/** Tombol bayar dengan harganya, dan syaratnya persis di bawahnya (BYR-3). Huruf besar: syaratnya di dekat harga, supaya isinya kebagian tempat. */
 @Composable
 private fun ColumnScope.KakiBeli(akses: AksesPaket, paket: Paket, tahunan: Boolean, onJadi: (String, Boolean) -> Unit) {
     val teks = LocalResources.current
@@ -167,8 +181,14 @@ private fun ColumnScope.KakiBeli(akses: AksesPaket, paket: Paket, tahunan: Boole
             if (h == HasilBeli.MENUNGGU) onJadi(teks.getString(R.string.beli_menunggu, nama), false)
         }
     }
-    SyaratBayar(stringResource(if (tahunan) R.string.beli_syarat_tahun else R.string.beli_syarat_bulan))
+    if (!hurufBesar()) SyaratBeli(tahunan)
 }
+
+@Composable
+private fun SyaratBeli(tahunan: Boolean) = SyaratBayar(stringResource(if (tahunan) R.string.beli_syarat_tahun else R.string.beli_syarat_bulan))
+
+@Composable
+private fun SyaratCoba(akses: AksesPaket) = SyaratBayar(stringResource(R.string.coba_syarat, tanggalTahun(cobaBerakhir(akses))))
 
 @Composable
 internal fun TombolPulihkan(akses: AksesPaket, modifier: Modifier, onJadi: (String, Boolean) -> Unit) {
@@ -180,9 +200,13 @@ internal fun TombolPulihkan(akses: AksesPaket, modifier: Modifier, onJadi: (Stri
 }
 
 @Composable
-private fun SyaratBayar(teks: String) = Text(
-    teks, Modifier.fillMaxWidth(), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = Kloply.warna.teks2, textAlign = TextAlign.Center,
-)
+private fun SyaratBayar(teks: String) {
+    val besar = hurufBesar()
+    Text(
+        teks, Modifier.fillMaxWidth().padding(top = if (besar) 8.dp else 0.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = Kloply.warna.teks2,
+        textAlign = if (besar) TextAlign.Start else TextAlign.Center,
+    )
+}
 
 /** Tombol teks di bawah tombol utama. Tulisannya di tengah, bidang sentuhnya 48 dp. */
 @Composable
@@ -190,13 +214,6 @@ private fun TombolKecil(teks: String, modifier: Modifier, onClick: () -> Unit) =
     modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 8.dp),
     contentAlignment = Alignment.Center,
 ) { Text(teks, style = HurufKloply.kecil.copy(fontWeight = HurufKloply.angka.fontWeight), color = Kloply.warna.teksAksen, textAlign = TextAlign.Center) }
-
-/** Dua tombol berdampingan, atau bertumpuk bila hurufnya besar. */
-@Composable
-private fun Berdampingan(kiri: @Composable (Modifier) -> Unit, kanan: @Composable (Modifier) -> Unit) {
-    if (hurufBesar()) Column { kiri(Modifier.fillMaxWidth()); kanan(Modifier.fillMaxWidth()) }
-    else Row(Modifier.fillMaxWidth()) { kiri(Modifier.weight(1f)); kanan(Modifier.weight(1f)) }
-}
 
 /** Selama harganya belum ada: sedang diambil, gagal dengan jalan keluarnya, atau memang belum dijual. */
 @Composable
@@ -261,6 +278,8 @@ private fun HargaPilihan(akses: AksesPaket, paket: Paket, tahunan: Boolean, onPi
     val n = hemat(ada, paket)
     val kelompok = stringResource(R.string.harga_pilihan)
 
+    val sempit = !hurufBesar() && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < LayarSempit
+
     @Composable
     fun Satu(p: Penawaran, m: Modifier) = UbinHarga(
         stringResource(if (p.tahunan) R.string.harga_tahunan else R.string.harga_bulanan), p.harga,
@@ -269,27 +288,34 @@ private fun HargaPilihan(akses: AksesPaket, paket: Paket, tahunan: Boolean, onPi
             n == null -> stringResource(R.string.harga_setahun)
             else -> stringResource(R.string.harga_setahun_hemat, n)
         },
-        tahunan == p.tahunan, m,
+        tahunan == p.tahunan, sempit, m,
     ) { onPilih(p.tahunan) }
 
     val alas = Modifier.fillMaxWidth().padding(top = 4.dp).selectableGroup().semantics { contentDescription = kelompok }
-    if (hurufBesar()) Column(alas, verticalArrangement = Arrangement.spacedBy(8.dp)) { listOfNotNull(bulan, tahun).forEach { Satu(it, Modifier.fillMaxWidth()) } }
+    // Dua ubin berdampingan tidak muat nominalnya di layar sempit; di sana namanya di kiri dan nominalnya di kanan.
+    if (sempit || hurufBesar()) Column(alas, verticalArrangement = Arrangement.spacedBy(8.dp)) { listOfNotNull(bulan, tahun).forEach { Satu(it, Modifier.fillMaxWidth()) } }
     else Row(alas.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOfNotNull(bulan, tahun).forEach { Satu(it, Modifier.weight(1f).fillMaxHeight()) }
     }
 }
 
 @Composable
-private fun UbinHarga(nama: String, harga: String, tiap: String, aktif: Boolean, modifier: Modifier, onPilih: () -> Unit) {
+private fun UbinHarga(nama: String, harga: String, tiap: String, aktif: Boolean, mendatar: Boolean, modifier: Modifier, onPilih: () -> Unit) {
     val w = Kloply.warna
-    Column(
-        modifier
-            .clip(SudutHarga)
-            .background(if (aktif) w.aksenPucat else w.kartu)
-            .border(if (aktif) 2.dp else 1.dp, if (aktif) w.aksen else w.garisIsian, SudutHarga)
-            .selectable(aktif, role = Role.RadioButton, onClick = onPilih)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
+    val alas = modifier
+        .clip(SudutHarga)
+        .background(if (aktif) w.aksenPucat else w.kartu)
+        .border(if (aktif) 2.dp else 1.dp, if (aktif) w.aksen else w.garisIsian, SudutHarga)
+        .selectable(aktif, role = Role.RadioButton, onClick = onPilih)
+    if (mendatar) return Row(alas.padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(nama, style = HurufKloply.kecil, color = if (aktif) w.teks else w.teks2)
+            Text(tiap, style = HurufKloply.kecil, color = if (aktif) w.teks else w.teks2)
+        }
+        Text(harga, style = HurufKloply.layar, color = w.teks)
+        Bulatan(aktif)
+    }
+    Column(alas.padding(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(nama, Modifier.weight(1f), style = HurufKloply.kecil, color = if (aktif) w.teks else w.teks2)
             Bulatan(aktif)
@@ -391,6 +417,7 @@ fun LayarPaket(akses: AksesPaket, onTutup: () -> Unit, onCoba: () -> Unit, onJad
     val pilihan = listOfNotNull(Paket.GRATIS, Paket.PRO, Paket.USAHA.takeIf { harga is HargaToko.Ada && harga.isi.any { p -> p.paket == Paket.USAHA } })
     var dilihat by rememberSaveable { mutableStateOf(Paket.PRO) }
     var tahunan by rememberSaveable { mutableStateOf(false) }
+    val besar = hurufBesar()
     LaunchedEffect(Unit) { akses.gangguan = null; l.ambilHarga() }
     val kini = if (dilihat == Paket.GRATIS) dibayar == null && sekarang == Paket.GRATIS else dilihat == dibayar
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -410,7 +437,9 @@ fun LayarPaket(akses: AksesPaket, onTutup: () -> Unit, onCoba: () -> Unit, onJad
             )
             if (kini) Text(stringResource(R.string.pilih_paket_kini), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teksAksen)
             else if (dilihat != Paket.GRATIS) Column(Modifier.padding(top = 12.dp)) {
-                if (coba && dilihat == Paket.PRO) HargaKeterangan(akses, dilihat) else HargaPilihan(akses, dilihat, tahunan) { tahunan = it }
+                val mencoba = coba && dilihat == Paket.PRO
+                if (mencoba) HargaKeterangan(akses, dilihat) else HargaPilihan(akses, dilihat, tahunan) { tahunan = it }
+                if (besar) { if (mencoba) SyaratCoba(akses) else SyaratBeli(tahunan) }
             }
             Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 when (dilihat) {
@@ -428,7 +457,7 @@ fun LayarPaket(akses: AksesPaket, onTutup: () -> Unit, onCoba: () -> Unit, onJad
                 )
                 coba && dilihat == Paket.PRO -> {
                     TombolUtama(stringResource(R.string.coba_tombol, HARI_COBA), Modifier.fillMaxWidth(), onClick = onCoba)
-                    SyaratBayar(stringResource(R.string.coba_syarat, tanggalTahun(cobaBerakhir(akses))))
+                    if (!besar) SyaratCoba(akses)
                 }
                 else -> {
                     val sampai = l.cobaSampai.takeIf { l.hak.coba }

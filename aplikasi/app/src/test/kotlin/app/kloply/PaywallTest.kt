@@ -289,6 +289,8 @@ class PaywallTest {
     @Test @Config(qualifiers = KECIL) fun potretPaketGratis() = potretPaket("paket-gratis-320", "Gratis")
     @Test @Config(qualifiers = "w320dp-h1600dp-xhdpi", fontScale = 2f) fun potretPaketHurufBesar() = potretPaket("paket-pro-huruf-besar")
 
+    @Test @Config(qualifiers = KECIL, fontScale = 2f) fun potretPaketUsahaHurufBesar() = potretPaket("paket-usaha-huruf-besar", "Usaha")
+
     @Test fun potretLembarLangganan() {
         cobaHabis()
         buka(usaha(bahan = 20))
