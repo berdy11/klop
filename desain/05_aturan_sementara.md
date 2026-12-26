@@ -10,6 +10,15 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 |---|---|
 | P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
 | P2 | Bunyi Kloply diam selama HP memutar musik, supaya tidak ikut keluar di pengeras suara kafe |
+| P10 | Satu cabang boleh punya lebih dari satu kepala cabang, dan pemilik bisa mengundang lagi kapan saja. Undangan baru membatalkan undangan sebelumnya untuk cabang yang sama |
+| P11 | Kode undangan yang belum diterima disimpan di HP pemilik, supaya undangan yang sama bisa dikirim lagi selama 3 hari |
+| P12 | Undangan yang salah, lewat 3 hari, atau sudah dipakai memakai satu kalimat, karena server sengaja tidak membedakannya |
+| P13 | HP kepala cabang yang dikeluarkan menghapus salinannya saat tersambung. Catatan yang belum terkirim ikut hilang, dan itu ditulis di kabarnya |
+| P14 | Keluar dari akun atau menghapus akun di HP kepala cabang juga menghapus salinan catatan cabangnya dari HP itu |
+| P15 | Kepala cabang tidak bisa mengubah daftar bahan, tempat simpan, resep, uji takar, jam hitung, batas selisih, dan nama usaha, dan tidak bisa mengekspor atau memasukkan file. Semua itu berlaku untuk seluruh usaha |
+| P16 | Kepala cabang mencatat jumlah porsi yang terjual, tetapi nilai rupiah penjualannya tidak ditampilkan |
+| P17 | HP yang sudah berisi catatan memakai satu usaha pada satu waktu: menerima undangan mengganti isinya, setelah diberi tahu dan ditawari menyimpan ke file |
+| P18 | Halaman undangan menulis "Tidak terbuka?" bila aplikasinya tidak terbuka dalam 2,5 detik |
 | P20 | Paling banyak 3 cabang yang buka. Cabang tidak bisa dihapus, hanya ditutup. Yang ditutup tidak bisa dibuka lagi (hanya "Urungkan" tepat sesudahnya), laporannya tetap ada |
 | P21 | Saat menambah cabang kedua, tempat yang pertama ikut diberi nama. Sebelum itu, satu-satunya hal tentang cabang yang tampil adalah satu baris di Lainnya |
 | P22 | Mengganti cabang tetap di tab yang sama. Isian yang belum disimpan ditahan per cabang, dan kembali saat cabang itu dipilih lagi |

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -49,7 +48,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class MasukTest {
-    @get:Rule val aturan = createComposeRule()
+    @get:Rule val aturan = aturanLayar()
     private val server = ServerTiruan()
 
     private fun ketuk(teks: String) = aturan.onNodeWithText(teks).performClick()
@@ -419,7 +418,7 @@ class MasukTest {
     }
 
     @Test fun potretPerkenalan() {
-        aturan.setContent { TemaKloply(false) { LayarPerkenalan({}, {}) } }
+        aturan.setContent { TemaKloply(false) { LayarPerkenalan({}, {}, {}) } }
         potret("masuk-perkenalan")
     }
 

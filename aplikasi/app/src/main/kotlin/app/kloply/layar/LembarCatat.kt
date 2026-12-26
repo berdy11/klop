@@ -34,6 +34,7 @@ import app.kloply.R
 import app.kloply.mesin.NilaiHarga
 import app.kloply.mesin.nilaiHarga
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanTampil
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
@@ -185,10 +186,10 @@ private fun TanyaHarga(b: Borang, lihat: BringIntoViewRequester) {
     if (hasil != NilaiHarga.Wajar) LaunchedEffect(hasil) { withFrameNanos {}; lihat.bringIntoView() }
     Text(
         when (hasil) {
-            NilaiHarga.Wajar -> stringResource(R.string.harga_per, rupiah((total / jumlah).roundToLong()), b.satuan)
-            is NilaiHarga.Naik -> stringResource(R.string.harga_naik, hasil.persen, hargaLama, b.satuan)
+            NilaiHarga.Wajar -> stringResource(R.string.harga_per, rupiah((total / jumlah).roundToLong()), satuanTampil(b.satuan))
+            is NilaiHarga.Naik -> stringResource(R.string.harga_naik, hasil.persen, hargaLama, satuanTampil(b.satuan))
             is NilaiHarga.Jauh ->
-                if (lama == null) stringResource(R.string.harga_kecil) else stringResource(R.string.harga_jauh, hargaLama, b.satuan)
+                if (lama == null) stringResource(R.string.harga_kecil) else stringResource(R.string.harga_jauh, hargaLama, satuanTampil(b.satuan))
         },
         Modifier.padding(top = 8.dp).semantics { if (hasil != NilaiHarga.Wajar) liveRegion = LiveRegionMode.Polite },
         style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading),

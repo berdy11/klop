@@ -11,7 +11,10 @@ Label: **[S]** bersumber (kode sumber di 00_panduan_gaya §11), **[K]** keputusa
 1. **Tidak ada string yang ditulis langsung di kode UI.** Termasuk label aksesibilitas (`contentDescription` / `semanticsLabel`), teks notifikasi, teks kartu WA, nama kanal notifikasi, dan teks yang dirender ke gambar. [S: AND-l10n "don't hardcode any strings"; teks di gambar juga masuk strings.xml dan gambarnya dibuat ulang setelah diterjemahkan]
 2. **Bahasa sumber = Indonesia** (pengguna utama). [K]
    - Android: `res/values/strings.xml` berisi **Indonesia** dan harus lengkap. File default yang kurang satu string membuat aplikasi tertutup paksa di locale lain. [S: AND-l10n]
-   - Inggris di `res/values-en/strings.xml`.
+   - Inggris di `res/values-en/strings.xml`. Setiap teks baru wajib langsung punya versi Inggrisnya; `TerjemahanTest` gagal kalau ada yang kurang atau isiannya berbeda.
+   - Bahasa yang dipakai ditentukan `BahasaHp.kt`: pilihan di Lainnya, lalu bahasa HP. HP berbahasa daerah Indonesia memakai Indonesia, bahasa lain memakai Inggris [D] (perlu disetujui pemilik). Teks di luar layar (notifikasi) diambil lewat `teksBerbahasa()`.
+   - Satuan disimpan sebagai kode berbahasa Indonesia dan diterjemahkan saat ditampilkan (`satuanTampil()`). Angka yang diketik dibaca menurut bahasa aplikasi: `1.250` seribu dua ratus lima puluh dalam bahasa Indonesia, satu seperempat dalam bahasa Inggris. File kasir tetap memakai pengenalannya sendiri.
+   - Halaman karyawan (`web/hitung`) memakai bahasa aplikasi pembuat linknya (`web/hitung/bahasa-hitung.js`).
    - Catatan locale Indonesia di Android: Java `Locale` secara historis mengubah kode `id` menjadi `in`. Karena default = Indonesia, masalah ini tidak muncul untuk teks Indonesia. Bila suatu saat default diganti ke Inggris, sediakan `values-in` **dan** `values-id`. [S: hasil pencarian AOSP/OpenJDK JDK-6457127; tidak ada halaman resmi Android yang menegaskannya]
    - Flutter: `lib/l10n/app_id.arb` sebagai `template-arb-file`, ditambah `app_en.arb`. [S: FL-i18n]
 3. **Data bukan teks UI.** Nama menu, nama bahan, dan nama outlet dari pengguna/kasir tidak pernah diterjemahkan. Resep contoh bawaan **adalah** konten yang dilokalkan (file terpisah per bahasa). [K]
@@ -75,8 +78,8 @@ Wajib diuji (unit test snapshot) karena keluaran ICU bisa berbeda antar versi An
 
 | Masukan | Harus menjadi (`id`) | Harus menjadi (`en`) |
 |---|---|---|
-| 1240000 IDR | `Rp1.240.000` (formatter bawaan bisa memberi `Rp 1.240.000` dengan spasi tak-putus atau `Rp1.240.000,00`: **pangkas spasi dan desimal** di satu fungsi `formatRupiah()`) | `IDR 1,240,000` |
-| −25000 IDR | `−Rp25.000` | `−IDR 25,000` |
+| 1240000 IDR | `Rp1.240.000` (formatter bawaan bisa memberi `Rp 1.240.000` dengan spasi tak-putus atau `Rp1.240.000,00`: **pangkas spasi dan desimal** di satu fungsi `formatRupiah()`) | `Rp1,240,000` [D] 26 Des 2026: "Rp" tetap dipakai selama uangnya hanya rupiah |
+| −25000 IDR | `−Rp25.000` | `−Rp25,000` |
 | 2,5 (kg) | `2,5 kg` | `2.5 kg` |
 | 0,084 (persen) | `8%` (persen desimal 1 digit hanya di detail: `8,4%`) | `8%` |
 | 19-12-2026 | `19 Des 2026` | `Dec 19, 2026` |

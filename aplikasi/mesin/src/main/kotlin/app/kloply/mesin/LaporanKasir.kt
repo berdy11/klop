@@ -49,14 +49,14 @@ private const val CARI_JUDUL = 40
 private fun rapi(k: Kotak?): String = when (k) {
     null -> ""
     is Kotak.Teks -> k.isi.lowercase().map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").replace(Regex("\\s+"), " ").trim()
-    is Kotak.Angka -> angka(k.isi)
+    is Kotak.Angka -> angka(k.isi, b = Bahasa.ID)
     is Kotak.Waktu -> k.isi.toString()
 }
 
 private fun tulis(k: Kotak?): String = when (k) {
     null -> ""
     is Kotak.Teks -> k.isi
-    is Kotak.Angka -> angka(k.isi)
+    is Kotak.Angka -> angka(k.isi, b = Bahasa.ID)
     is Kotak.Waktu -> k.isi.toString()
 }
 

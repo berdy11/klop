@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -36,8 +37,10 @@ import app.kloply.PilihanLink
 import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.terlaluBanyak
 import app.kloply.mesin.waktu
+import app.kloply.teksBanyak
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianLangkah
@@ -115,13 +118,13 @@ fun LayarSetuju(
                 listOfNotNull(
                     if (banyak) stringResource(R.string.setuju_info_banyak, sebutNama(teks, nama))
                     else stringResource(R.string.setuju_info, waktu(p.kiriman.single().saat.atZone(zona))),
-                    if (kosong > 0) stringResource(R.string.setuju_kosong, kosong) else null,
+                    if (kosong > 0) teksBanyak(R.plurals.setuju_kosong, kosong) else null,
                 ).joinToString("\n"),
                 Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2,
             )
             if (banyak) {
                 Text(
-                    p.kiriman.mapIndexed { i, k -> stringResource(R.string.setuju_saat, nama[i], waktu(k.saat.atZone(zona)), k.jumlah.count { it != null }) }.joinToString("\n"),
+                    p.kiriman.mapIndexed { i, k -> k.jumlah.count { it != null }.let { n -> pluralStringResource(R.plurals.setuju_saat, n, nama[i], waktu(k.saat.atZone(zona)), n) } }.joinToString("\n"),
                     Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3,
                 )
             }
@@ -167,7 +170,7 @@ fun LayarSetuju(
             Kurangnya(
                 when {
                     terisi == 0 -> stringResource(R.string.setuju_tanpa_isi)
-                    belum > 0 -> stringResource(R.string.setuju_kurang, belum)
+                    belum > 0 -> teksBanyak(R.plurals.setuju_kurang, belum)
                     else -> null
                 },
                 diminta,
@@ -235,7 +238,7 @@ private fun LembarBetulkan(
         },
     ) {
         IsianLangkah(
-            teks, onUbah, stringResource(R.string.isi_jumlah, b.nama, b.kemasan), b.kemasan, stringResource(R.string.resep_kurangi, b.nama),
+            teks, onUbah, stringResource(R.string.isi_jumlah, b.nama, satuanTampil(b.kemasan, 2.0)), b.kemasan, stringResource(R.string.resep_kurangi, b.nama),
             stringResource(R.string.resep_tambahkan, b.nama), { onUbah(angka(maxOf(0.0, (x ?: 0.0) + it))) }, Modifier.padding(top = 20.dp).fillMaxWidth(),
             bisaKurang = (x ?: 0.0) > 0, terakhir = true,
         )

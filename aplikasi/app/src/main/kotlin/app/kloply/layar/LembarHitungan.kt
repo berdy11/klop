@@ -19,6 +19,7 @@ import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.hariTanggalPendek
+import app.kloply.mesin.satuanTampil
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianLangkah
 import app.kloply.tema.Kloply
@@ -76,7 +77,7 @@ fun LembarHitungan(h: Hitungan, isian: IsianHitungan, waktu: String, onTutup: ()
                 Column {
                     Text(b.nama, Modifier.padding(bottom = 4.dp), style = HurufKloply.isi, color = w.teks)
                     IsianLangkah(
-                        isian.teks(b), { isian.tulis(b, it) }, stringResource(R.string.isi_jumlah, b.nama, b.kemasan), b.kemasan,
+                        isian.teks(b), { isian.tulis(b, it) }, stringResource(R.string.isi_jumlah, b.nama, satuanTampil(b.kemasan, 2.0)), b.kemasan,
                         stringResource(R.string.resep_kurangi, b.nama), stringResource(R.string.resep_tambahkan, b.nama), { isian.geser(b, it) },
                         Modifier.fillMaxWidth(), bisaKurang = (bacaAngka(isian.teks(b)) ?: 0.0) > 0, terakhir = i == h.isi.lastIndex,
                     )

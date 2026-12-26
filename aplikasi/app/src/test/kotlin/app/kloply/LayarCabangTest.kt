@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -40,7 +39,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class LayarCabangTest {
-    @get:Rule val aturan = createComposeRule()
+    @get:Rule val aturan = aturanLayar()
     private val konteks get() = RuntimeEnvironment.getApplication()
     private val zona = ZoneId.systemDefault()
     private val kini = ZonedDateTime.now(zona)
@@ -432,7 +431,20 @@ class LayarCabangTest {
 
     @Test fun potretTutup() { tigaCabang(); dikirim(); buka(); keCabang(); ketuk("Dago"); ketuk("Tutup cabang ini"); potret("cabang-tutup") }
 
-    @Test fun potretUbahNama() { tigaCabang(); buka(); keCabang(); ketuk("Dago"); potret("cabang-nama") }
+    @Test fun satuCabangDenganKepalanya() {
+        tigaCabang()
+        buka(server = ServerTiruan())
+        keCabang()
+        ketuk("Buah Batu")
+        tampak("Cabang Buah Batu")
+        tampak("Kepala cabang")
+        potret("cabang-satu")
+        // Kembali ke daftarnya dulu, bukan keluar dari halaman cabang.
+        ketukNama("Kembali")
+        tampak("Antapani")
+    }
+
+    @Test fun potretUbahNama() { tigaCabang(); buka(); keCabang(); ketuk("Dago"); ketuk("Ganti nama cabang"); potret("cabang-nama") }
 
     @Test fun potretIsiHitung() { tigaCabang(); buka(); tab("Hitung"); ketuk("Mulai hitung"); potret("cabang-isi-hitung") }
 }

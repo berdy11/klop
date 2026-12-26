@@ -65,12 +65,14 @@ import app.kloply.JenisCatatan
 import app.kloply.Penjualan
 import app.kloply.R
 import app.kloply.mesin.Rentang
-import app.kloply.mesin.angka
 import app.kloply.mesin.jam
+import app.kloply.mesin.jumlah
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
 import app.kloply.mesin.waktu
+import app.kloply.teksBanyak
+import app.kloply.teksPorsi
 import app.kloply.tema.BarisBergerak
 import app.kloply.tema.Bunyi
 import app.kloply.tema.GambarKosong
@@ -108,7 +110,7 @@ class PindahDiCatat(
     val hapus: (DuaSisi) -> Unit,
 )
 
-private fun jumlahSatuan(c: Catatan) = "${angka(c.jumlah)}\u00A0${c.satuan}"
+private fun jumlahSatuan(c: Catatan) = jumlah(c.jumlah, c.satuan)
 
 @Composable
 fun LayarCatat(
@@ -180,7 +182,7 @@ fun LayarCatat(
         umpan(Bunyi.TAMBAH)
         onTercatat()
         val isi = when {
-            semua.size > 1 -> teks.getString(R.string.catat_banyak_tersimpan, semua.size)
+            semua.size > 1 -> teks.teksBanyak(R.plurals.catat_banyak_tersimpan, semua.size)
             c.jenis == JenisCatatan.BELANJA -> teks.getString(R.string.catat_belanja_tersimpan, c.nama, rupiah(c.nilaiRp ?: 0))
             else -> teks.getString(R.string.catat_tersimpan, c.nama, jumlahSatuan(c))
         }
@@ -247,7 +249,7 @@ fun LayarCatat(
                 }
                 val rutin = tambahan.rutin
                 if (rutin.isNotEmpty()) {
-                    BarisAksi(R.drawable.ic_kotak, stringResource(R.string.rutin_judul), stringResource(R.string.rutin_baris, rutin.size)) {
+                    BarisAksi(R.drawable.ic_kotak, stringResource(R.string.rutin_judul), teksBanyak(R.plurals.rutin_baris, rutin.size)) {
                         pesan.currentSnackbarData?.dismiss()
                         isianRutin = IsianRutin()
                     }
@@ -255,7 +257,7 @@ fun LayarCatat(
                 val terisi = jual.terisiDraf { daftar.menu(it) != null }
                 BarisAksi(
                     R.drawable.ic_terjual, stringResource(R.string.jual_judul),
-                    if (terisi > 0) stringResource(R.string.jual_lanjutkan, terisi) else stringResource(R.string.jual_judul_ket),
+                    if (terisi > 0) teksBanyak(R.plurals.jual_lanjutkan, terisi) else stringResource(R.string.jual_judul_ket),
                 ) {
                     pesan.currentSnackbarData?.dismiss()
                     onJual(null)
@@ -273,7 +275,7 @@ fun LayarCatat(
                 if (perlu.isNotEmpty()) {
                     BarisAksi(
                         R.drawable.ic_daftar_centang, stringResource(R.string.impor_tertinggal),
-                        stringResource(R.string.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })), onCocok,
+                        teksBanyak(R.plurals.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })), onCocok,
                     )
                 }
             }
@@ -514,9 +516,9 @@ private fun BarisPenjualan(
 ) {
     val tanggal = tanggalRentang(p.rentang)
     BarisLog(
-        stringResource(R.string.jual_bilah), stringResource(R.string.jual_porsi, ribuan(p.sumOf { it.porsi })), true,
+        stringResource(R.string.jual_bilah), teksPorsi(p.sumOf { it.porsi }), true,
         "${waktuCatat(p.first().saat, zona, hariIni)}\u00A0· ${tanggal.replace(' ', '\u00A0')}\u00A0· " +
-            if (p.size > 1) stringResource(R.string.impor_banyak_hari, p.size) else stringResource(R.string.jual_menu, p.single().isi.count { it.jumlah > 0 }),
+            if (p.size > 1) teksBanyak(R.plurals.impor_banyak_hari, p.size) else teksBanyak(R.plurals.jual_menu, p.single().isi.count { it.jumlah > 0 }),
         pertama, terakhir, Color.Transparent, stringResource(R.string.jual_lihat), stringResource(R.string.catat_hapus, stringResource(R.string.jual_ubah_judul, tanggal)),
         onBuka, onHapus,
     )
@@ -528,7 +530,7 @@ private fun BarisPindah(d: DuaSisi, saat: Instant, zona: ZoneId, p: PindahDiCata
     val masuk = d.dari != p.cabang
     val banyak = if (masuk) d.terima?.jumlah ?: d.jumlah else d.jumlah
     BarisLog(
-        d.nama, "${angka(banyak)}\u00A0${d.satuan}", true,
+        d.nama, jumlah(banyak, d.satuan), true,
         "${waktuCatat(saat, zona, true)}\u00A0· " + stringResource(if (masuk) R.string.pindah_dari else R.string.pindah_ke, p.namaCabang(if (masuk) d.dari else d.ke)),
         pertama, terakhir, Color.Transparent, stringResource(R.string.pindah_lihat), stringResource(R.string.catat_hapus, d.nama), { p.buka(d) }, { p.hapus(d) },
     )

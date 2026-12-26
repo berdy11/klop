@@ -8,6 +8,7 @@ import android.content.ContextWrapper
 import android.content.SharedPreferences
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -90,7 +91,7 @@ internal class Hp(server: Sambungan, nama: String = "") {
     fun tinggalkan() {
         basis.close()
         konteks.deleteDatabase("kloply.db")
-        listOf("setelan", "akun", "cadangan", "setup", "draf_penjualan", "hitungan").forEach(konteks::deleteSharedPreferences)
+        listOf("setelan", "akun", "cadangan", "setup", "draf_penjualan", "hitungan", "undangan").forEach(konteks::deleteSharedPreferences)
     }
 }
 
@@ -123,6 +124,8 @@ private class ServerUji(alamat: String) : Sambungan {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class CadanganTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private val server = ServerTiruan()
 
     private fun jumlahKirim() = server.panggilan.count { it == "kejadian_kirim" }

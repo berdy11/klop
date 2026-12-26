@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kloply.R
 import app.kloply.mesin.BagianHari
+import app.kloply.mesin.Bahasa
 import app.kloply.mesin.bagianHari
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.rupiah
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
@@ -243,7 +245,8 @@ private fun Aksi(@DrawableRes ikon: Int, teks: String, modifier: Modifier, onCli
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(painterResource(ikon), null, Modifier.size(20.dp), tint = w.kepalaTeks)
+        // Kata Inggrisnya lebih panjang; di huruf besar ikonnya mengalah supaya "purchase" tidak terpotong di tengah kata.
+        if (bahasa == Bahasa.ID || !hurufBesar()) Icon(painterResource(ikon), null, Modifier.size(20.dp), tint = w.kepalaTeks)
         Text(teks, style = HurufKloply.angka, color = w.kepalaTeks, textAlign = TextAlign.Center)
     }
 }

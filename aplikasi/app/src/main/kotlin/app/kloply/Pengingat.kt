@@ -26,6 +26,7 @@ private const val PEMISAH = "\n"
 class Pengingat(private val konteks: Context, private val jam: () -> Instant = Instant::now) {
     private val simpanan = DrafHp(konteks, "pengingat")
     private val alarm = konteks.getSystemService(AlarmManager::class.java)
+    private val teks get() = teksBerbahasa(konteks)
     val kanal = Kanal(konteks, "hitung", 1, R.string.lain_ingat)
 
     /** Mengikuti jadwal terbaru. [saat] null: pengingatnya dimatikan, atau jam hitungnya belum dipilih. */
@@ -61,8 +62,8 @@ class Pengingat(private val konteks: Context, private val jam: () -> Instant = I
         val isi = simpanan.baca()
         val nama = isi["nama_cabang"]?.split(PEMISAH).orEmpty()
         kanal.tampilkan(
-            konteks.getString(R.string.ingat_judul),
-            if (nama.isEmpty()) konteks.getString(R.string.ingat_isi, bahan) else konteks.getString(R.string.ingat_isi_cabang, sebutNama(konteks.resources, nama), bahan),
+            teks.getString(R.string.ingat_judul),
+            if (nama.isEmpty()) teks.teksBanyak(R.plurals.ingat_isi, bahan) else teks.getString(R.string.ingat_isi_cabang, sebutNama(teks, nama), bahan),
             Notification.CATEGORY_REMINDER, AKSI_HITUNG, isi["cabang"],
         )
     }

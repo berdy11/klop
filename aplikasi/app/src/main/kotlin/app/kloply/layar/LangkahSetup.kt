@@ -60,6 +60,7 @@ import app.kloply.mesin.jam
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.namaZona
 import app.kloply.mesin.rupiah
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.tanggalRentang
 import app.kloply.tema.Bunyi
 import app.kloply.tema.HurufKloply
@@ -79,10 +80,10 @@ import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
 import app.kloply.tema.tanya
-import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.roundToLong
+import kotlinx.coroutines.launch
 
 internal val papanNamaUsaha = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Done)
 
@@ -311,8 +312,8 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
     Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) {
         Text(b.nama, style = HurufKloply.kartu, color = w.teks)
         val label =
-            if (isiPasti(b.kemasan, b.takar) != null) stringResource(R.string.setup_harga_satu, b.kemasan)
-            else stringResource(R.string.setup_harga_isi, b.kemasan, jumlah(b.isi, b.takar))
+            if (isiPasti(b.kemasan, b.takar) != null) stringResource(R.string.setup_harga_satu, satuanTampil(b.kemasan))
+            else stringResource(R.string.setup_harga_isi, satuanTampil(b.kemasan), jumlah(b.isi, b.takar))
         val contoh = Contoh.bahan.find { it.id == b.id }?.harga
         IsianUang(
             label, if (contoh != null) stringResource(R.string.setup_harga_contoh, rupiah(contoh)) else stringResource(R.string.setup_harga_kosong),
@@ -324,7 +325,7 @@ private fun KartuHarga(b: Bahan, daftar: DaftarMenu, terakhir: Boolean, pesan: S
         UsulHarga(harga, ::ubah)
         if (harga != null && b.isi != 1.0) {
             Text(
-                stringResource(R.string.harga_per, "Rp" + angka(harga / b.isi), b.takar), Modifier.padding(top = 8.dp),
+                stringResource(R.string.harga_per, "Rp" + angka(harga / b.isi), satuanTampil(b.takar)), Modifier.padding(top = 8.dp),
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }

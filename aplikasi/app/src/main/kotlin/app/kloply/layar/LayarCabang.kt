@@ -1,8 +1,10 @@
 package app.kloply.layar
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -53,7 +55,7 @@ private enum class LembarCabang { TAMBAH, UBAH, TUTUP }
 /**
  * Menambah, menamai, dan menutup cabang. Tidak ada tombol hapus: laporan cabang yang ditutup tetap bisa dibuka. Cabang yang ditutup tidak bisa
  * dibuka lagi, karena server tidak menerimanya; yang salah tekan memakai "Urungkan" sebelum penutupannya dikirim.
- * [kepala]: baris kepala cabang di bawah nama cabangnya; null selama fiturnya belum terpasang, jadi tidak ada tombol mati.
+ * [kepala]: kepala cabang di halaman cabangnya; null di rakitan tanpa server, jadi tidak ada tombol mati.
  */
 @Composable
 fun LayarCabang(
@@ -73,6 +75,8 @@ fun LayarCabang(
     val umpan = Kloply.umpan
     var terbuka by rememberSaveable { mutableStateOf<LembarCabang?>(null) }
     var dipilih by rememberSaveable { mutableStateOf("") }
+    // Halaman satu cabang. Kosong: daftarnya.
+    var rinci by rememberSaveable { mutableStateOf("") }
     // Ketikan tetap ada setelah lembarnya tertutup, supaya bisa dibuka lagi (butir 86).
     var namaKini by rememberSaveable { mutableStateOf("") }
     var namaBaru by rememberSaveable { mutableStateOf("") }
@@ -92,7 +96,13 @@ fun LayarCabang(
         if (berubah) kabari(teks.getString(R.string.catat_belum_disimpan), R.string.catat_buka_lagi) { terbuka = l }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    val satu = buka.find { it.id == rinci }
+    BackHandler(satu != null) { rinci = "" }
+    if (satu != null) SatuCabang(satu, { rinci = "" }, pesan, kepala, if (buka.size > 1) ({ dipilih = satu.id; terbuka = LembarCabang.TUTUP }) else null) {
+        dipilih = satu.id
+        namaKini = satu.nama
+        terbuka = LembarCabang.UBAH
+    } else Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
             Text(stringResource(R.string.cabang_judul), Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
         }
@@ -107,12 +117,7 @@ fun LayarCabang(
             } else {
                 Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     buka.forEach { c ->
-                        BarisBuka(c.nama, stringResource(if (c.id == usaha.cabang) R.string.cabang_dibuka else R.string.cabang_ketuk)) {
-                            dipilih = c.id
-                            namaKini = c.nama
-                            terbuka = LembarCabang.UBAH
-                        }
-                        kepala?.invoke(c)
+                        BarisBuka(c.nama, stringResource(if (c.id == usaha.cabang) R.string.cabang_dibuka else R.string.cabang_ketuk)) { rinci = c.id }
                     }
                 }
             }
@@ -151,7 +156,6 @@ fun LayarCabang(
             }
             LembarCabang.UBAH -> if (c != null) LembarNamaCabang(
                 usaha, c, namaKini, { namaKini = it }, onTutup = { tutupIsian(l, namaKini.trim() != c.nama) },
-                onTutupCabang = if (buka.size > 1) ({ if (terbuka == l) terbuka = LembarCabang.TUTUP }) else null,
             ) {
                 simpan(l) {
                     if (namaKini.trim() != c.nama) {
@@ -168,6 +172,7 @@ fun LayarCabang(
                     kaki = {
                         TombolUtama(stringResource(R.string.cabang_tutup_tombol), Modifier.fillMaxWidth()) {
                             simpan(l) {
+                                rinci = ""
                                 usaha.tambahan.simpan(c.copy(ditutup = usaha.tambahan.sekarang()))
                                 umpan(Bunyi.SIMPAN)
                                 val kabar = teks.getString(R.string.cabang_ditutup, c.nama)
@@ -181,6 +186,27 @@ fun LayarCabang(
                 }
             }
         }
+    }
+}
+
+/** Nama, kepala cabang, dan menutupnya. */
+@Composable
+private fun SatuCabang(c: Cabang, onKembali: () -> Unit, pesan: SnackbarHostState, kepala: (@Composable (Cabang) -> Unit)?, onTutup: (() -> Unit)?, onNama: () -> Unit) {
+    val samping = sisi()
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
+            Text(stringResource(R.string.cabang_di, c.nama), Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = Kloply.warna.teks)
+        }
+        Column(
+            Modifier.weight(1f).pudarBawah().verticalScroll(rememberScrollState()).padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
+        ) {
+            Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                BarisBuka(stringResource(R.string.cabang_ganti_nama), c.nama, onNama)
+            }
+            if (kepala != null) Column(Modifier.padding(top = 16.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) { kepala(c) }
+            if (onTutup != null) TombolTeks(stringResource(R.string.cabang_tutup), Modifier.padding(top = 16.dp).offset(x = (-12).dp), onClick = onTutup)
+        }
+        PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).navigationBarsPadding().padding(horizontal = samping, vertical = 12.dp))
     }
 }
 
@@ -211,7 +237,7 @@ private fun LembarTambah(usaha: Usaha, kini: String, onKini: (String) -> Unit, b
 }
 
 @Composable
-private fun LembarNamaCabang(usaha: Usaha, c: Cabang, nama: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onTutupCabang: (() -> Unit)?, onSimpan: () -> Unit) {
+private fun LembarNamaCabang(usaha: Usaha, c: Cabang, nama: String, onUbah: (String) -> Unit, onTutup: () -> Unit, onSimpan: () -> Unit) {
     var diminta by remember { mutableStateOf(false) }
     val kurang = when {
         nama.isBlank() -> R.string.cabang_kurang_nama
@@ -226,6 +252,5 @@ private fun LembarNamaCabang(usaha: Usaha, c: Cabang, nama: String, onUbah: (Str
         },
     ) {
         IsianTeks(stringResource(R.string.cabang_nama), stringResource(R.string.cabang_nama_baru_contoh), nama, onUbah, papanNamaUsaha, Modifier.padding(top = 20.dp))
-        if (onTutupCabang != null) TombolTeks(stringResource(R.string.cabang_tutup), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onTutupCabang)
     }
 }

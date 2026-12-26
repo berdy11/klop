@@ -3,6 +3,7 @@ package app.kloply
 import kotlinx.coroutines.CompletableDeferred
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
 
 /** Meniru bagian Supabase yang dipakai aplikasi. Aturan aslinya diuji di server/usaha/tes.sql dan [CadanganTest]. */
 internal class ServerTiruan : Sambungan {
@@ -14,6 +15,12 @@ internal class ServerTiruan : Sambungan {
 
         /** Kepala cabang dan cabang yang dipegangnya. */
         val anggota = mutableMapOf<String, String>()
+
+        /** Nama panggilan dan waktu bergabung tiap orang di [anggota]. */
+        val sapaan = mutableMapOf<String, Pair<String, String>>()
+
+        /** Per id cabang. */
+        val undangan = mutableMapOf<String, UndanganTiruan>()
         var batas = 3
 
         /** Cabang di luar batas paket; hanya dengan SQL 003. */
@@ -23,7 +30,12 @@ internal class ServerTiruan : Sambungan {
         fun dibaca(orang: String) = orang == pemilik || orang in anggota
     }
 
+    class UndanganTiruan(val kode: String, val panggilan: String, val sampai: Instant)
+
     val tempat = mutableListOf<Tempat>()
+
+    /** Jam server, untuk umur undangan. */
+    var kini: Instant = Instant.parse("2026-12-18T13:30:00Z")
 
     /** Nama terakhir tiap permintaan, misalnya "kejadian_kirim". */
     val panggilan = mutableListOf<String>()
@@ -110,6 +122,29 @@ internal class ServerTiruan : Sambungan {
         }
         "kejadian_kirim" -> kirim(tempat(o.getString("usaha")), o.getJSONArray("daftar"), saya)
         "akun_hapus" -> { tempat.removeAll { it.pemilik == saya }; tempat.forEach { it.anggota.remove(saya) }; KOSONG }
+        "undangan_buat" -> milik(o, saya) { t ->
+            if (!t.buka(o.getString("cabang"))) tolak("cabang tidak ada") else {
+                val sampai = kini.plusSeconds(3 * 86_400)
+                t.undangan[o.getString("cabang")] = UndanganTiruan(o.getString("kode"), o.getString("panggilan"), sampai)
+                Jawaban(200, "\"${sampai.toString().removeSuffix("Z")}+00:00\"")
+            }
+        }
+        "undangan_batal" -> milik(o, saya) { t -> Jawaban(200, "${t.undangan.remove(o.getString("cabang")) != null}") }
+        "undangan_lihat" -> larik(
+            listOfNotNull(undangan(o.getString("kode"))).map { (t, cabang, u) ->
+                JSONObject().put("nama_usaha", t.nama).put("nama_cabang", t.semuaCabang.first { it.id == cabang }.nama).put("panggilan", u.panggilan)
+            },
+        )
+        "undangan_terima" -> undangan(o.getString("kode")).let { ada ->
+            if (ada == null) return tolak("undangan tidak berlaku")
+            val (t, cabang, u) = ada
+            if (t.pemilik == saya) return tolak("sudah pemilik")
+            t.undangan.remove(cabang)
+            t.anggota[saya] = cabang
+            t.sapaan[saya] = u.panggilan to WAKTU
+            Jawaban(200, "\"${t.id}\"")
+        }
+        "anggota_keluar" -> milik(o, saya) { t -> Jawaban(200, "${t.anggota.remove(o.getString("orang")) != null}") }
         "logout" -> KOSONG
         "usaha" -> larik(
             tempat.filter { t ->
@@ -118,8 +153,14 @@ internal class ServerTiruan : Sambungan {
             }.map { JSONObject().put("id", it.id).put("nama", it.nama).put("urut", it.kejadian.size) },
         )
         "anggota" -> larik(
-            tempat.filter { saya in it.anggota && tanya["usaha_id"].let { u -> u == null || u == "eq.${it.id}" } }
-                .map { JSONObject().put("usaha_id", it.id).put("cabang_id", it.anggota[saya]) },
+            tempat.filter { t -> tanya["usaha_id"].let { u -> u == null || u == "eq.${t.id}" } }.flatMap { t ->
+                t.anggota.filter { (siapa, cabang) ->
+                    (siapa == saya || t.pemilik == saya) && tanya["orang"].let { it == null || it == "eq.$siapa" } && tanya["cabang_id"].let { it == null || it == "eq.$cabang" }
+                }.map { (siapa, cabang) ->
+                    val (panggilan, masuk) = t.sapaan[siapa] ?: ("Rina" to WAKTU)
+                    JSONObject().put("usaha_id", t.id).put("cabang_id", cabang).put("orang", siapa).put("panggilan", panggilan).put("masuk", masuk)
+                }
+            },
         )
         "cabang" -> larik(
             terbaca(tanya, saya)?.semuaCabang.orEmpty().map { JSONObject().put("id", it.id).put("nama", it.nama).put("ditutup", it.ditutup ?: JSONObject.NULL) },
@@ -164,6 +205,10 @@ internal class ServerTiruan : Sambungan {
         }
         t.kejadian += baru
         return Jawaban(200, t.kejadian.size.toString())
+    }
+
+    private fun undangan(kode: String): Triple<Tempat, String, UndanganTiruan>? = tempat.firstNotNullOfOrNull { t ->
+        t.undangan.entries.find { it.value.kode == kode && kini < it.value.sampai }?.let { Triple(t, it.key, it.value) }
     }
 
     private fun tempat(id: String) = tempat.first { it.id == id }

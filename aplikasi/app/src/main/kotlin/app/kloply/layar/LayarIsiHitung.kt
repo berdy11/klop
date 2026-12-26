@@ -76,7 +76,9 @@ import app.kloply.HitunganStok
 import app.kloply.R
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.jumlah
 import app.kloply.mesin.pecahan
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.terlaluBanyak
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
@@ -95,7 +97,7 @@ import app.kloply.tema.hurufBesar
 import app.kloply.tema.sisi
 import kotlinx.coroutines.launch
 
-internal fun jumlahKemasan(x: Double, b: BahanHitung) = "${angka(x)}\u00A0${b.kemasan}"
+internal fun jumlahKemasan(x: Double, b: BahanHitung) = jumlah(x, b.kemasan)
 
 /** Ketukan + sebelum diberi tahu bahwa tombolnya bisa ditahan [D]. */
 private const val KETUKAN_BANYAK = 5
@@ -342,7 +344,7 @@ private fun Petunjuk(b: BahanHitung, nilai: Double?, salah: Boolean, catatan: St
         janggal -> stringResource(R.string.isi_yakin, jumlahKemasan(nilai, b), jumlahKemasan(b.hitunganLalu ?: 0.0, b))
         catatan != null -> catatan
         nilai == null -> stringResource(R.string.isi_ketuk)
-        nilai == 0.0 -> stringResource(R.string.isi_nol, b.kemasan)
+        nilai == 0.0 -> stringResource(R.string.isi_nol, satuanTampil(b.kemasan, 0.0))
         nilai % 1 != 0.0 -> "= ${jumlahKemasan(nilai, b)}"
         else -> "\u00A0"
     }
@@ -368,7 +370,7 @@ private fun IsianJumlah(
     val w = Kloply.warna
     val bentuk = RoundedCornerShape(16.dp)
     var fokus by remember { mutableStateOf(false) }
-    val nama = stringResource(R.string.isi_jumlah, b.nama, b.kemasan)
+    val nama = stringResource(R.string.isi_jumlah, b.nama, satuanTampil(b.kemasan, 2.0))
     LaunchedEffect(fokus, b) {
         if (fokus) onUbah(isian.copy(selection = TextRange(0, isian.text.length)))
     }
@@ -404,7 +406,7 @@ private fun IsianJumlah(
             ) {
                 Text(utuh, style = HurufKloply.angkaIsian, color = if (nilai == null) w.teks3 else w.teks, maxLines = 1)
                 if (sisa != null) Text("+ $sisa", style = HurufKloply.isi, color = w.teks, maxLines = 1)
-                Text(b.kemasan, style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
+                Text(satuanTampil(b.kemasan, nilai ?: 0.0), style = HurufKloply.kecil, color = w.teks2, maxLines = 1)
             }
         }
     }
@@ -465,7 +467,7 @@ private fun TempatLain(b: BahanHitung, disini: Double, onTutup: () -> Unit, onTa
             KeyboardOptions(imeAction = ImeAction.Next), Modifier.padding(top = 20.dp),
         )
         IsianTeks(
-            stringResource(R.string.lain_jumlah, b.kemasan), stringResource(R.string.lain_jumlah_contoh), jumlah, { jumlah = it },
+            stringResource(R.string.lain_jumlah, satuanTampil(b.kemasan, 2.0)), stringResource(R.string.lain_jumlah_contoh), jumlah, { jumlah = it },
             KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 16.dp),
         )
         if (nilai == null) {

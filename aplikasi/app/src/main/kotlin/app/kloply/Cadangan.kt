@@ -572,7 +572,8 @@ class Cadangan(
         angkatan++
         kosongkanDraf()
         withContext(latar) { basis.gantiSemua(KOSONG, emptyMap()) }
-        setup.tulis(mapOf("kenal" to "1"))
+        // Kembali ke perkenalan: di sana ada pintu masuk dan undangan.
+        setup.tulis(emptyMap())
         setelan.batasRp = Setelan.BATAS_AWAL
         setelan.cabang = Cabang.PERTAMA
         lupakanServer()
@@ -716,7 +717,7 @@ private fun JSONObject.waktu(kunci: String): Instant? = if (isNull(kunci)) null 
 
 private fun acak() = UUID.randomUUID().toString()
 
-private fun Jawaban.larik(): List<JSONObject>? =
+internal fun Jawaban.larik(): List<JSONObject>? =
     if (!beres) null else try { JSONArray(isi).let { a -> List(a.length()) { a.getJSONObject(it) } } } catch (_: JSONException) { null }
 
 /** Satu kejadian untuk server. [data] null berarti yang lama dihapus. */

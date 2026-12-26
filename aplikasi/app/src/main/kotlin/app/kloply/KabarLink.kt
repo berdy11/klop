@@ -82,8 +82,9 @@ class KabarLink(private val konteks: Context, private val server: Sambungan? = s
         if (kini[kunci("pemilik", cabang)] != pemilik || banyak <= (kini[kunci("ada", cabang)]?.toIntOrNull() ?: 0)) return
         simpanan.tulis(kini + (kunci("ada", cabang) to banyak.toString()))
         val nama = kini[kunci("nama", cabang)]
+        val teks = teksBerbahasa(konteks)
         kanal.tampilkan(
-            konteks.getString(R.string.kabar_judul), if (nama == null) konteks.getString(R.string.kabar_isi) else konteks.getString(R.string.kabar_isi_cabang, nama),
+            teks.getString(R.string.kabar_judul), if (nama == null) teks.getString(R.string.kabar_isi) else teks.getString(R.string.kabar_isi_cabang, nama),
             Notification.CATEGORY_STATUS, AKSI_SETUJU, cabang, terpisah = true,
         )
     }

@@ -47,6 +47,8 @@ class TitipanImpor : ViewModel() {
     var keHitung by mutableStateOf(false)
     /** Datang dari notifikasi hitungan karyawan. */
     var keSetuju by mutableStateOf(false)
+    /** Kode undangan cabang dari link. Kosong bila linknya terpotong. */
+    var undangan by mutableStateOf<String?>(null)
 
     /** Cabang yang harus dibuka dulu untuk [keHitung] atau [keSetuju]. */
     var keCabang by mutableStateOf<String?>(null)

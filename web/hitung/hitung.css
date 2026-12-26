@@ -126,3 +126,9 @@ dialog .isi-lembar { display: flex; flex-direction: column; gap: 16px; padding-t
 .naskah article { display: flex; flex-direction: column; gap: 12px }
 :root[data-satu][lang=id] article[lang=en], :root[data-satu][lang=en] article[lang=id] { display: none }
 .naskah .ganti { align-self: flex-end; display: flex; align-items: center; min-height: 48px; margin: -16px 0 -8px; padding: 0 4px }
+
+/* Undangan cabang (join.html). */
+.undangan { display: flex; flex-direction: column; gap: 12px; padding: 48px 0 24px }
+.undangan h2 { margin-top: 20px; font-size: 1.125rem; line-height: 1.5rem; font-weight: 600 }
+.undangan .info { gap: 2px }
+.kode { font-family: ui-monospace, "Roboto Mono", monospace; font-size: .875rem; line-height: 1.375rem; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all }

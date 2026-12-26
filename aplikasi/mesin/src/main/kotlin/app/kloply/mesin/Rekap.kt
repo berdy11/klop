@@ -44,13 +44,15 @@ class HasilBaca(
     val bedaTotal: Pair<Long, Long>? = null,
 )
 
-private const val HARI_BACA = "senin|selasa|rabu|kamis|jum.?at|sabtu|minggu|ahad"
-private val POLA_JUDUL_HARI = Regex("^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari|shift|pagi|siang|sore|malam)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b)?[ ,.:-]*$", RegexOption.IGNORE_CASE)
+private const val HARI_BACA = "senin|selasa|rabu|kamis|jum.?at|sabtu|minggu|ahad|monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+private val POLA_JUDUL_HARI = Regex("^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari|shift|pagi|siang|sore|malam|recap|sales|report|date)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b)?[ ,.:-]*$", RegexOption.IGNORE_CASE)
 internal val POLA_AWAL_TANGGAL = Regex(
-    "^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b[ ,]*)?" +
-        "(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[-/]\\d{1,2}(?:[-/]\\d{2,4})?(?=\\s|$|[,:;])|\\d{1,2} (?:jan|feb|mar|apr|mei|jun|jul|agu|agt|ags|sep|okt|nov|des)[a-z]*\\b(?: \\d{4})?)[ ,:;-]*",
+    "^(?:(?:rekap|penjualan|laporan|terjual|tgl|tanggal|hari|recap|sales|report|date)\\b[ .:]*)*(?:(?:$HARI_BACA)\\b[ ,]*)?" +
+        "(\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[-/]\\d{1,2}(?:[-/]\\d{2,4})?(?=\\s|$|[,:;])|\\d{1,2} (?:jan|feb|mar|apr|mei|jun|jul|agu|agt|ags|sep|okt|nov|des|may|aug|oct|dec)[a-z]*\\b(?: \\d{4})?)[ ,:;-]*",
     RegexOption.IGNORE_CASE,
 )
+/** "December 17", yang hanya lazim ditulis di aplikasi berbahasa Inggris. */
+private val POLA_BULAN_DEPAN = Regex("\\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*) (\\d{1,2})(?=\\s*$|[,:;])", RegexOption.IGNORE_CASE)
 internal val BUKAN_MENU = Regex(
     "^(?:grand\\s*total|sub\\s?total|total|jumlah|jml|om[sz]et|setoran|pendapatan|pemasukan|kas|tunai|cash|qris|transfer|tf|gofood|grabfood|" +
         "shopeefood|diskon|pajak|uang|modal|kembalian|struk|bill)\\b",
@@ -58,7 +60,7 @@ internal val BUKAN_MENU = Regex(
 )
 private val POLA_JUMLAH = Regex(
     "(?<![a-z\\d.,])(@\\s*)?(rp\\.?\\s*)?(?:x\\s*)?(\\d[\\d.]*(?:,\\d+)?)(?:\\s*(rb|ribu|jt|juta|k)\\b)?(,-)?" +
-        "(?:\\s*(pcs|pc|porsi|gelas|cup|buah|bks|bungkus|mangkok|mangkuk|piring|x)\\b)?(?![a-z\\d])",
+        "(?:\\s*(pcs|pc|porsi|servings?|gelas|cups?|buah|bks|bungkus|mangkok|mangkuk|piring|x)\\b)?(?![a-z\\d])",
     RegexOption.IGNORE_CASE,
 )
 private val POLA_PENGIRIM = Regex("^\\s*\\[[^\\]]*]\\s*[^:]{1,40}:\\s*")
@@ -76,6 +78,7 @@ fun bacaRekap(teks: String, hariIni: LocalDate): HasilBaca {
     var tanggal: LocalDate? = null
     teks.lineSequence().forEach { asli ->
         var l = bersihkan(asli)
+        if (bahasa == Bahasa.EN && cariTanggal(POLA_BULAN_DEPAN.replace(l, "$2 $1"), hariIni = hariIni).isNotEmpty()) l = POLA_BULAN_DEPAN.replace(l, "$2 $1")
         POLA_AWAL_TANGGAL.find(l)?.let { m ->
             val t = cariTanggal(m.groupValues[1], hariIni = hariIni).firstOrNull()
             if (t != null) { tanggal = t; l = l.substring(m.range.last + 1).trim() }
@@ -128,7 +131,7 @@ internal fun satuMenu(p: String): JualTerbaca? {
     val semua = POLA_JUMLAH.findAll(p).mapNotNull { m ->
         val (at, rp, n, kali, strip, satuan) = m.destructured
         val bersih = n.trimEnd('.')
-        val nilai = (bacaAngka(bersih) ?: return@mapNotNull null) *
+        val nilai = (bacaAngka(bersih, Bahasa.ID) ?: return@mapNotNull null) *
             when (kali.lowercase()) { "" -> 1.0; "jt", "juta" -> 1e6; else -> 1e3 }
         val bertanda = at.isNotEmpty() || rp.isNotEmpty() || kali.isNotEmpty() || strip.isNotEmpty()
         AngkaTertulis(m.range, nilai, satuan.isNotEmpty(), satuan.isEmpty() && (bertanda || Regex("\\.\\d{3}").containsMatchIn(bersih)), !bertanda)

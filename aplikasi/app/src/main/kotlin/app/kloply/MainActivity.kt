@@ -2,6 +2,7 @@ package app.kloply
 
 import android.app.UiModeManager
 import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.media.AudioManager
@@ -18,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.core.content.IntentCompat
 import androidx.core.graphics.drawable.toDrawable
+import app.kloply.mesin.bahasa
 import app.kloply.tema.Bunyi
 import app.kloply.tema.PemutarBunyi
 import app.kloply.tema.SkalaGerak
@@ -27,9 +29,25 @@ import app.kloply.tema.skalaGerakHp
 class MainActivity : ComponentActivity() {
     private lateinit var pemutar: PemutarBunyi
     private val titipan: TitipanImpor by viewModels()
+    // Dibaca saat layarnya dibuat, karena nilai bersamanya sudah berganti ketika layar lama ditutup.
+    private val bahasaLayar by lazy { bahasa.kode }
+
+    override fun attachBaseContext(dasar: Context) {
+        super.attachBaseContext(dasar)
+        bahasa = bahasaAplikasi(dasar)
+        applyOverrideConfiguration(aturanBahasa(bahasa))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(BAHASA, bahasaLayar)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Angka yang sedang diketik ditulis dengan tanda baca bahasa lama, jadi tidak ikut dipulihkan ke bahasa yang baru.
+        val bahasaSama = bahasaDipilihDiSini || savedInstanceState?.getString(BAHASA) == bahasaLayar
+        bahasaDipilihDiSini = false
+        super.onCreate(savedInstanceState.takeIf { bahasaSama })
         enableEdgeToEdge()
         // Diputar atau dibuka lagi: kirimannya sudah pernah diterima.
         if (savedInstanceState == null) terima(intent)
@@ -51,7 +69,8 @@ class MainActivity : ComponentActivity() {
         if (i.action == AKSI_HITUNG || i.action == AKSI_SETUJU) titipan.keCabang = i.getStringExtra(TUJUAN_CABANG)
         if (i.action == AKSI_HITUNG) titipan.keHitung = true
         if (i.action == AKSI_SETUJU) titipan.keSetuju = true
-        kirimanDari(i, packageName)?.let { titipan.kiriman = it }
+        val undangan = undanganDari(i)
+        if (undangan != null) titipan.undangan = undangan else kirimanDari(i, packageName)?.let { titipan.kiriman = it }
     }
 
     override fun onDestroy() {
@@ -59,6 +78,8 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+private const val BAHASA = "bahasa"
 
 /** File atau pesan yang dibagikan dari aplikasi lain. Alamat ke file milik Kloply sendiri tidak pernah dibuka. */
 internal fun kirimanDari(i: Intent, paket: String): KirimanMasuk? {

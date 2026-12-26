@@ -108,7 +108,7 @@ def gulirSampai(ada):
 
 
 def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
-    adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka()
+    pasang(APK); buka()
     ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
     gulirSampai(lambda: next((kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")), None))
     isian(0); ketik(nama); tutup_papan()
@@ -136,7 +136,7 @@ def adaLogo(mentah):
 
 def pembuka():
     """Logo harus terlihat setiap kali aplikasi dibuka dari keadaan mati, dari mana pun dibukanya."""
-    adb("uninstall", PAKET, cek=False); adb("install", "-r", APK)
+    pasang(APK)
 
     def buka1(judul):
         adb("shell", "am", "force-stop", PAKET); time.sleep(2)
@@ -445,7 +445,7 @@ def papanKetikMenutupi():
             tutup_papan()
 
     def persiapanBaru():
-        adb("uninstall", PAKET, cek=False); adb("install", "-r", APK); buka(); ketuk("Mulai", tunggu=2)
+        pasang(APK); buka(); ketuk("Mulai", tunggu=2)
 
     def bahanResep():
         resep(); gulirCari("Tambah bahan"); isian(0); ketik("teh"); tutup_papan(); gulirCari("Satuan lain")

@@ -171,6 +171,9 @@ class Usaha(
     /** Link hitung cabang lain yang buka; tetap diperiksa walau cabangnya tidak sedang dibuka. */
     val linkLain: Map<String, LinkHitung> = emptyMap(),
 ) {
+    /** HP ini milik kepala cabang, bukan pemilik usaha. Semua pembatasannya membaca ini. */
+    val kepalaCabang: Boolean get() = cadangan?.peran == Peran.KEPALA
+
     /** Cabang yang sedang dibuka. */
     val cabang: String get() = buku.cabang
 
@@ -181,7 +184,7 @@ class Usaha(
     val cabangBuka: List<Cabang> get() = semuaCabang.filter { it.ditutup == null }
 
     /** Lebih dari satu tempat, jadi nama cabang perlu ditulis di layar. */
-    val bercabang: Boolean get() = semuaCabang.size > 1
+    val bercabang: Boolean get() = semuaCabang.size > 1 && !kepalaCabang
 
     /** Ada hitungan karyawan di cabang [id] yang belum disetujui. */
     fun kirimanMenunggu(id: String): Boolean = (if (id == cabang) link else linkLain[id])?.kiriman.orEmpty().isNotEmpty()

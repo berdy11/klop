@@ -26,7 +26,7 @@ class Kanal(private val konteks: Context, private val id: String, private val no
     private val pengelola = konteks.getSystemService(NotificationManager::class.java)
 
     /** Dibuat saat pertama dipakai, supaya namanya muncul di pengaturan HP hanya bila memang berguna. */
-    fun buat() = pengelola.createNotificationChannel(NotificationChannel(id, konteks.getString(nama), NotificationManager.IMPORTANCE_DEFAULT))
+    fun buat() = pengelola.createNotificationChannel(NotificationChannel(id, teksBerbahasa(konteks).getString(nama), NotificationManager.IMPORTANCE_DEFAULT))
 
     val boleh: Boolean get() = pengelola.areNotificationsEnabled() && !butuhIzinNotifikasi(konteks)
 

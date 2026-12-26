@@ -49,7 +49,7 @@ private val SATUAN_BAKU = mapOf(
     "mililiter" to "ml", "cc" to "ml", "pack" to "pak", "bungkus" to "pak",
 )
 
-fun satuanBaku(teks: String): String = teks.trim().lowercase().replace(Regex("\\s+"), " ").let { SATUAN_BAKU[it] ?: it }
+fun satuanBaku(teks: String): String = teks.trim().lowercase().replace(Regex("\\s+"), " ").let { kodeSatuan(it) ?: SATUAN_BAKU[it] ?: it }
 
 /** Nama satuan buatan sendiri harus punya huruf; "12" hampir pasti isi kemasan yang salah kolom. */
 fun satuanSah(teks: String): Boolean = teks.any { it.isLetter() }
