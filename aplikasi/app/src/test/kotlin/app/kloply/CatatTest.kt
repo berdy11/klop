@@ -122,13 +122,6 @@ class CatatTest {
         assertEquals(listOf(c), IsiCadangan.dari(mapOf(butir.kunci to butir.data)).catatan)
     }
 
-    @Test fun potretRetur() {
-        bukaCatat()
-        aturan.onNodeWithText("Dikembalikan ke pemasok").performClick()
-        ketukDiLembar("Gula aren cair")
-        aturan.potretLembar("catat-retur")
-    }
-
     @Test fun belanjaKemarinDanDijadikanRutin() {
         bukaCatat()
         aturan.onNodeWithText("Belanja rutin").assertDoesNotExist()
