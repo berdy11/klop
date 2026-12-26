@@ -544,10 +544,18 @@ def papanKetikMenutupi():
             geser(900, 400, 400, 360); time.sleep(1)
         ketuk("Ke Beranda", persis=True, tunggu=2)
         bersih(); tab("Menu"); gulirCari("Kopi susu gula aren"); isian(0); ketik("20000"); tutup_papan(); ketuk("Simpan", persis=True, tunggu=2)
-        bersih(); tab("Beranda"); gulirCari("Penjualan"); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
+        isianPenjualan(); isian(0); ketik("12"); tutup_papan(); potret("jual_terisi"); ketuk("Simpan", tunggu=3)
 
     def rapor():
         tab("Menu"); gulirCari("Rapor Menu"); potret("rapor")
+
+    def isianPenjualan():
+        """Di layar 720 x 1280 kolom jumlahnya ada di bawah tombol impor dan panduannya, jadi digulir dulu."""
+        bersih(); tab("Beranda"); gulirCari("Penjualan")
+        for _ in range(4):
+            if any("EditText" in n.get("class", "") and kotak(n)[3] < 1020 and kotak(n)[3] - kotak(n)[1] >= 40 for n in pohon().iter("node")):
+                return
+            geser(850, 500, 400, 360); time.sleep(1)
 
     def kePenjualan():
         # Kartu Penjualan di Beranda hilang setelah laporan pertama; yang di tab Catat selalu ada.
@@ -599,7 +607,7 @@ def papanKetikMenutupi():
     satu("harga menu", lambda: (tab("Menu"), gulirCari("Cafe latte")), 0)
     satu("takaran resep", lambda: (tab("Menu"), gulirCari("Cafe latte"), ketuk("Ubah resep"), geser(900, 600, 400, 360), time.sleep(1)), -1)
     satu("jumlah stok", lambda: (tab("Hitung"), gulirCari("Mulai hitung")), 0)
-    satu("porsi terjual", lambda: (tab("Beranda"), gulirCari("Penjualan")), -1)
+    satu("porsi terjual", isianPenjualan, -1)
     satu("nama usaha", lambda: (tab("Lainnya"), gulirCari("Nama usaha")), 0)
     satu("batas selisih", lambda: (tab("Lainnya"), gulirCari("Batas selisih besar")), 0)
     satu("email masuk", lambda: (tab("Lainnya"), gulirCari("Belum masuk")), 0)
