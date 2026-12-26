@@ -1308,6 +1308,10 @@
     <string name="tentang_lisensi">Dibuat dengan bantuan</string>
     <string name="tentang_buka">Buka teks lisensinya</string>
 
+    <!-- Menyamakan dua HP dan cabang -->
+    <string name="cadang_batas_cabang">Cabang baru belum dicadangkan karena jumlah cabangmu melebihi batas paket.</string>
+    <string name="cadang_cabang_dikunci">Ada catatan yang belum terkirim karena cabangnya di luar batas paket.</string>
+
     <!-- Langganan dan paywall. Hanya dipakai bila KLOPLY_LANGGANAN dinyalakan. Terjemahannya: aplikasi/terjemahan_paywall_en.xml -->
     <string name="paket_langganan">Langganan</string>
     <string name="paket_gratis">Gratis</string>

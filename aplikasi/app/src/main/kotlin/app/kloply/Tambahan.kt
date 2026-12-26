@@ -91,7 +91,7 @@ internal val Tambahan.jenisButir: String
         is Pindah -> "pindah"
         is Terima -> "terima"
         is Promo, is SetelanAntar -> "harga_jual"
-        is Perubahan -> if (jenis == Perubahan.JUAL) "harga_jual" else "setelan"
+        is Perubahan -> if (jenis == Perubahan.JUAL && (lama.nilaiRp != null || baru?.nilaiRp != null)) "harga_jual" else "setelan"
         else -> "setelan"
     }
 

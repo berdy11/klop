@@ -61,7 +61,10 @@ class Langganan(
     /** Tidak pernah mundur, walau jam HP-nya dimundurkan. */
     var kini: Instant by mutableStateOf(CatatanPaket.dari(isi).waktu(jam()))
         private set
-    val hak: Hak by derivedStateOf { catatan.hak(kini) }
+
+    /** HP kepala cabang mengikuti paket pemiliknya, dan batasnya dijaga server. Di sini tidak ada yang dibatasi atau dijual [D] (P10). */
+    val kepala: Boolean get() = cadangan?.peran == Peran.KEPALA
+    val hak: Hak by derivedStateOf { if (kepala) Hak.TERBUKA else catatan.hak(kini) }
 
     /** Yang berlaku atau yang bermasalah; null bila gratis atau masih masa coba. */
     val berbayar: Berbayar? get() = catatan.langganan(kini)
@@ -78,7 +81,7 @@ class Langganan(
     val pilihan: List<String>? get() = isi["pilihan"]?.split(',')?.filter { it.isNotEmpty() }
 
     /** Kabar untuk Beranda, selama belum ditutup pengguna. */
-    val kabar: KabarPaket? get() = catatan.kabar(kini)?.takeIf { it.name !in tertutup }
+    val kabar: KabarPaket? get() = if (kepala) null else catatan.kabar(kini)?.takeIf { it.name !in tertutup }
     private val tertutup get() = isi["tertutup"].orEmpty().split(',')
 
     private fun tulis(vararg baru: Pair<String, String?>) {
@@ -132,6 +135,7 @@ class Langganan(
      */
     suspend fun selaraskan(pindah: Boolean = false): Boolean = antre.withLock {
         lihatJam()
+        if (kepala) return@withLock true
         val beli = toko?.pembelian()?.filter { sidik(it.token) !in ditolak }
         if (beli != null) {
             catatPlay(beli)

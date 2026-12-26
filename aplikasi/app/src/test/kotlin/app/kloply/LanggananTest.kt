@@ -256,6 +256,22 @@ class LanggananTest {
         assertTrue(l.hak.coba)
     }
 
+    @Test fun kepalaCabangTidakDibatasiAtauDitawari() {
+        val sampai = (kini.epochSecond + 9_999_999).toString()
+        val akun = mapOf("akses" to "a", "segar" to "s", "sampai" to sampai, "orang" to "orang-2", "email" to "kepala@contoh.id")
+        val l = buka(
+            Cadangan(
+                Akun(server, SimpananDrafUji(akun)) { kini }, SimpananDrafUji(mapOf("orang" to "orang-2", "usaha" to "usaha-1", "cabang" to "c1", "cabangku" to "c2", "siap" to "1")),
+                BasisData(konteks), SimpananDrafUji(), Setelan(SimpananDrafUji()), jam = { kini },
+            ),
+        )
+        runBlocking { l.selaraskan() }
+        assertEquals(Hak.TERBUKA, l.hak)
+        assertNull(l.kabar)
+        // Paket usahanya hanya bisa dibaca pemilik, jadi tidak ditanyakan.
+        assertEquals(0, server.minta.size)
+    }
+
     @Test fun masaCobaTercatatDiAkunSekaliSaja() {
         server.uji = "\"2026-12-21T13:30:00+00:00\""
         val l = buka(cadangan())

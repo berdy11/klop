@@ -17,6 +17,7 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 | P7 | Yang tidak pernah tertahan paywall: baca foto selama persiapan awal, link hitung yang sudah dibagikan sampai habis waktunya, dan menutup paywall. Paywall hanya muncul karena ketukan |
 | P8 | Langganan bisa dibeli tanpa akun Kloply. Bila masuk akun, langganannya tercatat untuk usahanya di server. Bila server tidak menjawab selama sehari, HP sendiri yang mengakui pembeliannya ke Google supaya uangnya tidak dikembalikan otomatis |
 | P9 | Naik ke Usaha berlaku saat itu juga dan Google Play menagih selisihnya. Turun ke Pro berlaku di perpanjangan berikutnya. Paket Usaha tidak ditampilkan selama produknya belum dijual |
+| P10 | HP kepala cabang mengikuti paket pemiliknya: tidak ada batas, baris Langganan, atau paywall di sana. Cabang di luar batas paket dijaga server |
 
 ## Sudah disetujui
 

@@ -167,7 +167,7 @@ fun LayarLainnya(
                         if (akun.masuk) ({ gantiEmail = gantiEmail ?: IsianGantiEmail(); buka(LembarLain.EMAIL) }) else onMasuk,
                     )
                 }
-                LokalPaket.current?.let { p ->
+                LokalPaket.current?.takeUnless { it.langganan.kepala }?.let { p ->
                     BarisBuka(stringResource(R.string.paket_langganan), sebutLangganan(p)) { pesan.currentSnackbarData?.dismiss(); p.lembar = LembarPaket.LANGGANAN }
                 }
                 BarisBuka(stringResource(R.string.lain_jenis), sebutJenis(setup) ?: stringResource(R.string.lain_belum)) { buka(LembarLain.JENIS) }
