@@ -1,10 +1,11 @@
 package app.kloply.layar
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -84,7 +85,8 @@ internal fun LembarNegara(kini: Negara, terkunci: Boolean, onTutup: () -> Unit, 
     val tampil = remember(semua, cari) { cariNegara(semua, cari) }
     Lembar(stringResource(R.string.negara_judul), stringResource(R.string.negara_ket), onTutup) {
         // Semuanya ikut tergulir, supaya daftarnya tetap kebagian tempat saat hurufnya besar atau papan ketiknya terbuka.
-        LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        // Tingginya tetap selama mencari, supaya barisnya tidak lompat turun saat hasilnya tinggal sedikit.
+        LazyColumn(if (semua.size > PERLU_CARI) Modifier.fillMaxSize() else Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (terkunci) item("terkunci") {
                 Column(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.negara_terkunci, kini.mataUang.kode), style = HurufKloply.kecil, color = w.teks)

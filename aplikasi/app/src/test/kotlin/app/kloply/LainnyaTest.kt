@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -44,13 +45,6 @@ import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import org.junit.Rule
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.Duration
@@ -67,6 +61,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 private val konteks get() = RuntimeEnvironment.getApplication()
 private val zona = ZoneId.of("Asia/Makassar")
@@ -234,7 +235,10 @@ class LainnyaTest {
         buka(u)
         ketuk("Rp25.000, angka awal dari Kloply")
         val isian = aturan.onNodeWithContentDescription("Batas per laporan")
+        // Tempelan yang bukan uang ditolak, dan isinya tetap.
         isian.performTextReplacement("banyak")
+        isian.assertTextEquals("Rp25.000")
+        isian.performTextReplacement("")
         ketuk("Simpan")
         aturan.onNodeWithText("Isi batasnya dulu").assertIsDisplayed()
         isian.performTextReplacement("0")
