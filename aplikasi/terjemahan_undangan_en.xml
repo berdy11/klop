@@ -5,6 +5,7 @@
     <string name="undang_buka_isi">For branch managers invited by the owner</string>
     <string name="undang_masuk_judul">Sign in to open the invitation</string>
     <string name="undang_masuk_isi">Your branch records are saved under your name. After signing in, you can see who invited you before you accept.</string>
+    <string name="undang_masuk_data">Sent to Kloply\'s server: your email, records already on this phone, and what you record in the branch later. The owner can see the branch records.</string>
     <string name="undang_sebut_cabang">%1$s, %2$s branch</string>
     <string name="undang_sebut_kepala">%1$s, as branch manager</string>
     <string name="undang_tempel_judul">Open a branch invitation</string>

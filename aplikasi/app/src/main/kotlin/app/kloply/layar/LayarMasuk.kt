@@ -203,7 +203,7 @@ fun LayarMasuk(
                     Modifier.padding(top = 24.dp).focusRequester(fokusEmail), jenisIsi = ContentType.EmailAddress,
                 )
                 Text(stringResource(R.string.masuk_daftar), Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
-                Column(Modifier.padding(top = 28.dp)) { CatatanInfo(stringResource(R.string.masuk_data), null) {} }
+                Column(Modifier.padding(top = 28.dp)) { CatatanInfo(stringResource(if (undangan) R.string.undang_masuk_data else R.string.masuk_data), null) {} }
                 if (kebijakan) TombolTeks(stringResource(R.string.privasi_judul), Modifier.offset(x = (-12).dp)) {
                     if (!konteks.bukaAlamat(ALAMAT_PRIVASI)) gangguan = R.string.alamat_gagal
                 }

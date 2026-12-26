@@ -197,8 +197,11 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
             onTutup,
             kaki = {
                 Kabar(null, proses)
-                TombolUtama(stringResource(proses?.teks ?: R.string.umum_coba_lagi), Modifier.fillMaxWidth(), proses = proses != null) { lingkup.launch { lihat() } }
-                if (proses == null) TombolKedua(stringResource(R.string.undang_tempel_lain), Modifier.fillMaxWidth(), onClick = onLain)
+                // Undangan yang tidak berlaku tidak berubah bila dicoba lagi.
+                val percuma = gagal == R.string.undang_lewat && proses == null
+                if (percuma) TombolUtama(stringResource(R.string.undang_tempel_lain), Modifier.fillMaxWidth(), onClick = onLain)
+                else TombolUtama(stringResource(proses?.teks ?: R.string.umum_coba_lagi), Modifier.fillMaxWidth(), proses = proses != null) { lingkup.launch { lihat() } }
+                if (proses == null && !percuma) TombolKedua(stringResource(R.string.undang_tempel_lain), Modifier.fillMaxWidth(), onClick = onLain)
             },
         ) {
             JudulLayar(stringResource(R.string.undang_judul))
