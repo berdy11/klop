@@ -40,9 +40,8 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 ## Bisa dikerjakan agen
 
 **Sedang berjalan sejak 26 Des 2026: Kloply untuk semua negara** (perintah pemilik; cabang gabungan `global-negara`)
-- Agen dijalankan **bergiliran** supaya hemat (permintaan pemilik, 26 Des 2026). Urutannya: `bahasa-otomatis`, `uang-negara`, lalu satuan. Hasil dan catatan penerjemah: `hasil-agen.md` di folder catatan sesi.
+- Agen dijalankan **bergiliran** supaya hemat (permintaan pemilik, 26 Des 2026). Urutannya: `uang-negara`, lalu satuan. Hasil dan catatan penerjemah: `hasil-agen.md` di folder catatan sesi.
 - `samakan-prototipe`: tampilan disamakan dengan prototipe. Tinggal menunggu `fitur.yml` 51942614289 lolos, lalu digabung ke `main` dan APK-nya dikirim ke pemilik.
-- `bahasa-otomatis`: selesai dan lolos uji mesin, menunggu digabung ke `global-negara`.
 - Teks baru yang belum diterjemahkan ke tujuh bahasa: `aplikasi/alat/menunggu_terjemahan.txt`. Jangan rilis selama masih berisi, karena tampilnya dalam bahasa Indonesia.
 - Setelah `uang-negara` selesai: isi `pilihanJam12` dari negaranya, tanda minus di teks Arab, tanggal Turki `18.12.26`, dan `BahasaTest.yangDitulisTerbacaLagi` untuk semua bahasa.
 - `uang-negara`: negara usaha, mata uang dan sennya, pembaca uang, impor dan ekspor.
