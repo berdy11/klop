@@ -167,6 +167,8 @@ class BantuanBacaTest {
         val cek = (isian.tahap as TahapImpor.Cek).isi
         assertEquals(mapOf("Caffe Latte" to null, "Americano" to Ragu.TakCocok, "Es teh leci" to null), cek.baris.associate { it.nama to it.ragu })
         tunggu("Tertulis: terus yg americano cuma 18")
+        val atas = aturan.onNodeWithText("Tertulis: terus yg americano cuma 18", substring = true).fetchSemanticsNode().positionInRoot.y
+        assertTrue(atas < aturan.onNodeWithText("Perlu dicocokkan").fetchSemanticsNode().positionInRoot.y)
         potret("impor-bantu-beda")
     }
 

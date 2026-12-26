@@ -448,7 +448,7 @@ private fun ColumnScope.TahapCek(
     var disimpan by remember { mutableStateOf(false) }
     var bentrok by remember { mutableStateOf<List<Penjualan>>(emptyList()) }
     // Bagian atas tetap berisi nama yang tadinya belum cocok, supaya barisnya tidak melompat saat dijawab.
-    val perlu = remember(cek) { cek.baris.filter { it.putusan == Putusan.BELUM } }
+    val perlu = remember(cek) { cek.baris.filter { it.putusan == Putusan.BELUM }.sortedByDescending { it.angkaRagu } }
     val samar = remember(cek) { cek.baris.filter { it !in perlu && it.angkaRagu } }
     val sudah = remember(cek, cek.baris.size) { cek.baris.filter { it !in perlu && it !in samar } }
     val tanpaAngka = cek.baris.count { it.tanpaAngka && it.putusan != Putusan.ABAIKAN }
@@ -494,22 +494,7 @@ private fun ColumnScope.TahapCek(
                 Text(stringResource(if (cek.kembaliDibuat) R.string.impor_sudah_dibuat_ket else R.string.impor_belum_dibuat_ket), Modifier.padding(top = 8.dp), style = HurufKloply.keterangan, color = w.teks3)
             }
         }
-        if (perlu.isNotEmpty()) {
-            JudulBagian(stringResource(R.string.impor_perlu))
-            Text(
-                if (menunggu == 0) stringResource(R.string.impor_perlu_beres) else teksBanyak(R.plurals.impor_perlu_ket, menunggu), Modifier.padding(bottom = 12.dp),
-                style = HurufKloply.kecil, color = w.teks2,
-            )
-            val asing = perlu.filter { it.putusan == Putusan.BELUM && it.tebakan == null }
-            // Pengguna baru: semua menunya belum ada di daftar. Di atas barisnya, supaya tidak perlu digulir melewati puluhan nama dulu.
-            if (asing.size > 1) {
-                TombolKedua(teksBanyak(R.plurals.impor_semua_baru, asing.size), Modifier.padding(bottom = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
-            }
-            Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
-                perlu.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
-                LihatLagi(perlu.size, banyak) { banyak += SEKALI_TAMPIL }
-            }
-        }
+        // Angka yang meragukan paling atas, karena pengguna jarang menggulir sampai habis (keputusan pemilik, 26 Des 2026).
         if (samar.isNotEmpty()) {
             JudulBagian(stringResource(R.string.impor_samar))
             Text(
@@ -526,6 +511,22 @@ private fun ColumnScope.TahapCek(
             Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
                 samar.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
                 LihatLagi(samar.size, banyak) { banyak += SEKALI_TAMPIL }
+            }
+        }
+        if (perlu.isNotEmpty()) {
+            JudulBagian(stringResource(R.string.impor_perlu))
+            Text(
+                if (menunggu == 0) stringResource(R.string.impor_perlu_beres) else teksBanyak(R.plurals.impor_perlu_ket, menunggu), Modifier.padding(bottom = 12.dp),
+                style = HurufKloply.kecil, color = w.teks2,
+            )
+            val asing = perlu.filter { it.putusan == Putusan.BELUM && it.tebakan == null }
+            // Pengguna baru: semua menunya belum ada di daftar. Di atas barisnya, supaya tidak perlu digulir melewati puluhan nama dulu.
+            if (asing.size > 1) {
+                TombolKedua(teksBanyak(R.plurals.impor_semua_baru, asing.size), Modifier.padding(bottom = 12.dp).fillMaxWidth()) { umpan(Bunyi.TAMBAH); asing.forEach { it.baru() } }
+            }
+            Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) {
+                perlu.take(banyak).forEach { b -> key(b.kunci) { BarisCek(b, cek, daftar) { dibuka = b } } }
+                LihatLagi(perlu.size, banyak) { banyak += SEKALI_TAMPIL }
             }
         }
         if (sudah.isNotEmpty()) {
