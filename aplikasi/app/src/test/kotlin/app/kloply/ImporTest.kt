@@ -139,6 +139,26 @@ class ImporTest {
         assertEquals(emptyList(), usaha().ringkas())
     }
 
+    /** "Extra shot" disebut dulu, lalu ikut dihitung setelah dibuat sebagai menu. */
+    @Test fun tambahanMenuDisebutLaluIkutDihitung() {
+        val file = "Date,Items,Quantity,Modifier Applied\n17/12/2026,Kopi Susu Gula Aren,3,Extra shot\n18/12/2026,Kopi Susu Gula Aren,2,\"Extra shot, Less sugar\""
+        val u = usaha()
+        val hasil = cekFile(u, file).also { c -> assertEquals(listOf("Extra shot" to 5L), c.ekstra.map { it.nama to it.jumlah }) }.simpan(u.daftar, u.jual)
+        assertEquals(listOf("Extra shot"), usaha().jual.isi.flatMap { it.ekstra }.distinct())
+        val kembali = IsiCadangan.dari(u.untukCadangan().butir().associate { it.kunci to it.data })
+        assertEquals(u.jual.isi.toSet(), kembali.penjualan.toSet())
+        hasil.urungkan()
+        u.daftar.tambahMenu("Extra Shot", Kelompok.KOPI, 6_000)
+        val cek = cekFile(u, file)
+        assertEquals(emptyList(), cek.ekstra)
+        cek.simpan(u.daftar, u.jual)
+        assertEquals(listOf(17 to mapOf("Kopi susu gula aren" to 3L, "Extra Shot" to 3L), 18 to mapOf("Kopi susu gula aren" to 2L, "Extra Shot" to 2L)), u.ringkas())
+    }
+
+    @Test fun potretTambahanMenu() = potret(
+        "impor-ekstra", IsianImpor(AsalImpor.FILE, alamat("Items,Quantity,Modifier Applied\nKopi Susu Gula Aren,31,Extra shot\nCafe latte,12,Oat milk\nEs Teh Leci,9,\"Less sugar, Topping boba\"")),
+    )
+
     @Test fun namaYangTertinggalIkutDihitungSetelahDicocokkan() {
         val u = usaha()
         cekFile(u, perTransaksi).simpan(u.daftar, u.jual)

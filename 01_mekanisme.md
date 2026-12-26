@@ -102,6 +102,7 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
   - Modifier dihitung sebagai resep mini (+/−).
   - Paket dipecah menjadi isinya.
   - Bila data modifier tidak diekspor, hasilnya diberi label "keyakinan rendah".
+  - Di aplikasi (27 Des 2026): tambahan yang tertulis di laporan kasir (Moka `Modifier Applied`, Pawoon `Nama Opsi Tambahan`, Majoo `EKSTRA`) disebut saat laporannya diperiksa dan di atas laporan selisih. Setelah dibuat sebagai menu dengan nama yang sama, tambahannya ikut dihitung menurut resepnya. Pilihan yang tidak menambah bahan ("Less sugar", "50%", "Iced") dilewati [D].
 - **Void dan refund:**
   - Dipisah dari penjualan.
   - Pengguna memilih per kasir apakah void berarti "sudah dibuat" (bahan terpakai) atau "belum dibuat". Bawaannya: belum dibuat.

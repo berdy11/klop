@@ -177,6 +177,23 @@ class BacaBerkasTest {
         assertEquals(Rentang(LocalDate.of(2026, 12, 17), LocalDate.of(2026, 12, 18)), h.rentang)
     }
 
+    /** Tambahan menu disebut dengan jumlahnya; yang hanya mengurangi gula atau es tidak. */
+    @Test fun tambahanMenuDisebut() {
+        val h = kenal(
+            """
+            Date,Items,Variant,Quantity,Modifier Applied,Gross Sales,Event Type
+            17/12/2026,Latte,Regular,2,"Extra Shot, Less Sugar",54000,Payment
+            17/12/2026,Latte,Regular,1,"Oat Milk (1), extra shot",31000,Payment
+            18/12/2026,Es teh,Regular,4,"50%, Iced, Normal Ice",40000,Payment
+            18/12/2026,Es teh,Regular,1,Topping Boba,14000,Payment
+            18/12/2026,Es teh,Regular,1,Topping Boba,-14000,Refund
+            """,
+        ).baca(hari)
+        assertEquals(listOf(Triple("Extra Shot", 17, 3L), Triple("Oat Milk", 17, 1L), Triple("Topping Boba", 18, 1L)), h.ekstra.ringkas())
+        assertEquals(listOf(Triple("Latte", 17, 3L), Triple("Es teh", 18, 5L)), h.baris.ringkas())
+        assertEquals(emptyList(), kenal("Nama Produk;Nama Opsi Tambahan;Terjual\nKopi - 16 oz;16 oz;12\nTeh;-;3").baca(hari).ekstra)
+    }
+
     @Test fun jumlahDanRefundTidakTertukar() {
         val l = kenal("PRODUK;SKU;JUMLAH;PENJUALAN;JUMLAH REFUND;REFUND (RP)\nEs Kopi;K1;412;7416000;3;54000\nLatte;K2;148;3256000;0;0")
         assertEquals("JUMLAH", l.namaKolom(l.kolomJumlah!!))

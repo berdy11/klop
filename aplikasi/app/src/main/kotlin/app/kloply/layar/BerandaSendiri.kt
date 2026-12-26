@@ -165,6 +165,7 @@ fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJ
         if (l.tanpaResep.isNotEmpty()) {
             CatatanInfo(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep.takeIf { !kepala }, onMenu)
         }
+        if (l.ekstra.isNotEmpty()) CatatanInfo(stringResource(R.string.lapor_ekstra, sebut(l.ekstra)), null) {}
         if (l.resepContoh) CatatanInfo(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu.takeIf { !kepala }, onMenu)
         if (l.dibagiRata) CatatanInfo(stringResource(R.string.lapor_dibagi), null) {}
     }

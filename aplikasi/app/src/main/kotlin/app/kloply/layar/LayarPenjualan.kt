@@ -136,8 +136,8 @@ fun LayarPenjualan(
         buku.simpanDraf(isian)
     }
 
-    fun simpan(isi: List<Terjual>, buang: List<Penjualan>, belum: List<BelumCocok> = lama?.belum.orEmpty()) {
-        val baru = buku.baru(isian.rentang, isi, belum).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
+    fun simpan(isi: List<Terjual>, buang: List<Penjualan>, belum: List<BelumCocok> = lama?.belum.orEmpty(), ekstra: List<String> = lama?.ekstra.orEmpty()) {
+        val baru = buku.baru(isian.rentang, isi, belum, ekstra = ekstra).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
         val diganti = buang + listOfNotNull(lama)
         val urungkan = buku.simpan(baru, diganti)
         val lepasJejak = tambahan.diubah(diganti, listOf(baru))
@@ -232,7 +232,7 @@ fun LayarPenjualan(
             ada, isian.rentang, porsi, onTutup = { bentrok = emptyList() },
             onGanti = { if (bentrok.isNotEmpty()) { val b = bentrok; bentrok = emptyList(); simpan(terjual, b) } },
             onTambah = {
-                bentrok.singleOrNull()?.let { b -> bentrok = emptyList(); simpan(gabungkan(b.isi, terjual), listOf(b), b.belum + lama?.belum.orEmpty()) }
+                bentrok.singleOrNull()?.let { b -> bentrok = emptyList(); simpan(gabungkan(b.isi, terjual), listOf(b), b.belum + lama?.belum.orEmpty(), b.ekstra + lama?.ekstra.orEmpty()) }
             },
         )
     }

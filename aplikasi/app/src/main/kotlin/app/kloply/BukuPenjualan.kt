@@ -46,12 +46,16 @@ data class Penjualan(
     val isi: List<Terjual>,
     val belum: List<BelumCocok> = emptyList(),
     val cabang: String = Cabang.PERTAMA,
+    /** Nama tambahan menu di laporan kasir yang bahannya tidak ikut dihitung, paling banyak [EKSTRA_DISIMPAN]. */
+    val ekstra: List<String> = emptyList(),
 ) {
     val porsi = isi.sumOf { it.jumlah }
 
     /** Null bila ada menu terjual yang harganya belum diisi, supaya totalnya tidak terlihat lebih kecil. */
     val rupiah: Long? = nilaiJual(isi)
 }
+
+const val EKSTRA_DISIMPAN = 5
 
 fun nilaiJual(isi: List<Terjual>): Long? =
     isi.filter { it.jumlah > 0 }.let { l -> if (l.any { it.harga == null }) null else l.sumOf { it.jumlah * it.harga!! } }
@@ -204,8 +208,8 @@ class BukuPenjualan(
     /** Waktu menyimpan. Semua tanggal dari satu laporan memakai waktu yang sama. */
     fun saatIni(): Instant = Instant.ofEpochMilli(jam().toEpochMilli())
 
-    fun baru(r: Rentang, isi: List<Terjual>, belum: List<BelumCocok> = emptyList(), saat: Instant = saatIni()) =
-        Penjualan(UUID.randomUUID().toString(), r, saat, isi, belum, cabang)
+    fun baru(r: Rentang, isi: List<Terjual>, belum: List<BelumCocok> = emptyList(), saat: Instant = saatIni(), ekstra: List<String> = emptyList()) =
+        Penjualan(UUID.randomUUID().toString(), r, saat, isi, belum, cabang, ekstra.distinct().take(EKSTRA_DISIMPAN))
 
     /** Mengganti [buang] dengan [p]; hasilnya mengembalikan keadaan semula. */
     fun simpan(p: Penjualan, buang: List<Penjualan>): () -> Unit = simpan(listOf(p), buang)

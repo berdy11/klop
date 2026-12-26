@@ -57,7 +57,6 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Pemulihan status masuk di HP baru (TEK-7): wajib mulai April 2027.
 
 **Disetujui pemilik, 27 Des 2026: enam usulan** (cabang `usulan`, dari `global-negara`; rinciannya di `riset/komparasi_fitur.md`, lokal)
-- Beri tahu saat tambahan menu (misalnya extra shot) di laporan kasir tidak ikut dihitung.
 - Mencatat bahan yang dikembalikan ke pemasok. Server sudah menerima jenis `retur`, aplikasinya belum.
 - Cara mengambil laporan untuk tiap aplikasi kasir.
 - Hasil pertama dalam 1–2 hari lewat 5 bahan, tidak menunggu seminggu.

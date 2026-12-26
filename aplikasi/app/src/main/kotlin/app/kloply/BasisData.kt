@@ -13,9 +13,9 @@ import org.json.JSONObject
 /**
  * SQLite bawaan Android, tanpa pustaka tambahan. Waktu disimpan sebagai UTC (butir 63).
  * Versi 1: catatan. Versi 2: bahan, menu, dan resep. Versi 3: penjualan. Versi 4: hitungan stok dan arsip menu. Versi 5: tanda cadangan. Versi 6: bahan yang dipilih sendiri untuk dihitung. Versi 7: nama yang menghitung lewat link.
- * Versi 8: nama di laporan kasir yang belum dicocokkan beserta jawabannya, hasil resep sekali buat, hasil bersih, satuan sendiri, tempat simpan, dan keterangan tambahan. Versi 9: resep masak bahan buatan sendiri. Versi 10: cabang. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
+ * Versi 8: nama di laporan kasir yang belum dicocokkan beserta jawabannya, hasil resep sekali buat, hasil bersih, satuan sendiri, tempat simpan, dan keterangan tambahan. Versi 9: resep masak bahan buatan sendiri. Versi 10: cabang. Versi 11: tambahan menu yang tidak ikut dihitung. Perubahan berikutnya selalu lewat [onUpgrade], tanpa menghapus isi.
  */
-class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 10),
+class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null, 11),
     SimpananCatatan, SimpananMenu, SimpananPenjualan, SimpananRiwayat, SimpananTambahan {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
@@ -61,6 +61,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
             if (lama >= 5) listOf("cabang", "ke").forEach { db.execSQL("ALTER TABLE cadangan ADD COLUMN $it TEXT") }
             if (lama >= 4) perCabang(db)
         }
+        if (lama in 3..10) db.execSQL("ALTER TABLE penjualan ADD COLUMN ekstra TEXT")
     }
 
     /** Batas unik tidak bisa diubah di tempat, jadi tabelnya dibuat ulang dari salinannya. */
@@ -98,7 +99,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
     private fun buatPenjualan(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE penjualan(
-                id TEXT PRIMARY KEY, dari TEXT NOT NULL, sampai TEXT NOT NULL, saat INTEGER NOT NULL, $CABANG, CHECK(dari <= sampai))""",
+                id TEXT PRIMARY KEY, dari TEXT NOT NULL, sampai TEXT NOT NULL, saat INTEGER NOT NULL, $CABANG, ekstra TEXT, CHECK(dari <= sampai))""",
         )
         db.execSQL(
             """CREATE TABLE terjual(
@@ -260,10 +261,11 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
         val belum = baca("SELECT penjualan_id, nama, jumlah, harga FROM belum_cocok ORDER BY urutan") { k ->
             k.getString(0) to BelumCocok(k.getString(1), k.getLong(2), k.longAtauNull(3))
         }.groupBy({ it.first }, { it.second })
-        return baca("SELECT id, dari, sampai, saat, cabang FROM penjualan") { k ->
+        return baca("SELECT id, dari, sampai, saat, cabang, ekstra FROM penjualan") { k ->
             Penjualan(
                 k.getString(0), Rentang(LocalDate.parse(k.getString(1)), LocalDate.parse(k.getString(2))),
                 Instant.ofEpochMilli(k.getLong(3)), isi[k.getString(0)].orEmpty(), belum[k.getString(0)].orEmpty(), k.getString(4),
+                if (k.isNull(5)) emptyList() else k.getString(5).lines(),
             )
         }
     }
@@ -297,6 +299,7 @@ class BasisData(konteks: Context) : SQLiteOpenHelper(konteks, "kloply.db", null,
                     put("sampai", p.rentang.sampai.toString())
                     put("saat", p.saat.toEpochMilli())
                     put("cabang", p.cabang)
+                    put("ekstra", p.ekstra.takeIf { it.isNotEmpty() }?.joinToString("\n"))
                 },
             )
             p.isi.forEachIndexed { i, t ->

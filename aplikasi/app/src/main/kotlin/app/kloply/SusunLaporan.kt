@@ -114,6 +114,8 @@ data class LaporanSendiri(
     override val sebelumnya: Long?,
     /** Banyaknya laporan sampai yang ini. */
     val ke: Int,
+    /** Tambahan menu di laporan kasir, misalnya "Extra shot", yang bahannya tidak ikut dihitung. */
+    val ekstra: List<String> = emptyList(),
 ) : WaktuLaporan
 
 /** Cukup untuk tren dan kebiasaan usaha tanpa menghitung ulang seluruh riwayat [D]. */
@@ -178,7 +180,7 @@ fun susunLaporan(
         sendiri = LaporanSendiri(
             p.rentang, banyak, banyak == 1 && akhir == periode.lastIndex, tren, p.belumBisa, p.hariKosong, p.tanpaResep, p.belumCocok, p.resepContoh, p.dibagiRata,
             banding?.takeIf { it.bahan.isNotEmpty() && abs(it.rentang.lama - p.rentang.lama) <= banyak }?.hilangRp,
-            awal + 1,
+            awal + 1, p.ekstra,
         ),
     )
 }
@@ -190,6 +192,7 @@ private class HasilPeriode(
     val hariKosong: List<LocalDate>,
     val tanpaResep: List<String>,
     val belumCocok: List<String>,
+    val ekstra: List<String>,
     val resepContoh: Boolean,
     val dibagiRata: Boolean,
     val cakupan: Double?,
@@ -214,6 +217,7 @@ private class DataPeriode(
 
     /** Yang diambil dari stok per porsi: id menu → id bahan → jumlah. */
     private val takaran = menu.mapValues { (_, m) -> daftar.takaran(m) }
+    private val namaMenu = daftar.menu.mapTo(HashSet()) { kunciKasir(it.nama) }
     private val namaBahan = daftar.bahan.mapTo(HashSet()) { kunciNama(it.nama) }
     private val adaResep = daftar.bahanMenu(daftar.semuaMenu)
 
@@ -233,12 +237,14 @@ private class DataPeriode(
         val nama = HashMap<String, String>()
         val tercatat = HashSet<LocalDate>()
         val belumCocok = LinkedHashMap<String, String>()
+        val ekstra = LinkedHashMap<String, String>()
         var dibagi = false
         penjualan.forEach { p ->
             val hari = p.rentang.irisan(rentang)
             if (hari == 0L) return@forEach
             if (hari < p.rentang.lama) dibagi = true
             tercatat += p.rentang.hari
+            p.ekstra.forEach { if (kunciKasir(it) !in namaMenu) ekstra.putIfAbsent(kunciKasir(it), it) }
             p.belum.forEach { if (!diabaikan(it.nama)) belumCocok.putIfAbsent(kunciKasir(it.nama), it.nama) }
             p.isi.forEach { t ->
                 porsi[t.menuId] = (porsi[t.menuId] ?: 0.0) + t.jumlah * hari.toDouble() / p.rentang.lama
@@ -282,7 +288,7 @@ private class DataPeriode(
             rentang, siap, belum,
             if (porsi.isEmpty()) emptyList() else rentang.hari.filter { it !in tercatat },
             laku.filter { takaran[it].isNullOrEmpty() }.map { menu[it]?.nama ?: nama.getValue(it) }.sorted(),
-            belumCocok.values.toList(),
+            belumCocok.values.toList(), ekstra.values.toList(),
             laku.any { menu[it]?.contoh == true }, dibagi,
             if (biaya + lain > 0) biaya / (biaya + lain) else null,
         )

@@ -1009,6 +1009,7 @@
         <item quantity="other">%1$d nama menu terbaca untuk %2$s. Ketuk barisnya untuk membetulkan.</item>
     </plurals>
     <string name="impor_beda_total">Total di laporan %1$s porsi, yang terbaca %2$s porsi. Cek lagi barisnya, ya.</string>
+    <string name="impor_ekstra">Tambahan ini belum ikut dihitung: %1$s. Kalau memakai bahan, buat menu dengan nama yang sama, isi resepnya, lalu masukkan lagi laporan ini.</string>
     <string name="impor_kembali">%1$s porsi dibatalkan atau uangnya dikembalikan. Terlanjur dibuat?</string>
     <string name="impor_belum_dibuat">Belum dibuat</string>
     <string name="impor_sudah_dibuat">Sudah dibuat</string>
@@ -1132,6 +1133,7 @@
     <string name="impor_gagal_buka">File ini tidak bisa dibuka</string>
     <string name="impor_gagal_buka_ket">Kalau filenya masih di internet, unduh dulu ke HP, lalu pilih lagi.</string>
     <string name="lapor_belum_cocok">Belum ikut dihitung karena namanya belum dicocokkan: %1$s</string>
+    <string name="lapor_ekstra">Tambahan menu belum ikut dihitung: %1$s. Bahannya bisa terlihat sebagai selisih.</string>
     <string name="hasil_tanpa_jual_ket">Selisihnya bisa dihitung setelah jumlah yang terjual ikut dicatat.</string>
     <string name="hasil_modal">Modal per porsi</string>
     <string name="hasil_dari_harga">%1$s dari harga jual</string>

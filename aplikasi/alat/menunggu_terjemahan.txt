@@ -9,6 +9,8 @@ info_hp_salin
 info_hp_disalin
 isi_habis_yakin
 isi_habis_lalu
+impor_ekstra
+lapor_ekstra
 # Terjemahannya sudah memakai isian lambang uang, tetapi values dan values-en belum (cabang uang-negara). Hapus setelah kodenya mengisinya.
 isian bahan_harga_contoh
 isian belanja_total_contoh

@@ -483,6 +483,12 @@ private fun ColumnScope.TahapCek(
         cek.bedaTotal?.let { (total, terbaca) ->
             Text(stringResource(R.string.impor_beda_total, ribuan(total), ribuan(terbaca)), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
+        if (cek.ekstra.isNotEmpty()) {
+            Text(
+                stringResource(R.string.impor_ekstra, sebut(cek.ekstra.map { "${it.nama} (${ribuan(it.jumlah)})" })), Modifier.padding(top = 8.dp),
+                style = HurufKloply.kecil, color = w.sedangTeks,
+            )
+        }
         if (cek.tanpaTanggal) TanggalImpor(cek, jual.hariIni(), jual.terakhir(), diminta && cek.rentang == null)
         if (cek.kembali > 0) {
             Column(Modifier.padding(top = 24.dp)) {

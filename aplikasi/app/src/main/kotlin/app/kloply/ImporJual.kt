@@ -182,6 +182,7 @@ class CekImpor(
     /** Terisi bila kolom jumlahnya dipilih pengguna, supaya bisa diganti. */
     val laporan: LaporanKasir? = null,
     val foto: FotoBaca? = null,
+    val ekstra: List<JualTerbaca> = emptyList(),
     /** Dijalankan setelah pengguna menyimpannya, yaitu setelah hasilnya dianggap benar. */
     val ingat: () -> Unit = {},
 ) {
@@ -230,7 +231,7 @@ class CekImpor(
         val saat = jual.saatIni()
         val baru = semuaRentang().filter { r -> lewati.none { it.rentang.bentrok(r) } && (r in cocok || r in belum) }.map { r ->
             val isi = cocok[r]?.values?.toList().orEmpty()
-            jual.baru(r, tambahkan?.let { gabungkan(it.isi, isi) } ?: isi, tambahkan?.belum.orEmpty() + belum[r].orEmpty(), saat)
+            jual.baru(r, tambahkan?.let { gabungkan(it.isi, isi) } ?: isi, tambahkan?.belum.orEmpty() + belum[r].orEmpty(), saat, tambahkan?.ekstra.orEmpty() + ekstra.map { it.nama })
         }
         val urungkanJual = jual.simpan(baru, ganti + listOfNotNull(tambahkan))
         // Nama yang memang sama dengan menunya tidak perlu diingat.
@@ -263,10 +264,14 @@ fun susunCek(
     bedaTotal: Pair<Long, Long>? = null,
     laporan: LaporanKasir? = null,
     foto: FotoBaca? = null,
+    ekstra: List<JualTerbaca> = emptyList(),
     ingat: () -> Unit = {},
 ): CekImpor {
     val calon = daftar.menu.map { it.nama to it }
-    val baris = terbaca.groupBy { kunciKasir(it.nama) }.values.map { l ->
+    // Tambahan yang sudah dibuat sebagai menu dihitung menurut resepnya; yang lain hanya disebut.
+    val menuAda = daftar.menu.mapTo(HashSet()) { kunciKasir(it.nama) }
+    val (dihitung, tidak) = ekstra.partition { kunciKasir(it.nama) in menuAda }
+    val baris = (terbaca + dihitung).groupBy { kunciKasir(it.nama) }.values.map { l ->
         val nama = l.first().nama
         val dulu = jual.padanan(nama)
         val menuDulu = dulu?.menuId?.let(daftar::menu)
@@ -279,7 +284,7 @@ fun susunCek(
         }
     }
     // Yang perlu dicek di atas, dari yang paling laris. Urutannya tetap walau nanti sudah dijawab.
-    return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan, foto, ingat)
+    return CekImpor(asal, baris.sortedWith(compareBy<BarisImpor>({ it.putusan != Putusan.BELUM }, { it.putusan == Putusan.ABAIKAN }, { -it.porsi(false) })), sisa, rentang, bedaTotal, laporan, foto, tidak.groupBy { kunciKasir(it.nama) }.values.map { l -> l.first().copy(jumlah = l.sumOf { it.jumlah }) }.sortedByDescending { it.jumlah }, ingat)
 }
 
 /** Membaca file, catatan, atau foto sampai tahap berikutnya. [kolomDulu]: kolom yang pernah dipilih untuk laporan yang sama. */
@@ -414,7 +419,7 @@ suspend fun cekLaporan(laporan: LaporanKasir, kolom: Int?, daftar: DaftarMenu, j
     if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.KOSONG)
     // Rekap untuk tanggal yang belum terjadi pasti salah baca.
     val rentang = hasil.rentang?.takeIf { !hasil.perHari && it.sampai <= jual.hariIni() }
-    return TahapImpor.Cek(susunCek(AsalImpor.FILE, hasil.baris, hasil.sisa, rentang, daftar, jual, hasil.bedaTotal, laporan.takeIf { kolom != null }))
+    return TahapImpor.Cek(susunCek(AsalImpor.FILE, hasil.baris, hasil.sisa, rentang, daftar, jual, hasil.bedaTotal, laporan.takeIf { kolom != null }, ekstra = hasil.ekstra))
 }
 
 private fun namaBerkas(isi: ContentResolver, alamat: Uri): String = try {

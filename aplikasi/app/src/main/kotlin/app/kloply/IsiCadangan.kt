@@ -108,6 +108,7 @@ data class IsiCadangan(
                         "isi" to larik(p.isi) { json("menu_id" to it.menuId, "nama" to it.nama, "jumlah" to it.jumlah) },
                         *listOfNotNull(
                             ("belum" to larik(p.belum) { json("nama" to it.nama, "jumlah" to it.jumlah) }).takeIf { p.belum.isNotEmpty() },
+                            ("ekstra" to JSONArray(p.ekstra)).takeIf { p.ekstra.isNotEmpty() },
                         ).toTypedArray(),
                         *milik(p.cabang),
                     ),
@@ -214,6 +215,7 @@ data class IsiCadangan(
                         Terjual(menuId, t.getString("nama"), t.getLong("jumlah"), harga[menuId])
                     },
                     o.optJSONArray("belum").semua { b -> b.getString("nama").let { n -> BelumCocok(n, b.getLong("jumlah"), hargaBelum[n]) } }, o.cabang(),
+                    o.optJSONArray("ekstra")?.let { l -> List(l.length()) { l.getString(it) } }.orEmpty(),
                 )
             }
             val hitungan = semua("hitung") { o ->
