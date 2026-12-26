@@ -395,7 +395,7 @@ class Cadangan(
         val adaKiriman = sisa.isNotEmpty() || kepala == null && namaBerubah(isi)
         val batas = if (kepala == null) samakanCabang(isi) ?: return else false
         if (sisa.any { k -> k.tempat.any { it != Cabang.PERTAMA && it !in cabangAda } }) bacaCabang()?.let { return gagal(it) }
-        if (sisa.any { it.penulis in terkunci }) bacaTerkunci()?.let { return gagal(it) }
+        if (sisa.any { it.penulis in terkunci }) pakaiYangDibuka(sisa)?.let { return gagal(it) }
         var ulang = 0
         while (true) {
             // Cabang yang sudah ditutup di server tidak menerima apa pun lagi; catatannya tetap ada di HP ini.
@@ -417,7 +417,7 @@ class Cadangan(
             if (ulang++ >= ULANG_KIRIM) return gagal(j)
             when {
                 "cabang sudah ditutup" in j.pesan -> bacaCabang()?.let { return gagal(it) }
-                "cabang dikunci" in j.pesan -> bacaTerkunci()?.let { return gagal(it) }
+                "cabang dikunci" in j.pesan -> pakaiYangDibuka(sisa)?.let { return gagal(it) }
                 kepala != null && !tanpaSetelan && "hanya pemilik" in j.pesan -> tanpaSetelan = true
                 else -> return gagal(j)
             }
@@ -473,6 +473,18 @@ class Cadangan(
         val aktif = try { JSONArray(j.isi).let { a -> List(a.length()) { idHp(a.getString(it)) } } } catch (_: JSONException) { return j }
         terkunci = cabangAda.filterValues { it.ditutup == null }.keys - aktif.toSet()
         return null
+    }
+
+    /**
+     * Di paket yang tidak memuat semua cabangnya, cabang yang sedang dibuka pemilik adalah yang dipakai (desain/05_aturan_sementara.md
+     * P40); berpindah cabang sudah disetujuinya di layar. Hasilnya jawaban yang gagal, atau null.
+     */
+    private suspend fun pakaiYangDibuka(sisa: List<Kiriman>): Jawaban? {
+        bacaTerkunci()?.let { return it }
+        val cabang = setelan.cabang
+        if (cabangKu != null || cabang !in terkunci || sisa.none { it.penulis == cabang }) return null
+        val j = rpc("cabang_pilih", "usaha" to ingatan["usaha"], "cabang" to idServer(cabang))
+        return if (j.beres) bacaTerkunci() else j
     }
 
     private fun namaServer(c: Cabang) = c.nama.trim().take(PANJANG_NAMA).trim().ifEmpty { Cabang.NAMA_PERTAMA }

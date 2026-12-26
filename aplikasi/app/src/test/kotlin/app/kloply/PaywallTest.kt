@@ -159,6 +159,21 @@ class PaywallTest {
         ada("Pilih paket")
     }
 
+    @Test fun paketSatuCabangBertanyaSebelumBerpindah() {
+        val basis = BasisData(konteks)
+        basis.simpanTambahan(Cabang(Cabang.PERTAMA, kini, "Dago"))
+        basis.simpanTambahan(Cabang("batu", kini, "Buah Batu"))
+        val u = usaha()
+        buka(u)
+        aturan.onNodeWithContentDescription("Ganti cabang, sekarang Dago").performClick()
+        ketuk("Buah Batu")
+        ada("Setelah pindah, Dago tidak dicatat dulu.")
+        assertEquals(Cabang.PERTAMA, u.setelan.cabang)
+        potret("cabang-pakai")
+        ketuk("Pakai Buah Batu")
+        assertEquals("batu", u.setelan.cabang)
+    }
+
     @Test fun ditutupTidakMengubahApaPun() {
         buka(usaha())
         bukaPaywallLink()

@@ -35,6 +35,7 @@ import app.kloply.tema.Lembar
 import app.kloply.tema.Panah
 import app.kloply.tema.SudutPilihan
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolUtama
 
 /** Cabang yang sedang dibuka, untuk ditulis di bawah judul layar. Null di layar bila usahanya hanya punya satu tempat. */
 class CabangAktif(val nama: String, val ganti: () -> Unit)
@@ -66,6 +67,18 @@ internal fun sebutKeadaan(r: RingkasCabang): String {
         !r.ikut -> stringResource(R.string.cabang_lama, tanggalRentang(l.sendiri!!.rentang))
         else -> l.persenHilang?.let { stringResource(R.string.cabang_hilang, rupiah(l.hilangRp), persen(it)) } ?: stringResource(R.string.cabang_hilang_rp, rupiah(l.hilangRp))
     }
+}
+
+/** Paketnya hanya untuk satu cabang: berpindah berarti memakai [tujuan] dan membiarkan [kini] hanya bisa dilihat. */
+@Composable
+internal fun LembarPakaiCabang(tujuan: String, kini: String, onTutup: () -> Unit, onPaket: () -> Unit, onPakai: () -> Unit) = Lembar(
+    stringResource(R.string.cabang_pakai_judul, tujuan), stringResource(R.string.cabang_pakai_ket, kini), onTutup,
+    kaki = {
+        TombolUtama(stringResource(R.string.cabang_pakai, tujuan), Modifier.fillMaxWidth(), onClick = onPakai)
+        TombolKedua(stringResource(R.string.cabang_lihat_paket), Modifier.fillMaxWidth().padding(top = 12.dp), onClick = onPaket)
+    },
+) {
+    Text(stringResource(R.string.cabang_pakai_isi), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
 }
 
 @Composable

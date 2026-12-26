@@ -1655,6 +1655,10 @@
     <string name="cabang_kosong_ket">Each branch has its own stock, purchases, and report. The menu and recipes are shared.</string>
     <string name="cabang_tambah">Add branch</string>
     <string name="cabang_batas_paket">Your plan covers 1 branch. To add more, use the Business plan.</string>
+    <string name="cabang_pakai_judul">Switch to %1$s?</string>
+    <string name="cabang_pakai_ket">Your plan covers 1 branch. After you switch, %1$s stops recording for now.</string>
+    <string name="cabang_pakai_isi">All of its records and reports stay in All branches. You can switch back anytime, or use the Business plan to record every branch.</string>
+    <string name="cabang_pakai">Use %1$s</string>
     <string name="cabang_lihat_paket">See plans</string>
     <string name="cabang_penuh">You can have up to %1$d open branches. Close one first to add another.</string>
     <string name="cabang_nama_kini">Name of your current branch</string>

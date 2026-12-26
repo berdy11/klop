@@ -120,6 +120,12 @@ internal class ServerTiruan : Sambungan {
         "cabang_aktif" -> if (!tiga) galat(404, "PGRST202") else tempat(o.getString("usaha")).let { t ->
             Jawaban(200, JSONArray(t.semuaCabang.filter { it.ditutup == null && it.id !in t.terkunci }.map { it.id }).toString())
         }
+        // Seperti paket satu cabang: yang dipilih terbuka, yang lain hanya bisa dibaca.
+        "cabang_pilih" -> if (!tiga) galat(404, "PGRST202") else milik(o, saya) { t ->
+            t.terkunci.clear()
+            t.terkunci += t.semuaCabang.filter { it.ditutup == null && it.id != o.getString("cabang") }.map { it.id }
+            KOSONG
+        }
         "kejadian_kirim" -> kirim(tempat(o.getString("usaha")), o.getJSONArray("daftar"), saya)
         "akun_hapus" -> { tempat.removeAll { it.pemilik == saya }; tempat.forEach { it.anggota.remove(saya) }; KOSONG }
         "undangan_buat" -> milik(o, saya) { t ->

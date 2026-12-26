@@ -20,7 +20,6 @@ class PaketTest {
         assertNull(h.batasCabang)
         assertNull(h.riwayatSejak(LocalDate.of(2026, 12, 26)))
         assertTrue(h.bolehLink && h.bolehRapor && h.bolehFoto && h.peringatanHarga && h.bolehTambahCabang(99))
-        assertEquals(emptySet(), h.cabangTerkunci(listOf("a", "b", "c", "d")))
     }
 
     @Test fun isiSetiapPaket() {
@@ -43,16 +42,6 @@ class PaketTest {
         assertFalse(Hak(Paket.PRO).bolehTambahCabang(1))
         assertTrue(Hak(Paket.USAHA).bolehTambahCabang(2))
         assertFalse(Hak(Paket.USAHA).bolehTambahCabang(3))
-    }
-
-    @Test fun cabangYangTerkunci() {
-        val semua = listOf("a", "b", "c", "d")
-        assertEquals(setOf("d"), Hak(Paket.USAHA).cabangTerkunci(semua))
-        assertEquals(setOf("b"), Hak(Paket.USAHA).cabangTerkunci(semua, listOf("d", "c")))
-        assertEquals(setOf("a", "b", "d"), Hak(Paket.PRO).cabangTerkunci(semua, listOf("c")))
-        // Cabang yang dipilih tetapi sudah ditutup tidak memakai jatah.
-        assertEquals(setOf("b", "c", "d"), Hak(Paket.PRO).cabangTerkunci(semua, listOf("tutup")))
-        assertEquals(emptySet(), Hak(Paket.PRO).cabangTerkunci(listOf("a")))
     }
 
     @Test fun masaCobaEmpatBelasHari() {

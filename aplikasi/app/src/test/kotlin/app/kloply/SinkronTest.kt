@@ -502,6 +502,20 @@ class SinkronTest {
         tuntas(a, b)
     }
 
+    @Test fun cabangYangDibukaPemilikMenjadiYangDipakai() = runBlocking<Unit> {
+        val a = bercabang()
+        server.tiga = true
+        val t = server.tempat.single()
+        t.terkunci += dua
+        a.hp.setelan.cabang = dua
+        a.u = a.hp.usaha(dua)
+        val beli = a.u.belanja(4.0)
+        a.samakan()
+        assertEquals(KeadaanCadangan.BERES, a.c.keadaan)
+        assertTrue(kejadian().any { beli.id in it.toString() })
+        assertEquals(setOf(t.semuaCabang.first().id), t.terkunci.toSet())
+    }
+
     // ---------- Kepala cabang ----------
 
     private suspend fun kepala(nama: String = "k"): Pegangan {

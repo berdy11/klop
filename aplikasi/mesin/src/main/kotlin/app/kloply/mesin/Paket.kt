@@ -81,15 +81,6 @@ data class Hak(
     /** [jumlah]: cabang yang sudah ada dan belum ditutup. */
     fun bolehTambahCabang(jumlah: Int): Boolean = batasCabang.let { it == null || jumlah < it }
 
-    /**
-     * Cabang yang hanya bisa dilihat karena melebihi batas paket. [semua] dari yang tertua; [dipilih] dari yang paling baru
-     * dipilih. Urutannya sama dengan `inti.cabang_aktif` di server.
-     */
-    fun cabangTerkunci(semua: List<String>, dipilih: List<String> = emptyList()): Set<String> {
-        val batas = batasCabang ?: return emptySet()
-        return semua.toSet() - (dipilih.filter { it in semua } + semua).distinct().take(batas).toSet()
-    }
-
     /** Hari terlama yang ditampilkan. Null: semuanya. Catatan yang lebih lama tidak pernah dihapus. */
     fun riwayatSejak(hariIni: LocalDate): LocalDate? = if (terbuka) null else hariIni.minusMonths(BULAN_RIWAYAT)
 

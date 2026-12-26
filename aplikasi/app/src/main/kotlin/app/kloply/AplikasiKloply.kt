@@ -105,6 +105,7 @@ import app.kloply.layar.LembarLembarPaket
 import app.kloply.layar.LembarLink
 import app.kloply.layar.LembarLembarPindah
 import app.kloply.layar.LembarPerluCocok
+import app.kloply.layar.LembarPakaiCabang
 import app.kloply.layar.LembarPilihCabang
 import app.kloply.layar.LokalKepala
 import app.kloply.layar.LokalPaket
@@ -518,10 +519,19 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
         lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) aksi() }
     }
 
+    // Paketnya hanya untuk satu cabang, padahal cabang yang buka lebih dari satu, misalnya setelah berhenti dari paket Usaha.
+    val satuCabang = paket != null && usaha.bercabang && !usaha.hak.bolehTambahCabang(1)
+    var pakaiCabang by rememberSaveable { mutableStateOf<String?>(null) }
+
     /** Seluruh layarnya dibangun ulang dari catatan cabang itu, di tab yang sama. */
-    fun gantiCabang(id: String, kabar: KabarCabang? = null) {
+    fun gantiCabang(id: String, kabar: KabarCabang? = null, disetujui: Boolean = false) {
         pesan.currentSnackbarData?.dismiss()
         pilihCabang = false
+        if (satuCabang && id != usaha.cabang && kabar == null && !disetujui) {
+            titipan.keCabang = null
+            pakaiCabang = id
+            return
+        }
         halaman = Halaman.TAB
         if (id == usaha.cabang) return
         titipan.gantiCabang(usaha.cabang, id)
@@ -787,7 +797,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                 usaha, pesan,
                 AksiSemua(
                     kembali = { halaman = Halaman.TAB }, cabang = { id -> tab = Tab.BERANDA; gantiCabang(id) }, pindah = { d -> selamaBuka(d) { pindah.buka(d) } }, semuaPindah = ::bukaPindah,
-                    catat = pindah::dari,
+                    catat = { d -> if (satuCabang) paket?.keHalaman?.invoke() else pindah.dari(d) },
                     bukan = { d ->
                         val lama = usaha.setelan.bukanPindah
                         usaha.setelan.bukanPindah = lama + d.kunci
@@ -795,7 +805,7 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                     },
                 ),
             )
-            Halaman.PINDAH -> LayarPindah(usaha, pesan, { halaman = pindahDari }, { d -> selamaBuka(d) { pindah.buka(d) } }, pindah::baru)
+            Halaman.PINDAH -> LayarPindah(usaha, pesan, { halaman = pindahDari }, { d -> selamaBuka(d) { pindah.buka(d) } }) { if (satuCabang) paket?.keHalaman?.invoke() else pindah.baru() }
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::bukaBuatan, ::tutupResep)
             Halaman.BUATAN -> {
                 // Diingat sejak dibuka, supaya layarnya tidak kosong saat sedang bergeser keluar.
@@ -901,6 +911,13 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
     }
 
     LembarLembarPindah(usaha, pindah, ::tanya)
+
+    LembarUntuk(pakaiCabang) { id ->
+        LembarPakaiCabang(
+            usaha.namaCabang(id), usaha.namaCabang(), onTutup = { pakaiCabang = null },
+            onPaket = { if (pakaiCabang != null) { pakaiCabang = null; paket?.keHalaman?.invoke() } },
+        ) { if (pakaiCabang == id) { pakaiCabang = null; gantiCabang(id, disetujui = true) } }
+    }
 
     LembarUntuk(Unit.takeIf { pilihCabang }) {
         LembarPilihCabang(usaha, { pilihCabang = false }, onSemua = { if (pilihCabang) { pilihCabang = false; halaman = Halaman.SEMUA } }) { id -> if (pilihCabang) gantiCabang(id) }

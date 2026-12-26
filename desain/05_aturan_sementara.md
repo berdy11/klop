@@ -35,6 +35,7 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 | P25 | "Mungkin ada bahan yang pindah" muncul bila bahan yang sama lebih di satu cabang dan kurang di cabang lain, hitungannya berjarak kurang dari 7 hari, dan nilai yang saling menutupi minimal sebesar batas selisih rupiah. "Bukan pindah bahan" menghilangkannya untuk laporan itu |
 | P26 | Persen tiap cabang = bahan hilang ÷ modal bahan yang seharusnya terpakai. Total menjumlah laporan yang hitungannya berjarak kurang dari 7 hari dari yang terbaru, dan selalu menyebut "2 dari 3 cabang". Cabang yang ditutup minggu itu tetap ikut. Tidak ada peringkat |
 | P27 | Pengingat hitung untuk beberapa cabang digabung menjadi satu notifikasi yang menyebut nama cabangnya, tetap paling banyak 2 kali seminggu untuk seluruh usaha |
+| P40 | Di paket untuk satu cabang, cabang yang sedang dibuka pemilik adalah yang dipakai. Berpindah cabang ditanyakan dulu. Cabang lain hanya bisa dilihat, catatannya tidak dihapus, dan Pindah bahan mengarah ke Pilih paket. Boleh berpindah lagi kapan saja |
 
 ## Sudah disetujui
 

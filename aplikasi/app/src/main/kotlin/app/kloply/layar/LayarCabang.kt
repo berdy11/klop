@@ -45,6 +45,7 @@ import app.kloply.tema.Lembar
 import app.kloply.tema.LembarUntuk
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
+import app.kloply.tema.TombolBahaya
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -175,7 +176,7 @@ fun LayarCabang(
                 Lembar(
                     stringResource(R.string.cabang_tutup_judul, c.nama), stringResource(R.string.cabang_tutup_ket), { terbuka = null },
                     kaki = {
-                        TombolUtama(stringResource(R.string.cabang_tutup_tombol), Modifier.fillMaxWidth()) {
+                        TombolBahaya(stringResource(R.string.cabang_tutup_tombol), Modifier.fillMaxWidth()) {
                             simpan(l) {
                                 rinci = ""
                                 usaha.tambahan.simpan(c.copy(ditutup = usaha.tambahan.sekarang()))

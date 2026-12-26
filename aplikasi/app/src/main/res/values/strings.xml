@@ -1406,6 +1406,10 @@
     <string name="cabang_kosong_ket">Tiap cabang punya stok, belanja, dan laporan sendiri. Menu dan resepnya dipakai bersama.</string>
     <string name="cabang_tambah">Tambah cabang</string>
     <string name="cabang_batas_paket">Paketmu untuk 1 cabang. Untuk menambah cabang, pakai paket Usaha.</string>
+    <string name="cabang_pakai_judul">Pindah ke %1$s?</string>
+    <string name="cabang_pakai_ket">Paketmu untuk 1 cabang. Setelah pindah, %1$s tidak dicatat dulu.</string>
+    <string name="cabang_pakai_isi">Semua catatan dan laporannya tetap ada di Semua cabang. Kamu bisa kembali kapan saja, atau memakai paket Usaha untuk mencatat semuanya.</string>
+    <string name="cabang_pakai">Pakai %1$s</string>
     <string name="cabang_lihat_paket">Lihat paket</string>
     <string name="cabang_penuh">Paling banyak %1$d cabang yang buka. Tutup salah satu dulu untuk menambah.</string>
     <string name="cabang_nama_kini">Nama cabang yang sekarang</string>
@@ -1501,7 +1505,7 @@
     <string name="pindah_diterima_jadi">Penerimaan %1$s tersimpan</string>
     <string name="pindah_kembali_jalan">%1$s ditandai masih di jalan</string>
     <string name="duga_judul">Mungkin ada bahan yang pindah</string>
-    <string name="duga_isi">%1$s lebih %2$s di %3$s, tapi kurang %4$s di %5$s. Kalau memang dipindah, catat supaya laporan keduanya cocok.</string>
+    <string name="duga_isi">%1$s terpakai lebih %2$s di %3$s, tapi terpakai kurang %4$s di %5$s. Kalau memang dipindah, catat supaya laporan keduanya cocok.</string>
     <string name="duga_bukan">Bukan pindah bahan</string>
     <string name="duga_beres">Oke, laporannya tidak diubah</string>
     <string name="cara_pindah_masuk">Dari cabang lain</string>
