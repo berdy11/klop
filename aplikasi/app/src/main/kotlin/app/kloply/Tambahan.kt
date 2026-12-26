@@ -60,6 +60,7 @@ sealed interface Tambahan {
                 "pindah" -> Pindah(
                     id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("dari"), o.getString("ke"), o.getString("nama"), o.getDouble("jumlah"),
                     o.getString("satuan"), if (o.isNull("nilai_rp")) null else o.getLong("nilai_rp"),
+                    o.optJSONObject("harga_mentah")?.run { keys().asSequence().associateWith { getDouble(it) } }.orEmpty().filterValues { it >= 0 },
                 ).takeIf { it.jumlah > 0 && it.dari != it.ke }
                 "terima" -> Terima(
                     id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("dari"), o.getString("ke"), o.getString("nama"), o.getDouble("jumlah"), o.getString("satuan"),
@@ -91,9 +92,12 @@ internal val Tambahan.jenisButir: String
         is Pindah -> "pindah"
         is Terima -> "terima"
         is Promo, is SetelanAntar -> "harga_jual"
-        is Perubahan -> if (jenis == Perubahan.JUAL) "harga_jual" else "setelan"
+        is Perubahan -> if (jenis == Perubahan.JUAL && (lama.nilaiRp != null || baru?.nilaiRp != null)) "harga_jual" else "setelan"
         else -> "setelan"
     }
+
+/** Kuncinya di cadangan, sama dengan [Butir.kunci]. Kunci pindah dan terima sudah diawali jenisnya. */
+internal val Tambahan.kunciButir: String get() = if (this is Pindah || this is Terima) kunci else "$jenisButir:$kunci"
 
 /** Yang disimpan di HP dan dikirim ke server. Cabang pertama tidak ditulis, supaya catatan lama tidak ikut berubah. */
 fun Tambahan.isi(): JSONObject = data().apply { cabang?.takeIf { it != Cabang.PERTAMA }?.let { put("cabang", it) } }
@@ -115,14 +119,19 @@ data class Cabang(override val id: String, override val saat: Instant, val nama:
     }
 }
 
-/** Bahan yang keluar dari cabang [dari], ditulis oleh cabang itu. [nilaiRp]: harga di cabang asalnya, jadi total semua cabang tidak berubah [D]. */
+/**
+ * Bahan yang keluar dari cabang [dari], ditulis oleh cabang itu. [nilaiRp]: harga di cabang asalnya, jadi total semua cabang tidak berubah [D].
+ * [hargaMentah]: hanya untuk bahan buatan sendiri, harga satu satuan takar tiap bahan mentahnya di cabang asal, menurut [kunciNama].
+ */
 data class Pindah(
     override val id: String, override val saat: Instant, val dari: String, val ke: String, val nama: String, val jumlah: Double, val satuan: String, val nilaiRp: Long?,
+    val hargaMentah: Map<String, Double> = emptyMap(),
 ) : Tambahan {
     override val cabang get() = dari
 
     override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("dari", dari).put("ke", ke).put("nama", nama).put("jumlah", jumlah)
         .put("satuan", satuan).put("nilai_rp", nilaiRp ?: JSONObject.NULL)
+        .apply { if (hargaMentah.isNotEmpty()) put("harga_mentah", JSONObject().also { o -> hargaMentah.toSortedMap().forEach { (k, x) -> o.put(k, x) } }) }
 }
 
 /**
@@ -186,7 +195,7 @@ data class Keadaan(val jumlah: Double, val satuan: String, val nilaiRp: Long?, v
 }
 
 /**
- * Jejak satu catatan yang dibetulkan atau dihapus (01_mekanisme.md §9). [jenis]: kode [JenisCatatan], [HITUNG], atau [JUAL].
+ * Jejak satu catatan yang dibetulkan atau dihapus (01_mekanisme.md §9). [jenis]: kode [JenisCatatan], [HITUNG], [JUAL], [PINDAH], atau [TERIMA].
  * [nama] kosong bila yang berubah satu hitungan atau satu catatan penjualan utuh. [baru] null: dihapus.
  */
 data class Perubahan(
@@ -204,6 +213,8 @@ data class Perubahan(
     companion object {
         const val HITUNG = "hitung"
         const val JUAL = "jual"
+        const val PINDAH = "pindah"
+        const val TERIMA = "terima"
     }
 }
 
@@ -257,7 +268,6 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
     private fun milikku(t: Tambahan): Tambahan = when (t) {
         is BelanjaRutin -> t.copy(cabang = cabang)
         is CatatanTim -> t.copy(cabang = cabang)
-        is Perubahan -> t.copy(cabang = cabang)
         is Promo -> t.copy(cabang = cabang)
         else -> t
     }
@@ -294,7 +304,8 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
         return { isi.forEach(::hapus) }
     }
 
-    private fun perubahan(jenis: String, nama: String, lama: Keadaan, baru: Keadaan?) = Perubahan(idBaru(), sekarang(), jenis, nama, lama, baru).takeIf { lama != baru }
+    private fun perubahan(jenis: String, nama: String, lama: Keadaan, baru: Keadaan?, cabang: String = this.cabang) =
+        Perubahan(idBaru(), sekarang(), jenis, nama, lama, baru, cabang).takeIf { lama != baru }
 
     fun diubah(lama: Catatan, baru: Catatan?, zona: ZoneId): () -> Unit {
         fun Catatan.keadaan() = Keadaan(jumlah, satuan, nilaiRp, saat.atZone(zona).toLocalDate())
@@ -319,6 +330,20 @@ class BukuTambahan(private val simpanan: SimpananTambahan? = null, val cabang: S
         fun Penjualan.keadaan() = Keadaan(porsi.toDouble(), "porsi", rupiah, rentang.dari)
         return jejak(lama.mapNotNull { l -> perubahan(Perubahan.JUAL, "", l.keadaan(), baru.find { it.rentang.bentrok(l.rentang) }?.keadaan()) })
     }
+
+    /** Jejaknya milik cabang yang mencatatnya, juga bila diubah saat cabang lain sedang dibuka. */
+    fun diubah(lama: Pindah, baru: Pindah?, zona: ZoneId): () -> Unit {
+        fun Pindah.keadaan() = Keadaan(jumlah, satuan, nilaiRp, saat.atZone(zona).toLocalDate())
+        return jejak(listOfNotNull(perubahan(Perubahan.PINDAH, lama.nama, lama.keadaan(), baru?.keadaan(), lama.dari)))
+    }
+
+    fun diubah(lama: Terima, baru: Terima?, zona: ZoneId): () -> Unit {
+        fun Terima.keadaan() = Keadaan(jumlah, satuan, null, saat.atZone(zona).toLocalDate())
+        return jejak(listOfNotNull(perubahan(Perubahan.TERIMA, lama.nama, lama.keadaan(), baru?.keadaan(), lama.ke)))
+    }
+
+    /** Semua pemindahan bahan antar cabang, yang terbaru di atas. */
+    val semuaPindah: List<DuaSisi> by derivedStateOf { semuaPindah(daftar) }
 
     val gantiResep: List<GantiResep> get() = daftar.filterIsInstance<GantiResep>()
 

@@ -5,7 +5,10 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.core.content.edit
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.duaDesimal
+import app.kloply.mesin.satuanTampil
 
 data class BahanHitung(
     val nama: String,
@@ -23,7 +26,11 @@ data class BahanHitung(
     /** Harga per kemasan saat ini. */
     val harga: Double? = null,
 ) {
-    val kemasanLengkap = if (isi == null) kemasan else "$kemasan $isi".replace(' ', '\u00A0')
+    val kemasanLengkap = when {
+        isi == null -> satuanTampil(kemasan)
+        bahasa == Bahasa.EN -> "${satuanTampil(kemasan)} ($isi)"
+        else -> "$kemasan $isi"
+    }.let { if (isi == null) it else it.replace(' ', '\u00A0') }
 }
 
 /** Tempat menyimpan hitungan yang belum dikirim. */
@@ -31,6 +38,15 @@ interface SimpananHitungan {
     fun baca(): Map<String, Double>
     fun tulis(id: String, jumlah: Double?)
     fun kosongkan()
+}
+
+internal fun SimpananHitungan.pindahkan(ke: Map<String, String>) {
+    val ada = baca()
+    ke.forEach { (lama, baru) ->
+        val n = ada[lama] ?: return@forEach
+        tulis(lama, null)
+        if (baru !in ada) tulis(baru, n)
+    }
 }
 
 /** Setiap angka langsung tersimpan di HP, jadi hitungan yang terputus bisa dilanjutkan walau aplikasinya ditutup. */
@@ -69,6 +85,12 @@ class HitunganStok(private val simpanan: SimpananHitungan, sumber: () -> List<Ba
 
     /** Bahan pertama yang belum dihitung; bila semua sudah, bahan terakhir. */
     fun lanjutDari(): Int = bahan.indexOfFirst { this[it] == null }.let { if (it < 0) bahan.lastIndex else it }
+
+    /** Bahan yang digabung ke bahan lain membawa angkanya, supaya hitungan yang sedang berjalan tidak hilang. */
+    internal fun pindahkan(ke: Map<String, String>) {
+        simpanan.pindahkan(ke)
+        ke.forEach { (lama, baru) -> jumlah.remove(lama)?.let { if (baru !in jumlah) jumlah[baru] = it } }
+    }
 
     fun kosongkan() {
         jumlah.clear()

@@ -161,7 +161,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 121 | Waste / spoilage | **Terbuang** (basi / tumpah / gagal) | Wasted | waste, sampah | KON |
 | 122 | Staff meal / promo / tester | **Makan karyawan / Promo / Tester** → "Dikeluarkan dari biaya" | Staff meal / Promo / Tester | — | KON 01 §2 |
 | 123 | Standard recipe | **Resep** (benda), **Takaran** (jumlah per porsi) | Recipe / Portion | standar resep, BOM | KON |
-| 124 | Yield | **Hasil bersih** | Usable yield | yield, rendemen | KON |
+| 124 | Yield | **Hasil bersih** | Usable part | yield, rendemen | KON |
 | 125 | Yield test | **Timbang sekali** | Weigh once | yield test | KON 01 §4 |
 | 126 | Portion test | **Uji takar** (nama fitur, U kapital) | Portion check | uji porsi, test takar | KON 02 §5 |
 | 127 | COGS / HPP | **Modal per porsi** + "HPP" kecil di sebelahnya | Cost per serving | COGS, harga pokok penjualan | KON |
@@ -198,7 +198,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 158 | Calibration period | **Masa kalibrasi** | Learning period | — | KON |
 | 159 | Default threshold | **Batas awal, bukan standar** | Starting limit, not a standard | — | KON 01 §3 |
 | 160 | Rp threshold | **Batas Rp** | Amount limit | — | KON |
-| 161 | Status: ok / watch / check | **Aman / Selisih sedang / Selisih besar** ([D] usulan 20 Des 2026, perlu disetujui pemilik; sebelumnya Aman / Perhatikan / Cek) | OK / Watch / Check | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
+| 161 | Status: ok / watch / check | **Aman / Selisih sedang / Selisih besar** ([D] usulan 20 Des 2026, perlu disetujui pemilik; sebelumnya Aman / Perhatikan / Cek) | OK / Medium gap / Big gap | Bahaya, Kritis, Merah | KON, 00_desain_sistem |
 | 162 | Confidence: certain / likely / verify | **Pasti / Mungkin / Cek dulu** | Sure / Likely / Verify first | — | KON |
 | 163 | Possible cause | **Kemungkinan sebabnya** | Possible cause | penyebab (tanpa "kemungkinan") | KON |
 | 164 | Coverage | **Bahan yang dihitung = X% biaya bahan** | Counted = X% of ingredient cost | coverage | KON 01 §2 |
@@ -210,7 +210,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 170 | Price alert | **Peringatan harga** | Price alert | — | KON |
 | 171 | Supplier | **Pemasok** | Supplier | vendor | K (selaras 01_mekanisme "retur ke pemasok") |
 | 172 | Return to supplier | **Retur ke pemasok** | Return to supplier | — | KON |
-| 173 | Transfer between branches | **Pindah bahan** (dari cabang, ke cabang) | Transfer antar-outlet | mutasi | KON; [D] 23 Des 2026: "cabang" menggantikan "outlet" |
+| 173 | Transfer between branches | **Pindah bahan** (dari cabang, ke cabang) | Move stock (from a branch, to a branch) | mutasi | KON; [D] 23 Des 2026: "cabang" menggantikan "outlet" |
 | 174 | Outlet | **Outlet** | Outlet | cabang (boleh di teks bantuan) | 03_harga |
 | 175 | Matched (brand word) | **klop** ("Minggu ini 92% klop") | 92% matched | — | KON |
 | 176 | Simulation | **Simulasi** | Simulation | saran (untuk angka harga) | KON 01 §10 |
@@ -230,7 +230,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 190 | Import sales | **Dari file kasir** · **Tempel catatan** | From a POS file · Paste notes | "Impor", "Upload" | [D] 25 Des 2026 |
 | 191 | Match menu names | **Cocokkan nama menu** · **Perlu dicocokkan** · **Bukan menu** | Match menu names | "Mapping", "Unmatched" | [D] 25 Des 2026 |
 | 192 | Batch recipe | **Sekali buat** · **Sekali buat jadi berapa porsi?** | Per batch | "Batch", "Adonan" untuk minuman | [D] 25 Des 2026 |
-| 193 | Yield | **Hasil bersih** · **Ada yang terbuang saat dikupas?** | Usable yield | "Yield", "Rendemen" | [D] 25 Des 2026 |
+| 193 | Yield | **Hasil bersih** · **Ada yang terbuang saat dikupas?** | Usable part | "Yield", "Rendemen" | [D] 25 Des 2026 |
 | 194 | Spoon measure | **Takaran sendok** | Spoon measure | "Konversi volume" | [D] 25 Des 2026 |
 | 195 | Portion test | **Uji takar** · **Rata-rata** | Portion check | "Sampling" | [umum], disimpan sejak 25 Des 2026 |
 | 196 | Count reminder | **Pengingat hitung stok** · **Waktunya hitung stok** | Count reminder | "Alarm", "Jangan lupa!" | [D] 25 Des 2026 |
@@ -238,8 +238,10 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 198 | Storage area | **Tempat simpan** | Storage area | "Lokasi", "Gudang" | [D] 25 Des 2026 |
 | 199 | Team note | **Catatan tim** | Team note | "Memo", nama orang | [D] 25 Des 2026 |
 | 200 | Change history | **Riwayat perubahan** · **{lama} menjadi {baru}** | Change history | "Audit log", "Log aktivitas" | [D] 25 Des 2026 |
-| 201 | Delivery commission | **Potongan aplikasi** · **Harga yang kamu terima** | Delivery app fee | "Komisi", "Net price" | [D] 25 Des 2026 |
-| 202 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
+| 201 | Branch manager | **Kepala cabang** · **Undang kepala cabang** · **Keluarkan** | Branch manager · Remove | "Admin", "Staf", "Hapus karyawan" | [D] 26 Des 2026 |
+| 202 | Branch invitation | **Undangan cabang** · **Terima undangan** · **Punya undangan cabang?** | Branch invitation · Accept invitation | "Invite", "Kode referral", "Join" | [D] 26 Des 2026 |
+| 223 | Delivery commission | **Potongan aplikasi** · **Harga yang kamu terima** | Delivery app fee | "Komisi", "Net price" | [D] 25 Des 2026 |
+| 224 | Import export file | **Masukkan file ekspor** · **Ganti isi HP ini** | Restore from export | "Restore", "Impor data" | [D] 25 Des 2026 |
 | 203 | Report a problem | **Kirim masalah** | Report a problem | "Tiket", "Feedback" | [D] 25 Des 2026 |
 | 204 | Terms of use | **Syarat pemakaian** | Terms of use | "Ketentuan layanan", "T&C" | [D] 25 Des 2026 |
 | 205 | Read from a photo | **Dari foto** · **Pilih foto** · **Ambil foto** | From a photo | "Scan", "OCR", "Pindai" | [D] 25 Des 2026 |
@@ -253,11 +255,25 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 213 | Continue from the opener | **Ketuk untuk lanjut** | Tap to continue | "Skip", "Mulai" | [D] 25 Des 2026 |
 | 214 | Name and hour can wait | **Nama dan jam di bawah ini boleh diisi nanti.** | You can fill in the name and time later. | "Opsional" | [D] 25 Des 2026 |
 | 215 | Fill in what was skipped | **Lengkapi usahamu** · **Tidak usah** | Complete your business details · No thanks | "Lengkapi profil", "Nanti saja" bila tidak ditanyakan lagi | [D] 25 Des 2026 |
-| 216 | Correct a staff count | **Betulkan** · **Pakai angka ini** | Correct · Use this number | "Edit", "Koreksi" | [D] 26 Des 2026 |
+| 216 | Correct a staff count | **Betulkan** · **Pakai angka ini** | Fix the number · Use this number | "Edit", "Koreksi" | [D] 26 Des 2026 |
 | 217 | Add up two partial counts | **Dijumlah: 16 botol** | Added up: 16 bottles | "Total gabungan" | [D] 26 Des 2026 |
 | 218 | Offer an account | **Simpan cadangan catatanmu** | Back up your records | "Daftar sekarang", "Buat akun" sebagai judul | [D] 26 Des 2026 |
 | 219 | Change email | **Ganti email** · **Kode dari email lama** | Change email · Code from your old email | "Verifikasi", "OTP" | [D] 26 Des 2026 |
-| 220 | Staff count notification | **Kabari hitungan karyawan** | Tell me about staff counts | "Push notification" | [D] 26 Des 2026 |
+| 220 | Staff count notification | **Kabari hitungan karyawan** | Staff count alerts | "Push notification" | [D] 26 Des 2026 |
+| 221 | App language | **Bahasa** (baris di Lainnya) · pilihannya ditulis dalam bahasanya sendiri: **Bahasa Indonesia** · **English** | Language | "Bahasa aplikasi", bendera negara | [D] 26 Des 2026 |
+| 222 | Units | **kotak** · **botol** · **pak** · **kaleng** · **bak** · **porsi** · **potong** · **lembar** | carton · bottle · pack · can · tub · serving · piece · sheet | Daftar lengkapnya di `aplikasi/mesin`, `Bahasa.kt`. Yang disimpan selalu kode Indonesianya | [D] 26 Des 2026 |
+| 230 | Branch | **Cabang** · **Tambah cabang** · **Nama cabang** | Branch · Add a branch · Branch name | "Outlet", "Store", "Unit" | [D] 26 Des 2026 |
+| 231 | Switch branch | **Pilih cabang** · **Sekarang di cabang Dago** | Choose a branch · You are in the Dago branch | "Switch", "Beralih outlet" | [D] 26 Des 2026 |
+| 232 | Close a branch | **Tutup cabang ini** · **Cabang ini tidak bisa dibuka lagi** | Close this branch · You can’t reopen this branch | "Nonaktifkan", "Arsipkan", "Hapus cabang" | [D] 26 Des 2026 |
+| 233 | All branches | **Semua cabang** · **Baru 2 dari 3 cabang yang dihitung** | All branches · Only 2 of 3 branches counted | "Konsolidasi", "Peringkat cabang", "Cabang terburuk" | [D] 26 Des 2026 |
+| 234 | Transfer stock | **Pindah bahan** · **Dari cabang** · **Ke cabang** | Move ingredients · From branch · To branch | "Transfer stok", "Mutasi" | [D] 26 Des 2026 |
+| 235 | Transfer status | **Di jalan** · **Sudah sampai** · **Sampai 5 dari 6** · **Tidak sampai** | On the way · Arrived · 5 of 6 arrived · Did not arrive | "In transit", "Pending", "Hilang" | [D] 26 Des 2026 |
+| 236 | Mark as received | **Tandai sudah sampai** · **Ternyata belum sampai** | Mark as arrived · It hasn't arrived after all | "Konfirmasi penerimaan" | [D] 26 Des 2026 |
+| 237 | Short on arrival | **Kurang 1 kotak di jalan** | 1 box short on the way | "Hilang di jalan", "Diambil" | [D] 26 Des 2026 |
+| 238 | Possible unrecorded transfer | **Mungkin ada bahan yang pindah** · **Bukan pindah bahan** | Some ingredients may have been moved · Not a move | "Anomali", "Terdeteksi" | [D] 26 Des 2026 |
+| 239 | Moved in / out (report) | **Dari cabang lain** · **Ke cabang lain** | From other branches · To other branches | "Transfer masuk", "Transfer keluar" | [D] 26 Des 2026 |
+| 245 | Incoming stock (branch manager) | **Menuju cabangmu** · **Catatan lainnya** | On the way to you · Other moves | "Kiriman masuk", "Inbound" | [D] 26 Des 2026 |
+| 246 | Marked by the other branch | **Dago yang menandai kalau bahannya sudah sampai** · **Dago sudah menandainya sampai** | Dago will mark it when it arrives · Dago has marked this as arrived | "Menunggu konfirmasi", nama orang | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

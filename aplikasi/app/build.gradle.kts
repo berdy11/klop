@@ -8,6 +8,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val langganan = providers.environmentVariable("KLOPLY_LANGGANAN").getOrElse("").trim().let {
+    require(it in setOf("", "0", "1")) { "KLOPLY_LANGGANAN harus 1 atau 0" }
+    it == "1"
+}
+
 android {
     // ID paket tidak bisa diganti setelah unggahan pertama ke Play Console. Nama dikunci pemilik 23 Des 2026.
     namespace = "app.kloply"
@@ -41,6 +46,9 @@ android {
         buildConfigField("boolean", "KEBIJAKAN", "$naskah")
         // Pembaca foto berisi kode native. APK untuk pemilik cukup untuk HP (arm); emulator dan App Bundle memakai semuanya.
         providers.environmentVariable("KLOPLY_ABI").getOrElse("").split(',').filter { it.isNotBlank() }.let { ndk.abiFilters += it }
+        // Langganan dan paywall. Mati sampai produknya ada di Play Console: tidak ada batas paket, dan pustaka pembayaran beserta
+        // izinnya tidak ikut dirakit. Dinyalakan dengan KLOPLY_LANGGANAN=1.
+        buildConfigField("boolean", "LANGGANAN", "$langganan")
     }
 
     // Kunci APK uji yang tetap, supaya APK baru bisa dipasang di atas yang lama tanpa menghapus catatan. Kuncinya di rahasia
@@ -64,6 +72,8 @@ android {
         keyAlias = "unggah"
         keyPassword = storePassword
     }
+
+    sourceSets.getByName("main").kotlin.directories += if (langganan) "src/langganan/kotlin" else "src/tanpaLangganan/kotlin"
 
     buildTypes {
         debug { applicationIdSuffix = ".uji" }
@@ -94,6 +104,9 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Play Store membagi teks menurut bahasa HP. Kloply bisa berganti bahasa sendiri, jadi semua bahasa ikut terpasang.
+    bundle { language { enableSplit = false } }
 
     lint {
         abortOnError = true
@@ -185,6 +198,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
+    // Android Software Development Kit License. Alasannya di aplikasi/catatan_pustaka.md.
+    if (langganan) implementation(libs.play.billing)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(kotlin("test-junit"))

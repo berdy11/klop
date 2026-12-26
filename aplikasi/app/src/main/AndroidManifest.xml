@@ -17,6 +17,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/bahasa"
         android:supportsRtl="true"
         android:theme="@style/Tema.Kloply">
         <activity
@@ -51,6 +52,13 @@
                 <data android:mimeType="text/comma-separated-values" />
                 <data android:mimeType="application/vnd.ms-excel" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            </intent-filter>
+            <!-- Tombol di halaman undangan cabang (web/hitung/join.html). Isinya hanya kode; diterima setelah pengguna menyetujuinya. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kloply" android:host="join" />
             </intent-filter>
         </activity>
         <receiver

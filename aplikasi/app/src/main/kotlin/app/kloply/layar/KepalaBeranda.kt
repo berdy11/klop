@@ -45,7 +45,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kloply.R
 import app.kloply.mesin.BagianHari
+import app.kloply.mesin.Bahasa
 import app.kloply.mesin.bagianHari
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.rupiah
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
@@ -154,15 +156,16 @@ fun BarisKepala(
 
 /** Isi pertama daftar Beranda: angka besarnya dan dua tombolnya. Larut saat digulir ke bawah baris atas. */
 @Composable
-fun BadanKepala(isi: IsiKepala, keadaan: KeadaanKepala, onHitung: () -> Unit, onCatat: () -> Unit) {
+fun BadanKepala(isi: IsiKepala, keadaan: KeadaanKepala, onHitung: () -> Unit, onCatat: () -> Unit, cabang: CabangAktif? = null) {
     val w = Kloply.warna
     Column(
         Modifier
             .fillMaxWidth()
             .onSizeChanged { keadaan.tinggiIsi = it.height }
             .graphicsLayer { alpha = (1f - keadaan.susut * 1.25f).coerceIn(0f, 1f) }
-            .padding(start = sisi(), end = sisi(), top = 12.dp, bottom = 24.dp),
+            .padding(start = sisi(), end = sisi(), top = if (cabang == null) 12.dp else 0.dp, bottom = 24.dp),
     ) {
+        cabang?.let { BarisCabang(it, warna = w.kepalaTeks) }
         Text(isi.label, style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2)
         Text(
             isi.utama, Modifier.padding(top = 2.dp),
@@ -242,7 +245,8 @@ private fun Aksi(@DrawableRes ikon: Int, teks: String, modifier: Modifier, onCli
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(painterResource(ikon), null, Modifier.size(20.dp), tint = w.kepalaTeks)
+        // Kata Inggrisnya lebih panjang; di huruf besar ikonnya mengalah supaya "purchase" tidak terpotong di tengah kata.
+        if (bahasa == Bahasa.ID || !hurufBesar()) Icon(painterResource(ikon), null, Modifier.size(20.dp), tint = w.kepalaTeks)
         Text(teks, style = HurufKloply.angka, color = w.kepalaTeks, textAlign = TextAlign.Center)
     }
 }

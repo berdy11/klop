@@ -37,6 +37,14 @@ class SetupAwal(private val simpanan: SimpananDraf) {
     /** Semua isian, untuk dicadangkan. */
     val semua: Map<String, String> get() = isi
 
+    /** Isian yang berubah di HP lain. Perkenalan yang sudah dilewati di HP ini tidak diulang. */
+    internal fun pasang(baru: Map<String, String>) {
+        val jadi = baru - "kenal" + isi.filterKeys { it == "kenal" }
+        if (jadi == isi) return
+        isi = jadi
+        simpanan.tulis(jadi)
+    }
+
     private fun tulis(kunci: String, nilai: String?) {
         isi = if (nilai.isNullOrEmpty()) isi - kunci else isi + (kunci to nilai)
         simpanan.tulis(isi)
@@ -129,7 +137,8 @@ class SetupAwal(private val simpanan: SimpananDraf) {
         if (terpasang == j.kode) return
         daftar.hapusContoh()
         val (menu, bahan) = contohUsaha(j)
-        val id = bahan.associate { b -> b.id to (daftar.cariBahan(b.nama) ?: b.also(daftar::taruh)).id }
+        // Contoh lama yang sudah dipakai menu sendiri tidak ditimpa, walau namanya masih dalam bahasa sebelumnya.
+        val id = bahan.associate { b -> b.id to (daftar.cariBahan(b.nama) ?: daftar.bahan(b.id) ?: b.also(daftar::taruh)).id }
         menu.filter { m -> daftar.semuaMenu.none { it.id == m.id } && daftar.cariMenu(m.nama) == null }.forEach { m ->
             val urutan = (daftar.semuaMenu.maxOfOrNull { it.urutan } ?: 0) + 1
             daftar.taruh(m.copy(urutan = urutan, resep = m.resep.map { it.copy(bahanId = id.getValue(it.bahanId)) }))
@@ -205,28 +214,28 @@ fun contohUsaha(j: JenisUsaha): Pair<List<Menu>, List<Bahan>> {
 
     val menu = when (j) {
         JenisUsaha.KOPI -> kopi(1, 2, 3, 4, 5, 8, 9)
-        JenisUsaha.KAFE -> kopi(1, 2, 3, 10) + menu("kentang", "Kentang goreng", Kelompok.CAMILAN)
+        JenisUsaha.KAFE -> kopi(1, 2, 3, 10) + menu("kentang", menurutBahasa("Kentang goreng", "French fries"), Kelompok.CAMILAN)
         JenisUsaha.RESTO -> listOf(
-            menu("nasi-ayam", "Nasi ayam goreng", Kelompok.MAKANAN, "ayam", "beras", "minyak"),
-            menu("nasi-telur", "Nasi telur balado", Kelompok.MAKANAN),
-            menu("nasi-rendang", "Nasi rendang", Kelompok.MAKANAN),
-            menu("kangkung", "Tumis kangkung", Kelompok.MAKANAN),
-            menu("es-teh", "Es teh manis", Kelompok.NON_KOPI),
+            menu("nasi-ayam", menurutBahasa("Nasi ayam goreng", "Fried chicken rice"), Kelompok.MAKANAN, "ayam", "beras", "minyak"),
+            menu("nasi-telur", menurutBahasa("Nasi telur balado", "Balado egg rice"), Kelompok.MAKANAN),
+            menu("nasi-rendang", menurutBahasa("Nasi rendang", "Rendang rice"), Kelompok.MAKANAN),
+            menu("kangkung", menurutBahasa("Tumis kangkung", "Stir-fried water spinach"), Kelompok.MAKANAN),
+            menu("es-teh", menurutBahasa("Es teh manis", "Sweet iced tea"), Kelompok.NON_KOPI),
         )
         JenisUsaha.BAKERI -> listOf(
-            menu("roti-cokelat", "Roti cokelat", Kelompok.MAKANAN, "terigu", "gula", "mentega", "telur"),
-            menu("donat", "Donat gula", Kelompok.MAKANAN),
-            menu("roti-sobek", "Roti sobek", Kelompok.MAKANAN),
-            menu("roti-tawar", "Roti tawar", Kelompok.MAKANAN),
-            menu("bolu", "Bolu pandan", Kelompok.MAKANAN),
+            menu("roti-cokelat", menurutBahasa("Roti cokelat", "Chocolate bun"), Kelompok.MAKANAN, "terigu", "gula", "mentega", "telur"),
+            menu("donat", menurutBahasa("Donat gula", "Sugar donut"), Kelompok.MAKANAN),
+            menu("roti-sobek", menurutBahasa("Roti sobek", "Pull-apart bread"), Kelompok.MAKANAN),
+            menu("roti-tawar", menurutBahasa("Roti tawar", "White bread"), Kelompok.MAKANAN),
+            menu("bolu", menurutBahasa("Bolu pandan", "Pandan sponge cake"), Kelompok.MAKANAN),
         )
         JenisUsaha.LAIN -> emptyList()
     }
     val semua = Contoh.bahan.map { it.copy(harga = null) } + listOf(
-        bahan("ayam", "Ayam", "potong", "potong", 1.0), bahan("beras", "Beras", "gram", "kg", 1000.0),
-        bahan("minyak", "Minyak goreng", "ml", "liter", 1000.0), bahan("terigu", "Tepung terigu", "gram", "kg", 1000.0),
-        bahan("gula", "Gula pasir", "gram", "kg", 1000.0), bahan("mentega", "Mentega", "gram", "kg", 1000.0),
-        bahan("telur", "Telur", "butir", "butir", 1.0),
+        bahan("ayam", menurutBahasa("Ayam", "Chicken"), "potong", "potong", 1.0), bahan("beras", menurutBahasa("Beras", "Rice"), "gram", "kg", 1000.0),
+        bahan("minyak", menurutBahasa("Minyak goreng", "Cooking oil"), "ml", "liter", 1000.0), bahan("terigu", menurutBahasa("Tepung terigu", "Wheat flour"), "gram", "kg", 1000.0),
+        bahan("gula", menurutBahasa("Gula pasir", "Sugar"), "gram", "kg", 1000.0), bahan("mentega", menurutBahasa("Mentega", "Butter"), "gram", "kg", 1000.0),
+        bahan("telur", menurutBahasa("Telur", "Eggs"), "butir", "butir", 1.0),
     )
     val dipakai = menu.flatMap { m -> m.resep.map { it.bahanId } }.toSet()
     return menu to semua.filter { it.id in dipakai }

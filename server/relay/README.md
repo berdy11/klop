@@ -28,7 +28,7 @@ Siapa pun yang memegang link bisa mengisi hitungan. Karena itu hasilnya selalu b
 
 Sandinya AES-GCM 128 bit, ditulis sebagai base64 dari 12 byte acak, isi tersandi, dan tandanya. Kata `tugas` atau `hasil` ikut dikunci supaya keduanya tidak bisa ditukar.
 
-- **Tugas:** `{versi: 1, usaha, bahan: [{nama, kemasan, isi, tempat, wajar}]}`. `wajar` adalah tiga kali hitungan lalu, hanya untuk menanyakan "Cek lagi angkanya"; angka lalunya sendiri tidak ditampilkan ke karyawan [D].
+- **Tugas:** `{versi: 1, bahasa, usaha, bahan: [{nama, kemasan, isi, tempat, wajar}]}`. `wajar` adalah tiga kali hitungan lalu, hanya untuk menanyakan "Cek lagi angkanya"; angka lalunya sendiri tidak ditampilkan ke karyawan [D]. `bahasa` (`id` atau `en`) adalah bahasa aplikasi pemilik dan dipakai halaman karyawan; link dari APK lama tidak memuatnya dan tetap berbahasa Indonesia. Sebelum isinya terbaca (linknya mati, terpotong, atau belum ada sinyal), dipakai bahasa browsernya.
 - **Hasil:** `{versi: 1, nama, jumlah: [angka atau null], jeda}`. Urutannya sama dengan daftar bahan; null berarti belum dihitung, bukan 0. `jeda` adalah jarak dari angka terakhir diisi sampai terkirim, supaya jam HP karyawan yang salah tidak berpengaruh.
 
 ## Data yang keluar dari HP
@@ -62,7 +62,7 @@ Setelah disetujui, nama panggilan hanya ada di HP pemilik. Nama itu tidak ikut c
 
 Setiap kali link dibagikan atau disalin, gambar kartunya berganti (permintaan pemilik, 25 Des 2026).
 
-- **Caranya:** aplikasi memakai alamat `/1`, `/2`, lalu `/3` bergiliran (`LinkHitung.bagikan`). Ketiganya halaman yang sama; `web/rakit.sh` hanya mengganti `og:image`-nya. Alamat tanpa angka dari APK lama tetap jalan.
+- **Caranya:** aplikasi memakai alamat `/1`, `/2`, lalu `/3` bergiliran (`LinkHitung.bagikan`). Ketiganya halaman yang sama; `web/rakit.sh` hanya mengganti `og:image`-nya. Alamat `/4` sampai `/6` memakai gambar yang sama dengan tulisan kartu berbahasa Inggris, untuk aplikasi yang berbahasa Inggris. Alamat tanpa angka dari APK lama tetap jalan.
 - **Bukan diacak di server:** WhatsApp mengambil gambarnya saat pesannya ditulis, dan bagian setelah `#` tidak pernah dikirim. Alamat yang berbeda membuat gilirannya pasti dan tidak butuh kode di server.
 - **Gambarnya** `web/hitung/kartu-1.jpg` sampai `kartu-3.jpg`, 1200×630, sekitar 60 KB, dipotret dari `desain/kartu-link/*.html` dengan Chrome, lalu disimpan sebagai JPEG mutu 90. Tanpa kata selain logo, karena dipakai di semua negara (`AGENTS.md` §2). Logonya berada di luar kotak tengah 630×630, supaya tidak terpotong separuh kalau kartunya tampil sebagai kotak kecil.
 - **Syarat Meta:** di bawah 600 KB, lebar minimal 300 piksel, perbandingan paling lebar 4:1 (https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/, dibuka 25 Des 2026). Beberapa sumber lain menyebut 300 KB, jadi tesnya memakai 300 KB [D].

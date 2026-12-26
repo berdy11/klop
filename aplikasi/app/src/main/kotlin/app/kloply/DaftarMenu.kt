@@ -189,6 +189,10 @@ class DaftarMenu(
         return jumlah * b.isi
     }
 
+    /** Harga satu satuan takar tiap bahan mentah di dalam [b], menurut [kunciNama]. Kosong bila [b] dibeli; yang harganya belum diketahui dilewati. */
+    fun hargaMentah(b: Bahan): Map<String, Double> =
+        mentah(b).orEmpty().keys.mapNotNull(::bahan).mapNotNull { x -> hargaBeli(x)?.let { kunciNama(x.nama) to it / x.isi } }.toMap()
+
     /** Dari belanja di Catat bila lebih baru daripada harga yang ditulis di resep. */
     private fun hargaBeli(b: Bahan): Double? {
         val beli = catatan.belanjaTerakhir(b.nama, b.kemasan)

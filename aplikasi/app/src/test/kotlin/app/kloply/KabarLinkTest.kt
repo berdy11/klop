@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -20,6 +21,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 33, 36])
 class KabarLinkTest {
+    @get:Rule val bahasa = BahasaUji()
+
     private val konteks get() = RuntimeEnvironment.getApplication()
     private val relay = RelayTiruan(Instant.parse("2026-12-18T13:30:00Z"))
     private val bahan = HitungUji.hitungan

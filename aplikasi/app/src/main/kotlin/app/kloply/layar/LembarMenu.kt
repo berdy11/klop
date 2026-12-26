@@ -26,15 +26,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.Kelompok
 import app.kloply.R
-import app.kloply.samaNama
 import app.kloply.mesin.Modal
-import app.kloply.mesin.isiPasti
 import app.kloply.mesin.angka
 import app.kloply.mesin.hitungUntung
+import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanSah
+import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.usulIsiKemasan
+import app.kloply.samaNama
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.IsianTeks
 import app.kloply.tema.IsianUang
@@ -302,7 +303,7 @@ fun LembarHarga(
         PilihanSatuan(pilihan, isian.kemasan, { isian.kemasan = it })
         if (!pasti && satuanSah(isian.satuan)) {
             IsianTeks(
-                stringResource(R.string.bahan_isi, isian.satuan, isian.takar), stringResource(R.string.bahan_isi_contoh), isian.isi,
+                stringResource(R.string.bahan_isi, satuanTampil(isian.satuan), satuanTampil(isian.takar, 2.0)), stringResource(R.string.bahan_isi_contoh), isian.isi,
                 { isian.isi = it }, KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), Modifier.padding(top = 20.dp),
             )
             isian.isiKemasan?.let { usulIsiKemasan(it, isian.takar) }?.let { usul ->
@@ -311,7 +312,7 @@ fun LembarHarga(
         }
         isian.perSatuan?.let {
             Text(
-                stringResource(R.string.harga_per, "Rp" + angka(it), isian.takar), Modifier.padding(top = 12.dp),
+                stringResource(R.string.harga_per, "Rp" + angka(it), satuanTampil(isian.takar)), Modifier.padding(top = 12.dp),
                 style = HurufKloply.kecil, color = w.teks3,
             )
         }

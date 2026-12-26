@@ -36,6 +36,7 @@ import app.kloply.Setelan
 import app.kloply.bagikanTeks
 import app.kloply.mesin.waktu
 import app.kloply.salinRahasia
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -84,7 +85,7 @@ internal fun KartuMenunggu(kiriman: List<KirimanLink>, modifier: Modifier, onBuk
             Text(judulKiriman(kiriman), style = HurufKloply.isi, color = w.teks)
             Text(
                 if (kiriman.size > 1) stringResource(R.string.setuju_menunggu_banyak, sebutNama(teks, sebutPengirim(teks, kiriman)))
-                else stringResource(R.string.setuju_menunggu, kiriman.single().jumlah.count { it != null }),
+                else teksBanyak(R.plurals.setuju_menunggu, kiriman.single().jumlah.count { it != null }),
                 Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks2,
             )
         }
@@ -192,7 +193,7 @@ internal fun LembarLink(
     ) {
         Text(
             if (lama != null) stringResource(R.string.link_masih, waktu(lama.sampai.atZone(zona)))
-            else stringResource(R.string.link_isi, bahan.size, menit(bahan.size)),
+            else teksBanyak(R.plurals.link_isi, bahan.size, menit(bahan.size)),
             Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks2,
         )
         if (lama != null && lama.bahan.map { it.id to it.kemasan } != bahan.map { it.id to it.kemasan }) {
@@ -202,7 +203,7 @@ internal fun LembarLink(
 }
 
 internal fun pesanLink(teks: Resources, usaha: String, l: LinkAktif, tautan: String, zona: ZoneId): String = teks.getString(
-    R.string.link_pesan, if (usaha.isBlank()) "" else " $usaha", l.bahan.size, menit(l.bahan.size), tautan, waktu(l.sampai.atZone(zona)),
+    R.string.link_pesan, if (usaha.isBlank()) "" else teks.getString(R.string.link_untuk, usaha), l.bahan.size, menit(l.bahan.size), tautan, waktu(l.sampai.atZone(zona)),
 )
 
 /** Nama panggilan dari link hitung. Halaman karyawan menjanjikan namanya bisa dihapus kapan saja. */

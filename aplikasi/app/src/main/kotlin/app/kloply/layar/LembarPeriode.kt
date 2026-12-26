@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.kloply.R
@@ -62,7 +63,7 @@ fun LembarPeriode(kini: Rentang, /** Dari yang terlama, tidak pernah kosong. */ 
                 },
             ) {
                 KakiKalender(
-                    stringResource(R.string.periode_ringkas, tanggalRentang(r), periode.laporan(r)),
+                    periode.laporan(r).let { pluralStringResource(R.plurals.periode_ringkas, it, tanggalRentang(r), it) },
                     if (memperpanjang && periode.size > 1) stringResource(R.string.periode_perpanjang) else null,
                 )
             }
@@ -75,5 +76,6 @@ fun LembarPeriode(kini: Rentang, /** Dari yang terlama, tidak pernah kosong. */ 
             pilihan.forEach { (nama, r) -> BarisRentang(nama, r, r == kini) { onPilih(r) } }
         }
         BarisTanggalSendiri(kini.takeIf { r -> pilihan.none { it.second == r } }) { kalender = true }
+        CatatanRiwayat(Modifier.padding(top = 16.dp), tombol = false)
     }
 }

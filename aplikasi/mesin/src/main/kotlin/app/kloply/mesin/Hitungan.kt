@@ -6,17 +6,20 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 private val POLA_RIBUAN = Regex("[1-9]\\d{0,2}(\\.\\d{3})+(,\\d+)?")
+private val POLA_RIBUAN_EN = Regex("[1-9]\\d{0,2}(,\\d{3})+(\\.\\d+)?")
 private val POLA_ANGKA = Regex("\\d+([.,]\\d*)?|[.,]\\d+")
 
 /**
  * Membaca jumlah yang diketik: koma dan titik sama-sama diterima (aturan pemilik butir 72).
  * "1.500" dibaca seribu lima ratus; "1.5" dan "1,5" dibaca satu setengah.
+ * Dalam bahasa Inggris pemisahnya bertukar: "1,500" seribu lima ratus, dan "1.500" satu setengah.
  * Kosong atau bukan angka menghasilkan null, tidak pernah diam-diam menjadi angka lain.
  */
-fun bacaAngka(teks: String): Double? {
+fun bacaAngka(teks: String, b: Bahasa = bahasa): Double? {
     val t = teks.filterNot { it.isWhitespace() || it == '\u00A0' }
     val baku = when {
-        POLA_RIBUAN.matches(t) -> t.replace(".", "").replace(',', '.')
+        b == Bahasa.EN && POLA_RIBUAN_EN.matches(t) -> t.replace(",", "")
+        b == Bahasa.ID && POLA_RIBUAN.matches(t) -> t.replace(".", "").replace(',', '.')
         POLA_ANGKA.matches(t) -> t.replace(',', '.')
         else -> return null
     }

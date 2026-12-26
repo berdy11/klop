@@ -10,6 +10,36 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 |---|---|
 | P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
 | P2 | Bunyi Kloply diam selama HP memutar musik, supaya tidak ikut keluar di pengeras suara kafe |
+| P3 | Paket Gratis memantau 15 bahan. Setelah masa coba, 15 bahan dengan belanja 3 bulan terakhir terbesar terpilih sendiri (yang tanpa belanja diurutkan menurut harga kemasannya), lalu pengguna bebas menggantinya kapan saja. Hitung stok dan semua laporan, termasuk yang lama, hanya memakai bahan yang dipantau. Yang lain hanya tidak dihitung, tidak dihapus |
+| P4 | Riwayat 3 bulan di paket Gratis hanya menyaring yang tampil. Laporan terbaru selalu bisa dibuka, ekspor data tetap lengkap, dan semuanya tampil lagi setelah berlangganan |
+| P5 | Tanpa internet, langganan yang terakhir diketahui aktif tetap berlaku 7 hari. Jam HP yang dimundurkan tidak memperpanjang masa coba |
+| P6 | Masa coba Pro 14 hari dimulai dari ketukan pengguna, sekali per akun. Tanpa akun dihitung per HP, jadi bisa terulang bila aplikasinya dipasang ulang. Kartu di Beranda muncul 2 hari sebelum habis, sesudah habis, dan saat pembayaran gagal; semuanya bisa ditutup |
+| P7 | Yang tidak pernah tertahan paywall: baca foto selama persiapan awal, link hitung yang sudah dibagikan sampai habis waktunya, dan menutup paywall. Paywall hanya muncul karena ketukan |
+| P8 | Langganan bisa dibeli tanpa akun Kloply. Bila masuk akun, langganannya tercatat untuk usahanya di server. Bila server tidak menjawab selama sehari, HP sendiri yang mengakui pembeliannya ke Google supaya uangnya tidak dikembalikan otomatis |
+| P9 | Naik ke Usaha berlaku saat itu juga dan Google Play menagih selisihnya. Turun ke Pro berlaku di perpanjangan berikutnya. Paket Usaha tidak ditampilkan selama produknya belum dijual |
+| P10 | Satu cabang boleh punya lebih dari satu kepala cabang, dan pemilik bisa mengundang lagi kapan saja. Undangan baru membatalkan undangan sebelumnya untuk cabang yang sama |
+| P11 | Kode undangan yang belum diterima disimpan di HP pemilik, supaya undangan yang sama bisa dikirim lagi selama 3 hari |
+| P12 | Undangan yang salah, lewat 3 hari, atau sudah dipakai memakai satu kalimat, karena server sengaja tidak membedakannya |
+| P13 | HP kepala cabang yang dikeluarkan menghapus salinannya saat tersambung. Catatan yang belum terkirim ikut hilang, dan itu ditulis di kabarnya |
+| P14 | Keluar dari akun atau menghapus akun di HP kepala cabang juga menghapus salinan catatan cabangnya dari HP itu |
+| P15 | Kepala cabang tidak bisa mengubah daftar bahan, tempat simpan, resep, uji takar, jam hitung, batas selisih, dan nama usaha, dan tidak bisa mengekspor atau memasukkan file. Semua itu berlaku untuk seluruh usaha |
+| P16 | Kepala cabang mencatat jumlah porsi yang terjual, tetapi nilai rupiah penjualannya tidak ditampilkan |
+| P17 | HP yang sudah berisi catatan memakai satu usaha pada satu waktu: menerima undangan mengganti isinya, setelah diberi tahu dan ditawari menyimpan ke file |
+| P18 | Halaman undangan menulis "Tidak terbuka?" bila aplikasinya tidak terbuka dalam 2,5 detik |
+| P19 | HP kepala cabang mengikuti paket pemiliknya: tidak ada batas, baris Langganan, atau paywall di sana. Cabang di luar batas paket dijaga server |
+| P20 | Paling banyak 3 cabang yang buka. Cabang tidak bisa dihapus, hanya ditutup. Yang ditutup tidak bisa dibuka lagi (hanya "Urungkan" tepat sesudahnya), laporannya tetap ada |
+| P21 | Saat menambah cabang kedua, tempat yang pertama ikut diberi nama. Sebelum itu, satu-satunya hal tentang cabang yang tampil adalah satu baris di Lainnya |
+| P22 | Mengganti cabang tetap di tab yang sama. Isian yang belum disimpan ditahan per cabang, dan kembali saat cabang itu dipilih lagi |
+| P23 | Bahan yang dipindah dinilai dengan harga di cabang asal. Stok asal berkurang saat dikirim, stok tujuan bertambah saat ditandai sampai. Kekurangan di jalan ditulis terpisah dan tidak masuk selisih cabang mana pun |
+| P24 | "Sudah sampai" mati bila dicatat dari cabang asal, dan menyala bila dicatat dari cabang tujuan atau dari petunjuk. Mengubah jumlah yang dikirim ikut mengubah yang diterima bila tadinya sama |
+| P25 | "Mungkin ada bahan yang pindah" muncul bila bahan yang sama lebih di satu cabang dan kurang di cabang lain, hitungannya berjarak kurang dari 7 hari, dan nilai yang saling menutupi minimal sebesar batas selisih rupiah. "Bukan pindah bahan" menghilangkannya untuk laporan itu |
+| P26 | Persen tiap cabang = bahan hilang ÷ modal bahan yang seharusnya terpakai. Total menjumlah laporan yang hitungannya berjarak kurang dari 7 hari dari yang terbaru, dan selalu menyebut "2 dari 3 cabang". Cabang yang ditutup minggu itu tetap ikut. Tidak ada peringkat |
+| P27 | Pengingat hitung untuk beberapa cabang digabung menjadi satu notifikasi yang menyebut nama cabangnya, tetap paling banyak 2 kali seminggu untuk seluruh usaha |
+| P28 | Kepala cabang memakai Pindah bahan dari Catat: mencatat yang keluar dari cabangnya, dan menandai yang sampai di sana. Cabang asalnya terkunci, dan "Sudah sampai" tidak ditanyakan karena yang menandai cabang tujuan. Ia melihat nama cabang lain, tetapi tidak melihat stok, laporan, atau pindahan yang tidak menyangkut cabangnya |
+| P29 | Kepala cabang asal bisa membetulkan jumlah dan tanggal kirimannya kapan saja, tetapi hanya bisa menghapusnya selama belum ditandai sampai. Angka yang diterima milik cabang tujuan, jadi tidak ikut berubah. Pemilik tetap bisa mengubah keduanya (P24) |
+| P30 | Kiriman yang lupa dicatat cabang asalnya belum bisa dicatat oleh kepala cabang tujuan; dicatat dari cabang asal atau oleh pemilik |
+| P31 | Bahan buatan sendiri yang dipindah dinilai per bahan mentahnya dengan harga cabang asal saat dicatat. Bila harga itu tidak tercatat, dipakai harga cabang tujuan |
+| P32 | Di paket untuk satu cabang, cabang yang sedang dibuka pemilik adalah yang dipakai. Berpindah cabang ditanyakan dulu. Cabang lain hanya bisa dilihat, catatannya tidak dihapus, dan Pindah bahan mengarah ke Pilih paket. Boleh berpindah lagi kapan saja |
 
 ## Sudah disetujui
 

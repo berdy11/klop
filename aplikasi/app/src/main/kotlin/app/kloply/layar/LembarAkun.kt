@@ -28,9 +28,11 @@ import androidx.compose.ui.unit.dp
 import app.kloply.Cadangan
 import app.kloply.IsiCadangan
 import app.kloply.KeadaanCadangan
+import app.kloply.Peran
 import app.kloply.R
 import app.kloply.mesin.jam
 import app.kloply.mesin.tanggal
+import app.kloply.teksBanyak
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -56,9 +58,9 @@ internal fun sebutCadangan(c: Cadangan, zona: ZoneId): String {
         !c.akun.masuk -> stringResource(R.string.cadang_belum)
         c.keadaan == KeadaanCadangan.MEMILIH -> stringResource(R.string.cadang_memilih)
         c.keadaan == KeadaanCadangan.MENGIRIM -> stringResource(R.string.cadang_mengirim)
-        c.keadaan == KeadaanCadangan.MASALAH -> stringResource(R.string.cadang_masalah)
+        c.keadaan == KeadaanCadangan.MASALAH -> stringResource(c.sebab ?: R.string.cadang_masalah)
         c.keadaan == KeadaanCadangan.MENUNGGU ->
-            if (c.tertunda > 0) stringResource(R.string.cadang_menunggu_isi, c.tertunda) else stringResource(R.string.cadang_menunggu)
+            if (c.tertunda > 0) teksBanyak(R.plurals.cadang_menunggu_isi, c.tertunda) else stringResource(R.string.cadang_menunggu)
         terakhir != null -> stringResource(R.string.cadang_beres, saatPendek(terakhir, zona))
         else -> stringResource(R.string.cadang_kosong)
     }
@@ -143,7 +145,7 @@ internal fun LembarPilih(c: Cadangan, isi: () -> IsiCadangan, zona: ZoneId = Zon
         Column(Modifier.padding(top = 20.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             c.pilihan.forEach { ada ->
                 KartuPilih(
-                    ada.nama, ada.terakhir?.let { stringResource(R.string.pilih_terakhir, saatPendek(it, zona)) } ?: stringResource(R.string.pilih_cadangan),
+                    if (ada.cabang == null) ada.nama else stringResource(R.string.undang_sebut_kepala, ada.nama), ada.terakhir?.let { stringResource(R.string.pilih_terakhir, saatPendek(it, zona)) } ?: stringResource(R.string.pilih_cadangan),
                     pilih == ada.id,
                 ) { if (!proses) pilih = ada.id }
             }
@@ -188,14 +190,15 @@ private fun Galat(teks: Int) = Text(
 @Composable
 internal fun LembarKeluar(c: Cadangan, onTutup: () -> Unit, onKeluar: () -> Unit) {
     Lembar(
-        stringResource(R.string.keluar_judul), stringResource(R.string.keluar_isi), onTutup,
+        stringResource(R.string.keluar_judul), stringResource(if (c.peran == Peran.KEPALA) R.string.kepala_keluar_isi else R.string.keluar_isi), onTutup,
         kaki = {
             TombolBahaya(stringResource(R.string.keluar_tombol), Modifier.fillMaxWidth(), onClick = onKeluar)
             TombolKedua(stringResource(R.string.umum_batal), Modifier.fillMaxWidth(), onClick = onTutup)
         },
     ) {
         if (c.tertunda > 0) {
-            Text(stringResource(R.string.keluar_tertunda, c.tertunda), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+            val isi = if (c.peran == Peran.KEPALA) stringResource(R.string.kepala_keluar_tertunda, c.tertunda) else teksBanyak(R.plurals.keluar_tertunda, c.tertunda)
+            Text(isi, Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
         }
     }
 }
@@ -206,7 +209,7 @@ internal fun LembarHapusAkun(c: Cadangan, onTutup: () -> Unit, onTerhapus: () ->
     var proses by remember { mutableStateOf(false) }
     var gangguan by remember { mutableStateOf<Int?>(null) }
     Lembar(
-        stringResource(R.string.hapus_akun_judul), stringResource(R.string.hapus_akun_isi), onTutup,
+        stringResource(R.string.hapus_akun_judul), stringResource(if (c.peran == Peran.KEPALA) R.string.kepala_hapus_akun_isi else R.string.hapus_akun_isi), onTutup,
         kaki = {
             gangguan?.let { Galat(it) }
             TombolBahaya(stringResource(if (proses) R.string.hapus_akun_proses else R.string.hapus_akun), Modifier.fillMaxWidth(), proses) {

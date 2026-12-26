@@ -3,6 +3,7 @@ package app.kloply
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import app.kloply.mesin.Hak
 import app.kloply.mesin.Modal
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.isiPasti
@@ -78,8 +79,9 @@ class BukuHitungan(
     fun sekarang(): ZonedDateTime = jam().atZone(zona)
 
     /** Hari dan jam yang sama seminggu lagi (01_mekanisme.md §7). Tanpa jam pilihan, mengikuti jam hitungan terakhir. */
-    val berikut: ZonedDateTime?
-        get() = terakhir?.let { h -> jamHitung()?.let { jadwalBerikut(h.sampai, it).atZone(zona) } ?: h.saat.atZone(zona).plusWeeks(1) }
+    fun berikut(cabang: String): ZonedDateTime? =
+        daftar.lastOrNull { it.cabang == cabang }?.let { h -> jamHitung()?.let { jadwalBerikut(h.sampai, it).atZone(zona) } ?: h.saat.atZone(zona).plusWeeks(1) }
+    val berikut: ZonedDateTime? get() = berikut(cabang)
 
     /** Hitungan pertama: jam pilihan yang paling dekat. */
     val pertama: ZonedDateTime? get() = jamHitung()?.let { jadwalPertama(sekarang(), it) }
@@ -136,12 +138,12 @@ class BukuHitungan(
         isi.filter { nama in it.oleh }.onEach { taruh(it.copy(oleh = it.oleh - nama)) }
 }
 
-/** Bahan yang dihitung di rak, beserta hitungan terakhirnya. */
-fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan): List<BahanHitung> {
+/** Bahan yang dihitung di rak, beserta hitungan terakhirnya. [dipantau] null: semuanya. */
+fun bahanHitung(daftar: DaftarMenu, riwayat: BukuHitungan, dipantau: Set<String>? = null): List<BahanHitung> {
     val lalu = riwayat.terakhir?.isi?.associateBy { it.bahanId }.orEmpty()
     // Yang disimpan di tempat yang sama dihitung berurutan; yang belum ditentukan paling akhir (01_mekanisme.md §7).
     val tempat = daftar.tempatDipakai
-    return daftar.bahanDihitung.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
+    return daftar.bahanDihitung.filter { dipantau == null || it.id in dipantau }.sortedBy { b -> b.tempat?.let(tempat::indexOf) ?: tempat.size }.map { b ->
         BahanHitung(
             b.nama, b.kemasan, if (isiPasti(b.kemasan, b.takar) == null) jumlahBaca(b.isi, b.takar) else null, b.tempat,
             lalu[b.id]?.let { it.takaran / b.isi }, b.id, b.isi, b.takar, daftar.hargaKemasan(b),
@@ -165,7 +167,23 @@ class Usaha(
     val tambahan: BukuTambahan = BukuTambahan(),
     /** Null di contoh layar: isinya tidak bisa diganti. */
     val isiHp: IsiHp? = null,
+    /** Null selama langganan belum dinyalakan di rakitan ini: tidak ada batas apa pun. */
+    val pantauan: Pantauan? = null,
+    /** Link hitung cabang lain yang buka; tetap diperiksa walau cabangnya tidak sedang dibuka. */
+    val linkLain: Map<String, LinkHitung> = emptyMap(),
 ) {
+    /** Yang boleh dipakai di paket sekarang. */
+    val hak: Hak get() = pantauan?.langganan?.hak ?: Hak.TERBUKA
+
+    /** Batas aplikasinya ([BATAS_CABANG]) dan batas paketnya; yang lebih kecil yang berlaku. */
+    fun bolehTambahCabang(jumlah: Int): Boolean = jumlah < BATAS_CABANG && hak.bolehTambahCabang(jumlah)
+
+    /** Hari terlama yang ditampilkan paketnya. Null: semuanya. */
+    private val sejak: LocalDate? get() = pantauan?.langganan?.sejak
+
+    /** HP ini milik kepala cabang, bukan pemilik usaha. Semua pembatasannya membaca ini. */
+    val kepalaCabang: Boolean get() = cadangan?.peran == Peran.KEPALA
+
     /** Cabang yang sedang dibuka. */
     val cabang: String get() = buku.cabang
 
@@ -175,19 +193,72 @@ class Usaha(
     /** Yang masih bisa dicatat. */
     val cabangBuka: List<Cabang> get() = semuaCabang.filter { it.ditutup == null }
 
-    /** Lebih dari satu tempat, jadi nama cabang perlu ditulis di layar. */
-    val bercabang: Boolean get() = semuaCabang.size > 1
+    /** Usahanya punya lebih dari satu tempat, jadi bahan bisa dipindah. Kepala cabang juga tahu, karena nama cabang dikirim ke HP-nya. */
+    val adaCabangLain: Boolean get() = semuaCabang.size > 1
+
+    /** Bisa berganti cabang, jadi nama cabang perlu ditulis di layar. Kepala cabang hanya memegang satu. */
+    val bercabang: Boolean get() = adaCabangLain && !kepalaCabang
+
+    /** Ada hitungan karyawan di cabang [id] yang belum disetujui. */
+    fun kirimanMenunggu(id: String): Boolean = (if (id == cabang) link else linkLain[id])?.kiriman.orEmpty().isNotEmpty()
 
     fun namaCabang(id: String = cabang): String = semuaCabang.find { it.id == id }?.nama ?: Cabang.NAMA_PERTAMA
 
+    /** Bahan yang masuk ke cabang ini atau keluar dari sini. */
+    private val pindah: List<BahanPindah> by derivedStateOf { bahanPindah(tambahan.semua, cabang) }
+
+    /** Nama yang tampil di luar aplikasi: di link hitung dan notifikasi. */
+    val namaLengkap: String get() = if (bercabang) listOf(setup.nama.trim(), namaCabang()).filter { it.isNotEmpty() }.joinToString(", ") else setup.nama
+
     /** Null sebelum ada dua hitungan. Dihitung ulang hanya bila datanya berubah. */
-    val laporan: Laporan? by derivedStateOf { susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan) }
+    val laporan: Laporan? by derivedStateOf {
+        susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, diabaikan = jual::diabaikan, dipantau = pantauan?.dipantau, sejak = sejak, pindah = pindah)
+    }
 
     /** Periode yang bisa dipilih di Beranda, dari yang terlama. */
-    val periode: List<Rentang> by derivedStateOf { periodeLaporan(riwayat.isi) }
+    val periode: List<Rentang> by derivedStateOf {
+        val semua = periodeLaporan(riwayat.isi)
+        // Laporan terbaru selalu bisa dilihat, walau sudah lama tidak menghitung.
+        sejak?.let { s -> semua.filterIndexed { i, r -> i == semua.lastIndex || r.sampai >= s } } ?: semua
+    }
 
     /** Satu periode lama, atau beberapa periode digabung. Null bila hitungannya sudah dihapus. */
-    fun laporanUntuk(r: Rentang): Laporan? = susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan)
+    fun laporanUntuk(r: Rentang): Laporan? =
+        susunLaporan(riwayat.isi, buku.isi, jual.isi, daftar, setelan.aturan, r, jual::diabaikan, pantauan?.dipantau, sejak, pindah)
+
+    /** Laporan terbaru satu cabang, dengan harga belanja cabang itu sendiri. */
+    private fun laporanCabang(id: String): Laporan? {
+        if (id == cabang) return laporan
+        val catatan = buku.untuk(id)
+        return susunLaporan(
+            riwayat.semua.filter { it.cabang == id }, catatan.isi, jual.semua.filter { it.cabang == id }, daftar.untuk(catatan), setelan.aturan,
+            diabaikan = jual::diabaikan, dipantau = pantauan?.dipantau, sejak = sejak, pindah = bahanPindah(tambahan.semua, id),
+        )
+    }
+
+    /** Untuk halaman Semua cabang; hanya dihitung selama halamannya terbuka. */
+    val ringkasan: RingkasSemua by derivedStateOf {
+        ringkasSemua(
+            semuaCabang, semuaCabang.associate { it.id to laporanCabang(it.id) }, riwayat.semua.mapTo(HashSet()) { it.cabang }, tambahan.semua, daftar,
+            setelan.batasRp, setelan.bukanPindah,
+        )
+    }
+
+    /** Harga satu [satuan] menurut belanja terakhir di cabang [id], lalu menurut resep. Null bila belum diketahui. */
+    fun hargaDi(id: String, nama: String, satuan: String): Double? {
+        val catatan = if (id == cabang) buku else buku.untuk(id)
+        catatan.hargaTerakhir(nama, satuan)?.let { return it }
+        val menu = if (id == cabang) daftar else daftar.untuk(catatan)
+        val b = menu.cariBahan(nama) ?: return null
+        val isi = if (satuan == b.kemasan) b.isi else b.ukuran[satuan] ?: isiPasti(satuan, b.takar) ?: return null
+        return menu.hargaKemasan(b)?.let { it / b.isi * isi }
+    }
+
+    /** Harga bahan mentah di dalam bahan buatan sendiri [nama] di cabang [id], lihat [Pindah.hargaMentah]. */
+    fun hargaMentahDi(id: String, nama: String): Map<String, Double> {
+        val menu = if (id == cabang) daftar else daftar.untuk(buku.untuk(id))
+        return menu.cariBahan(nama)?.let(menu::hargaMentah).orEmpty()
+    }
 
     /** Menu yang mungkin dimaksud nama di laporan kasir. */
     fun tebakan(nama: String): Menu? = tebakMenu(nama, daftar.menu.map { it.nama to it })?.isi
