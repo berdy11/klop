@@ -15,8 +15,10 @@ import java.time.LocalDate
  */
 class Butir(val jenis: String, id: String, val saat: Instant?, val data: JSONObject, val cabang: String? = null, val ke: String? = null) {
     val kunci = "$jenis:$id"
-    val sidik: String = MessageDigest.getInstance("SHA-256").digest(data.toString().toByteArray()).joinToString("") { "%02x".format(it) }
+    val sidik: String by lazy { sidikTeks(data.toString()) }
 }
+
+internal fun sidikTeks(teks: String): String = MessageDigest.getInstance("SHA-256").digest(teks.toByteArray()).joinToString("") { "%02x".format(it) }
 
 /**
  * Isi usaha di HP ini. Berubah menjadi [Butir] untuk dikirim, dan sebaliknya saat dikembalikan di HP baru.
@@ -86,14 +88,9 @@ data class IsiCadangan(
             )
         }
         catatan.forEach { c ->
-            val jenis = when {
-                c.jenis == JenisCatatan.BELANJA -> "belanja"
-                c.jenis.terbuang -> "terbuang"
-                else -> "dikeluarkan"
-            }
             add(
                 Butir(
-                    jenis, c.id, c.saat,
+                    c.jenis.butir, c.id, c.saat,
                     json(
                         "id" to c.id, "saat" to c.saat.toEpochMilli(), "jenis" to c.jenis.kode, "nama" to c.nama, "jumlah" to c.jumlah,
                         "satuan" to c.satuan, "nilai_rp" to c.nilaiRp, *milik(c.cabang),
@@ -157,8 +154,11 @@ data class IsiCadangan(
         /** Jenis yang berlaku untuk semua cabang; selebihnya milik satu cabang. */
         val BERSAMA = setOf("bahan", "menu", "resep", "harga_jual", "setelan")
 
-        /** Dari data terakhir tiap kunci. Yang tidak lengkap dilewati, supaya sisanya tetap kembali. */
-        fun dari(data: Map<String, JSONObject>): IsiCadangan {
+        /**
+         * Dari data terakhir tiap kunci. Yang tidak lengkap dilewati, supaya sisanya tetap kembali. [utuh]: hitungan yang batasnya sama
+         * tidak dibuang salah satunya, karena digabung oleh [rapikan].
+         */
+        fun dari(data: Map<String, JSONObject>, utuh: Boolean = false): IsiCadangan {
             fun <T> semua(vararg jenis: String, ubah: (JSONObject) -> T?): List<T> =
                 data.filterKeys { it.substringBefore(':') in jenis }.values.mapNotNull { o ->
                     try {
@@ -228,7 +228,7 @@ data class IsiCadangan(
                     cabang = o.cabang(),
                 )
                 // Di satu cabang, satu batas penjualan hanya punya satu hitungan; yang terakhir dikirim yang dipakai.
-            }.sortedByDescending { it.saat }.distinctBy { it.cabang to it.sampai }
+            }.let { l -> if (utuh) l else l.sortedByDescending { it.saat }.distinctBy { it.cabang to it.sampai } }
             val setelan = data["setelan:usaha"]
             val setup = setelan?.optJSONObject("setup")
             return IsiCadangan(
@@ -251,6 +251,14 @@ data class IsiCadangan(
         }
     }
 }
+
+/** Jenisnya di cadangan. */
+internal val JenisCatatan.butir: String
+    get() = when {
+        this == JenisCatatan.BELANJA -> "belanja"
+        terbuang -> "terbuang"
+        else -> "dikeluarkan"
+    }
 
 /** Cabang pertama tidak ditulis, supaya cadangan yang sudah ada tidak perlu dikirim ulang. */
 private fun milik(cabang: String): Array<Pair<String, Any?>> = if (cabang == Cabang.PERTAMA) emptyArray() else arrayOf("cabang" to cabang)

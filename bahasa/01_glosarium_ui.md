@@ -260,7 +260,7 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 220 | Staff count notification | **Kabari hitungan karyawan** | Tell me about staff counts | "Push notification" | [D] 26 Des 2026 |
 | 230 | Branch | **Cabang** · **Tambah cabang** · **Nama cabang** | Branch · Add a branch · Branch name | "Outlet", "Store", "Unit" | [D] 26 Des 2026 |
 | 231 | Switch branch | **Pilih cabang** · **Sekarang di cabang Dago** | Choose a branch · You are in the Dago branch | "Switch", "Beralih outlet" | [D] 26 Des 2026 |
-| 232 | Close / reopen a branch | **Tutup cabang ini** · **Buka lagi cabang ini** | Close this branch · Reopen this branch | "Nonaktifkan", "Arsipkan", "Hapus cabang" | [D] 26 Des 2026 |
+| 232 | Close a branch | **Tutup cabang ini** · **Cabang ini tidak bisa dibuka lagi** | Close this branch · You can’t reopen this branch | "Nonaktifkan", "Arsipkan", "Hapus cabang" | [D] 26 Des 2026 |
 | 233 | All branches | **Semua cabang** · **Baru 2 dari 3 cabang yang dihitung** | All branches · Only 2 of 3 branches counted | "Konsolidasi", "Peringkat cabang", "Cabang terburuk" | [D] 26 Des 2026 |
 | 234 | Transfer stock | **Pindah bahan** · **Dari cabang** · **Ke cabang** | Move ingredients · From branch · To branch | "Transfer stok", "Mutasi" | [D] 26 Des 2026 |
 | 235 | Transfer status | **Di jalan** · **Sudah sampai** · **Sampai 5 dari 6** · **Tidak sampai** | On the way · Arrived · 5 of 6 arrived · Did not arrive | "In transit", "Pending", "Hilang" | [D] 26 Des 2026 |

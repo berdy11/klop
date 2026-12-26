@@ -1308,6 +1308,10 @@
     <string name="tentang_lisensi">Dibuat dengan bantuan</string>
     <string name="tentang_buka">Buka teks lisensinya</string>
 
+    <!-- Menyamakan dua HP dan cabang -->
+    <string name="cadang_batas_cabang">Cabang baru belum dicadangkan karena jumlah cabangmu melebihi batas paket.</string>
+    <string name="cadang_cabang_dikunci">Ada catatan yang belum terkirim karena cabangnya di luar batas paket.</string>
+
     <!-- Cabang dan pindah bahan -->
     <string name="cabang_judul">Cabang</string>
     <string name="cabang_banyak">%1$d cabang</string>
@@ -1335,14 +1339,11 @@
     <string name="cabang_bagian_tutup">Sudah ditutup</string>
     <string name="cabang_tutup">Tutup cabang ini</string>
     <string name="cabang_tutup_judul">Tutup %1$s?</string>
-    <string name="cabang_tutup_ket">Setelah ditutup, cabang ini tidak bisa dicatat lagi. Laporannya tetap ada, dan cabangnya bisa dibuka lagi kapan saja.</string>
-    <string name="cabang_tutup_jalan">Masih ada %1$d kiriman bahan yang belum ditandai sampai.</string>
+    <string name="cabang_tutup_ket">Cabang ini tidak bisa dibuka lagi dan tidak bisa dicatat lagi. Laporannya tetap ada.</string>
+    <string name="cabang_tutup_jalan">Masih ada %1$d kiriman bahan yang belum ditandai sampai. Tandai dulu, karena setelah ditutup tidak bisa diubah lagi.</string>
     <string name="cabang_tutup_tombol">Tutup cabang</string>
     <string name="cabang_ditutup">%1$s ditutup. Laporannya tetap ada.</string>
     <string name="cabang_ditutup_sejak">Ditutup %1$s</string>
-    <string name="cabang_buka_lagi">Buka lagi cabang ini</string>
-    <string name="cabang_buka_lagi_ket">Catatan dan laporannya dilanjutkan dari yang terakhir.</string>
-    <string name="cabang_dibuka_lagi">%1$s dibuka lagi</string>
     <string name="cabang_di">Cabang %1$s</string>
     <string name="cabang_ganti">Ganti cabang, sekarang %1$s</string>
     <string name="cabang_pilih">Pilih cabang</string>
@@ -1396,6 +1397,7 @@
     <string name="pindah_diperbarui">Catatan pindah diperbarui</string>
     <string name="pindah_dihapus">Catatan pindah %1$s dihapus</string>
     <string name="pindah_hapus">Hapus catatan pindah ini</string>
+    <string name="pindah_tutup">%1$s sudah ditutup, jadi catatan pindah ini tidak bisa diubah lagi.</string>
     <string name="pindah_lihat">Buka catatan pindah</string>
     <string name="pindah_terima_judul">Sudah sampai di %1$s?</string>
     <string name="pindah_terima_ket">%1$s dari %2$s, dikirim %3$s</string>

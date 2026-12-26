@@ -32,6 +32,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -157,9 +158,9 @@ private enum class Pintu { PEMBUKA, KENAL, MASUK, UTAMA }
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
+    val semuaCabang = { basis.bacaTambahan().filterIsInstance<Cabang>().mapTo(linkedSetOf(Cabang.PERTAMA)) { it.id } }
     val kosongkanDraf: () -> () -> Unit = {
-        val semuaCabang = basis.bacaTambahan().filterIsInstance<Cabang>().mapTo(linkedSetOf(Cabang.PERTAMA)) { it.id }
-        val kembalikan = semuaCabang.map { c ->
+        val kembalikan = semuaCabang().map { c ->
             val hitungan = SimpananHp(konteks, c)
             val penjualan = DrafHp(konteks, perCabang("draf_penjualan", c))
             val lama = hitungan.baca() to penjualan.baca()
@@ -174,15 +175,15 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
         };
         { kembalikan.forEach { it() } }
     }
-    val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf) }
     val cadangan = remember {
         sambungan?.let {
             Cadangan(
                 Akun(it, DrafHp(konteks, "akun")), DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
-                kosongkanDraf = { kosongkanDraf() },
+                kosongkanDraf = { kosongkanDraf() }, pindahkanDraf = { ke -> semuaCabang().forEach { SimpananHp(konteks, it).pindahkan(ke) } },
             )
         }
     }
+    val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf, akanDiganti = { cadangan?.isiAkanDiganti() }) }
     // Isi HP diganti cadangan atau file ekspor, atau cabangnya diganti: semua layar dibangun ulang dari isi yang baru.
     // Mengganti cabang tetap di tab yang sama, dan yang sedang diisi di cabang sebelumnya kembali saat cabang itu dibuka lagi.
     val tab = rememberSaveable(cadangan?.dikembalikan, isiHp.diganti) { mutableStateOf(Tab.BERANDA) }
@@ -219,9 +220,12 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val dipakai = usaha.tambahan.semua.mapNotNullTo(HashSet()) { (it as? CatatanTim)?.foto }
         withContext(Dispatchers.IO) { Foto(konteks).bersihkan(dipakai) }
     }
-    if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
+    val hidup = LocalLifecycleOwner.current.lifecycle
+    if (cadangan != null) {
+        LaunchedEffect(Unit) { cadangan.ikuti(usaha) }
+        LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { cadangan.jaga(usaha) } }
+    }
     if (link != null) {
-        val hidup = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { (linkLain.values + link).forEach { launch { it.ikuti() } } } }
         LaunchedEffect(Unit) {
             val kabar = KabarLink(konteks, sambungan)
@@ -525,6 +529,12 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
         halaman = Halaman.SETUP
     }
 
+    /** Server menolak perubahan apa pun untuk cabang yang sudah ditutup, jadi catatannya hanya bisa dibaca. */
+    fun selamaBuka(d: DuaSisi, aksi: () -> Unit) {
+        val tutup = usaha.sudahDitutup(d)
+        if (tutup == null) aksi() else kabari(teks.getString(R.string.pindah_tutup, tutup.nama))
+    }
+
     fun bukaPindah() {
         pesan.currentSnackbarData?.dismiss()
         pindahDari = halaman
@@ -590,6 +600,11 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
             kabari(teks.getString(R.string.masukkan_jadi)) { lingkup.launch { usaha.isiHp?.ganti(sebelum, null) } }
         }
     }
+
+    // Yang sedang menghitung, memasukkan, atau membuka resep tidak dipindahkan ke bahan lain oleh perubahan dari HP lain.
+    val memakaiMenu = pindah.isian != null || pindah.terima != null ||
+        halaman !in setOf(Halaman.TAB, Halaman.TERKIRIM, Halaman.RINCIAN, Halaman.RAPOR, Halaman.MASUK, Halaman.CABANG, Halaman.SEMUA, Halaman.PINDAH)
+    SideEffect { usaha.cadangan?.tahanMenu = memakaiMenu }
 
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA || lihatContoh) {
@@ -657,10 +672,12 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
                     pilihCabang = true
                 },
                 onKelolaCabang = { halaman = Halaman.CABANG },
-                onPindah = ::bukaPindah, onBukaPindah = pindah::buka,
+                onPindah = ::bukaPindah, onBukaPindah = { d -> selamaBuka(d) { pindah.buka(d) } },
                 onHapusPindah = { d ->
-                    umpan(Bunyi.HAPUS)
-                    kabari(teks.getString(R.string.pindah_dihapus, d.nama), usaha.hapusPindah(d))
+                    selamaBuka(d) {
+                        umpan(Bunyi.HAPUS)
+                        kabari(teks.getString(R.string.pindah_dihapus, d.nama), usaha.hapusPindah(d))
+                    }
                 },
             ) {
                 val lama = hitungan.bahan.associateWith { hitungan[it] }
@@ -703,7 +720,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
             Halaman.SEMUA -> LayarSemuaCabang(
                 usaha, pesan,
                 AksiSemua(
-                    kembali = { halaman = Halaman.TAB }, cabang = { id -> tab = Tab.BERANDA; gantiCabang(id) }, pindah = pindah::buka, semuaPindah = ::bukaPindah,
+                    kembali = { halaman = Halaman.TAB }, cabang = { id -> tab = Tab.BERANDA; gantiCabang(id) }, pindah = { d -> selamaBuka(d) { pindah.buka(d) } }, semuaPindah = ::bukaPindah,
                     catat = pindah::dari,
                     bukan = { d ->
                         val lama = usaha.setelan.bukanPindah
@@ -712,7 +729,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
                     },
                 ),
             )
-            Halaman.PINDAH -> LayarPindah(usaha, pesan, { halaman = pindahDari }, pindah::buka, pindah::baru)
+            Halaman.PINDAH -> LayarPindah(usaha, pesan, { halaman = pindahDari }, { d -> selamaBuka(d) { pindah.buka(d) } }, pindah::baru)
             Halaman.RESEP -> LayarResep(daftar, resepId, pesan, ::bukaBuatan, ::tutupResep)
             Halaman.BUATAN -> {
                 // Diingat sejak dibuka, supaya layarnya tidak kosong saat sedang bergeser keluar.
@@ -902,7 +919,7 @@ fun KerangkaTab(
 }
 
 private fun pindahDiCatat(u: Usaha, onHalaman: () -> Unit, onBuka: (DuaSisi) -> Unit, onHapus: (DuaSisi) -> Unit) = PindahDiCatat(
-    u.cabang, { u.namaCabang(it) }, u.tambahan.semuaPindah.filter { it.dari == u.cabang || it.ke == u.cabang }, u.tambahan.menujuKesini.size, onHalaman, onBuka, onHapus,
+    u.cabang, { u.namaCabang(it) }, u.tambahan.semuaPindah.filter { it.dari == u.cabang || it.ke == u.cabang }, u.tambahan.semuaPindah.count { it.diJalan && it.ke == u.cabang && u.sudahDitutup(it) == null }, onHalaman, onBuka, onHapus,
 )
 
 /** Catatan kecil yang terbang dari tombol simpan ke tab Catat, seperti barang yang masuk keranjang. Hanya hiasan. */

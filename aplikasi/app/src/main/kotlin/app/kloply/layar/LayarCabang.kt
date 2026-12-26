@@ -48,10 +48,11 @@ import app.kloply.tema.kaca
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
 
-private enum class LembarCabang { TAMBAH, UBAH, TUTUP, BUKA }
+private enum class LembarCabang { TAMBAH, UBAH, TUTUP }
 
 /**
- * Menambah, menamai, menutup, dan membuka lagi cabang. Tidak ada tombol hapus: laporan cabang yang ditutup tetap bisa dibuka.
+ * Menambah, menamai, dan menutup cabang. Tidak ada tombol hapus: laporan cabang yang ditutup tetap bisa dibuka. Cabang yang ditutup tidak bisa
+ * dibuka lagi, karena server tidak menerimanya; yang salah tekan memakai "Urungkan" sebelum penutupannya dikirim.
  * [kepala]: baris kepala cabang di bawah nama cabangnya; null selama fiturnya belum terpasang, jadi tidak ada tombol mati.
  */
 @Composable
@@ -119,10 +120,7 @@ fun LayarCabang(
                 JudulBagian(stringResource(R.string.cabang_bagian_tutup))
                 Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     tutup.forEach { c ->
-                        BarisBuka(c.nama, stringResource(R.string.cabang_ditutup_sejak, hariTanggalPendek(c.ditutup!!.atZone(usaha.riwayat.zona).toLocalDate()))) {
-                            dipilih = c.id
-                            terbuka = LembarCabang.BUKA
-                        }
+                        BarisBuka(c.nama, stringResource(R.string.cabang_ditutup_sejak, hariTanggalPendek(c.ditutup!!.atZone(usaha.riwayat.zona).toLocalDate()))), null)
                     }
                 }
             }
@@ -182,18 +180,6 @@ fun LayarCabang(
                     if (jalan > 0) Text(stringResource(R.string.cabang_tutup_jalan, jalan), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.sedangTeks)
                 }
             }
-            LembarCabang.BUKA -> if (c != null) Lembar(
-                c.nama, stringResource(R.string.cabang_buka_lagi_ket), { terbuka = null },
-                kaki = {
-                    if (boleh) TombolUtama(stringResource(R.string.cabang_buka_lagi), Modifier.fillMaxWidth()) {
-                        simpan(l) {
-                            usaha.tambahan.simpan(c.copy(ditutup = null))
-                            umpan(Bunyi.SIMPAN)
-                            kabari(teks.getString(R.string.cabang_dibuka_lagi, c.nama), R.string.umum_urungkan) { usaha.tambahan.simpan(c) }
-                        }
-                    } else Text(stringResource(R.string.cabang_penuh, buka.size), Modifier.fillMaxWidth(), style = HurufKloply.kecil, color = w.teks2)
-                },
-            ) {}
         }
     }
 }

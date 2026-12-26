@@ -52,7 +52,7 @@ Angka contoh, bukan data nyata.
 | Satu file kasir berisi semua cabang | Dibaca dari kolom cabang, lalu pengguna mencocokkan namanya sekali. **Belum ada di prototipe** |
 | Resep satu cabang berbeda | Menu itu dilepas dari resep bersama. **Belum ada di prototipe** |
 | Harga beli berbeda | Modal per porsi dihitung per cabang |
-| Cabang tutup | Tidak bisa dicatat lagi; laporannya tetap tersimpan |
+| Cabang tutup | Tidak bisa dicatat dan tidak bisa dibuka lagi; laporannya tetap tersimpan. Salah tekan: "Urungkan" di pesan bawah, sebelum penutupannya dikirim. Catatan pindah dengan cabang itu hanya bisa dibaca |
 | Bahan datang tapi cabang asal lupa mencatat | Kepala cabang mencatat yang diterima, cabang asal diminta mengiyakan |
 | Karyawan membuka link | Link milik satu cabang dan namanya tertulis di atas |
 | Langganan berakhir | Pengguna memilih satu cabang yang tetap aktif; lainnya tersimpan dan hanya bisa dibaca. **Belum ada di prototipe** |
@@ -81,15 +81,23 @@ Keputusan pemilik, 23 Des 2026: **memakai HP dan akun sendiri**. Karyawan lain t
 
 ## Rancangan data (26 Des 2026) [D]
 
-Sudah ada di kode: basis data versi 10, buku per cabang, layar cabang, pindah bahan, Semua cabang, ekspor, pengingat, dan kabar link per cabang. Aturan kecilnya di `desain/05_aturan_sementara.md` P20–P27. Belum: dua HP, bentrok, dan kepala cabang.
+Sudah ada di kode: basis data versi 10, buku per cabang, layar cabang, pindah bahan, Semua cabang, ekspor, pengingat, dan kabar link per cabang. Aturan kecilnya di `desain/05_aturan_sementara.md` P20–P27. Menyamakan dua HP ada di `Cadangan.kt`.
 
 
 - **Basis data HP versi 10:** kolom `cabang` di `catatan`, `penjualan`, dan `hitungan` (bawaan "pertama"); batas unik hitungan menjadi (cabang, sampai), jadi tabelnya dibuat ulang lewat salinan sementara; kolom `cabang` dan `ke` di tabel tanda `cadangan`. Tes kenaikannya di `BasisLama.kt`.
 - **`Cabang`, `Pindah`, dan `Terima`** menjadi jenis baru di `Tambahan.kt`. Id cabang di HP sama dengan di server, kecuali "pertama" = cabang tertua di server, termasuk yang sudah ditutup.
 - **Buku** (`BukuCatatan`, `BukuPenjualan`, `BukuHitungan`, `BukuTambahan`) menyimpan semua cabang, tetapi `isi`-nya hanya cabang yang sedang dibuka; cadangan memakai semuanya. Hitungan yang sedang berjalan, isian penjualan, dan link hitung punya simpanan sendiri per cabang.
-- **Dua HP:** ambil kejadian setelah nomor `urut` terakhir, baru kirim. Per kunci, perubahan di HP ini yang belum terkirim menang; selain itu yang terakhir di server. Sidiknya dihitung ulang dari `IsiCadangan`, karena Postgres mengubah urutan isi JSON. Data yang belum dikenal versi ini tidak boleh ikut terhapus.
-- **Bentrok:** hitungan dengan cabang dan batas yang sama digabung per bahan (yang lebih baru dipakai); penjualan yang tanggalnya bertindih memakai yang lebih baru. Keduanya meninggalkan jejak di riwayat perubahan.
+- **Dua HP** (`Cadangan.samakan`, `Gabung.kt`): ambil kejadian setelah nomor `urut` terakhir, gabungkan, simpan, baru kirim. Berjalan saat aplikasi terlihat, setelah ada perubahan, dan tiap 60 detik [D]. Per kunci, perubahan di HP ini yang belum terkirim menang; selain itu yang terakhir di server. Sidiknya dihitung ulang dari `IsiCadangan`, karena Postgres mengubah urutan isi JSON. Data yang belum dikenal versi ini dibiarkan, dan ditarik ulang setelah aplikasinya diperbarui.
+- **Setelan usaha** digabung per isian, dibandingkan dengan yang terakhir sama dengan server. Nama yang diganti di satu HP dan jam yang diganti di HP lain sama-sama tetap.
+- **Selama menghitung, mencatat penjualan, atau membuka resep,** daftar bahan dan menu di layar tidak berganti; perubahan dari HP lain masuk setelah layarnya ditutup. Kirimannya tetap jalan.
+- **Bentrok** (`Rapikan.kt`), hasilnya sama di semua HP, dan angka yang tidak dipakai ditulis di riwayat perubahan:
+  - hitungan dengan cabang dan batas yang sama digabung per bahan; angka yang lebih baru dipakai;
+  - penjualan yang tanggalnya bertindih memakai yang lebih baru;
+  - bahan dengan nama dan satuan takar yang sama menjadi satu, beserta resep, hitungan, dan catatannya. Bila satuan takarnya berbeda, keduanya dibiarkan;
+  - bahan atau menu yang dihapus di satu HP tetapi baru dipakai di HP lain kembali lagi;
+  - cabang bernama sama diberi angka.
 - **Pindah bahan** masuk laporan sebagai catatan masuk dan keluar. Penghapusannya dikirim sebagai jenis aslinya dengan tanda `hapus`, bukan `batal`.
 - **Yang memuat harga jual** (promo, pesan antar, jejak perubahan penjualan) dikirim sebagai `harga_jual`, supaya tidak terbaca kepala cabang.
-- **Menutup cabang** dikirim setelah semua catatannya sampai, karena server menolak catatan untuk cabang yang sudah ditutup.
-- Kepala cabang memerlukan `server/usaha/003_batas_dan_langganan.sql` (cabang `server-langganan`) terpasang lebih dulu.
+- **Menutup cabang** dikirim setelah semua catatannya sampai, karena server menolak catatan untuk cabang yang sudah ditutup. Dikirim paling cepat 60 detik setelah ditutup [D], karena server tidak bisa membuka cabang lagi. Catatan dari HP yang terlambat tersambung tetap ada di HP itu, tetapi tidak terkirim.
+- **Kepala cabang di HP:** hanya mengirim catatan cabangnya; menu, bahan, dan resep selalu mengikuti server. Salinannya dihapus dari HP bila ia dikeluarkan, keluar dari akun, atau akun lain masuk [D]. Tanpa internet, salinannya tetap ada.
+- Kepala cabang bisa mencatat dengan SQL 001 dan 002. Keterangan cabangnya (catatan tim, belanja rutin, jejak perubahan) baru terkirim setelah `server/usaha/003_batas_dan_langganan.sql` terpasang; sebelum itu tertahan di HP-nya.

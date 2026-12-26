@@ -27,14 +27,11 @@
     <string name="cabang_bagian_tutup">Closed</string>
     <string name="cabang_tutup">Close this branch</string>
     <string name="cabang_tutup_judul">Close %1$s?</string>
-    <string name="cabang_tutup_ket">You can’t record anything here after closing it. Its reports stay, and you can reopen it anytime.</string>
-    <string name="cabang_tutup_jalan">Stock moves not marked as arrived: %1$d.</string>
+    <string name="cabang_tutup_ket">You can’t reopen this branch or record anything in it again. Its reports stay.</string>
+    <string name="cabang_tutup_jalan">%1$d moves haven’t been marked as arrived. Mark them first, because you can’t change them after closing.</string>
     <string name="cabang_tutup_tombol">Close branch</string>
     <string name="cabang_ditutup">%1$s closed. Its reports are still here.</string>
     <string name="cabang_ditutup_sejak">Closed %1$s</string>
-    <string name="cabang_buka_lagi">Reopen this branch</string>
-    <string name="cabang_buka_lagi_ket">Its records and reports continue from where they stopped.</string>
-    <string name="cabang_dibuka_lagi">%1$s reopened</string>
     <string name="cabang_di">%1$s branch</string>
     <string name="cabang_ganti">Switch branch, now at %1$s</string>
     <string name="cabang_pilih">Choose a branch</string>
@@ -88,6 +85,7 @@
     <string name="pindah_diperbarui">Stock move updated</string>
     <string name="pindah_dihapus">%1$s move deleted</string>
     <string name="pindah_hapus">Delete this stock move</string>
+    <string name="pindah_tutup">%1$s is closed, so this move can’t be changed anymore.</string>
     <string name="pindah_lihat">Open stock move</string>
     <string name="pindah_terima_judul">Has it reached %1$s?</string>
     <string name="pindah_terima_ket">%1$s from %2$s, sent %3$s</string>

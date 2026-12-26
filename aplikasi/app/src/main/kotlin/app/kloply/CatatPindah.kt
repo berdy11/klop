@@ -63,6 +63,9 @@ fun Usaha.tambahCabang(namaPertama: String, nama: String): Cabang {
 }
 
 /** Yang masih di jalan dari atau ke cabang [id]. */
+/** Cabang asal atau tujuannya yang sudah ditutup. Null: catatannya masih bisa diubah. */
+fun Usaha.sudahDitutup(d: DuaSisi): Cabang? = semuaCabang.find { it.ditutup != null && (it.id == d.dari || it.id == d.ke) }
+
 fun Usaha.diJalan(id: String): Int = tambahan.semuaPindah.count { it.diJalan && (it.dari == id || it.ke == id) }
 
 /** Jadwal hitung stok terdekat, dan cabang yang jadwalnya saat itu. [cabang] kosong bila usahanya hanya punya satu tempat. */

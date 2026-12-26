@@ -10,9 +10,9 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 |---|---|
 | P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
 | P2 | Bunyi Kloply diam selama HP memutar musik, supaya tidak ikut keluar di pengeras suara kafe |
-| P20 | Paling banyak 3 cabang yang buka. Cabang tidak bisa dihapus, hanya ditutup; laporannya tetap ada dan bisa dibuka lagi selama yang buka belum 3 |
+| P20 | Paling banyak 3 cabang yang buka. Cabang tidak bisa dihapus, hanya ditutup. Yang ditutup tidak bisa dibuka lagi (hanya "Urungkan" tepat sesudahnya), laporannya tetap ada |
 | P21 | Saat menambah cabang kedua, tempat yang pertama ikut diberi nama. Sebelum itu, satu-satunya hal tentang cabang yang tampil adalah satu baris di Lainnya |
-| P22 | Mengganti cabang tetap di tab yang sama. Isian yang belum disimpan ditahan per cabang, dan kembali saat cabangnya dibuka lagi |
+| P22 | Mengganti cabang tetap di tab yang sama. Isian yang belum disimpan ditahan per cabang, dan kembali saat cabang itu dipilih lagi |
 | P23 | Bahan yang dipindah dinilai dengan harga di cabang asal. Stok asal berkurang saat dikirim, stok tujuan bertambah saat ditandai sampai. Kekurangan di jalan ditulis terpisah dan tidak masuk selisih cabang mana pun |
 | P24 | "Sudah sampai" mati bila dicatat dari cabang asal, dan menyala bila dicatat dari cabang tujuan atau dari petunjuk. Mengubah jumlah yang dikirim ikut mengubah yang diterima bila tadinya sama |
 | P25 | "Mungkin ada bahan yang pindah" muncul bila bahan yang sama lebih di satu cabang dan kurang di cabang lain, hitungannya berjarak kurang dari 7 hari, dan nilai yang saling menutupi minimal sebesar batas selisih rupiah. "Bukan pindah bahan" menghilangkannya untuk laporan itu |

@@ -185,6 +185,7 @@ class LayarCabangTest {
         ketuk("Dago")
         ketuk("Tutup cabang ini")
         tampak("Tutup Dago?")
+        tampak("Cabang ini tidak bisa dibuka lagi dan tidak bisa dicatat lagi. Laporannya tetap ada.")
         ketuk("Tutup cabang")
         // Yang sedang dibuka ditutup: cabang berikutnya langsung terbuka.
         tampak("Dago ditutup. Laporannya tetap ada.")
@@ -196,9 +197,9 @@ class LayarCabangTest {
         ketuk("Tutup cabang ini")
         ketuk("Tutup cabang")
         tampak("Sudah ditutup")
-        ketuk("Antapani")
-        ketuk("Buka lagi cabang ini")
-        tampak("Antapani dibuka lagi")
+        // Yang sudah ditutup hanya bisa dibaca; satu-satunya jalan kembali adalah Urungkan.
+        assertEquals(0, aturan.onAllNodesWithText("Buka lagi", substring = true).fetchSemanticsNodes().size)
+        ketuk("Urungkan")
         assertTrue(usaha().semuaCabang.all { it.ditutup == null })
     }
 
@@ -237,6 +238,18 @@ class LayarCabangTest {
         ketuk("Urungkan")
         tampak("Di jalan")
         assertNull(usaha().tambahan.semuaPindah.single().terima)
+    }
+
+    @Test fun pindahDenganCabangTertutupHanyaDibaca() {
+        tigaCabang()
+        dikirim()
+        BasisData(konteks).simpanTambahan(Cabang("batu", lalu(30), "Buah Batu", lalu(0)))
+        buka()
+        tab("Catat")
+        ketuk("Pindah bahan")
+        ketuk("6\u00A0kotak Susu UHT full cream")
+        tampak("Buah Batu sudah ditutup, jadi catatan pindah ini tidak bisa diubah lagi.")
+        tidakAda("Sudah sampai di Buah Batu?")
     }
 
     private fun tampak(teks: String, sebagian: Boolean) = aturan.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(teks, substring = sebagian))
@@ -290,7 +303,7 @@ class LayarCabangTest {
         aturan.onNodeWithText("Baru 1 dari 2 cabang yang dihitung\nTermasuk 1 cabang yang sudah ditutup.").assertIsDisplayed()
         aturan.onNodeWithText("Buah Batu").performScrollTo().performClick()
         aturan.waitForIdle()
-        aturan.onNodeWithText("sudah ditutup", substring = true).assertExists()
+        aturan.onNodeWithText(", sudah ditutup", substring = true).assertExists()
         tampak("Laporan terakhir")
     }
 
