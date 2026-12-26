@@ -48,6 +48,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Satuan setempat (jerigen, dus isi N, galon, dan lainnya): auditnya selesai di `riset/audit_input_global.md` (lokal). Kodenya ditulis setelah `bahasa-otomatis` dan `uang-negara`. Yang juga salah di Indonesia: mengganti isi botol ikut mengubah belanja lama, mengganti kemasan di tengah hitungan, dan saran ×1.000.
 - Uji akhir juga di Android 8, karena belum pernah diuji padahal `minSdk` 26.
 - **Keputusan pemilik, 26 Des 2026:** Amerika Serikat dibuka di putaran pertama, jadi satuannya (lb, oz, fl oz, pint, quart, galon) dan dolar wajib ada. Bahasa bawaan Inggris, diatur pemilik di Play Console; di aplikasi, HP berbahasa lain yang belum didukung juga memakai Inggris.
+- Harga langganan per negara: sedang diriset (`riset/harga_lintas_negara.md`, lokal). Pemilik tidak mau harga luar memakai kurs rupiah. Hasilnya menunggu persetujuan, lalu masuk ke `03_harga.md` (lokal) dan Play Console.
 - Listing Play Store berbahasa Inggris: cocokkan `bahasa/04_listing_play_store.md` §4 dengan isi aplikasi, lalu buat screenshot Inggris dengan dolar. Sesudah mata uang digabung.
 - Setelah semuanya digabung: tes layar dan emulator, uji silang tanpa emulator, APK, lalu perbarui butir mata uang di bawah.
 
