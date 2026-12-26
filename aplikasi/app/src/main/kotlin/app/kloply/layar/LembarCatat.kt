@@ -170,7 +170,7 @@ private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
 
 @Composable
 private fun Label(teks: String) =
-    Text(teks, Modifier.padding(top = 20.dp, bottom = 8.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
+    Text(teks, Modifier.padding(top = 20.dp, bottom = 4.dp), style = HurufKloply.label, color = Kloply.warna.teks)
 
 /** Hanya bertanya; pengguna tetap boleh menyimpan angkanya. */
 @Composable

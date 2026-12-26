@@ -155,6 +155,7 @@ fun LayarBeranda(
     var dipilih by rememberSaveable(stateSaver = PenyimpanRentang) { mutableStateOf<Rentang?>(null) }
     var pilihPeriode by rememberSaveable { mutableStateOf(false) }
     var kartu by rememberSaveable { mutableStateOf(false) }
+    var cara by rememberSaveable { mutableStateOf(false) }
     var melengkapi by rememberSaveable { mutableStateOf<Lengkapi?>(null) }
     val contoh = laporan.sendiri == null
     val pilihan = if (contoh) Contoh.periode else periode
@@ -178,7 +179,7 @@ fun LayarBeranda(
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (pilihan.size > 1) ({ pilihPeriode = true }) else null,
-                    onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf { !kepalaCabang && belumLengkap(it) && kabarPaket == null }, onLengkapi = { melengkapi = it },
+                    onKirim = { kartu = true }, onCara = { cara = true }, onCocok = onCocok, lengkapi = setup?.takeIf { !kepalaCabang && belumLengkap(it) && kabarPaket == null }, onLengkapi = { melengkapi = it },
                     onMasuk = onMasuk.takeIf { !kepalaCabang && setup?.tanpaAkun == false && kabarPaket == null }, onTanpaAkun = { setup?.tanpaAkun = true }, menunggu = menunggu,
                 )
                 if (dilihat.sendiri != null) item { CatatanPantau(tepi.padding(top = 24.dp)) }
@@ -194,6 +195,7 @@ fun LayarBeranda(
     LembarUntuk(dilihat.takeIf { kartu && lapor }) { l ->
         l.sendiri?.let { LembarKartu(namaUsaha, l, it) { kartu = false } }
     }
+    LembarUntuk(dilihat.takeIf { cara && lapor }) { LembarCaraSemua(it) { cara = false } }
     if (setup != null) LembarLengkapi(melengkapi, setup) { melengkapi = null }
     LembarBila(lonceng) {
         Lembar(stringResource(R.string.kepala_lonceng), null, { lonceng = false }) {
@@ -251,6 +253,7 @@ private fun LazyListScope.isiLaporan(
     /** Null bila hanya ada satu laporan, jadi tidak ada yang bisa dipilih. */
     onPeriode: (() -> Unit)?,
     onKirim: () -> Unit,
+    onCara: () -> Unit,
     onCocok: () -> Unit,
     lengkapi: SetupAwal?,
     onLengkapi: (Lengkapi) -> Unit,
@@ -266,7 +269,7 @@ private fun LazyListScope.isiLaporan(
     item { JudulLaporan(laporan, tepi.padding(top = 24.dp), onPeriode, onTutupContoh) }
     if (waktu?.terbaru == false) item { TotalPeriode(laporan, waktu, tepi.padding(top = 4.dp)) }
     if (sendiri != null) item { CatatanLaporan(sendiri, adaHasil, tepi.padding(top = 16.dp), onJual, onMenu, onCocok) }
-    if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 12.dp)) }
+    if (adaHasil) item { Ringkasan(laporan, tepi.padding(top = 12.dp), onCara) }
     menunggu?.let { item { it() } }
     if (laporan.terbesar.isNotEmpty()) {
         item { JudulBagian(stringResource(R.string.beranda_terbesar), tepi) }
@@ -332,7 +335,7 @@ private fun JudulLaporan(l: Laporan, modifier: Modifier, onPeriode: (() -> Unit)
         }
         if (l.sendiri == null) {
             Text(stringResource(R.string.lapor_contoh), style = HurufKloply.keterangan, color = w.teks3)
-            TombolTeks(stringResource(R.string.baru_tutup_contoh), Modifier.offset(x = (-12).dp), onTutupContoh)
+            TombolTeks(stringResource(R.string.baru_tutup_contoh), Modifier.offset(x = (-12).dp), onClick = onTutupContoh)
         }
     }
 }
@@ -377,8 +380,9 @@ private const val BARIS_RINGKAS = 5
 
 /** Langsung di atas latar, tanpa kartu. Angka utamanya ada di kepala dan tidak ditulis dua kali (butir 76). */
 @Composable
-private fun Ringkasan(l: Laporan, modifier: Modifier) {
-    Column(modifier) {
+private fun Ringkasan(l: Laporan, modifier: Modifier, onCara: () -> Unit) {
+    // Mengetuk grafik atau angkanya menjelaskan asalnya.
+    Column(modifier.clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = stringResource(R.string.cara_buka), role = Role.Button, onClick = onCara)) {
         // Dua titik belum menjadi tren; grafiknya menyusul setelah tiga laporan.
         val tren = (l.waktu?.tren?.size ?: 0) >= 3
         if (tren) if (hurufBesar()) TrenBaris(l, Modifier) else Tren(l, Modifier)

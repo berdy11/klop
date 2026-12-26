@@ -14,15 +14,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.BarisBahan
 import app.kloply.DiWadah
 import app.kloply.IsiHitungan
+import app.kloply.Laporan
 import app.kloply.R
 import app.kloply.RincianBahan
 import app.kloply.mesin.angka
 import app.kloply.mesin.hariTanggalPendek
+import app.kloply.mesin.AturanStatus
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.persen
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanTampil
 import app.kloply.teksBanyak
@@ -48,7 +52,7 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
         stringResource(R.string.cara_judul), "${b.nama}, $rentang", onTutup,
         kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
     ) {
-        Langkah(stringResource(R.string.cara_sebenarnya), stringResource(R.string.cara_sebenarnya_ket)) {
+        Langkah(stringResource(R.string.cara_sebenarnya), stringResource(R.string.cara_sebenarnya_ket), garis = false) {
             Baris("", stringResource(R.string.cara_awal), r?.let { ketStok(it, it.awal, zona) { d -> d.awal } }, jumlah(p.stokAwal, s))
             if (p.belanja.isNotEmpty()) {
                 Baris("+", stringResource(R.string.jenis_belanja), teksBanyak(R.plurals.cara_kali, p.belanja.size), jumlah(p.belanja.sumOf { it.jumlah }, s))
@@ -95,6 +99,37 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
     }
 }
 
+/** Asal angka utama di Beranda: jumlah semua bahan, pembandingnya, dan batas ketelitiannya. */
+@Composable
+fun LembarCaraSemua(l: Laporan, onTutup: () -> Unit) {
+    val w = Kloply.warna
+    val s = l.sendiri
+    fun nilai(isi: (BarisBahan) -> Double) = rupiah(l.bahan.sumOf { isi(it) * (it.hasil.hargaRata ?: 0.0) }.roundToLong())
+    Lembar(
+        stringResource(R.string.cara_judul), stringResource(R.string.cara_semua, l.rentang), onTutup,
+        kaki = { TombolKedua(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
+    ) {
+        Langkah(stringResource(R.string.rincian_hilang), null, garis = false) {
+            Baris("", stringResource(R.string.beranda_jelas), stringResource(R.string.cara_semua_jelas), rupiah(l.sudahJelasRp))
+            Baris("+", stringResource(R.string.beranda_belum), stringResource(R.string.cara_semua_belum), rupiah(l.belumJelasRp))
+            Baris("=", stringResource(R.string.rincian_hilang), null, rupiah(l.hilangRp), hasil = true)
+        }
+        Langkah(stringResource(R.string.cara_banding), null) {
+            Baris("", stringResource(R.string.cara_modal), stringResource(R.string.cara_modal_ket), nilai { it.periode.seharusnya })
+            if (l.bahan.any { it.periode.dikeluarkan > 0 }) {
+                Baris("", stringResource(R.string.cara_bukan), stringResource(R.string.cara_bukan_ket), nilai { it.periode.dikeluarkan })
+            }
+        }
+        Langkah(stringResource(R.string.cara_tahu), null) {
+            listOfNotNull(
+                stringResource(R.string.cara_harga_ket),
+                l.cakupan?.let { stringResource(R.string.cara_cakupan, persen(it, 0)) },
+                stringResource(if (s != null && s.ke <= AturanStatus().periodeKalibrasi) R.string.lapor_kalibrasi else R.string.cara_status),
+            ).forEach { Text(it, Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2) }
+        }
+    }
+}
+
 /** Kapan dihitung, dan bagian yang ada di dalam bahan buatan sendiri. */
 @Composable
 private fun ketStok(r: RincianBahan, stok: IsiHitungan, zona: ZoneId, isi: (DiWadah) -> Double): String {
@@ -103,12 +138,13 @@ private fun ketStok(r: RincianBahan, stok: IsiHitungan, zona: ZoneId, isi: (DiWa
 }
 
 @Composable
-private fun Langkah(judul: String, keterangan: String?, isi: @Composable () -> Unit) {
+private fun Langkah(judul: String, keterangan: String?, garis: Boolean = true, isi: @Composable () -> Unit) {
     val w = Kloply.warna
-    Column(Modifier.fillMaxWidth().padding(top = 28.dp)) {
-        Text(judul, Modifier.semantics { heading() }, style = HurufKloply.kartu, color = w.teks)
-        if (keterangan != null) Text(keterangan, style = HurufKloply.keterangan, color = w.teks3)
-        Column(Modifier.padding(top = 4.dp)) { isi() }
+    if (garis) HorizontalDivider(color = w.garis)
+    Column(Modifier.fillMaxWidth().padding(top = if (garis) 16.dp else 0.dp, bottom = 16.dp)) {
+        Text(judul, Modifier.semantics { heading() }, style = HurufKloply.bagian, color = w.teks)
+        if (keterangan != null) Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
+        Column { isi() }
     }
 }
 
@@ -116,17 +152,17 @@ private fun Langkah(judul: String, keterangan: String?, isi: @Composable () -> U
 @Composable
 private fun Baris(tanda: String, nama: String, keterangan: String?, nilai: String, hasil: Boolean = false) {
     val w = Kloply.warna
-    val gaya = if (hasil) HurufKloply.angka else HurufKloply.kecil
-    if (hasil) HorizontalDivider(color = w.garisTombol)
+    val gaya = if (hasil) HurufKloply.hasil else HurufKloply.isi
+    if (hasil) HorizontalDivider(Modifier.padding(top = 12.dp), color = w.garis)
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(top = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(tanda, Modifier.widthIn(min = 16.dp), style = gaya, color = w.teks2)
+        Text(tanda, Modifier.widthIn(min = 20.dp), style = gaya, color = w.teks2, textAlign = TextAlign.Center)
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (hurufBesar()) 1 else 2) {
             Column(Modifier.weight(1f)) {
                 Text(nama, style = gaya, color = w.teks)
-                if (keterangan != null) Text(keterangan, style = HurufKloply.kecil, color = w.teks3)
+                if (keterangan != null) Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
             }
             Text(nilai, style = gaya, color = w.teks)
         }

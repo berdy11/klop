@@ -194,7 +194,7 @@ fun LayarRapor(
                         // Jarak tepinya dikurangi 12 dp, sebesar bantalan tombolnya, supaya tulisannya sejajar walau barisnya turun.
                         FlowRow(Modifier.fillMaxWidth().padding(horizontal = s - 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             TombolGerak(bergerak) { bergerak = !bergerak }
-                            TombolTeks(stringResource(R.string.rapor_cara)) { cara = true }
+                            TombolTeks(stringResource(R.string.rapor_cara), gaya = HurufKloply.label) { cara = true }
                         }
                     }
                 }

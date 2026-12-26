@@ -201,10 +201,9 @@ internal fun lebarPecahan(tulisan: String): Float = if (tulisan.length > 1 && Lo
 @Composable
 fun PilihanTunggal(pilihan: List<String>, terpilih: String?, onPilih: (String) -> Unit, modifier: Modifier = Modifier, tulisan: (String) -> String = { it }) {
     FlowRow(
-        modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        pilihan.forEach { p -> ChipPilihan(tulisan(p), p == terpilih) { onPilih(p) } }
+        pilihan.forEach { p -> ChipPilihan(tulisan(p), p == terpilih, ringkas = true) { onPilih(p) } }
     }
 }
 

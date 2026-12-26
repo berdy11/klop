@@ -289,7 +289,7 @@ private fun BilahSetup(langkah: LangkahSetup, onKembali: () -> Unit, onNanti: ((
                 style = HurufKloply.keterangan, color = w.teks2, maxLines = 1,
             )
         }
-        if (onNanti != null) TombolTeks(stringResource(R.string.setup_nanti), Modifier.heightIn(min = 48.dp), onNanti)
+        if (onNanti != null) TombolTeks(stringResource(R.string.setup_nanti), Modifier.heightIn(min = 48.dp), onClick = onNanti)
     }
 }
 

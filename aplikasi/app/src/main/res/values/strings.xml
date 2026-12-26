@@ -188,8 +188,20 @@
     <string name="rincian_masuk">Masuk ke laporan %1$s</string>
     <string name="rincian_hapus">Hapus catatan ini</string>
 
+    <string name="cara_semua">Semua bahan, %1$s</string>
+    <string name="cara_semua_jelas">basi, tumpah, atau gagal</string>
+    <string name="cara_semua_belum">lebih dari seharusnya, tanpa catatan</string>
+    <string name="cara_banding">Pembandingnya</string>
+    <string name="cara_modal">Modal bahan seharusnya terpakai</string>
+    <string name="cara_modal_ket">dari menu terjual dan takaran resep</string>
+    <string name="cara_bukan">Tidak dihitung hilang</string>
+    <string name="cara_bukan_ket">makan karyawan, promo, tester</string>
+    <string name="cara_tahu">Yang perlu kamu tahu</string>
+    <string name="cara_harga_ket">Harga memakai rata-rata stok awal dan belanja di periode itu.</string>
+    <string name="cara_cakupan">Bahan yang dihitung mencakup %1$s biaya bahan yang tercatat (perkiraan).</string>
+    <string name="cara_status">Warna status mengikuti kebiasaan usahamu sendiri. Batasnya aturan Kloply, bukan standar industri.</string>
     <string name="cara_buka">Lihat cara menghitungnya</string>
-    <string name="cara_judul">Cara hitungnya</string>
+    <string name="cara_judul">Cara menghitungnya</string>
     <string name="cara_sebenarnya">Sebenarnya terpakai</string>
     <string name="cara_sebenarnya_ket">Dari hitungan stok dan catatan belanja</string>
     <string name="cara_seharusnya">Seharusnya terpakai</string>

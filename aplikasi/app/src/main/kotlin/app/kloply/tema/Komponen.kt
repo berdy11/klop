@@ -272,11 +272,11 @@ fun BarisLentur(modifier: Modifier = Modifier, isi: @Composable () -> Unit) = La
 
 /** Aksi kecil di dalam isi, misalnya "Ubah nama". Bidang sentuhnya tetap 48 dp. */
 @Composable
-fun TombolTeks(teks: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun TombolTeks(teks: String, modifier: Modifier = Modifier, gaya: TextStyle = HurufKloply.angka, onClick: () -> Unit) {
     Box(
         modifier.clip(SudutPilihan).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
-    ) { Text(teks, style = HurufKloply.label, color = Kloply.warna.teksAksen) }
+    ) { Text(teks, style = gaya, color = Kloply.warna.teksAksen) }
 }
 
 /** Menambah satu butir ke daftar di atasnya: tulisan jingga dengan tanda tambah, bukan tombol berkotak. */
@@ -562,6 +562,8 @@ val LokalSempit = compositionLocalOf { false }
 /** Di layar 640 dp, kepala dan dua tombol menghabiskan semua tempat di atas papan ketik [D]. */
 private val LayarPendek = 720.dp
 
+private val LembarGelap = Color(0xFF26221E)
+
 /** Lembar bawah: judul jelas, bisa ditarik, ditutup gestur kembali, dan mengikuti papan ketik. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -598,13 +600,19 @@ fun Lembar(
         sheetState = keadaan,
         sheetMaxWidth = 640.dp,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = if (w.gelap) w.kartu else w.latar,
+        containerColor = if (w.gelap) LembarGelap else w.kartu,
         contentColor = w.teks,
+        // Gagangnya digambar sendiri: bawaannya memakan 48 dp di atas judul. Menutupnya tetap bisa lewat tombol Tutup.
+        dragHandle = null,
         contentWindowInsets = { jarakBawah(28.dp, 28.dp).union(WindowInsets.statusBars.only(WindowInsetsSides.Top)) },
     ) {
         // Jarak tepinya di dalam bagian yang tergulir, supaya bayangan kartu tidak terpotong.
         val tepi = Modifier.padding(horizontal = 24.dp)
         CompositionLocalProvider(LokalLembarTerbuka provides { keadaan.currentValue == SheetValue.Expanded && !keadaan.isAnimationRunning }) { Column {
+            Box(
+                Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp, bottom = 4.dp).size(32.dp, 4.dp)
+                    .background(w.teks3.copy(alpha = 0.4f), CircleShape),
+            )
             if (kaki == null) {
                 Column(tepi) {
                     KepalaLembar(judul, keterangan, onTutup)
@@ -631,12 +639,13 @@ fun Lembar(
 @Composable
 private fun KepalaLembar(judul: String, keterangan: String?, onTutup: () -> Unit) {
     val w = Kloply.warna
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(judul, Modifier.weight(1f).semantics { heading() }, style = HurufKloply.layar, color = w.teks)
+    // Tombolnya sejajar dengan baris pertama judul, juga saat judulnya dua baris.
+    Row(Modifier.padding(bottom = if (keterangan == null) 4.dp else 16.dp)) {
+        Column(Modifier.weight(1f).padding(top = 12.dp)) {
+            Text(judul, Modifier.semantics { heading() }, style = HurufKloply.judul, color = w.teks)
+            if (keterangan != null) Text(keterangan, Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
+        }
         TombolIkon(R.drawable.ic_tutup, stringResource(R.string.umum_tutup), Modifier.offset(x = 12.dp), onClick = onTutup)
-    }
-    if (keterangan != null) {
-        Text(keterangan, Modifier.padding(end = 40.dp), style = HurufKloply.kecil, color = w.teks2)
     }
 }
 

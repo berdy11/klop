@@ -145,7 +145,7 @@ internal fun BatasPenjualan(
     onPilih: (LocalDate) -> Unit,
 ) {
     val w = Kloply.warna
-    Text(stringResource(R.string.batas_judul), Modifier.padding(top = 24.dp, bottom = 8.dp), style = HurufKloply.kecil, color = w.teks)
+    Text(stringResource(R.string.batas_judul), Modifier.padding(top = 24.dp, bottom = 4.dp), style = HurufKloply.label, color = w.teks)
     val nama = pilihan.associateWith {
         when (it) {
             hariIni -> stringResource(R.string.batas_hari_ini)

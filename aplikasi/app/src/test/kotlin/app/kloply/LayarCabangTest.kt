@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import app.kloply.mesin.Rentang
@@ -223,6 +224,7 @@ class LayarCabangTest {
         usaha().tambahan.semuaPindah.single().pindah!!.let { assertEquals(listOf(Cabang.PERTAMA, "batu", 4.0, 74_000L), listOf(it.dari, it.ke, it.jumlah, it.nilaiRp)) }
         ketukNama("Kembali")
         tampak("Pindah ke Buah Batu", sebagian = true)
+        aturan.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
 
         ganti("Dago", "Buah Batu")
         tampak("1 kiriman menunggu ditandai sampai")

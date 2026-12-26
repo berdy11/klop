@@ -188,12 +188,12 @@ fun LembarRentang(kini: Rentang, hari: List<LocalDate>, hariIni: LocalDate, onTu
 internal fun BarisRentang(nama: String, r: Rentang, aktif: Boolean, onPilih: () -> Unit) {
     val w = Kloply.warna
     Row(
-        Modifier.fillMaxWidth().selectable(aktif, role = Role.RadioButton, onClick = onPilih).heightIn(min = 60.dp).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().selectable(aktif, role = Role.RadioButton, onClick = onPilih).heightIn(min = 60.dp).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(nama, style = HurufKloply.isi, color = w.teks)
-            Text(tanggalRentang(r), style = HurufKloply.keterangan, color = w.teks3)
+            Text(tanggalRentang(r), Modifier.padding(top = 2.dp), style = HurufKloply.keterangan, color = w.teks3)
         }
         Bulatan(aktif)
     }

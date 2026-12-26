@@ -590,6 +590,7 @@ class LinkHitungTest {
         runBlocking { l.ambil() }
         buka(usaha(l))
         keTab("Hitung")
+        gulir("Ada 2 hitungan")
         ketuk("Ada 2 hitungan")
         aturan.onNodeWithText("Dimas 2: 60\u00A0kotak").performScrollTo().performClick()
         potret("setuju-320-huruf-200")

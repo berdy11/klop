@@ -75,8 +75,8 @@ fun LayarPerkenalan(
                 )
             }
             TombolUtama(stringResource(R.string.kenal_mulai), Modifier.fillMaxWidth(), onClick = onMulai)
-            if (onMasuk != null) TombolTeks(stringResource(R.string.kenal_masuk), Modifier.padding(top = 4.dp).align(Alignment.CenterHorizontally), onMasuk)
-            if (onUndangan != null) TombolTeks(stringResource(R.string.kenal_undangan), Modifier.align(Alignment.CenterHorizontally), onUndangan)
+            if (onMasuk != null) TombolTeks(stringResource(R.string.kenal_masuk), Modifier.padding(top = 4.dp).align(Alignment.CenterHorizontally), onClick = onMasuk)
+            if (onUndangan != null) TombolTeks(stringResource(R.string.kenal_undangan), Modifier.align(Alignment.CenterHorizontally), onClick = onUndangan)
         }
     }
 }

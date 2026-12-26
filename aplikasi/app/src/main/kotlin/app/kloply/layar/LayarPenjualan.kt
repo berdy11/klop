@@ -275,7 +275,7 @@ private fun PilihTanggal(buku: BukuPenjualan, terpilih: Rentang, onPilih: (Renta
     Row(
         Modifier.padding(top = 20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = sisi()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) { pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == terpilih) { onPilih(r) } } }
+    ) { pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == terpilih, ringkas = true) { onPilih(r) } } }
 }
 
 @Composable

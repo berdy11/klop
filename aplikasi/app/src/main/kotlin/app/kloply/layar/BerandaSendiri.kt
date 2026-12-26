@@ -129,7 +129,7 @@ fun DaftarPersiapan(p: Persiapan, modifier: Modifier, onJual: () -> Unit, onMenu
     if (!p.adaStokAwal) {
         Text(stringResource(R.string.baru_kapan), modifier.padding(top = 16.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
     }
-    TombolTeks(stringResource(R.string.baru_contoh), modifier.padding(top = 4.dp).offset(x = (-12).dp), onContoh)
+    TombolTeks(stringResource(R.string.baru_contoh), modifier.padding(top = 4.dp).offset(x = (-12).dp), onClick = onContoh)
 }
 
 @Composable

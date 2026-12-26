@@ -44,6 +44,8 @@ import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.LinkHitung
 import app.kloply.R
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.kloply.tema.TombolTambah
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.FlowRow
@@ -421,7 +423,7 @@ internal fun TidakKetemu(modifier: Modifier) = Text(
 private fun UrutanTempat(tempat: List<String>) {
     val w = Kloply.warna
     if (tempat.isNotEmpty()) FlowRow(
-        Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        Modifier.clearAndSetSemantics { contentDescription = tempat.joinToString() }, horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         tempat.forEachIndexed { i, t ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

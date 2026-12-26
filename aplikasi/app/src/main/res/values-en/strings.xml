@@ -190,6 +190,18 @@
     <string name="rincian_masuk">Goes into the %1$s report</string>
     <string name="rincian_hapus">Delete this entry</string>
 
+    <string name="cara_semua">All ingredients, %1$s</string>
+    <string name="cara_semua_jelas">spoiled, spilled, or failed</string>
+    <string name="cara_semua_belum">more than expected, not logged</string>
+    <string name="cara_banding">To compare</string>
+    <string name="cara_modal">Cost of what should have been used</string>
+    <string name="cara_modal_ket">from items sold and recipe portions</string>
+    <string name="cara_bukan">Not counted as lost</string>
+    <string name="cara_bukan_ket">staff meals, promos, testers</string>
+    <string name="cara_tahu">Good to know</string>
+    <string name="cara_harga_ket">Prices are the average of opening stock and purchases in that period.</string>
+    <string name="cara_cakupan">The counted ingredients cover %1$s of logged ingredient cost (estimate).</string>
+    <string name="cara_status">Status colors follow your own usual numbers. The limits are Kloply\'s rules, not an industry standard.</string>
     <string name="cara_buka">See how it\'s worked out</string>
     <string name="cara_judul">How it\'s worked out</string>
     <string name="cara_sebenarnya">Actually used</string>

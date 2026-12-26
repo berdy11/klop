@@ -145,6 +145,9 @@ object HurufKloply {
     /** Judul di dalam kartu. */
     val judul = gaya(16, 24, FontWeight.Medium)
     val pecahan = gaya(16, 22)
+    /** Judul bagian dan baris hasil di lembar "Cara menghitungnya". */
+    val bagian = gaya(16, 22, FontWeight.SemiBold)
+    val hasil = gaya(15, 20, FontWeight.SemiBold)
     val angkaRincian = gaya(28, 36, FontWeight.Medium, -0.01f)
     val keterangan = gaya(12, 18)
 }

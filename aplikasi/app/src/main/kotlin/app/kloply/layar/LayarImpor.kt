@@ -279,7 +279,7 @@ fun LayarImpor(
                     }
                     Isi(stringResource(tahap.sebab.judul), stringResource(tahap.sebab.keterangan)) {
                         if (isian.nama.isNotEmpty()) Text(isian.nama, Modifier.padding(top = 12.dp), style = HurufKloply.keterangan, color = Kloply.warna.teks3)
-                        if (internet != null) TombolTeks(stringResource(lain), Modifier.padding(top = 8.dp).offset(x = (-12).dp), pilihLain)
+                        if (internet != null) TombolTeks(stringResource(lain), Modifier.padding(top = 8.dp).offset(x = (-12).dp), onClick = pilihLain)
                     }
                     KakiLayar {
                         if (internet != null) TombolUtama(stringResource(if (ulang) R.string.umum_coba_lagi else R.string.bantu_baca), Modifier.fillMaxWidth(), onClick = internet)
@@ -429,7 +429,7 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostSta
                 }
             }
         }
-        if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onInternet)
+        if (onInternet != null) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onInternet)
     }
     PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
 }
@@ -479,7 +479,7 @@ private fun ColumnScope.TahapCek(
         }
         cek.laporan?.let { l -> TombolTeks(stringResource(R.string.impor_ganti_kolom), Modifier.offset(x = (-12).dp)) { onGantiKolom(l) } }
         if (dibantu && cek.foto == null) Text(stringResource(R.string.bantu_banding), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
-        if (onInternet != null && meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.offset(x = (-12).dp), onInternet)
+        if (onInternet != null && meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.offset(x = (-12).dp), onClick = onInternet)
         cek.bedaTotal?.let { (total, terbaca) ->
             Text(stringResource(R.string.impor_beda_total, ribuan(total), ribuan(terbaca)), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.sedangTeks)
         }
@@ -544,7 +544,7 @@ private fun ColumnScope.TahapCek(
             }
         }
         // HP sudah yakin, jadi jalan ini cukup tersedia di bawah untuk yang ternyata salah baca.
-        if (onInternet != null && !meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 16.dp).offset(x = (-12).dp), onInternet)
+        if (onInternet != null && !meragukan) TombolTeks(stringResource(R.string.bantu_baca), Modifier.padding(top = 16.dp).offset(x = (-12).dp), onClick = onInternet)
     }
     PesanBawah(pesan, Modifier.align(Alignment.CenterHorizontally).padding(horizontal = sisi()))
     KakiLayar {
@@ -644,10 +644,10 @@ private fun TanggalImpor(cek: CekImpor, hariIni: LocalDate, akhir: LocalDate, di
             color = if (diminta) w.sedangTeks else w.teks,
         )
         FlowRow(
-            Modifier.padding(top = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.padding(top = 4.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == cek.rentang) { cek.rentang = r } }
-            ChipPilihan(stringResource(R.string.rentang_sendiri), false) { kalender = true }
+            pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == cek.rentang, ringkas = true) { cek.rentang = r } }
+            ChipPilihan(stringResource(R.string.rentang_sendiri), false, ringkas = true) { kalender = true }
         }
     }
     LembarUntuk(Unit.takeIf { kalender }) {
