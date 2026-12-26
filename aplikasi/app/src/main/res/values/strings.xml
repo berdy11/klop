@@ -1400,7 +1400,6 @@
     <string name="pindah_terima_judul">Sudah sampai di %1$s?</string>
     <string name="pindah_terima_ket">%1$s dari %2$s, dikirim %3$s</string>
     <string name="pindah_terima_jumlah">Jumlah yang diterima</string>
-    <string name="pindah_terima_tanggal">Tanggal sampai</string>
     <string name="pindah_terima_simpan">Tandai sudah sampai</string>
     <string name="pindah_kurang_jalan">Kurang %1$s di jalan. Ditulis terpisah, tidak masuk selisih cabang mana pun.</string>
     <string name="pindah_lebih_jalan">Lebih banyak dari yang dikirim. Periksa lagi jumlahnya.</string>
