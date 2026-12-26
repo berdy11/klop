@@ -25,7 +25,7 @@ Akunnya milik PT Vitalog Digital Nusantara dan berjenis organisasi, jadi uji 12 
 | Ikon, grafis fitur, delapan screenshot | `desain/toko/hasil/` |
 | Teks alternatif | `bahasa/04_listing_play_store.md` §6 |
 | Kategori | Bisnis [D] |
-| Email dan situs | Email kontak dari `web/identitas.properties`, khusus Kloply (menunggu pemilik). Jangan memakai alamat usaha lain (keputusan pemilik, 26 Des 2026); situs `https://go.kloply.cloud/privacy` |
+| Email dan situs | Email kontak dari `web/identitas.properties` (`support@kloply.cloud`). Jangan memakai alamat usaha lain (keputusan pemilik, 26 Des 2026); situs `https://go.kloply.cloud/privacy` |
 
 ## 2. Konten aplikasi (AKN-6)
 
