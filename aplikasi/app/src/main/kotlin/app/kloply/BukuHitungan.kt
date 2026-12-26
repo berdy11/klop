@@ -166,6 +166,9 @@ class Usaha(
     /** Null di contoh layar: isinya tidak bisa diganti. */
     val isiHp: IsiHp? = null,
 ) {
+    /** HP ini milik kepala cabang, bukan pemilik usaha. Semua pembatasannya membaca ini. */
+    val kepalaCabang: Boolean get() = cadangan?.peran == Peran.KEPALA
+
     /** Cabang yang sedang dibuka. */
     val cabang: String get() = buku.cabang
 

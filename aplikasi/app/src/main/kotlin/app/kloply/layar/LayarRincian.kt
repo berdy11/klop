@@ -101,6 +101,7 @@ class AksiRincian(
 @Composable
 fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: DaftarMenu, zona: ZoneId, pesan: SnackbarHostState, aksi: AksiRincian, tambahan: BukuTambahan = remember { BukuTambahan() }) {
     val w = Kloply.warna
+    val kepala = LokalKepala.current
     val teks = LocalResources.current
     val lingkup = rememberCoroutineScope()
     val umpan = Kloply.umpan
@@ -113,7 +114,8 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
     var uji by rememberSaveable(stateSaver = IsianUji.Penyimpan) { mutableStateOf<IsianUji?>(null) }
     // Null di laporan contoh: tidak ada bahan sungguhan di belakangnya.
     val isiBahan = (bahan?.rincian ?: belum?.rincian)?.akhir?.bahanId?.let(daftar::bahan)
-    val menuUji = isiBahan?.let { b -> menuUntukUji(daftar, b.id, rincian?.menu.orEmpty().map { it.menuId }) }.orEmpty()
+    // Uji takar mengubah resep, dan resep hanya diatur pemilik.
+    val menuUji = isiBahan?.takeIf { !kepala }?.let { b -> menuUntukUji(daftar, b.id, rincian?.menu.orEmpty().map { it.menuId }) }.orEmpty()
 
     fun kabari(isi: String, tombol: Int = R.string.umum_urungkan, urungkan: () -> Unit) {
         lingkup.launch { if (pesan.tanya(isi, teks.getString(tombol))) urungkan() }
@@ -171,7 +173,7 @@ fun LayarRincian(nama: String, laporan: Laporan, buku: BukuCatatan, daftar: Daft
                 } else if (belum != null) {
                     BelumDibandingkan(belum, aksi, ::catat)
                 }
-                if (isiBahan != null) {
+                if (isiBahan != null && !kepala) {
                     BagianUji(tambahan.uji(isiBahan.id), isiBahan, menuUji, zona, mulaiUji) { u, m ->
                         // Resepnya untuk sekali buat: takaran satu porsi dikali jumlah jadinya.
                         daftar.ubahMenu(m.copy(resep = m.resep.map { if (it.bahanId == u.bahanId) it.copy(jumlah = u.rata * (m.hasil?.takeIf { h -> h > 0 } ?: 1.0)) else it }))
@@ -443,7 +445,7 @@ private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: Aks
                 if (r != null) when (sebab) {
                     Sebab.PENJUALAN_KOSONG -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
                     Sebab.RESEP_CONTOH, Sebab.TAKARAN, Sebab.PORSI_KECIL -> {
-                        if (menu != null) Langkah(stringResource(R.string.sebab_buka_resep, menu.nama)) { aksi.resep(menu.id) }
+                        if (menu != null && !LokalKepala.current) Langkah(stringResource(R.string.sebab_buka_resep, menu.nama)) { aksi.resep(menu.id) }
                         if (onUji != null && sebab != Sebab.RESEP_CONTOH) Langkah(stringResource(R.string.uji_mulai), onUji)
                     }
                     Sebab.TERBUANG_BELUM_DICATAT -> JenisCatatan.entries.filter { it.terbuang }.forEach { j ->
@@ -506,7 +508,7 @@ private fun BelumDibandingkan(b: BelumBisa, aksi: AksiRincian, onCatat: (JenisCa
                 Alasan.BELUM_DUA_KALI, Alasan.WADAH_BELUM -> Langkah(stringResource(R.string.sebab_buka_hitung), aksi.hitung)
                 Alasan.BERTAMBAH -> Langkah(stringResource(R.string.kepala_catat)) { onCatat(JenisCatatan.BELANJA) }
                 Alasan.TANPA_PENJUALAN -> Langkah(stringResource(R.string.jual_judul), aksi.penjualan)
-                Alasan.TANPA_RESEP, Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
+                Alasan.TANPA_RESEP, Alasan.SATUAN_BEDA, Alasan.TANPA_HARGA -> if (!LokalKepala.current) Langkah(stringResource(R.string.lapor_buka_menu), aksi.menu)
             }
         }
     }

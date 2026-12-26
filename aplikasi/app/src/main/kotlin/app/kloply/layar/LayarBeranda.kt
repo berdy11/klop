@@ -153,6 +153,7 @@ fun LayarBeranda(
     var melengkapi by rememberSaveable { mutableStateOf<Lengkapi?>(null) }
     val lama = remember(dipilih, laporanUntuk) { derivedStateOf { dipilih?.let(laporanUntuk) } }.value.takeIf { lapor }
     val dilihat = lama ?: laporan
+    val kepalaCabang = LokalKepala.current
     val puncak = isiKepala(laporan, persiapan, namaUsaha.ifBlank { null })
     Column(Modifier.fillMaxSize().latarMadu(28.dp, { kepala.tinggiPenuh }) { kepala.tinggi }) {
         BarisKepala(puncak, jam, kepala, ruangAtas, onProfil = onProfil, onLonceng = { lonceng = true }, adaKabar = kiriman.isNotEmpty())
@@ -160,14 +161,14 @@ fun LayarBeranda(
             item { BadanKepala(puncak, kepala, onHitung, onCatat) }
             if (kiriman.isNotEmpty()) item { KartuMenunggu(kiriman, tepi.padding(top = 24.dp), onSetuju) }
             if (persiapan != null) {
-                if (persiapan.langkah != null) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
+                if (persiapan.langkah != null && !kepalaCabang) item { KartuLanjutkan(persiapan.langkah, tepi, onLanjutkan) }
                 item { Column { DaftarPersiapan(persiapan, tepi, onJual, onMenu, onHitung) { onContoh(true) } } }
             } else {
                 isiLaporan(
                     dilihat, tepi, onJual, onMenu, onBahan = { onBahan(it, dipilih.takeIf { lama != null }) }, onTutupContoh = { onContoh(false) },
                     onPeriode = if (laporan.sendiri != null && periode.size > 1) ({ pilihPeriode = true }) else null,
-                    onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf(::belumLengkap), onLengkapi = { melengkapi = it },
-                    onMasuk = onMasuk.takeIf { setup?.tanpaAkun == false }, onTanpaAkun = { setup?.tanpaAkun = true },
+                    onKirim = { kartu = true }, onCocok = onCocok, lengkapi = setup?.takeIf { !kepalaCabang && belumLengkap(it) }, onLengkapi = { melengkapi = it },
+                    onMasuk = onMasuk.takeIf { !kepalaCabang && setup?.tanpaAkun == false }, onTanpaAkun = { setup?.tanpaAkun = true },
                 )
             }
         }
