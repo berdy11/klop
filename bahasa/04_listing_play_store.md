@@ -2,7 +2,7 @@
 
 Status: **v0.3, 26 Des 2026** (deskripsi singkat dan tiga istilah pencarian diubah menurut riset §8; "Masuk dengan Google" dihapus karena tombolnya belum ada). Setiap kalimat dan gambar dicocokkan dengan aplikasi yang dirakit (TOK-2 di `kebijakan/google_play.md`). Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
 
-**Yang dipakai saat rilis pertama hanya versi Indonesia.** Aplikasinya belum punya teks berbahasa Inggris, jadi naskah EN di §4 disimpan dulu dan belum boleh dipasang. [D] (perlu disetujui pemilik)
+**Yang dipakai saat rilis pertama hanya versi Indonesia.** Aplikasinya sudah berbahasa Inggris, tetapi pasar pertamanya Indonesia, jadi naskah EN di §4 disimpan dulu. Cocokkan lagi dengan aplikasinya sebelum dipasang. [D] (perlu disetujui pemilik)
 
 ## 0. Aturan yang berlaku
 
@@ -38,7 +38,7 @@ Catatan EN: di UI berbahasa Inggris nanti dipakai "gap"; di judul toko dipakai "
 | ID (cadangan A/B) | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 |
 | EN (disimpan) | See which ingredients go missing each week, in money, from your POS report | 74 |
 
-Alasan versi ID: judulnya sudah memuat "selisih stok kafe", jadi deskripsi singkat dipakai untuk dua kebutuhan lain yang memang dicari, yaitu hitung stok dan HPP (§8), lalu janji produknya (berapa rupiah) tanpa klaim hemat. HPP di sini adalah "Modal per porsi" di aplikasi. Versi cadangan untuk uji A/B di Play Console (*store listing experiments*). Draf yang ditolak karena >80 karakter ada di §7.
+Versi ID disetujui pemilik, 26 Des 2026. Alasannya: judulnya sudah memuat "selisih stok kafe", jadi deskripsi singkat dipakai untuk dua kebutuhan lain yang memang dicari, yaitu hitung stok dan HPP (§8), lalu janji produknya (berapa rupiah) tanpa klaim hemat. HPP di sini adalah "Modal per porsi" di aplikasi. Versi cadangan untuk uji A/B di Play Console (*store listing experiments*). Draf yang ditolak karena >80 karakter ada di §7.
 
 ## 3. Deskripsi panjang (ID)
 

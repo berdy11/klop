@@ -6,6 +6,13 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 
 ## Menunggu pemilik
 
+Tidak ada.
+
+## Sudah disetujui
+
+Seluruh butir di bawah disetujui pemilik, 25 Des 2026, kecuali P1–P32 yang disetujui 26 Des 2026.
+
+### Layar pembuka, langganan, dan cabang
 | No | Aturan |
 |---|---|
 | P1 | Layar pembuka untuk pengguna baru tampil 2,2 detik lalu lanjut sendiri, dan bisa dilewati dengan ketukan. Yang sudah memakai Kloply hanya melihat logo dari sistem, tanpa ditahan |
@@ -40,10 +47,6 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 | P30 | Kiriman yang lupa dicatat cabang asalnya belum bisa dicatat oleh kepala cabang tujuan; dicatat dari cabang asal atau oleh pemilik |
 | P31 | Bahan buatan sendiri yang dipindah dinilai per bahan mentahnya dengan harga cabang asal saat dicatat. Bila harga itu tidak tercatat, dipakai harga cabang tujuan |
 | P32 | Di paket untuk satu cabang, cabang yang sedang dibuka pemilik adalah yang dipakai. Berpindah cabang ditanyakan dulu. Cabang lain hanya bisa dilihat, catatannya tidak dihapus, dan Pindah bahan mengarah ke Pilih paket. Boleh berpindah lagi kapan saja |
-
-## Sudah disetujui
-
-Seluruh butir di bawah disetujui pemilik, 25 Des 2026.
 
 ### Yang diubah
 | No | Aturan |

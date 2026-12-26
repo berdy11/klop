@@ -102,4 +102,4 @@ Sudah ada di kode: basis data versi 10, buku per cabang, layar cabang, pindah ba
 - **Yang memuat harga jual** (promo, pesan antar, jejak perubahan penjualan) dikirim sebagai `harga_jual`, supaya tidak terbaca kepala cabang.
 - **Menutup cabang** dikirim setelah semua catatannya sampai, karena server menolak catatan untuk cabang yang sudah ditutup. Dikirim paling cepat 60 detik setelah ditutup [D], karena server tidak bisa membuka cabang lagi. Catatan dari HP yang terlambat tersambung tetap ada di HP itu, tetapi tidak terkirim.
 - **Kepala cabang di HP:** hanya mengirim catatan cabangnya; menu, bahan, dan resep selalu mengikuti server. Salinannya dihapus dari HP bila ia dikeluarkan, keluar dari akun, atau akun lain masuk [D]. Tanpa internet, salinannya tetap ada.
-- Kepala cabang bisa mencatat dengan SQL 001 dan 002. Keterangan cabangnya (catatan tim, belanja rutin, jejak perubahan) baru terkirim setelah `server/usaha/003_batas_dan_langganan.sql` terpasang; sebelum itu tertahan di HP-nya.
+- Keterangan cabang dari kepala cabang (catatan tim, belanja rutin, jejak perubahan) terkirim sejak `server/usaha/003_batas_dan_langganan.sql` terpasang, 26 Des 2026.

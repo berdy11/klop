@@ -1,6 +1,6 @@
 # Verifikasi langganan Google Play
 
-> Status: kode dan tesnya selesai (26 Des 2026). **Belum dipasang**: menunggu izin pemilik, akun Google Play, dan `server/usaha/003_batas_dan_langganan.sql`. Tidak ada kunci di repo.
+> Status: kode dan tesnya selesai (26 Des 2026). **Belum dipasang**: menunggu izin pemilik dan produknya di Google Play. `server/usaha/003_batas_dan_langganan.sql` sudah terpasang. Tidak ada kunci di repo.
 
 | Bagian | Letak |
 |---|---|

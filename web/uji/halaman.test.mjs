@@ -93,11 +93,11 @@ test('setiap alamat kartu punya gambarnya sendiri', async () => {
   }
 });
 
-// Selama tanggalnya kosong, halamannya belum terbit; tesnya tetap memeriksa isinya dengan tanggal contoh.
+// Selama tanggal atau emailnya kosong, halamannya belum terbit; tesnya tetap memeriksa isinya dengan isian contoh.
 async function rakitNaskah() {
   await mkdir('potret', { recursive: true });
   const isi = await readFile(new URL('../identitas.properties', import.meta.url), 'utf8');
-  await writeFile('potret/identitas', isi.replace(/^berlaku=[ \t]*\r?$/m, 'berlaku=1 Januari 2027'));
+  await writeFile('potret/identitas', isi.replace(/^berlaku=[ \t]*\r?$/m, 'berlaku=1 Januari 2027').replace(/^kontak=[ \t]*\r?$/m, 'kontak=bantuan@contoh.test'));
   execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji', IDENTITAS: 'uji/potret/identitas' } });
 }
 

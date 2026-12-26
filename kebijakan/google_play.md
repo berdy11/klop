@@ -326,9 +326,9 @@ Halamannya `web/hitung/privacy.html`, `terms.html`, dan `delete-account.html`. I
 Karena itu halamannya menulis "paling lama 7 hari" untuk Supabase dan "waktu terbatas" untuk Cloudflare. **Kalau pindah ke paket Team, angka 7 hari harus diganti.** Tabel `auth.audit_log_entries` kosong; biarkan "Write audit logs to the database" mati, supaya email tidak tertinggal setelah akun dihapus.
 
 **Janji di halaman yang harus dijaga saat fiturnya dibuat:**
-- Langganan: halamannya mengikuti rancangan di cabang `server-langganan` yang belum dipasang (tanda pembelian hanya disimpan sebagai hash, awal masa coba disimpan per akun, nomor usaha dan hash nomor akun dititipkan ke Google Play). Cocokkan lagi sebelum langganan dibuka. Semuanya harus ikut terhapus oleh `akun_hapus`, dan aplikasinya punya tautan kelola langganan (BYR-9).
+- Langganan: halamannya mengikuti `server/usaha/003_batas_dan_langganan.sql` (terpasang 26 Des 2026) dan `server/langganan/` (belum dipasang) (tanda pembelian hanya disimpan sebagai hash, awal masa coba disimpan per akun, nomor usaha dan hash nomor akun dititipkan ke Google Play). Cocokkan lagi sebelum langganan dibuka. Semuanya harus ikut terhapus oleh `akun_hapus`, dan aplikasinya punya tautan kelola langganan (BYR-9).
 - Cabang: hak baca tetap seperti `server/usaha/001_usaha.sql`. Catatan tim dan riwayat perubahan memakai jenis `setelan` tanpa cabang, jadi terbaca kepala cabang; halamannya menulis begitu. Kalau itu tidak diinginkan, ubah SQL-nya sebelum fitur cabang dibuka. Kalimat `masuk_data` di aplikasi ("Pengguna lain tidak bisa melihatnya") juga perlu diubah saat itu.
-- Pembatas permintaan per akun (`003`, belum dipasang) menyimpan jumlah permintaan selama sekitar 2 hari. Tambahkan ke "Catatan teknis" saat dipasang.
+- Pembatas permintaan per akun menyimpan jumlah permintaan selama sekitar 2 hari (`inti.bersihkan`). Sudah ditulis di "Catatan teknis".
 - Kabar hitungan karyawan: mati sejak awal, hanya mengecek selama linknya masih menerima hitungan (24 jam), dan notifikasinya tanpa nama dan angka (`KabarLink.kt`).
 - Ganti email: "Secure email change" di Supabase harus tetap menyala, karena halamannya menulis bahwa kodenya dikirim ke email baru dan email lama.
 - Email bantuan dijawab paling lambat 3 × 24 jam.

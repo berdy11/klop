@@ -365,7 +365,7 @@ Yang tidak dipilih untuk roda jam: klik kayu (sinus 1250→760 Hz, 22 ms, ditamb
 - **Jalur media, bukan jalur sistem.** Di pengaturan dasar Android, jalur sistem di pengeras suara paling keras −6 dB, sedangkan jalur media 0 dB (https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/services/audiopolicy/config/default_volume_tables.xml). Tombol volume mengatur jalur media bila tidak ada yang diputar (https://developer.android.com/media/platform/output). Pabrik HP bisa mengubah angkanya. Keduanya dibuka 26 Des 2026. Ini menggantikan `USAGE_ASSISTANCE_SONIFICATION` di §2.
 - **Semua bunyi disamakan kerasnya** di atas 700 Hz, karena pengeras suara HP lemah di nada rendah [D]: hasil aksi −10 dBFS, langkah yang sering −14 dBFS (bagian 30 ms terkeras). Sebelumnya −12 sampai −28 dBFS. Angka "volume" di §3.1 kini hanya perbandingan antarnada dalam satu bunyi.
 - **Hapus** sedikit dinaikkan nadanya, 800→320 menjadi 1000→420 Hz. Energi di atas 2 kHz sekitar 4%, masih di bawah batas 5%.
-- **Diam selama HP memutar musik** [D] (perlu disetujui pemilik), karena musiknya mungkin sedang terdengar di pengeras suara kafe.
+- **Diam selama HP memutar musik** [D] (disetujui pemilik, 26 Des 2026), karena musiknya mungkin sedang terdengar di pengeras suara kafe.
 - **Tidak terikat dengan getar:** Getaran dimatikan, bunyinya tetap ada. Diuji otomatis.
 
 **Kapan diam:** sakelar "Suara" mati, HP senyap atau bergetar, dan saat pembaca layar aktif. Bunyi aksi yang sama paling banyak dua kali berturut-turut; bunyi langkah dikecualikan karena menandai posisi.

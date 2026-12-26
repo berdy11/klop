@@ -4,7 +4,7 @@
 >
 > `002_akun_cadangan.sql` berisi ganti nama usaha, hapus akun, jenis catatan `setelan`, dan indeks `kejadian.oleh`. Disetujui pemilik dan dipasang 24 Des 2026.
 >
-> **`003_batas_dan_langganan.sql` belum dipasang** (menunggu izin pemilik). Isinya pembatas permintaan, langganan, masa coba, dan kebutuhan cabang. Lolos tes 26 Des 2026.
+> **`003_batas_dan_langganan.sql` terpasang 26 Des 2026** dengan izin pemilik. Isinya pembatas permintaan, langganan, masa coba, dan kebutuhan cabang. Batas langganannya masih mati. Isi ke-24 fungsinya di server sama dengan berkasnya. Undangan, pindah bahan, catatan tim, dan mengeluarkan kepala cabang dicoba di server dengan akun buatan di dalam transaksi yang dibatalkan; tidak ada sisanya.
 
 Dasar: keputusan pemilik 23 Des 2026 (kepala cabang memakai HP sendiri), `desain/04_banyak_cabang.md`, `01_mekanisme.md` §12, `kebijakan/google_play.md` PRV-6 dan PRV-7.
 
@@ -120,7 +120,7 @@ Fungsi 001 dan 002 yang lain tidak berubah.
 
 Nama usaha, cabang, dan panggilan; email di Supabase Auth; bahan, menu, resep, harga, penjualan, belanja, dan hitungan stok; jenis usaha, jam hitung, dan batas selisih. Tidak ada data pembeli. Semuanya baru dikirim setelah pengguna masuk.
 
-Setelah 003 dipasang: awal masa coba, paket dan tanggal berakhirnya, hash token pembelian, dan jumlah permintaan per akun (dihapus setelah dua hari). Semuanya ikut terhapus bersama akun.
+Dari 003: awal masa coba, paket dan tanggal berakhirnya, hash token pembelian, dan jumlah permintaan per akun (dihapus setelah dua hari). Semuanya ikut terhapus bersama akun.
 
 Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang. Ini wajib ditulis di kebijakan privasi dan formulir Data safety.
 
@@ -139,11 +139,10 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 
 ## Sebelum dipakai pengguna
 
-`001_usaha.sql` dan `002_akun_cadangan.sql` sudah terpasang dengan izin pemilik, dan kunci server untuk aplikasi sudah ada di GitHub. Yang tersisa:
+`001_usaha.sql`, `002_akun_cadangan.sql`, dan `003_batas_dan_langganan.sql` sudah terpasang dengan izin pemilik, dan kunci server untuk aplikasi sudah ada di GitHub. Yang tersisa:
 
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
 - [ ] Halaman web untuk meminta hapus akun (PRV-6): sudah dibuat, terbit setelah `web/identitas.properties` diisi pemilik.
-- [ ] Pasang `003_batas_dan_langganan.sql` (pembatas dan langganan), lalu cek Security Advisor.
 - [ ] Pasang `server/langganan` setelah akun Google Play ada.
 
 ## Kunci server untuk aplikasi
