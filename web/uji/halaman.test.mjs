@@ -345,7 +345,7 @@ test('nol dan angka yang terlalu kecil ditanya lagi, tanpa menahan', async () =>
   assert.deepEqual(await h.locator('.baris').evaluateAll(x => x.map(e => [e.querySelector('.isi-baris > span').firstChild.textContent, !!e.querySelector('.awas')])),
     [[susu.nama, true], [es.nama, true], [gula.nama, false]]);
   await h.tekan('Kirim hitungan');
-  await h.getByRole('status').waitFor();
+  await h.getByText('Terkirim, terima kasih').waitFor();
   assert.deepEqual(h.galat, []);
   await h.context().close();
 });

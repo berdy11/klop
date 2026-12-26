@@ -174,6 +174,13 @@ fun pemilihFoto(pesan: SnackbarHostState, onDipilih: (IsianImpor) -> Unit): () -
 fun CaraCepatJual(onFile: () -> Unit, onFoto: () -> Unit, onTempel: () -> Unit, modifier: Modifier = Modifier) {
     val file = stringResource(R.string.impor_dari_file)
     val foto = stringResource(R.string.impor_dari_foto)
+    var panduan by rememberSaveable { mutableStateOf(false) }
+    LembarUntuk(Unit.takeIf { panduan }) {
+        LembarPanduanKasir({ panduan = false }) {
+            panduan = false
+            onFile()
+        }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (hurufBesar()) {
             TombolPilihan(file, Modifier.fillMaxWidth(), HurufKloply.kecil, onClick = onFile)
@@ -185,6 +192,7 @@ fun CaraCepatJual(onFile: () -> Unit, onFoto: () -> Unit, onTempel: () -> Unit, 
             }
         }
         TombolPilihan(stringResource(R.string.impor_dari_catatan), Modifier.fillMaxWidth(), HurufKloply.kecil, onClick = onTempel)
+        TombolTeks(stringResource(R.string.panduan_judul), Modifier.offset(x = (-12).dp)) { panduan = true }
     }
 }
 

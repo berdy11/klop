@@ -13,6 +13,22 @@ impor_ekstra
 lapor_ekstra
 jenis_retur
 catat_retur_ket
+panduan_judul
+panduan_ket
+panduan_lain
+panduan_pilih_file
+panduan_buka_web
+panduan_buka_aplikasi
+panduan_menu
+panduan_ekspor
+panduan_simpan
+panduan_menyusul
+panduan_paket
+panduan_tambahan
+panduan_beda
+panduan_lain_cari
+panduan_lain_ekspor
+panduan_lain_gagal
 # Terjemahannya sudah memakai isian lambang uang, tetapi values dan values-en belum (cabang uang-negara). Hapus setelah kodenya mengisinya.
 isian bahan_harga_contoh
 isian belanja_total_contoh

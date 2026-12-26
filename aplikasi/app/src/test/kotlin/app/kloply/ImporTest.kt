@@ -288,6 +288,34 @@ class ImporTest {
         tunggu("1 nama sudah dicocokkan")
     }
 
+    @Test fun panduanMengambilLaporanKasir() {
+        assertEquals(listOf("Moka", "Loyverse"), PanduanKasir.untuk("ID").map { it.nama }.let { listOf(it.first(), it.last()) })
+        assertEquals(listOf("Square", "Toast", "Loyverse"), PanduanKasir.untuk("US").map { it.nama })
+        assertEquals(listOf("Loyverse", "Square", "Toast"), PanduanKasir.untuk("MY").map { it.nama })
+        shadowOf(konteks.getSystemService(android.telephony.TelephonyManager::class.java)).setSimCountryIso("id")
+        val u = usaha()
+        var file = 0
+        fun buka() {
+            aturan.onNodeWithText("Cara mengambil laporan kasir").performScrollTo().performClick()
+            aturan.waitForIdle()
+        }
+        aturan.setContent { TemaKloply(false) { app.kloply.layar.CaraCepatJual({ file++ }, {}, {}) } }
+        buka()
+        aturan.onNodeWithText("Pilih filenya").assertDoesNotExist()
+        ketuk("majoo")
+        aturan.onNodeWithText("Pilih Penjualan > Laporan > Laporan Produk > Penjualan Produk").assertIsDisplayed()
+        aturan.onNodeWithText("Tunggu kabar lewat email", substring = true).assertExists()
+        captureScreenRoboImage("build/tangkapan/panduan-kasir.png")
+        ketuk("Pilih filenya")
+        aturan.waitForIdle()
+        assertEquals(1, file)
+        // Minggu depan langsung terbuka di kasir yang sama.
+        buka()
+        aturan.onNodeWithText("Atur tanggalnya, lalu ketuk Ekspor Laporan", substring = true).assertExists()
+        ketuk("Kasir lain")
+        aturan.onNodeWithText("Tidak ada tombolnya?", substring = true).assertExists()
+    }
+
     @Test fun persiapanLangsungLanjutKeResep() {
         val u = usaha(setup = true)
         val titipan = TitipanImpor().apply { kiriman = KirimanMasuk(alamat(perTransaksi), null) }

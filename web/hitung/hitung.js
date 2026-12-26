@@ -320,7 +320,7 @@ function layarIsi() {
     // Batasnya dari aplikasi. Angka hitungan lalu sendiri tidak ditampilkan (hitung buta, 01_mekanisme.md §7).
     const janggal = perluDicek(b, x) && (x > b.wajar || berhenti);
     petunjuk.textContent = salah ? kata('Isi dengan angka, contoh: 1,5', 'Enter a number, like {x}', { x: angka(1.5) })
-      : janggal && x === 0 ? kata(...YAKIN_HABIS)
+      : janggal && x === 0 ? yakinHabis()
       : janggal ? kata(`Yakin ${sebut(x, b)}? Cek lagi angkanya, ya.`, 'Is {x} right? Please check the number.', { x: sebut(x, b) })
         : catatan ?? (ketukan >= 5 && !ditahan && x % 1 === 0 ? kata('Tahan tombolnya supaya lebih cepat', 'Hold the button to go faster')
           : x === null ? kata('Ketuk angka untuk mengetik', 'Tap the number to type') : x === 0 ? `${kata('Habis', 'Out')}, ${sebut(0, b)}` : x % 1 ? `= ${sebut(x, b)}` : '');
@@ -457,12 +457,12 @@ function layarIsi() {
 
 /** Batasnya dari aplikasi (Hitungan.kt), tanpa angka hitungan lalunya. Aplikasi lama tidak mengirim `sedikit`, jadi nol tidak ditanya. */
 const perluDicek = (b, x) => x !== null && ((!!b.wajar && x > b.wajar) || (b.sedikit === null ? x === 0 : x < b.sedikit));
-const YAKIN_HABIS = ['Yakin habis? Kalau belum dihitung, hapus angkanya.', "Really out? If you haven't counted it, clear the number."];
+const yakinHabis = () => kata('Yakin habis? Kalau belum dihitung, hapus angkanya.', "Really out? If you haven't counted it, clear the number.");
 
 const baris = (b, i, aksi, panah) => h('button', { type: 'button', class: 'baris', onclick: aksi },
   h('span', { class: 'isi-baris' },
     h('span', null, b.nama, b.tempat && !panah ? h('span', { class: 'ket blok' }, b.tempat) : null,
-      panah && perluDicek(b, S.isi[i]) ? h('span', { class: 'kecil blok awas' }, S.isi[i] === 0 ? kata(...YAKIN_HABIS) : kata('Angkanya jauh dari biasanya. Cek lagi, ya.', 'Far from the usual amount. Please check it.')) : null),
+      panah && perluDicek(b, S.isi[i]) ? h('span', { class: 'kecil blok awas' }, S.isi[i] === 0 ? yakinHabis() : kata('Angkanya jauh dari biasanya. Cek lagi, ya.', 'Far from the usual amount. Please check it.')) : null),
     S.isi[i] === null ? h('span', { class: 'belum-isi' }, kata('Belum dihitung', 'Not counted yet')) : h('span', { class: 'angka' }, sebut(S.isi[i], b))),
   panah ? ikon('kanan', 'panah') : null);
 
