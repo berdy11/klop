@@ -42,6 +42,7 @@ import app.kloply.IsiResep
 import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.R
+import app.kloply.tema.TombolTambah
 import app.kloply.mesin.Modal
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
@@ -64,7 +65,6 @@ import app.kloply.tema.Panah
 import app.kloply.tema.PesanBawah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolIkon
-import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -207,7 +207,7 @@ internal fun DaftarTakaran(
             }
         }
     }
-    TombolKedua(stringResource(R.string.resep_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
+    TombolTambah(stringResource(R.string.resep_tambah), Modifier.padding(top = 8.dp).fillMaxWidth()) {
         pesan.currentSnackbarData?.dismiss()
         if (terpakai) {
             namaBaru = ""

@@ -297,5 +297,5 @@ private fun BilahSetup(langkah: LangkahSetup, onKembali: () -> Unit, onNanti: ((
 internal fun JudulLangkah(judul: String, keterangan: String?) {
     val w = Kloply.warna
     Text(judul, Modifier.semantics { heading() }, style = HurufKloply.layar, color = w.teks)
-    if (keterangan != null) Text(keterangan, Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
+    if (keterangan != null) Text(keterangan, Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks2)
 }

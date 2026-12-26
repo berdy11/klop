@@ -55,6 +55,7 @@ import app.kloply.HargaToko
 import app.kloply.HasilBeli
 import app.kloply.Penawaran
 import app.kloply.R
+import androidx.compose.ui.graphics.Brush
 import app.kloply.mesin.BATAS_BAHAN
 import app.kloply.mesin.BATAS_CABANG_USAHA
 import app.kloply.mesin.BULAN_RIWAYAT
@@ -270,7 +271,7 @@ private fun BarisHarga(nama: String, keterangan: String?, harga: String) {
 
 /** Dua pilihan yang terlihat bersama; bulanan terpilih sejak awal. Nominal yang ditagih selalu yang paling besar (BYR-4). */
 @Composable
-private fun HargaPilihan(akses: AksesPaket, paket: Paket, tahunan: Boolean, onPilih: (Boolean) -> Unit) {
+private fun HargaPilihan(akses: AksesPaket, paket: Paket, tahunan: Boolean, baris: Boolean = false, onPilih: (Boolean) -> Unit) {
     if (HargaBelumAda(akses, paket)) return
     val ada = akses.langganan.harga as HargaToko.Ada
     val bulan = ada.cari(paket, false)
@@ -278,7 +279,7 @@ private fun HargaPilihan(akses: AksesPaket, paket: Paket, tahunan: Boolean, onPi
     val n = hemat(ada, paket)
     val kelompok = stringResource(R.string.harga_pilihan)
 
-    val sempit = !hurufBesar() && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < LayarSempit
+    val sempit = !hurufBesar() && (baris || with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < LayarSempit)
 
     @Composable
     fun Satu(p: Penawaran, m: Modifier) = UbinHarga(
@@ -308,12 +309,12 @@ private fun UbinHarga(nama: String, harga: String, tiap: String, aktif: Boolean,
         .border(if (aktif) 2.dp else 1.dp, if (aktif) w.aksen else w.garisIsian, SudutHarga)
         .selectable(aktif, role = Role.RadioButton, onClick = onPilih)
     if (mendatar) return Row(alas.padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Bulatan(aktif)
         Column(Modifier.weight(1f)) {
-            Text(nama, style = HurufKloply.kecil, color = if (aktif) w.teks else w.teks2)
+            Text(nama, style = HurufKloply.angka, color = w.teks)
             Text(tiap, style = HurufKloply.kecil, color = if (aktif) w.teks else w.teks2)
         }
         Text(harga, style = HurufKloply.layar, color = w.teks)
-        Bulatan(aktif)
     }
     Column(alas.padding(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -393,8 +394,11 @@ private fun TabelPaket(@StringRes kiri: Int?, @StringRes kanan: Int, baris: List
         val sudut = RoundedCornerShape(
             topStart = if (atas) 16.dp else 0.dp, topEnd = if (atas) 16.dp else 0.dp, bottomStart = if (bawah) 16.dp else 0.dp, bottomEnd = if (bawah) 16.dp else 0.dp,
         )
-        Box(Modifier.width(84.dp).fillMaxHeight().background(w.aksenPucat, sudut).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-            Text(b, style = gaya.copy(fontWeight = HurufKloply.angka.fontWeight), color = w.teksAksen, textAlign = TextAlign.Center)
+        Box(Modifier.width(84.dp).fillMaxHeight().background(w.aksenPucat, sudut).padding(horizontal = 4.dp, vertical = if (kepala) 10.dp else 0.dp), contentAlignment = Alignment.Center) {
+            if (kepala) Text(
+                b, Modifier.background(Brush.verticalGradient(listOf(w.aksenAtas, w.aksen)), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 4.dp),
+                style = HurufKloply.label, color = w.diAtasAksen,
+            ) else Text(b, style = gaya.copy(fontWeight = HurufKloply.angka.fontWeight), color = w.teksAksen, textAlign = TextAlign.Center)
         }
     }
     Column(modifier.fillMaxWidth()) {
@@ -429,7 +433,7 @@ fun LayarPaket(akses: AksesPaket, onTutup: () -> Unit, onCoba: () -> Unit, onJad
             Segmen(pilihan.map { namaPaket(it) }, pilihan.indexOf(dilihat).coerceAtLeast(0), { dilihat = pilihan[it] }, Modifier.padding(top = 12.dp))
             Text(
                 if (dilihat == Paket.GRATIS) stringResource(R.string.pilih_paket_nol) else namaPaket(dilihat),
-                Modifier.padding(top = 20.dp).semantics { heading() }, style = HurufKloply.angkaBesar, color = w.teks,
+                Modifier.padding(top = 20.dp).semantics { heading() }, style = if (dilihat == Paket.GRATIS) HurufKloply.angkaBesar else HurufKloply.judul, color = w.teks,
             )
             Text(
                 if (dilihat == Paket.USAHA) stringResource(R.string.pilih_paket_banyak, BATAS_CABANG_USAHA) else stringResource(R.string.pilih_paket_satu),
@@ -438,7 +442,7 @@ fun LayarPaket(akses: AksesPaket, onTutup: () -> Unit, onCoba: () -> Unit, onJad
             if (kini) Text(stringResource(R.string.pilih_paket_kini), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teksAksen)
             else if (dilihat != Paket.GRATIS) Column(Modifier.padding(top = 12.dp)) {
                 val mencoba = coba && dilihat == Paket.PRO
-                if (mencoba) HargaKeterangan(akses, dilihat) else HargaPilihan(akses, dilihat, tahunan) { tahunan = it }
+                if (mencoba) HargaKeterangan(akses, dilihat) else HargaPilihan(akses, dilihat, tahunan, baris = true) { tahunan = it }
                 if (besar) { if (mencoba) SyaratCoba(akses) else SyaratBeli(tahunan) }
             }
             Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(horizontal = 16.dp, vertical = 12.dp)) {

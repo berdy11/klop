@@ -49,6 +49,7 @@ import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.Penjualan
 import app.kloply.R
+import app.kloply.tema.TombolTambah
 import app.kloply.SetupAwal
 import app.kloply.Usaha
 import app.kloply.mesin.Modal
@@ -75,7 +76,6 @@ import app.kloply.tema.PilihanCari
 import app.kloply.tema.PilihanTunggal
 import app.kloply.tema.RodaJam
 import app.kloply.tema.SudutKartu
-import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
@@ -223,7 +223,7 @@ internal fun LangkahJual(usaha: Usaha, isian: IsianJual, lama: Penjualan?, gulir
             key(b.id) { BarisIsi(b, isian, i == baris.lastIndex, { t -> ubah { isian.tulis(b.id, t) } }) { ubah { isian.geser(b.id, it) } } }
         }
     }
-    TombolKedua(stringResource(R.string.menu_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
+    TombolTambah(stringResource(R.string.menu_tambah), Modifier.padding(top = 8.dp).fillMaxWidth()) {
         menuBaru = IsianMenu(null, true, "", kelompokAwal(usaha.daftar), "")
     }
     LembarUntuk(menuBaru) { i -> LembarMenuBaru(i, usaha.daftar, { menuBaru = null }) { menuBaru = null } }
@@ -258,7 +258,7 @@ internal fun LangkahResep(usaha: Usaha, menu: Menu?, pesan: SnackbarHostState) {
     if (menu == null) {
         JudulLangkah(stringResource(R.string.setup_resep_pertama), stringResource(R.string.resep_ket))
         Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) { KosongMenu(true) }
-        TombolKedua(stringResource(R.string.menu_tambah), Modifier.padding(top = 12.dp).fillMaxWidth()) {
+        TombolTambah(stringResource(R.string.menu_tambah), Modifier.padding(top = 8.dp).fillMaxWidth()) {
             menuBaru = IsianMenu(null, true, "", kelompokAwal(daftar), "")
         }
     } else {

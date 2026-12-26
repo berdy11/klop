@@ -2,7 +2,6 @@ package app.kloply.layar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +21,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -60,6 +57,8 @@ import app.kloply.Kelompok
 import app.kloply.Kurang
 import app.kloply.MenuKurang
 import app.kloply.R
+import androidx.compose.ui.text.style.LineBreak
+import app.kloply.tema.BarisSaring
 import app.kloply.RaporKelompok
 import app.kloply.hariJualan
 import app.kloply.mesin.Dekat
@@ -172,10 +171,7 @@ fun LayarRapor(
         }
         LazyColumn(Modifier.weight(1f).pudarBawah(), gulir, PaddingValues(bottom = navigasi + 40.dp)) {
             item {
-                Row(
-                    Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()).padding(horizontal = s).selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
+                BarisSaring(Modifier.padding(top = 8.dp)) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
             }
             if (rentang != null) {
                 item { BilahRentang(rentang, hari, { dipilih = it }, { pilihRentang = true }, tepi.padding(top = 16.dp)) }
@@ -433,7 +429,7 @@ private fun BarisRapor(n: NilaiMenu, dekat: Dekat?, golongan: String?, onClick: 
                 }
             }
             val untung = stringResource(if (m.untung < 0) R.string.rapor_baris_rugi else R.string.rapor_baris, ribuan(m.terjual.roundToLong()), rupiah(abs(m.untung)))
-            Text(if (golongan == null) untung else "$golongan\n$untung", style = HurufKloply.kecil, color = w.teks3)
+            Text(if (golongan == null) untung else "$golongan\n$untung", style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks3)
         }
         Panah()
     }

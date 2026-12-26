@@ -110,6 +110,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.kloply.R
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.horizontalScroll
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -460,6 +465,25 @@ fun Modifier.pudarBawah(): Modifier = drawWithCache {
         drawRect(pudar, pita.topLeft, pita.size, blendMode = BlendMode.DstIn)
         drawIntoCanvas { it.restore() }
     }
+}
+
+/** Saringan sebaris yang bisa digeser. Tepi kanannya memudar selama masih ada pilihan di luar layar. */
+@Composable
+fun BarisSaring(modifier: Modifier = Modifier, isi: @Composable RowScope.() -> Unit) {
+    val gulir = rememberScrollState()
+    Row(
+        modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+            drawContent()
+            if (gulir.canScrollForward) {
+                val lebar = 40.dp.toPx()
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), size.width - lebar, size.width),
+                    Offset(size.width - lebar, 0f), Size(lebar, size.height), blendMode = BlendMode.DstIn,
+                )
+            }
+        }.horizontalScroll(gulir).padding(horizontal = sisi()).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), content = isi,
+    )
 }
 
 /** Pesan singkat dengan satu tombol, misalnya "Urungkan". Diletakkan di atas tombol, tidak pernah menutupinya. */

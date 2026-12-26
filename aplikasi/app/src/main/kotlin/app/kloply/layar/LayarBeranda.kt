@@ -570,7 +570,8 @@ private fun KartuBahan(b: BarisBahan, onBuka: () -> Unit) {
         ) {
             Text(
                 stringResource(R.string.beranda_lebih, jumlah(b.hasil.hilang, b.satuan)),
-                style = HurufKloply.kecil, color = w.teks2,
+                // 12 sp seperti di prototipe, supaya jumlah dan statusnya sebaris (butir 48).
+                style = HurufKloply.keterangan, color = w.teks2,
             )
             Pil(b.status)
         }

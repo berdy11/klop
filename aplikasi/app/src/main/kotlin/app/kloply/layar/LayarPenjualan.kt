@@ -1,7 +1,6 @@
 package app.kloply.layar
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
@@ -47,6 +45,8 @@ import app.kloply.IsianJual
 import app.kloply.Kelompok
 import app.kloply.Penjualan
 import app.kloply.R
+import app.kloply.tema.TombolTambah
+import app.kloply.tema.BarisSaring
 import app.kloply.Terjual
 import app.kloply.gabungkan
 import app.kloply.mesin.Rentang
@@ -195,7 +195,7 @@ fun LayarPenjualan(
                     ) { banyak += SEHALAMAN }
                 }
             }
-            if (!LokalKepala.current) TombolKedua(stringResource(R.string.menu_tambah), tepi.padding(top = 12.dp).fillMaxWidth()) {
+            if (!LokalKepala.current) TombolTambah(stringResource(R.string.menu_tambah), tepi.padding(top = 8.dp).fillMaxWidth()) {
                 pesan.currentSnackbarData?.dismiss()
                 menuBaru = IsianMenu(null, true, "", Kelompok.KOPI, "")
             }
@@ -272,10 +272,7 @@ private fun PilihTanggal(buku: BukuPenjualan, terpilih: Rentang, onPilih: (Renta
         // Isian yang ditunda lama tetap memakai tanggal aslinya.
         if (none { it.first == terpilih }) add(0, terpilih to tanggalRentang(terpilih))
     }
-    Row(
-        Modifier.padding(top = 20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = sisi()).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) { pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == terpilih, ringkas = true) { onPilih(r) } } }
+    BarisSaring(Modifier.padding(top = 20.dp)) { pilihan.forEach { (r, nama) -> ChipPilihan(nama, r == terpilih, ringkas = true) { onPilih(r) } } }
 }
 
 @Composable

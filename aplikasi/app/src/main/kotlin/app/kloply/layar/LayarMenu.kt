@@ -1,7 +1,6 @@
 package app.kloply.layar
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
@@ -45,6 +42,7 @@ import app.kloply.DaftarMenu
 import app.kloply.Kelompok
 import app.kloply.Menu
 import app.kloply.R
+import app.kloply.tema.BarisSaring
 import app.kloply.tema.TombolTambah
 import app.kloply.mesin.Modal
 import app.kloply.mesin.hitungUntung
@@ -154,10 +152,7 @@ fun LayarMenu(
             }
         }
         item {
-            Row(
-                Modifier.padding(top = 20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = s).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
+            BarisSaring(Modifier.padding(top = 20.dp)) { Kelompok.entries.forEach { k -> ChipPilihan(stringResource(k.nama), k == kelompok, ringkas = true) { onKelompok(k) } } }
         }
         if (daftar.menuContoh.isNotEmpty()) {
             item {
