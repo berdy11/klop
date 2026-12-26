@@ -36,4 +36,4 @@ Untuk laporan penjualan yang bentuknya tidak dikenali HP: file kasir, PDF, catat
 ## Menguji
 
 - `deno test --no-lock uji/`: tanpa AI sungguhan, dijalankan `usaha.yml`.
-- `ketepatan.yml` (dijalankan dengan tangan): 26 bentuk laporan buatan dibaca AI sungguhan lewat kode aplikasi. Butuh rahasia GitHub `KLOPLY_OPENAI_KUNCI`. Syarat lolosnya: tidak ada angka salah yang lewat tanpa ditandai, dan minimal 90% benar. Jalankan lagi setiap kali petunjuk atau modelnya berubah.
+- `ketepatan.yml` (dijalankan dengan tangan): 36 bentuk laporan buatan dibaca AI sungguhan lewat kode aplikasi. Butuh rahasia GitHub `KLOPLY_OPENAI_KUNCI`. Syarat lolosnya: tidak ada angka salah yang lewat tanpa ditandai, dan minimal 90% benar. Jalankan tiga kali setiap kali petunjuk atau modelnya berubah: jawaban AI bisa berbeda, dan satu putaran yang lolos belum membuktikan apa-apa. Satu putaran sekitar US$0,015. Setelah itu pasang ulang fungsinya.
