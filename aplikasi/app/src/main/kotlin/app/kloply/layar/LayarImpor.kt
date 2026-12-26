@@ -176,15 +176,15 @@ fun CaraCepatJual(onFile: () -> Unit, onFoto: () -> Unit, onTempel: () -> Unit, 
     val foto = stringResource(R.string.impor_dari_foto)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (hurufBesar()) {
-            TombolPilihan(file, Modifier.fillMaxWidth(), HurufKloply.kecil, onFile)
-            TombolPilihan(foto, Modifier.fillMaxWidth(), HurufKloply.kecil, onFoto)
+            TombolPilihan(file, Modifier.fillMaxWidth(), HurufKloply.kecil, onClick = onFile)
+            TombolPilihan(foto, Modifier.fillMaxWidth(), HurufKloply.kecil, onClick = onFoto)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TombolPilihan(file, Modifier.weight(1f), HurufKloply.kecil, onFile)
-                TombolPilihan(foto, Modifier.weight(1f), HurufKloply.kecil, onFoto)
+                TombolPilihan(file, Modifier.weight(1f), HurufKloply.kecil, onClick = onFile)
+                TombolPilihan(foto, Modifier.weight(1f), HurufKloply.kecil, onClick = onFoto)
             }
         }
-        TombolPilihan(stringResource(R.string.impor_dari_catatan), Modifier.fillMaxWidth(), HurufKloply.kecil, onTempel)
+        TombolPilihan(stringResource(R.string.impor_dari_catatan), Modifier.fillMaxWidth(), HurufKloply.kecil, onClick = onTempel)
     }
 }
 
@@ -717,7 +717,7 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
             val hanyaPilih = b.tebakan == null && LokalKepala.current
             val kanan = stringResource(if (b.tebakan == null) R.string.impor_menu_baru else R.string.impor_ya_cocok)
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TombolPilihan(kiri, Modifier.weight(1f), HurufKloply.kecil, onBuka)
+                TombolPilihan(kiri, Modifier.weight(1f), HurufKloply.kecil, onClick = onBuka)
                 if (!hanyaPilih) TombolPilihan(kanan, Modifier.weight(1f), HurufKloply.kecil) {
                     umpan(Bunyi.SIMPAN)
                     b.tebakan?.let(b::cocok) ?: b.baru()
@@ -725,7 +725,7 @@ private fun BarisCek(b: BarisImpor, cek: CekImpor, daftar: DaftarMenu, onBuka: (
             }
         } else if (b.angkaRagu && b.putusan != Putusan.ABAIKAN) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TombolPilihan(stringResource(if (b.tanpaAngka) R.string.impor_isi_angka else R.string.impor_betulkan), Modifier.weight(1f), HurufKloply.kecil, onBuka)
+                TombolPilihan(stringResource(if (b.tanpaAngka) R.string.impor_isi_angka else R.string.impor_betulkan), Modifier.weight(1f), HurufKloply.kecil, onClick = onBuka)
                 if (!b.tanpaAngka) TombolPilihan(stringResource(R.string.impor_sudah_benar), Modifier.weight(1f), HurufKloply.kecil) {
                     umpan(Bunyi.SIMPAN)
                     b.betul = b.porsi(cek.kembaliDibuat)

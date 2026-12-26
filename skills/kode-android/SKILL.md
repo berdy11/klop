@@ -29,6 +29,14 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 - Alur iPhone yang berstatus "cancelled" berarti tidak kebagian mesin; ulangi.
 - **Potret layar dilihat dengan mata** sebelum diserahkan: 320 dan 360 dp, gelap, dan huruf 200%.
 
+## Menyamakan dengan prototipe
+
+- Potret prototipe dan potret layar aplikasi disandingkan satu per satu, lalu dibandingkan juga angkanya: tiap potret punya `<nama>.txt` berisi letak, ukuran, ketebalan, tinggi baris, dan warna tiap tulisan. Mata sering melewatkan beda 400 dan 500.
+- **Huruf memakai satu berkas per ketebalan** (`res/font/inter_*`). Huruf variabel tampil tebal di Robolectric, tetapi rata tipis di sebagian HP.
+- Tinggi baris memakai `LineHeightStyle(Center, Trim.None)` di `gaya()` supaya sama dengan CSS. Kartu WhatsApp (`KartuWa.kt`) sengaja memakai bawaan lama, karena gambarnya sudah disetujui dan ukurannya tetap.
+- Nama baris yang membuka sesuatu, sakelar, dan tombol tulisan memakai `HurufKloply.label`; judul di dalam kartu memakai `judul`. Jangan memakai `isi` atau `kecil` untuk itu.
+- Kartu yang bergeser bisa berhenti di balik bilah tab, lalu ketukan di tes mengenai tab. Gulir ke tulisannya sendiri, atau panggil aksinya dengan `performSemanticsAction`.
+
 ## Git
 
 - Setelah commit, git kadang merapikan penyimpanannya sendiri di latar belakang. Perintah yang berjalan bersamaan bisa menulis "unknown object type". Tunggu sebentar, lalu pastikan dengan `git fsck --full`; jangan menghapus apa pun di `.git`.

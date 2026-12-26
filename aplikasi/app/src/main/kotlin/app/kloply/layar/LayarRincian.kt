@@ -501,7 +501,7 @@ private fun BarisBagian(warna: Color, arsir: Boolean, nama: String, keterangan: 
     }
 }
 
-
+@Composable
 private fun DaftarSebab(b: BarisBahan, l: Laporan, daftar: DaftarMenu, aksi: AksiRincian, onUji: (() -> Unit)?, onCatat: (JenisCatatan) -> Unit) {
     val r = b.rincian
     val kosong = l.sendiri?.hariKosong.orEmpty()

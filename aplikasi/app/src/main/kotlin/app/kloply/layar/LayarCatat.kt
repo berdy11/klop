@@ -311,7 +311,7 @@ fun LayarCatat(
             Column(tepi.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                 BarisAksi(
                     stringResource(R.string.impor_tertinggal), teksBanyak(R.plurals.impor_tertinggal_baris, perlu.size, ribuan(perlu.sumOf { it.jumlah })),
-                    ribuan(perlu.size), onCocok,
+                    perlu.size.toString(), onCocok,
                 )
             }
         }
