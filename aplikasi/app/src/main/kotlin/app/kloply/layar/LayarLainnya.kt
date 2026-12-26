@@ -164,7 +164,7 @@ fun LayarLainnya(
         item {
             Wadah(tepi.padding(top = 20.dp)) {
                 if (kepala) {
-                    BarisBuka(stringResource(R.string.kepala_cabangmu), stringResource(R.string.undang_sebut_cabang, setup.nama, cadangan?.namaKepala.orEmpty()), null)
+                    BarisBuka(stringResource(R.string.kepala_cabangmu), stringResource(R.string.undang_sebut_cabang, setup.nama, usaha.namaCabang(usaha.cabang)), null)
                 } else BarisBuka(stringResource(R.string.setup_nama), setup.nama.ifEmpty { stringResource(R.string.lain_belum) }) { buka(LembarLain.NAMA, setup.nama) }
                 if (akun != null) {
                     BarisBuka(

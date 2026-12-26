@@ -1308,12 +1308,17 @@
     <string name="tentang_lisensi">Dibuat dengan bantuan</string>
     <string name="tentang_buka">Buka teks lisensinya</string>
 
+    <!-- Menyamakan dua HP dan cabang -->
+    <string name="cadang_batas_cabang">Cabang baru belum dicadangkan karena jumlah cabangmu melebihi batas paket.</string>
+    <string name="cadang_cabang_dikunci">Ada catatan yang belum terkirim karena cabangnya di luar batas paket.</string>
+
     <!-- Undangan dan kepala cabang. Bahasa Inggrisnya di aplikasi/terjemahan_undangan_en.xml. -->
     <string name="kenal_undangan">Punya undangan cabang?</string>
     <string name="undang_buka_isi">Untuk kepala cabang yang diajak pemilik usaha</string>
     <string name="undang_masuk_judul">Masuk untuk membuka undangan</string>
     <string name="undang_masuk_isi">Catatanmu di cabang nanti tersimpan atas namamu. Setelah masuk, kamu bisa melihat siapa yang mengajak sebelum menerimanya.</string>
     <string name="undang_sebut_cabang">%1$s, cabang %2$s</string>
+    <string name="undang_sebut_kepala">%1$s, sebagai kepala cabang</string>
     <string name="undang_tempel_judul">Buka undangan cabang</string>
     <string name="undang_tempel_isi">Tempel pesan undangan dari pemilik usaha. Boleh seluruh pesannya.</string>
     <string name="undang_tempel">Tempel</string>
@@ -1352,9 +1357,8 @@
     <string name="undang_ganti_simpan">Simpan ke file dulu</string>
     <string name="undang_ganti_tombol">Terima dan ganti</string>
     <string name="undang_diterima">Kamu sekarang memegang cabang %1$s</string>
-    <string name="undang_dilepas_judul">Cabang %1$s sudah tidak terhubung</string>
-    <string name="undang_dilepas_isi">Akun di HP ini tidak lagi memegang cabang %1$s di %2$s, jadi salinan catatannya dihapus dari HP ini. Catatan yang sudah terkirim tetap ada di pemilik usaha.</string>
-    <string name="undang_dilepas_hilang">%1$d catatan terakhir belum sempat terkirim dan ikut terhapus.</string>
+    <string name="undang_dilepas_judul">Cabangmu sudah tidak terhubung</string>
+    <string name="undang_dilepas_isi">Akun di HP ini tidak lagi memegang cabang di %1$s, jadi salinan catatannya dihapus dari HP ini. Catatan yang sudah terkirim tetap ada di pemilik usaha. Yang belum sempat terkirim ikut terhapus.</string>
     <string name="undang_dilepas_salah">Kalau ini keliru, minta undangan baru ke pemilik usaha.</string>
 
     <string name="kepala_judul">Kepala cabang</string>

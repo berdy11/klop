@@ -26,8 +26,11 @@ data class IsiUndangan(
     /** Nama panggilan yang ditulis pemilik. */
     val panggilan: String,
     /** Terisi bila akunnya sudah menjadi kepala cabang, misalnya jawaban server yang lalu tidak pernah sampai. */
-    val sudah: CadanganAda? = null,
+    val sudah: CabangDipegang? = null,
 )
+
+/** Cabang di usaha orang lain yang dipegang akun ini. Kedua id-nya id di server. */
+data class CabangDipegang(val id: String, val usaha: String, val cabang: String, val namaCabang: String)
 
 data class KepalaCabang(val orang: String, val panggilan: String, val masuk: Instant)
 
@@ -72,25 +75,20 @@ private fun Jawaban.teks(): String? = try { if (beres) JSONTokener(isi).nextValu
 
 private fun waktuServer(teks: String?): Instant? = try { teks?.let { OffsetDateTime.parse(it).toInstant() } } catch (_: DateTimeException) { null }
 
-/** Cabang di usaha orang lain yang dipegang akun ini, dari yang terakhir diterima. [gagal] terisi bila belum terbaca. */
-internal class Dipegang(val isi: List<CadanganAda>, val gagal: Jawaban? = null)
+/** Yang dipegang akun ini, dari yang terakhir diterima. [gagal] terisi bila belum terbaca. */
+private class Dipegang(val isi: List<CabangDipegang>, val gagal: Jawaban? = null)
 
-internal suspend fun Akun.cabangDipegang(): Dipegang {
+private suspend fun Akun.cabangDipegang(): Dipegang {
     val j = panggil("GET", "/rest/v1/anggota?select=usaha_id,cabang_id&orang=eq.$orang&order=masuk.desc")
     val saya = j.larik() ?: return Dipegang(emptyList(), j)
-    if (saya.isEmpty()) return Dipegang(emptyList())
-    suspend fun nama(tabel: String, kolom: String): Pair<Map<String, String>?, Jawaban> {
-        val n = panggil("GET", "/rest/v1/$tabel?select=id,nama&id=in.(${saya.joinToString(",") { it.getString(kolom) }})")
-        return n.larik()?.associate { it.getString("id") to it.getString("nama") } to n
-    }
-    val (usaha, j1) = nama("usaha", "usaha_id")
-    if (usaha == null) return Dipegang(emptyList(), j1)
-    val (cabang, j2) = nama("cabang", "cabang_id")
-    if (cabang == null) return Dipegang(emptyList(), j2)
     return Dipegang(
-        saya.mapNotNull { a ->
-            val namaUsaha = usaha[a.getString("usaha_id")] ?: return@mapNotNull null
-            CadanganAda(a.getString("usaha_id"), namaUsaha, null, a.getString("cabang_id"), cabang[a.getString("cabang_id")].orEmpty())
+        saya.map { a ->
+            val (id, cabang) = a.getString("usaha_id") to a.getString("cabang_id")
+            val u = panggil("GET", "/rest/v1/usaha?select=nama&id=eq.$id")
+            val c = panggil("GET", "/rest/v1/cabang?select=id,nama&usaha_id=eq.$id")
+            val usaha = u.larik()?.firstOrNull() ?: return Dipegang(emptyList(), u)
+            val nama = (c.larik() ?: return Dipegang(emptyList(), c)).find { it.getString("id") == cabang }?.getString("nama")
+            CabangDipegang(id, usaha.getString("nama"), cabang, nama.orEmpty())
         },
     )
 }
@@ -105,7 +103,7 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
     // ---------- Pemilik ----------
 
     /** Yang masih berlaku untuk cabang ini. */
-    fun menunggu(cabang: String): UndanganKeluar? = keluar[cabang]?.takeIf { it.usaha == cadangan.tempat && cadangan.jam() < it.sampai }
+    fun menunggu(cabang: String): UndanganKeluar? = keluar[cabang]?.takeIf { it.usaha == cadangan.usahaId && cadangan.jam() < it.sampai }
 
     private fun ingat(cabang: String, u: UndanganKeluar?) {
         keluar = if (u == null) keluar - cabang else keluar + (cabang to u)
@@ -116,27 +114,28 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
         )
     }
 
-    private fun tempat(cabang: String) = JSONObject().put("usaha", cadangan.tempat).put("cabang", cadangan.idServer(cabang))
+    private fun tempat(usaha: String, cabang: String) = JSONObject().put("usaha", usaha).put("cabang", cadangan.idServer(cabang))
 
     /** Undangan baru untuk [cabang]; yang lama untuk cabang yang sama tidak berlaku lagi. Null berarti berhasil. */
     suspend fun buat(cabang: String, panggilan: String): Int? {
-        val usaha = cadangan.tempat ?: return if (akun.masuk) R.string.undang_belum_siap else R.string.ganggu_sesi
+        val usaha = cadangan.usahaId ?: return if (akun.masuk) R.string.undang_belum_siap else R.string.ganggu_sesi
         val kode = SandiLink.baru()
-        val j = akun.panggil("POST", "/rest/v1/rpc/undangan_buat", tempat(cabang).put("panggilan", panggilan).put("kode", kode).toString())
+        val j = akun.panggil("POST", "/rest/v1/rpc/undangan_buat", tempat(usaha, cabang).put("panggilan", panggilan).put("kode", kode).toString())
         j.sebab()?.let { return it }
         ingat(cabang, UndanganKeluar(usaha, kode, panggilan, waktuServer(j.teks()) ?: return R.string.ganggu_server))
         return null
     }
 
     suspend fun batalkan(cabang: String): Int? {
-        akun.panggil("POST", "/rest/v1/rpc/undangan_batal", tempat(cabang).toString()).sebab()?.let { return it }
+        val usaha = cadangan.usahaId ?: return R.string.ganggu_sesi
+        akun.panggil("POST", "/rest/v1/rpc/undangan_batal", tempat(usaha, cabang).toString()).sebab()?.let { return it }
         ingat(cabang, null)
         return null
     }
 
     /** Kepala cabang ini sekarang. Undangan yang sudah diterima tidak menunggu lagi. */
     suspend fun kepala(cabang: String): Hasil<List<KepalaCabang>> {
-        val usaha = cadangan.tempat ?: return Hasil.Gagal(R.string.undang_belum_siap)
+        val usaha = cadangan.usahaId ?: return Hasil.Gagal(R.string.undang_belum_siap)
         val j = akun.panggil(
             "GET", "/rest/v1/anggota?select=orang,panggilan,masuk&usaha_id=eq.$usaha&cabang_id=eq.${cadangan.idServer(cabang)}&order=masuk",
         )
@@ -149,7 +148,7 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
 
     /** Catatannya tetap ada; salinan di HP-nya dihapus saat HP itu tersambung. */
     suspend fun keluarkan(orang: String): Int? =
-        akun.panggil("POST", "/rest/v1/rpc/anggota_keluar", JSONObject().put("usaha", cadangan.tempat).put("orang", orang).toString()).sebab()
+        akun.panggil("POST", "/rest/v1/rpc/anggota_keluar", JSONObject().put("usaha", cadangan.usahaId).put("orang", orang).toString()).sebab()
 
     // ---------- Calon kepala cabang ----------
 
@@ -162,19 +161,19 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
         return when {
             dipegang.gagal != null -> Hasil.Gagal(dipegang.gagal.sebab() ?: R.string.ganggu_server)
             dipegang.isi.isEmpty() -> Hasil.Gagal(R.string.undang_lewat)
-            else -> dipegang.isi.first().let { Hasil.Ada(IsiUndangan(it.nama, it.namaCabang.orEmpty(), "", it)) }
+            else -> dipegang.isi.first().let { Hasil.Ada(IsiUndangan(it.usaha, it.namaCabang, "", it)) }
         }
     }
 
-    /** Menerima undangan. Catatannya baru diambil oleh [Cadangan.kembalikan]. */
-    suspend fun terima(kode: String, u: IsiUndangan): Hasil<CadanganAda> {
+    /** Menerima undangan. Catatannya baru diambil oleh [Cadangan.sambungAnggota]. */
+    suspend fun terima(kode: String, u: IsiUndangan): Hasil<CabangDipegang> {
         u.sudah?.let { return Hasil.Ada(it) }
         val j = akun.panggil("POST", "/rest/v1/rpc/undangan_terima", JSONObject().put("kode", kode).toString())
         val salah = j.sebab()
         if (salah != null && salah != R.string.undang_lewat) return Hasil.Gagal(salah)
         val dipegang = akun.cabangDipegang()
         // Undangannya sudah terpakai, dan jawaban server sebelumnya bisa saja tidak pernah sampai ke HP ini.
-        val ada = dipegang.isi.find { if (salah == null) it.id == j.teks() else it.nama == u.usaha && it.namaCabang == u.cabang }
+        val ada = dipegang.isi.find { if (salah == null) it.id == j.teks() else it.usaha == u.usaha && it.namaCabang == u.cabang }
         return if (ada != null) Hasil.Ada(ada) else Hasil.Gagal(salah ?: dipegang.gagal?.sebab() ?: R.string.ganggu_server)
     }
 

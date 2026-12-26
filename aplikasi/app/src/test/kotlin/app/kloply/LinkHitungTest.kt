@@ -509,13 +509,16 @@ class LinkHitungTest {
         aturan.terbaca("setuju-dua")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-dua.png")
         ketuk("Dimas")
+        // Masing-masing menghitung sebagian: angkanya dijumlahkan.
+        ketuk("Dijumlah: 16\u00A0botol")
         ketuk("Rina: 9\u00A0botol")
+        ketuk("Dijumlah: 16\u00A0botol")
         aturan.terbaca("setuju-dua-dipilih")
         aturan.onRoot().captureRoboImage("build/tangkapan/setuju-dua-dipilih.png")
         ketuk("Setujui hitungan")
         aturan.waitForIdle()
         val h = u.riwayat.terakhir!!
-        assertEquals(listOf(6.0, 9.0), listOf(0, 4).map { i -> h.isi.single { it.bahanId == bahan[i].id }.jumlah })
+        assertEquals(listOf(6.0, 16.0), listOf(0, 4).map { i -> h.isi.single { it.bahanId == bahan[i].id }.jumlah })
         assertEquals(bahan.size, h.isi.size)
         aturan.onNodeWithText("Hitungan Dimas dan Rina disetujui").assertIsDisplayed()
     }

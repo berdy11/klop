@@ -28,12 +28,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.kloply.CabangDipegang
 import app.kloply.Cadangan
-import app.kloply.CadanganAda
 import app.kloply.Hasil
 import app.kloply.IsiUndangan
+import app.kloply.Peran
 import app.kloply.R
-import app.kloply.SalinanDilepas
 import app.kloply.Undangan
 import app.kloply.Usaha
 import app.kloply.ambilUndangan
@@ -153,7 +153,7 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
     var proses by remember { mutableStateOf<Proses?>(null) }
     var gagal by remember { mutableStateOf<Int?>(null) }
     // Sudah diterima server, tetapi catatannya belum terambil.
-    var diterima by remember(kode) { mutableStateOf<CadanganAda?>(null) }
+    var diterima by remember(kode) { mutableStateOf<CabangDipegang?>(null) }
     var mengganti by rememberSaveable { mutableStateOf(false) }
     var mengekspor by rememberSaveable { mutableStateOf(false) }
     val berisi = remember { usaha.untukCadangan().milikSendiri }
@@ -169,10 +169,12 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
     }
     LaunchedEffect(kode) { lihat() }
 
+    /** Cabangnya memang sudah terbuka di HP ini. */
+    fun sudahTerbuka(u: IsiUndangan) = u.sudah != null && u.sudah.id == cadangan.usahaId && cadangan.cabangKu?.let(cadangan::idServer) == u.sudah.cabang
+
     fun terima(u: IsiUndangan) {
         if (proses != null) return
-        // Cabangnya memang sudah terbuka di HP ini.
-        if (u.sudah != null && u.sudah.id == cadangan.tempat && u.sudah.cabang == cadangan.kepala) return onTutup()
+        if (sudahTerbuka(u)) return onTutup()
         proses = Proses.TERIMA
         gagal = null
         lingkup.launch {
@@ -181,7 +183,7 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
                 is Hasil.Ada -> {
                     diterima = h.isi
                     // Bila berhasil, semua layar dibangun ulang dan layar ini ikut hilang.
-                    if (cadangan.kembalikan(h.isi) != null) gagal = R.string.undang_ambil_gagal else umpan(Bunyi.SETUJUI)
+                    if (cadangan.sambungAnggota(h.isi.id) != null) gagal = R.string.undang_ambil_gagal else umpan(Bunyi.SETUJUI)
                 }
             }
             if (gagal != null) umpan(Bunyi.SALAH)
@@ -218,8 +220,7 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
                 },
                 Modifier.fillMaxWidth(), proses = proses != null,
             ) {
-                val terbuka = u.sudah != null && u.sudah.id == cadangan.tempat && u.sudah.cabang == cadangan.kepala
-                if (berisi && diterima == null && !terbuka) mengganti = true else terima(u)
+                if (berisi && diterima == null && !sudahTerbuka(u)) mengganti = true else terima(u)
             }
             TombolKedua(stringResource(R.string.undang_nanti), Modifier.fillMaxWidth(), aktif = proses == null, onClick = onTutup)
         },
@@ -256,7 +257,7 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
                 TombolKedua(stringResource(R.string.umum_batal), Modifier.fillMaxWidth()) { mengganti = false }
             },
         ) {
-            val aman = cadangan.kepala == null && cadangan.terakhir != null && cadangan.tertunda == 0
+            val aman = cadangan.peran == Peran.PEMILIK && cadangan.terakhir != null && cadangan.tertunda == 0
             Text(
                 stringResource(if (aman) R.string.undang_ganti_aman else R.string.undang_ganti_belum), Modifier.padding(top = 16.dp),
                 style = HurufKloply.kecil, color = w.teks,
@@ -267,12 +268,11 @@ private fun TerimaUndangan(usaha: Usaha, cadangan: Cadangan, undangan: Undangan,
     LembarBila(mengekspor) { LembarEkspor(usaha, { mengekspor = false }) { mengekspor = false } }
 }
 
-/** Salinan catatan cabang sudah dihapus dari HP ini. Tampil sampai ditutup, juga setelah aplikasinya dibuka lagi. */
+/** Salinan catatan cabang di usaha [nama] sudah dihapus dari HP ini. */
 @Composable
-internal fun LembarDilepas(s: SalinanDilepas, onTutup: () -> Unit) = Lembar(
-    stringResource(R.string.undang_dilepas_judul, s.cabang), stringResource(R.string.undang_dilepas_isi, s.cabang, s.usaha), onTutup,
+internal fun LembarDilepas(nama: String, onTutup: () -> Unit) = Lembar(
+    stringResource(R.string.undang_dilepas_judul), stringResource(R.string.undang_dilepas_isi, nama), onTutup,
     kaki = { TombolUtama(stringResource(R.string.umum_tutup), Modifier.fillMaxWidth(), onClick = onTutup) },
 ) {
-    if (s.hilang > 0) Text(stringResource(R.string.undang_dilepas_hilang, s.hilang), Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = Kloply.warna.teks)
     Text(stringResource(R.string.undang_dilepas_salah), Modifier.padding(top = 12.dp), style = HurufKloply.kecil, color = Kloply.warna.teks2)
 }

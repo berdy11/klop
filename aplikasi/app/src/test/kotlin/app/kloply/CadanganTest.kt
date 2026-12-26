@@ -3,12 +3,16 @@ package app.kloply
 import app.kloply.mesin.Rentang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
 import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
 import java.net.ServerSocket
 import java.time.Instant
 import java.time.LocalDate
@@ -26,9 +30,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Satu HP: isi, akun, dan cadangannya dibaca dari simpanan yang sama seperti di aplikasi. */
-internal class Hp(server: Sambungan) {
-    private val konteks = RuntimeEnvironment.getApplication()
+/** Simpanan yang terpisah untuk tiap HP di dalam satu pengujian. */
+internal class KonteksHp(asal: Context, private val nama: String) : ContextWrapper(asal) {
+    override fun getDatabasePath(name: String): File = super.getDatabasePath(nama + name)
+    override fun deleteDatabase(name: String): Boolean = super.deleteDatabase(nama + name)
+    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = super.getSharedPreferences(nama + name, mode)
+    override fun deleteSharedPreferences(name: String): Boolean = super.deleteSharedPreferences(nama + name)
+}
+
+/** Satu HP: isi, akun, dan cadangannya dibaca dari simpanan yang sama seperti di aplikasi. [nama] membedakan HP di pengujian yang sama. */
+internal class Hp(server: Sambungan, nama: String = "") {
+    val konteks: Context = RuntimeEnvironment.getApplication().let { if (nama.isEmpty()) it else KonteksHp(it, nama) }
     private val zona = ZoneId.of("Asia/Makassar")
 
     // Jumat 18 Des 2026, 21.30 WITA.
@@ -38,15 +50,19 @@ internal class Hp(server: Sambungan) {
     val cadangan = Cadangan(
         Akun(server, DrafHp(konteks, "akun")) { kini }, DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
         latar = Dispatchers.Unconfined, jam = { kini },
+        kosongkanDraf = { listOf("draf_penjualan", "hitungan").forEach { DrafHp(konteks, it).tulis(emptyMap()) } },
     )
 
-    fun usaha(): Usaha {
-        val buku = BukuCatatan(basis) { kini }
-        val jual = BukuPenjualan(basis, DrafHp(konteks), zona) { kini }
+    fun usaha(cabang: String = Cabang.PERTAMA): Usaha {
+        val buku = BukuCatatan(basis, cabang) { kini }
+        val jual = BukuPenjualan(basis, DrafHp(konteks), zona, cabang) { kini }
         val daftar = DaftarMenu(basis, buku, jual::pernah)
         val setup = SetupAwal(DrafHp(konteks, "setup"))
-        val riwayat = BukuHitungan(basis, zona, { setup.jam }) { kini }
-        return Usaha(HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan)
+        val riwayat = BukuHitungan(basis, zona, { setup.jam }, cabang) { kini }
+        return Usaha(
+            HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, setelan, cadangan,
+            tambahan = BukuTambahan(basis, cabang) { kini },
+        )
     }
 
     /** Usaha yang sudah berjalan: satu belanja, satu bahan terbuang, satu penjualan, dan satu hitungan. */
@@ -81,7 +97,9 @@ internal class Hp(server: Sambungan) {
 /** PostgREST dan SQL sungguhan dari server/usaha/, dijalankan .github/workflows/usaha.yml. Masuknya ditiru dengan tanda buatan sendiri. */
 private class ServerUji(alamat: String) : Sambungan {
     private val http = SambunganHttp(alamat, "uji")
-    private val orang = UUID.randomUUID().toString()
+
+    /** Akun yang dipakai untuk masuk berikutnya. */
+    var orang = UUID.randomUUID().toString()
 
     override suspend fun minta(metode: String, jalur: String, isi: String?, token: String?): Jawaban {
         if (jalur.startsWith("/rest/v1/")) return http.minta(metode, jalur.removePrefix("/rest/v1"), isi, token)
@@ -164,6 +182,73 @@ class CadanganTest {
         val alamat = System.getenv("KLOPLY_UJI_SERVER")
         assumeTrue("Hanya dijalankan oleh usaha.yml", !alamat.isNullOrEmpty())
         pindahHp(ServerUji(alamat!!))
+    }
+
+    /** Aturan akses dan nomor urutnya milik server sungguhan; ragam bentroknya diuji di [SinkronTest]. */
+    @Test fun duaHpDanKepalaCabangLewatPostgrestSungguhan() = runBlocking {
+        val alamat = System.getenv("KLOPLY_UJI_SERVER")
+        assumeTrue("Hanya dijalankan oleh usaha.yml", !alamat.isNullOrEmpty())
+        val server = ServerUji(alamat!!)
+        fun isi(u: Usaha) = u.untukCadangan().butir().associate { it.kunci to it.data.toString() }.toSortedMap()
+        val a = Hp(server, "pa")
+        val ua = a.berisi()
+        val b = Hp(server, "pb")
+        a.masuk()
+        a.cadangan.samakan(ua)
+        assertEquals(KeadaanCadangan.BERES, a.cadangan.keadaan)
+        b.masuk()
+        assertEquals(HasilSambung.DIKEMBALIKAN, b.cadangan.setelahMasuk(b.usaha().untukCadangan()))
+        val ub = b.usaha()
+        assertEquals(0, susun(ub.untukCadangan(), b.basis.bacaTanda(), "hp", b.kini).size)
+
+        val cabang = UUID.randomUUID().toString()
+        ua.tambahan.simpan(Cabang(Cabang.PERTAMA, a.kini, "Dago"))
+        ua.tambahan.simpan(Cabang(cabang, a.kini, "Antapani"))
+        a.usaha(cabang).buku.tambah(JenisCatatan.BELANJA, "Gula aren cair", 2.0, "botol", 58_000)
+        val ua2 = a.usaha()
+        ua2.setup.nama = "Kedai Senja"
+        ub.setelan.batasRp = 50_000
+        ub.buku.hapus(ub.buku.isi.first { it.jenis == JenisCatatan.BASI })
+        repeat(3) { a.cadangan.samakan(ua2); b.cadangan.samakan(ub) }
+        listOf(a, b).forEach { assertEquals(KeadaanCadangan.BERES, it.cadangan.keadaan) }
+        assertEquals(isi(ua2), isi(ub))
+        assertEquals("Kedai Senja" to 50_000L, ua2.setup.nama to ua2.setelan.batasRp)
+
+        val usaha = a.cadangan.usahaId!!
+        val kode = "k".repeat(24) + UUID.randomUUID().toString().take(8)
+        suspend fun Hp.rpc(nama: String, vararg x: Pair<String, String>) =
+            cadangan.akun.panggil("POST", "/rest/v1/rpc/$nama", JSONObject(x.toMap()).toString()).also { assertTrue(it.beres, "$nama: $it") }
+        a.rpc("undangan_buat", "usaha" to usaha, "cabang" to a.cadangan.idServer(cabang), "panggilan" to "Rina", "kode" to kode)
+        server.orang = UUID.randomUUID().toString()
+        val k = Hp(server, "pk")
+        k.masuk()
+        k.rpc("undangan_terima", "kode" to kode)
+        assertNull(k.cadangan.sambungAnggota(usaha))
+        assertEquals(cabang, k.cadangan.cabangKu)
+        val uk = k.usaha(cabang)
+        assertEquals(listOf(2.0), uk.buku.semua.map { it.jumlah })
+        assertTrue(uk.daftar.semuaMenu.isNotEmpty() && uk.daftar.semuaMenu.all { it.hargaJual == null })
+        val beli = uk.buku.tambah(JenisCatatan.BELANJA, "Gula aren cair", 5.0, "botol", 58_000)
+        uk.tambahan.simpan(CatatanTim("tk", k.kini, uk.daftar.bahan.first().id, "Simpan di rak", cabang = cabang))
+        k.cadangan.samakan(uk)
+        assertEquals(KeadaanCadangan.BERES, k.cadangan.keadaan)
+        a.cadangan.samakan(ua2)
+        assertTrue(beli in ua2.buku.semua)
+        assertTrue(ua2.tambahan.semua.any { it.kunci == "tim:tk" })
+
+        a.rpc("anggota_keluar", "usaha" to usaha, "orang" to server.orang)
+        k.cadangan.samakan(uk)
+        assertEquals("Kedai Senja", k.cadangan.dikeluarkan)
+        assertTrue(k.usaha().daftar.semuaMenu.isEmpty())
+
+        // Ditutup setelah catatannya sampai, dan tidak menghentikan cabang lain.
+        ua2.tambahan.simpan(ua2.semuaCabang.first { it.id == cabang }.copy(ditutup = a.kini))
+        a.kini = a.kini.plusSeconds(61)
+        a.cadangan.samakan(ua2)
+        assertEquals(KeadaanCadangan.BERES, a.cadangan.keadaan)
+        b.cadangan.samakan(ub)
+        assertEquals(isi(ua2), isi(ub))
+        listOf(a, b, k).forEach { it.tinggalkan() }
     }
 
     @Test fun jawabanYangHilangTidakMembuatCatatanDobel() = runBlocking {

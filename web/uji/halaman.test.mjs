@@ -71,6 +71,57 @@ test('setiap alamat kartu punya gambarnya sendiri', async () => {
   }
 });
 
+// Selama tanggalnya kosong, halamannya belum terbit; tesnya tetap memeriksa isinya dengan tanggal contoh.
+async function rakitNaskah() {
+  await mkdir('potret', { recursive: true });
+  const isi = await readFile(new URL('../identitas.properties', import.meta.url), 'utf8');
+  await writeFile('potret/identitas', isi.replace(/^berlaku=[ \t]*\r?$/m, 'berlaku=1 Januari 2027'));
+  execFileSync('sh', ['../rakit.sh'], { env: { ...process.env, KLOPLY_SERVER_KUNCI: 'sb_publishable_uji', IDENTITAS: 'uji/potret/identitas' } });
+}
+
+test('identitas yang tersimpan lengkap, dan sama di kedua bahasa', async () => {
+  await rakitNaskah();
+  for (const n of ['privacy', 'terms']) {
+    const isi = await readFile(new URL(`../keluar/${n}.html`, import.meta.url), 'utf8');
+    assert.ok(!isi.includes('__'), n);
+    const [id, en] = isi.split('<article id="en"');
+    // Bagian, daftar, dan alineanya berpasangan, supaya tidak ada yang hanya ditulis di satu bahasa.
+    const susunan = x => (x.match(/<(h1|h2|li|p)\b/g) ?? []).join();
+    assert.equal(susunan(id), susunan(en), n);
+    assert.ok(!/href="[^"]*#en"/.test(id.replace(/<a class="ganti"[^>]*>/, '')) && !/href="[^"]*#id"/.test(en.replace(/<a class="ganti"[^>]*>/, '')), n);
+  }
+});
+
+test('tidak ada tautan mati di halaman kebijakan', async () => {
+  await rakitNaskah();
+  const konteks = await browser.newContext();
+  let banyak = 0;
+  for (const n of ['privacy', 'terms', 'delete-account']) for (const bahasa of ['id', 'en']) {
+    const h = await buka(`${situs.alamat}${n}#${bahasa}`, konteks);
+    // Tautan pertama bisa milik bahasa yang disembunyikan, jadi cukup ada.
+    await h.waitForSelector('a', { state: 'attached' });
+    const tautan = await h.$$eval('a', a => a.map(x => ({ tulis: x.getAttribute('href'), penuh: x.href })));
+    for (const { tulis, penuh } of tautan) {
+      banyak++;
+      // Alamat emailnya baru diisi rakit.sh, jadi diperiksa di hasil rakitannya, di bawah.
+      if (tulis.startsWith('mailto:')) continue;
+      const u = new URL(penuh);
+      assert.equal(u.origin + '/', situs.alamat, `${n}: ${tulis}`);
+      const nama = u.pathname.slice(1);
+      const isi = await readFile(new URL(`../keluar/${nama}.html`, import.meta.url), 'utf8');
+      // Halaman hapus akun ditulis oleh hapus.js, dan memilih bahasanya dari # yang sama.
+      if (u.hash) assert.ok(nama === 'delete-account' ? /^#(id|en)$/.test(u.hash) : isi.includes(`id="${u.hash.slice(1)}"`), `${n}: ${tulis}`);
+    }
+    await h.close();
+  }
+  await konteks.close();
+  for (const n of ['privacy', 'terms', 'delete-account']) {
+    const surat = [...(await readFile(new URL(`../keluar/${n}.html`, import.meta.url), 'utf8')).matchAll(/mailto:([^"]*)/g)].map(m => m[1]);
+    assert.ok(surat.length > 0 && surat.every(x => /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(x)), n);
+  }
+  assert.ok(banyak >= 18, String(banyak));
+});
+
 test('kebijakan privasi hanya terbit dengan nama pengembang dan kontak', async () => {
   const rakit = async isi => {
     await writeFile('potret/identitas', isi);
@@ -79,21 +130,27 @@ test('kebijakan privasi hanya terbit dengan nama pengembang dan kontak', async (
   };
   await mkdir('potret', { recursive: true });
   const naskah = ['privacy.html', 'terms.html', 'delete-account.html'];
+  const baca = n => readFile(new URL('../keluar/' + n, import.meta.url), 'utf8');
   const kosong = await rakit('pengembang=\nkontak=a@b.c\nberlaku=\n');
-  for (const n of [...naskah, 'hapus.js']) assert.ok(!kosong.includes(n), n);
-  const lengkap = await rakit('pengembang=Uji & <b>Coba</b> | \\1\r\nkontak=uji@contoh.com\r\nberlaku=1 Januari 2027\r\n');
+  for (const n of [...naskah, 'hapus.js', 'bahasa.js']) assert.ok(!kosong.includes(n), n);
+  const lengkap = await rakit('pengembang=Uji & <b>Coba</b> | \\1\r\nbadan=PT Uji Coba\r\nkontak=uji@contoh.com\r\nberlaku=1 Januari 2027\r\n');
+  for (const n of ['hapus.js', 'bahasa.js']) assert.ok(lengkap.includes(n), n);
   for (const n of naskah) {
     assert.ok(lengkap.includes(n), n);
-    const isi = await readFile(new URL('../keluar/' + n, import.meta.url), 'utf8');
+    const isi = await baca(n);
     assert.ok(!isi.includes('__'), n);
     assert.ok(isi.includes('uji@contoh.com') && isi.includes('Kloply'), n);
-    if (n !== 'delete-account.html') assert.ok(isi.includes('Uji &amp; &lt;b>Coba&lt;/b> | \\1') && isi.includes('1 Januari 2027'), n);
+    assert.ok(isi.includes('Uji &amp; &lt;b>Coba&lt;/b> | \\1'), n);
+    if (n !== 'delete-account.html') assert.ok(isi.includes('PT Uji Coba') && isi.includes('sejak 1 Januari 2027<') && isi.includes('since 1 January 2027<'), n);
   }
+  // Pengembang perorangan tidak punya nama badan.
+  await rakit('pengembang=Budi\nkontak=uji@contoh.com\nberlaku=1 April 2027\n');
+  assert.ok((await baca('privacy.html')).includes('dikelola oleh Budi, dengan nama pengembang Budi'));
 });
 
 /** Server akun palsu: yang dicatat hanya jalur dan isinya. */
-async function halamanHapus(jawab) {
-  const konteks = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+async function halamanHapus(jawab, locale = 'id-ID') {
+  const konteks = await browser.newContext({ locale, viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
   const kiriman = [];
   await konteks.route(server.alamat + '/**', r => {
     const jalur = r.request().url().slice(server.alamat.length);
@@ -132,6 +189,30 @@ test('hapus akun lewat halaman web, tanpa aplikasi', async () => {
   assert.deepEqual(h.galat, []);
 });
 
+test('hapus akun dalam bahasa Inggris, dan bahasanya bisa diganti di tengah jalan', async () => {
+  const { h, kiriman } = await halamanHapus(j => j.endsWith('/verify') ? [200, { access_token: 'tanda' }] : j.endsWith('akun_hapus') ? [204, null] : null, 'en-US');
+  await h.judul('Delete your Kloply account');
+  await h.screenshot({ path: 'potret/hapus-akun-en.png', fullPage: true });
+  await h.getByLabel('Your account email').fill('uji@contoh.com');
+  await h.getByRole('link', { name: 'Baca dalam bahasa Indonesia' }).click();
+  await h.judul('Hapus akun Kloply');
+  assert.equal(await h.getByLabel('Email akunmu').inputValue(), 'uji@contoh.com');
+  assert.equal(await h.title(), 'Hapus akun · Kloply');
+  await h.getByRole('link', { name: 'Read in English' }).click();
+  await h.tekan('Send code');
+  await h.judul('Enter the code');
+  await h.getByLabel('Code').fill('123456');
+  await h.tekan('Continue');
+  await h.judul('Delete the account uji@contoh.com?');
+  await h.getByRole('link', { name: 'Baca dalam bahasa Indonesia' }).click();
+  await h.judul('Hapus akun uji@contoh.com?');
+  assert.ok(!kiriman.some(k => k.jalur.includes('akun_hapus')));
+  await h.tekan('Hapus akun');
+  await h.judul('Akunmu sudah dihapus');
+  assert.equal(kiriman.filter(k => k.jalur.includes('akun_hapus')).length, 1);
+  assert.deepEqual(h.galat, []);
+});
+
 test('hapus akun: batal, email tidak dikenal, kode salah, dan tanpa sinyal', async () => {
   let galat = [422, { error_code: 'otp_disabled' }];
   const { h, kiriman } = await halamanHapus(j => j.endsWith('/logout?scope=local') ? [204, null] : galat ?? (j.endsWith('/verify') ? [200, { access_token: 'tanda' }] : null));
@@ -166,15 +247,31 @@ test('hapus akun: batal, email tidak dikenal, kode salah, dan tanpa sinyal', asy
   assert.ok(!b.kiriman.some(k => k.jalur.includes('akun_hapus')));
 });
 
-test('kebijakan privasi dan syarat terbaca di layar kecil', async () => {
-  const konteks = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
-  for (const [n, judul] of [['privacy', 'Kebijakan privasi Kloply'], ['terms', 'Syarat pemakaian Kloply']]) {
-    const h = await buka(situs.alamat + n, konteks);
-    await h.judul(judul);
-    assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' melebar ke samping');
-    await h.screenshot({ path: `potret/${n}.png`, fullPage: true });
-    assert.deepEqual(h.galat, []);
+test('kebijakan privasi dan syarat terbaca di layar kecil, dalam bahasa browsernya', async () => {
+  const JUDUL = { privacy: { id: 'Kebijakan privasi Kloply', en: 'Kloply privacy policy' }, terms: { id: 'Syarat pemakaian Kloply', en: 'Kloply terms of use' } };
+  for (const [locale, bahasa, lain, pindah] of [['id-ID', 'id', 'en', 'Read in English'], ['fr-FR', 'en', 'id', 'Baca dalam bahasa Indonesia']]) {
+    const konteks = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, locale });
+    for (const [n, judul] of Object.entries(JUDUL)) {
+      const h = await buka(situs.alamat + n, konteks);
+      await h.judul(judul[bahasa]);
+      assert.equal(await h.getByRole('heading', { level: 1 }).count(), 1, 'hanya satu bahasa yang tampil');
+      assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + ' melebar ke samping');
+      await h.screenshot({ path: `potret/${n}-${bahasa}.png`, fullPage: true });
+      await h.getByRole('link', { name: pindah }).click();
+      await h.judul(judul[lain]);
+      assert.equal(await h.getByRole('heading', { level: 1 }).count(), 1);
+      assert.equal(await h.evaluate(() => `${document.documentElement.lang} ${scrollY}`), lain + ' 0');
+      assert.ok((await h.title()).endsWith(' · Kloply'));
+      assert.deepEqual(h.galat, []);
+    }
+    await konteks.close();
   }
+  // Tanpa JavaScript, keduanya tetap terbaca.
+  const polos = await browser.newContext({ javaScriptEnabled: false, locale: 'id-ID' });
+  const h = await polos.newPage();
+  await h.goto(situs.alamat + 'privacy');
+  for (const j of Object.values(JUDUL.privacy)) assert.ok(await h.getByRole('heading', { level: 1, name: j }).isVisible(), j);
+  await polos.close();
 });
 
 test('menghitung tanpa sinyal, halamannya dimuat ulang, lalu terkirim sendiri', async () => {

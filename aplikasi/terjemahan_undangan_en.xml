@@ -6,6 +6,7 @@
     <string name="undang_masuk_judul">Sign in to open the invitation</string>
     <string name="undang_masuk_isi">Your branch records are saved under your name. After signing in, you can see who invited you before you accept.</string>
     <string name="undang_sebut_cabang">%1$s, %2$s branch</string>
+    <string name="undang_sebut_kepala">%1$s, as branch manager</string>
     <string name="undang_tempel_judul">Open a branch invitation</string>
     <string name="undang_tempel_isi">Paste the invitation message from the owner. The whole message is fine.</string>
     <string name="undang_tempel">Paste</string>
@@ -44,9 +45,8 @@
     <string name="undang_ganti_simpan">Save to a file first</string>
     <string name="undang_ganti_tombol">Accept and replace</string>
     <string name="undang_diterima">You now run the %1$s branch</string>
-    <string name="undang_dilepas_judul">The %1$s branch is no longer connected</string>
-    <string name="undang_dilepas_isi">The account on this phone no longer runs the %1$s branch of %2$s, so its copy of the records was deleted from this phone. Records already sent stay with the owner.</string>
-    <string name="undang_dilepas_hilang">Last records that weren\'t sent and were deleted too: %1$d.</string>
+    <string name="undang_dilepas_judul">Your branch is no longer connected</string>
+    <string name="undang_dilepas_isi">The account on this phone no longer runs a branch of %1$s, so its copy of the records was deleted from this phone. Records already sent stay with the owner. Any that hadn\'t been sent were deleted too.</string>
     <string name="undang_dilepas_salah">If this is a mistake, ask the owner for a new invitation.</string>
     <string name="kepala_judul">Branch manager</string>
     <string name="kepala_kosong">None yet. You run this branch yourself.</string>

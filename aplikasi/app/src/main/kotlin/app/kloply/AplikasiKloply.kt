@@ -32,6 +32,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -152,9 +153,9 @@ private enum class Pintu { PEMBUKA, KENAL, MASUK, UTAMA, UNDANGAN }
 fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunganServer() }, titipan: TitipanImpor = remember { TitipanImpor() }) {
     val konteks = LocalContext.current.applicationContext
     val basis = remember { BasisData(konteks) }
+    val semuaCabang = { basis.bacaTambahan().filterIsInstance<Cabang>().mapTo(linkedSetOf(Cabang.PERTAMA)) { it.id } }
     val kosongkanDraf: () -> () -> Unit = {
-        val semuaCabang = basis.bacaTambahan().filterIsInstance<Cabang>().mapTo(linkedSetOf(Cabang.PERTAMA)) { it.id }
-        val kembalikan = semuaCabang.map { c ->
+        val kembalikan = semuaCabang().map { c ->
             val hitungan = SimpananHp(konteks, c)
             val penjualan = DrafHp(konteks, perCabang("draf_penjualan", c))
             val lama = hitungan.baca() to penjualan.baca()
@@ -169,15 +170,15 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
         };
         { kembalikan.forEach { it() } }
     }
-    val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf) }
     val cadangan = remember {
         sambungan?.let {
             Cadangan(
                 Akun(it, DrafHp(konteks, "akun")), DrafHp(konteks, "cadangan"), basis, DrafHp(konteks, "setup"), setelan,
-                kosongkanDraf = { kosongkanDraf() },
+                kosongkanDraf = { kosongkanDraf() }, pindahkanDraf = { ke -> semuaCabang().forEach { SimpananHp(konteks, it).pindahkan(ke) } },
             )
         }
     }
+    val isiHp = remember { IsiHp(basis, DrafHp(konteks, "setup"), setelan, kosongkanDraf, akanDiganti = { cadangan?.isiAkanDiganti() }) }
     // Isi HP diganti cadangan atau file ekspor, atau cabangnya diganti: semua layar dibangun ulang dari isi yang baru.
     key(cadangan?.dikembalikan, isiHp.diganti, setelan.cabang) { IsiAplikasi(basis, setelan, cadangan, sambungan, titipan, isiHp) }
 }
@@ -186,7 +187,7 @@ fun AplikasiKloply(setelan: Setelan, sambungan: Sambungan? = remember { sambunga
 private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?, sambungan: Sambungan?, titipan: TitipanImpor, isiHp: IsiHp) {
     val konteks = LocalContext.current.applicationContext
     // Cabang yang terakhir dibuka bisa sudah tidak ada setelah isi HP diganti.
-    val cabang = remember { setelan.cabang.takeIf { c -> cadangan?.kepala != null || basis.bacaTambahan().any { it is Cabang && it.id == c } } ?: Cabang.PERTAMA }
+    val cabang = remember { setelan.cabang.takeIf { c -> cadangan?.peran == Peran.KEPALA || basis.bacaTambahan().any { it is Cabang && it.id == c } } ?: Cabang.PERTAMA }
     val link = remember { linkHitung(sambungan, DrafHp(konteks, perCabang("link", cabang))) }
     val usaha = remember {
         val buku = BukuCatatan(basis, cabang)
@@ -206,9 +207,12 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val dipakai = usaha.tambahan.semua.mapNotNullTo(HashSet()) { (it as? CatatanTim)?.foto }
         withContext(Dispatchers.IO) { Foto(konteks).bersihkan(dipakai) }
     }
-    if (cadangan != null) LaunchedEffect(Unit) { cadangan.ikuti(usaha::untukCadangan) }
+    val hidup = LocalLifecycleOwner.current.lifecycle
+    if (cadangan != null) {
+        LaunchedEffect(Unit) { cadangan.ikuti(usaha) }
+        LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { cadangan.jaga(usaha) } }
+    }
     if (link != null) {
-        val hidup = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(hidup) { hidup.repeatOnLifecycle(Lifecycle.State.STARTED) { link.ikuti() } }
         LaunchedEffect(Unit) {
             val kabar = KabarLink(konteks, sambungan)
@@ -217,7 +221,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
     }
     var masuk by rememberSaveable { mutableStateOf(false) }
     // Hanya sekali, untuk pengguna baru. Kembali dari persiapan ke perkenalan tidak mengulangnya.
-    var dibuka by rememberSaveable { mutableStateOf(usaha.setup.kenal) }
+    var dibuka by rememberSaveable { mutableStateOf(usaha.setup.kenal || (cadangan?.dikembalikan ?: 0) > 0) }
     // Undangan cabang bisa datang kapan saja lewat link. Kosong berarti kodenya ditempel sendiri.
     var undangan by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(titipan.undangan) {
@@ -255,7 +259,7 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
             }
         }
     } }
-    LembarUntuk(cadangan?.dilepas) { s -> LembarDilepas(s) { cadangan?.sudahDibaca() } }
+    LembarUntuk(cadangan?.dikeluarkan) { nama -> LembarDilepas(nama) { cadangan?.dikeluarkan = null } }
 }
 
 @Composable
@@ -544,7 +548,7 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
         if (dikembalikan != null) {
             usaha.cadangan?.kabar = null
             kabari(
-                if (usaha.kepalaCabang) teks.getString(R.string.undang_diterima, usaha.cadangan?.namaKepala.orEmpty()) else teks.getString(R.string.masuk_kembali, dikembalikan),
+                if (usaha.kepalaCabang) teks.getString(R.string.undang_diterima, usaha.namaCabang(usaha.cabang)) else teks.getString(R.string.masuk_kembali, dikembalikan),
             )
         }
     }
@@ -556,6 +560,10 @@ fun AlurUtama(usaha: Usaha, titipan: TitipanImpor = remember { TitipanImpor() },
             kabari(teks.getString(R.string.masukkan_jadi)) { lingkup.launch { usaha.isiHp?.ganti(sebelum, null) } }
         }
     }
+
+    // Yang sedang menghitung, memasukkan, atau membuka resep tidak dipindahkan ke bahan lain oleh perubahan dari HP lain.
+    val memakaiMenu = halaman !in setOf(Halaman.TAB, Halaman.TERKIRIM, Halaman.RINCIAN, Halaman.RAPOR, Halaman.MASUK)
+    SideEffect { usaha.cadangan?.tahanMenu = memakaiMenu }
 
     // Gestur kembali: isi yang sudah diketik tidak pernah hilang (kebijakan/google_play.md UIX-1).
     BackHandler(halaman != Halaman.TAB || tab != Tab.BERANDA || lihatContoh) {

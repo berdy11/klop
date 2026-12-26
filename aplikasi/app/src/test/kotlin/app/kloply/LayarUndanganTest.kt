@@ -33,7 +33,6 @@ import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import kotlinx.coroutines.runBlocking
-import org.json.JSONObject
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -116,7 +115,7 @@ class LayarUndanganTest {
         potret("undangan-terima")
         ketuk("Terima undangan")
         tunggu("Kamu sekarang memegang cabang Buah Batu")
-        assertEquals("Rina", server.tempat.single().anggota.single().getString("panggilan"))
+        assertEquals("Rina", server.tempat.single().sapaan.getValue(RINA).first)
 
         // Hanya cabangnya, tanpa menu dan pengaturan usaha.
         aturan.onAllNodesWithContentDescription("Menu").assertCountEquals(0)
@@ -135,7 +134,7 @@ class LayarUndanganTest {
         ketuk("Keluar")
         potret("kepala-keluar")
         aturan.onAllNodesWithText("Keluar")[1].performClick()
-        tunggu("Ketuk untuk lanjut")
+        tunggu("Punya undangan cabang?")
         assertFalse(BasisData(konteks).use { it.bacaBahan().isNotEmpty() })
     }
 
@@ -184,11 +183,11 @@ class LayarUndanganTest {
         // Diterima, tetapi internetnya putus sebelum catatannya terambil.
         titipan.undangan = KODE_UNDANGAN
         tunggu("Kedai Teduh mengajakmu")
-        server.tolak = "kejadian"
+        server.sebelum["kejadian"] = { server.putus = true }
         ketuk("Terima undangan")
         tunggu("Undangannya sudah diterima, tetapi catatan cabangnya belum terambil. Cek internetmu, lalu coba lagi.")
         potret("undangan-belum-terambil")
-        server.tolak = null
+        server.putus = false
         ketuk("Coba lagi")
         tunggu("Kamu sekarang memegang cabang Buah Batu")
     }
@@ -204,13 +203,14 @@ class LayarUndanganTest {
         tunggu("Kamu sekarang memegang cabang Buah Batu")
         t.anggota.clear()
         tab("Lainnya")
-        setelan.batasRp = 40_000
-        tunggu("Cabang Buah Batu sudah tidak terhubung")
+        // Layar yang terlihat memeriksa server tiap menit.
+        aturan.mainClock.advanceTimeBy(61_000)
+        tunggu("Cabangmu sudah tidak terhubung")
         potret("kepala-dilepas")
         ketuk("Tutup")
         aturan.waitForIdle()
-        tidakAda("Cabang Buah Batu sudah tidak terhubung")
-        tampak("Ketuk untuk lanjut")
+        tidakAda("Cabangmu sudah tidak terhubung")
+        tampak("Punya undangan cabang?")
     }
 
     private fun bagian(hp: Hp, gelap: Boolean = false, onMasuk: () -> Unit = {}): Undangan {
@@ -277,7 +277,8 @@ class LayarUndanganTest {
         val hp = Hp(server)
         runBlocking { hp.masuk(); hp.kirim(hp.berisi()) }
         server.tempat.single().run {
-            anggota += JSONObject().put("usaha_id", id).put("cabang_id", cabang).put("orang", RINA).put("panggilan", "Rina").put("masuk", "2026-12-12T03:00:00+00:00")
+            anggota[RINA] = cabang
+            sapaan[RINA] = "Rina" to "2026-12-12T03:00:00+00:00"
         }
         return hp
     }
