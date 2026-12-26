@@ -128,6 +128,9 @@ class LainnyaTest {
     /** Sampai habis, supaya baris bawah tidak tertutup bilah menu saat diketuk. */
     private fun gulirHabis() = aturan.onNode(hasScrollToIndexAction()).performScrollToIndex(8)
 
+    /** Judul bagian Data di atas, jadi barisnya terlihat walau bagian Tentang memanjang. */
+    private fun gulirData() = aturan.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
+
     private fun tampak(teks: String) {
         gulir(teks)
         aturan.onNodeWithText(teks).assertIsDisplayed()
@@ -319,7 +322,7 @@ class LainnyaTest {
         lupakanLetakBerkas()
         val u = siap("Kedai \"Teduh\" / Dago").berisi()
         buka(u)
-        gulirHabis()
+        gulirData()
         ketuk("Ekspor data")
         ketuk("Bagikan file")
         var dibuka: Intent? = null
@@ -461,7 +464,7 @@ class LainnyaTest {
 
     private fun potretLembar(nama: String, u: Usaha, baris: String, lanjut: () -> Unit = {}) {
         buka(u)
-        if (baris == "Ekspor data" || baris == "Tentang Kloply") gulirHabis()
+        if (baris == "Ekspor data") gulirData() else if (baris == "Tentang Kloply") gulirHabis()
         ketuk(baris)
         lanjut()
         aturan.onNodeWithContentDescription("Tutup").assertExists()
