@@ -12,6 +12,19 @@ Sembilan bahasa. Yang sudah diputuskan pemilik, 26 Des 2026: Inggris menjadi bah
 |---|---|
 | P38 | Nama bahasa yang sedang dipakai selalu tampil di pojok atas layar perkenalan dan bisa diketuk |
 
+Negara dan mata uang. Yang sudah diputuskan pemilik, 26 Des 2026: Amerika Serikat dibuka di putaran pertama bersama Indonesia.
+
+| No | Aturan |
+|---|---|
+| P40 | Negara usaha sudah terisi dari kartu SIM, jaringan, wilayah HP, lalu zona waktu, tanpa izin dan tanpa internet, dan bisa diganti di Persiapan atau Lainnya. Usaha yang sudah ada sebelum aturan ini tetap Indonesia |
+| P41 | Setelah ada uang yang tersimpan, hanya bisa pindah ke negara yang mata uangnya sama. Kloply tidak pernah menghitung kurs. Untuk mata uang lain: simpan file ekspor, hapus data aplikasinya, lalu mulai usaha baru |
+| P42 | Dua HP memilih mata uang berbeda saat terputus: yang uangnya sudah tersimpan di usaha dipakai. Uang yang baru ditulis di HP satunya dikosongkan dan diberitahukan; jumlah bahannya tetap |
+| P43 | Batas selisih besar tiap mata uang setara Rp25.000 menurut daya beli Bank Dunia, dibulatkan (US$5, ¥500, €2,50). Mata uang tanpa data memakai 5, atau 500 bila tidak punya sen. Bisa diganti di Lainnya |
+| P44 | Tanda ribuan, desimal, dan urutan tanggal di laporan mengikuti negara usaha, bukan bahasa aplikasi. Angka selalu 0–9 |
+| P45 | Tanggal yang bisa dibaca dua cara dan tidak terbukti dari isi laporannya, misalnya 03/12/2026 di Kanada, ditanyakan sekali untuk seluruh laporan |
+| P46 | Saat mengetik harga, titik dan koma sama-sama berarti sen. Tiga angka di belakangnya berarti ribuan. Tempelan yang artinya tidak pasti ditolak, bukan ditebak |
+| P47 | Harga contoh untuk dolar Amerika: susu, kopi, dan es krim dari harga rata-rata BLS November 2026, dibulatkan; selebihnya buatan Kloply. Mata uang lain disetarakan dari contoh rupiah menurut daya beli |
+
 ## Sudah disetujui
 
 Seluruh butir di bawah disetujui pemilik, 25 Des 2026, kecuali P1–P32 yang disetujui 26 Des 2026, dan P33–P37 serta P39 yang diputuskan 27 Des 2026.
