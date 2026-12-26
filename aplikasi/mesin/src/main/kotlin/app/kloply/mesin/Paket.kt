@@ -194,4 +194,4 @@ fun terpantau(urut: List<String>, batas: Int?, pilihan: Collection<String>?): Se
 }
 
 /** "9 Jan 2027", atau "Jan 9, 2027" */
-fun tanggalTahun(t: LocalDate): String = if (inggris) "${tanggal(t)},\u00A0${t.year}" else "${tanggal(t)}\u00A0${t.year}"
+fun tanggalTahun(t: LocalDate): String = if (bahasa == Bahasa.EN) "${tanggal(t)},\u00A0${t.year}" else "${tanggal(t)}\u00A0${t.year}"
