@@ -57,7 +57,7 @@ CARA KERJANYA
 1. Tulis resep menu yang paling laku. Ada resep contoh yang tinggal kamu sesuaikan.
 2. Masukkan penjualan. Pakai file laporan dari aplikasi kasirmu, foto laporannya, catatan tutup toko dari WhatsApp, atau ketik sendiri.
 3. Hitung stok (stok opname) dari HP, lalu hitung lagi seminggu kemudian.
-Setelah hitungan kedua, laporan pertamamu muncul.
+Setelah hitungan kedua, laporan pertamamu muncul. Mau lebih cepat? Hitung 5 bahan besoknya untuk melihat angka awal.
 
 YANG BISA KAMU LAKUKAN
 • Lihat bahan mana yang paling banyak hilang, dan berapa rupiahnya
@@ -79,7 +79,7 @@ JUJUR SOAL ANGKA
 • Angka yang kurang jelas di foto ditandai supaya kamu cek dulu
 
 BISA TANPA INTERNET
-Catatanmu tersimpan di HP dan bisa dipakai tanpa akun. Foto laporan juga dibaca di HP, tidak dikirim ke mana pun. Masuk dengan email kalau kamu mau punya cadangan. Internet hanya diperlukan untuk masuk, cadangan, dan link hitung.
+Catatanmu tersimpan di HP dan bisa dipakai tanpa akun. Laporan dan fotonya dibaca di HP dulu. Kalau HP tidak bisa membacanya, kamu bisa memilih dibaca AI lewat internet; tidak ada yang dikirim sebelum kamu setuju. Masuk dengan email kalau kamu mau punya cadangan. Internet hanya diperlukan untuk masuk, cadangan, link hitung, dan bantuan AI itu.
 
 Kloply tidak menggantikan aplikasi kasirmu. Tetap pakai kasir yang sekarang.
 
@@ -89,7 +89,7 @@ Cocok untuk kafe, coffee shop, kedai kopi, warung makan, dan resto kecil.
 Catatan:
 - Kalimat pembuka memakai "nggak" sebagai kutipan suara pemilik (pemicu unduh di 00_konsep §4). Ini satu-satunya ragam cakap di listing; di UI tidak dipakai. [K]
 - **Paket dan harga belum disebut**, karena layar belinya belum ada di aplikasi (TOK-2). Setelah paywall dirilis, tambahkan bagian PAKET dan sebut fitur mana yang berbayar (TOK-3).
-- **Belum disebut karena belum ada di aplikasi:** masuk dengan Google, beberapa cabang, kepala cabang, dan mata uang selain rupiah.
+- **Belum disebut karena belum ada di aplikasi:** masuk dengan Google, beberapa cabang, dan kepala cabang.
 - Dihapus dari v0.1 karena tidak cocok dengan aplikasinya: "Kloply memilih bahan termahal dulu", status "Aman, Perhatikan, Cek", dan "dicatat siapa, kapan, dari mana".
 - "WhatsApp" ditulis penuh di listing (nama produk pihak ketiga yang menyebut fungsi berbagi, bukan perbandingan). Logo WhatsApp tidak dipakai. [K]
 - Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, stok opname, resep, modal per porsi, HPP, food cost, bahan terbuang, laporan kasir, kafe, coffee shop, kedai kopi, resto*.
@@ -111,7 +111,7 @@ HOW IT WORKS
 1. Write the recipes of your best-selling items. Sample recipes are there to adjust.
 2. Add your sales. Use the report file from your POS, a photo of the report, an end-of-day message from WhatsApp, or type it in.
 3. Count your stock on your phone, then count again a week later.
-Your first report appears after the second count.
+Your first report appears after the second count. Want it sooner? Count 5 ingredients the next day for an early number.
 
 WHAT YOU CAN DO
 • See which ingredients go missing most, and what they cost
@@ -133,14 +133,14 @@ HONEST NUMBERS
 • Unclear numbers in a photo are flagged for you to check
 
 WORKS WITHOUT INTERNET
-Your records stay on your phone and you can use the app without an account. Photos of reports are also read on the phone and sent nowhere. Sign in with email if you want a backup. Internet is only needed for signing in, backups, and count links.
+Your records stay on your phone and you can use the app without an account. Reports and photos are read on the phone first. If the phone can't read one, you can choose to have AI read it online; nothing is sent until you agree. Sign in with email if you want a backup. Internet is only needed for signing in, backups, count links, and that AI help.
 
 Kloply doesn't replace your POS. Keep using it.
 
-Made for cafes, coffee shops, and small restaurants. Amounts are shown in Indonesian rupiah.
+Made for cafes, coffee shops, and small restaurants. Pick your country at the start, and Kloply uses its currency.
 ```
 
-Catatan EN: baris terakhir "Amounts are shown in Indonesian rupiah" wajib selama Kloply belum mendukung mata uang lain, agar listing akurat untuk pengguna luar negeri. [K; Play: listing harus mencerminkan fungsi nyata]
+Catatan EN: baris terakhir baru benar setelah pilihan negara (cabang `uang-negara`) ada di aplikasi yang dirilis. [K; Play: listing harus mencerminkan fungsi nyata]
 
 ## 5. Nama merek kasir (opsional, deskripsi panjang saja)
 
@@ -192,7 +192,7 @@ Dihitung sebagai karakter Unicode, spasi ikut.
 | Lihat rupiah bahan yang hilang tiap minggu, dari laporan kasir dan hitung stok | 78 | lolos |
 | See which ingredients go missing each week, in money, from your POS report | 74 | lolos |
 
-Deskripsi panjang: ID 2305 karakter, EN 2179 karakter (batas 4.000); hitung ulang bila diubah.
+Deskripsi panjang: ID 2488 karakter, EN 2374 karakter (batas 4.000); hitung ulang bila diubah.
 
 ## 8. Kata kunci (riset 26 Des 2026)
 
