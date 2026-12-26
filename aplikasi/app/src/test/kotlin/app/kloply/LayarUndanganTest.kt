@@ -213,6 +213,27 @@ class LayarUndanganTest {
         tampak("Punya undangan cabang?")
     }
 
+    @Test fun keluarMenyebutCatatanCabangYangBelumTerkirim() {
+        usahaDuaCabang(server)
+        val hp = Hp(server)
+        runBlocking { hp.masuk(); assertNull(hp.cadangan.sambungAnggota(server.tempat.single().id.also { server.tempat.single().anggota[RINA] = BUAH_BATU })) }
+        val u = hp.usaha(hp.setelan.cabang)
+        server.putus = true
+        u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 1.0, "botol", null)
+        u.buku.tambah(JenisCatatan.BASI, "Gula aren cair", 2.0, "botol", null)
+        runBlocking { hp.kirim(u) }
+        assertEquals(2, hp.cadangan.tertunda)
+        aturan.setContent { TemaKloply(false) { AlurUtama(u) } }
+        tab("Lainnya")
+        gulir("Keluar")
+        ketuk("Keluar")
+        tampak("2 catatan belum terkirim dan akan ikut terhapus. Sambungkan internet dulu supaya terkirim.")
+        potret("kepala-keluar-tertunda")
+        ketuk("Batal")
+        assertTrue(hp.cadangan.akun.masuk)
+        assertEquals(2, hp.usaha(BUAH_BATU).buku.semua.count { it.jenis == JenisCatatan.BASI })
+    }
+
     private fun bagian(hp: Hp, gelap: Boolean = false, onMasuk: () -> Unit = {}): Undangan {
         val u = Undangan(hp.cadangan, DrafHp(konteks, "undangan"))
         aturan.setContent {
@@ -253,11 +274,11 @@ class LayarUndanganTest {
         val kode = assertNotNull(u.menunggu(Cabang.PERTAMA)).kode
         assertEquals(
             "Halo Rina, kamu diajak memegang cabang Dago di Kedai Teduh di Kloply. Buka undangannya dari HP Android-mu:\n" +
-                "https://go.kloply.cloud/join#$kode\n\nBerlaku sampai Sen, 21\u00A0Des, 21.30\u00A0WITA, hanya untukmu.",
+                "https://go.kloply.cloud/join#$kode\n\nBerlaku sampai Sen 21\u00A0Des, 21.30\u00A0WITA, hanya untukmu.",
             isi,
         )
         assertEquals(kode, ambilUndangan(isi))
-        tampak("Undangan belum diterima. Berlaku sampai Sen, 21\u00A0Des, 21.30\u00A0WITA")
+        tampak("Undangan belum diterima. Berlaku sampai Sen 21\u00A0Des, 21.30\u00A0WITA")
         potret("kepala-menunggu")
         // Undangan yang sama dikirim lagi.
         ketuk("Kirim lagi")

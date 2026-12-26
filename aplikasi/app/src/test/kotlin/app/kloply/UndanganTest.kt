@@ -126,6 +126,7 @@ class UndanganTest {
         assertEquals(Hasil.Gagal(R.string.undang_lewat), u.terima(KODE_UNDANGAN, isi))
         server.kini = server.kini.minusSeconds(86_400)
         server.orang = t.pemilik
+        hp.masuk()
         assertEquals(Hasil.Gagal(R.string.undang_sendiri), u.terima(KODE_UNDANGAN, isi))
     }
 

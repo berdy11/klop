@@ -237,7 +237,7 @@ fun LayarHitung(
                     menempatkan = IsianTempat.dari(daftar.bahanDihitung)
                 }
             }
-            if (daftar.bahanDihitung.any { it.contoh }) {
+            if (!kepala && daftar.bahanDihitung.any { it.contoh }) {
                 item {
                     Text(
                         stringResource(R.string.hitung_contoh), tepi.padding(top = 12.dp),
