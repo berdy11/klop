@@ -120,7 +120,7 @@ fun LayarCabang(
                 JudulBagian(stringResource(R.string.cabang_bagian_tutup))
                 Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
                     tutup.forEach { c ->
-                        BarisBuka(c.nama, stringResource(R.string.cabang_ditutup_sejak, hariTanggalPendek(c.ditutup!!.atZone(usaha.riwayat.zona).toLocalDate()))), null)
+                        BarisBuka(c.nama, stringResource(R.string.cabang_ditutup_sejak, hariTanggalPendek(c.ditutup!!.atZone(usaha.riwayat.zona).toLocalDate())), null)
                     }
                 }
             }
