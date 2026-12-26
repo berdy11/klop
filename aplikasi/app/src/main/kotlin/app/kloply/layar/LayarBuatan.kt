@@ -35,8 +35,9 @@ import app.kloply.mesin.Modal
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
 import app.kloply.mesin.jumlah
-import app.kloply.mesin.uang
+import app.kloply.mesin.koma
 import app.kloply.mesin.satuanTampil
+import app.kloply.mesin.uang
 import app.kloply.teksBanyak
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
@@ -130,7 +131,7 @@ internal fun LembarBuatan(b: Bahan, daftar: DaftarMenu, onTutup: () -> Unit, onU
             }
         } else if (modal is Modal.HargaKurang) {
             Text(
-                stringResource(R.string.menu_harga_kurang_isi, modal.bahan.joinToString(", ")), Modifier.padding(top = 20.dp),
+                stringResource(R.string.menu_harga_kurang_isi, modal.bahan.joinToString(koma)), Modifier.padding(top = 20.dp),
                 style = HurufKloply.kecil, color = Kloply.warna.teks2,
             )
         }

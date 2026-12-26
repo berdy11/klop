@@ -18,6 +18,7 @@ import app.kloply.Perubahan
 import app.kloply.R
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.koma
 import app.kloply.mesin.uang
 import app.kloply.mesin.waktu
 import app.kloply.tema.ButirWaktu
@@ -32,7 +33,7 @@ private fun sebut(k: Keadaan, lain: Keadaan?) = listOfNotNull(
     jumlah(k.jumlah, k.satuan).takeIf { lain == null || k.jumlah != lain.jumlah || k.satuan != lain.satuan },
     k.nilaiRp?.let(::uang)?.takeIf { lain == null || k.nilaiRp != lain.nilaiRp },
     hariTanggalPendek(k.tanggal).takeIf { lain == null || k.tanggal != lain.tanggal },
-).joinToString(", ").ifEmpty { jumlah(k.jumlah, k.satuan) }
+).joinToString(koma).ifEmpty { jumlah(k.jumlah, k.satuan) }
 
 @Composable
 private fun judul(p: Perubahan, pakaiNama: Boolean): String {

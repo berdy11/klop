@@ -48,6 +48,7 @@ import app.kloply.R
 import app.kloply.Terjual
 import app.kloply.gabungkan
 import app.kloply.mesin.Rentang
+import app.kloply.mesin.koma
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.mesin.uang
@@ -170,7 +171,7 @@ fun LayarPenjualan(
                         ada.isEmpty() -> stringResource(R.string.jual_untuk, tanggalRentang(isian.rentang))
                         ada.singleOrNull()?.rentang == isian.rentang ->
                             stringResource(R.string.jual_sudah_ada, tanggalRentang(isian.rentang), ribuan(ada.single().porsi))
-                        else -> stringResource(R.string.jual_sebagian_ada, ada.joinToString(", ") { tanggalRentang(it.rentang) })
+                        else -> stringResource(R.string.jual_sebagian_ada, ada.joinToString(koma) { tanggalRentang(it.rentang) })
                     },
                     tepi.padding(top = 8.dp), style = HurufKloply.kecil, color = if (ada.isEmpty()) w.teks3 else w.sedangTeks,
                 )

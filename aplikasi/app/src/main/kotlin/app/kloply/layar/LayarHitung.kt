@@ -5,12 +5,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.SnackbarHostState
@@ -30,6 +32,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -45,14 +49,10 @@ import app.kloply.DaftarMenu
 import app.kloply.HitunganStok
 import app.kloply.LinkHitung
 import app.kloply.R
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import app.kloply.tema.TombolTambah
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.FlowRow
 import app.kloply.Setelan
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jam
+import app.kloply.mesin.koma
 import app.kloply.mesin.tanggal
 import app.kloply.mesin.waktu
 import app.kloply.samaNama
@@ -72,13 +72,14 @@ import app.kloply.tema.Panah
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
+import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
 import app.kloply.tema.tanya
-import kotlinx.coroutines.launch
 import kotlin.math.ceil
+import kotlinx.coroutines.launch
 
 /** Sekitar 7 menit untuk 15 bahan (perkiraan) [D]; diganti catatan waktu usaha sendiri setelah data tersimpan. */
 internal fun menit(jumlahBahan: Int) = ceil(jumlahBahan * 7 / 15.0).toInt().coerceAtLeast(1)
@@ -428,7 +429,7 @@ internal fun TidakKetemu(modifier: Modifier) = Text(
 private fun UrutanTempat(tempat: List<String>) {
     val w = Kloply.warna
     if (tempat.isNotEmpty()) FlowRow(
-        Modifier.clearAndSetSemantics { contentDescription = tempat.joinToString() }, horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        Modifier.clearAndSetSemantics { contentDescription = tempat.joinToString(koma) }, horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         tempat.forEachIndexed { i, t ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

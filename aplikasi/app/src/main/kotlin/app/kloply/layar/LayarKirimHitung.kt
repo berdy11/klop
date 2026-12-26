@@ -38,10 +38,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kloply.HitunganStok
 import app.kloply.R
+import app.kloply.mesin.hariTanggalPendek
+import app.kloply.mesin.koma
+import app.kloply.mesin.perluDicek
 import app.kloply.teksBanyak
 import app.kloply.tema.BarisSakelar
-import app.kloply.mesin.hariTanggalPendek
-import app.kloply.mesin.perluDicek
 import app.kloply.tema.BilahSub
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.KakiLayar
@@ -217,7 +218,7 @@ fun LayarTerkirim(
                 Column(Modifier.padding(top = 12.dp).fillMaxWidth().kaca(SudutKartu).padding(20.dp)) {
                     Text(stringResource(if (cepat.dipilih) R.string.cepat_dipilih else R.string.cepat_tanya), style = HurufKloply.kartu, color = w.teks)
                     Text(if (cepat.dipilih) stringResource(R.string.cepat_dipilih_ket) else teksBanyak(R.plurals.cepat_ket, cepat.bahan.size), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2)
-                    if (cepat.dipilih) Text(cepat.bahan.joinToString(", "), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks)
+                    if (cepat.dipilih) Text(cepat.bahan.joinToString(koma), Modifier.padding(top = 8.dp), style = HurufKloply.kecil, color = w.teks)
                     else TombolKedua(stringResource(R.string.cepat_mau), Modifier.padding(top = 16.dp).fillMaxWidth(), onClick = cepat.onPilih)
                 }
             }

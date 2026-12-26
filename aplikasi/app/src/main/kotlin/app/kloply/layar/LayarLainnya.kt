@@ -53,6 +53,7 @@ import app.kloply.gantiNegara
 import app.kloply.mesin.bacaUang
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.jam
+import app.kloply.mesin.koma
 import app.kloply.mesin.namaHari
 import app.kloply.mesin.uang
 import app.kloply.pakaiBahasa
@@ -198,7 +199,7 @@ fun LayarLainnya(
                     stringResource(if (setelan.batasRp == Setelan.BATAS_AWAL) R.string.lain_batas_awal else R.string.lain_batas_isi, uang(setelan.batasRp)),
                 ) { buka(LembarLain.BATAS, uang(setelan.batasRp)) }
                 val nama = usaha.riwayat.nama
-                if (nama.isNotEmpty()) BarisBuka(stringResource(R.string.panggilan_judul), nama.joinToString(", ")) { buka(LembarLain.PANGGILAN) }
+                if (nama.isNotEmpty()) BarisBuka(stringResource(R.string.panggilan_judul), nama.joinToString(koma)) { buka(LembarLain.PANGGILAN) }
             }
         }
         item { JudulBagian(stringResource(R.string.lain_tampilan), tepi) }

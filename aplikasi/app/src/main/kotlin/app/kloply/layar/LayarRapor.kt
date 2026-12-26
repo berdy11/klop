@@ -69,6 +69,7 @@ import app.kloply.mesin.NilaiMenu
 import app.kloply.mesin.PesanAntar
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.angka
+import app.kloply.mesin.koma
 import app.kloply.mesin.persen
 import app.kloply.mesin.rentangHari
 import app.kloply.mesin.ribuan
@@ -321,7 +322,7 @@ private fun CatatanRapor(r: RaporKelompok, modifier: Modifier, aksi: AksiRapor) 
     Column(modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (r.resepContoh) CatatanInfo(stringResource(R.string.rapor_contoh), R.string.lapor_buka_menu) { aksi.menu(null) }
         if (r.resepDiganti.isNotEmpty()) {
-            CatatanInfo(stringResource(R.string.rapor_resep_diganti, r.resepDiganti.joinToString(", ") { (nama, tgl) -> "$nama (${tanggal(tgl)})" }), null) {}
+            CatatanInfo(stringResource(R.string.rapor_resep_diganti, r.resepDiganti.joinToString(koma) { (nama, tgl) -> "$nama (${tanggal(tgl)})" }), null) {}
         }
         if (r.dibagiRata) CatatanInfo(stringResource(R.string.rapor_dibagi), null) {}
     }

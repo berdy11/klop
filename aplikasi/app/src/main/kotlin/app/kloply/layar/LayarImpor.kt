@@ -85,6 +85,7 @@ import app.kloply.mesin.Ragu
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.angka
 import app.kloply.mesin.bacaAngka
+import app.kloply.mesin.koma
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.tanggalRentang
 import app.kloply.mesin.tanggalTahun
@@ -434,7 +435,7 @@ private fun ColumnScope.TahapKolom(laporan: LaporanKasir, pesan: SnackbarHostSta
                     Column(Modifier.weight(1f)) {
                         Text(laporan.namaKolom(k) ?: stringResource(R.string.impor_kolom_ke, k + 1), style = HurufKloply.isi, color = w.teks)
                         Text(
-                            contoh.joinToString(", ") { (menu, isi) -> "$menu\u00A0${isi[i].ifEmpty { "–" }}" }, Modifier.padding(top = 2.dp),
+                            contoh.joinToString(koma) { (menu, isi) -> "$menu\u00A0${isi[i].ifEmpty { "–" }}" }, Modifier.padding(top = 2.dp),
                             style = HurufKloply.kecil, color = w.teks3,
                         )
                     }

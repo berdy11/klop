@@ -80,3 +80,6 @@ fun satuanBaca(x: Double, takar: String): Pair<Double, String> = when {
 
 /** 1500 ml → "1,5 liter" */
 fun jumlahBaca(x: Double, takar: String): String = satuanBaca(x, takar).let { (bagi, satuan) -> jumlah(x / bagi, satuan) }
+
+/** Pemisah daftar yang dibaca pengguna: Arab memakai koma Arab (CLDR listPatterns [S]). */
+val koma: String get() = if (bahasa == Bahasa.AR) "، " else ", "

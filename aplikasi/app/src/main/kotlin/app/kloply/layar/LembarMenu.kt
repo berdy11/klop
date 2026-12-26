@@ -32,6 +32,7 @@ import app.kloply.mesin.angka
 import app.kloply.mesin.hitungUntung
 import app.kloply.mesin.isiPasti
 import app.kloply.mesin.jumlah
+import app.kloply.mesin.koma
 import app.kloply.mesin.negara
 import app.kloply.mesin.ribuan
 import app.kloply.mesin.satuanSah
@@ -132,7 +133,7 @@ fun LembarMenu(
         }
         if (modal is Modal.HargaKurang) {
             Text(
-                stringResource(R.string.menu_harga_kurang_isi, modal.bahan.joinToString(", ")),
+                stringResource(R.string.menu_harga_kurang_isi, modal.bahan.joinToString(koma)),
                 Modifier.padding(top = 16.dp), style = HurufKloply.kecil, color = w.teks2,
             )
         }

@@ -30,6 +30,7 @@ import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jam
 import app.kloply.mesin.jumlahBaca
+import app.kloply.mesin.koma
 import app.kloply.mesin.ribuan
 import app.kloply.teksBanyak
 import app.kloply.tema.GambarKosong
@@ -178,7 +179,7 @@ fun sebutHari(hari: List<LocalDate>) = sebut(hari.map(::hariTanggalPendek))
 /** Tiga pertama saja, sisanya disebut jumlahnya. */
 @Composable
 internal fun sebut(isi: List<String>) =
-    if (isi.size <= 3) isi.joinToString(", ") else stringResource(R.string.lapor_dan_lain, isi.take(3).joinToString(", "), isi.size - 3)
+    if (isi.size <= 3) isi.joinToString(koma) else stringResource(R.string.lapor_dan_lain, isi.take(3).joinToString(koma), isi.size - 3)
 
 @Composable
 internal fun CatatanInfo(teks: String, tombol: Int?, onClick: () -> Unit) {

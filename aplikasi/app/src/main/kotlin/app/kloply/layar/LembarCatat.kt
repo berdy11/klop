@@ -34,6 +34,7 @@ import app.kloply.R
 import app.kloply.mesin.NilaiHarga
 import app.kloply.mesin.angka
 import app.kloply.mesin.hurufKecil
+import app.kloply.mesin.koma
 import app.kloply.mesin.nilaiHarga
 import app.kloply.mesin.satuanTampil
 import app.kloply.mesin.setara
@@ -125,7 +126,7 @@ fun LembarCatat(
     ) {
         if (tercatat.isNotEmpty()) {
             Text(
-                stringResource(R.string.catat_tercatat, tercatat.size, tercatat.joinToString(", ")),
+                stringResource(R.string.catat_tercatat, tercatat.size, tercatat.joinToString(koma)),
                 Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 style = HurufKloply.kecil, color = w.amanTeks,
             )

@@ -72,6 +72,7 @@ import app.kloply.mesin.PetunjukData
 import app.kloply.mesin.Sebab
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.kemungkinanSebab
+import app.kloply.mesin.koma
 import app.kloply.mesin.nilaiStatus
 import app.kloply.mesin.persen
 import app.kloply.mesin.uang
@@ -408,7 +409,7 @@ private fun GrafikBatang(batang: List<Batang>, satuan: String, modifier: Modifie
     val w = Kloply.warna
     val puncak = batang.maxOf { it.jumlah }.takeIf { it > 0 } ?: 1.0
     val takar = (batang.first().jumlah / puncak).toFloat()
-    val dibaca = batang.joinToString(", ") { "${it.nama} ${jumlah(it.jumlah, satuan)}" }
+    val dibaca = batang.joinToString(koma) { "${it.nama} ${jumlah(it.jumlah, satuan)}" }
     var tampil by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { tampil = true }
     val tumbuh by animateFloatAsState(if (tampil) 1f else 0f, tween(350), label = "batang")

@@ -34,6 +34,7 @@ import app.kloply.LinkHitung
 import app.kloply.R
 import app.kloply.Setelan
 import app.kloply.bagikanTeks
+import app.kloply.mesin.koma
 import app.kloply.mesin.waktu
 import app.kloply.salinRahasia
 import app.kloply.teksBanyak
@@ -48,14 +49,14 @@ import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.kaca
-import kotlinx.coroutines.launch
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /** "Dimas", "Dimas dan Rina", atau "Dimas, Rina, dan Budi". */
 internal fun sebutNama(teks: Resources, nama: List<String>): String = when {
     nama.size < 2 -> nama.firstOrNull().orEmpty()
     nama.size == 2 -> teks.getString(R.string.sebut_dua, nama[0], nama[1])
-    else -> teks.getString(R.string.sebut_banyak, nama.dropLast(1).joinToString(", "), nama.last())
+    else -> teks.getString(R.string.sebut_banyak, nama.dropLast(1).joinToString(koma), nama.last())
 }
 
 /** Sebutan yang berbeda untuk setiap pengirim, juga bila namanya kosong atau sama: "Karyawan", "Dimas", "Dimas 2". */
