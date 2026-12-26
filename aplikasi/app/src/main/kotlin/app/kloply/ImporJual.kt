@@ -297,7 +297,7 @@ suspend fun bacaImpor(
     isian.dibantu = false
     if (isian.asal == AsalImpor.CATATAN) {
         val hasil = withContext(Dispatchers.Default) { bacaRekap(isian.teks, jual.hariIni()) }
-        siapkanBantuan(isian, hasil) { kirimanCatatan(isian.teks)?.let { BahanBantuan.Catatan(it) } }
+        siapkanBantuan(isian, hasil, daftar) { kirimanCatatan(isian.teks)?.let { BahanBantuan.Catatan(it) } }
         if (hasil.baris.isEmpty()) return TahapImpor.Gagal(GagalImpor.TANPA_MENU)
         return TahapImpor.Cek(susunCek(isian.asal, hasil.baris, hasil.sisa, null, daftar, jual))
     }
@@ -367,10 +367,15 @@ private suspend fun bacaDariFoto(isian: IsianImpor, alamat: Uri, isi: ContentRes
     return TahapImpor.Cek(susunCek(AsalImpor.FOTO, hasil.baris, hasil.sisa, hasil.rentang, daftar, jual, hasil.bedaTotal, foto = foto))
 }
 
-/** Bahan untuk AI hanya disiapkan bila isinya memang menyebut angka. */
-private fun siapkanBantuan(isian: IsianImpor, hasil: HasilBaca, bahan: () -> BahanBantuan?) {
+/**
+ * Bahan untuk AI hanya disiapkan bila isinya memang menyebut angka. Catatan bergaya obrolan ("tadi rame bgt latte sampe 41 loh")
+ * terbaca di HP, tetapi namanya berupa kalimat; bila lebih dari separuhnya begitu [D], HP dianggap tidak yakin.
+ */
+private fun siapkanBantuan(isian: IsianImpor, hasil: HasilBaca, daftar: DaftarMenu, bahan: () -> BahanBantuan?) {
+    val calon = daftar.menu.map { it.nama to it }
     isian.bahan = bahan()?.takeIf { hasil.baris.isNotEmpty() || isian.teks.any(Char::isDigit) }
-    isian.perluBantuan = isian.bahan != null && hasil.meragukan
+    val kalimat = hasil.baris.count { b -> b.nama.trim().count { it == ' ' } >= 3 && tebakMenu(b.nama, calon) == null }
+    isian.perluBantuan = isian.bahan != null && (hasil.meragukan || kalimat * 2 > hasil.baris.size)
 }
 
 /** Halamannya digambar dan dibaca di HP dulu, seperti foto yang sangat jelas. */

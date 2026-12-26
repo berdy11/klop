@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.performScrollToNode
 import app.kloply.layar.LayarImpor
 import app.kloply.layar.LayarLainnya
@@ -93,7 +94,15 @@ class BantuanBacaTest {
     private val letakSilang = """{"lembar":1,"baris_awal":3,"baris_akhir":null,"kolom_awal":"B","kolom_akhir":null,"menu":"A","tanggal":"2","bulan":"2026-12","tanggal_semua":null}"""
     private fun tulis(baris: Int, nama: String, jumlah: Int) = """{"baris":$baris,"nama":"$nama","jumlah":$jumlah,"tanggal":null,"harga":null}"""
 
+    private val letakDaftar = """{"lembar":1,"baris_awal":2,"baris_akhir":null,"menu":"A","menu_sekali":false,"varian":null,"jumlah":["B"],"kembali":null,"harga":null,"nilai":null,"tanggal":null,"jam":null,"status":null,"kelompok":null,"tanggal_semua":null}"""
+
     private val pesan = SnackbarHostState()
+
+    private fun menungguBantuan(isian: IsianImpor) = try {
+        aturan.waitUntil(5_000) { isian.dibantu }
+    } catch (e: ComposeTimeoutException) {
+        throw AssertionError("tahap ${isian.tahap}, dikirim $dikirim, perlu ${isian.perluBantuan}, pesan ${pesan.currentSnackbarData?.visuals?.message}", e)
+    }
 
     private fun buka(isian: IsianImpor, u: Usaha, gelap: Boolean = false, onMasuk: () -> Unit = {}, pembaca: PembacaFoto = PembacaFoto { emptyList() }, pdf: PembacaPdf? = null) {
         aturan.setContent {
@@ -146,6 +155,10 @@ class BantuanBacaTest {
         buka(isian, u)
         assertTrue(isian.tahap is TahapImpor.Cek && !isian.dibantu)
         assertEquals(0, dikirim)
+        server.bacaPenjualan = { jawaban(daftar = letakDaftar) }
+        ketuk("Baca lewat internet")
+        menungguBantuan(isian)
+        assertEquals(listOf("Caffe Latte" to 4L, "Americano" to 9L), (isian.tahap as TahapImpor.Cek).isi.baris.map { it.nama to it.jumlah })
     }
 
     @Test fun angkaYangBerbedaDitandai() {
@@ -154,8 +167,7 @@ class BantuanBacaTest {
         server.bacaPenjualan = { jawaban(tulis = tulis(1, "Caffe Latte", 41) + "," + tulis(2, "Americano", 81) + "," + tulis(3, "Es teh leci", 7)) }
         val isian = catatan("tadi rame bgt caffe latte sampe 41 loh\nterus yg americano cuma 18 aja sih kak\nes teh leci dapet 7 kalo ga salah\nyg lain 3 dua 5 apa ya lupa 9")
         buka(isian, u)
-        if (dikirim == 0) ketuk("Baca lewat internet")
-        aturan.waitUntil(5_000) { isian.dibantu }
+        menungguBantuan(isian)
         val cek = (isian.tahap as TahapImpor.Cek).isi
         assertEquals(mapOf("Caffe Latte" to null, "Americano" to Ragu.TakCocok, "Es teh leci" to null), cek.baris.associate { it.nama to it.ragu })
         tunggu("Tertulis: terus yg americano cuma 18")

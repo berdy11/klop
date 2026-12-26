@@ -274,6 +274,8 @@ Kolom "Hindari" berisi bentuk yang tidak boleh muncul di UI Kloply, walaupun mun
 | 239 | Moved in / out (report) | **Dari cabang lain** · **Ke cabang lain** | From other branches · To other branches | "Transfer masuk", "Transfer keluar" | [D] 26 Des 2026 |
 | 245 | Incoming stock (branch manager) | **Menuju cabangmu** · **Catatan lainnya** | On the way to you · Other moves | "Kiriman masuk", "Inbound" | [D] 26 Des 2026 |
 | 246 | Marked by the other branch | **Dago yang menandai kalau bahannya sudah sampai** · **Dago sudah menandainya sampai** | Dago will mark it when it arrives · Dago has marked this as arrived | "Menunggu konfirmasi", nama orang | [D] 26 Des 2026 |
+| 247 | Read a report with an online AI | **Baca lewat internet** · **Baca laporan lewat internet** (setelan) | Read online | "AI" di tombol, "Scan pintar", "OCR" | [D] 26 Des 2026. Lembar persetujuannya tetap menyebut AI dari OpenAI |
+| 248 | Number not found in the report | **Angka ini tidak ketemu di laporanmu** | This number isn't in your report | "Tidak valid", "Error" | [D] 26 Des 2026 |
 
 ## F. Navigasi (tab bawah)
 

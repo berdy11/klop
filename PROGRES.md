@@ -10,7 +10,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 ## Posisi (26 Des 2026)
 
 - **Aplikasi Android** (`aplikasi/`): semua fitur versi pertama sudah ditulis, termasuk cabang, kepala cabang, pindah bahan, dua HP dengan satu akun, dan bahasa Inggris. Langganan dan paywall ada di kode tetapi **mati** (`KLOPLY_LANGGANAN`), dan baru dinyalakan setelah produknya ada di Play Console.
-- **Server:** akun, cadangan, dan link hitung menyala. Pembatas, cabang, dan masa coba (SQL 003) terpasang 26 Des 2026, dengan batas langganan masih mati. `server/langganan/` sudah diuji di mesin, **belum dipasang**.
+- **Server:** akun, cadangan, dan link hitung menyala. Pembatas, cabang, dan masa coba (SQL 003) terpasang 26 Des 2026, dengan batas langganan masih mati. Perantara AI (SQL 004 dan fungsi `baca-penjualan`) terpasang 26 Des 2026, menunggu kunci OpenAI. `server/langganan/` sudah diuji di mesin, **belum dipasang**.
 - **Halaman web:** halaman karyawan di `go.kloply.cloud`. Kebijakan privasi, syarat, dan hapus akun terbit di `/privacy`, `/terms`, dan `/delete-account`, berlaku 26 Des 2026, dengan kontak `support@kloply.cloud` (ImprovMX).
 - **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik).
 - **Belum pernah diuji:** iPhone sungguhan, file dan foto dari kasir asli, pemakaian di kafe, dua HP sungguhan dengan satu akun, undangan kepala cabang lewat WhatsApp, dan pembelian sungguhan.
@@ -22,7 +22,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 2. Tanda tangani perjanjian data ImprovMX (https://improvmx.com/transparency/gdpr-compliance/), lalu masukkan ImprovMX ke kalimat "menurut perjanjian pemrosesan datanya" di `web/hitung/privacy.html`. Kebijakannya juga sebaiknya dibaca orang hukum.
 3. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
 4. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
-5. AI untuk impor memakai OpenAI (pilihan pemilik). Arah dari pemilik, 26 Des 2026: AI boleh mengubah isi file, catatan, atau foto menjadi data Kloply termasuk angkanya, lalu pengguna memeriksa sebelum disimpan. Pengamannya disetujui: aplikasi mencocokkan setiap angka dengan file asli dan totalnya, dan yang meragukan tampil paling atas. Menunggu izin server menjadi perantara AI, kunci OpenAI khusus Kloply, dan contoh file kasir asli. Rinciannya di dokumen lokal.
+5. **Kunci OpenAI, supaya baca laporan lewat AI benar-benar menyala.** Server, aplikasi, dan kebijakannya sudah siap, dan selama kuncinya kosong aplikasi memakai bacaan HP. Pemilik membuat kunci khusus Kloply dengan batas belanja, lalu menempelnya sendiri sebagai `OPENAI_API_KEY` di Supabase (Edge Functions, Secrets) dan `KLOPLY_OPENAI_KUNCI` di rahasia GitHub (`server/baca/README.md`). Setelah itu agen menjalankan `ketepatan.yml`, memperbaiki petunjuk atau modelnya, dan mencobanya di aplikasi. Selesai bila uji itu lolos. Aturan P33–P36 di `desain/05_aturan_sementara.md` juga menunggu persetujuan.
 6. Mata uang masih rupiah saja: `rupiah()` di `Format.kt`, `bacaRupiah()` di `Harga.kt`, uang disimpan tanpa sen, dan ambang seperti Rp25.000 tetap. Sebelum dibuka di luar Indonesia: satu pertanyaan negara di awal, mata uang dan sennya, serta keputusan satuan dan negara lain (`riset/satuan_dan_variabel_negara.md` §11, lokal). Sampai itu selesai, di Play Console pilih Indonesia saja.
 7. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
 
@@ -52,6 +52,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 - Di 320 × 640 dengan huruf 200%, syarat perpanjangan di paywall terbaca setelah digulir, tanpa ketukan. BYR-3 hanya melarang syarat di balik ketukan; di ukuran lain syaratnya langsung terlihat.
 - Pembacaan foto baru diukur dengan gambar buatan, dan bentuk file kasir berasal dari riset publik.
+- Ketepatan AI membaca laporan belum pernah diukur. Bacaan yang gagal ikut mengurangi jatah 10 kali sehari, dan PDF hanya dibaca sampai 5 halaman.
 - Isian yang masih terpilih setelah papan ketik ditutup, lalu tergulir keluar layar, baru kembali terlihat saat diketik.
 - Isian di lembar yang ditutup sebelum disimpan bisa dibuka lagi selama pesannya tampil (sekitar 10 detik). Setelah itu hilang.
 - Mengurungkan "Masukkan file ekspor" mengembalikan semua catatan, tetapi link hitung yang sedang dibagikan harus dibuat lagi.

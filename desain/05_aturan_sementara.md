@@ -6,7 +6,14 @@ Aturan buatan Kloply **[D]**: keputusan desain, bukan standar industri. Buka fil
 
 ## Menunggu pemilik
 
-Tidak ada.
+Baca laporan lewat internet (AI dari OpenAI). Yang sudah diputuskan pemilik, 26 Des 2026: file dan catatan untuk semua yang masuk akun, foto untuk paket berbayar, 10 bacaan sehari, dan angkanya diperiksa sebelum disimpan.
+
+| No | Aturan |
+|---|---|
+| P33 | HP selalu membaca sendiri dulu. Setelah pengguna setuju sekali, laporan yang meragukan langsung dikirim tanpa ditanya lagi, dan bisa dimatikan di Lainnya. Yang sudah terbaca jelas tidak dikirim, tetapi tombolnya tetap ada di bawah |
+| P34 | Angka yang tidak ketemu di laporan aslinya tampil paling atas dengan tulisan aslinya, dan tidak menghalangi Simpan |
+| P35 | Letak kolom yang sudah disimpan diingat di HP, jadi laporan berikutnya dengan judul kolom yang sama tidak dikirim lagi |
+| P36 | Bacaan yang gagal ikut mengurangi jatah 10 kali sehari. PDF dibaca sampai 5 halaman pertama. Isi yang tidak beraturan dibaca sampai 160 baris file atau 400 baris catatan; tabel biasa tidak dibatasi |
 
 ## Sudah disetujui
 
