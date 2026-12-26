@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -28,7 +29,6 @@ import app.kloply.layar.LayarSetup
 import app.kloply.layar.cariNegara
 import app.kloply.layar.daftarNegara
 import app.kloply.mesin.Bahasa
-import app.kloply.mesin.JenisCatatan
 import app.kloply.mesin.Negara
 import app.kloply.mesin.Sel
 import app.kloply.mesin.bacaUang
@@ -39,16 +39,6 @@ import app.kloply.tema.IsianUang
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureScreenRoboImage
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TestRule
-import org.junit.runner.RunWith
-import org.junit.runners.model.Statement
-import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
@@ -59,6 +49,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TestRule
+import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 private fun g(kode: String) = Negara.dari(kode)!!
 
@@ -145,7 +145,7 @@ class NegaraUsahaTest {
     @Test fun uangBersenDiketikDanDitempel() {
         negara = g("US")
         var isi by mutableStateOf("")
-        aturan.setContent { TemaKloply(false) { Column { IsianUang("Price", "Example", isi, { isi = it }) } } }
+        aturan.setContent { TemaKloply(false) { Column { IsianUang("Price", "Example", isi, { isi = it }, Modifier) } } }
         val kolom = aturan.onNode(hasSetTextAction())
         "4.50".forEach { kolom.performTextInput(it.toString()) }
         aturan.runOnIdle { assertEquals(450L, bacaUang(isi)) }
@@ -206,13 +206,13 @@ class NegaraUsahaTest {
 @Config(sdk = [36])
 class NegaraLayarTest(private val kode: String, b: Bahasa, private val ukuran: String, private val lebar: Int, private val tinggi: Int, private val huruf: Float) {
     companion object {
-        private val negara = listOf(
+        private val daftar = listOf(
             "ID" to Bahasa.ID, "US" to Bahasa.EN, "JP" to Bahasa.EN, "KW" to Bahasa.EN, "IN" to Bahasa.EN, "DE" to Bahasa.EN, "BR" to Bahasa.PT, "SA" to Bahasa.AR,
         )
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{2}")
-        fun semua() = negara.flatMap { (k, b) ->
+        fun semua() = daftar.flatMap { (k, b) ->
             listOf(arrayOf<Any>(k, b, "360", 360, 1800, 1f), arrayOf<Any>(k, b, "320", 320, 1800, 1f), arrayOf<Any>(k, b, "320-huruf-200", 320, 2800, 2f))
         }
     }
