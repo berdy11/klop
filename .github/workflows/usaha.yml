@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "server/usaha/**"
+      - "server/langganan/**"
       - ".github/workflows/usaha.yml"
       - "aplikasi/app/src/main/kotlin/app/kloply/Sambungan.kt"
       - "aplikasi/app/src/main/kotlin/app/kloply/Akun.kt"
@@ -25,9 +26,16 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust # basis data sementara, hilang setelah tes
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    env:
+      KLOPLY_UJI_SERVER: http://localhost:3000
+      KLOPLY_UJI_JWT: hanya-untuk-uji-di-github-actions-0001 # hanya untuk basis data sementara ini
     steps:
       - uses: actions/checkout@v7
       - run: psql -h localhost -U postgres -f server/usaha/tes.sql
+      - name: Batas, langganan, dan cabang (001 + 002 + 003)
+        run: |
+          createdb -h localhost -U postgres tiga
+          psql -q -o /dev/null -h localhost -U postgres -d tiga -f server/usaha/tes_003.sql
       - name: Nyalakan PostgREST
         # Server HTTP yang dipakai Supabase (lisensi MIT), hanya untuk pengujian ini.
         run: |
@@ -43,7 +51,17 @@ jobs:
           PGRST_DB_URI: postgres://postgres@localhost:5432/uji
           PGRST_DB_SCHEMAS: public
           PGRST_DB_ANON_ROLE: anon
-          PGRST_JWT_SECRET: hanya-untuk-uji-di-github-actions-0001
+          PGRST_JWT_SECRET: ${{ env.KLOPLY_UJI_JWT }}
+      - name: Kontrak HTTP yang dipakai aplikasi
+        run: bash server/usaha/uji_http.sh
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Fungsi langganan, dengan Google tiruan dan database sungguhan
+        working-directory: server/langganan
+        run: |
+          deno check supabase/functions/*/*.ts uji/*.ts
+          deno test --no-lock --allow-net=localhost:3000 --allow-env=KLOPLY_UJI_SERVER,KLOPLY_UJI_JWT uji/
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -56,7 +74,5 @@ jobs:
         run: |
           gradle :app:testDebugUnitTest --tests '*CadanganTest' --console=plain
           grep -q '<testsuite [^>]*skipped="0"' app/build/test-results/testDebugUnitTest/*CadanganTest.xml
-        env:
-          KLOPLY_UJI_SERVER: http://localhost:3000
       - if: failure()
         run: tail -n 40 "$RUNNER_TEMP/postgrest.log"

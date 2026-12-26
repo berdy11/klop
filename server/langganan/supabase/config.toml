@@ -1,0 +1,9 @@
+# Dipakai "supabase functions deploy --workdir server/langganan". Tanpa kunci apa pun.
+project_id = "kloply"
+
+[functions.langganan-periksa]
+verify_jwt = true
+
+# Dipanggil Google Cloud Pub/Sub, bukan pengguna. Tanda tangan OIDC-nya diperiksa di dalam fungsi.
+[functions.langganan-kabar]
+verify_jwt = false

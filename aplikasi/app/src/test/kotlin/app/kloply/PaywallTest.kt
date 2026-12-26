@@ -2,6 +2,7 @@ package app.kloply
 
 import android.content.Intent
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -11,11 +12,13 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import app.kloply.mesin.BATAS_BAHAN
 import app.kloply.mesin.Paket
 import app.kloply.mesin.Rentang
@@ -62,12 +65,12 @@ class PaywallTest {
             kenal = true; jenis = JenisUsaha.KOPI; nama = "Kedai Teduh"; jam = LocalTime.of(21, 30); pasangContoh(daftar); selesai = true; tanpaAkun = true
         }
         val contoh = daftar.bahanDihitung.first()
-        (daftar.bahanDihitung.size until bahan).forEach { i -> daftar.taruh(contoh.copy(id = "tambahan-$i", nama = "Bahan tambahan nomor $i")) }
+        (daftar.bahanDihitung.size until bahan).forEach { i -> daftar.taruh(contoh.copy(id = "tambahan-$i", nama = "Bahan tambahan nomor $i", dihitung = true)) }
         val riwayat = BukuHitungan(basis, zona, { setup.jam }) { kini }
         val pantauan = if (nyala) Pantauan(langganan, daftar, buku) else null
         return Usaha(
             HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat, pantauan?.dipantau) }, buku, daftar, jual, riwayat, setup,
-            Setelan(DrafHp(konteks, "setelan")), tambahan = BukuTambahan(basis), pantauan = pantauan,
+            Setelan(DrafHp(konteks, "setelan")), link = LinkHitung(RelayTiruan(kini), "https://hitung.contoh.id", DrafHp(konteks, "link")) { kini }, tambahan = BukuTambahan(basis), pantauan = pantauan,
         )
     }
 
@@ -276,7 +279,7 @@ class PaywallTest {
         keTab("Lainnya")
         ketuk("Langganan")
         ketuk("Lihat semua paket")
-        if (pilih != null) ketuk(pilih)
+        if (pilih != null) { aturan.onAllNodesWithText(pilih).onFirst().performClick(); aturan.waitForIdle() }
         potret(nama)
     }
 
@@ -306,7 +309,8 @@ class PaywallTest {
         buka(usaha(bahan))
         gulir(aturan.activity.getString(R.string.kabar_tutup))
         potret(nama)
-        ketuk("Oke")
+        aturan.onNodeWithText("Oke").performSemanticsAction(SemanticsActions.OnClick)
+        aturan.waitForIdle()
         assertNull(langganan.kabar)
     }
 

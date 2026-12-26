@@ -117,6 +117,31 @@ class DaftarMenu(
     val menu: List<Menu> by derivedStateOf { daftarMenu.filter { !it.arsip } }
     val semuaMenu: List<Menu> get() = daftarMenu
 
+    /** Mengganti isinya dengan yang sudah tersimpan di basis data. */
+    internal fun pasang(bahan: List<Bahan>, menu: List<Menu>) {
+        daftarBahan.clear()
+        daftarBahan.addAll(bahan)
+        daftarMenu.clear()
+        daftarMenu.addAll(menu.sortedBy { it.urutan })
+    }
+
+    /** Menu dan resep yang sama, dengan harga dari belanja cabang lain. Hanya untuk dibaca. */
+    fun untuk(catatan: BukuCatatan): DaftarMenu {
+        val bahan = daftarBahan.toList()
+        val menu = daftarMenu.toList()
+        return DaftarMenu(
+            object : SimpananMenu {
+                override fun bacaBahan() = bahan
+                override fun bacaMenu() = menu
+                override fun simpanBahan(b: Bahan) = error("hanya dibaca")
+                override fun hapusBahan(id: String) = error("hanya dibaca")
+                override fun simpanMenu(m: Menu) = error("hanya dibaca")
+                override fun hapusMenu(id: String) = error("hanya dibaca")
+            },
+            catatan, pernahTerjual,
+        )
+    }
+
     private val diResep: Set<String> by derivedStateOf { bahanMenu(menu) }
 
     /** Yang perlu dihitung stoknya: bahan di resep, ditambah atau dikurangi pilihan pengguna. */
@@ -223,7 +248,7 @@ class DaftarMenu(
 
     /** Menu yang pernah terjual atau dicatat hanya diarsipkan; tanpa resepnya, bahan yang terpakai tampak hilang. */
     fun hapusMenu(m: Menu) {
-        if (pernahTerjual(m.id) || catatan.isi.any { it.jenis != JenisCatatan.BELANJA && samaNama(it.nama, m.nama) }) {
+        if (pernahTerjual(m.id) || catatan.semua.any { it.jenis != JenisCatatan.BELANJA && samaNama(it.nama, m.nama) }) {
             taruh(m.copy(arsip = true))
             return
         }
