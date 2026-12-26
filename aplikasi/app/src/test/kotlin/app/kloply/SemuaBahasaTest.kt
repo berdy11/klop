@@ -30,6 +30,10 @@ import app.kloply.mesin.bahasa
 import app.kloply.tema.TemaKloply
 import app.kloply.tema.latarCahaya
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
@@ -193,6 +197,15 @@ class SemuaBahasaTest(private val b: Bahasa, private val lebar: Int) {
         aturan.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::telusur)
         if (terpotong.isNotEmpty()) File("build/tangkapan/${b.kode}-$lebar-terpotong.txt").appendText(terpotong.joinToString("\n", postfix = "\n"))
         aturan.terbaca(layar)
+    }
+
+    /** Pemeriksanya sendiri diuji: yang tidak pernah menandai apa pun sama saja dengan tidak ada. */
+    @Test fun tulisanTerpotongDikenali() {
+        val panjang = "Susu kental manis putih"
+        buka { Text(panjang, Modifier.width(60.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        val hasil = ArrayList<TextLayoutResult>()
+        aturan.onNodeWithText(panjang).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(hasil)
+        assertTrue(terpotong(hasil.single()))
     }
 
     @Test fun tabUtama() {
