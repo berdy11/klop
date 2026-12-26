@@ -237,6 +237,11 @@ private fun HargaKeterangan(akses: AksesPaket, paket: Paket) {
 @Composable
 private fun BarisHarga(nama: String, keterangan: String?, harga: String) {
     val w = Kloply.warna
+    if (hurufBesar()) return Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Text(nama, style = HurufKloply.kecil, color = w.teks)
+        Text(harga, style = HurufKloply.angka, color = w.teks)
+        if (keterangan != null) Text(keterangan, style = HurufKloply.kecil, color = w.teks2)
+    }
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(nama, style = HurufKloply.kecil, color = w.teks)

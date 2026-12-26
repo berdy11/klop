@@ -23,6 +23,7 @@ import app.kloply.mesin.BATAS_BAHAN
 import app.kloply.mesin.Paket
 import app.kloply.mesin.Rentang
 import app.kloply.mesin.StatusLangganan
+import app.kloply.mesin.tanggalTahun
 import app.kloply.tema.TemaKloply
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.time.Duration
@@ -119,7 +120,7 @@ class PaywallTest {
         ada("Bagikan hitungan ke karyawan")
         ada("Kalau mau lanjut, bulanan")
         ada("Rp39.000")
-        ada("Tanpa kartu. Tanggal 1 Jan 2027 kembali ke Gratis, tidak ada tagihan.")
+        ada("Tanpa kartu. Tanggal ${tanggalTahun(LocalDate.of(2027, 1, 1))} kembali ke Gratis, tidak ada tagihan.")
         ketuk("Coba Pro gratis 14 hari")
         aturan.mainClock.advanceTimeBy(1000)
         aturan.waitForIdle()
