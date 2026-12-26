@@ -69,7 +69,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 ## Halaman web
 
 - Mendorong `web/**` ke `main` langsung menerbitkannya di `go.kloply.cloud`. Coba dulu di cabang.
-- Halaman privasi, syarat, dan hapus akun baru terbit setelah `web/identitas.properties` diisi.
+- Halaman privasi, syarat, dan hapus akun hanya terbit selama `web/identitas.properties` lengkap. Perbarui `berlaku` bila isinya berubah berarti.
 
 ## Checklist selesai
 

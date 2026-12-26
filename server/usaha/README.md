@@ -142,7 +142,6 @@ Berbeda dengan relay, isinya terbaca oleh server karena harus dibagi per cabang.
 `001_usaha.sql`, `002_akun_cadangan.sql`, dan `003_batas_dan_langganan.sql` sudah terpasang dengan izin pemilik, dan kunci server untuk aplikasi sudah ada di GitHub. Yang tersisa:
 
 - [ ] Paket Pro sebelum ada pelanggan: proyek gratis bisa dijeda bila sepi.
-- [ ] Halaman web untuk meminta hapus akun (PRV-6): sudah dibuat, terbit setelah `web/identitas.properties` diisi pemilik.
 - [ ] Pasang `server/langganan` setelah akun Google Play ada.
 
 ## Kunci server untuk aplikasi

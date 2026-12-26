@@ -11,19 +11,20 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 - **Aplikasi Android** (`aplikasi/`): semua fitur versi pertama sudah ditulis, termasuk cabang, kepala cabang, pindah bahan, dua HP dengan satu akun, dan bahasa Inggris. Langganan dan paywall ada di kode tetapi **mati** (`KLOPLY_LANGGANAN`), dan baru dinyalakan setelah produknya ada di Play Console.
 - **Server:** akun, cadangan, dan link hitung menyala. Pembatas, cabang, dan masa coba (SQL 003) terpasang 26 Des 2026, dengan batas langganan masih mati. `server/langganan/` sudah diuji di mesin, **belum dipasang**.
-- **Halaman web:** halaman karyawan di `go.kloply.cloud`. Kebijakan privasi, syarat, dan hapus akun sudah ditulis, **belum terbit** (menunggu `support@kloply.cloud` bisa menerima surat).
+- **Halaman web:** halaman karyawan di `go.kloply.cloud`. Kebijakan privasi, syarat, dan hapus akun terbit di `/privacy`, `/terms`, dan `/delete-account`, berlaku 26 Des 2026, dengan kontak `support@kloply.cloud` (ImprovMX).
 - **APK terbaru untuk dicoba:** `aplikasi/build/kloply-0.1-uji.apk` (hanya di komputer pemilik).
 - **Belum pernah diuji:** iPhone sungguhan, file dan foto dari kasir asli, pemakaian di kafe, dua HP sungguhan dengan satu akun, undangan kepala cabang lewat WhatsApp, dan pembelian sungguhan.
 
 ## Menunggu pemilik
 
 **Persetujuan**
-1. Email kontak `support@kloply.cloud` lewat ImprovMX paket gratis (pilihan pemilik, 26 Des 2026). Pemilik mendaftar di ImprovMX, menandatangani perjanjian datanya, lalu di DNS Hostinger mengganti catatan MX dan TXT SPF di `@` (MX sekarang menolak semua surat); catatan `mail`, `send.mail`, dan `go` tidak disentuh. Setelah surat percobaan masuk: isi `berlaku` di `web/identitas.properties` dan dorong ke `main`, supaya kebijakan privasi, syarat, dan hapus akun terbit (sudah disetujui pemilik; sebaiknya dibaca orang hukum).
-2. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
-3. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
-4. AI untuk impor memakai OpenAI (pilihan pemilik). Usulannya aturan biasa dulu, AI hanya saat ragu, dan AI tidak pernah menulis angka. Baru bisa dinilai setelah ada contoh nyata. Rinciannya di dokumen lokal.
-5. Delapan keputusan satuan, negara, dan mata uang, sebelum dibuka di luar Indonesia (`riset/satuan_dan_variabel_negara.md`, lokal).
-6. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
+1. Pasang lagi catatan TXT `_dmarc` berisi `v=DMARC1; p=reject` di DNS Hostinger; terhapus saat MX diganti, 26 Des 2026. Selesai bila `nslookup -type=TXT _dmarc.kloply.cloud` menjawab.
+2. Tanda tangani perjanjian data ImprovMX (https://improvmx.com/transparency/gdpr-compliance/), lalu masukkan ImprovMX ke kalimat "menurut perjanjian pemrosesan datanya" di `web/hitung/privacy.html`. Kebijakannya juga sebaiknya dibaca orang hukum.
+3. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
+4. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
+5. AI untuk impor memakai OpenAI (pilihan pemilik). Usulannya aturan biasa dulu, AI hanya saat ragu, dan AI tidak pernah menulis angka. Baru bisa dinilai setelah ada contoh nyata. Rinciannya di dokumen lokal.
+6. Delapan keputusan satuan, negara, dan mata uang, sebelum dibuka di luar Indonesia (`riset/satuan_dan_variabel_negara.md`, lokal).
+7. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
 
 **Yang harus dilakukan pemilik supaya bisa rilis**
 1. Di Play Console: buat aplikasi Kloply dan ikuti `kebijakan/isian_play_console.md` §0. Kunci unggah disimpan sebagai rahasia GitHub `KLOPLY_RILIS_KUNCI` dan `KLOPLY_RILIS_SANDI`.
