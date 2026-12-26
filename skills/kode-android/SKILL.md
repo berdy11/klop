@@ -18,7 +18,7 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 | Alur | Isinya |
 |---|---|
 | `aplikasi.yml` | Tes mesin hitung, tes dan potret layar, lint, APK. Nomor versi = nomor rakitan |
-| `fitur.yml` | Tujuh emulator (Android 9, 13, 16, dan rakitan rilis): fitur inti dan semua isian. Sekitar 45 menit. Bisa disaring: `gh workflow run fitur.yml --ref <cabang> -f hanya="promo\|rutin"` |
+| `fitur.yml` | Delapan emulator (Android 8, 9, 13, 16, dan rakitan rilis): fitur inti dan semua isian. Sekitar 45 menit. Bisa disaring: `gh workflow run fitur.yml --ref <cabang> -f hanya="promo\|rutin"` |
 | `perangkat.yml` | Kelancaran gerak |
 | `relay.yml`, `usaha.yml` | Server link hitung; akun dan cadangan |
 | `ponsel.yml`, `iphone.yml` | Halaman karyawan di Chrome Android dan di simulator iPhone |
