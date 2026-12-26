@@ -39,7 +39,7 @@ Dikerjakan `aplikasi/app/src/main/kotlin/app/kloply/` (`Sambungan.kt`, `Akun.kt`
 - Harga jual selalu dikirim terpisah (`harga_jual`), supaya nanti tidak terbaca kepala cabang.
 - Dikirim 3 detik setelah ada perubahan [D] dan dicoba lagi tiap 60 detik bila tidak tersambung [D], selama aplikasinya terbuka.
 - Isi HP hanya diganti cadangan bila HP itu masih kosong, atau bila pengguna memilihnya sendiri.
-- **Batas sekarang:** dua HP dengan akun yang sama sama-sama mengirim, tetapi belum saling mengambil catatan. Itu dikerjakan bersama fitur cabang.
+- Dua HP dengan akun yang sama saling mengambil catatan. Cara menggabungkannya: `desain/04_banyak_cabang.md`, "Rancangan data".
 
 ## Keadaan khusus
 

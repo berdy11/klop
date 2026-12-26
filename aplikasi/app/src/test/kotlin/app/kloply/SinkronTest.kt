@@ -201,7 +201,11 @@ class SinkronTest {
         assertEquals(30.0 to 12.0, a.u.tambahan.perubahan.single().let { it.lama.jumlah to it.baru!!.jumlah })
     }
 
-    @Test fun bahanBernamaSamaDigabungBesertaRujukannya() = runBlocking<Unit> {
+    @Test fun bahanBernamaSamaDigabungOlehHpYangBahannyaDipakai() = runBlocking<Unit> { gabungTisu(false) }
+
+    @Test fun bahanBernamaSamaDigabungOlehHpYangBahannyaDilepas() = runBlocking<Unit> { gabungTisu(true) }
+
+    private suspend fun gabungTisu(dilepas: Boolean) {
         val a = pertama()
         val b = kedua()
         val milik = listOf(a to "Tisu", b to "tisu ").map { (p, nama) -> p.u.daftar.tambahBahanHitung(nama, "lembar", "pak", 250.0) }
@@ -215,8 +219,10 @@ class SinkronTest {
             // Hitungan yang sedang berjalan.
             p.u.hitungan[p.u.hitungan.bahan.first { it.id == milik[i].id }] = 7.0 + i
         }
-        a.samakan()
-        tuntas(b, a)
+        // Yang menggabungkan adalah HP yang mengambil belakangan.
+        val (dulu, lalu) = if ((milik[0].id < milik[1].id) == dilepas) a to b else b to a
+        dulu.samakan()
+        tuntas(lalu, dulu)
         val id = milik.minOf { it.id }
         listOf(a, b).forEachIndexed { i, p ->
             assertEquals(listOf(id), p.u.daftar.bahan.filter { samaNama(it.nama, "Tisu") }.map { it.id })
