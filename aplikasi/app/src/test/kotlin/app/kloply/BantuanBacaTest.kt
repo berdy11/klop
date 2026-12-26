@@ -158,7 +158,7 @@ class BantuanBacaTest {
         server.bacaPenjualan = { jawaban(daftar = letakDaftar) }
         ketuk("Baca lewat internet")
         menungguBantuan(isian)
-        assertEquals(listOf("Caffe Latte" to 4L, "Americano" to 9L), (isian.tahap as TahapImpor.Cek).isi.baris.map { it.nama to it.jumlah })
+        assertEquals(listOf("Caffe Latte" to 4L, "Americano" to 9L), (isian.tahap as TahapImpor.Cek).isi.baris.map { it.nama to it.porsi(false) })
     }
 
     @Test fun angkaYangBerbedaDitandai() {
