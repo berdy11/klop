@@ -9,6 +9,8 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -101,9 +103,24 @@ private val ALAS_GELAP = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 private val LATAR_TERANG = Color.rgb(0xF8, 0xF5, 0xEC)
 private val LATAR_GELAP = Color.rgb(0x14, 0x11, 0x0E)
 
+/**
+ * Android 8 memberi fokus ke isian pertama begitu layarnya terbuka, sehingga papan ketiknya naik sendiri. Fokus awalnya ditahan di
+ * wadah layar; isian tetap terpilih saat disentuh. Mulai Android 9 fokus awal itu tidak ada lagi.
+ */
+private fun ComponentActivity.tahanFokusAwal() {
+    findViewById<ViewGroup>(android.R.id.content).apply {
+        isFocusable = true
+        isFocusableInTouchMode = true
+        descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        defaultFocusHighlightEnabled = false
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+}
+
 /** Memasang tema, bunyi, dan skala gerak menurut [setelan], dan menyesuaikan ikon bilah sistem dengan mode yang dipilih. */
 fun ComponentActivity.tampilkan(setelan: Setelan, bunyi: (Bunyi, Int) -> Unit = { _, _ -> }, isi: @Composable () -> Unit) {
     val gerak = SkalaGerak({ setelan.kurangiGerak }) { skalaGerakHp(this) }
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) tahanFokusAwal()
     setContent(window.decorView.createLifecycleAwareWindowRecomposer(gerak, lifecycle)) {
         val gelap = setelan.mode == ModeTampilan.GELAP
         LaunchedEffect(gelap) {

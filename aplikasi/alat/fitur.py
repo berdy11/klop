@@ -144,6 +144,7 @@ def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     if VERSI < 30:
         # Di Android 9 isi layar tidak terbaca selama kursornya berkedip. Dibuka lagi: isiannya masih ada, tanpa kursor.
         time.sleep(1); bersih()
+        periksa("papan ketik tidak naik sendiri saat dibuka lagi", "mInputShown=true" not in adb("shell", "dumpsys", "input_method"))
     geser(1500, 700); time.sleep(1); jam = "Jam hitung stok, biasanya"; gulirSampai(lambda: cari(jam)); ketuk("Pilih jam", wajib=False, persis=True, kali=1) or ketuk(jam); time.sleep(1); ketuk("Simpan")
     lanjut(); potret("setup")
     ketuk("Nanti", persis=True); time.sleep(2); potret("beranda")
