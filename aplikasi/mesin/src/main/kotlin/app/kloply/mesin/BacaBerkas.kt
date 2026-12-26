@@ -353,7 +353,13 @@ private fun bacaXlsx(bagian: Map<String, ByteArray>): List<Lembaran> {
 
 // ---------- Tulisan: CSV, tab, dan tabel web ----------
 
-/** Excel di Windows sering menyimpan CSV sebagai Windows-1252 atau UTF-16. */
+/** Huruf bawaan Windows di negara yang bukan 1252 [S: Microsoft, Code Page Identifiers]. */
+private val HURUF_WINDOWS: Map<String, String> =
+    ("TR AZ".split(' ').map { it to "windows-1254" } + "SA AE EG KW QA BH OM JO IQ LB LY MA TN DZ SD SY YE PS MR".split(' ').map { it to "windows-1256" } +
+        "RU UA BY BG RS MK KZ KG".split(' ').map { it to "windows-1251" } + "PL CZ SK HU RO SI HR BA ME AL".split(' ').map { it to "windows-1250" } +
+        listOf("TH" to "windows-874", "VN" to "windows-1258", "GR" to "windows-1253", "CY" to "windows-1253", "IL" to "windows-1255")).toMap()
+
+/** Excel di Windows sering menyimpan CSV sebagai huruf bawaan negaranya, atau UTF-16. */
 internal fun jadiTeks(isi: ByteArray): String = when {
     isi.diawali(0xEF, 0xBB, 0xBF) -> String(isi, 3, isi.size - 3, Charsets.UTF_8)
     isi.diawali(0xFF, 0xFE) -> String(isi, 2, isi.size - 2, Charsets.UTF_16LE)
@@ -361,7 +367,7 @@ internal fun jadiTeks(isi: ByteArray): String = when {
     else -> try {
         Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(isi)).toString()
     } catch (_: CharacterCodingException) {
-        String(isi, Charset.forName("windows-1252"))
+        String(isi, HURUF_WINDOWS[negara.kode]?.takeIf(Charset::isSupported)?.let(Charset::forName) ?: Charset.forName("windows-1252"))
     }
 }
 

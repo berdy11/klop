@@ -11,7 +11,8 @@ import java.util.zip.ZipOutputStream
 sealed interface Sel {
     data class Teks(val isi: String) : Sel
     data class Angka(val isi: Double) : Sel
-    data class Uang(val isi: Long) : Sel
+    /** Bilangan bulat, atau uang dalam satuan terkecil dengan [desimal] angka sen: 1250 dan 2 menjadi 12,50. */
+    data class Uang(val isi: Long, val desimal: Int = 0) : Sel
     data class Tanggal(val isi: LocalDate) : Sel
     data class Waktu(val isi: LocalDateTime) : Sel
 }
@@ -28,11 +29,13 @@ private const val JENIS_ISI = "application/vnd.openxmlformats-officedocument.spr
 /** Urutannya sama dengan cellXfs di [GAYA]. */
 private const val GAYA_JUDUL = 1
 private const val GAYA_UANG = 2
+private const val GAYA_UANG_DUA = 5
+private const val GAYA_UANG_TIGA = 6
 private const val GAYA_TANGGAL = 3
 private const val GAYA_WAKTU = 4
 
 private const val GAYA = """$KEPALA
-<styleSheet xmlns="$LEMBAR"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy\ hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>"""
+<styleSheet xmlns="$LEMBAR"><numFmts count="3"><numFmt numFmtId="166" formatCode="#,##0.000"/><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy\ hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>"""
 
 /**
  * Menulis file Excel (.xlsx) tanpa pustaka tambahan: arsip ZIP berisi XML menurut ECMA-376. Tulisan selalu disimpan
@@ -102,7 +105,10 @@ private fun Appendable.baris(nomor: Int, isi: List<Sel?>, gayaTeks: Int) {
             null -> Unit
             is Sel.Teks -> append("<c $di s=\"$gayaTeks\" t=\"inlineStr\"><is><t xml:space=\"preserve\">${aman(s.isi)}</t></is></c>")
             is Sel.Angka -> append("<c $di><v>${s.isi}</v></c>")
-            is Sel.Uang -> append("<c $di s=\"$GAYA_UANG\"><v>${s.isi}</v></c>")
+            is Sel.Uang -> {
+                val gaya = when (s.desimal) { 0 -> GAYA_UANG; 3 -> GAYA_UANG_TIGA; else -> GAYA_UANG_DUA }
+                append("<c $di s=\"$gaya\"><v>${java.math.BigDecimal.valueOf(s.isi, s.desimal).toPlainString()}</v></c>")
+            }
             is Sel.Tanggal -> append("<c $di s=\"$GAYA_TANGGAL\"><v>${hariKe(s.isi)}</v></c>")
             is Sel.Waktu -> append("<c $di s=\"$GAYA_WAKTU\"><v>${hariKe(s.isi.toLocalDate()) + s.isi.toLocalTime().toSecondOfDay() / 86_400.0}</v></c>")
         }
@@ -114,7 +120,7 @@ private fun panjang(s: Sel?) = when (s) {
     null -> 0
     is Sel.Teks -> s.isi.length
     is Sel.Angka -> angka(s.isi).length
-    is Sel.Uang -> ribuan(s.isi).length
+    is Sel.Uang -> ribuan(s.isi).length + if (s.desimal > 0) 1 else 0
     is Sel.Tanggal -> 10
     is Sel.Waktu -> 16
 }

@@ -24,9 +24,9 @@ internal const val YAKIN_ANGKA = 85f
 /** Banyaknya angka terbaca sebelum letak kolomnya dipercaya [D]. */
 private const val MIN_SEKOLOM = 3
 
-private val POLA_UANG = Regex("(?:\\brp\\.?\\s*)?(?<![\\d.])\\d{1,3}(?:\\.\\d{3})+(?!\\d)(?:,-)?|\\brp\\.?\\s*\\d[\\d.]*", RegexOption.IGNORE_CASE)
+
 private val POLA_ANGKA_SENDIRI = Regex("(?:(?:qty|jumlah|terjual)\\b[\\s:]*)?x?\\s*(\\d{1,4})\\s*(?:x|terjual|porsi|pcs|item|produk|cup|gelas)?", RegexOption.IGNORE_CASE)
-private val POLA_TOTAL = Regex("^(?:grand\\s*)?total(?:\\s+(?:item|porsi|qty|produk|terjual|menu|jumlah))*[\\s:=]+(\\d{1,5})(?![\\d.,]*\\d)", RegexOption.IGNORE_CASE)
+private val POLA_TOTAL = Regex("^(?:(?:grand\\s*)?total|(?:genel )?toplam|tổng(?: cộng)?|รวม|المجموع|الإجمالي)(?:\\s+(?:item|porsi|qty|produk|terjual|menu|jumlah))*[\\s:=]+(\\d{1,5})(?![\\d.,]*\\d)", RegexOption.IGNORE_CASE)
 private val POLA_JAM_HP = Regex("\\d{1,2}[.:]\\d{2}")
 private val POLA_MIRIP_ANGKA = Regex("[\\dOoIl|]+[xX×]?")
 
@@ -70,15 +70,17 @@ fun bacaFoto(kata: List<KataFoto>, hariIni: LocalDate, adaMenu: (String) -> Bool
         setelahMenu = true
     }
 
-    susunBaris(isi).forEach { b ->
+    val barisnya = susunBaris(isi)
+    val bulanDulu = urutanTanggal(barisnya.map(::rapikan), hariIni).bulanDulu
+    barisnya.forEach { b ->
         val teks = rapikan(b)
         val sebelumnyaMenu = setelahMenu
         setelahMenu = false
-        val t = tanggalBaris(teks, hariIni)
+        val t = tanggalBaris(teks, hariIni, bulanDulu)
         if (t.isNotEmpty()) { lepas(); tanggal += t; return@forEach }
         POLA_TOTAL.find(teks)?.let { m -> lepas(); total = m.groupValues[1].toLong(); return@forEach }
 
-        val tanpaUang = teks.replace(POLA_UANG, " ").trim()
+        val tanpaUang = teks.replace(polaUang(negara), " ").trim()
         if (tanpaUang.none { it.isLetterOrDigit() }) {
             // Omzet menu di atasnya, bukan baris yang tertinggal.
             if (nama == null && !sebelumnyaMenu) sisa += Sisa(teks, b, uang = true)
@@ -160,15 +162,23 @@ private fun angkaDariHuruf(t: String): Long? =
 private val HURUF_MIRIP_ANGKA = mapOf('A' to '4', 'O' to '0', 'o' to '0', 'I' to '1', 'l' to '1', '|' to '1', 'S' to '5', 's' to '5', 'B' to '8', 'G' to '6', 'Z' to '2', 'z' to '2')
 
 /** Tanggal lengkap di mana pun di barisnya, atau tanggal pendek yang berdiri sendiri. "Ayam 1/2 ekor 12" bukan tanggal. */
-internal fun tanggalBaris(teks: String, hariIni: LocalDate): List<LocalDate> {
-    cariTanggal(teks).ifEmpty { null }?.let { return it }
+internal fun tanggalBaris(teks: String, hariIni: LocalDate, bulanDulu: Boolean = negara.bulanDulu ?: false): List<LocalDate> {
+    cariTanggal(teks, bulanDulu).ifEmpty { null }?.let { return it }
     val m = POLA_AWAL_TANGGAL.find(teks) ?: return emptyList()
-    return if (teks.substring(m.range.last + 1).none { it.isLetter() }) cariTanggal(teks, hariIni = hariIni) else emptyList()
+    return if (teks.substring(m.range.last + 1).none { it.isLetter() }) cariTanggal(teks, bulanDulu, hariIni) else emptyList()
 }
 
 /** Jam dan persen baterai di bilah atas HP tidak ikut, huruf yang mirip angka dibetulkan, dan rupiahnya disamakan menjadi 738.000. */
-internal fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { angkaRapi(it).replace('|', ' ') }.replace('×', 'x').replace(Regex("(?<=\\d) ?\\. ?(?=\\d{3}(?!\\d))"), ".").replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".")
+internal fun rapikan(b: List<KataFoto>): String = b.map { it.teks }.filterNot { it.endsWith("%") || POLA_JAM_HP.matches(it) }.joinToString(" ") { angkaRapi(it).replace('|', ' ') }.replace('×', 'x').let(::pemisahRapi)
     .replace(Regex("\\s+"), " ").trim()
+
+/** Spasi di sekitar pemisah ribuan dibuang. Koma yang seharusnya titik hanya dibetulkan bila mata uangnya tanpa sen, jadi tidak mungkin desimal. */
+private fun pemisahRapi(t: String): String {
+    val r = negara.ribuan
+    if (r != '.' && r != ',') return t
+    val rapat = t.replace(Regex("(?<=\\d) ?\\$r ?(?=\\d{3}(?!\\d))"), "$r")
+    return if (r == '.' && negara.mataUang.desimal == 0) rapat.replace(Regex("(?<=\\d),(?=\\d{3}(?!\\d))"), ".") else rapat
+}
 
 private class Lereng(val y: Double, val miring: Double, val lebar: Double)
 

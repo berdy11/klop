@@ -23,7 +23,8 @@ private val KATA_ORANG = setOf(
     "kasir", "cashier", "pelayan", "waiter", "waitress", "karyawan", "pegawai", "staff", "staf", "pelanggan", "customer", "member", "email", "telepon", "telp",
     "phone", "hp", "whatsapp", "alamat", "address", "operator",
 )
-private val POLA_TELEPON = Regex("(?<![\\d.])(?:\\+?62|0)[ -]?8\\d(?:[ -]?\\d){6,11}(?!\\d)")
+/** Nomor Indonesia, nomor berkode negara, dan bentuk Amerika. Nomor lokal negara lain tidak semuanya dikenali. */
+private val POLA_TELEPON = Regex("(?<![\\d.])(?:\\+?62|0)[ -]?8\\d(?:[ -]?\\d){6,11}(?!\\d)|\\+\\d(?:[ ()-]{0,2}\\d){7,14}(?!\\d)|(?<!\\d)\\(?\\d{3}\\)?[ .-]\\d{3}[.-]\\d{4}(?!\\d)")
 private val POLA_EMAIL = Regex("[^\\s@|=]+@[^\\s@|=]+\\.[a-zA-Z]{2,}")
 private val POLA_LABEL_ORANG = Regex("^\\s*(?:nama\\s+)?(?:${KATA_ORANG.joinToString("|")})\\b[^:=]{0,20}[:=].*", RegexOption.IGNORE_CASE)
 
@@ -121,14 +122,18 @@ class LetakSilang(
     val bulan: YearMonth?, val tanggalSemua: LocalDate?,
 )
 
-/** Angka yang ditulis AI sendiri. [baris] nomor baris di kiriman. */
-class Tertulis(val baris: Int, val nama: String, val jumlah: Long, val tanggal: LocalDate?, val harga: Long?)
+/** Angka yang ditulis AI sendiri. [baris] nomor baris di kiriman. [harga] dalam satuan biasa, misalnya 4.5 dolar. */
+class Tertulis(val baris: Int, val nama: String, val jumlah: Long, val tanggal: LocalDate?, val harga: Double?) {
+    /** Dalam satuan terkecil, bila angkanya memang tertulis di [teks]. */
+    fun hargaDi(teks: List<String>): Long? = harga?.takeIf { h -> h > 0 && h < 1e12 && teks.any { t -> POLA_ANGKA_DI.findAll(t).any { m -> nilaiUang(m.value.trimEnd('.', ','), negara)?.toDouble() == h || angkaBerkas(Kotak.Teks(m.value.trimEnd('.', ','))) == h } } }
+        ?.times(negara.mataUang.pecah)?.takeIf { it >= negara.mataUang.terkecil }?.roundToLong()
+}
 
 class JawabanBantuan(val daftar: List<LetakDaftar>, val silang: List<LetakSilang>, val tulis: List<Tertulis>)
 
 /** Null bila letaknya tidak masuk akal, sehingga hasilnya tidak bisa dipakai. */
-fun bacaMenurut(lembar: List<Lembaran>, j: JawabanBantuan, hariIni: LocalDate): HasilBaca? {
-    val bagian = j.daftar.mapNotNull { bacaDaftar(lembar, it, hariIni) } + j.silang.mapNotNull { bacaSilang(lembar, it, hariIni) }
+fun bacaMenurut(lembar: List<Lembaran>, j: JawabanBantuan, hariIni: LocalDate, urutan: Boolean? = null): HasilBaca? {
+    val bagian = j.daftar.mapNotNull { bacaDaftar(lembar, it, hariIni, urutan) } + j.silang.mapNotNull { bacaSilang(lembar, it, hariIni, urutan) }
     if (bagian.isEmpty() && j.tulis.isNotEmpty()) {
         val sumber = lembar.flatMap { l -> l.baris.mapIndexed { i, b -> i + 1 to b.filterNotNull().joinToString(" | ", transform = ::tulisSel) } }.filter { it.second.isNotEmpty() }
         return periksaTulisan(sumber, j.tulis, hariIni, lembar.map { it.nama })
@@ -143,17 +148,18 @@ fun bacaMenurut(lembar: List<Lembaran>, j: JawabanBantuan, hariIni: LocalDate): 
     // Laporan untuk tanggal yang belum terjadi pasti salah baca.
     if (baris.any { b -> b.tanggal.let { it != null && it > hariIni.plusDays(1) } }) return null
     return HasilBaca(baris, bagian.flatMap { it.sisa }.distinct(), bagian.mapNotNull { it.rentang }.takeIf { r -> r.isNotEmpty() && baris.any { it.tanggal == null } }
-        ?.let { r -> Rentang(r.minOf { it.dari }, r.maxOf { it.sampai }) }?.takeIf { it.sampai <= hariIni }, bagian.singleOrNull()?.bedaTotal)
+        ?.let { r -> Rentang(r.minOf { it.dari }, r.maxOf { it.sampai }) }?.takeIf { it.sampai <= hariIni }, bagian.singleOrNull()?.bedaTotal,
+        bagian.firstNotNullOfOrNull { it.raguTanggal }?.let { r -> TanggalRagu(r.tulisan, r.dipakai, r.lain, r.bulanDulu) { bacaMenurut(lembar, j, hariIni, !r.bulanDulu) ?: HasilBaca(baris, emptyList()) } })
 }
 
 /** Angka di sel jumlah, juga yang ditulis dengan satuannya: "12 cup". */
 private fun porsiSel(k: Kotak?): Double? = angkaBerkas(k) ?: (k as? Kotak.Teks)?.let { t -> angkaDi(t.isi).singleOrNull() }
 
-private fun bacaDaftar(lembar: List<Lembaran>, d: LetakDaftar, hariIni: LocalDate): HasilBaca? {
+private fun bacaDaftar(lembar: List<Lembaran>, d: LetakDaftar, hariIni: LocalDate, urutan: Boolean?): HasilBaca? {
     // Nama menunya di judul kolom: AI kadang menunjuk kolom yang sama sebagai nama dan jumlah, satu tabel per menu.
     if (d.jumlah.distinct() == listOf(d.menu)) {
         val judul = Sumbu.dari("${d.awal - 1}") ?: return null
-        return bacaSilang(lembar, LetakSilang(d.lembar, d.awal, d.akhir, d.menu, d.menu, judul, d.kolom[Kolom.TANGGAL]?.let { Sumbu.dari(hurufKolom(it)) }, null, d.tanggalSemua), hariIni)
+        return bacaSilang(lembar, LetakSilang(d.lembar, d.awal, d.akhir, d.menu, d.menu, judul, d.kolom[Kolom.TANGGAL]?.let { Sumbu.dari(hurufKolom(it)) }, null, d.tanggalSemua), hariIni, urutan)
     }
     val l = lembar.getOrNull(d.lembar - 1) ?: return null
     val akhir = minOf(d.akhir ?: l.baris.size, l.baris.size)
@@ -174,17 +180,18 @@ private fun bacaDaftar(lembar: List<Lembaran>, d: LetakDaftar, hariIni: LocalDat
     val hasil = jumlah.mapIndexed { i, k ->
         // Yang dikembalikan hanya dihitung sekali, dan nilai uangnya milik semua kolom jumlah bersama-sama.
         val peta = d.kolom.filter { (jenis, x) -> x !in jumlah && x != d.menu && jenis != Kolom.MENU && jenis != Kolom.JUMLAH && (satu || jenis != Kolom.NILAI && (i == 0 || jenis != Kolom.KEMBALI)) }
-        LaporanKasir(salinan, d.awal - 2, peta + (Kolom.MENU to d.menu) + (Kolom.JUMLAH to k), listOf(k)).baca(hariIni)
+        LaporanKasir(salinan, d.awal - 2, peta + (Kolom.MENU to d.menu) + (Kolom.JUMLAH to k), listOf(k)).baca(hariIni, urutan)
     }
     val semua = d.tanggalSemua?.takeIf { adaTanggal(l, it, hariIni) }
     return HasilBaca(
         hasil.flatMap { it.baris }.map { if (it.tanggal == null) it.copy(tanggal = semua) else it },
         hasil.map { it.sisa.toSet() }.reduce(Set<String>::intersect).toList(),
         hasil.first().rentang.takeIf { !hasil.first().perHari }, hasil.first().bedaTotal.takeIf { satu },
+        hasil.firstNotNullOfOrNull { it.raguTanggal }?.let { r -> TanggalRagu(r.tulisan, r.dipakai, r.lain, r.bulanDulu) { HasilBaca(emptyList(), emptyList()) } },
     )
 }
 
-private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDate): HasilBaca? {
+private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDate, urutan: Boolean?): HasilBaca? {
     val l = lembar.getOrNull(s.lembar - 1) ?: return null
     val akhir = minOf(s.akhir ?: l.baris.size, l.baris.size)
     if (s.awal !in 1..akhir) return null
@@ -205,7 +212,8 @@ private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDat
     }
     val tanggal = s.tanggal ?: if (s.menu.kolom != null) (s.awal - 2 downTo maxOf(0, s.awal - 4)).firstOrNull { b -> semuaTanggal(kolomnya.map { sel(b, it) }) }?.let { Sumbu.dari("${it + 1}") }
     else (s.kolomAwal - 1 downTo 0).firstOrNull { k -> semuaTanggal(barisnya.map { sel(it, k) }) }?.let { Sumbu.dari(hurufKolom(it)) }
-    val bulanDulu = tanggal?.let { t -> bulanDulu((if (t.baris != null) kolomnya.map { sel(t.baris, it) } else barisnya.map { sel(it, t.kolom!!) }).map(::tulisSel)) } ?: false
+    val urut = tanggal?.let { t -> urutanTanggal((if (t.baris != null) kolomnya.map { sel(t.baris, it) } else barisnya.map { sel(it, t.kolom!!) }).filterIsInstance<Kotak.Teks>().map { it.isi }, hariIni, urutan, pendek = true) }
+    val bulanDulu = urut?.bulanDulu ?: false
 
     /** Tanggal tiap kolom atau baris. Judul yang digabung untuk beberapa kolom hanya tertulis sekali. */
     fun tanggalDi(letak: IntRange, isi: (Int) -> Kotak?): Map<Int, LocalDate> {
@@ -237,7 +245,7 @@ private fun bacaSilang(lembar: List<Lembaran>, s: LetakSilang, hariIni: LocalDat
             gabung.merge(kunciKasir(nama) to (hari ?: semua), JualTerbaca(nama, n, hari ?: semua)) { x, y -> x.copy(jumlah = x.jumlah + y.jumlah) }
         }
     }
-    return if (gabung.isEmpty()) null else HasilBaca(gabung.values.toList(), emptyList())
+    return if (gabung.isEmpty()) null else HasilBaca(gabung.values.toList(), emptyList(), raguTanggal = urut?.tanyakan { HasilBaca(emptyList(), emptyList()) })
 }
 
 private fun tanggalSel(k: Kotak, bulan: YearMonth?, bulanDulu: Boolean, hariIni: LocalDate): LocalDate? {
@@ -284,7 +292,9 @@ private fun namaDi(t: String, nama: String): Boolean {
 fun periksaTulisan(
     sumber: List<Pair<Int, String>>, tulis: List<Tertulis>, hariIni: LocalDate, judul: List<String> = emptyList(), samar: Map<Int, Set<Long>> = emptyMap(), letak: Map<Int, Letak> = emptyMap(),
 ): HasilBaca {
-    val tanggal = (sumber.map { it.second } + judul).flatMap { cariTanggal(it, hariIni = hariIni) }.filter { it <= hariIni.plusDays(1) }.toSet()
+    val tulisan = sumber.map { it.second } + judul
+    val bulanDulu = urutanTanggal(tulisan, hariIni).bulanDulu
+    val tanggal = tulisan.flatMap { cariTanggal(it, bulanDulu, hariIni) }.filter { it <= hariIni.plusDays(1) }.toSet()
     val terpakai = HashMap<Pair<Int, Long>, Int>()
     val dipakai = HashSet<Int>()
 
@@ -312,7 +322,7 @@ fun periksaTulisan(
             else -> null
         }
         val b = JualTerbaca(
-            t.nama.trim().replaceFirstChar { it.uppercase() }, t.jumlah, t.tanggal?.takeIf { it in tanggal }, harga = t.harga?.takeIf { it >= 100 && banyakAngka(isi, it) > 0 }, ragu = ragu,
+            t.nama.trim().replaceFirstChar { it.uppercase() }, t.jumlah, t.tanggal?.takeIf { it in tanggal }, harga = t.hargaDi(listOf(isi)), ragu = ragu,
             asal = isi.take(120), letak = asal?.let { letak[sumber[it].first] },
         )
         gabung.merge(kunciKasir(b.nama) to b.tanggal, b) { x, y ->
@@ -321,7 +331,7 @@ fun periksaTulisan(
     }
     val baris = gabung.values.toList()
     val terbaca = baris.sumOf { it.jumlah }
-    val total = sumber.map { it.second }.lastOrNull { POLA_TOTAL_BANTUAN.matches(it) && !it.contains("rp", ignoreCase = true) }?.let { angkaDi(it).singleOrNull() }?.takeIf { it % 1 == 0.0 && it < 10_000 && it > baris.size }?.toLong()
+    val total = sumber.map { it.second }.lastOrNull { POLA_TOTAL_BANTUAN.matches(it) && !polaUang(negara).containsMatchIn(it) }?.let { angkaDi(it).singleOrNull() }?.takeIf { it % 1 == 0.0 && it < 10_000 && it > baris.size }?.toLong()
     return HasilBaca(
         baris,
         sumber.filterIndexed { i, (_, t) -> i !in dipakai && t.any { it.isDigit() } && t.any { it.isLetter() } && cariTanggal(t, hariIni = hariIni).isEmpty() }.map { it.second.take(120) },
@@ -365,13 +375,13 @@ fun periksaFoto(kata: List<KataFoto>, tulis: List<Tertulis>, hariIni: LocalDate)
         angka?.let(terpakai::add)
         val cocok = angka != null && angka.yakin >= YAKIN_ANGKA && angkaRapi(angka.teks) == angka.teks
         val letak = angka?.sekitar(kiri, kanan) ?: diNama.firstOrNull()?.let { i -> Letak(kiri, baris[i].minOf { it.atas }, kanan, baris[i].maxOf { it.bawah }) }
-        val b = JualTerbaca(t.nama.trim().replaceFirstChar { it.uppercase() }, t.jumlah, ragu = if (cocok) null else Ragu.KurangJelas, harga = t.harga?.takeIf { h -> h >= 100 && teks.any { banyakAngka(it, h) > 0 } }, letak = letak)
+        val b = JualTerbaca(t.nama.trim().replaceFirstChar { it.uppercase() }, t.jumlah, ragu = if (cocok) null else Ragu.KurangJelas, harga = t.hargaDi(teks), letak = letak)
         gabung.merge(kunciKasir(b.nama), b) { x, y -> x.copy(jumlah = x.jumlah + y.jumlah, ragu = if (x.ragu == Ragu.KurangJelas || y.ragu == Ragu.KurangJelas) Ragu.KurangJelas else Ragu.Dijumlahkan) }
     }
     val hasil = gabung.values.toList()
     val terbaca = hasil.sumOf { it.jumlah }
     val hari = teks.flatMap { tanggalBaris(it, hariIni) }
-    val total = teks.firstOrNull { POLA_TOTAL_BANTUAN.matches(it) && !it.contains("rp", ignoreCase = true) }?.let { angkaDi(it).singleOrNull() }?.takeIf { it % 1 == 0.0 && it < 10_000 && it > hasil.size }?.toLong()
+    val total = teks.firstOrNull { POLA_TOTAL_BANTUAN.matches(it) && !polaUang(negara).containsMatchIn(it) }?.let { angkaDi(it).singleOrNull() }?.takeIf { it % 1 == 0.0 && it < 10_000 && it > hasil.size }?.toLong()
     return HasilBaca(
         hasil, emptyList(), if (hari.isEmpty() || hari.max() > hariIni) null else Rentang(hari.min(), hari.max()),
         total?.takeIf { it != terbaca }?.let { it to terbaca },

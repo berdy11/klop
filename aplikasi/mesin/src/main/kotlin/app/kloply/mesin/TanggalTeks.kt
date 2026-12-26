@@ -41,6 +41,10 @@ fun angkaLatin(teks: String): String = if (teks.all { it.code < 0x80 }) teks els
     }
 }
 
+/** Dengan titik, dua angka di belakang bisa berarti jam ("21.30.15"), kecuali di negara yang menulis tanggalnya begitu. */
+private fun mungkinJam(m: MatchResult): Boolean =
+    m.groupValues[2] == "." && m.groupValues[4].length == 2 && !(negara.tanggalBertitik && 2000 + m.groupValues[4].toInt() in LocalDate.now().year.let { it - 1..it + 1 })
+
 private const val TAHUN_BUDDHA = 543
 
 /** Tahun Buddha (Thailand, 2569 = 2026) dikenali dari besarnya. Dua angka dianggap Buddha bila tahun Masehinya masih jauh di depan. */
@@ -75,8 +79,7 @@ fun cariTanggal(tulisan: String, bulanDulu: Boolean = false, hariIni: LocalDate?
     tambah(POLA_TAHUN_DULU) { m -> m.angka(1)?.let { t -> tanggalSah(t, m.angka(2)!!, m.angka(3)!!, kini) } }
     tambah(POLA_ANGKA_SEMUA) { m ->
         val (a, b) = m.angka(1)!! to m.angka(3)!!
-        // Dengan titik, dua angka di belakang bisa berarti jam ("21.30.15").
-        if (m.groupValues[2] == "." && m.groupValues[4].length == 2) null
+        if (mungkinJam(m)) null
         else tanggalSah(m.angka(4)!!, if (bulanDulu) a else b, if (bulanDulu) b else a, kini)
     }
     tambah(POLA_BULAN_DULU) { m -> tanggalSah(m.angka(3)!!, BULAN_BACA.getValue(m.groupValues[1].take(3).lowercase()), m.angka(2)!!, kini) }
@@ -95,22 +98,59 @@ private fun MatchResult.angka(i: Int): Int? = groupValues[i].toIntOrNull()
 internal fun bulanDi(teks: String): Int? =
     Regex("(?<![a-z])$NAMA_BULAN", RegexOption.IGNORE_CASE).find(teks)?.let { BULAN_BACA.getValue(it.groupValues[1].take(3).lowercase()) }
 
-/** Laporan yang menulis bulan di depan ketahuan dari angka keduanya yang lebih dari 12. */
-internal fun bulanDulu(contoh: Iterable<String>): Boolean {
-    var ya = false
+/** Laporan yang menulis bulan di depan ketahuan dari angka keduanya yang lebih dari 12. Null bila tidak ada buktinya. */
+private fun urutanTerbukti(contoh: Iterable<String>): Boolean? {
+    var ya: Boolean? = null
     contoh.forEach { t ->
-        POLA_ANGKA_SEMUA.findAll(angkaLatin(t)).forEach { m ->
-            if (m.angka(1)!! > 12) return false
-            if (m.angka(3)!! > 12) ya = true
+        val l = angkaLatin(t)
+        (POLA_ANGKA_SEMUA.findAll(l) + POLA_PENDEK.findAll(l)).forEach { m ->
+            val kedua = if (m.groupValues.size > 3) m.angka(3)!! else m.angka(2)!!
+            if (m.angka(1)!! in 13..31) return false
+            if (kedua in 13..31) ya = true
         }
     }
     return ya
 }
 
+/** Tanpa bukti di laporannya: menurut kebiasaan negara usaha. */
+internal fun bulanDulu(contoh: Iterable<String>): Boolean = urutanTerbukti(contoh) ?: (negara.bulanDulu ?: false)
+
+/** Tanggal yang sama bisa berarti dua hari, misalnya 03/12/2026. [ganti] membaca ulang laporannya dengan urutan satunya. */
+class TanggalRagu<T>(val tulisan: String, val dipakai: LocalDate, val lain: LocalDate, internal val bulanDulu: Boolean, val ganti: () -> T)
+
+/** [ragu]: tulisan yang bisa dibaca dua cara, dan dua hasilnya. Null bila sudah pasti. */
+internal class Urutan(val bulanDulu: Boolean, val ragu: Triple<String, LocalDate, LocalDate>?) {
+    fun <T> tanyakan(ganti: (Boolean) -> T): TanggalRagu<T>? = ragu?.let { (tulisan, a, b) -> TanggalRagu(tulisan, a, b, bulanDulu) { ganti(!bulanDulu) } }
+}
+
+/**
+ * Urutan hari dan bulan di satu laporan: dari angkanya sendiri, lalu dari negara usaha. Ditanyakan bila negaranya memakai dua-duanya, atau
+ * bila hasilnya janggal sedangkan bacaan satunya wajar: ada hari yang belum terjadi, atau tersebar lebih dari dua bulan sedangkan satunya
+ * paling lama sebulan [D]. [pilihan]: jawaban pengguna.
+ */
+internal fun urutanTanggal(contoh: List<String>, hariIni: LocalDate, pilihan: Boolean? = null, pendek: Boolean = false): Urutan {
+    (pilihan ?: urutanTerbukti(contoh))?.let { return Urutan(it, null) }
+    fun baca(dulu: Boolean) = contoh.flatMap { cariTanggal(it, dulu, hariIni.takeIf { pendek }) }
+    val bawaan = negara.bulanDulu ?: false
+    val biasa = baca(bawaan)
+    val satunya = baca(!bawaan)
+    if (biasa == satunya) return Urutan(bawaan, null)
+    fun wajar(l: List<LocalDate>, hari: Long) = l.isNotEmpty() && l.max() <= hariIni.plusDays(1) && l.min().plusDays(hari) >= l.max()
+    val janggal = !wajar(biasa, 62) && wajar(satunya, 31)
+    if (negara.bulanDulu != null && !janggal) return Urutan(bawaan, null)
+    val pakai = if (janggal) !bawaan else bawaan
+    val ragu = contoh.asSequence().flatMap { t -> angkaLatin(t).let { l -> POLA_ANGKA_SEMUA.findAll(l) + if (pendek) POLA_PENDEK.findAll(l) else emptySequence() } }.firstNotNullOfOrNull { m ->
+        val a = cariTanggal(m.value, pakai, hariIni.takeIf { pendek }).firstOrNull()
+        val b = cariTanggal(m.value, !pakai, hariIni.takeIf { pendek }).firstOrNull()
+        if (a == null || b == null || a == b) null else Triple(m.value, a, b)
+    }
+    return Urutan(pakai, ragu)
+}
+
 internal fun cariJam(tulisan: String): LocalTime? {
     // Tanggalnya dibuang dulu, supaya "18.12.2026" tidak dibaca jam.
     val sisa = listOf(POLA_TAHUN_DULU, POLA_ANGKA_SEMUA, POLA_BULAN_DULU, POLA_BULAN).fold(angkaLatin(tulisan)) { t, p ->
-        p.replace(t) { m -> if (p === POLA_ANGKA_SEMUA && m.groupValues[2] == "." && m.groupValues[4].length == 2) m.value else " " }
+        p.replace(t) { m -> if (p === POLA_ANGKA_SEMUA && mungkinJam(m)) m.value else " " }
     }
     val m = POLA_JAM.find(sisa) ?: return null
     var jam = m.angka(2)!!

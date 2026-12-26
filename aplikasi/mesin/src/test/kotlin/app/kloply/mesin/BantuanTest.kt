@@ -123,7 +123,7 @@ class BantuanTest {
     // ---------- Angka yang ditulis AI ----------
 
     private fun periksa(teks: String, vararg t: Tertulis) = periksaTulisan(assertNotNull(kirimanCatatan(teks.trimIndent())).mapIndexed { i, b -> i + 1 to b }, t.toList(), hariIni)
-    private fun t(baris: Int, nama: String, jumlah: Long, tanggal: LocalDate? = null, harga: Long? = null) = Tertulis(baris, nama, jumlah, tanggal, harga)
+    private fun t(baris: Int, nama: String, jumlah: Long, tanggal: LocalDate? = null, harga: Long? = null) = Tertulis(baris, nama, jumlah, tanggal, harga?.toDouble())
 
     @Test fun angkaTulisanDicocokkan() {
         val h = periksa(

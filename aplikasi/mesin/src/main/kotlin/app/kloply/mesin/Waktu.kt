@@ -15,7 +15,8 @@ import java.util.Locale
 var pilihanJam12: Boolean? = null
 
 /** Jam 1 sampai 12, bukan 0 sampai 23. Satu-satunya tempat keputusannya: negara usaha mengisi [pilihanJam12], selain itu menurut bahasa. */
-val jam12: Boolean get() = pilihanJam12 ?: tata.jam12
+// Negaranya ikut dibaca supaya layarnya digambar ulang saat negaranya diganti.
+val jam12: Boolean get() = negara.let { pilihanJam12 } ?: tata.jam12
 
 /** Pemisah jam dan menit: titik hanya dalam bahasa Indonesia. */
 val pemisahJam: String get() = if (bahasa == Bahasa.ID) "." else ":"

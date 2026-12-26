@@ -13,7 +13,7 @@ enum class Status { AMAN, SEDANG, BESAR }
 data class AturanStatus(
     val periodeKalibrasi: Int = 4,
     val batasAwal: Double = 0.10,
-    val batasRp: Long = 25_000,
+    val batasRp: Long = negara.mataUang.batas,
     val kaliJauh: Double = 2.0,
 )
 

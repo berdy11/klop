@@ -5,15 +5,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class HargaTest {
-    @Test fun caraMenulisRupiah() {
-        assertEquals(390_000, bacaRupiah("Rp390.000"))
-        assertEquals(390_000, bacaRupiah("rp 390.000,-"))
-        assertEquals(390_000, bacaRupiah("390000"))
-        assertEquals(390_000, bacaRupiah("390rb"))
-        assertEquals(1_200_000, bacaRupiah("1,2jt"))
-        assertEquals(1_200_000, bacaRupiah("1.2 juta"))
-        assertEquals(1_235_000, bacaRupiah("1,235jt"))
-        listOf("", "Rp", "0", "abc", "-5000", "rb").forEach { assertNull(bacaRupiah(it), it) }
+    @Test fun caraMenulisUang() {
+        assertEquals(390_000, bacaUang("Rp390.000"))
+        assertEquals(390_000, bacaUang("rp 390.000,-"))
+        assertEquals(390_000, bacaUang("390000"))
+        assertEquals(390_000, bacaUang("390rb"))
+        assertEquals(1_200_000, bacaUang("1,2jt"))
+        assertEquals(1_200_000, bacaUang("1.2 juta"))
+        assertEquals(1_235_000, bacaUang("1,235jt"))
+        listOf("", "Rp", "0", "abc", "-5000", "rb").forEach { assertNull(bacaUang(it), it) }
     }
 
     @Test fun hargaDibandingkanDenganBelanjaTerakhir() {

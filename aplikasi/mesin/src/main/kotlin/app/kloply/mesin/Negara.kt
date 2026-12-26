@@ -49,9 +49,18 @@ class Negara internal constructor(
     /** "Rp", tetapi "$ (COP)" karena simbolnya dipakai banyak negara. */
     val simbolJelas: String get() = if (simbol.any { it.isLetter() } && simbol.length > 1) simbol else "$simbol (${mataUang.kode})"
 
+    /** 12/18/2026. Null di Kanada, yang memakai dua-duanya: urutannya selalu ditanyakan. */
+    val bulanDulu: Boolean? get() = if (kode == "CA") null else kode in BULAN_DULU
+
+    /** 18.12.26, bukan jam 18:12:26. */
+    internal val tanggalBertitik: Boolean get() = kode in TANGGAL_BERTITIK
+
     override fun toString() = kode
 
     companion object {
+        /** CLDR dateFormats short [S]: Amerika Serikat, wilayahnya, dan Filipina. */
+        private val BULAN_DULU = "US AS GU MP PR VI MH PH".split(' ').toSet()
+        private val TANGGAL_BERTITIK = "TR DE AT CH LI LU RU UA BY PL CZ SK HU RO MD BG NO SJ FI AX EE LV RS HR SI BA MK ME XK AL GE AZ KZ KG AM IS TM".split(' ').toSet()
         private val uang: Map<String, MataUang> = MATA_UANG.kata().associate { b ->
             val (kode, desimal, batas) = b.split(':')
             // Tanpa data daya beli: 5 satuan bila punya sen, 500 bila tidak [D]. Pengguna bisa menggantinya di Lainnya.
@@ -92,7 +101,10 @@ var tempatNegara: TempatNegara = object : TempatNegara {
 /** Negara usaha yang sedang dibuka. Usaha lama yang belum menyimpannya berarti Indonesia. */
 var negara: Negara
     get() = tempatNegara.isi
-    set(v) { tempatNegara.isi = v }
+    set(v) {
+        pilihanJam12 = v.jam12
+        tempatNegara.isi = v
+    }
 
 /**
  * Mata uang, banyaknya angka sen, dan batas selisih dalam satuan terkecil.
