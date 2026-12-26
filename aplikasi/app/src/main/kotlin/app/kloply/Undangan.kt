@@ -119,7 +119,6 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
     private fun tempat(cabang: String) = JSONObject().put("usaha", cadangan.tempat).put("cabang", cadangan.idServer(cabang))
 
     /** Undangan baru untuk [cabang]; yang lama untuk cabang yang sama tidak berlaku lagi. Null berarti berhasil. */
-    @StringRes
     suspend fun buat(cabang: String, panggilan: String): Int? {
         val usaha = cadangan.tempat ?: return if (akun.masuk) R.string.undang_belum_siap else R.string.ganggu_sesi
         val kode = SandiLink.baru()
@@ -129,7 +128,6 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
         return null
     }
 
-    @StringRes
     suspend fun batalkan(cabang: String): Int? {
         akun.panggil("POST", "/rest/v1/rpc/undangan_batal", tempat(cabang).toString()).sebab()?.let { return it }
         ingat(cabang, null)
@@ -150,7 +148,6 @@ class Undangan(private val cadangan: Cadangan, private val simpanan: SimpananDra
     }
 
     /** Catatannya tetap ada; salinan di HP-nya dihapus saat HP itu tersambung. */
-    @StringRes
     suspend fun keluarkan(orang: String): Int? =
         akun.panggil("POST", "/rest/v1/rpc/anggota_keluar", JSONObject().put("usaha", cadangan.tempat).put("orang", orang).toString()).sebab()
 

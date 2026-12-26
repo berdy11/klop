@@ -122,7 +122,7 @@ class LayarUndanganTest {
         aturan.onAllNodesWithContentDescription("Menu").assertCountEquals(0)
         tidakAda("Resep menu")
         potret("kepala-beranda")
-        tab("Hitung stok")
+        tab("Hitung")
         tidakAda("Tambah bahan")
         potret("kepala-hitung")
         tab("Catat")
