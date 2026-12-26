@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
@@ -104,10 +106,11 @@ private enum class Saring(val nama: Int) {
 /** Satu baris di daftar: catatan bahan, atau penjualan. Semua tanggal dari satu laporan kasir menjadi satu baris. */
 private class Entri(val id: String, val saat: Instant, val catatan: Catatan?, val penjualan: List<Penjualan>, val pindah: DuaSisi? = null)
 
-/** Pindah bahan di tab Catat. [semua]: yang keluar dari cabang ini atau sudah diterimanya; [menunggu]: yang belum ditandai sampai. */
+/** Pindah bahan di tab Catat. [semua]: yang keluar dari cabang ini atau sudah diterimanya; [menunggu]: yang belum ditandai sampai.
+ * [bolehHapus]: kepala cabang tidak bisa menghapus catatan cabang lain. */
 class PindahDiCatat(
     val cabang: String, val namaCabang: (String) -> String, val semua: List<DuaSisi>, val menunggu: Int, val halaman: () -> Unit, val buka: (DuaSisi) -> Unit,
-    val hapus: (DuaSisi) -> Unit,
+    val hapus: (DuaSisi) -> Unit, val bolehHapus: (DuaSisi) -> Boolean = { true },
 )
 
 private fun jumlahSatuan(c: Catatan) = jumlah(c.jumlah, c.satuan)
@@ -535,7 +538,7 @@ private fun BarisPindah(d: DuaSisi, saat: Instant, zona: ZoneId, p: PindahDiCata
     BarisLog(
         d.nama, jumlah(banyak, d.satuan), true,
         "${waktuCatat(saat, zona, true)}\u00A0· " + stringResource(if (masuk) R.string.pindah_dari else R.string.pindah_ke, p.namaCabang(if (masuk) d.dari else d.ke)),
-        pertama, terakhir, Color.Transparent, stringResource(R.string.pindah_lihat), stringResource(R.string.catat_hapus, d.nama), { p.buka(d) }, { p.hapus(d) },
+        pertama, terakhir, Color.Transparent, stringResource(R.string.pindah_lihat), stringResource(R.string.catat_hapus, d.nama), { p.buka(d) }, { p.hapus(d) }.takeIf { p.bolehHapus(d) },
     )
 }
 
@@ -551,7 +554,8 @@ private fun BarisLog(
     namaBuka: String,
     namaHapus: String,
     onBuka: () -> Unit,
-    onHapus: () -> Unit,
+    /** Null: tidak bisa dihapus dari sini. */
+    onHapus: (() -> Unit)?,
 ) {
     val w = Kloply.warna
     val tumpuk = hurufBesar()
@@ -567,7 +571,8 @@ private fun BarisLog(
             Text(keterangan, Modifier.padding(top = 2.dp), style = HurufKloply.kecil, color = w.teks3)
             if (tumpuk) Harga(nilai, adaNilai)
         }
-        TombolIkon(R.drawable.ic_hapus, namaHapus, onClick = onHapus)
+        // Tetap diberi tempat, supaya angkanya sejajar dengan baris lain.
+        if (onHapus != null) TombolIkon(R.drawable.ic_hapus, namaHapus, onClick = onHapus) else Spacer(Modifier.width(48.dp))
     }
 }
 

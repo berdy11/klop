@@ -94,6 +94,7 @@ import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolPilihan
 import app.kloply.tema.TombolUtama
 import app.kloply.tema.hurufBesar
+import app.kloply.tema.lebarPecahan
 import app.kloply.tema.sisi
 import kotlinx.coroutines.launch
 
@@ -227,7 +228,7 @@ fun LayarIsiHitung(
                                 Triple("¾", 0.75, R.string.isi_tigaperempat), Triple(stringResource(R.string.isi_utuh), 1.0, R.string.isi_tambah),
                             ).forEach { (teks, tambah, bacaan) ->
                                 val nama = stringResource(bacaan)
-                                TombolPilihan(teks, Modifier.weight(1f).semantics { contentDescription = nama }) {
+                                TombolPilihan(teks, Modifier.weight(lebarPecahan(teks)).semantics { contentDescription = nama }) {
                                     ubah(b, (hitungan[b] ?: 0.0) + tambah)
                                 }
                             }

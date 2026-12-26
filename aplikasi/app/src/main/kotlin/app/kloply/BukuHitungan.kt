@@ -193,8 +193,11 @@ class Usaha(
     /** Yang masih bisa dicatat. */
     val cabangBuka: List<Cabang> get() = semuaCabang.filter { it.ditutup == null }
 
-    /** Lebih dari satu tempat, jadi nama cabang perlu ditulis di layar. */
-    val bercabang: Boolean get() = semuaCabang.size > 1 && !kepalaCabang
+    /** Usahanya punya lebih dari satu tempat, jadi bahan bisa dipindah. Kepala cabang juga tahu, karena nama cabang dikirim ke HP-nya. */
+    val adaCabangLain: Boolean get() = semuaCabang.size > 1
+
+    /** Bisa berganti cabang, jadi nama cabang perlu ditulis di layar. Kepala cabang hanya memegang satu. */
+    val bercabang: Boolean get() = adaCabangLain && !kepalaCabang
 
     /** Ada hitungan karyawan di cabang [id] yang belum disetujui. */
     fun kirimanMenunggu(id: String): Boolean = (if (id == cabang) link else linkLain[id])?.kiriman.orEmpty().isNotEmpty()
@@ -249,6 +252,12 @@ class Usaha(
         val b = menu.cariBahan(nama) ?: return null
         val isi = if (satuan == b.kemasan) b.isi else b.ukuran[satuan] ?: isiPasti(satuan, b.takar) ?: return null
         return menu.hargaKemasan(b)?.let { it / b.isi * isi }
+    }
+
+    /** Harga bahan mentah di dalam bahan buatan sendiri [nama] di cabang [id], lihat [Pindah.hargaMentah]. */
+    fun hargaMentahDi(id: String, nama: String): Map<String, Double> {
+        val menu = if (id == cabang) daftar else daftar.untuk(buku.untuk(id))
+        return menu.cariBahan(nama)?.let(menu::hargaMentah).orEmpty()
     }
 
     /** Menu yang mungkin dimaksud nama di laporan kasir. */

@@ -531,7 +531,7 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, namaCabang: (String) -
             val namanya = if (samaNama(c.nama, r.akhir.nama)) "" else " ${c.nama}"
             Jejak(c.saat, "${teks.getString(c.jenis.nama)}$namanya ${jumlah(c.jumlah, c.satuan)}", r.tulis(n), c)
         } + r.pindah.map { (p, n) ->
-            // Kepala cabang tidak mengenal nama cabang lain.
+            // Cabang yang namanya belum sampai di HP ini ditulis "cabang lain".
             val arah = namaCabang(p.lawan)?.let { teks.getString(if (p.masuk) R.string.pindah_dari else R.string.pindah_ke, it) }
                 ?: teks.getString(if (p.masuk) R.string.cara_pindah_masuk else R.string.cara_pindah_keluar)
             val namanya = if (samaNama(p.nama, r.akhir.nama)) "" else ", ${p.nama}"

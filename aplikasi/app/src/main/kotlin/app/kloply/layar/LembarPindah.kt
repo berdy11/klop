@@ -24,6 +24,9 @@ import app.kloply.PilihanCepat
 import app.kloply.R
 import app.kloply.Usaha
 import app.kloply.batalkanPindah
+import app.kloply.bolehHapus
+import app.kloply.bolehKirim
+import app.kloply.bolehTerima
 import app.kloply.catatPindah
 import app.kloply.hapusPindah
 import app.kloply.mesin.angka
@@ -169,7 +172,11 @@ class AturPindah(private val usaha: Usaha, isian: MutableState<IsianPindah?>, te
 
     fun baru() { isian = IsianPindah.baru(usaha) }
     fun dari(d: DugaPindah) { isian = IsianPindah.dari(d, usaha.hargaDi(d.dari.id, d.bahan.nama, d.bahan.kemasan)) }
-    fun buka(d: DuaSisi) { terima = IsianTerima.dari(d) }
+
+    /** Kepala cabang asal membuka catatan kirimnya; yang menandai sampai cabang tujuannya. */
+    fun buka(d: DuaSisi) {
+        if (usaha.bolehTerima(d)) terima = IsianTerima.dari(d) else if (usaha.bolehKirim(d)) isian = IsianPindah.dari(d)
+    }
 }
 
 @Composable
@@ -189,7 +196,9 @@ internal fun LembarLembarPindah(usaha: Usaha, atur: AturPindah, kabari: (String,
     fun cari(id: String?) = usaha.tambahan.semuaPindah.find { it.id == id }
 
     LembarUntuk(atur.isian) { i ->
-        val d = remember(i) { cari(i.ubahId) }
+        // Bisa berubah selama lembarnya terbuka, misalnya sudah ditandai sampai di HP cabang tujuan.
+        val semula = remember(i) { cari(i.ubahId) }
+        val d = cari(i.ubahId) ?: semula
         LembarPindah(
             usaha, i, d,
             onTutup = {
@@ -199,7 +208,7 @@ internal fun LembarLembarPindah(usaha: Usaha, atur: AturPindah, kabari: (String,
                 }
             },
             onHapus = {
-                if (atur.isian === i && d != null) {
+                if (atur.isian === i && d != null && usaha.bolehHapus(d)) {
                     atur.isian = null
                     umpan(Bunyi.HAPUS)
                     kabari(teks.getString(R.string.pindah_dihapus, d.nama), R.string.umum_urungkan, usaha.hapusPindah(d))
@@ -217,7 +226,8 @@ internal fun LembarLembarPindah(usaha: Usaha, atur: AturPindah, kabari: (String,
                 } else {
                     val baru = usaha.catatPindah(i.dari, ke, p.nama, n, p.satuan, saat(i.tanggal, i.saat), i.sampai)
                     umpan(Bunyi.TAMBAH)
-                    val isi = if (i.sampai) teks.getString(R.string.pindah_tersimpan, p.nama) else teks.getString(R.string.pindah_tersimpan_jalan, usaha.namaCabang(ke))
+                    val isi = if (baru.terima != null) teks.getString(R.string.pindah_tersimpan, p.nama)
+                    else teks.getString(if (usaha.kepalaCabang) R.string.pindah_tersimpan_kepala else R.string.pindah_tersimpan_jalan, usaha.namaCabang(ke))
                     kabari(isi, R.string.umum_urungkan) { usaha.batalkanPindah(baru) }
                 }
             }
@@ -255,9 +265,10 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
     val kurang = i.kurang
     var diminta by remember(i) { mutableStateOf(false) }
     val zona = usaha.riwayat.zona
+    val kepala = usaha.kepalaCabang
     Lembar(
         lama?.nama ?: stringResource(R.string.pindah_judul),
-        if (lama == null) stringResource(R.string.pindah_ket) else stringResource(R.string.pindah_antara, usaha.namaCabang(lama.dari), usaha.namaCabang(lama.ke)),
+        if (lama == null) stringResource(if (kepala) R.string.pindah_ket_kepala else R.string.pindah_ket) else stringResource(R.string.pindah_antara, usaha.namaCabang(lama.dari), usaha.namaCabang(lama.ke)),
         onTutup,
         kaki = {
             Kurangnya(kurang?.let { stringResource(it) }, diminta)
@@ -269,9 +280,10 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
             val buka = usaha.cabangBuka
             val id = buka.map { it.id }
             JudulIsian(stringResource(R.string.pindah_asal))
-            PilihanTunggal(buka.map { it.nama }, usaha.namaCabang(i.dari), { n -> i.pilihDari(buka.first { it.nama == n }.id, id, usaha.cabang) })
+            if (kepala) Text(usaha.namaCabang(i.dari), style = HurufKloply.isi, color = w.teks)
+            else PilihanTunggal(buka.map { it.nama }, usaha.namaCabang(i.dari), { n -> i.pilihDari(buka.first { it.nama == n }.id, id, usaha.cabang) })
             JudulIsian(stringResource(R.string.pindah_tujuan))
-            PilihanTunggal(buka.map { it.nama }, i.ke?.let(usaha::namaCabang), { n -> i.pilihKe(buka.first { it.nama == n }.id, id, usaha.cabang) })
+            PilihanTunggal(buka.filter { !kepala || it.id != i.dari }.map { it.nama }, i.ke?.let(usaha::namaCabang), { n -> i.pilihKe(buka.first { it.nama == n }.id, id, usaha.cabang) })
             JudulIsian(stringResource(R.string.pindah_bahan))
             val pilihan = remember(i) { usaha.daftar.pilihanCatat(false).filter { it.satuan != "porsi" } }
             PilihanCari(pilihan.map { it.nama }, p?.nama, { n -> i.pilihan = pilihan.find { it.nama == n } })
@@ -300,12 +312,15 @@ private fun LembarPindah(usaha: Usaha, i: IsianPindah, lama: DuaSisi?, onTutup: 
             PilihTanggal(i.tanggal ?: lama?.saat?.atZone(zona)?.toLocalDate() ?: hariIni, hariIni) { i.tanggal = it }
         }
         if (lama == null) {
-            Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 4.dp)) {
+            // Yang menandai sampai cabang tujuannya, jadi kepala cabang tidak ditanya.
+            if (!kepala) Column(Modifier.padding(top = 20.dp).fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 4.dp)) {
                 BarisSakelar(
                     stringResource(R.string.pindah_sampai), stringResource(if (i.sampai) R.string.pindah_sampai_ya else R.string.pindah_sampai_belum),
                     i.sampai, i::pilihSampai,
                 )
             }
+        } else if (!usaha.bolehHapus(lama)) {
+            Text(stringResource(R.string.pindah_sudah_diterima, usaha.namaCabang(lama.ke)), Modifier.padding(top = 20.dp), style = HurufKloply.kecil, color = w.teks2)
         } else {
             TombolTeks(stringResource(R.string.pindah_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
         }
@@ -342,7 +357,7 @@ private fun LembarTerima(usaha: Usaha, i: IsianTerima, d: DuaSisi, onTutup: () -
         Column(Modifier.padding(top = 12.dp).offset(x = (-12).dp)) {
             if (d.terima?.jumlah != 0.0) TombolTeks(stringResource(R.string.pindah_nihil)) { onSimpan(0.0) }
             if (!d.diJalan && d.pindah != null) TombolTeks(stringResource(R.string.pindah_belum)) { onSimpan(null) }
-            if (d.pindah != null) TombolTeks(stringResource(R.string.pindah_ubah_kirim), onClick = onUbahKirim)
+            if (usaha.bolehKirim(d)) TombolTeks(stringResource(R.string.pindah_ubah_kirim), onClick = onUbahKirim)
         }
     }
 }

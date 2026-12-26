@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
@@ -186,11 +187,15 @@ fun PengaturJumlah(teks: String, satuan: String, onUbah: (String) -> Unit, modif
                 Triple("¾", 0.75, R.string.isi_tigaperempat), Triple(stringResource(R.string.isi_utuh), 1.0, R.string.isi_tambah),
             ).forEach { (tulisan, bagian, bacaan) ->
                 val dibaca = stringResource(bacaan)
-                TombolPilihan(tulisan, Modifier.weight(1f).semantics { contentDescription = dibaca }) { onUbah(angka((nilai ?: 0.0) + bagian)) }
+                TombolPilihan(tulisan, Modifier.weight(lebarPecahan(tulisan)).semantics { contentDescription = dibaca }) { onUbah(angka((nilai ?: 0.0) + bagian)) }
             }
         }
     }
 }
+
+/** "Utuh" mendapat tempat lebih lebar di huruf besar, supaya tidak pecah di tengah kata (butir 66). */
+@Composable
+internal fun lebarPecahan(tulisan: String): Float = if (tulisan.length > 1 && LocalDensity.current.fontScale > 1.3f) 2f else 1f
 
 /** Pilihan yang turun utuh ke baris berikutnya, tidak pernah pecah di tengah kata (butir 66). */
 @Composable

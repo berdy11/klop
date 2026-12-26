@@ -40,8 +40,7 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 ## Sedang dikerjakan (26 Des 2026)
 
-- Agen di `.claude/worktrees/pindah-kepala` (cabang git `pindah-kepala`): kepala cabang mencatat dan menerima pindah bahan, dan harga bahan buatan yang dipindah.
-- Setelah itu: gabungkan ke `cabang`, jalankan `fitur.yml` lengkap, gabungkan ke `main`, lalu rakit APK akhir. Mendorong `web/**` ke `main` langsung menerbitkannya, dan halaman link berbahasa Inggris harus terbit sebelum atau bersama APK.
+- Semua hasil agen sudah digabung ke `cabang`. Jalankan `fitur.yml` lengkap, gabungkan ke `main`, lalu rakit APK akhir. Mendorong `web/**` ke `main` langsung menerbitkannya, dan halaman link berbahasa Inggris harus terbit sebelum atau bersama APK.
 
 ## Bisa dikerjakan agen
 
@@ -71,7 +70,8 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 - Catatan dari HP lain diambil saat aplikasi terbuka, tiap menit; tidak ada pemberitahuan saat aplikasinya tertutup.
 - Kepala cabang yang dikeluarkan kehilangan catatan yang belum terkirim, dan kabarnya hilang bila aplikasinya mati sebelum dibaca.
 - Bahan dan menu contoh yang sudah terpasang tidak berganti nama saat bahasa diganti.
-- Di 320 dp dengan huruf 200%, tombol "Utuh" patah dua baris dan nama di gelembung Rapor Menu terpotong; nama lengkapnya ada di daftarnya.
+- Di 320 dp dengan huruf 200%, nama di gelembung Rapor Menu terpotong; nama lengkapnya ada di daftarnya.
+- Kiriman bahan yang lupa dicatat cabang asalnya belum bisa dicatat kepala cabang tujuan (P30).
 - Di emulator ada jeda gelap sekitar satu detik setelah logo pembuka; penyebabnya kartu grafis tiruan. Perlu dilihat di HP.
 - Yang masih terbuka di rumus: `01_mekanisme.md` §13.
 - Papan ketik tertentu bisa "membetulkan" nama usaha saat diketik ("Kedai" menjadi "Kendal", terlihat di emulator Android 16). Compose tidak punya cara mematikannya sepenuhnya.

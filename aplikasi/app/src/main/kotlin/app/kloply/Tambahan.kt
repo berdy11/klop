@@ -60,6 +60,7 @@ sealed interface Tambahan {
                 "pindah" -> Pindah(
                     id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("dari"), o.getString("ke"), o.getString("nama"), o.getDouble("jumlah"),
                     o.getString("satuan"), if (o.isNull("nilai_rp")) null else o.getLong("nilai_rp"),
+                    o.optJSONObject("harga_mentah")?.run { keys().asSequence().associateWith { getDouble(it) } }.orEmpty().filterValues { it >= 0 },
                 ).takeIf { it.jumlah > 0 && it.dari != it.ke }
                 "terima" -> Terima(
                     id, Instant.ofEpochMilli(o.getLong("saat")), o.getString("dari"), o.getString("ke"), o.getString("nama"), o.getDouble("jumlah"), o.getString("satuan"),
@@ -95,6 +96,9 @@ internal val Tambahan.jenisButir: String
         else -> "setelan"
     }
 
+/** Kuncinya di cadangan, sama dengan [Butir.kunci]. Kunci pindah dan terima sudah diawali jenisnya. */
+internal val Tambahan.kunciButir: String get() = if (this is Pindah || this is Terima) kunci else "$jenisButir:$kunci"
+
 /** Yang disimpan di HP dan dikirim ke server. Cabang pertama tidak ditulis, supaya catatan lama tidak ikut berubah. */
 fun Tambahan.isi(): JSONObject = data().apply { cabang?.takeIf { it != Cabang.PERTAMA }?.let { put("cabang", it) } }
 
@@ -115,14 +119,19 @@ data class Cabang(override val id: String, override val saat: Instant, val nama:
     }
 }
 
-/** Bahan yang keluar dari cabang [dari], ditulis oleh cabang itu. [nilaiRp]: harga di cabang asalnya, jadi total semua cabang tidak berubah [D]. */
+/**
+ * Bahan yang keluar dari cabang [dari], ditulis oleh cabang itu. [nilaiRp]: harga di cabang asalnya, jadi total semua cabang tidak berubah [D].
+ * [hargaMentah]: hanya untuk bahan buatan sendiri, harga satu satuan takar tiap bahan mentahnya di cabang asal, menurut [kunciNama].
+ */
 data class Pindah(
     override val id: String, override val saat: Instant, val dari: String, val ke: String, val nama: String, val jumlah: Double, val satuan: String, val nilaiRp: Long?,
+    val hargaMentah: Map<String, Double> = emptyMap(),
 ) : Tambahan {
     override val cabang get() = dari
 
     override fun data(): JSONObject = JSONObject().put("saat", saat.toEpochMilli()).put("dari", dari).put("ke", ke).put("nama", nama).put("jumlah", jumlah)
         .put("satuan", satuan).put("nilai_rp", nilaiRp ?: JSONObject.NULL)
+        .apply { if (hargaMentah.isNotEmpty()) put("harga_mentah", JSONObject().also { o -> hargaMentah.toSortedMap().forEach { (k, x) -> o.put(k, x) } }) }
 }
 
 /**

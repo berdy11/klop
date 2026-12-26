@@ -477,7 +477,7 @@ class Cadangan(
 
     /**
      * Di paket yang tidak memuat semua cabangnya, cabang yang sedang dibuka pemilik adalah yang dipakai (desain/05_aturan_sementara.md
-     * P40); berpindah cabang sudah disetujuinya di layar. Hasilnya jawaban yang gagal, atau null.
+     * P32); berpindah cabang sudah disetujuinya di layar. Hasilnya jawaban yang gagal, atau null.
      */
     private suspend fun pakaiYangDibuka(sisa: List<Kiriman>): Jawaban? {
         bacaTerkunci()?.let { return it }

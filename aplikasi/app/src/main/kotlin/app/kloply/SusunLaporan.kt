@@ -301,10 +301,11 @@ private class DataPeriode(
 
         val pindahIni = pindah[kunci].orEmpty().filter { di(it.saat, x.saat, y.saat) }
         if (pindahIni.any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
-        // Sirup yang dipindah membawa gula arennya. Rupiahnya tidak dibagi per bahan mentah, jadi memakai harga di cabang ini.
+        // Sirup yang dipindah membawa gula arennya, dengan harga gula aren di cabang asalnya. Bila itu tidak tercatat, memakai harga di cabang ini.
         val pindahWadah = wadah.flatMap { d ->
             pindah[kunciNama(d.b.nama)].orEmpty().filter { di(it.saat, x.saat, y.saat) }.map { p ->
-                JumlahPindah(p.copy(nilaiRp = null), p.jumlah * d.per * (isiSatuan(p.satuan, d.b.takar, d.awal, d.akhir, d.b) ?: return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)))
+                val n = p.jumlah * d.per * (isiSatuan(p.satuan, d.b.takar, d.awal, d.akhir, d.b) ?: return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar))
+                JumlahPindah(p.copy(nilaiRp = p.hargaMentah[kunci]?.let { (it * n).roundToLong() }), n)
             }
         }
         val dipindah = pindahIni.map { JumlahPindah(it, it.jumlah * isiSatuan(it.satuan)!!) } + pindahWadah

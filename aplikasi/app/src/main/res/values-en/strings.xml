@@ -1492,7 +1492,7 @@
     <string name="kepala_nama">Nickname</string>
     <string name="kepala_nama_contoh">Example: Rina</string>
     <string name="kepala_nama_kurang">Fill in the nickname first</string>
-    <string name="kepala_sekali">The invitation is valid for 3 days and works for one person only. Selling prices, the Menu report card, and other branches stay hidden.</string>
+    <string name="kepala_sekali">The invitation is valid for 3 days and works for one person only. Selling prices, the Menu report card, and other branches’ reports stay hidden.</string>
     <string name="kepala_masih">This is the same invitation for %1$s, valid until %2$s.</string>
     <string name="kepala_membuat">Creating invitation…</string>
     <string name="kepala_pesan">Hi %1$s, you\'re invited to run the %2$s branch%3$s on Kloply. Open the invitation on your Android phone:\n%4$s\n\nValid until %5$s, only for you.</string>
@@ -1717,6 +1717,14 @@
     <string name="pindah_kosong_ket">Borrowed milk from another branch? Record it here so both counts match.</string>
     <string name="pindah_satu_cabang">You can move stock when two branches are open.</string>
     <string name="pindah_ket">Stock goes down at the sending branch right away. It goes up at the other branch once it arrives.</string>
+    <!-- On a branch manager’s phone: only moves out of their branch, and arrivals there -->
+    <string name="pindah_ket_kepala">Your branch’s stock goes down right away. The other branch marks it when it arrives.</string>
+    <string name="pindah_kosong_ket_kepala">Sending stock to another branch? Record it here. Stock on its way to you shows up here too.</string>
+    <string name="pindah_menuju">On the way to you</string>
+    <string name="pindah_lainnya">Other moves</string>
+    <string name="pindah_tersimpan_kepala">Saved. %1$s will mark it when it arrives.</string>
+    <string name="pindah_sudah_diterima">%1$s has marked this as arrived, so it can’t be deleted. You can still correct the amount and date.</string>
+    <string name="pindah_dari_tujuan">This was recorded in %1$s, so it can only be changed there.</string>
     <string name="pindah_asal">From</string>
     <string name="pindah_tujuan">To</string>
     <string name="pindah_bahan">Ingredient</string>

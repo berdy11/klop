@@ -28,11 +28,14 @@ import app.kloply.Usaha
 import app.kloply.mesin.angka
 import app.kloply.mesin.hariTanggalPendek
 import app.kloply.mesin.jumlah
+import app.kloply.menujuSini
+import app.kloply.pindahTampil
 import app.kloply.tema.BilahSub
 import app.kloply.tema.ButirWaktu
 import app.kloply.tema.GambarKosong
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Ilustrasi
+import app.kloply.tema.JudulBagian
 import app.kloply.tema.KakiLayar
 import app.kloply.tema.Kloply
 import app.kloply.tema.PesanBawah
@@ -67,12 +70,13 @@ internal fun DaftarPindah(usaha: Usaha, isi: List<DuaSisi>, onBuka: (DuaSisi) ->
     }
 }
 
-/** Semua bahan yang dipindah antar cabang. */
+/** Semua bahan yang dipindah antar cabang. Di HP kepala cabang hanya yang keluar dari cabangnya atau menuju ke sana, dan yang ditunggu di atas. */
 @Composable
 fun LayarPindah(usaha: Usaha, pesan: SnackbarHostState, onKembali: () -> Unit, onBuka: (DuaSisi) -> Unit, onBaru: () -> Unit) {
     val w = Kloply.warna
     val samping = sisi()
-    val semua = usaha.tambahan.semuaPindah
+    val ditunggu = if (usaha.kepalaCabang) usaha.menujuSini else emptyList()
+    val semua = usaha.pindahTampil - ditunggu.toSet()
     var banyak by rememberSaveable { mutableIntStateOf(SEKALI_LIHAT) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSub(R.drawable.ic_kembali, stringResource(R.string.umum_kembali), onKembali) {
@@ -81,8 +85,13 @@ fun LayarPindah(usaha: Usaha, pesan: SnackbarHostState, onKembali: () -> Unit, o
         Column(
             Modifier.weight(1f).pudarBawah().verticalScroll(rememberScrollState()).padding(start = samping, end = samping, top = 8.dp, bottom = 32.dp),
         ) {
-            Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
-                if (semua.isEmpty()) KosongPindah() else DaftarPindah(usaha, semua.take(banyak), onBuka)
+            if (ditunggu.isNotEmpty()) {
+                Text(stringResource(R.string.pindah_menuju), Modifier.padding(bottom = 14.dp).semantics { heading() }, style = HurufKloply.kartu, color = w.teks)
+                Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) { DaftarPindah(usaha, ditunggu, onBuka) }
+                if (semua.isNotEmpty()) JudulBagian(stringResource(R.string.pindah_lainnya))
+            }
+            if (semua.isNotEmpty() || ditunggu.isEmpty()) Column(Modifier.fillMaxWidth().kaca(SudutKartu).clip(SudutKartu).padding(vertical = 8.dp)) {
+                if (semua.isEmpty()) KosongPindah(usaha.kepalaCabang) else DaftarPindah(usaha, semua.take(banyak), onBuka)
                 if (semua.size > banyak) {
                     TombolTeks(stringResource(R.string.catat_lihat_lagi, minOf(SEKALI_LIHAT, semua.size - banyak)), Modifier.padding(horizontal = 8.dp)) { banyak += SEKALI_LIHAT }
                 }
@@ -97,11 +106,11 @@ fun LayarPindah(usaha: Usaha, pesan: SnackbarHostState, onKembali: () -> Unit, o
 }
 
 @Composable
-private fun KosongPindah() {
+private fun KosongPindah(kepala: Boolean) {
     val w = Kloply.warna
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         GambarKosong(Ilustrasi.CATATAN)
         Text(stringResource(R.string.pindah_kosong), Modifier.padding(top = 16.dp), style = HurufKloply.angka, color = w.teks, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.pindah_kosong_ket), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center)
+        Text(stringResource(if (kepala) R.string.pindah_kosong_ket_kepala else R.string.pindah_kosong_ket), Modifier.padding(top = 4.dp), style = HurufKloply.kecil, color = w.teks2, textAlign = TextAlign.Center)
     }
 }

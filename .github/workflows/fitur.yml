@@ -102,16 +102,24 @@ jobs:
           export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
           # swiftshader_indirect mati saat laporan contoh dibuka di layar 720 x 1280; swangle, lavapipe, dan guest tidak (25 Des 2026).
           # swangle lebih lambat, sehingga geseran di layar penuh meleset. Jadi hanya dipakai untuk layar kecil.
-          nohup emulator -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.bagian == 'isian' && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 4096 -cores 4 >emulator.log 2>&1 &
+          cat > nyalakan.sh <<'SELESAI'
+          nohup emulator "$@" -avd hp -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.bagian == 'isian' && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 4096 -cores 4 >emulator.log 2>&1 &
           sleep 5; pgrep -f "avd hp" >/dev/null || { cat emulator.log; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           sleep 15
+          SELESAI
+          bash -e nyalakan.sh
       - name: Coba
         run: |
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          mkdir hasil && python3 aplikasi/alat/foto_uji.py hasil/laporan.png
-          python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk ${{ matrix.bagian }} || kode=$?
-          # Emulatornya kadang mati sendiri; catatannya membedakan itu dari kesalahan Kloply.
+          export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+          # Emulatornya kadang mati sendiri. Hanya dalam keadaan itu ujinya diulang dari awal; kesalahan Kloply tetap gagal.
+          for ke in 1 2 3; do
+            rm -rf hasil; mkdir hasil; python3 aplikasi/alat/foto_uji.py hasil/laporan.png
+            kode=
+            python3 aplikasi/alat/fitur.py hasil ${{ matrix.rakitan }}.apk ${{ matrix.bagian }} || kode=$?
+            [ -n "$kode" ] && [ $ke -lt 3 ] && ! pgrep -f "avd hp" >/dev/null || break
+            echo "emulator mati, diulang"; adb kill-server || true; bash -e nyalakan.sh -wipe-data
+          done
           [ -z "${kode:-}" ] || { pgrep -f "avd hp" >/dev/null && echo "emulator masih hidup" || echo "emulator mati"; free -m; grep -iE "gpu|render|vulkan|angle|ERROR" emulator.log | tail -40; timeout 20 adb logcat -d -b crash | tail -40; sudo dmesg | grep -iE "killed process|segfault|qemu" | tail -5; }
           exit ${kode:-0}
       - uses: actions/upload-artifact@v7

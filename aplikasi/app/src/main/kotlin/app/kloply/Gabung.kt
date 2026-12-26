@@ -180,7 +180,7 @@ internal fun gabung(
         pilih(lokal.hitungan, hasil.hitungan, { listOf("hitung:${it.id}") }) { l, b -> b.copy(oleh = l.oleh) },
         if (KUNCI_USAHA in berubah) hasil.setup else lokal.setup, if (KUNCI_USAHA in berubah) hasil.batasRp else lokal.batasRp,
         if (KUNCI_PADANAN in berubah) hasil.padanan.distinctBy { it.kunci } else lokal.padanan,
-        pilih(lokal.tambahan, hasil.tambahan, { listOf("${it.jenisButir}:${it.kunci}") }).distinctBy { it.kunci },
+        pilih(lokal.tambahan, hasil.tambahan, { listOf(it.kunciButir) }).distinctBy { it.kunci },
     )
     val rapi = rapikan(terpilih, zona, kini, kepala, lokal.bahan)
     return Gabungan(
@@ -191,7 +191,7 @@ internal fun gabung(
 /** Ditulis dengan kunci lama, misalnya promo yang dulu dikirim sebagai setelan. */
 private fun pindahKunci(k: String, o: JSONObject): Boolean = try {
     val asli = k.removePrefix("setelan:").removePrefix("harga_jual:")
-    asli != k && Tambahan.dari(asli, o)?.let { "${it.jenisButir}:${it.kunci}" != k } == true
+    asli != k && Tambahan.dari(asli, o)?.let { it.kunciButir != k } == true
 } catch (_: JSONException) {
     false
 } catch (_: DateTimeException) {
