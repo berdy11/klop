@@ -22,8 +22,8 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 2. Tanda tangani perjanjian data ImprovMX (https://improvmx.com/transparency/gdpr-compliance/), lalu masukkan ImprovMX ke kalimat "menurut perjanjian pemrosesan datanya" di `web/hitung/privacy.html`. Kebijakannya juga sebaiknya dibaca orang hukum.
 3. Menempel ulang delapan templat email dari `server/email/salin.html` di Supabase, dan memastikan "Secure email change" menyala. `server/email/gambar/` baru boleh dihapus setelah itu.
 4. Listing Play Store selain deskripsi singkatnya (`bahasa/04_listing_play_store.md`, gambar di `desain/toko/hasil/`), isian formulirnya (`kebijakan/isian_play_console.md`), dan ID produk langganan (`server/langganan/README.md`).
-5. AI untuk impor memakai OpenAI (pilihan pemilik). Usulannya aturan biasa dulu, AI hanya saat ragu, dan AI tidak pernah menulis angka. Baru bisa dinilai setelah ada contoh nyata. Rinciannya di dokumen lokal.
-6. Delapan keputusan satuan, negara, dan mata uang, sebelum dibuka di luar Indonesia (`riset/satuan_dan_variabel_negara.md`, lokal).
+5. AI untuk impor memakai OpenAI (pilihan pemilik). Arah dari pemilik, 26 Des 2026: AI boleh mengubah isi file, catatan, atau foto menjadi data Kloply termasuk angkanya, lalu pengguna memeriksa sebelum disimpan. Usulan pengamannya: aplikasi mencocokkan setiap angka dengan file asli dan totalnya, dan hanya yang meragukan yang ditonjolkan. Menunggu persetujuan pengaman, izin server menjadi perantara AI, kunci OpenAI khusus Kloply, dan contoh file kasir asli. Rinciannya di dokumen lokal.
+6. Mata uang masih rupiah saja: `rupiah()` di `Format.kt`, `bacaRupiah()` di `Harga.kt`, uang disimpan tanpa sen, dan ambang seperti Rp25.000 tetap. Sebelum dibuka di luar Indonesia: satu pertanyaan negara di awal, mata uang dan sennya, serta keputusan satuan dan negara lain (`riset/satuan_dan_variabel_negara.md` §11, lokal). Sampai itu selesai, di Play Console pilih Indonesia saja.
 7. Pelacakan pemakaian: apa arti "pengguna aktif", datanya disimpan di mana, dan izinnya mati sejak awal.
 
 **Yang harus dilakukan pemilik supaya bisa rilis**
