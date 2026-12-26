@@ -150,6 +150,11 @@ fun bacaMenurut(lembar: List<Lembaran>, j: JawabanBantuan, hariIni: LocalDate): 
 private fun porsiSel(k: Kotak?): Double? = angkaBerkas(k) ?: (k as? Kotak.Teks)?.let { t -> angkaDi(t.isi).singleOrNull() }
 
 private fun bacaDaftar(lembar: List<Lembaran>, d: LetakDaftar, hariIni: LocalDate): HasilBaca? {
+    // Nama menunya di judul kolom: AI kadang menunjuk kolom yang sama sebagai nama dan jumlah, satu tabel per menu.
+    if (d.jumlah.distinct() == listOf(d.menu)) {
+        val judul = Sumbu.dari("${d.awal - 1}") ?: return null
+        return bacaSilang(lembar, LetakSilang(d.lembar, d.awal, d.akhir, d.menu, d.menu, judul, d.kolom[Kolom.TANGGAL]?.let { Sumbu.dari(hurufKolom(it)) }, null, d.tanggalSemua), hariIni)
+    }
     val l = lembar.getOrNull(d.lembar - 1) ?: return null
     val akhir = minOf(d.akhir ?: l.baris.size, l.baris.size)
     val jumlah = d.jumlah.distinct().filter { it != d.menu }

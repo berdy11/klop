@@ -100,6 +100,12 @@ class BantuanTest {
         assertEquals(listOf(Triple("Latte", 17, 2L), Triple("Teh", 17, 4L), Triple("Latte", 18, 3L), Triple("Teh", 18, 5L)), h.ringkas())
     }
 
+    @Test fun menuDiJudulKolomSatuTabelPerMenu() {
+        val l = tabel("Hari;Latte;Teh;Setoran\n17/12/2026;2;4;60000\n18/12/2026;3;;75000")
+        val h = assertNotNull(bacaMenurut(l, jawab(daftar("B", "B", kolom = mapOf(Kolom.TANGGAL to 0)), daftar("C", "C", kolom = mapOf(Kolom.TANGGAL to 0))), hariIni))
+        assertEquals(setOf(Triple("Latte", 17, 2L), Triple("Latte", 18, 3L), Triple("Teh", 17, 4L)), h.ringkas().toSet())
+    }
+
     @Test fun letakYangSalahDitolak() {
         val l = tabel("Menu;Laku;Omzet;Tgl\nLatte;5;125000;17/12/2027\nTeh;4;40000;17/12/2027")
         assertNull(bacaMenurut(l, jawab(daftar("A", "C")), hariIni), "kolom uang")

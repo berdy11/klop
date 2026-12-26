@@ -52,7 +52,7 @@ Dates are written YYYY-MM-DD. Indonesian reports write day before month. If the 
 const TABEL = `The content is one or more sheets. Each row is written as "ROW: COLUMN=value | COLUMN=value"; empty cells are left out. Row numbers and column letters are those of the original sheet. "…" marks rows left out for length; the same layout continues there.
 Do not copy numbers. Describe where they are, and the app reads them itself. Use one entry per separate table, also for tables placed side by side and for one table per sheet.
 
-"daftar": a table where each row is one menu item, one item of a transaction, or one variant.
+"daftar": a table where each row is one menu item, one item of a transaction, or one variant. The item names are cells in one column, never the column headings; menu and jumlah are different columns. When the headings themselves are item names, use "silang".
 - baris_awal: first data row (the row after the column names). baris_akhir: last data row, or null when the table runs to the end of the sheet. Total rows may be included; the app skips them.
 - menu: column letter of the item name. menu_sekali: true when the name is written once and the rows below it, with an empty name, belong to the same item.
 - jumlah: column letters of portions sold. Give several only when they must be added up (for example dine in and takeaway). Never include a total column together with its parts.
@@ -70,7 +70,7 @@ When the file holds the same sales more than once (summary, detail, per category
 
 const CATATAN = `The content is a sales note, often copied from WhatsApp, one numbered line after another. It may use slang, abbreviations, typos, number words, several items in one line, or an item name above its number.
 Answer only in "tulis"; leave "daftar" and "silang" empty. One entry per item as written, also when the same item appears again.
-baris: the number of the line where the portions are written. nama: the item name as written, without the number. jumlah: the portions; number words such as "selusin" (12) or "dua" may be turned into digits. harga: price of one portion if written, otherwise null.
+baris: the number of the line where the portions are written. nama: only the words that name the item, spelled as written, abbreviations included. Leave out the number, the unit, and filler or comment words around it such as "cuma", "cm", "lumayan", "mayan nih", "sampe", "doang", "kak", "only". jumlah: the portions; number words such as "selusin" (12) or "dua" may be turned into digits. harga: price of one portion if written, otherwise null.
 Skip lines about money, stock, staff or chat, and lines that say something was cancelled.`;
 
 const FOTO = `The content is a photo or screenshot of a sales report, a receipt recap or handwriting.

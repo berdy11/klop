@@ -79,6 +79,17 @@ class KetepatanTest {
             catatan("nama di atas angkanya", "Latte\n18 cup\nAmericano\n7 cup\nEs teh\n22 cup", "Latte" to 18, "Americano" to 7, "Es teh" to 22),
             catatan("harga ikut ditulis", "latte @25rb x 6 = 150rb\nes teh 5k 14 gelas 70k\nroti bakar 18.000 (4) 72.000", "Latte" to 6, "Es teh" to 14, "Roti bakar" to 4),
             catatan("cerita panjang", "td pagi sepi bgt cuma latte 3 sama americano 1\ntrus siang rame, latte nambah 9 lg\nes teh total 15\nbahan gula tinggal 2 kg", "Latte" to 12, "Americano" to 1, "Es teh" to 15),
+            // Ditulis setelah petunjuknya diperbaiki, supaya yang diukur bukan hanya soal yang sudah dikenal.
+            file("tanggal sebagai baris pemisah", "Buku harian;\n16 Desember 2026;\nLatte;5\nEs teh;7\n17 Desember 2026;\nLatte;6\nEs teh;3", "16 Latte" to 5, "16 Es teh" to 7, "17 Latte" to 6, "17 Es teh" to 3),
+            file("cabang menurun, menu menyamping", "Gerai;Latte;Es teh\nSudirman;5;8\nKemang;3;6\nTotal;8;14", "Latte" to 8, "Es teh" to 14),
+            file("judul dua baris", "Sajian;Penjualan;;\n;Qty;Rp;%\nLatte;14;350000;70\nEs teh;6;30000;30", "Latte" to 14, "Es teh" to 6),
+            file("jumlah dengan satuan", "Isi;Laku\nLatte;12 cup\nRoti bakar;4 pcs", "Latte" to 12, "Roti bakar" to 4),
+            file("rincian transaksi", "No Struk;Waktu;Item;Qty;Total\nA1;16/12/2026 09:10;Latte;1;25000\nA1;16/12/2026 09:10;Es teh;2;10000\nA2;17/12/2026 10:00;Latte;3;75000\nA3;17/12/2026 11:20;Latte;1;25000", "16 Latte" to 1, "16 Es teh" to 2, "17 Latte" to 4),
+            catatan("rekap warung", "malem bos, td laku\n- nasgor spesial 14 porsi ya\n- mie goreng jawa 6 doang\n- esjer 22 lumayan rame\nqris 800rb cash 650rb", "Nasgor spesial" to 14, "Mie goreng jawa" to 6, "Esjer" to 22),
+            catatan("catatan dua hari", "Senin 14/12\nlatte 5\nes teh 8\nSelasa 15/12\nlatte 7\nes teh 4", "14 Latte" to 5, "14 Es teh" to 8, "15 Latte" to 7, "15 Es teh" to 4),
+            catatan("catatan bahasa Inggris", "hey boss, today we sold\nflat white 12, banana bread 5 only\niced latte x9\ncash 1.2m, milk is running low", "Flat white" to 12, "Banana bread" to 5, "Iced latte" to 9),
+            catatan("satu kalimat panjang", "hari ini kopi susu gula aren laku 33 terus americano 8 sama croissant cokelat 11, sisanya sepi", "Kopi susu gula aren" to 33, "Americano" to 8, "Croissant cokelat" to 11),
+            foto("foto daftar warung", listOf("Warung Teduh 18/12", "Kopi tubruk|29", "Pisang goreng|16", "Teh tarik|7", "Uang masuk|612.000"), "Kopi tubruk" to 29, "Pisang goreng" to 16, "Teh tarik" to 7),
             foto("foto struk rekap", listOf("Rekap 17/12/2026", "Latte|18|450.000", "Americano|12|216.000", "Es teh leci|37|555.000", "Total|67|1.221.000"), "Latte" to 18, "Americano" to 12, "Es teh leci" to 37),
             foto("foto jumlah di depan", listOf("PENJUALAN HARI INI", "3x Nasi goreng", "11x Es jeruk", "8x Mie rebus"), "Nasi goreng" to 3, "Es jeruk" to 11, "Mie rebus" to 8),
         )
