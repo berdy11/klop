@@ -106,6 +106,24 @@ class LaporanTest {
         assertNull(l.sendiri!!.sebelumnya)
     }
 
+    /** Yang dikembalikan ke pemasok mengurangi yang terpakai, bukan menjadi bahan hilang. */
+    @Test fun returBukanBahanHilang() {
+        val c = listOf(
+            catat(JenisCatatan.BELANJA, "Susu", 10.0, "kotak", 200_000, saat(20)),
+            catat(JenisCatatan.RETUR, "Susu", 3.0, "kotak", 60_000, saat(21)),
+            // Sesudah hitungan terakhir: milik laporan berikutnya.
+            catat(JenisCatatan.RETUR, "Susu", 1.0, "kotak", 20_000, saat(25)),
+        )
+        fun susu(c: List<Catatan>) = laporan(listOf(hitungan(17, susu to 10.0), hitungan(24, susu to 7.0)), listOf(jual(minggu, latte to 50L)), c)!!.bahan.single { it.nama == "Susu" }
+        val s = susu(c)
+        assertEquals(listOf(10.0, 0.0, 0L), listOf(s.hasil.sebenarnya, s.hasil.belumJelas, s.hasil.hilangRp))
+        assertEquals(3.0, s.periode.retur)
+        assertEquals(1, s.rincian!!.retur.size)
+        assertEquals(60_000L, susu(c.take(1)).hasil.hilangRp)
+        // Tidak bisa mengembalikan lebih banyak dari yang ada.
+        assertEquals(Alasan.BERTAMBAH, laporan(listOf(hitungan(17, susu to 1.0), hitungan(24, susu to 1.0)), listOf(jual(minggu, latte to 5L)), c.drop(1))!!.sendiri!!.belumBisa.single { it.nama == "Susu" }.alasan)
+    }
+
     @Test fun yangBelumBisaDibandingkanDisebutAlasannya() {
         val gula = Bahan("gula", "Gula", "gram", "kg", 1000.0, null, Instant.EPOCH)
         val teh = Bahan("teh", "Teh", "gram", "pak", 100.0, 9_000, Instant.EPOCH)

@@ -450,11 +450,13 @@
     <string name="jenis_makan">Staff meal</string>
     <string name="jenis_promo">Promo</string>
     <string name="jenis_tester">Tester</string>
+    <string name="jenis_retur">Returned to supplier</string>
 
     <string name="catat_ket">Purchases, sales, and waste</string>
     <string name="catat_terbuang_judul">Wasted or used in-house</string>
     <string name="catat_terbuang_ket">Still counted as lost, but the cause is known</string>
     <string name="catat_dipakai_ket">Used in-house, not lost stock</string>
+    <string name="catat_retur_ket">Damaged or wrong delivery. Reduces purchases, not lost stock</string>
     <string name="catat_terbuang_jenis">Wasted, %1$s</string>
     <string name="catat_hari">Today</string>
     <string name="catat_belanja">Purchases</string>

@@ -56,6 +56,8 @@ data class RincianBahan(
     val resepContoh: Boolean,
     val diWadah: List<DiWadah> = emptyList(),
     val pindah: List<JumlahPindah> = emptyList(),
+    /** Yang dikembalikan ke pemasok. */
+    val retur: List<Catatan> = emptyList(),
 ) {
     fun tulis(x: Double) = jumlah(x / bagi, satuan)
 
@@ -212,7 +214,8 @@ private class DataPeriode(
 ) {
     private val pindah = pindah.groupBy { kunciNama(it.nama) }
     private val belanja = catatan.filter { it.jenis == JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
-    private val keluar = catatan.filter { it.jenis != JenisCatatan.BELANJA }.groupBy { kunciNama(it.nama) }
+    private val retur = catatan.filter { it.jenis == JenisCatatan.RETUR }.groupBy { kunciNama(it.nama) }
+    private val keluar = catatan.filter { !it.jenis.pemasok }.groupBy { kunciNama(it.nama) }
     private val menu = daftar.semuaMenu.associateBy { it.id }
 
     /** Yang diambil dari stok per porsi: id menu → id bahan → jumlah. */
@@ -320,7 +323,8 @@ private class DataPeriode(
 
         val beli = belanja[kunci].masa()
         val langsung = keluar[kunci].masa()
-        if ((beli + langsung).any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
+        val kembali = retur[kunci].masa()
+        if ((beli + langsung + kembali).any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
 
         val pindahIni = pindah[kunci].orEmpty().filter { di(it.saat, x.saat, y.saat) }
         if (pindahIni.any { isiSatuan(it.satuan) == null }) return BelumBisa(namaIni, Alasan.SATUAN_BEDA, 0.0, y.takar)
@@ -353,14 +357,15 @@ private class DataPeriode(
         val dikeluarkan = sendiri.sumOf { it.jumlah }
 
         val dibeli = beli.sumOf { it.jumlah * isiSatuan(it.satuan)!! }
-        val terpakai = stokAwal + dibeli + masuk.sumOf { it.jumlah } - pergi.sumOf { it.jumlah } - stokAkhir
+        val dikembalikan = kembali.sumOf { it.jumlah * isiSatuan(it.satuan)!! }
+        val terpakai = stokAwal + dibeli + masuk.sumOf { it.jumlah } - pergi.sumOf { it.jumlah } - dikembalikan - stokAkhir
         // Menu yang jumlahnya kosong berarti tidak tahu, bukan nol: tanpa catatan apa pun, bahannya tidak dibandingkan.
         val resep = porsi.mapNotNull { (id, n) -> takaran[id]?.get(y.bahanId)?.let { PakaiMenu(id, menu.getValue(id).nama, n, it) } }
             .sortedByDescending { it.jumlah }
         val seharusnya = resep.sumOf { it.jumlah }
         val (bagi, satuan) = satuanBaca(maxOf(terpakai, seharusnya), y.takar)
         val rincian = RincianBahan(
-            x, y, beli, dipakaiKeluar, resep, y.takar, bagi, satuan, resep.any { it.porsi > 0 && menu.getValue(it.menuId).contoh }, diWadah, dipindah,
+            x, y, beli, dipakaiKeluar, resep, y.takar, bagi, satuan, resep.any { it.porsi > 0 && menu.getValue(it.menuId).contoh }, diWadah, dipindah, kembali,
         )
         if (terpakai < 0) return BelumBisa(namaIni, Alasan.BERTAMBAH, -terpakai, y.takar, rincian)
         if (y.bahanId !in adaResep) return BelumBisa(namaIni, Alasan.TANPA_RESEP, terpakai, y.takar, rincian)
@@ -382,6 +387,7 @@ private class DataPeriode(
                 },
                 stokAkhir = stokAkhir / bagi, seharusnya = seharusnya / bagi,
                 dikeluarkan = dikeluarkan / bagi, terbuang = terbuang / bagi,
+                retur = dikembalikan / bagi,
                 transferMasuk = masuk.sumOf { it.jumlah } / bagi, transferKeluar = pergi.sumOf { it.jumlah } / bagi,
                 transferMasukRp = masuk.takeIf { it.isNotEmpty() }?.sumOf { it.pindah.nilaiRp?.toDouble() ?: (it.jumlah * harga) },
             ),

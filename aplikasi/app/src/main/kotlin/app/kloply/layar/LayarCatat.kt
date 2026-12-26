@@ -182,7 +182,7 @@ fun LayarCatat(
         // Yang tanggalnya bukan hari ini tidak ada di daftar "Hari ini".
         saring = when {
             c.saat.atZone(zona).toLocalDate() == hariIni -> Saring.HARI
-            c.jenis == JenisCatatan.BELANJA -> Saring.BELANJA
+            c.jenis.pemasok -> Saring.BELANJA
             else -> Saring.TERBUANG
         }
         disorot = c.id
@@ -238,8 +238,8 @@ fun LayarCatat(
     }
     fun saringan(s: Saring) = when (s) {
         Saring.HARI -> (catatan + penjualan + dipindah).filter { it.saat.atZone(zona).toLocalDate() == hariIni }.sortedByDescending { it.saat }
-        Saring.BELANJA -> catatan.filter { it.catatan?.jenis == JenisCatatan.BELANJA }
-        Saring.TERBUANG -> catatan.filter { it.catatan?.jenis != JenisCatatan.BELANJA }
+        Saring.BELANJA -> catatan.filter { it.catatan?.jenis?.pemasok == true }
+        Saring.TERBUANG -> catatan.filter { it.catatan?.jenis?.pemasok != true }
         Saring.TERJUAL -> penjualan
     }
 
@@ -305,6 +305,7 @@ fun LayarCatat(
                     stringResource(R.string.catat_dipakai_ket),
                     listOf(JenisCatatan.MAKAN, JenisCatatan.PROMO, JenisCatatan.TESTER), Modifier.padding(top = 20.dp),
                 ) { buka(Borang(it)) }
+                Kelompok(stringResource(R.string.catat_retur_ket), listOf(JenisCatatan.RETUR), Modifier.padding(top = 20.dp)) { buka(Borang(it)) }
             }
         }
         val perlu = jual.perluCocok
@@ -400,7 +401,7 @@ fun LayarCatat(
     LembarUntuk(borang) { b ->
         val lama = remember(b) { b.ubahId?.let { id -> buku.isi.find { it.id == id } } }
         LembarCatat(
-            b, remember(b) { buku.pilihan(b.belanja, daftar.pilihanCatat(b.belanja)) },
+            b, remember(b) { buku.pilihan(b.jenis.pemasok, daftar.pilihanCatat(b.jenis.pemasok)) },
             beruntun.map { "${it.nama} ${jumlahSatuan(it)}" },
             onTutup = { tutup(b) }, onSimpan = { simpan(b) },
             onLagi = {

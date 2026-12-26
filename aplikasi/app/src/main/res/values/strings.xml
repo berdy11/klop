@@ -459,11 +459,13 @@
     <string name="jenis_makan">Makan karyawan</string>
     <string name="jenis_promo">Promo</string>
     <string name="jenis_tester">Tester</string>
+    <string name="jenis_retur">Dikembalikan ke pemasok</string>
 
     <string name="catat_ket">Belanja, penjualan, dan bahan terbuang</string>
     <string name="catat_terbuang_judul">Terbuang atau dipakai sendiri</string>
     <string name="catat_terbuang_ket">Tetap dihitung hilang, tapi sudah jelas sebabnya</string>
     <string name="catat_dipakai_ket">Dipakai sendiri, bukan bahan hilang</string>
+    <string name="catat_retur_ket">Rusak atau salah kirim. Mengurangi belanja, bukan bahan hilang</string>
     <string name="catat_terbuang_jenis">Terbuang, %1$s</string>
     <string name="catat_hari">Hari ini</string>
     <string name="catat_belanja">Belanja</string>

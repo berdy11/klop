@@ -87,6 +87,7 @@ fun LembarCatat(
             b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.hurufKecil()) else jenis
             b.belanja -> null
             b.jenis.terbuang -> stringResource(R.string.catat_terbuang_ket)
+            b.jenis.pemasok -> stringResource(R.string.catat_retur_ket)
             else -> stringResource(R.string.catat_dipakai_ket)
         },
         onTutup,
@@ -151,7 +152,7 @@ fun LembarCatat(
 @Composable
 private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
     val lainnya = stringResource(R.string.catat_lainnya)
-    Label(stringResource(if (b.belanja) R.string.belanja_bahan else R.string.catat_bahan))
+    Label(stringResource(if (b.jenis.pemasok) R.string.belanja_bahan else R.string.catat_bahan))
     PilihanCari(
         pilihan.map { it.nama },
         if (b.lainnya) lainnya else b.pilihan?.nama,

@@ -198,7 +198,7 @@ data class IsiCadangan(
                     o.getInt("urutan"), o.getBoolean("contoh"), o.getBoolean("arsip"), o.pecahan("hasil")?.takeIf { it >= 0 },
                 )
             }
-            val catatan = semua("belanja", "terbuang", "dikeluarkan") { o ->
+            val catatan = semua("belanja", "terbuang", "dikeluarkan", "retur") { o ->
                 val jenis = JenisCatatan.entries.find { it.kode == o.getString("jenis") }
                 val jumlah = o.getDouble("jumlah")
                 if (jenis == null || jumlah <= 0) null
@@ -259,6 +259,7 @@ internal val JenisCatatan.butir: String
     get() = when {
         this == JenisCatatan.BELANJA -> "belanja"
         terbuang -> "terbuang"
+        this == JenisCatatan.RETUR -> "retur"
         else -> "dikeluarkan"
     }
 

@@ -114,7 +114,7 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
 
 - **Belanja cepat:** pilih bahan → jumlah kemasan → total Rp. Bisa disimpan sebagai belanja rutin. Foto nota hanya disimpan sebagai bukti.
 - **Peringatan harga:** muncul jika harga bahan naik melebihi ambang yang bisa diatur, bawaannya 10%. [D]
-- **Retur ke pemasok** dan **transfer antar-outlet** (paket Usaha). [S]
+- **Retur ke pemasok** (semua paket) dan **transfer antar-outlet** (paket Usaha). [S] Retur dicatat di tab Catat, dinilai dengan harga terakhir, dan mengurangi yang terpakai; bukan bahan hilang.
 - **Pindah bahan antar cabang:**
   - Terpakai = stok awal + belanja + pindah masuk − pindah keluar − retur − stok akhir. [S] §2
   - Pindah keluar dihitung sejak dikirim, pindah masuk sejak ditandai sampai, dengan jumlah yang benar-benar diterima. [D]
