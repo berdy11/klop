@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import app.kloply.ALAMAT_UNDANGAN
 import app.kloply.Cadangan
 import app.kloply.DrafHp
 import app.kloply.Hasil
@@ -55,6 +54,7 @@ import app.kloply.tema.LembarUntuk
 import app.kloply.tema.TombolBahaya
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
+import app.kloply.tautanUndangan
 import app.kloply.tema.TombolUtama
 import java.time.ZoneId
 import kotlinx.coroutines.launch
@@ -164,7 +164,7 @@ private fun Orang(nama: String, isi: String, tombol: @Composable () -> Unit) = C
 
 internal fun pesanUndangan(teks: Resources, u: UndanganKeluar, cabang: String, usaha: String, zona: ZoneId): String = teks.getString(
     R.string.kepala_pesan, u.panggilan, cabang, if (usaha.isBlank()) "" else teks.getString(R.string.kepala_pesan_usaha, usaha),
-    "$ALAMAT_UNDANGAN#${u.kode}", waktu(u.sampai.atZone(zona)),
+    tautanUndangan(u.kode), waktu(u.sampai.atZone(zona)),
 )
 
 /**
@@ -231,7 +231,7 @@ internal fun LembarUndang(
             TombolKedua(stringResource(if (tombol == R.string.link_salin) R.string.kepala_membuat else R.string.link_salin), Modifier.fillMaxWidth()) {
                 // Android 13 ke atas sudah menampilkan tandanya sendiri.
                 jalankan(R.string.link_salin, R.string.link_disalin.takeIf { Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU }) {
-                    salinRahasia(konteks, teks.getString(R.string.kepala_link), "$ALAMAT_UNDANGAN#${it.kode}")
+                    salinRahasia(konteks, teks.getString(R.string.kepala_link), tautanUndangan(it.kode))
                 }
             }
         },

@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'Đã hết hàng',
     'In another spot': 'Ở chỗ khác',
     'Not counted yet': 'Chưa đếm',
+    'Really out? If you haven\'t counted it, clear the number.': 'Hết thật rồi à? Nếu chưa đếm, hãy xóa số này.',
+    'Far from the usual amount. Please check it.': 'Khác xa số lượng thường ngày. Vui lòng kiểm tra lại.',
     'Count at least one ingredient first': 'Hãy đếm ít nhất một nguyên liệu trước',
     'Send count': 'Gửi số đếm',
     'Back': 'Quay lại',

@@ -101,6 +101,7 @@ import app.kloply.layar.LayarSemuaCabang
 import app.kloply.layar.LayarSetuju
 import app.kloply.layar.LayarSetup
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.PilihanCepatHasil
 import app.kloply.layar.LayarUndangan
 import app.kloply.layar.LembarDilepas
 import app.kloply.layar.LembarLembarPaket
@@ -224,8 +225,8 @@ private fun IsiAplikasi(basis: BasisData, setelan: Setelan, cadangan: Cadangan?,
         val buku = BukuCatatan(basis, cabang)
         val jual = BukuPenjualan(basis, DrafHp(konteks, perCabang("draf_penjualan", cabang)), cabang = cabang)
         val daftar = DaftarMenu(basis, buku, jual::pernah)
-        val setup = SetupAwal(DrafHp(konteks, "setup")) { tebakNegara(konteks) }
-        val riwayat = BukuHitungan(basis, jamHitung = { setup.jam }, cabang = cabang)
+        val setup = SetupAwal(DrafHp(konteks, "setup")) { negaraHp(konteks) }
+        val riwayat = BukuHitungan(basis, jamHitung = { setup.jam }, cabang = cabang, cepat = { setelan.hitungCepat })
         val tambahan = BukuTambahan(basis, cabang)
         val pantauan = langganan?.let { Pantauan(it, daftar, buku, tambahan) }
         Usaha(
@@ -787,10 +788,11 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
                 onBetulkan = { posisi = it; membetulkan = true; halaman = Halaman.ISI },
                 onKirim = { sampai ->
                     val lama = usaha.riwayat.untuk(sampai)
+                    // Setelah hitungan singkat dikirim, daftarnya kembali berisi semua bahan.
+                    kosong = hitungan.total - hitungan.terisi
                     val baru = usaha.riwayat.kirim(hitungan, sampai)
                     if (lama != null) usaha.tambahan.diubah(lama, baru)
                     adaLaporan = usaha.riwayat.isi.size > 1
-                    kosong = hitungan.total - hitungan.terisi
                     hitungan.kosongkan()
                     umpan(Bunyi.KIRIM)
                     halaman = Halaman.TERKIRIM
@@ -799,7 +801,11 @@ private fun IsiAlur(usaha: Usaha, titipan: TitipanImpor, tabDipilih: MutableStat
             )
             Halaman.TERKIRIM -> LayarTerkirim(
                 kosong, adaLaporan, usaha.riwayat.berikut?.let { "${hariTanggal(it.toLocalDate())}\u00A0· ${jam(it.toLocalTime(), it.zone)}" },
-                usaha.setelan.ingatkan, pengaturPengingat(usaha.setelan), ::selesai,
+                usaha.setelan.ingatkan, pengaturPengingat(usaha.setelan),
+                cepat = usaha.riwayat.isi.singleOrNull()?.let { a ->
+                    PilihanCepatHasil(bahanCepat(a, usaha.daftar, usaha.pantauan?.dipantau).map { it.nama }, usaha.riwayat.awalCepat() != null) { usaha.setelan.hitungCepat = a.id }
+                },
+                onSelesai = ::selesai,
             )
             Halaman.CABANG -> LayarCabang(
                 usaha, onKembali = { halaman = Halaman.TAB }, onBuka = { id -> tab = Tab.BERANDA; gantiCabang(id) },

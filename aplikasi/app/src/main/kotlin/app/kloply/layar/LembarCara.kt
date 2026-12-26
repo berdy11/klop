@@ -59,6 +59,7 @@ fun LembarCara(b: BarisBahan, rentang: String, zona: ZoneId, onTutup: () -> Unit
             }
             if (p.transferMasuk > 0) Baris("+", stringResource(R.string.cara_pindah_masuk), null, jumlah(p.transferMasuk, s))
             if (p.transferKeluar > 0) Baris("−", stringResource(R.string.cara_pindah_keluar), null, jumlah(p.transferKeluar, s))
+            if (p.retur > 0) Baris("−", stringResource(R.string.jenis_retur), null, jumlah(p.retur, s))
             Baris("−", stringResource(R.string.cara_akhir), r?.let { ketStok(it, it.akhir, zona) { d -> d.akhir } }, jumlah(p.stokAkhir, s))
             Baris("=", stringResource(R.string.cara_terpakai), null, jumlah(h.sebenarnya, s), hasil = true)
         }

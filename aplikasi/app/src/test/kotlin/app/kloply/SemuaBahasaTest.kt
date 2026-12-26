@@ -4,6 +4,7 @@ import android.app.LocaleManager
 import android.app.NotificationManager
 import android.content.res.Configuration
 import android.os.LocaleList
+import android.telephony.TelephonyManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -42,6 +43,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Duration
@@ -84,6 +86,20 @@ class BahasaAplikasiTest {
             assertEquals(listOf(t.getString(R.string.lain_ingat)), saluran, tag)
             assertEquals("Kloply", konteks.packageManager.getApplicationLabel(konteks.applicationInfo).toString(), tag)
         }
+    }
+
+    /** Bahasa yang belum dipunyai mengikuti kartu SIM-nya (keputusan pemilik, 27 Des 2026); yang dipunyai tidak. */
+    @Test fun kartuSimMenentukanBahasaYangBelumAda() {
+        val telepon = shadowOf(konteks.getSystemService(TelephonyManager::class.java))
+        telepon.setSimCountryIso("id")
+        hp("fr-FR")
+        assertEquals(Bahasa.ID to SumberBahasa.NEGARA, bacaBahasa(konteks).let { it.bahasa to it.sumber })
+        telepon.setSimCountryIso("my")
+        assertEquals(Bahasa.MS, bahasaAplikasi(konteks))
+        telepon.setSimCountryIso("us")
+        assertEquals(Bahasa.EN to SumberBahasa.BAWAAN, bacaBahasa(konteks).let { it.bahasa to it.sumber })
+        hp("id-ID")
+        assertEquals(Bahasa.ID to SumberBahasa.HP, bacaBahasa(konteks).let { it.bahasa to it.sumber })
     }
 
     @Test fun hpIndonesiaDanDaerahTetapIndonesia() = listOf("id-ID", "jv-ID", "su-ID").forEach { tag ->

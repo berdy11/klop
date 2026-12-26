@@ -33,10 +33,10 @@ fun pasangNegara(konteks: Context) {
 }
 
 /**
- * Negara tempat HP ini dipakai, untuk isian awal saja: kartu SIM, jaringan, wilayah HP, lalu zona waktu. Tanpa izin dan tanpa internet;
+ * Kode negara tempat HP ini dipakai, untuk isian awal negara usaha dan untuk bahasa yang belum dipunyai: kartu SIM, jaringan, wilayah HP, lalu zona waktu. Tanpa izin dan tanpa internet;
  * simCountryIso dan networkCountryIso boleh dibaca semua aplikasi. Null bila tidak ada petunjuk.
  */
-fun tebakNegara(konteks: Context, wilayah: List<Locale> = bahasaHp(konteks), zona: String = ZoneId.systemDefault().id): String? {
+fun negaraHp(konteks: Context, wilayah: List<Locale> = bahasaHp(konteks), zona: String = ZoneId.systemDefault().id): String? {
     val telepon = konteks.getSystemService(TelephonyManager::class.java)
     fun coba(baca: () -> String?) = runCatching(baca).getOrNull()?.let(Negara::dari)?.kode
     return coba { telepon?.simCountryIso } ?: coba { telepon?.networkCountryIso } ?: wilayah.firstNotNullOfOrNull { l -> coba { l.country } } ?: coba { TimeZone.getRegion(zona) }

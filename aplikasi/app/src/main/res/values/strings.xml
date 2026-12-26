@@ -332,6 +332,8 @@
     <string name="isi_ketuk">Ketuk angka untuk mengetik</string>
     <string name="isi_nol">Habis, 0 %1$s</string>
     <string name="isi_yakin">Yakin %1$s? Hitungan lalu %2$s.</string>
+    <string name="isi_habis_yakin">Yakin habis? Kalau belum dihitung, hapus angkanya.</string>
+    <string name="isi_habis_lalu">Yakin habis? Hitungan lalu %1$s.</string>
     <string name="isi_salah">Isi dengan angka, contoh: %1$s</string>
     <string name="isi_jumlah">Jumlah %1$s dalam %2$s</string>
     <string name="isi_kurang">Kurangi satu</string>
@@ -370,6 +372,16 @@
     <string name="terkirim_lihat">Lihat laporan</string>
     <string name="terkirim_ingatkan">Ingatkan saya</string>
     <string name="terkirim_sisa">%1$d bahan yang belum dihitung tidak ikut dibandingkan.</string>
+    <string name="cepat_tanya">Mau lihat hasilnya lebih cepat?</string>
+    <string name="cepat_mau">Ya, hitung besok</string>
+    <string name="cepat_dipilih">Besok cukup hitung ini</string>
+    <string name="cepat_hitung_ket">Hitungan singkat untuk melihat angka awal.</string>
+    <string name="cepat_semua">Hitung semua bahan saja</string>
+    <string name="lapor_angka_awal">Ini angka awal dari sebagian bahan dalam satu atau dua hari, jadi masih mudah meleset. Laporan lengkapnya muncul setelah hitungan mingguanmu.</string>
+    <plurals name="cepat_ket">
+        <item quantity="other">Hitung %1$d bahan yang nilainya paling besar besok, di jam yang sama.</item>
+    </plurals>
+    <string name="cepat_dipilih_ket">Catat juga penjualan besok sebelum melihat hasilnya. Hitungan semua bahan tetap seminggu lagi.</string>
 
     <!-- Link hitung untuk karyawan -->
     <string name="link_nama">Link hitung</string>
@@ -457,11 +469,13 @@
     <string name="jenis_makan">Makan karyawan</string>
     <string name="jenis_promo">Promo</string>
     <string name="jenis_tester">Tester</string>
+    <string name="jenis_retur">Dikembalikan ke pemasok</string>
 
     <string name="catat_ket">Belanja, penjualan, dan bahan terbuang</string>
     <string name="catat_terbuang_judul">Terbuang atau dipakai sendiri</string>
     <string name="catat_terbuang_ket">Tetap dihitung hilang, tapi sudah jelas sebabnya</string>
     <string name="catat_dipakai_ket">Dipakai sendiri, bukan bahan hilang</string>
+    <string name="catat_retur_ket">Rusak atau salah kirim. Mengurangi belanja, bukan bahan hilang</string>
     <string name="catat_terbuang_jenis">Terbuang, %1$s</string>
     <string name="catat_hari">Hari ini</string>
     <string name="catat_belanja">Belanja</string>
@@ -968,6 +982,22 @@
     <string name="impor_dari_file">Dari file kasir</string>
     <string name="impor_dari_foto">Dari foto</string>
     <string name="impor_dari_catatan">Tempel catatan WhatsApp</string>
+    <string name="panduan_judul">Cara mengambil laporan kasir</string>
+    <string name="panduan_ket">Pilih aplikasi kasirmu</string>
+    <string name="panduan_lain">Kasir lain</string>
+    <string name="panduan_pilih_file">Pilih filenya</string>
+    <string name="panduan_buka_web">Buka %1$s di browser, lalu masuk</string>
+    <string name="panduan_buka_aplikasi">Buka aplikasi %1$s</string>
+    <string name="panduan_menu">Pilih %1$s</string>
+    <string name="panduan_ekspor">Atur tanggalnya, lalu ketuk %1$s. Kalau ditanya, pilih Excel atau CSV</string>
+    <string name="panduan_simpan">Simpan filenya di HP ini, lalu pilih di Kloply</string>
+    <string name="panduan_menyusul">Tunggu kabar lewat email, unduh filenya di HP ini, lalu pilih di Kloply</string>
+    <string name="panduan_paket">Perlu paket berbayar %1$s. Kalau tidak punya, foto laporannya atau ketik jumlahnya.</string>
+    <string name="panduan_tambahan">Tambahan seperti extra shot ada di laporan lain, yaitu %1$s. Kalau memakai bahan, buat menunya, lalu ketik jumlahnya setelah laporan ini masuk.</string>
+    <string name="panduan_beda">Tulisan di kasirmu bisa sedikit berbeda. Kloply tidak bekerja sama dengan aplikasi kasir ini.</string>
+    <string name="panduan_lain_cari">Cari laporan penjualan per menu atau per produk, bukan ringkasan omzet</string>
+    <string name="panduan_lain_ekspor">Atur tanggalnya, lalu cari tombol ekspor, unduh, atau bagikan. Pilih Excel atau CSV</string>
+    <string name="panduan_lain_gagal">Tidak ada tombolnya? Foto laporannya, atau tempel rekap dari WhatsApp.</string>
     <string name="impor_membaca">Membaca file kasirmu</string>
     <string name="impor_membaca_catatan">Membaca catatanmu</string>
     <string name="impor_membaca_foto">Membaca fotomu</string>
@@ -1007,6 +1037,7 @@
         <item quantity="other">%1$d nama menu terbaca untuk %2$s. Ketuk barisnya untuk membetulkan.</item>
     </plurals>
     <string name="impor_beda_total">Total di laporan %1$s porsi, yang terbaca %2$s porsi. Cek lagi barisnya, ya.</string>
+    <string name="impor_ekstra">Tambahan ini belum ikut dihitung: %1$s. Kalau memakai bahan, buat menu dengan nama yang sama, isi resepnya, lalu masukkan lagi laporan ini.</string>
     <string name="impor_kembali">%1$s porsi dibatalkan atau uangnya dikembalikan. Terlanjur dibuat?</string>
     <string name="impor_belum_dibuat">Belum dibuat</string>
     <string name="impor_sudah_dibuat">Sudah dibuat</string>
@@ -1130,6 +1161,7 @@
     <string name="impor_gagal_buka">File ini tidak bisa dibuka</string>
     <string name="impor_gagal_buka_ket">Kalau filenya masih di internet, unduh dulu ke HP, lalu pilih lagi.</string>
     <string name="lapor_belum_cocok">Belum ikut dihitung karena namanya belum dicocokkan: %1$s</string>
+    <string name="lapor_ekstra">Tambahan menu belum ikut dihitung: %1$s. Bahannya bisa terlihat sebagai selisih.</string>
     <string name="hasil_tanpa_jual_ket">Selisihnya bisa dihitung setelah jumlah yang terjual ikut dicatat.</string>
     <string name="hasil_modal">Modal per porsi</string>
     <string name="hasil_dari_harga">%1$s dari harga jual</string>

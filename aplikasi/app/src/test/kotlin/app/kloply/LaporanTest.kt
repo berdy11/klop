@@ -6,6 +6,7 @@ import app.kloply.mesin.Rentang
 import app.kloply.mesin.Status
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.Test
@@ -104,6 +105,70 @@ class LaporanTest {
         assertEquals("18–24\u00A0Des", l.rentang)
         assertEquals(emptyList(), l.sendiri!!.hariKosong)
         assertNull(l.sendiri!!.sebelumnya)
+    }
+
+    /** Hitungan singkat memberi angka awal, lalu laporan mingguannya kembali dari stok awal (01_mekanisme.md §11). */
+    @Test fun hitunganSingkatSetelahStokAwal() {
+        val teh = Bahan("teh", "Teh", "gram", "pak", 100.0, 9_000, Instant.EPOCH)
+        val tisu = Bahan("tisu", "Tisu", "pcs", "pak", 100.0, 900_000, Instant.EPOCH)
+        val lain = (1..5).map { Bahan("b$it", "Bahan $it", "gram", "pak", 100.0, 100_000L * it, Instant.EPOCH) }
+        val semua = listOf(susu, kopi, teh, tisu) + lain
+        val d = daftar(emptyList(), listOf(latte.copy(resep = latte.resep + (lain + teh).map { IsiResep(it.id, 1.0) })), semua)
+        val riwayat = Riwayat1()
+        var kini = des(17).atTime(22, 0).atZone(zona)
+        var dipilih: String? = null
+        val b = BukuHitungan(riwayat, zona, { LocalTime.of(22, 0) }, cepat = { dipilih }) { kini.toInstant() }
+        val awal = hitungan(17, *semua.map { it to 2.0 }.toTypedArray())
+        b.taruh(awal)
+        fun daftarHitung() = bahanHitung(d, b).map { it.nama }.toSet()
+        // Tisu mahal, tetapi tidak ada di resep, jadi tidak bisa dibandingkan.
+        val lima = setOf("Bahan 5", "Bahan 4", "Bahan 3", "Bahan 2", "Kopi")
+        assertEquals(lima, bahanCepat(awal, d).map { it.nama }.toSet())
+        assertEquals(des(24).atTime(22, 0).atZone(zona), b.berikut)
+        dipilih = awal.id
+        assertEquals(des(18).atTime(22, 0).atZone(zona), b.berikut)
+        assertEquals(lima, daftarHitung())
+        // Terlewat dua hari: kembali ke jadwal mingguan dan semua bahan.
+        kini = des(20).atTime(22, 0).atZone(zona)
+        assertEquals(des(24).atTime(22, 0).atZone(zona), b.berikut)
+        assertEquals(semua.size, bahanHitung(d, b).size + 1)
+        kini = des(18).atTime(22, 5).atZone(zona)
+        b.taruh(hitungan(18, kopi to 1.9, lain[4] to 1.9, lain[3] to 2.0, lain[2] to 2.0, lain[1] to 2.0))
+        assertEquals(des(24).atTime(22, 0).atZone(zona), b.berikut)
+        assertEquals(2.0, bahanHitung(d, b).single { it.nama == "Susu" }.hitunganLalu)
+        assertEquals(1.9, bahanHitung(d, b).single { it.nama == "Kopi" }.hitunganLalu)
+        val j = listOf(jual(Rentang(des(18)), latte to 5L), jual(Rentang(des(19), des(24)), latte to 30L))
+        val angkaAwal = laporan(b.isi, j, daftar = d)!!
+        assertTrue(angkaAwal.sendiri!!.angkaAwal)
+        assertEquals(Rentang(des(18)), angkaAwal.sendiri!!.rentang)
+        assertEquals(lima, angkaAwal.bahan.map { it.nama }.toSet())
+        // Hitungan mingguan membandingkan semua bahan dari stok awalnya.
+        b.taruh(hitungan(24, *semua.map { it to 1.0 }.toTypedArray()))
+        val minggu = laporan(b.isi, j, daftar = d)!!
+        assertEquals(listOf(Rentang(des(18), des(24))), periodeLaporan(b.isi))
+        assertEquals(false, minggu.sendiri!!.angkaAwal)
+        assertTrue(minggu.bahan.any { it.nama == "Susu" })
+        // Hitungan ketiga yang juga singkat dan dekat tidak ikut terlewat.
+        assertEquals(1, periodeLaporan(listOf(awal, hitungan(18, kopi to 1.0), hitungan(19, kopi to 1.0))).size)
+        assertEquals(2, periodeLaporan(listOf(awal, hitungan(18, kopi to 1.0), hitungan(19, kopi to 1.0), hitungan(26, kopi to 1.0))).size)
+    }
+
+    /** Yang dikembalikan ke pemasok mengurangi yang terpakai, bukan menjadi bahan hilang. */
+    @Test fun returBukanBahanHilang() {
+        val c = listOf(
+            catat(JenisCatatan.BELANJA, "Susu", 10.0, "kotak", 200_000, saat(20)),
+            catat(JenisCatatan.RETUR, "Susu", 3.0, "kotak", 60_000, saat(21)),
+            // Sesudah hitungan terakhir: milik laporan berikutnya.
+            catat(JenisCatatan.RETUR, "Susu", 1.0, "kotak", 20_000, saat(25)),
+        )
+        fun susu(c: List<Catatan>) = laporan(listOf(hitungan(17, susu to 10.0), hitungan(24, susu to 7.0)), listOf(jual(minggu, latte to 50L)), c)!!.bahan.single { it.nama == "Susu" }
+        val s = susu(c)
+        assertEquals(listOf(10.0, 0.0, 0L), listOf(s.hasil.sebenarnya, s.hasil.belumJelas, s.hasil.hilangRp))
+        assertEquals(3.0, s.periode.retur)
+        assertEquals(1, s.rincian!!.retur.size)
+        assertEquals(60_000L, susu(c.take(1)).hasil.hilangRp)
+        // Tidak bisa mengembalikan lebih banyak dari yang ada.
+        assertEquals(Alasan.BERTAMBAH, laporan(listOf(hitungan(17, susu to 1.0), hitungan(24, susu to 1.0)), listOf(jual(minggu, latte to 5L)), c.drop(1))!!.sendiri!!.belumBisa.single { it.nama == "Susu" }.alasan)
     }
 
     @Test fun yangBelumBisaDibandingkanDisebutAlasannya() {

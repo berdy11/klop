@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'نفد المخزون',
     'In another spot': 'في مكان آخر',
     'Not counted yet': 'لم يُجرد بعد',
+    'Really out? If you haven\'t counted it, clear the number.': 'هل نفد فعلًا؟ إن لم تجرده بعد، فامسح الرقم.',
+    'Far from the usual amount. Please check it.': 'بعيد عن الكمية المعتادة. يرجى التحقق منه.',
     'Count at least one ingredient first': 'اجرد مكونًا واحدًا على الأقل أولًا',
     'Send count': 'إرسال الجرد',
     'Back': 'رجوع',

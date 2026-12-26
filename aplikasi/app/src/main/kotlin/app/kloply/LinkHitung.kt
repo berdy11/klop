@@ -4,9 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
-import app.kloply.mesin.Bahasa
 import app.kloply.mesin.angka
 import app.kloply.mesin.bahasa
+import app.kloply.mesin.batasSedikit
 import app.kloply.mesin.duaDesimal
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
@@ -124,7 +124,7 @@ class LinkHitung(
     val berlaku: Boolean get() = aktif?.let { !it.tutup && jam() < it.sampai } == true
 
     /** Alamat yang terakhir dibagikan. */
-    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else if (bahasa == Bahasa.ID) kartu else kartu + KARTU}#${l.token}${l.kunci}"
+    fun tautan(l: LinkAktif): String = "$alamat/${if (kartu == 0) "" else kartu + KARTU * bahasa.ordinal}#${l.token}${l.kunci}"
 
     /** Alamat untuk dibagikan sekarang. Setiap kali dibagikan, gambar kartunya di WhatsApp berganti; hitungan yang dibuka tetap sama. */
     fun bagikan(l: LinkAktif): String {
@@ -258,7 +258,7 @@ class LinkHitung(
         private const val JEDA_AMBIL = 60_000L // [D]
         private const val PANJANG_NAMA = 30
 
-        /** Banyaknya gambar kartu yang dibuat web/rakit.sh. Alamat setelahnya memakai gambar yang sama dengan tulisan berbahasa Inggris. */
+        /** Banyaknya gambar kartu yang dibuat web/rakit.sh. Tiap bahasa punya tiga alamat dengan gambar yang sama, menurut urutan [Bahasa]. */
         private const val KARTU = 3
 
         /** Isi HP diganti cadangan: linknya milik catatan yang lama, jadi hanya tersisa untuk dihapus di server. */
@@ -279,6 +279,7 @@ class LinkHitung(
                         JSONObject().put("nama", b.nama).put("kemasan", b.kemasan).put("isi", b.isi ?: JSONObject.NULL)
                             .put("tempat", b.tempat ?: JSONObject.NULL)
                             .put("wajar", b.hitunganLalu?.takeIf { it > 0 }?.let { duaDesimal(it * 3) } ?: JSONObject.NULL)
+                            .put("sedikit", batasSedikit(b.hitunganLalu)?.let(::duaDesimal) ?: JSONObject.NULL)
                     },
                 ),
             ).toString()

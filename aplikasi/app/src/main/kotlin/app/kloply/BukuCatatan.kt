@@ -20,9 +20,15 @@ enum class JenisCatatan(val kode: String, @param:StringRes val nama: Int) {
     // Dikeluarkan dari hitungan, bukan bahan hilang (01_mekanisme.md §6).
     MAKAN("makan", R.string.jenis_makan),
     PROMO("promo", R.string.jenis_promo),
-    TESTER("tester", R.string.jenis_tester);
+    TESTER("tester", R.string.jenis_tester),
+
+    // Mengurangi yang masuk, bukan bahan hilang (01_mekanisme.md §2 dan §6).
+    RETUR("retur", R.string.jenis_retur);
 
     val terbuang get() = this == BASI || this == TUMPAH || this == GAGAL
+
+    /** Yang dibeli dari atau dikembalikan ke pemasok: selalu bahan, bukan menu. */
+    val pemasok get() = this == BELANJA || this == RETUR
 }
 
 data class Catatan(
@@ -98,7 +104,7 @@ class BukuCatatan(private val simpanan: SimpananCatatan, val cabang: String = Ca
 
     /** Yang baru dipakai di depan, supaya yang sering dicatat tidak perlu dicari. Satuan dan harga [bawaan] sudah yang terbaru. */
     fun pilihan(belanja: Boolean, bawaan: List<PilihanCepat>): List<PilihanCepat> =
-        (isi.filter { (it.jenis == JenisCatatan.BELANJA) == belanja }.map { PilihanCepat(it.nama, it.satuan, null) } + bawaan)
+        (isi.filter { it.jenis.pemasok == belanja }.map { PilihanCepat(it.nama, it.satuan, null) } + bawaan)
             .distinctBy { it.nama.lowercase() }
             .map { p -> bawaan.find { samaNama(it.nama, p.nama) } ?: p.copy(harga = hargaTerakhir(p.nama, p.satuan)) }
 }

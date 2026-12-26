@@ -334,6 +334,8 @@
     <string name="isi_ketuk">Tap the number to type</string>
     <string name="isi_nol">Out, 0 %1$s</string>
     <string name="isi_yakin">Is %1$s right? The last count was %2$s.</string>
+    <string name="isi_habis_yakin">Really out? If you haven’t counted it, clear the number.</string>
+    <string name="isi_habis_lalu">Really out? Last count was %1$s.</string>
     <string name="isi_salah">Enter a number, like %1$s</string>
     <string name="isi_jumlah">Amount of %1$s in %2$s</string>
     <string name="isi_kurang">Take away one</string>
@@ -372,6 +374,17 @@
     <string name="terkirim_lihat">View report</string>
     <string name="terkirim_ingatkan">Remind me</string>
     <string name="terkirim_sisa">Left out of the comparison because they weren\'t counted: %1$d.</string>
+    <string name="cepat_tanya">Want to see a result sooner?</string>
+    <string name="cepat_mau">Yes, count tomorrow</string>
+    <string name="cepat_dipilih">Just count these tomorrow</string>
+    <string name="cepat_hitung_ket">A short count for an early number.</string>
+    <string name="cepat_semua">Count everything instead</string>
+    <string name="lapor_angka_awal">This is an early number from some ingredients over a day or two, so it can easily be off. The full report comes after your weekly count.</string>
+    <plurals name="cepat_ket">
+        <item quantity="one">Tomorrow, count your %1$d highest-value ingredient at the same time.</item>
+        <item quantity="other">Tomorrow, count your %1$d highest-value ingredients at the same time.</item>
+    </plurals>
+    <string name="cepat_dipilih_ket">Add tomorrow\'s sales too before you check the result. The full count is still a week away.</string>
 
     <string name="link_nama">Count link</string>
     <string name="link_bagikan">Share count link</string>
@@ -448,11 +461,13 @@
     <string name="jenis_makan">Staff meal</string>
     <string name="jenis_promo">Promo</string>
     <string name="jenis_tester">Tester</string>
+    <string name="jenis_retur">Returned to supplier</string>
 
     <string name="catat_ket">Purchases, sales, and waste</string>
     <string name="catat_terbuang_judul">Wasted or used in-house</string>
     <string name="catat_terbuang_ket">Still counted as lost, but the cause is known</string>
     <string name="catat_dipakai_ket">Used in-house, not lost stock</string>
+    <string name="catat_retur_ket">Damaged or wrong delivery. Reduces purchases, not lost stock</string>
     <string name="catat_terbuang_jenis">Wasted, %1$s</string>
     <string name="catat_hari">Today</string>
     <string name="catat_belanja">Purchases</string>
@@ -970,6 +985,22 @@
     <string name="impor_dari_file">From a POS file</string>
     <string name="impor_dari_foto">From a photo</string>
     <string name="impor_dari_catatan">Paste WhatsApp notes</string>
+    <string name="panduan_judul">How to get your POS report</string>
+    <string name="panduan_ket">Pick your POS app</string>
+    <string name="panduan_lain">Other POS</string>
+    <string name="panduan_pilih_file">Pick the file</string>
+    <string name="panduan_buka_web">Open %1$s in a browser and sign in</string>
+    <string name="panduan_buka_aplikasi">Open the %1$s app</string>
+    <string name="panduan_menu">Go to %1$s</string>
+    <string name="panduan_ekspor">Set the dates, then tap %1$s. If asked, choose Excel or CSV</string>
+    <string name="panduan_simpan">Save the file on this phone, then pick it in Kloply</string>
+    <string name="panduan_menyusul">Wait for the email, download the file on this phone, then pick it in Kloply</string>
+    <string name="panduan_paket">Needs the paid %1$s plan. Without it, take a photo of the report or type the numbers.</string>
+    <string name="panduan_tambahan">Add-ons like extra shots are in a separate report, %1$s. If they use ingredients, create a menu item for them, then type the numbers after this report is in.</string>
+    <string name="panduan_beda">The wording in your POS may differ slightly. Kloply is not affiliated with this POS app.</string>
+    <string name="panduan_lain_cari">Find the sales report by item or product, not the revenue summary</string>
+    <string name="panduan_lain_ekspor">Set the dates, then look for export, download, or share. Choose Excel or CSV</string>
+    <string name="panduan_lain_gagal">No such button? Take a photo of the report, or paste the recap from WhatsApp.</string>
     <string name="impor_membaca">Reading your POS file</string>
     <string name="impor_membaca_catatan">Reading your notes</string>
     <string name="impor_membaca_foto">Reading your photo</string>
@@ -1011,6 +1042,7 @@
         <item quantity="other">%1$d item names found for %2$s. Tap a row to fix it.</item>
     </plurals>
     <string name="impor_beda_total">The report total is %1$s, but %2$s were read. Please check the rows again.</string>
+    <string name="impor_ekstra">These add-ons aren’t counted yet: %1$s. If they use ingredients, add a menu item with the same name and a recipe, then import this report again.</string>
     <string name="impor_kembali">Cancelled or refunded: %1$s. Were they already made?</string>
     <string name="impor_belum_dibuat">Not made</string>
     <string name="impor_sudah_dibuat">Already made</string>
@@ -1140,6 +1172,7 @@
     <string name="impor_gagal_buka">This file can\'t be opened</string>
     <string name="impor_gagal_buka_ket">If the file is still online, download it to your phone first, then choose it again.</string>
     <string name="lapor_belum_cocok">Not counted yet because the names need matching: %1$s</string>
+    <string name="lapor_ekstra">Add-ons not counted yet: %1$s. Their ingredients may show up as a gap.</string>
     <string name="hasil_tanpa_jual_ket">The gap can be worked out once sales are logged too.</string>
     <string name="hasil_modal">Cost per serving</string>
     <string name="hasil_dari_harga">%1$s of the selling price</string>

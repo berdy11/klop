@@ -59,6 +59,11 @@ class Setelan(private val simpanan: SimpananDraf) {
         get() = isi["kabari"] != null
         set(v) = tulis("kabari", if (v) "1" else null)
 
+    /** Stok awal yang hasilnya ingin dilihat lebih cepat ([Hitungan.id]), lihat [BukuHitungan.awalCepat]. */
+    var hitungCepat: String?
+        get() = isi["hitung_cepat"]
+        set(v) = tulis("hitung_cepat", v)
+
     /** Cabang yang terakhir dibuka di HP ini. */
     var cabang: String
         get() = isi["cabang"] ?: Cabang.PERTAMA

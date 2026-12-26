@@ -617,7 +617,7 @@ private fun CatatanDipakai(r: RincianBahan, zona: ZoneId, namaCabang: (String) -
     val jejak = buildList {
         add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir), jumlah(r.akhir.jumlah, r.akhir.kemasan), null))
         r.diWadah.forEach { add(Jejak(r.akhir.saat, teks.getString(R.string.cara_akhir_wadah, it.nama), r.tulis(it.akhir), null)) }
-        val catatan = r.belanja.map { c ->
+        val catatan = (r.belanja + r.retur).map { c ->
             Jejak(c.saat, "${teks.getString(c.jenis.nama)} ${jumlah(c.jumlah, c.satuan)}", c.nilaiRp?.let(::uang).orEmpty(), c)
         } + r.keluar.map { (c, n) ->
             // Menu yang terbuang ditulis bersama bahan yang ikut terpakai.

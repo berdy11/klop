@@ -38,6 +38,7 @@ import app.kloply.tema.Kloply
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.denganHpp
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 
@@ -84,7 +85,7 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
         }
     }
     if (modalnya.isNotEmpty()) {
-        JudulBagian(stringResource(R.string.hasil_modal))
+        JudulBagian(denganHpp(stringResource(R.string.hasil_modal)))
         Column(Modifier.fillMaxWidth().kaca(SudutKartu).padding(vertical = 8.dp)) { modalnya.forEach { BarisHasil(it, daftar.modal(it)) } }
     }
     JudulBagian(stringResource(R.string.hasil_berikutnya))

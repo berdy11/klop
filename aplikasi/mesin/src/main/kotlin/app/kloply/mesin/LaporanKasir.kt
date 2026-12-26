@@ -6,12 +6,13 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** Isi kolom yang dikenali di laporan kasir. */
-enum class Kolom { MENU, VARIAN, JUMLAH, KEMBALI, HARGA, NILAI, TANGGAL, JAM, KEJADIAN, KELOMPOK }
+enum class Kolom { MENU, VARIAN, JUMLAH, KEMBALI, HARGA, NILAI, TANGGAL, JAM, KEJADIAN, KELOMPOK, EKSTRA }
 
 /** Nama kolom dalam bahasa lain [D], diturunkan dari istilah umum aplikasi kasir dan belum dicek penutur asli. Yang tidak dikenal ditanyakan. */
 private val NAMA_KOLOM_LAIN: Map<Kolom, List<String>> = mapOf(
     Kolom.MENU to listOf("produto", "nome do produto", "producto", "nombre del producto", "artículo", "descripción", "tên món", "tên mặt hàng", "tên sản phẩm", "tên hàng", "sản phẩm", "món", "mặt hàng", "ürün", "ürün adı", "menü", "ชื่อสินค้า", "สินค้า", "ชื่อเมนู", "เมนู", "รายการ", "المنتج", "اسم المنتج", "الصنف", "اسم الصنف", "nama hidangan"),
-    Kolom.VARIAN to listOf("variação", "variante", "varyant", "phân loại", "ตัวเลือก", "الخيار", "size", "modifier"),
+    Kolom.VARIAN to listOf("variação", "variante", "varyant", "phân loại", "ตัวเลือก", "الخيار", "size"),
+    Kolom.EKSTRA to listOf("adicionais", "adicional", "complementos", "modificadores", "ekstralar"),
     Kolom.JUMLAH to listOf("quantidade", "qtd", "qtde", "quantidade vendida", "cantidad", "cant", "cantidad vendida", "unidades vendidas", "số lượng", "số lượng bán", "sl", "sl bán", "adet", "miktar", "satılan adet", "satış adedi", "จำนวน", "จำนวนที่ขาย", "จํานวน", "الكمية", "الكمية المباعة", "كمية", "kuantiti", "net quantity", "count"),
     Kolom.KEMBALI to listOf("iade adedi", "quantidade devolvida", "cantidad devuelta", "refunded quantity", "số lượng trả"),
     Kolom.HARGA to listOf("preço", "preço unitário", "valor unitário", "precio", "precio unitario", "đơn giá", "giá bán", "giá", "fiyat", "birim fiyat", "satış fiyatı", "ราคา", "ราคาต่อหน่วย", "السعر", "سعر الوحدة"),
@@ -46,6 +47,11 @@ private val NAMA_KOLOM: Map<Kolom, List<String>> = mapOf(
         "tanggal transaksi", "tanggal", "sales date", "transaction date", "date", "timestamp", "waktu transaksi", "order date", "tgl", "tanggal waktu", "created at",
         "waktu", "order time",
     ),
+    // Moka "Modifier Applied", Pawoon "Nama Opsi Tambahan", Majoo "EKSTRA" (riset ekspor kasir §2b).
+    Kolom.EKSTRA to listOf(
+        "modifier applied", "modifiers applied", "modifier", "modifiers", "nama opsi tambahan", "opsi tambahan", "ekstra", "extra", "extras", "add on", "add ons",
+        "addon", "addons", "topping", "toppings", "tambahan",
+    ),
     Kolom.JAM to listOf("time", "jam", "waktu", "order time", "jam transaksi"),
     Kolom.KEJADIAN to listOf("event type", "status", "status transaksi", "status pesanan", "tipe transaksi"),
     Kolom.KELOMPOK to listOf("menu category", "category", "kategori", "kategori produk", "kategori menu", "kelompok", "kategori barang"),
@@ -55,6 +61,11 @@ private val POLA_TOTAL = Regex("^(?:grand\\s*total|sub\\s*total|total|jumlah|tot
 private val POLA_REFUND_NAMA = Regex("^(?:full|partial)\\s+refund\\s+for\\s*:?\\s*", RegexOption.IGNORE_CASE)
 private val POLA_REFUND = Regex("refund|retur|dikembalikan|iade|devol|devuel|reembols|trả hàng|hoàn tiền|คืนเงิน|استرداد|مرتجع", RegexOption.IGNORE_CASE)
 private val POLA_BATAL = Regex("void|batal|cancel|iptal|anulad|hủy|ยกเลิก|ملغ", RegexOption.IGNORE_CASE)
+/** Pilihan yang tidak menambah bahan, misalnya "Less sugar", "50%", "Iced", atau "16 oz" [D]. */
+private val POLA_BUKAN_EKSTRA = Regex(
+    "(?:less|no|non|tanpa|sedikit|kurang|normal|regular|reguler)\\b.*|hot|iced?|cold|panas|dingin|standard?|standar|-+|\\d+\\s*(?:%|oz|ml|cc)?|.*\\d\\s*%.*", RegexOption.IGNORE_CASE,
+)
+private val POLA_KALI_EKSTRA = Regex("^\\d+\\s*[x×]\\s*|\\s*(?:\\(\\d+\\)|[x×]\\s*\\d+)$", RegexOption.IGNORE_CASE)
 private val VARIAN_BIASA = setOf("", "-", "regular", "reguler", "default", "tanpa varian")
 
 /** Baris judul laporan dicari sampai sini; ada laporan yang judulnya baru di baris ke-13 (riset ekspor kasir §4). */
@@ -167,6 +178,7 @@ class LaporanKasir internal constructor(
         val harga = HashMap<String, HashMap<Long, Int>>()
         val sisa = ArrayList<String>()
         var berjam = false
+        val ekstra = LinkedHashMap<Pair<String, LocalDate?>, JualTerbaca>()
         isi().forEach { b ->
             fun sel(k: Kolom) = peta[k]?.let(b::getOrNull)
             var nama = tulis(sel(Kolom.MENU)).trim()
@@ -187,6 +199,9 @@ class LaporanKasir internal constructor(
             val kembali = (angkaBerkas(sel(Kolom.KEMBALI))?.let { abs(it).roundToLong() } ?: 0) + if (refund || batal) n else 0
             // Pesanan yang batal pernah masuk sebagai penjualan; barisnya hanya satu.
             val terjual = if (refund) 0 else n
+            if (terjual > 0 && !batal) tulis(sel(Kolom.EKSTRA)).split(',', ';', '|', '\n').map { POLA_KALI_EKSTRA.replace(it.trim(), "").trim() }
+                .filter { it.any(Char::isLetter) && !POLA_BUKAN_EKSTRA.matches(it) && !nama.contains(it, ignoreCase = true) }.distinctBy(::kunciKasir)
+                .forEach { x -> ekstra.merge(kunciKasir(x) to hari, JualTerbaca(x, terjual, hari)) { p, q -> p.copy(jumlah = p.jumlah + q.jumlah) } }
             val per = (uangBerkas(sel(Kolom.HARGA), desimalHarga) ?: uangBerkas(sel(Kolom.NILAI), desimalNilai)?.takeIf { n > 0 }?.div(n))?.times(pecah)
             val kunci = kunciKasir(nama)
             if (!refund && per != null && per >= negara.mataUang.terkecil) harga.getOrPut(kunci) { HashMap() }.merge(per.roundToLong(), 1, Int::plus)
@@ -197,7 +212,7 @@ class LaporanKasir internal constructor(
         val baris = gabung.map { (k, b) -> b.copy(harga = harga[k.first]?.maxByOrNull { it.value }?.key) }.filter { it.jumlah > 0 || it.kembali > 0 }
         val hari = baris.mapNotNull { it.tanggal }
         val (rentang, ragu) = if (hari.isNotEmpty()) Rentang(hari.min(), hari.max()) to urut?.tanyakan { baca(hariIni, it) } else periodeTertulis(hariIni, urutan)
-        return HasilKasir(baris, sisa, rentang, hari.isNotEmpty(), berjam, bedaTotal(kolomJumlah, baris), ragu)
+        return HasilKasir(baris, sisa, rentang, hari.isNotEmpty(), berjam, bedaTotal(kolomJumlah, baris), raguTanggal = ragu, ekstra = ekstra.values.toList())
     }
 
     /** Tanggal penjualan dan apakah jamnya tertulis. Yang lewat tengah malam masih penjualan hari sebelumnya. */
@@ -247,6 +262,8 @@ class HasilKasir(
     val berjam: Boolean,
     val bedaTotal: Pair<Long, Long>?,
     val raguTanggal: TanggalRagu<HasilKasir>? = null,
+    /** Tambahan menu seperti "Extra shot" dan banyaknya. Bukan menu yang terjual, jadi tidak ada di [baris] (01_mekanisme.md §5). */
+    val ekstra: List<JualTerbaca> = emptyList(),
 ) {
     val porsi get() = baris.sumOf { it.jumlah }
     val kembali get() = baris.sumOf { it.kembali }

@@ -117,7 +117,8 @@ fun LayarSetup(
         val isi = if (tambahkan) gabungkan(buang.single().isi, terjual) else terjual
         if (lama == null || buang.isNotEmpty() || lama.isi != isi || lama.rentang != isian.rentang) {
             val belum = (if (tambahkan) buang.single().belum else emptyList()) + lama?.belum.orEmpty()
-            val baru = jual.baru(isian.rentang, isi, belum).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
+            val ekstra = (if (tambahkan) buang.single().ekstra else emptyList()) + lama?.ekstra.orEmpty()
+            val baru = jual.baru(isian.rentang, isi, belum, ekstra = ekstra).let { if (lama == null) it else it.copy(id = lama.id, saat = lama.saat) }
             val diganti = buang + listOfNotNull(lama)
             jual.simpan(baru, diganti)
             usaha.tambahan.diubah(diganti, listOf(baru))

@@ -16,17 +16,27 @@ esac
 rm -rf keluar
 cp -R hitung keluar
 versi=$(cat hitung/*.* | sha256sum | cut -c1-12)
-# Alamat /1, /2, dan /3 membuka halaman yang sama; bedanya hanya gambar kartunya di WhatsApp (LinkHitung.kt, KARTU).
-# /4, /5, dan /6 gambarnya sama, tetapi tulisan kartunya berbahasa Inggris. Yang mengganti bahasa halamannya isi linknya (bahasa-hitung.js).
-for n in 1 2 3; do
-  sed "s|kartu-1\.jpg|kartu-$n.jpg|" hitung/index.html > "keluar/$n.html"
-  sed 's|<html lang="id">|<html lang="en">|
-    s|Hitung stok dari HP sendiri, tanpa akun dan tanpa aplikasi\.|Count stock on your own phone, no account and no app.|
-    s|Ketuk untuk mulai hitung|Tap to start counting|
-    s|Cukup dari HP-mu, tanpa akun dan tanpa aplikasi\.|Right on your phone, no account and no app.|
-    s|Hitung stok · Kloply|Stock count · Kloply|
-    s|Membuka daftar bahan…|Opening the ingredient list…|' "keluar/$n.html" > "keluar/$((n + 3)).html"
-done
+# Alamat /1 sampai /27 membuka halaman yang sama; bedanya hanya gambar dan bahasa kartunya di WhatsApp (LinkHitung.kt, KARTU). Tiga gambar
+# untuk tiap bahasa, menurut urutan kartu.txt. Begitu juga undangan: join, lalu join-2 sampai join-9. Yang mengganti bahasa halamannya isi
+# linknya (bahasa-hitung.js) atau bahasa browsernya (join.js).
+kepala() { # kode, judul kartu, keterangan, judul tab
+  sed "s|<html lang=\"id\">|<html lang=\"$1\"$([ "$1" != ar ] || printf ' dir="rtl"')>|
+    s|\(<meta property=\"og:title\" content=\"\)[^\"]*|\1$2|
+    s|\(<meta property=\"og:description\" content=\"\)[^\"]*|\1$3|
+    s|\(<meta name=\"description\" content=\"\)[^\"]*|\1$3|
+    s|<title>.*</title>|<title>$4</title>|"
+}
+ke=0
+tr -d '\r' < kartu.txt | grep -v '^#' > keluar/kartu.daftar
+while IFS='|' read -r kode judul ket tab membuka undangan undanganKet; do
+  [ -n "$undanganKet" ] || { echo "kartu.txt: baris $kode tidak lengkap" >&2; exit 1; }
+  for n in 1 2 3; do
+    kepala "$kode" "$judul" "$ket" "$tab" < hitung/index.html | sed "s|kartu-1\.jpg|kartu-$n.jpg|; s|Membuka daftar bahan…|$membuka|" > "keluar/$((ke * 3 + n)).html"
+  done
+  [ "$ke" = 0 ] || kepala "$kode" "$undangan" "$undanganKet" "$undangan" < hitung/join.html > "keluar/join-$((ke + 1)).html"
+  ke=$((ke + 1))
+done < keluar/kartu.daftar
+rm keluar/kartu.daftar
 sed -i "s|__KLOPLY_SERVER_KUNCI__|$kunci|" keluar/setelan.js
 sed -i "s|__VERSI__|$versi|" keluar/sw.js
 

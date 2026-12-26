@@ -103,6 +103,26 @@ class CatatTest {
         assertEquals(kini.toInstant(), saatCatatan(kini.toLocalDate(), malam, kini))
     }
 
+    @Test fun yangDikembalikanKePemasok() {
+        bukaCatat()
+        aturan.onNodeWithText("Belanja cepat").performClick()
+        ketukDiLembar("Dikembalikan ke pemasok")
+        // Yang ditawarkan hanya bahan yang dibeli, dengan satuan belanjanya.
+        assertTrue(daftar.pilihanCatat(true).none { it.satuan == "porsi" })
+        ketukDiLembar("Gula aren cair")
+        aturan.onNodeWithContentDescription("Jumlah").performTextReplacement("2")
+        aturan.onNodeWithText("Simpan").performClick()
+        aturan.waitForIdle()
+        val c = buku.isi.single()
+        assertEquals(listOf(JenisCatatan.RETUR, "Gula aren cair", 2.0, "botol"), listOf(c.jenis, c.nama, c.jumlah, c.satuan))
+        // Dibuka lagi dari HP, dan tidak muncul sebagai pilihan cepat bahan terbuang.
+        assertEquals(c, BukuCatatan(basis).isi.single())
+        assertEquals(emptyList(), buku.pilihan(false, emptyList()))
+        val butir = IsiCadangan(emptyList(), emptyList(), listOf(c), emptyList(), emptyList(), emptyMap(), 25_000).butir().single { it.kunci.endsWith(c.id) }
+        assertEquals("retur", butir.jenis)
+        assertEquals(listOf(c), IsiCadangan.dari(mapOf(butir.kunci to butir.data)).catatan)
+    }
+
     @Test fun belanjaKemarinDanDijadikanRutin() {
         bukaCatat()
         aturan.onNodeWithText("Belanja rutin").assertDoesNotExist()
@@ -207,6 +227,15 @@ class CatatTest {
     private fun Tempat() = LembarTempat(
         IsianTempat(mapOf("susu" to "Kulkas bar", daftar.bahanDihitung[1].id to "Rak kering", daftar.bahanDihitung[0].id to "Kulkas bar"), "Kulkas bar"),
         daftar.bahanDihitung, listOf("Kulkas bar", "Rak kering"), {}) {}
+
+    @Test fun potretRetur() {
+        bukaCatat()
+        aturan.onNodeWithText("Belanja cepat").performClick()
+        ketukDiLembar("Dikembalikan ke pemasok")
+        ketukDiLembar("Gula aren cair")
+        aturan.waitForIdle()
+        captureScreenRoboImage("build/tangkapan/catat-retur.png")
+    }
 
     @Test fun potretRutin() = potret("rutin") { Rutin() }
 

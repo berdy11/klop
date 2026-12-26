@@ -156,6 +156,7 @@ private fun BarisSiap(nama: String, keterangan: String, sudah: Boolean, onClick:
 fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJual: () -> Unit, onMenu: () -> Unit, onCocok: () -> Unit) {
     val kepala = LokalKepala.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (l.angkaAwal && adaHasil) CatatanInfo(stringResource(R.string.lapor_angka_awal), null) {}
         if (l.belumCocok.isNotEmpty()) CatatanInfo(stringResource(R.string.lapor_belum_cocok, sebut(l.belumCocok)), R.string.impor_tertinggal, onCocok)
         if (l.hariKosong.isNotEmpty()) {
             CatatanInfo(stringResource(if (adaHasil) R.string.lapor_hari_kosong else R.string.lapor_hari_kosong_singkat, sebutHari(l.hariKosong)), R.string.jual_judul, onJual)
@@ -165,6 +166,7 @@ fun CatatanLaporan(l: LaporanSendiri, adaHasil: Boolean, modifier: Modifier, onJ
         if (l.tanpaResep.isNotEmpty()) {
             CatatanInfo(stringResource(R.string.lapor_tanpa_resep, sebut(l.tanpaResep)), R.string.menu_isi_resep.takeIf { !kepala }, onMenu)
         }
+        if (l.ekstra.isNotEmpty()) CatatanInfo(stringResource(R.string.lapor_ekstra, sebut(l.ekstra)), null) {}
         if (l.resepContoh) CatatanInfo(stringResource(R.string.lapor_resep_contoh), R.string.lapor_buka_menu.takeIf { !kepala }, onMenu)
         if (l.dibagiRata) CatatanInfo(stringResource(R.string.lapor_dibagi), null) {}
     }

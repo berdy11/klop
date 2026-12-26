@@ -99,6 +99,8 @@ export default {
     'It\'s out of stock': 'ของหมด',
     'In another spot': 'อยู่ที่อื่น',
     'Not counted yet': 'ยังไม่ได้นับ',
+    'Really out? If you haven\'t counted it, clear the number.': 'หมดจริงไหม ถ้ายังไม่ได้นับ ให้ลบตัวเลขออก',
+    'Far from the usual amount. Please check it.': 'ต่างจากปกติมาก กรุณาตรวจอีกครั้ง',
     'Count at least one ingredient first': 'นับวัตถุดิบอย่างน้อยหนึ่งอย่างก่อน',
     'Send count': 'ส่งยอดนับ',
     'Back': 'กลับ',

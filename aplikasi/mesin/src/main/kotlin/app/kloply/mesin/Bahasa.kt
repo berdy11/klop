@@ -6,7 +6,7 @@ import kotlin.math.floor
 
 /**
  * Bahasa yang bisa dipakai, menurut urutan di pemilihnya. [tag] dipakai di pengaturan HP dan res/xml/bahasa.xml, [nama] selalu dalam
- * bahasanya sendiri supaya yang salah pilih masih bisa kembali. Bahasa hanya menentukan kata; uang dan pemisah angka milik negara usaha.
+ * bahasanya sendiri supaya yang salah pilih masih bisa kembali. Urutannya tetap: alamat kartu link memakainya (web/kartu.txt), jadi bahasa baru di belakang. Bahasa hanya menentukan kata; uang dan pemisah angka milik negara usaha.
  */
 enum class Bahasa(val tag: String, val nama: String, val kananKeKiri: Boolean = false) {
     ID("id", "Bahasa Indonesia"),

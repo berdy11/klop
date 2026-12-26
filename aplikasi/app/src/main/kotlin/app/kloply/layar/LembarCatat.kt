@@ -72,6 +72,8 @@ fun LembarCatat(
     tanggal: Pair<LocalDate, LocalDate>? = null,
     /** Bahan ini sudah ada di belanja rutin. Null: tidak ditawarkan. */
     sudahRutin: ((String, String) -> Boolean)? = null,
+    /** Beralih dari belanja ke bahan yang dikembalikan. Null: tidak ditawarkan. */
+    onRetur: (() -> Unit)? = null,
 ) {
     val w = Kloply.warna
     val kurang = b.kurang
@@ -89,6 +91,7 @@ fun LembarCatat(
             b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.hurufKecil()) else jenis
             b.belanja -> null
             b.jenis.terbuang -> stringResource(R.string.catat_terbuang_ket)
+            b.jenis.pemasok -> stringResource(R.string.catat_retur_ket)
             else -> stringResource(R.string.catat_dipakai_ket)
         },
         onTutup,
@@ -144,6 +147,10 @@ fun LembarCatat(
         if (sudahRutin != null && b.belanja && b.ubahId == null && b.namaAkhir.isNotEmpty() && b.satuan.isNotEmpty() && !sudahRutin(b.namaAkhir, b.satuan)) {
             BarisCentang(stringResource(R.string.rutin_ikut), stringResource(R.string.rutin_ikut_ket), b.rutin, Modifier.padding(top = 12.dp)) { b.rutin = it }
         }
+        // Jarang terjadi, dan selalu soal belanja, jadi tidak memakan tempat di tab Catat.
+        if (onRetur != null && b.belanja && b.ubahId == null) {
+            TombolTeks(stringResource(R.string.jenis_retur), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onRetur)
+        }
         if (onHapus != null) {
             TombolTeks(stringResource(R.string.rincian_hapus), Modifier.padding(top = 12.dp).offset(x = (-12).dp), onClick = onHapus)
         }
@@ -153,7 +160,7 @@ fun LembarCatat(
 @Composable
 private fun PilihNama(b: Borang, pilihan: List<PilihanCepat>) {
     val lainnya = stringResource(R.string.catat_lainnya)
-    Label(stringResource(if (b.belanja) R.string.belanja_bahan else R.string.catat_bahan))
+    Label(stringResource(if (b.jenis.pemasok) R.string.belanja_bahan else R.string.catat_bahan))
     PilihanCari(
         pilihan.map { it.nama },
         if (b.lainnya) lainnya else b.pilihan?.nama,

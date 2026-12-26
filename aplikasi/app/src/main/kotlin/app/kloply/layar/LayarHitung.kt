@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -184,6 +185,10 @@ fun LayarHitung(
                 )
                 if (hitungan.total > 0 && hitungan.terisi == 0) {
                     UrutanTempat(hitungan.bahan.mapNotNull { it.tempat }.distinct())
+                    if (setelan != null && riwayat.awalCepat() != null) {
+                        Text(stringResource(R.string.cepat_hitung_ket), Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2)
+                        TombolTeks(stringResource(R.string.cepat_semua), Modifier.offset(x = (-12).dp)) { setelan.hitungCepat = null }
+                    }
                     if (berikut == null) {
                         Text(stringResource(R.string.hitung_pertama_ket), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.teks2)
                     }

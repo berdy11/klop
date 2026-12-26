@@ -139,6 +139,26 @@ class ImporTest {
         assertEquals(emptyList(), usaha().ringkas())
     }
 
+    /** "Extra shot" disebut dulu, lalu ikut dihitung setelah dibuat sebagai menu. */
+    @Test fun tambahanMenuDisebutLaluIkutDihitung() {
+        val file = "Date,Items,Quantity,Modifier Applied\n17/12/2026,Kopi Susu Gula Aren,3,Extra shot\n18/12/2026,Kopi Susu Gula Aren,2,\"Extra shot, Less sugar\""
+        val u = usaha()
+        val hasil = cekFile(u, file).also { c -> assertEquals(listOf("Extra shot" to 5L), c.ekstra.map { it.nama to it.jumlah }) }.simpan(u.daftar, u.jual)
+        assertEquals(listOf("Extra shot"), usaha().jual.isi.flatMap { it.ekstra }.distinct())
+        val kembali = IsiCadangan.dari(u.untukCadangan().butir().associate { it.kunci to it.data })
+        assertEquals(u.jual.isi.toSet(), kembali.penjualan.toSet())
+        hasil.urungkan()
+        u.daftar.tambahMenu("Extra Shot", Kelompok.KOPI, 6_000)
+        val cek = cekFile(u, file)
+        assertEquals(emptyList(), cek.ekstra)
+        cek.simpan(u.daftar, u.jual)
+        assertEquals(listOf(17 to mapOf("Kopi susu gula aren" to 3L, "Extra Shot" to 3L), 18 to mapOf("Kopi susu gula aren" to 2L, "Extra Shot" to 2L)), u.ringkas())
+    }
+
+    @Test fun potretTambahanMenu() = potret(
+        "impor-ekstra", IsianImpor(AsalImpor.FILE, alamat("Items,Quantity,Modifier Applied\nKopi Susu Gula Aren,31,Extra shot\nCafe latte,12,Oat milk\nEs Teh Leci,9,\"Less sugar, Topping boba\"")),
+    )
+
     @Test fun namaYangTertinggalIkutDihitungSetelahDicocokkan() {
         val u = usaha()
         cekFile(u, perTransaksi).simpan(u.daftar, u.jual)
@@ -266,6 +286,34 @@ class ImporTest {
         assertEquals(9L, u.jual.isi.single().isi.last().jumlah)
         assertEquals(Kelompok.CAMILAN, u.daftar.cariMenu("Roti bakar")!!.kelompok)
         tunggu("1 nama sudah dicocokkan")
+    }
+
+    @Test fun panduanMengambilLaporanKasir() {
+        assertEquals(listOf("Moka", "Loyverse"), PanduanKasir.untuk("ID").map { it.nama }.let { listOf(it.first(), it.last()) })
+        assertEquals(listOf("Square", "Toast", "Loyverse"), PanduanKasir.untuk("US").map { it.nama })
+        assertEquals(listOf("Loyverse", "Square", "Toast"), PanduanKasir.untuk("MY").map { it.nama })
+        shadowOf(konteks.getSystemService(android.telephony.TelephonyManager::class.java)).setSimCountryIso("id")
+        val u = usaha()
+        var file = 0
+        fun buka() {
+            aturan.onNodeWithText("Cara mengambil laporan kasir").performClick()
+            aturan.waitForIdle()
+        }
+        aturan.setContent { TemaKloply(false) { app.kloply.layar.CaraCepatJual({ file++ }, {}, {}) } }
+        buka()
+        aturan.onNodeWithText("Pilih filenya").assertDoesNotExist()
+        ketuk("majoo")
+        aturan.onNodeWithText("Pilih Penjualan > Laporan > Laporan Produk > Penjualan Produk").assertIsDisplayed()
+        aturan.onNodeWithText("Tunggu kabar lewat email", substring = true).assertExists()
+        captureScreenRoboImage("build/tangkapan/panduan-kasir.png")
+        ketuk("Pilih filenya")
+        aturan.waitForIdle()
+        assertEquals(1, file)
+        // Minggu depan langsung terbuka di kasir yang sama.
+        buka()
+        aturan.onNodeWithText("Atur tanggalnya, lalu ketuk Ekspor Laporan", substring = true).assertExists()
+        ketuk("Kasir lain")
+        aturan.onNodeWithText("Tidak ada tombolnya?", substring = true).assertExists()
     }
 
     @Test fun persiapanLangsungLanjutKeResep() {

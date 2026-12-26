@@ -102,6 +102,7 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
   - Modifier dihitung sebagai resep mini (+/−).
   - Paket dipecah menjadi isinya.
   - Bila data modifier tidak diekspor, hasilnya diberi label "keyakinan rendah".
+  - Di aplikasi (27 Des 2026): tambahan yang tertulis di laporan kasir (Moka `Modifier Applied`, Pawoon `Nama Opsi Tambahan`, Majoo `EKSTRA`) disebut saat laporannya diperiksa dan di atas laporan selisih. Setelah dibuat sebagai menu dengan nama yang sama, tambahannya ikut dihitung menurut resepnya. Pilihan yang tidak menambah bahan ("Less sugar", "50%", "Iced") dilewati [D].
 - **Void dan refund:**
   - Dipisah dari penjualan.
   - Pengguna memilih per kasir apakah void berarti "sudah dibuat" (bahan terpakai) atau "belum dibuat". Bawaannya: belum dibuat.
@@ -113,7 +114,7 @@ Satuan: per bahan, per periode, dari hitung stok ke hitung stok berikutnya.
 
 - **Belanja cepat:** pilih bahan → jumlah kemasan → total Rp. Bisa disimpan sebagai belanja rutin. Foto nota hanya disimpan sebagai bukti.
 - **Peringatan harga:** muncul jika harga bahan naik melebihi ambang yang bisa diatur, bawaannya 10%. [D]
-- **Retur ke pemasok** dan **transfer antar-outlet** (paket Usaha). [S]
+- **Retur ke pemasok** (semua paket) dan **transfer antar-outlet** (paket Usaha). [S] Retur dicatat di tab Catat, dinilai dengan harga terakhir, dan mengurangi yang terpakai; bukan bahan hilang.
 - **Pindah bahan antar cabang:**
   - Terpakai = stok awal + belanja + pindah masuk − pindah keluar − retur − stok akhir. [S] §2
   - Pindah keluar dihitung sejak dikirim, pindah masuk sejak ditandai sampai, dengan jumlah yang benar-benar diterima. [D]
@@ -201,14 +202,14 @@ Rinciannya di `ilmu/02_menu_engineering.md`.
 ## 11. Onboarding
 
 1. Pilih jenis usaha. Aplikasi memuat resep contoh yang ditandai "perkiraan, sesuaikan".
-2. Pilih kasir. Muncul panduan ekspor dalam 3 gambar.
+2. Pilih kasir. Muncul langkah mengambil laporannya, dalam tulisan.
 3. Masukkan data penjualan 7 hari terakhir lewat tombol Bagikan Android.
 4. Cocokkan nama menu. Mulai dari menu yang paling laris.
 5. Isi resep cepat dari template.
 6. Isi harga per kemasan.
 
 - **Aha #1:** layar "seharusnya terpakai", HPP, dan margin.
-- **Aha #2:** Tantangan hitung 5 bahan A malam ini dan besok malam pada jam cut-off yang sama.
+- **Aha #2:** Setelah stok awal, tawaran menghitung 5 bahan yang nilainya paling besar besok pada jam cut-off yang sama. Hasilnya ditulis "angka awal", dan laporan mingguannya tetap dihitung dari stok awal. [D]
 - **Tanpa resep:** aplikasi menampilkan rasio belanja per bahan terhadap omzet.
 - **Tidak diminta:** akun, KTP, rekening. [D]
 

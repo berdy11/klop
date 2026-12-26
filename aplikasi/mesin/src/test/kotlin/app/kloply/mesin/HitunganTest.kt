@@ -37,6 +37,9 @@ class HitunganTest {
         assertFalse(terlaluBanyak(42.0, 14.0))
         assertFalse(terlaluBanyak(45.0, null))
         assertFalse(terlaluBanyak(45.0, 0.0))
+        // Nol dan yang di bawah seperempat hitungan lalu.
+        listOf(0.0 to 14.0, 3.0 to 14.0, 0.0 to null).forEach { (x, lalu) -> assertTrue(perluDicek(x, lalu), "$x $lalu") }
+        listOf(3.5 to 14.0, 14.0 to 14.0, 42.0 to 14.0, 0.0 to 0.0, 2.0 to 0.0, 0.25 to null, 0.25 to 1.0).forEach { (x, lalu) -> assertFalse(perluDicek(x, lalu), "$x $lalu") }
     }
 
     @Test fun waktuMengikutiZonaHp() {

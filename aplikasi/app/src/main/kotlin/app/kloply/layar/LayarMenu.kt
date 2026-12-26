@@ -58,6 +58,7 @@ import app.kloply.tema.LembarUntuk
 import app.kloply.tema.SudutKartu
 import app.kloply.tema.TombolTambah
 import app.kloply.tema.TombolTeks
+import app.kloply.tema.denganHpp
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.kaca
 import app.kloply.tema.sisi
@@ -170,7 +171,7 @@ fun LayarMenu(
             }
         }
         item { KartuRapor(daftar, jual, tambahan, kelompok, tepi.padding(top = 20.dp), onRapor) }
-        item { JudulBagian(stringResource(R.string.menu_judul, stringResource(kelompok.nama)), tepi) }
+        item { JudulBagian(denganHpp(stringResource(R.string.menu_judul, stringResource(kelompok.nama))), tepi) }
         if (semua.size > 20) {
             item {
                 IsianTeks(

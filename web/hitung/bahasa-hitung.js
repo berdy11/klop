@@ -22,13 +22,23 @@ export async function pakaiBahasa(b, tanda) {
   desimal = tanda === ',' || tanda === '.' ? tanda : baru?.desimal ?? (b === 'id' ? ',' : '.');
 }
 
-/** Sama dengan aplikasi/mesin: PilihBahasa.kt, tanpa kerabat bahasanya. */
+/** Bahasa negara, untuk yang bahasanya belum ada. Sama dengan BAHASA_NEGARA di PilihBahasa.kt. */
+const NEGARA = Object.fromEntries(Object.entries({
+  id: 'id', es: 'es mx ar bo cl co cr cu do ec gq gt hn ni pa pe pr py sv uy ve', pt: 'br pt ao cv gw mz st', ms: 'my bn', vi: 'vn', th: 'th', tr: 'tr',
+  ar: 'ae bh dj dz eg iq jo kw lb ly ma mr om ps qa sa sd sy tn ye',
+}).flatMap(([b, n]) => n.split(' ').map(x => [x, b])));
+
+/** Sama dengan aplikasi/mesin: PilihBahasa.kt, tanpa kerabat bahasanya. Browser tidak tahu kartu SIM-nya, jadi negaranya dari wilayah HP. */
 export function bahasaDari(daftar) {
   for (const x of daftar) {
     const [kode, ...sisa] = String(x).toLowerCase().split('-');
     if (kode === 'in' || kode === 'id' || kode === 'jv' || kode === 'su') return 'id';
     if (kode === 'en' || LAIN.includes(kode)) return kode;
     if (sisa.includes('id')) return 'id';
+  }
+  for (const x of daftar) {
+    const wilayah = String(x).toLowerCase().split('-').slice(1).find(s => Object.hasOwn(NEGARA, s));
+    if (wilayah) return NEGARA[wilayah];
   }
   return 'en';
 }

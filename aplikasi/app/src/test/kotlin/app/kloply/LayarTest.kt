@@ -56,6 +56,7 @@ import app.kloply.layar.LayarRapor
 import app.kloply.layar.LayarResep
 import app.kloply.layar.LayarRincian
 import app.kloply.layar.LayarTerkirim
+import app.kloply.layar.PilihanCepatHasil
 import app.kloply.layar.IsianUji
 import app.kloply.layar.LembarUji
 import app.kloply.layar.IsianAntar
@@ -237,6 +238,31 @@ class LayarTest {
         aturan.onNodeWithText("Lanjut").performClick()
         aturan.onNodeWithText("Isi dengan angka, contoh: 1,5").assertIsDisplayed()
         assertNull(simpanan.isi["Susu UHT full cream"])
+    }
+
+    @Test fun nolDanTerlaluSedikitDitanyaLagi() {
+        val simpanan = SimpananUji()
+        val h = HitunganStok(simpanan) { HitungUji.hitungan }
+        aturan.setContent { TemaKloply(false) { LayarIsiHitung(h, 0, false, SnackbarHostState(), {}, {}, {}) } }
+        // Menambah satu per satu tidak ditegur di tengah jalan.
+        val tambah = aturan.onAllNodes(hasContentDescription("Tambah satu"))[0]
+        aturan.mainClock.autoAdvance = false
+        // Perubahan dari ketukan baru tersusun setelah jamnya maju sekali.
+        fun berhenti() { aturan.waitForIdle(); aturan.mainClock.advanceTimeBy(200); aturan.waitForIdle(); aturan.mainClock.advanceTimeBy(1_000) }
+        tambah.performClick()
+        aturan.mainClock.advanceTimeBy(200)
+        aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
+        aturan.mainClock.advanceTimeBy(1_000)
+        aturan.onNodeWithText("Yakin 1", substring = true).assertIsDisplayed()
+        tambah.performClick()
+        berhenti()
+        assertEquals(2.0, simpanan.isi["Susu UHT full cream"])
+        aturan.onNodeWithText("Hitungan lalu", substring = true).assertDoesNotExist()
+        aturan.onNodeWithText("Stoknya habis").performClick()
+        berhenti()
+        aturan.onNodeWithText("Yakin habis? Hitungan lalu 7,5", substring = true).assertIsDisplayed()
+        // Hanya ditanya: angkanya tetap tersimpan.
+        assertEquals(0.0, simpanan.isi["Susu UHT full cream"])
     }
 
     @Test fun hitunganDilanjutkanSetelahDitutup() {
@@ -1000,6 +1026,15 @@ class LayarTest {
     fun potretLembarHitunganHurufBesar() = potretJendela("lembar-hitungan-320-huruf-200", gelap = true) {
         val h = duaHitungan[1]
         LembarHitungan(h, IsianHitungan.dari(h), "Jumat 18 Des, 21.30", {}, {}, {})
+    }
+
+    @Test fun potretTerkirimCepat() = potret("terkirim-cepat") {
+        LayarTerkirim(0, false, "Kamis, 24\u00A0Des\u00A0· 22.00\u00A0WITA", false, {}, PilihanCepatHasil(listOf("Espresso blend", "Susu UHT full cream", "Bubuk matcha", "Sirup pandan", "Gula aren cair"), false) {}) {}
+    }
+
+    @Test @Config(qualifiers = "w320dp-h1200dp-xhdpi", fontScale = 2f)
+    fun potretTerkirimCepatDipilih() = potret("terkirim-cepat-320-huruf-200") {
+        LayarTerkirim(0, false, "Jumat, 18\u00A0Des\u00A0· 22.00\u00A0WITA", false, {}, PilihanCepatHasil(listOf("Espresso blend", "Susu UHT full cream", "Bubuk matcha", "Sirup pandan", "Gula aren cair"), true) {}) {}
     }
 
     @Test fun potretTerkirimLaporan() = potret("terkirim-laporan") { LayarTerkirim(0, true, "Kamis, 31\u00A0Des\u00A0· 22.00\u00A0WITA", true, {}) {} }

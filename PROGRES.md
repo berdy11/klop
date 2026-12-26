@@ -57,20 +57,12 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 **Ada tenggatnya**
 - Pemulihan status masuk di HP baru (TEK-7): wajib mulai April 2027.
 
-**Disetujui pemilik, 27 Des 2026: enam usulan** (cabang `usulan`, dari `global-negara`; rinciannya di `riset/komparasi_fitur.md`, lokal)
-- Bahasa dan kartu link mengikuti lokasi (P37, P39).
-- Beri tahu saat tambahan menu (misalnya extra shot) di laporan kasir tidak ikut dihitung.
-- Hitungan 0 atau yang jauh lebih kecil dari biasanya ditanyakan lagi.
-- Kata "HPP" di samping "Modal per porsi".
-- Mencatat bahan yang dikembalikan ke pemasok. Server sudah menerima jenis `retur`, aplikasinya belum.
-- Cara mengambil laporan untuk tiap aplikasi kasir.
-- Hasil pertama dalam 1–2 hari lewat 5 bahan, tidak menunggu seminggu.
-
 **Setelah versi pertama**
 - Usaha dengan satu tempat mengundang kepala cabang; sekarang harus menambah cabang kedua dulu.
 - Satu file kasir berisi beberapa cabang, dan resep yang berbeda di satu cabang (`desain/04_banyak_cabang.md`).
 - Email kode masuk berbahasa Inggris, nama zona waktu di luar Indonesia, dan tombol "minta link baru" selain lewat WhatsApp.
 - Dapur pusat dan gudang.
+- Panduan mengambil laporan untuk kasir di negara selain Indonesia dan Amerika Serikat, dan untuk ESB, Olsera, Clover, dan Lightspeed (langkahnya belum ditemukan; sekarang diarahkan ke "Kasir lain").
 
 ## Batas yang sudah diketahui
 

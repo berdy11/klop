@@ -135,22 +135,9 @@ def cobaPro():
     bersih()
 
 
-def keIndonesia():
-    """Kartu SIM emulatornya Amerika, jadi negaranya tertebak Amerika. Diganti lewat pencariannya, seperti yang dilakukan pengguna."""
-    judul = "Negara dan mata uang"
-    gulirSampai(lambda: cari(judul))
-    periksa("negara tertebak dari kartu SIM", cari("Amerika Serikat, $") is not None)
-    ketuk(judul); time.sleep(1); potret("negara")
-    # Letak baris pertamanya dibaca sebelum mengetik: di Android 9 isi layar tidak terbaca selama kursornya berkedip.
-    baris = cari("Amerika Serikat", persis=True)
-    isian(-1); ketik("indonesia"); tutup_papan(); potret("negara_dicari")
-    adb("shell", "input", "tap", str((baris[0] + baris[2]) // 2), str((baris[1] + baris[3]) // 2)); time.sleep(1.5)
-    periksa("negaranya diganti ke Indonesia", cari("Indonesia, Rp") is not None)
-
-
 def siapkan(jenis="Kedai kopi", nama="Kedai Uji"):
     pasang(APK); buka()
-    ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); keIndonesia(); geser(1500, 500); time.sleep(1)
+    ketuk("Mulai"); time.sleep(1); ketuk(jenis); time.sleep(1); geser(1500, 500); time.sleep(1)
     gulirSampai(lambda: next((kotak(n) for n in pohon().iter("node") if "EditText" in n.get("class", "")), None))
     isian(0); ketik(nama); tutup_papan()
     if VERSI >= 30 and not cari(nama):

@@ -13,15 +13,16 @@ import androidx.compose.ui.res.pluralStringResource
 import app.kloply.mesin.Bahasa
 import app.kloply.mesin.bahasa
 import app.kloply.mesin.bahasaDari
+import app.kloply.mesin.bahasaNegara
 import app.kloply.mesin.bahasaUntuk
 import app.kloply.mesin.ribuan
 import java.util.Locale
 
-/** [HP]: ada di daftar bahasa HP. [BAWAAN]: tidak ada satu pun yang dipunyai aplikasi. */
-enum class SumberBahasa { PILIHAN, HP, BAWAAN }
+/** [HP]: ada di daftar bahasa HP. [NEGARA]: tidak ada, jadi mengikuti tempatnya. [BAWAAN]: bahasa negaranya juga belum dipunyai. */
+enum class SumberBahasa { PILIHAN, HP, NEGARA, BAWAAN }
 
-/** Yang dipakai, dari mana asalnya, dan daftar bahasa HP yang terbaca. Alamat internet tidak pernah dilihat, jadi VPN tidak berpengaruh. */
-class BahasaTerpilih(val bahasa: Bahasa, val sumber: SumberBahasa, val hp: List<Locale>)
+/** Yang dipakai, dari mana asalnya, daftar bahasa HP yang terbaca, dan negaranya. Alamat internet tidak pernah dilihat, jadi VPN tidak berpengaruh. */
+class BahasaTerpilih(val bahasa: Bahasa, val sumber: SumberBahasa, val hp: List<Locale>, val negara: String?)
 
 private fun LocaleList.daftar() = List(size()) { get(it) }
 
@@ -48,8 +49,10 @@ private fun pilihanBahasa(konteks: Context): Bahasa? {
 
 fun bacaBahasa(konteks: Context): BahasaTerpilih {
     val hp = bahasaHp(konteks)
-    pilihanBahasa(konteks)?.let { return BahasaTerpilih(it, SumberBahasa.PILIHAN, hp) }
-    return BahasaTerpilih(bahasaDari(hp), if (hp.any { bahasaUntuk(it) != null }) SumberBahasa.HP else SumberBahasa.BAWAAN, hp)
+    val negara = negaraHp(konteks)
+    pilihanBahasa(konteks)?.let { return BahasaTerpilih(it, SumberBahasa.PILIHAN, hp, negara) }
+    val sumber = if (hp.any { bahasaUntuk(it) != null }) SumberBahasa.HP else if (bahasaNegara(negara) != null) SumberBahasa.NEGARA else SumberBahasa.BAWAAN
+    return BahasaTerpilih(bahasaDari(hp, negara), sumber, hp, negara)
 }
 
 fun bahasaAplikasi(konteks: Context): Bahasa = bacaBahasa(konteks).bahasa
@@ -79,7 +82,7 @@ fun teksBerbahasa(konteks: Context): Resources {
  */
 fun Activity.pakaiBahasa(b: Bahasa?, setelan: Setelan) {
     val lama = bahasa
-    val baru = b ?: bahasaDari(bahasaHp(this))
+    val baru = b ?: bahasaDari(bahasaHp(this), negaraHp(this))
     bahasaDipilihDiSini = baru != lama
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         setelan.bahasa = null

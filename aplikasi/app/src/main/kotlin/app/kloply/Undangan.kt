@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.kloply.mesin.Bahasa
+import app.kloply.mesin.bahasa
 import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -38,10 +40,13 @@ data class KepalaCabang(val orang: String, val panggilan: String, val masuk: Ins
 data class UndanganKeluar(val usaha: String, val kode: String, val panggilan: String, val sampai: Instant)
 
 /** Halaman yang membuka aplikasi (web/hitung/join.html). Kodenya setelah tanda #, jadi tidak pernah terkirim ke server web. */
-internal const val ALAMAT_UNDANGAN = BuildConfig.HITUNG_ALAMAT + "/join"
+private const val ALAMAT_UNDANGAN = BuildConfig.HITUNG_ALAMAT + "/join"
+
+/** Halamannya sama; angkanya hanya memilih bahasa kartunya di WhatsApp (web/kartu.txt). */
+internal fun tautanUndangan(kode: String): String = "$ALAMAT_UNDANGAN${if (bahasa == Bahasa.ID) "" else "-${bahasa.ordinal + 1}"}#$kode"
 
 private const val KODE = "([0-9a-fA-F]{32})(?![0-9a-zA-Z])"
-private val KODE_LINK = Regex("join[#/]$KODE")
+private val KODE_LINK = Regex("join(?:-[0-9]{1,2})?[#/]$KODE")
 private val KODE_SAJA = Regex("(?<![0-9a-zA-Z])$KODE")
 
 /** Kode dari link, atau dari pesan WhatsApp yang ditempel utuh. Null bila tidak ada, misalnya karena linknya terpotong. */

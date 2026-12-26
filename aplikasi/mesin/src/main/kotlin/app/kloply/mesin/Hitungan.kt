@@ -50,3 +50,14 @@ fun pecahan(x: Double): Pair<String, String?> {
 /** Perlu ditanya ulang bila lebih dari tiga kali hitungan lalu. Angka tiga: keputusan Kloply [D]. */
 fun terlaluBanyak(jumlah: Double, hitunganLalu: Double?, kali: Double = 3.0): Boolean =
     hitunganLalu != null && hitunganLalu > 0 && jumlah > hitunganLalu * kali
+
+/**
+ * Di bawah ini hitungannya ditanya ulang: seperempat hitungan lalu [D], supaya stok yang memang menipis menjelang belanja tidak selalu
+ * ditanya. Null bila belum pernah dihitung.
+ */
+fun batasSedikit(hitunganLalu: Double?): Double? = hitunganLalu?.let { it / 4 }
+
+/** Jauh lebih kecil dari biasanya. Nol juga ditanyakan di hitungan pertama, tetapi tidak bila yang lalu memang sudah nol. */
+fun terlaluSedikit(jumlah: Double, hitunganLalu: Double?): Boolean = batasSedikit(hitunganLalu)?.let { jumlah < it } ?: (jumlah == 0.0)
+
+fun perluDicek(jumlah: Double, hitunganLalu: Double?): Boolean = terlaluBanyak(jumlah, hitunganLalu) || terlaluSedikit(jumlah, hitunganLalu)

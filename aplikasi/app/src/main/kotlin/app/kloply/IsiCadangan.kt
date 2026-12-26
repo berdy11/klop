@@ -108,6 +108,7 @@ data class IsiCadangan(
                         "isi" to larik(p.isi) { json("menu_id" to it.menuId, "nama" to it.nama, "jumlah" to it.jumlah) },
                         *listOfNotNull(
                             ("belum" to larik(p.belum) { json("nama" to it.nama, "jumlah" to it.jumlah) }).takeIf { p.belum.isNotEmpty() },
+                            ("ekstra" to JSONArray(p.ekstra)).takeIf { p.ekstra.isNotEmpty() },
                         ).toTypedArray(),
                         *milik(p.cabang),
                     ),
@@ -197,7 +198,7 @@ data class IsiCadangan(
                     o.getInt("urutan"), o.getBoolean("contoh"), o.getBoolean("arsip"), o.pecahan("hasil")?.takeIf { it >= 0 },
                 )
             }
-            val catatan = semua("belanja", "terbuang", "dikeluarkan") { o ->
+            val catatan = semua("belanja", "terbuang", "dikeluarkan", "retur") { o ->
                 val jenis = JenisCatatan.entries.find { it.kode == o.getString("jenis") }
                 val jumlah = o.getDouble("jumlah")
                 if (jenis == null || jumlah <= 0) null
@@ -214,6 +215,7 @@ data class IsiCadangan(
                         Terjual(menuId, t.getString("nama"), t.getLong("jumlah"), harga[menuId])
                     },
                     o.optJSONArray("belum").semua { b -> b.getString("nama").let { n -> BelumCocok(n, b.getLong("jumlah"), hargaBelum[n]) } }, o.cabang(),
+                    o.optJSONArray("ekstra")?.let { l -> List(l.length()) { l.getString(it) } }.orEmpty(),
                 )
             }
             val hitungan = semua("hitung") { o ->
@@ -257,6 +259,7 @@ internal val JenisCatatan.butir: String
     get() = when {
         this == JenisCatatan.BELANJA -> "belanja"
         terbuang -> "terbuang"
+        this == JenisCatatan.RETUR -> "retur"
         else -> "dikeluarkan"
     }
 

@@ -74,14 +74,14 @@ class NegaraUsahaTest {
         val inggris = listOf(Locale.forLanguageTag("en-GB"))
         telepon.setSimCountryIso("us")
         telepon.setNetworkCountryIso("jp")
-        assertEquals("US", tebakNegara(konteks, inggris, "Asia/Jakarta"))
+        assertEquals("US", negaraHp(konteks, inggris, "Asia/Jakarta"))
         telepon.setSimCountryIso("")
-        assertEquals("JP", tebakNegara(konteks, inggris, "Asia/Jakarta"))
+        assertEquals("JP", negaraHp(konteks, inggris, "Asia/Jakarta"))
         telepon.setNetworkCountryIso("")
-        assertEquals("GB", tebakNegara(konteks, inggris, "Asia/Jakarta"))
-        assertEquals("ID", tebakNegara(konteks, listOf(Locale.ENGLISH), "Asia/Jakarta"))
-        assertEquals("US", tebakNegara(konteks, listOf(Locale.ENGLISH), "America/New_York"))
-        assertNull(tebakNegara(konteks, listOf(Locale.ENGLISH), "Etc/UTC"))
+        assertEquals("GB", negaraHp(konteks, inggris, "Asia/Jakarta"))
+        assertEquals("ID", negaraHp(konteks, listOf(Locale.ENGLISH), "Asia/Jakarta"))
+        assertEquals("US", negaraHp(konteks, listOf(Locale.ENGLISH), "America/New_York"))
+        assertNull(negaraHp(konteks, listOf(Locale.ENGLISH), "Etc/UTC"))
     }
 
     @Test fun hanyaUsahaBaruYangDitebak() {
