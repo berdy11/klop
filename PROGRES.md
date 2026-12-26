@@ -41,13 +41,12 @@ Dibaca setiap agen setelah `AGENTS.md`, di awal sesi dan **setelah percakapan di
 
 **Sedang berjalan sejak 26 Des 2026: Kloply untuk semua negara** (perintah pemilik; cabang gabungan `global-negara`)
 - Agen dijalankan **bergiliran** supaya hemat (permintaan pemilik, 26 Des 2026). Berikutnya: satuan setempat, dari `uang-negara`. Hasil dan catatan penerjemah: `hasil-agen.md` di folder catatan sesi.
-- Teks baru yang belum diterjemahkan ke tujuh bahasa: `aplikasi/alat/menunggu_terjemahan.txt`. Jangan rilis selama masih berisi, karena tampilnya dalam bahasa Indonesia.
+- Teks baru yang belum diterjemahkan ke tujuh bahasa (11 kunci negara dan tanggal, 5 contoh angka): `aplikasi/alat/menunggu_terjemahan.txt`. Jangan rilis selama masih berisi, karena tampilnya dalam bahasa Indonesia.
 - Perantara AI versi baru (`server/baca`: negara, mata uang, dan harga bersen) sudah ditulis dan lolos tes, **belum dipasang**. Versi yang terpasang tetap jalan, tetapi menganggap semua laporan dari Indonesia dan harganya tanpa sen. Selesai bila terpasang dan `ketepatan.yml` tidak turun.
 - `web/hitung/privacy.html` sudah menyebut negara dan mata uang yang ikut dikirim ke AI; terbit bersama aplikasinya.
 - Uang di HP sungguhan belum dicoba: papan ketik angka tiap merek (titik atau koma), kartu SIM Amerika, dan dua HP dengan negara berbeda.
 - `values-es, pt, ms, vi, th, tr, ar` dan `web/hitung/teks-*.js`: lengkap, dibuat AI, belum dicek penutur asli. Periksa dengan `perl aplikasi/alat/cek_terjemahan.pl <bahasa>`. Setelah cabang lain digabung, teks barunya harus diterjemahkan juga.
 - Satuan setempat (jerigen, dus isi N, galon, dan lainnya): auditnya selesai di `riset/audit_input_global.md` (lokal). Yang juga dikerjakan di situ: pecahan ½ dan ⅓, "1.250 kg" yang bisa berarti dua, dan takaran contoh untuk Amerika. Yang juga salah di Indonesia: mengganti isi botol ikut mengubah belanja lama, mengganti kemasan di tengah hitungan, dan saran ×1.000.
-- Uji akhir juga di Android 8, karena belum pernah diuji padahal `minSdk` 26.
 - **Keputusan pemilik, 26 Des 2026:** Amerika Serikat dibuka di putaran pertama, jadi satuannya (lb, oz, fl oz, pint, quart, galon) dan dolar wajib ada. Bahasa bawaan Inggris, diatur pemilik di Play Console; di aplikasi, HP berbahasa lain yang belum didukung juga memakai Inggris.
 - Harga langganan per negara: sudah disetujui pemilik (27 Des 2026, `03_harga.md` dan `riset/harga_lintas_negara.md` §0, lokal). Sisanya: pemilik mengisinya manual per negara di Play Console saat produk langganan dibuat.
 - Nama bahan, menu, dan usaha contoh di tujuh bahasa baru masih Inggris (`Contoh.kt`).
