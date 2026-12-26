@@ -16,7 +16,7 @@ private val POLA_ANGKA = Regex("\\d+([.,]\\d*)?|[.,]\\d+")
  * Kosong atau bukan angka menghasilkan null, tidak pernah diam-diam menjadi angka lain.
  */
 fun bacaAngka(teks: String, b: Bahasa = bahasa): Double? {
-    val t = teks.filterNot { it.isWhitespace() || it == '\u00A0' }
+    val t = angkaLatin(teks).filterNot { it.isWhitespace() }
     val baku = when {
         b == Bahasa.EN && POLA_RIBUAN_EN.matches(t) -> t.replace(",", "")
         b == Bahasa.ID && POLA_RIBUAN.matches(t) -> t.replace(".", "").replace(',', '.')

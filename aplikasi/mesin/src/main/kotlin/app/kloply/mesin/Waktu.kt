@@ -195,8 +195,8 @@ data class Rentang(val dari: LocalDate, val sampai: LocalDate = dari) {
 fun tanggalRentang(r: Rentang): String = when {
     r.dari == r.sampai -> hariTanggalPendek(r.dari)
     r.dari.year == r.sampai.year && r.dari.month == r.sampai.month ->
-        if (inggris) "${tanggal(r.dari)}–${r.sampai.dayOfMonth}" else "${r.dari.dayOfMonth}–${tanggal(r.sampai)}"
-    else -> "${tanggal(r.dari)}–${tanggal(r.sampai)}"
+        if (tata.tanggal.startsWith("{b}")) "${tanggal(r.dari)}–${r.sampai.dayOfMonth}" else "${r.dari.dayOfMonth}–${tanggal(r.sampai)}"
+    else -> "${tanggal(r.dari)}${tata.sela}${tanggal(r.sampai)}"
 }
 
 /**
@@ -221,23 +221,14 @@ fun jadwalBerikut(sampai: LocalDate, jam: LocalTime): LocalDateTime =
 fun jadwalPertama(kini: ZonedDateTime, jam: LocalTime): ZonedDateTime =
     kini.toLocalDate().plusDays(if (kini.toLocalTime() < jam) 0 else 1).atTime(jam).atZone(kini.zone)
 
-private val BULAN_PANJANG_ID = listOf(
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-)
-private val BULAN_PANJANG_EN = listOf(
-    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
-)
-private val BULAN_PANJANG get() = if (inggris) BULAN_PANJANG_EN else BULAN_PANJANG_ID
-
-/** "Desember 2026" */
-fun bulanTahun(b: YearMonth): String = "${BULAN_PANJANG[b.monthValue - 1]} ${b.year}"
+/** "Desember 2026". Selalu berdiri sendiri sebagai judul, jadi huruf pertamanya besar. */
+fun bulanTahun(b: YearMonth): String = tata.bulanTahun.isi('b' to tata.bulanPanjang[b.monthValue - 1], 'y' to b.year).replaceFirstChar { it.uppercase() }
 
 /** "24 Desember", untuk pembaca layar. */
-fun tanggalPanjang(t: LocalDate): String =
-    if (inggris) "${BULAN_PANJANG[t.monthValue - 1]} ${t.dayOfMonth}" else "${t.dayOfMonth} ${BULAN_PANJANG[t.monthValue - 1]}"
+fun tanggalPanjang(t: LocalDate): String = tata.panjang.isi('d' to t.dayOfMonth, 'b' to tata.bulanPanjang[t.monthValue - 1])
 
 /** "Sen" sampai "Min", kepala kolom kalender. */
-val HARI_PENDEK: List<String> get() = (if (inggris) HARI_EN else HARI_ID).map { it.take(3) }
+val HARI_PENDEK: List<String> get() = tata.hariKolom
 
 /**
  * Rentang yang berisi [n] hari penjualan terakhir. Hari libur tidak dihitung, jadi rentangnya bisa lebih panjang dari [n] hari.

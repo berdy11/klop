@@ -8,7 +8,7 @@ private val POLA_SINGKAT_EN = Regex("([\\d.,]+)(k|m|rb|jt)", RegexOption.IGNORE_
 
 /** "Rp390.000", "390000", "390rb", dan "1,2jt" sama-sama dibaca; dalam bahasa Inggris juga "1.2m". Kosong, 0, atau bukan angka menghasilkan null. */
 fun bacaRupiah(teks: String): Long? {
-    val t = teks.trim().replace(Regex("^[Rr][Pp]\\.?"), "").filterNot { it.isWhitespace() || it == '\u00A0' }.removeSuffix(",-")
+    val t = angkaLatin(teks).trim().replace(Regex("^[Rr][Pp]\\.?"), "").filterNot { it.isWhitespace() || it == '\u00A0' }.removeSuffix(",-")
     val inggris = bahasa == Bahasa.EN
     val singkat = (if (inggris) POLA_SINGKAT_EN else POLA_SINGKAT).matchEntire(t)
     val nilai = if (singkat != null) {

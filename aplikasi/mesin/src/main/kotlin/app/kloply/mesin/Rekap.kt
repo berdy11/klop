@@ -80,7 +80,7 @@ fun bacaRekap(teks: String, hariIni: LocalDate): HasilBaca {
     val baris = ArrayList<JualTerbaca>()
     val sisa = ArrayList<String>()
     var tanggal: LocalDate? = null
-    teks.lineSequence().forEach { asli ->
+    angkaLatin(teks).lineSequence().forEach { asli ->
         var l = bersihkan(asli)
         if (bahasa == Bahasa.EN && cariTanggal(POLA_BULAN_DEPAN.replace(l, "$2 $1"), hariIni = hariIni).isNotEmpty()) l = POLA_BULAN_DEPAN.replace(l, "$2 $1")
         POLA_AWAL_TANGGAL.find(l)?.let { m ->
