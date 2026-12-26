@@ -9,8 +9,11 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -175,9 +178,9 @@ fun BadanKepala(isi: IsiKepala, keadaan: KeadaanKepala, onHitung: () -> Unit, on
         isi.keterangan?.let { Text(it, Modifier.padding(top = 4.dp), style = HurufKloply.kecil.copy(lineBreak = LineBreak.Heading), color = w.kepalaTeks2) }
         isi.beda?.let { Banding(it, isi.contoh) }
         cabang?.let { BarisCabang(it, Modifier.padding(top = 4.dp), w.kepalaTeks, HurufKloply.kartu.copy(fontWeight = FontWeight.SemiBold)) }
-        Row(Modifier.padding(top = if (cabang == null) 12.dp else 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Aksi(R.drawable.ic_daftar_centang, stringResource(R.string.kepala_hitung), Modifier.weight(1f), onHitung)
-            Aksi(R.drawable.ic_nota, stringResource(R.string.kepala_catat), Modifier.weight(1f), onCatat)
+        Row(Modifier.padding(top = if (cabang == null) 12.dp else 4.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Aksi(R.drawable.ic_daftar_centang, stringResource(R.string.kepala_hitung), Modifier.weight(1f).fillMaxHeight(), onHitung)
+            Aksi(R.drawable.ic_nota, stringResource(R.string.kepala_catat), Modifier.weight(1f).fillMaxHeight(), onCatat)
         }
     }
 }

@@ -50,6 +50,10 @@ jobs:
           PGRST_DB_URI: postgres://postgres@localhost:5432/uji
           PGRST_DB_SCHEMAS: public
           PGRST_DB_ANON_ROLE: anon
+      - name: Huruf Thai dan Arab
+        # Mesin ujinya tidak punya, padahal semua HP punya. Tanpa ini, lebar tulisannya tidak bisa diperiksa.
+        if: matrix.nama != 'aplikasi'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-core >/dev/null
       - name: Halaman karyawan di Chrome
         if: matrix.nama == 'server dan halaman'
         working-directory: web/uji

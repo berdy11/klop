@@ -163,7 +163,7 @@ class SemuaBahasaTest(private val b: Bahasa, private val lebar: Int) {
     }
     @get:Rule(order = 1) val aturan = aturanLayar(b)
 
-    private fun kata(id: Int): String = RuntimeEnvironment.getApplication().getString(id)
+    private fun kata(id: Int, vararg isi: Any): String = RuntimeEnvironment.getApplication().getString(id, *isi)
 
     private fun buka(isi: @Composable () -> Unit) = aturan.setContent { TemaKloply(false) { Box(Modifier.fillMaxSize().latarCahaya()) { isi() } } }
 
