@@ -52,10 +52,21 @@ def getarSentuhan(nyala):
     adb("shell", "settings", "put", "system", "haptic_feedback_enabled", "1" if nyala else "0"); time.sleep(1)
 
 
+def keSakelar():
+    """Lainnya, digulir sampai sakelar Efek kaca bisa diketuk. Daftarnya bisa bertambah panjang, dan menu bawah menutupi baris terakhir."""
+    tab("Lainnya")
+    for _ in range(6):
+        k = cari("Efek kaca")
+        if k and k[3] < 2000 * LAYAR[1] / 2400:
+            return
+        geser(1700, 1200, 600); time.sleep(1)
+    raise RuntimeError("sakelar Efek kaca tidak tercapai")
+
+
 def getarSendiri():
     """HP yang getar sentuhannya mati: diam sampai pengguna menyalakan Getaran di Kloply (laporan pemilik, 25 Des 2026)."""
     getarSentuhan(False)
-    tab("Beranda"); tab("Lainnya"); geser(1700, 700); time.sleep(1); potret("getar_ikut_hp")
+    tab("Beranda"); keSakelar(); potret("getar_ikut_hp")
     g = getaran(); ketuk("Efek kaca"); ketuk("Efek kaca"); time.sleep(.8)
     periksa("getar mengikuti HP yang mati", getaran() == g, f"{getaran() - g}")
     terasa("sakelar Getaran dinyalakan", lambda: ketuk("Getaran"), bersuara=False); potret("getar_dinyalakan")
@@ -168,7 +179,7 @@ def umpan():
     global MOTOR
     for k in ("haptic_feedback_enabled", "vibrate_on"):
         adb("shell", "settings", "put", "system", k, "1", cek=False)
-    tab("Lainnya"); geser(1700, 700); time.sleep(1); potret("lainnya")
+    keSakelar(); potret("lainnya")
     MOTOR = cari("Getaran") is not None
     terasa("sakelar Efek kaca", lambda: ketuk("Efek kaca"))
     ketuk("Efek kaca")
