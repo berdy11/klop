@@ -1,0 +1,1819 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Utama -->
+    <string name="tab_beranda">Utama</string>
+    <string name="tab_hitung">Kira</string>
+    <string name="tab_catat">Catat</string>
+    <string name="tab_menu">Menu</string>
+    <string name="tab_lainnya">Lagi</string>
+
+    <string name="pembuka_kalimat">Jualan, POS yang kira. Yang bocor, Kloply kira.</string>
+    <string name="pembuka_lanjut">Ketik untuk teruskan</string>
+    <string name="kenal_judul">Beza stok, dalam nilai wang</string>
+    <string name="kenal_isi">Kloply membandingkan bahan yang sepatutnya digunakan mengikut jualan dengan bahan yang sebenarnya digunakan daripada stok anda.</string>
+    <string name="kenal_mulai">Mula</string>
+    <string name="kenal_masuk">Sudah ada akaun? Log masuk</string>
+
+    <string name="beranda_laporan">Laporan</string>
+    <string name="beranda_hilang">Bahan hilang minggu ini</string>
+    <string name="beranda_turun">Turun %1$s berbanding minggu lepas</string>
+    <string name="beranda_naik">Naik %1$s berbanding minggu lepas</string>
+    <string name="beranda_tetap">Sama dengan minggu lepas</string>
+    <string name="beranda_ini">Minggu ini</string>
+    <string name="beranda_jelas">Sebab sudah jelas</string>
+    <string name="beranda_belum">Sebab belum jelas</string>
+    <string name="beranda_cakupan">Bahan yang dikira = %1$s daripada kos bahan</string>
+    <string name="beranda_terbesar">Paling banyak bocor</string>
+    <string name="beranda_lainnya">Bahan lain</string>
+    <string name="beranda_lebih">Lebih %1$s</string>
+    <string name="beranda_pas">tepat</string>
+    <string name="beranda_petunjuk">Beza ialah petunjuk untuk disemak, bukan bukti untuk potong gaji.</string>
+    <string name="beranda_grafik">Bahan hilang setiap minggu, dari yang paling lama: %1$s</string>
+
+    <string name="status_aman">OK</string>
+    <string name="status_sedang">Beza sederhana</string>
+    <string name="status_besar">Beza besar</string>
+
+    <string name="sapa_pagi">Selamat pagi</string>
+    <string name="sapa_siang">Selamat tengah hari</string>
+    <string name="sapa_sore">Selamat petang</string>
+    <string name="sapa_malam">Selamat malam</string>
+    <string name="kepala_profil">Profil dan tetapan</string>
+    <string name="kepala_lonceng">Pemberitahuan</string>
+    <string name="kepala_lonceng_ada">Pemberitahuan, ada yang menunggu</string>
+    <string name="kepala_ringkas">Bahan hilang</string>
+    <string name="kepala_usaha">Bisnes anda</string>
+    <string name="kepala_hitung">Kira stok</string>
+    <string name="kepala_catat">Catat belian</string>
+    <string name="lonceng_kosong">Belum ada pemberitahuan.</string>
+
+    <!-- Kira stok -->
+    <string name="hitung_judul">Kira stok</string>
+    <plurals name="hitung_opname">
+        <item quantity="other">%1$d bahan untuk dikira</item>
+    </plurals>
+    <string name="hitung_berikut">Kiraan seterusnya</string>
+    <plurals name="hitung_perkiraan">
+        <item quantity="other">%1$d bahan · sekitar %2$d minit</item>
+    </plurals>
+    <string name="hitung_tersimpan">%1$d daripada %2$d bahan sudah dikira dan disimpan.</string>
+    <string name="hitung_mulai">Mula kira</string>
+    <string name="hitung_lanjutkan">Sambung kiraan</string>
+    <string name="hitung_ulang">Mula semula</string>
+    <string name="hitung_dikosongkan">Kiraan dikosongkan</string>
+    <string name="hitung_wajib">Bahan yang perlu dikira</string>
+    <string name="hitung_riwayat">Sejarah</string>
+    <plurals name="hitung_riwayat_isi">
+        <item quantity="other">%1$d bahan · jualan hingga %2$s</item>
+    </plurals>
+    <string name="hitung_riwayat_oleh">Dikira oleh %1$s</string>
+    <string name="hitung_stok_awal">Stok awal</string>
+    <string name="hitung_lihat">Lihat atau betulkan</string>
+    <string name="hitung_lihat_lagi">Lihat %1$d lagi</string>
+    <string name="hitung_per">Dikira ikut %1$s</string>
+    <string name="hitung_contoh">Sebahagian bahan ini masih contoh. Senarainya mengikut resipi di tab Menu.</string>
+    <string name="hitung_pertama_label">Belum pernah dikira</string>
+    <string name="hitung_pertama">Kiraan pertama</string>
+    <string name="hitung_pertama_ket">Hasilnya menjadi stok awal anda.</string>
+    <string name="hitung_waktunya">Masa untuk kira stok</string>
+    <string name="hitung_tanpa_bahan">Kiraan pertama</string>
+    <string name="hitung_tanpa_bahan_judul">Isi resipi satu menu dulu</string>
+    <string name="hitung_tanpa_bahan_ket">Bahan dalam resipi masuk ke senarai kiraan secara automatik.</string>
+    <string name="hitung_diperbarui">Kiraan dikemas kini</string>
+    <string name="hitung_dihapus">Kiraan %1$s dipadam</string>
+    <string name="hitung_hapus">Padam kiraan ini</string>
+    <string name="hitung_betulkan">%1$s. Betulkan angkanya kalau ada yang salah.</string>
+    <string name="hitung_sampai">Kiraan hingga %1$s</string>
+    <string name="hitung_isi_satu">Isi sekurang-kurangnya satu bahan</string>
+    <string name="hitung_tambah_ket">Stoknya turut dikira. Bezanya muncul selepas bahan ini ada dalam resipi.</string>
+    <string name="hitung_sudah_ada">Bahan itu sudah ada dalam senarai</string>
+    <string name="hitung_per_apa">Dikira ikut</string>
+    <string name="hitung_isi_kemasan">Isi satu %1$s</string>
+    <string name="tempat_atur">Tetapkan tempat simpan</string>
+    <string name="tempat_judul">Tempat simpan</string>
+    <string name="tempat_ket">Bahan di tempat yang sama dikira berturut-turut, jadi anda tidak perlu berulang-alik.</string>
+    <string name="tempat_mana">Tempat mana?</string>
+    <string name="tempat_nama">Nama tempat</string>
+    <string name="tempat_isi">Apa yang disimpan di %1$s?</string>
+    <string name="tempat_sekarang">Sekarang di %1$s</string>
+    <string name="tempat_sisa">Yang tidak ditanda tetap dikira, tetapi paling akhir.</string>
+    <string name="tempat_kurang">Pilih tempatnya dulu</string>
+    <string name="tempat_tersimpan">Tempat simpan dikemas kini</string>
+    <string-array name="tempat_bawaan">
+        <item>Peti sejuk bar</item>
+        <item>Rak kering</item>
+        <item>Peti beku</item>
+    </string-array>
+    <string name="hitung_ikut">%1$s kini turut dikira</string>
+    <string name="hitung_tidak_lagi">%1$s tidak dikira lagi</string>
+    <string name="hitung_hapus_bahan">Berhenti kira %1$s</string>
+
+    <string name="siap_label">Stok awal disimpan</string>
+    <string name="siap_utama">Laporan pertama anda menunggu kiraan kedua</string>
+    <string name="siap_ket">Sementara itu, catat belian dan jumlah yang terjual.</string>
+    <string name="siap_judul">Yang diperlukan untuk mengira beza</string>
+    <string name="siap_porsi">%1$s hidangan sejak kiraan pertama</string>
+    <string name="siap_porsi_awal">%1$s hidangan sudah dicatat. Untuk mengira beza, catat lagi selepas kiraan pertama.</string>
+    <string name="siap_porsi_kosong">Belum ada sejak kiraan pertama</string>
+    <string name="siap_belum">Belum ada</string>
+    <string name="siap_resep">Resipi</string>
+    <plurals name="siap_resep_isi">
+        <item quantity="other">%1$d menu sudah ada resipi</item>
+    </plurals>
+    <string name="siap_resep_kosong">Belum ada resipi</string>
+    <string name="siap_harga">Harga bahan</string>
+    <string name="siap_harga_isi">%1$d daripada %2$d bahan sudah diisi</string>
+    <string name="siap_kedua">Kiraan kedua</string>
+    <string name="siap_sudah">Sudah ada</string>
+
+    <!-- Laporan -->
+    <string name="lapor_contoh">Data contoh, bukan data bisnes anda. Laporan anda muncul selepas dua kali kira stok.</string>
+    <string name="lapor_hilang">Bahan hilang %1$s</string>
+    <string name="lapor_turun">Turun %1$s berbanding laporan sebelumnya</string>
+    <string name="lapor_naik">Naik %1$s berbanding laporan sebelumnya</string>
+    <string name="lapor_tetap">Sama dengan laporan sebelumnya</string>
+    <string name="lapor_grafik">Bahan hilang setiap laporan, dari yang paling lama: %1$s</string>
+    <string name="lapor_belum_utama">Bezanya belum boleh dikira</string>
+    <string name="lapor_belum_ket">Sebab bagi setiap bahan ada di bawah.</string>
+    <string name="lapor_periksa">Pastikan jualan antara dua kiraan itu sudah dicatat.</string>
+    <string name="lapor_hari_kosong">Belum ada jualan untuk %1$s. Kalau kedai buka, catat dulu supaya bezanya tidak nampak lebih besar.</string>
+    <string name="lapor_hari_kosong_singkat">Belum ada jualan untuk %1$s.</string>
+    <string name="lapor_tanpa_resep">Terjual, tetapi belum ada resipi: %1$s. Bahannya belum dikira.</string>
+    <string name="lapor_resep_contoh">Sebahagian resipi masih contoh. Sesuaikan sukatannya supaya bezanya tepat.</string>
+    <string name="lapor_dibagi">Ada jumlah jualan yang melepasi tarikh kiraan, jadi dibahagi sama rata mengikut hari (anggaran).</string>
+    <string name="lapor_dan_lain">%1$s dan %2$d lagi</string>
+    <string name="lapor_buka_menu">Buka Menu</string>
+    <string name="lapor_semua">Semua bahan</string>
+    <string name="lapor_lihat_semua">Lihat semua %1$d bahan</string>
+    <string name="periode_judul">Tempoh laporan</string>
+    <string name="periode_ket">Dari satu kiraan stok ke kiraan stok seterusnya.</string>
+    <string name="periode_nama">Tempoh laporan %1$s</string>
+    <string name="periode_ubah">Ubah tempoh</string>
+    <string name="periode_terbaru">Laporan terkini</string>
+    <string name="periode_sebelumnya">Laporan sebelumnya</string>
+    <string name="periode_terakhir">%1$d laporan terakhir</string>
+    <string name="periode_semua">Semua, %1$d laporan</string>
+    <string name="periode_kalender_ket">Ketik satu tarikh untuk memilih seluruh tempohnya.</string>
+    <plurals name="periode_ringkas">
+        <item quantity="other">%1$s, %2$d laporan</item>
+    </plurals>
+    <string name="periode_perpanjang">Ketik tarikh lain untuk memanjangkan tempoh.</string>
+    <string name="periode_turun">Turun %1$s berbanding %2$d laporan sebelumnya</string>
+    <string name="periode_naik">Naik %1$s berbanding %2$d laporan sebelumnya</string>
+    <string name="periode_tetap">Sama dengan %1$d laporan sebelumnya</string>
+    <string name="periode_gabungan">Tempoh ini menggabungkan beberapa laporan, dari stok awal yang pertama hingga stok akhir yang terakhir. Jumlahnya mungkin berbeza sedikit daripada hasil campur setiap laporan.</string>
+    <string name="lapor_kurang">Penggunaannya %1$s kurang daripada resipi. Semak catatan belian dan kiraannya.</string>
+    <string name="lapor_belum_bisa">Belum boleh dibandingkan</string>
+    <string name="lapor_cakupan">Bahan yang dikira = %1$s daripada kos bahan yang dicatat (anggaran)</string>
+    <string name="lapor_kalibrasi" formatted="false">Kloply masih belajar kebiasaan bisnes anda. Untuk empat laporan pertama, hadnya 10%, angka permulaan daripada Kloply dan bukan standard.</string>
+
+    <string name="rincian_hilang">Bahan hilang</string>
+    <string name="rincian_hilang_kata">hilang</string>
+    <string name="rincian_grafik">Sepatutnya vs sebenarnya digunakan</string>
+    <string name="rincian_batang_seharusnya">Sepatutnya</string>
+    <string name="rincian_batang_sebenarnya">Sebenarnya</string>
+    <string name="rincian_batang_terbuang">Terbuang, dicatat</string>
+    <string name="rincian_selisih">Beza: lebih %1$s · %2$s</string>
+    <string name="hitung_terakhir">dikira %1$s</string>
+    <string name="rincian_kurang_label">Kurang daripada resipi</string>
+    <string name="rincian_kurang">Kurang daripada sepatutnya, jadi tidak dikira hilang. Biasanya kerana ada yang belum dicatat.</string>
+    <string name="rincian_lebih">Lebih %1$s daripada sepatutnya.</string>
+    <string name="rincian_pas">Tepat dengan jualan dan resipi.</string>
+    <string name="rincian_biasanya">Yang belum jelas sebabnya %1$s daripada jumlah sepatutnya. Biasanya di tempat anda %2$s.</string>
+    <string name="rincian_batas_awal">Yang belum jelas sebabnya %1$s daripada jumlah sepatutnya. Had permulaannya %2$s, angka daripada Kloply dan bukan standard.</string>
+    <string name="rincian_terbuang">Terbuang dan sudah dicatat, %1$s</string>
+    <string name="rincian_dipakai">Guna sendiri</string>
+    <string name="rincian_bukan_hilang">Bukan bahan hilang</string>
+    <string name="rincian_jejak">Catatan yang dikira</string>
+    <string name="rincian_masuk">Masuk ke laporan %1$s</string>
+    <string name="rincian_hapus">Padam catatan ini</string>
+
+    <!-- Cara kira -->
+    <string name="cara_semua">Semua bahan, %1$s</string>
+    <string name="cara_semua_jelas">basi, tumpah atau tidak menjadi</string>
+    <string name="cara_semua_belum">lebih daripada sepatutnya, tanpa catatan</string>
+    <string name="cara_banding">Bandingannya</string>
+    <string name="cara_modal">Kos bahan yang sepatutnya digunakan</string>
+    <string name="cara_modal_ket">daripada menu terjual dan sukatan resipi</string>
+    <string name="cara_bukan">Tidak dikira hilang</string>
+    <string name="cara_bukan_ket">makanan pekerja, promosi, tester</string>
+    <string name="cara_tahu">Untuk makluman</string>
+    <string name="cara_harga_ket">Harga ialah purata stok awal dan belian dalam tempoh itu.</string>
+    <string name="cara_cakupan">Bahan yang dikira meliputi %1$s daripada kos bahan yang dicatat (anggaran).</string>
+    <string name="cara_status">Warna status mengikut kebiasaan bisnes anda sendiri. Hadnya peraturan Kloply, bukan standard industri.</string>
+    <string name="cara_buka">Lihat cara mengiranya</string>
+    <string name="cara_judul">Cara mengiranya</string>
+    <string name="cara_sebenarnya">Sebenarnya digunakan</string>
+    <string name="cara_sebenarnya_ket">Daripada kiraan stok dan catatan belian</string>
+    <string name="cara_seharusnya">Sepatutnya digunakan</string>
+    <string name="cara_seharusnya_ket">Daripada menu terjual dan sukatan resipi</string>
+    <string name="cara_awal">Stok awal</string>
+    <string name="cara_akhir">Stok akhir</string>
+    <string name="cara_di_wadah">Termasuk %1$s dalam %2$s</string>
+    <string name="cara_awal_wadah">Stok awal dalam %1$s</string>
+    <string name="cara_akhir_wadah">Stok akhir dalam %1$s</string>
+    <plurals name="cara_kali">
+        <item quantity="other">%1$d kali beli</item>
+    </plurals>
+    <string name="cara_terpakai">Digunakan</string>
+    <string name="cara_jumlah">Sepatutnya</string>
+    <string name="cara_porsi">%1$s hidangan × %2$s</string>
+    <plurals name="cara_menu_lain">
+        <item quantity="other">%1$d menu lain</item>
+    </plurals>
+    <string name="cara_selisih">Bezanya</string>
+    <string name="cara_terbuang">Terbuang, sudah dicatat</string>
+    <string name="cara_kurang">Kurang</string>
+    <string name="cara_kurang_ket">Kurang daripada sepatutnya tidak dikira hilang</string>
+    <string name="cara_rupiah">Dalam nilai wang</string>
+    <string name="cara_rupiah_ket">Harga purata stok awal dan belian, %1$s</string>
+    <string name="cara_harga">%1$s per %2$s</string>
+    <string name="cara_kali_harga">%1$s × %2$s</string>
+
+    <!-- Kemungkinan sebab -->
+    <string name="sebab_judul">Kemungkinan sebabnya</string>
+    <string name="sebab_wajar">Masih dalam had biasa, jadi belum perlu dicari sebabnya.</string>
+    <string name="sebab_mungkin">Mungkin</string>
+    <string name="sebab_cek">Semak dulu</string>
+    <string name="sebab_dobel">Belian tercatat dua kali</string>
+    <string name="sebab_dobel_isi">Ada dua belian yang sama betul pada hari yang sama. Kalau memang berganda, padam satu daripada senarai catatan di bawah.</string>
+    <string name="sebab_kosong">Jualannya belum lengkap</string>
+    <string name="sebab_contoh">Resipinya masih contoh</string>
+    <string name="sebab_contoh_isi">Sesuaikan sukatannya dengan yang biasa digunakan di tempat anda.</string>
+    <string name="sebab_takaran">Sukatan lebih banyak daripada resipi</string>
+    <string name="sebab_takaran_isi">Timbang bahan ini untuk 3 hidangan seperti biasa, kemudian bandingkan dengan resipi.</string>
+    <string name="sebab_takaran_stabil">Lebihannya hampir sama dengan laporan sebelumnya. Timbang bahan ini untuk 3 hidangan seperti biasa, kemudian bandingkan dengan resipi.</string>
+    <string name="sebab_lonjakan">Ada yang berbeza kali ini</string>
+    <string name="sebab_lonjakan_isi">Lebihannya jauh melebihi biasa. Semak kalau ada majlis, menu baharu atau bahan yang rosak.</string>
+    <string name="sebab_terbuang">Yang terbuang belum dicatat</string>
+    <string name="sebab_terbuang_isi">Belum ada bahan terbuang dalam laporan ini. Kalau ada, pilih sebabnya:</string>
+    <string name="sebab_penjualan">Ada yang terjual tetapi tidak dicatat</string>
+    <string name="sebab_penjualan_isi">Contohnya minuman yang dibatalkan selepas dibuat.</string>
+    <string name="sebab_belanja">Ada belian yang belum dicatat</string>
+    <string name="sebab_belanja_isi">Bahan yang dibeli tanpa dicatat membuatkan penggunaannya nampak lebih sedikit.</string>
+    <string name="sebab_hitung">Kiraan stoknya tersilap</string>
+    <string name="sebab_hitung_isi">Stok awal terlalu sedikit atau stok akhir terlalu banyak. Kiraan lama boleh dibetulkan.</string>
+    <string name="sebab_porsi">Hidangannya lebih kecil daripada resipi</string>
+    <string name="sebab_porsi_isi">Timbang bahan ini untuk 3 hidangan seperti biasa, kemudian bandingkan dengan resipi.</string>
+    <string name="sebab_buka_resep">Buka resipi %1$s</string>
+    <string name="sebab_buka_hitung">Buka Kira stok</string>
+
+    <!-- Semak sukatan dan nota pasukan -->
+    <string name="rincian_lonjakan">Yang dicatat terbuang jauh lebih banyak daripada biasa: %1$s, biasanya sekitar %2$s. Semak catatan di bawah, mungkin ada yang tersalah tulis.</string>
+    <string name="tim_judul">Nota pasukan</string>
+    <string name="tim_ajak">Mesej untuk sesiapa yang menyediakan bahan ini, misalnya cara menyukat atau tanda bahan masih elok digunakan.</string>
+    <string name="tim_tambah">Tambah nota</string>
+    <string name="tim_ubah">Ubah nota</string>
+    <string name="tim_hapus">Padam nota ini</string>
+    <string name="tim_isi">Nota</string>
+    <string name="tim_contoh">Contoh: buka kotak baharu hanya selepas yang lama habis</string>
+    <string name="tim_kurang">Tulis nota atau tambah gambar dulu</string>
+    <string name="tim_foto">Gambar nota</string>
+    <string name="tim_foto_judul">Gambar (tidak wajib)</string>
+    <string name="tim_foto_pilih">Pilih gambar</string>
+    <string name="tim_foto_ambil">Ambil gambar</string>
+    <string name="tim_foto_lepas">Padam gambar</string>
+    <string name="tim_foto_ket">Gambarnya hanya disimpan pada telefon ini.</string>
+    <string name="tim_foto_lain">Gambarnya disimpan pada telefon lain.</string>
+    <string name="tim_foto_gagal">Gambar ini tidak boleh dibuka. Cuba gambar lain.</string>
+    <string name="tim_tanpa_kamera">Tiada aplikasi kamera pada telefon ini. Pilih gambar yang sedia ada.</string>
+    <string name="tim_tersimpan">Nota pasukan disimpan</string>
+    <string name="tim_dihapus">Nota pasukan dipadam</string>
+    <string name="ubah_judul">Sejarah perubahan</string>
+    <string name="ubah_ket">Catatan yang pernah dibetulkan atau dipadam</string>
+    <string name="ubah_bahan">Pernah diubah</string>
+    <string name="ubah_hitung">Kira stok</string>
+    <string name="ubah_jual">Jualan</string>
+    <string name="ubah_catatan">Catatan</string>
+    <string name="ubah_jadi">%1$s: %2$s kepada %3$s</string>
+    <string name="ubah_hapus">%1$s dipadam: %2$s</string>
+    <string name="uji_judul">Semak sukatan</string>
+    <string name="uji_ajak">Timbang bahan ini untuk 3 hidangan seperti biasa, kemudian lihat sama ada sepadan dengan resipi.</string>
+    <string name="uji_ket">Buat beberapa hidangan seperti biasa. Timbang %1$s yang digunakan untuk setiap hidangan.</string>
+    <string name="uji_menu">Untuk menu apa?</string>
+    <string name="uji_porsi">Hidangan %1$d, dalam %2$s</string>
+    <string name="uji_lebih">Timbang 3 lagi supaya lebih yakin</string>
+    <string name="uji_kurang">Isi hasil timbang untuk sekurang-kurangnya 3 hidangan</string>
+    <string name="uji_kurang_menu">Pilih menunya dulu</string>
+    <string name="uji_jauh">Hidangan %1$d jauh berbeza daripada yang lain. Betulkah %2$s?</string>
+    <string name="uji_rata">Purata %1$s. Dalam resipi tertulis %2$s.</string>
+    <string name="uji_rata_saja">Purata %1$s. Dalam resipi belum ada sukatannya.</string>
+    <string name="uji_tersimpan">Hasil Semak sukatan disimpan. Resipi belum diubah.</string>
+    <string name="uji_sama">Sama dengan resipi</string>
+    <string name="uji_resep">Dalam resipi tertulis %1$s</string>
+    <string name="uji_belum_resep">Dalam resipi belum ada sukatannya</string>
+    <string name="uji_kapan">%1$s, purata %2$d hidangan</string>
+    <string name="uji_mulai">Mula Semak sukatan</string>
+    <string name="uji_lagi">Semak lagi</string>
+    <string name="uji_pakai">Guna %1$s dalam resipi</string>
+    <string name="uji_dipakai">Resipi %1$s kini menggunakan %2$s</string>
+
+    <string name="belum_dua_kali">Stok awal atau stok akhirnya belum dikira</string>
+    <string name="belum_wadah">Stok %1$s belum dikira dua kali, sedangkan bahan ini ada di dalamnya</string>
+    <string name="belum_resep">Digunakan %1$s. Belum ada dalam resipi, jadi belum boleh dibandingkan</string>
+    <string name="belum_bertambah">Stoknya bertambah %1$s. Ada belian yang belum dicatat?</string>
+    <string name="belum_penjualan">Digunakan %1$s, tetapi belum ada jualan menu yang menggunakannya</string>
+    <string name="belum_satuan">Unit dalam catatannya berbeza dengan pek bahan ini</string>
+    <string name="belum_harga">Lebih %1$s daripada resipi, tetapi harganya belum diisi</string>
+    <string name="belum_harga_pas">Harganya belum diisi</string>
+
+    <!-- Mengisi kiraan -->
+    <string name="batas_judul">Jualan yang sudah masuk dalam kiraan ini</string>
+    <string name="batas_hari_ini">Hingga hari ini</string>
+    <string name="batas_kemarin">Hingga semalam</string>
+    <string name="batas_ket_hari_ini">Untuk kiraan selepas tutup kedai, %1$s.</string>
+    <string name="batas_ket_kemarin">Untuk kiraan sebelum kedai buka semula. Jualan terakhir yang masuk: %1$s.</string>
+    <string name="batas_ganti">Kiraan hingga %1$s sudah ada. Bahan yang anda isi sekarang menggantikan angka lamanya.</string>
+
+    <string name="isi_tutup">Simpan dan tutup</string>
+    <string name="isi_pilih">Pilih bahan</string>
+    <string name="isi_dari">%1$d daripada %2$d</string>
+    <string name="isi_sudah">%1$d daripada %2$d bahan sudah dikira</string>
+    <string name="isi_tersimpan">%1$d bahan disimpan. Sambung bila-bila masa.</string>
+    <string name="isi_dalam">dalam %1$s · kira yang ada di semua tempat</string>
+    <string name="isi_ketuk">Ketik angka untuk menaip</string>
+    <string name="isi_nol">Habis, 0 %1$s</string>
+    <string name="isi_yakin">Betulkah %1$s? Kiraan lepas %2$s.</string>
+    <string name="isi_salah">Isi dengan angka, contoh: 1.5</string>
+    <string name="isi_jumlah">Kuantiti %1$s dalam %2$s</string>
+    <string name="isi_kurang">Kurangkan satu</string>
+    <string name="isi_tambah">Tambah satu</string>
+    <string name="isi_seperempat">Tambah suku</string>
+    <string name="isi_setengah">Tambah setengah</string>
+    <string name="isi_tigaperempat">Tambah tiga suku</string>
+    <string name="isi_utuh">Penuh</string>
+    <string name="isi_habis">Stoknya habis</string>
+    <string name="isi_jadi_nol">%1$s jadi 0</string>
+    <string name="isi_tempat_lain">Di tempat lain</string>
+    <string name="isi_tempat_bawaan">tempat lain</string>
+    <string name="isi_gabungan">%1$s di sini + %2$s di %3$s = %4$s</string>
+    <string name="isi_sebelumnya">Sebelumnya</string>
+    <string name="isi_tahan">Tekan lama butangnya supaya lebih cepat</string>
+    <string name="isi_lewati">Langkau dulu</string>
+    <string name="isi_belum">Belum dikira</string>
+
+    <string name="lain_judul">Ada di tempat lain</string>
+    <string name="lain_isi">%1$s di sini: %2$s</string>
+    <string name="lain_tempat">Tempatnya (tidak wajib)</string>
+    <string name="lain_tempat_contoh">Contoh: stor</string>
+    <string name="lain_jumlah">Kuantiti di sana (%1$s)</string>
+    <string name="lain_jumlah_contoh">Contoh: 1.5</string>
+    <string name="lain_kurang">Isi kuantitinya dulu</string>
+    <string name="lain_tambahkan">Tambah</string>
+
+    <string name="kirim_judul">Kiraan sedia untuk dihantar</string>
+    <string name="kirim_kosong">%1$d bahan belum dikira. Ketik untuk mengisi, atau hantar dulu. Yang kosong tidak dianggap 0.</string>
+    <string name="kirim_lengkap">Ketik bahan kalau ada yang perlu dibetulkan.</string>
+    <string name="kirim_kurang">Kira sekurang-kurangnya satu bahan dulu</string>
+    <string name="kirim_kirim">Hantar kiraan</string>
+    <string name="terkirim_judul">Kiraan selesai</string>
+    <string name="terkirim_awal">Ini menjadi stok awal anda. Laporan pertama anda muncul selepas kiraan seterusnya.</string>
+    <string name="terkirim_laporan">Laporan anda sudah siap di tab Utama.</string>
+    <string name="terkirim_lihat">Lihat laporan</string>
+    <string name="terkirim_ingatkan">Ingatkan saya</string>
+    <string name="terkirim_sisa">%1$d bahan yang belum dikira tidak dibandingkan.</string>
+
+    <!-- Link kiraan untuk pekerja -->
+    <string name="link_nama">Link kiraan</string>
+    <string name="link_bagikan">Kongsi link kiraan</string>
+    <string name="link_bagikan_lagi">Kongsi semula link kiraan</string>
+    <string name="link_ket">Pekerja mengira dari telefon sendiri, tanpa akaun dan tanpa aplikasi. Link sah selama 12 jam.</string>
+    <plurals name="link_isi">
+        <item quantity="other">%1$d bahan, sekitar %2$d minit. Hasilnya masuk ke laporan hanya selepas anda luluskan.</item>
+    </plurals>
+    <string name="link_masih">Ini link yang sama, sah hingga %1$s. Boleh dihantar kepada lebih daripada seorang.</string>
+    <string name="link_berubah">Senarai bahan anda berubah selepas link ini dibuat. Kalau pekerja perlukan senarai baharu, batalkan link ini dulu.</string>
+    <string name="link_proses">Membuat link…</string>
+    <string name="link_salin">Salin link</string>
+    <string name="link_disalin">Link disalin</string>
+    <string name="link_putus">Tiada sambungan internet. Link kiraan perlukan internet untuk dibuat. Cuba lagi apabila ada talian.</string>
+    <string name="link_tanpa_aplikasi">Tiada aplikasi untuk menghantar mesej. Salin linknya sahaja.</string>
+    <string name="link_untuk">" di %1$s"</string>
+    <string name="link_pesan">Hai, boleh tolong kira stok%1$s? Ada %2$d bahan, sekitar %3$d minit. Buka link ini dari telefon anda:\n%4$s\n\nSah hingga %5$s.</string>
+    <string name="link_aktif">Link kiraan aktif</string>
+    <string name="link_sampai">Hingga %1$s</string>
+    <string name="link_batal">Batalkan</string>
+    <string name="link_batal_judul">Batalkan link kiraan?</string>
+    <string name="link_batal_isi">Sesiapa yang ada link ini tidak boleh menghantar kiraan lagi. Kiraan yang sudah masuk tetap ada.</string>
+    <string name="link_batal_tombol">Batalkan link</string>
+    <string name="link_dibatalkan">Link sudah tidak sah</string>
+    <string name="link_dibatalkan_nanti">Link tidak lagi sah sebaik sahaja telefon ini ada internet</string>
+    <string name="sebut_dua">%1$s dan %2$s</string>
+    <string name="sebut_banyak">%1$s dan %2$s</string>
+    <string name="setuju_karyawan">Pekerja</string>
+    <string name="setuju_judul">Kiraan %1$s</string>
+    <string name="setuju_tanpa_nama">Kiraan pekerja</string>
+    <string name="setuju_banyak">Ada %1$d kiraan</string>
+    <plurals name="setuju_menunggu">
+        <item quantity="other">Menunggu kelulusan · %1$d bahan</item>
+    </plurals>
+    <string name="setuju_menunggu_banyak">Daripada %1$s. Pilih yang hendak digunakan.</string>
+    <string name="setuju_info">Dikira oleh %1$s melalui link, tanpa melihat kiraan lepas.</string>
+    <string name="setuju_info_banyak">%1$s mengisi link yang sama. Pilih yang hendak digunakan untuk laporan.</string>
+    <plurals name="setuju_saat">
+        <item quantity="other">%1$s: %2$s, %3$d bahan</item>
+    </plurals>
+    <plurals name="setuju_kosong">
+        <item quantity="other">%1$d bahan belum dikira dan tidak dianggap 0.</item>
+    </plurals>
+    <string name="setuju_ganti">Kiraan hingga %1$s sudah ada. Yang anda luluskan menggantikan angka lamanya.</string>
+    <string name="setuju_jauh">Jauh daripada kiraan lepas, %1$s. Mungkin tersalah taip.</string>
+    <string name="setuju_lalu">Kiraan lepas %1$s</string>
+    <string name="setuju_beda">Yang berbeza</string>
+    <string name="setuju_beda_ket">Kalau setiap orang mengira sebahagian, pilih Dijumlahkan.</string>
+    <string name="setuju_dijumlah">Dijumlahkan: %1$s</string>
+    <string name="setuju_tulis">Tulis sendiri</string>
+    <string name="setuju_angkamu">Angka anda: %1$s</string>
+    <string name="setuju_betulkan">Betulkan angkanya</string>
+    <string name="setuju_betulkan_ket">Ada yang tersalah taip? Ketik bahannya untuk membetulkan.</string>
+    <string name="setuju_dibetulkan">Anda betulkan daripada %1$s</string>
+    <string name="setuju_ditulis">Anda isi sendiri</string>
+    <string name="setuju_angka_karyawan">Kiraan pekerja %1$s</string>
+    <string name="setuju_angka_kosong">Belum dikira oleh pekerja</string>
+    <string name="setuju_isi_angka">Isi kuantitinya dulu</string>
+    <string name="setuju_jauh_lalu">Jauh daripada kiraan lepas. Mungkin tersalah taip.</string>
+    <string name="setuju_pakai">Guna angka ini</string>
+    <string name="setuju_kembalikan">Guna semula %1$s</string>
+    <string name="setuju_kosongkan">Kosongkan semula</string>
+    <string name="setuju_semua">Guna semua angka daripada</string>
+    <string name="setuju_lainnya">Bahan lain</string>
+    <plurals name="setuju_kurang">
+        <item quantity="other">Pilih dulu angka untuk %1$d bahan</item>
+    </plurals>
+    <string name="setuju_tanpa_isi">Belum ada bahan yang dikira</string>
+    <string name="setuju_tombol">Luluskan kiraan</string>
+    <string name="setuju_ulang">Minta kira semula</string>
+    <string name="setuju_ulang_ket">Kiraan yang masuk ini tidak digunakan. Pekerja mengira semula dari awal melalui link baharu.</string>
+    <string name="setuju_jadi">Kiraan %1$s diluluskan</string>
+    <string name="setuju_jadi_tanpa_nama">Kiraan pekerja diluluskan</string>
+    <string name="setuju_baru">Angkanya baru dikemas kini dari telefon pekerja. Semak sekali lagi, ya.</string>
+    <string name="panggilan_judul">Nama panggilan pekerja</string>
+    <string name="panggilan_ket">Nama yang dipadam tidak dipaparkan lagi dalam sejarah. Kiraannya tetap ada. Nama ini hanya disimpan pada telefon ini.</string>
+    <string name="panggilan_hapus">Padam nama %1$s</string>
+    <string name="panggilan_dihapus">Nama %1$s dipadam</string>
+
+    <!-- Catat -->
+    <string name="jenis_belanja">Belian</string>
+    <string name="jenis_basi">Basi</string>
+    <string name="jenis_tumpah">Tumpah</string>
+    <string name="jenis_gagal">Tidak menjadi</string>
+    <string name="jenis_makan">Makanan pekerja</string>
+    <string name="jenis_promo">Promosi</string>
+    <string name="jenis_tester">Tester</string>
+
+    <string name="catat_ket">Belian, jualan dan bahan terbuang</string>
+    <string name="catat_terbuang_judul">Terbuang atau guna sendiri</string>
+    <string name="catat_terbuang_ket">Tetap dikira hilang, tetapi sebabnya sudah jelas</string>
+    <string name="catat_dipakai_ket">Guna sendiri, bukan bahan hilang</string>
+    <string name="catat_terbuang_jenis">Terbuang, %1$s</string>
+    <string name="catat_hari">Hari ini</string>
+    <string name="catat_belanja">Belian</string>
+    <string name="catat_terbuang">Terbuang</string>
+    <string name="catat_kosong_hari">Belum ada catatan hari ini</string>
+    <string name="catat_kosong">Belum ada catatan</string>
+    <string name="catat_kosong_ket">Belian, jualan dan bahan terbuang yang anda catat muncul di sini.</string>
+    <string name="catat_kosong_terjual">Isi bilangan hidangan bagi setiap menu selepas tutup kedai.</string>
+    <string name="catat_terjual">Terjual</string>
+    <string name="catat_kosong_terbuang">Basi, tumpah atau tidak menjadi? Pilih sebabnya di atas.</string>
+    <string name="catat_tanpa_harga">Belum ada harga</string>
+    <string name="catat_ubah">Ubah catatan</string>
+    <string name="catat_hapus">Padam catatan %1$s</string>
+    <string name="catat_dihapus">Catatan %1$s dipadam</string>
+    <string name="catat_diperbarui">Catatan dikemas kini</string>
+    <string name="catat_tersimpan">Dicatat: %1$s %2$s</string>
+    <string name="catat_belanja_tersimpan">Belian %1$s dicatat: %2$s</string>
+    <plurals name="catat_banyak_tersimpan">
+        <item quantity="other">%1$d catatan disimpan</item>
+    </plurals>
+    <string name="catat_belum_disimpan">Yang anda isi belum disimpan</string>
+    <string name="catat_buka_lagi">Buka semula</string>
+    <string name="catat_lihat_lagi">Lihat %1$d lagi</string>
+    <string name="catat_bahan">Bahan atau menu</string>
+    <string name="catat_lainnya">Lain-lain</string>
+    <string name="catat_nama">Nama</string>
+    <string name="catat_nama_contoh">Contoh: uncang teh</string>
+    <string name="catat_satuan">Dikira ikut</string>
+    <string name="catat_jumlah">Kuantiti</string>
+    <string name="catat_lagi">Simpan dan catat lagi</string>
+    <string name="catat_simpan_total">Simpan, %1$s</string>
+    <string name="catat_tercatat">Dicatat %1$d: %2$s</string>
+    <string name="terbuang_judul">Catat terbuang: %1$s</string>
+    <string name="dipakai_judul">Catat: %1$s</string>
+
+    <!-- Belian -->
+    <string name="belanja_judul">Belian pantas</string>
+    <string name="belanja_ket">Guna harga terakhir</string>
+    <string name="rutin_judul">Belian tetap</string>
+    <plurals name="rutin_baris">
+        <item quantity="other">%1$d bahan yang selalu dibeli</item>
+    </plurals>
+    <string name="rutin_ket">Buang tanda pada yang tidak dibeli, kemudian sesuaikan kuantitinya.</string>
+    <string name="rutin_harga">Menggunakan harga belian terakhir. Kalau ada yang berubah, betulkan daripada senarai di tab Catat.</string>
+    <string name="rutin_lewati">Tidak dibeli kali ini</string>
+    <string name="rutin_kurang">Tanda sekurang-kurangnya satu</string>
+    <string name="rutin_keluarkan">Keluarkan %1$s daripada belian tetap</string>
+    <string name="rutin_dikeluarkan">%1$s dikeluarkan daripada belian tetap</string>
+    <string name="rutin_ikut">Tambah ke belian tetap</string>
+    <string name="rutin_ikut_ket">Lain kali cuma perlu tanda</string>
+    <string name="tanggal_judul">Tarikh</string>
+    <string name="tanggal_lain">Tarikh lain</string>
+    <string name="belanja_bahan">Bahan</string>
+    <string name="belanja_jumlah">Bilangan pek</string>
+    <string name="belanja_total">Jumlah pada resit</string>
+    <string name="belanja_total_contoh">Contoh: %1$s</string>
+    <string name="harga_per">%1$s per %2$s</string>
+    <string name="harga_naik">Naik %1$d%% berbanding belian terakhir, %2$s per %3$s.</string>
+    <string name="harga_jauh">Jauh daripada belian terakhir, %1$s per %2$s.</string>
+    <string name="harga_kecil">Jumlahnya kecil sangat. Tertinggal sifar?</string>
+    <string name="harga_usul">Maksud anda %1$s?</string>
+
+    <string name="kurang_bahan">Pilih bahannya dulu</string>
+    <string name="kurang_nama">Tulis namanya dulu</string>
+    <string name="kurang_satuan">Pilih unitnya dulu</string>
+    <string name="kurang_jumlah">Isi kuantitinya dulu, contoh: 1.5</string>
+    <string name="kurang_total">Isi jumlah pada resit dulu</string>
+
+    <!-- Menu dan resipi -->
+    <string name="umum_tutup">Tutup</string>
+    <string name="kelompok_kopi">Kopi</string>
+    <string name="kelompok_non_kopi">Bukan kopi</string>
+    <string name="kelompok_makanan">Makanan</string>
+    <string name="kelompok_camilan">Snek</string>
+
+    <string name="menu_ket">Resipi, kos, harga jualan</string>
+    <string name="menu_judul">%1$s · harga jualan dan kos sehidangan</string>
+    <string name="menu_contoh">Ini menu contoh. Ubah mengikut menu anda, atau padam dan isi sendiri.</string>
+    <string name="menu_hapus_contoh">Padam menu contoh</string>
+    <string name="menu_contoh_dihapus">Menu contoh dipadam</string>
+    <string name="menu_baris_modal">kos %1$s</string>
+    <string name="menu_baris_persen">kos %1$s (%2$d%%)</string>
+    <string name="menu_tanpa_resep">Belum ada resipi</string>
+    <string name="menu_tanpa_harga">Harga belum diisi</string>
+    <string name="menu_harga_kurang">Harga bahan belum lengkap</string>
+    <string name="menu_harga_kurang_isi">Kosnya muncul selepas harga ini diisi: %1$s.</string>
+    <string name="menu_kosong">Belum ada menu di sini</string>
+    <string name="menu_kosong_ket">Mulakan dengan satu menu yang paling laris.</string>
+    <string name="menu_tidak_ketemu">Tiada nama itu dalam senarai</string>
+    <string name="menu_cari">Cari menu</string>
+    <string name="menu_tambah">Tambah menu</string>
+    <string name="menu_nama">Nama menu</string>
+    <string name="menu_nama_contoh">Contoh: kopi ais susu</string>
+    <string name="menu_nama_dipakai">Menu itu sudah ada</string>
+    <string name="menu_kelompok">Kategori</string>
+    <string name="menu_harga_jual">Harga jualan, tanpa cukai</string>
+    <string name="menu_harga_contoh">Contoh: %1$s</string>
+    <string name="menu_menyusul">Boleh diisi kemudian</string>
+    <string name="menu_modal">Kos sehidangan</string>
+    <string name="menu_modal_porsi">Kos sehidangan %1$s</string>
+    <string name="menu_untung">Untung %1$s sehidangan. Kos %2$d%% daripada harga jualan.</string>
+    <string name="menu_rugi">Rugi %1$s sehidangan. Kos %2$d%% daripada harga jualan.</string>
+    <string name="menu_ubah_nama">Ubah nama</string>
+    <string name="menu_hapus">Padam menu</string>
+    <string name="menu_isi_resep">Isi resipi</string>
+    <string name="menu_ubah_resep">Ubah resipi</string>
+    <string name="menu_dihapus">%1$s dipadam</string>
+    <string name="menu_diperbarui">%1$s dikemas kini</string>
+    <string name="menu_harga_jadi">Harga %1$s kini %2$s</string>
+    <string name="menu_harga_kosong">Harga jualan dikosongkan</string>
+
+    <string name="resep_judul">Resipi satu hidangan</string>
+    <string name="resep_ket">Isi bahan yang paling mahal dulu. Kalau belum tahu sukatannya, boleh kosongkan.</string>
+    <string name="resep_kosong">Belum ada bahan</string>
+    <string name="resep_kosong_ket">Tambah satu bahan utamanya dulu.</string>
+    <string name="resep_tambah">Tambah bahan</string>
+    <string name="resep_hapus">Buang daripada resipi</string>
+    <string name="resep_hapus_bahan">Buang %1$s daripada resipi</string>
+    <string name="resep_dihapus">%1$s dibuang daripada resipi</string>
+    <string name="resep_isi_harga">Isi harga beliannya</string>
+    <string name="resep_ubah_harga">Ubah harga atau buang daripada resipi</string>
+    <string name="resep_takaran">Sukatan %1$s dalam %2$s</string>
+    <string name="resep_kurangi">Kurangkan %1$s</string>
+    <string name="resep_tambahkan">Tambah %1$s</string>
+    <string name="resep_es">Ais tidak dikira; masuk dalam kos lain-lain.</string>
+    <plurals name="resep_harga_kurang">
+        <item quantity="other">Harga %1$d bahan belum diisi</item>
+    </plurals>
+    <string name="resep_belum_diisi">Belum ada sukatan</string>
+    <string name="resep_simpan">Simpan resipi</string>
+    <string name="resep_nanti">Isi kemudian</string>
+    <string name="resep_tersimpan">Resipi %1$s disimpan</string>
+    <string name="resep_judul_banyak">Resipi sekali buat</string>
+    <string name="resep_satu_porsi">Satu hidangan</string>
+    <string name="resep_sekali_buat">Sekali buat</string>
+    <string name="resep_banyak_buka">Buat banyak sekali gus</string>
+    <string name="resep_hasil">Sekali buat dapat berapa hidangan?</string>
+    <string name="resep_hasil_contoh">Contoh: 40</string>
+    <string name="resep_hasil_ket">Kalau hasilnya berubah-ubah, guna yang paling kerap.</string>
+    <string name="resep_hasil_kurang">Isi dulu, sekali buat dapat berapa hidangan</string>
+    <string name="resep_per_porsi">%1$s sehidangan</string>
+    <string name="buatan_buka">Dibuat sendiri? Isi resipinya</string>
+    <string name="buatan_judul">Resipi sekali masak</string>
+    <string name="buatan_ket">Tulis bahan untuk sekali masak. Harganya dikira dari sini, jadi anda tidak perlu mengisinya.</string>
+    <string name="buatan_hasil">Sekali masak dapat berapa %1$s?</string>
+    <string name="buatan_hasil_contoh">Contoh: 900</string>
+    <string name="buatan_hasil_ket">Timbang atau sukat sekali selepas siap, kerana beratnya boleh berubah semasa dimasak.</string>
+    <string name="buatan_hasil_kurang">Isi dulu, sekali masak dapat berapa %1$s</string>
+    <string name="buatan_modal">Kosnya %1$s</string>
+    <string name="buatan_harga">Buatan sendiri, %1$s</string>
+    <string name="buatan_lengkapi">Buatan sendiri, resipinya belum lengkap</string>
+    <string name="buatan_tanpa_harga">Buatan sendiri, harga bahannya belum lengkap</string>
+    <string name="buatan_jadi">Buatan sendiri. Sekali masak dapat %1$s.</string>
+    <string name="buatan_ubah">Ubah resipinya</string>
+    <string name="buatan_sekali">Kos sekali masak</string>
+    <string name="buatan_per">Kos per %1$s</string>
+    <string name="buatan_dibeli">Sebenarnya dibeli</string>
+    <string name="buatan_jadi_dibeli">%1$s kini dikira sebagai bahan yang dibeli</string>
+    <string name="sendok_buka">Sukatan sudu</string>
+    <string name="sendok_judul">Kira sukatan sudu</string>
+    <string name="sendok_ket">Letak bekas di atas penimbang, set kepada 0, kemudian masukkan beberapa sudu sekali gus supaya hasilnya lebih sekata.</string>
+    <string name="sendok_bahan">Untuk bahan apa?</string>
+    <string name="sendok_alat">Disukat dengan apa?</string>
+    <string name="sendok_banyak">Berapa %1$s</string>
+    <string name="sendok_banyak_contoh">Contoh: 5</string>
+    <string name="sendok_berat_semua">Jumlah berat, gram</string>
+    <string name="sendok_isi_semua">Jumlah isi padu, ml</string>
+    <string name="sendok_berat_contoh">Contoh: 60</string>
+    <string name="sendok_satu">Satu %1$s = %2$s</string>
+    <string name="sendok_ulang">Timbang semula</string>
+    <string name="sendok_pakai_porsi">Satu hidangan guna berapa %1$s?</string>
+    <string name="sendok_pakai_banyak">Sekali buat guna berapa %1$s?</string>
+    <string name="sendok_pakai">Guna %1$s</string>
+    <string name="sendok_pakai_saja">Guna</string>
+    <string name="sendok_jadi">Sukatan %1$s kini %2$s</string>
+    <string name="sendok_kurang_alat">Pilih alat sukatnya dulu</string>
+    <string name="sendok_kurang_berat">Isi bilangan dan hasil timbangnya dulu</string>
+    <string name="sendok_kurang_pakai">Isi berapa yang digunakan dulu</string>
+    <string name="bersih_buka">Ada yang terbuang semasa dikupas?</string>
+    <string name="bersih_judul">Timbang sekali</string>
+    <string name="bersih_ket">Timbang sebelum dan selepas dikupas atau dibersihkan. Sukatan dalam resipi kemudian bermaksud yang sudah dibersihkan.</string>
+    <string name="bersih_sebelum">Sebelum, gram</string>
+    <string name="bersih_sebelum_contoh">Contoh: 1,000</string>
+    <string name="bersih_sesudah">Selepas, gram</string>
+    <string name="bersih_sesudah_contoh">Contoh: 850</string>
+    <string name="bersih_hasil">Boleh digunakan %1$d%%</string>
+    <string name="bersih_ada">Boleh digunakan %1$d%%. Sukatan dalam resipi untuk yang sudah dibersihkan.</string>
+    <string name="bersih_pendek">boleh guna %1$d%%</string>
+    <string name="bersih_hapus">Semuanya digunakan</string>
+    <string name="satuan_lain">Unit lain</string>
+    <string name="satuan_nama">Nama unit</string>
+    <string name="satuan_contoh">Contoh: jerikan</string>
+
+    <string name="bahan_cari">Cari bahan</string>
+    <string name="bahan_nama">Nama bahan</string>
+    <string name="bahan_nama_contoh">Contoh: susu tepung</string>
+    <string name="bahan_tersedia">Pernah digunakan, ketik untuk menambah</string>
+    <string name="bahan_takar">Disukat dalam</string>
+    <string name="bahan_pilih">Pilih bahan atau tulis namanya</string>
+    <string name="bahan_sudah_ada">Bahan itu sudah ada dalam resipi ini</string>
+    <string name="bahan_harga_ket">Harga ini digunakan dalam semua resipi</string>
+    <string name="bahan_harga">Harga belian</string>
+    <string name="bahan_harga_contoh">Contoh: %1$s</string>
+    <string name="bahan_kemasan">Harga itu untuk satu</string>
+    <string name="bahan_isi">Isi satu %1$s, dalam %2$s</string>
+    <string name="bahan_isi_contoh">Contoh: 1,000</string>
+    <string name="bahan_harga_jadi">Harga %1$s kini %2$s per %3$s</string>
+
+    <string name="kurang_harga">Isi harganya dulu</string>
+    <string name="kurang_harga_angka">Harganya tidak boleh 0</string>
+    <string name="kurang_isi">Isi kandungan peknya dulu, dengan angka</string>
+    <string name="kurang_satuan_nama">Tulis nama unitnya dulu</string>
+    <string name="kurang_timbang">Semak beratnya: selepas tidak boleh lebih daripada sebelum</string>
+    <string name="kurang_satuan_isi">Pilih unit kandungannya dulu</string>
+
+    <!-- Catat jualan -->
+    <string name="jual_judul">Catat jualan</string>
+    <string name="jual_judul_ket">Bilangan hidangan setiap menu</string>
+    <plurals name="jual_lanjutkan">
+        <item quantity="other">Sambung, %1$d menu sudah diisi</item>
+    </plurals>
+    <string name="jual_bilah">Jualan</string>
+    <string name="jual_tanya">Berapa yang terjual?</string>
+    <string name="jual_ket">Cukup menu yang anda tahu bilangannya. Kalau tidak pasti, lebih baik kosongkan daripada meneka.</string>
+    <string name="jual_kemarin">Semalam</string>
+    <string name="jual_seminggu">Jumlah seminggu</string>
+    <string name="jual_untuk">Untuk %1$s</string>
+    <string name="jual_sudah_ada">%1$s sudah dicatat %2$s hidangan. Semasa menyimpan, anda boleh menggantikan atau menambahnya.</string>
+    <string name="jual_sebagian_ada">Sebahagian tarikhnya sudah dicatat: %1$s</string>
+    <string name="jual_terjual">Terjual %1$s</string>
+    <string name="jual_isi_bulat">Isi dengan nombor bulat, contoh: 12</string>
+    <string name="jual_banyak_sekali">%1$s hidangan untuk satu menu, betulkah?</string>
+    <string name="jual_kurang_isi">Isi bilangan satu menu dulu</string>
+    <string name="jual_kurang_angka">Betulkan bilangan %1$s dulu</string>
+    <plurals name="jual_porsi">
+        <item quantity="other">%1$s hidangan</item>
+    </plurals>
+    <string name="jual_porsi_nilai">%1$s hidangan, sekitar %2$s tanpa cukai</string>
+    <plurals name="jual_menu">
+        <item quantity="other">%1$d menu</item>
+    </plurals>
+    <string name="jual_kosongkan">Kosongkan semua</string>
+    <string name="jual_dikosongkan">Semua angka dikosongkan</string>
+    <string name="jual_tanpa_menu">Belum ada menu</string>
+    <string name="jual_tanpa_menu_ket">Tambah menu paling laris anda dulu.</string>
+    <string name="jual_ubah_judul">Jualan %1$s</string>
+    <string name="jual_ubah">Ubah angkanya</string>
+    <string name="jual_lihat">Lihat isinya</string>
+    <string name="jual_bentrok_judul">%1$s sudah dicatat</string>
+    <string name="jual_bentrok_judul_sebagian">Sebahagian tarikhnya sudah dicatat</string>
+    <string name="jual_bentrok_sama">Yang disimpan %1$s hidangan. Yang baharu %2$s hidangan.</string>
+    <string name="jual_bentrok_sebagian">Catatan ini akan diganti supaya tarikh yang sama tidak dikira dua kali.</string>
+    <string name="jual_ganti">Gantikan yang lama</string>
+    <string name="jual_tambahkan">Tambah pada yang lama</string>
+    <string name="jual_tersimpan">Jualan %1$s disimpan, %2$s hidangan</string>
+    <plurals name="jual_tertunda">
+        <item quantity="other">%1$d menu diisi, belum disimpan. Sambung bila-bila masa.</item>
+    </plurals>
+    <string name="jual_dihapus">Jualan %1$s dipadam</string>
+
+    <!-- Umum -->
+    <string name="umum_tambah">Tambah</string>
+    <string name="umum_cari">Cari</string>
+    <string name="umum_cari_contoh">Taip sebahagian namanya</string>
+    <string name="umum_masih_ada">Masih ada %1$d lagi. Taip namanya untuk mencari.</string>
+    <plurals name="umum_bahan">
+        <item quantity="other">%1$d bahan</item>
+    </plurals>
+    <string name="umum_kembali">Kembali</string>
+    <string name="umum_lanjut">Teruskan</string>
+    <string name="umum_simpan">Simpan</string>
+    <string name="umum_batal">Batal</string>
+    <string name="umum_coba_lagi">Cuba lagi</string>
+    <string name="umum_selesai">Selesai</string>
+    <string name="umum_urungkan">Buat asal</string>
+    <string name="umum_aktif">Hidup</string>
+    <string name="umum_nonaktif">Mati</string>
+    <string name="umum_terbuka">Dikembangkan</string>
+    <string name="umum_tertutup">Dikuncupkan</string>
+
+    <!-- Laporan Menu -->
+    <string name="rapor_judul">Laporan Menu</string>
+    <string name="rapor_ket">harga jualan tanpa cukai</string>
+    <string name="rapor_buka">Buka Laporan Menu</string>
+    <string name="rapor_ajakan">Menu mana yang laris dan mana yang paling untung. Muncul apabila sekurang-kurangnya 3 menu ada jualan, resipi dan harga jualan.</string>
+    <string name="rapor_andalan">Bintang</string>
+    <string name="rapor_laris">Laris, untung nipis</string>
+    <string name="rapor_untung">Untung besar, kurang laku</string>
+    <string name="rapor_kurang">Kurang laku, untung kecil</string>
+    <string name="rapor_laris_pendek">Laris</string>
+    <string name="rapor_untung_pendek">Untung besar</string>
+    <string name="rapor_kurang_pendek">Kurang laku</string>
+    <string name="rapor_nyaris_andalan">hampir Bintang</string>
+    <string name="rapor_nyaris_laris">hampir laris</string>
+    <string name="rapor_nyaris_untung">hampir untung besar</string>
+    <string name="rapor_rawan">mungkin turun</string>
+    <string name="rapor_masih_rugi">masih rugi</string>
+    <string name="rapor_belum_untung">belum untung</string>
+    <string name="rapor_baris">%1$s terjual, untung %2$s sehidangan</string>
+    <string name="rapor_baris_rugi">%1$s terjual, rugi %2$s sehidangan</string>
+    <string name="rapor_sebutan">%1$s, %2$s, %3$s terjual</string>
+    <string name="rapor_lagi">+%1$d lagi</string>
+    <plurals name="rapor_lagi_sebutan">
+        <item quantity="other">%1$d menu lagi, lihat dalam senarai</item>
+    </plurals>
+    <string name="rapor_lihat_semua">Lihat semua %1$d menu</string>
+    <string name="rapor_semua">Semua menu</string>
+    <string name="rapor_ukuran">Makin besar buihnya, makin banyak untungnya.</string>
+    <string name="rapor_hentikan">Hentikan gerakan</string>
+    <string name="rapor_gerakkan">Gerakkan</string>
+    <string name="rapor_cara">Cara membaca</string>
+    <string name="rapor_kaki">Dibandingkan dengan menu %1$s lain dalam tempoh ini, bukan dengan semua menu.</string>
+    <string name="rapor_tanpa_catatan">Tidak dimasukkan kerana jualannya belum pernah dicatat dalam tempoh ini: %1$s.</string>
+    <string name="rapor_contoh">Sebahagian resipi masih contoh. Sesuaikan sukatannya supaya untungnya tepat.</string>
+    <string name="rapor_resep_diganti">Resipi ditukar: %1$s. Untungnya dikira dengan resipi yang sekarang.</string>
+    <string name="rapor_dibagi">Sebahagian jualan dicatat sebagai jumlah beberapa hari, jadi dibahagi sama rata mengikut hari (anggaran).</string>
+    <string name="rapor_kalimat_rugi">%1$s masih rugi %2$s sehidangan.</string>
+    <string name="rapor_kalimat_laris">%1$s laris, tetapi untung sehidangannya di bawah purata.</string>
+    <string name="rapor_kalimat_untung">%1$s untungnya besar, tetapi kurang laku.</string>
+    <string name="rapor_kalimat_andalan">%1$s paling banyak menyumbang untung.</string>
+    <string name="rapor_nol">Belum ada jualan</string>
+    <string name="rapor_nol_isi">Catat berapa hidangan terjual bagi setiap menu. Selepas 14 hari berniaga, nampaklah mana yang Bintang dan mana yang kurang laku.</string>
+    <string name="rapor_nol_kelompok">Belum ada menu %1$s yang terjual</string>
+    <string name="rapor_nol_kelompok_isi">Belum ada angka jualan dalam tempoh ini. Pilih tempoh atau kategori lain, atau catat jualannya.</string>
+    <string name="rapor_tanpa_menu">Belum ada menu %1$s</string>
+    <string name="rapor_tanpa_menu_isi">Tambah menunya dulu, lengkap dengan resipi dan harga jualan.</string>
+    <plurals name="rapor_belum_lengkap">
+        <item quantity="other">Lengkapkan %1$d menu dulu</item>
+    </plurals>
+    <string name="rapor_belum_lengkap_isi">Kalau ada yang belum lengkap, purata kategorinya turut tersasar.</string>
+    <string name="rapor_sedikit">Belum cukup untuk dibandingkan</string>
+    <string name="rapor_sedikit_isi">Menu boleh dibandingkan selepas ada 3 yang terjual.</string>
+    <string name="rapor_harga">Harganya berubah dalam tempoh ini</string>
+    <string name="rapor_harga_isi">Harga %1$s bertukar, jadi untungnya dipuratakan. Perbandingannya muncul semula selepas %2$d hari berniaga dengan harga yang sama.</string>
+    <plurals name="rapor_pendek">
+        <item quantity="other">Baru %1$d hari berniaga</item>
+    </plurals>
+    <string name="rapor_pendek_isi">Mana yang Bintang dan mana yang kurang laku hanya nampak mulai %1$d hari berniaga, supaya dua hujung minggu turut dikira. Jumlah terjual dan untungnya sudah ada di bawah.</string>
+    <string name="rapor_sama">Belum ada beza yang jelas</string>
+    <string name="rapor_sama_isi">Semua menu sama laris dan sama untungnya.</string>
+    <string name="cara_ukuran">Saiz buih</string>
+    <string name="cara_ukuran_isi">Makin besar, makin banyak jumlah untungnya. Yang paling kecil dibesarkan sedikit supaya namanya boleh dibaca. Kedudukan dan gerakannya tiada makna.</string>
+    <string name="cara_laku">Laku</string>
+    <string name="cara_laku_isi">Hidangannya sekurang-kurangnya 70%% daripada bahagian sama rata setiap menu. Untuk %1$d menu, hadnya %2$s daripada semua hidangan, sekitar %3$s hidangan.</string>
+    <string name="cara_untung">Untung besar</string>
+    <string name="cara_untung_isi">Untung sehidangannya sekurang-kurangnya sama dengan purata kategori, %1$s. Untung kecil tidak bermakna rugi.</string>
+    <string name="cara_tipis">Hampir dan mungkin turun</string>
+    <string name="cara_tipis_isi">Angkanya sangat dekat dengan had. “Hampir Bintang” bermaksud sedikit lagi naik, “mungkin turun” bermaksud kurang sedikit sahaja sudah turun.</string>
+    <string name="cara_belum">Yang belum dikira</string>
+    <string name="cara_belum_isi">Komisen aplikasi penghantaran, promosi dan gaji belum ditolak daripada untungnya. Kosnya menggunakan resipi dan harga bahan yang sekarang.</string>
+
+    <!-- Simulasi harga -->
+    <string name="simulasi_terjual">%1$s terjual, %2$s</string>
+    <string name="simulasi_ket">%1$s. %2$s</string>
+    <string name="antar_judul">Aplikasi penghantaran</string>
+    <string name="antar_ket">Supaya untung dikira selepas ditolak komisen aplikasi. Angkanya ada dalam laporan peniaga di aplikasi itu.</string>
+    <string name="antar_kosong">Belum diisi. Untung dikira daripada harga jualan penuh.</string>
+    <string name="antar_isi">%1$s pesanan, komisen %2$s</string>
+    <string name="antar_bagian">Daripada 100 pesanan, berapa yang masuk melalui aplikasi?</string>
+    <string name="antar_bagian_contoh">Anggaran pun boleh</string>
+    <string name="antar_potongan">Komisen aplikasi, dalam peratus</string>
+    <string name="antar_potongan_contoh">Lihat laporan peniaga anda</string>
+    <string name="antar_naik">Harga dalam aplikasi lebih mahal berapa peratus?</string>
+    <string name="antar_naik_contoh">Kosongkan kalau sama</string>
+    <string name="antar_rata">Dikira sama rata untuk semua menu, jadi hasilnya anggaran.</string>
+    <string name="antar_hasil">Daripada harga jualan %1$s, purata yang anda terima %2$s (anggaran)</string>
+    <string name="antar_hapus">Tidak berniaga melalui aplikasi</string>
+    <string name="antar_tersimpan">Komisen penghantaran disimpan</string>
+    <string name="antar_dihapus">Komisen penghantaran dipadam</string>
+    <string name="antar_kurang_bagian">Isi berapa pesanan yang masuk melalui aplikasi</string>
+    <string name="antar_salah_bagian">Pesanan melalui aplikasi mesti antara 1 dan 100</string>
+    <string name="antar_kurang_potongan">Isi komisen aplikasinya</string>
+    <string name="antar_salah_potongan">Komisennya mesti di bawah 100 peratus</string>
+    <string name="antar_salah_naik">Beza harganya tidak dapat dibaca. Tulis angkanya sahaja.</string>
+    <string name="promo_judul">Promosi</string>
+    <string name="promo_catat">Catat promosi</string>
+    <string name="promo_ubah">Ubah promosi</string>
+    <string name="promo_porsi">Berapa hidangan terjual dengan harga promosi?</string>
+    <string name="promo_porsi_contoh">Daripada %1$s hidangan yang terjual</string>
+    <string name="promo_harga">Harga promosi sehidangan</string>
+    <string name="promo_ket">Isi hanya kalau jualannya dicatat dengan harga biasa. Kalau harga dalam laporan POS sudah harga promosi, tidak perlu diisi lagi.</string>
+    <string name="promo_hasil">Harga puratanya menjadi %1$s</string>
+    <string name="promo_kurang_porsi">Isi bilangan hidangannya dulu</string>
+    <string name="promo_kurang_harga">Isi harga promosinya dulu</string>
+    <string name="promo_lebih">Yang terjual hanya %1$s hidangan</string>
+    <string name="promo_hapus">Tiada promosi</string>
+    <string name="promo_tersimpan">Promosi disimpan</string>
+    <string name="promo_dihapus">Promosi dipadam</string>
+    <string name="menu_pindah">Laporan Menu membandingkan menu dalam kategori yang sama. Kalau dipindahkan dari %1$s ke %2$s, hasil menu lain dalam kedua-dua kategori mungkin turut berubah.</string>
+    <string name="simulasi_bersih">Harga yang anda terima</string>
+    <string name="simulasi_bersih_ket">Daripada harga jualan %1$s, selepas promosi dan komisen aplikasi</string>
+    <string name="simulasi_untung">Untung sehidangan</string>
+    <string name="simulasi_rugi">Rugi sehidangan</string>
+    <string name="simulasi_rata">Purata kategori %1$s</string>
+    <string name="simulasi_rasio">Menu ini %1$d%% daripada purata</string>
+    <string name="simulasi_perlu">Kenaikan supaya setara dengan purata</string>
+    <string name="simulasi_harga_beda">Harganya sekarang %1$s. Dalam tempoh ini masih %2$s.</string>
+    <string name="simulasi_arah">Yang biasa dicuba</string>
+    <string name="simulasi_arah_andalan">Jaga sukatan dan mutunya, cadangkan dulu kepada pelanggan, kemudian cuba naikkan harga sedikit.</string>
+    <string name="simulasi_arah_laris">Naikkan harga sedikit demi sedikit, atau kurangkan kos bahannya.</string>
+    <string name="simulasi_arah_jauh">Semak sukatan dan kos bahannya dulu. Untungnya jauh di bawah purata, jadi sukar dikejar dengan harga sahaja.</string>
+    <string name="simulasi_arah_untung">Tonjolkan dalam senarai menu, cadangkan kepada pelanggan, atau turunkan harganya sedikit.</string>
+    <string name="simulasi_arah_kurang">Ganti dengan menu yang serupa, atau gugurkan kalau bahannya tidak digunakan menu lain.</string>
+    <string name="simulasi_harga">Simulasi naik harga</string>
+    <string name="simulasi_ketik">Atau taip harga jualan baharunya</string>
+    <string name="simulasi_harga_baru">Harga jualan baharu</string>
+    <string name="simulasi_aman">Jualan minimum supaya untung kekal</string>
+    <string name="simulasi_aman_naik">Selagi masih terjual sekurang-kurangnya %1$s hidangan (sekarang %2$s) dalam masa yang sama, jumlah untung menu ini tidak turun.</string>
+    <string name="simulasi_aman_turun">Perlu terjual sekurang-kurangnya %1$s hidangan (sekarang %2$s) dalam masa yang sama supaya jumlah untung menu ini tidak turun.</string>
+    <string name="simulasi_masih_rugi">Setiap hidangan masih rugi %1$s. Makin laris, makin besar ruginya.</string>
+    <string name="simulasi_balik_modal">Cukup-cukup pulang modal, belum ada untung.</string>
+    <string name="simulasi_mulai_untung">Dengan harga ini, setiap hidangan mula untung %1$s.</string>
+    <string name="simulasi_catatan">Ini kiraan, bukan nasihat. Tiada formula yang boleh meneka berapa ramai pembeli yang kekal selepas harga naik. Cuba 2 minggu, kemudian lihat Laporan Menu seterusnya.</string>
+
+    <!-- Tempoh -->
+    <string name="rentang_judul">Tempoh</string>
+    <string name="rentang_data">Jualan dicatat untuk %1$s.</string>
+    <plurals name="rentang_hari">
+        <item quantity="other">%1$d hari berniaga</item>
+    </plurals>
+    <plurals name="rentang_nama">
+        <item quantity="other">Tempoh %1$s, %2$d hari berniaga</item>
+    </plurals>
+    <string name="rentang_ubah">Ubah tempoh</string>
+    <string name="rentang_sebelumnya">Tempoh sebelumnya</string>
+    <string name="rentang_berikutnya">Tempoh seterusnya</string>
+    <string name="rentang_terakhir">%1$d hari berniaga terakhir</string>
+    <string name="rentang_bulan_ini">Bulan ini</string>
+    <string name="rentang_bulan_lalu">Bulan lepas</string>
+    <string name="rentang_sendiri">Pilih tarikh sendiri</string>
+    <string name="rentang_kalender">Pilih tarikh</string>
+    <string name="rentang_kalender_ket">Ketik tarikh mula, kemudian tarikh akhir.</string>
+    <string name="rentang_tampilkan">Paparkan</string>
+    <string name="rentang_bulan_mundur">Bulan sebelumnya</string>
+    <string name="rentang_bulan_maju">Bulan seterusnya</string>
+    <string name="rentang_mulai">Dari %1$s</string>
+    <plurals name="rentang_ringkas">
+        <item quantity="other">%1$s, %2$d hari berniaga</item>
+    </plurals>
+    <string name="rentang_ketuk_akhir">Sekarang ketik tarikh akhirnya.</string>
+    <string name="rentang_pendek">Jumlah terjual dan untungnya tetap dipaparkan. Perbandingan antara menu muncul mulai %1$d hari berniaga.</string>
+
+    <!-- Persediaan awal -->
+    <string name="jenis_kopi">Kedai kopi</string>
+    <string name="jenis_kopi_isi">Kopi susu, latte, bukan kopi</string>
+    <string name="jenis_kafe">Kafe dan makanan</string>
+    <string name="jenis_kafe_isi">Minuman dan makanan ringan</string>
+    <string name="jenis_resto">Kedai makan atau restoran</string>
+    <string name="jenis_resto_isi">Nasi, lauk, ayam ikut ketul</string>
+    <string name="jenis_bakeri">Bakeri</string>
+    <string name="jenis_bakeri_isi">Roti dan kek</string>
+    <string name="jenis_lain">Jenis lain</string>
+    <string name="jenis_lain_isi">Tiada dalam senarai? Tulis sendiri</string>
+
+    <string name="setup_nanti">Nanti</string>
+    <string name="setup_langkah">Langkah %1$d daripada %2$d</string>
+    <string name="setup_tersimpan">Disimpan. Sambung bila-bila masa di tab Utama.</string>
+    <string name="setup_jenis">Bisnes anda jenis apa?</string>
+    <string name="setup_jenis_ket">Supaya Kloply boleh sediakan menu contoh yang sesuai. Jangan risau, semuanya boleh diubah nanti.</string>
+    <string name="setup_jenis_lain">Jenis bisnes anda</string>
+    <string name="setup_jenis_lain_contoh">Contoh: kedai teh, jus buah, gerai burger</string>
+    <string name="setup_jenis_lain_ket">Menunya bermula kosong. Anda tambah menu dan bahan sendiri.</string>
+    <string name="setup_boleh_nanti">Nama dan masa di bawah ini boleh diisi nanti.</string>
+    <string name="setup_nama">Nama bisnes</string>
+    <string name="setup_nama_contoh">Contoh: Kedai Teduh</string>
+    <string name="setup_jam">Masa kira stok, biasanya selepas tutup</string>
+    <string name="setup_jam_pilih">Pilih masa</string>
+    <string name="setup_jam_ket">Mengikut waktu telefon ini, %1$s. Buka 24 jam? Pilih waktu yang paling lengang.</string>
+    <string name="setup_jam_dini">Jualan sebelum %1$s dikira untuk hari sebelumnya.</string>
+    <string name="setup_jam_judul">Masa kira stok</string>
+    <string name="setup_jam_sheet">Pilih masa yang boleh anda tepati setiap kali mengira.</string>
+    <string name="setup_kurang_jenis">Pilih jenis bisnes anda dulu</string>
+    <string name="setup_kurang_jenis_lain">Tulis jenis bisnes anda dulu</string>
+    <string name="setup_kurang_nama">Isi nama bisnes anda dulu</string>
+    <string name="setup_kurang_hari">Pilih jualan hari apa dulu</string>
+    <string name="setup_belum_dicatat">Belum pernah dicatat</string>
+    <string name="setup_belum_dicatat_ket">Tidak mengapa. Selepas persediaan ini, tulis jumlah yang terjual setiap hari di tab Catat.</string>
+    <string name="setup_resep">Resipi %1$s</string>
+    <string name="setup_resep_pertama">Resipi menu pertama anda</string>
+    <string name="setup_resep_perkiraan">Ini sukatan contoh, masih anggaran. Sesuaikan dengan cara anda.</string>
+    <string name="setup_ganti_menu">Tukar menu</string>
+    <string name="setup_ganti_judul">Resipi menu apa dulu?</string>
+    <string name="setup_ganti_ket">Pilih yang sukatannya paling anda ingat.</string>
+    <string name="setup_lewati">Langkau dulu</string>
+    <string name="setup_harga">Berapa harga belian anda?</string>
+    <string name="setup_harga_ket">Tulis seperti pada resit. Belum ingat? Kosongkan sahaja, hasilnya dipaparkan dalam kuantiti bahan dulu.</string>
+    <string name="setup_harga_satu">Harga satu %1$s</string>
+    <string name="setup_harga_isi">Harga satu %1$s, isi %2$s</string>
+    <string name="setup_harga_contoh">Contoh: %1$s</string>
+    <string name="setup_harga_kosong">Belum diisi</string>
+    <string name="setup_kemasan_lain">Saya beli pek lain</string>
+    <string name="setup_lihat_hasil">Lihat hasil</string>
+    <string name="roda_jam">Jam</string>
+    <string name="roda_menit">Minit</string>
+
+    <string name="hasil_jual">Jualan %1$s</string>
+    <string name="hasil_resep">Resipi anda disimpan</string>
+    <string name="hasil_siap">Sedia untuk mula mengira</string>
+    <string name="hasil_seharusnya">%1$s sepatutnya menggunakan %2$s.</string>
+    <string name="hasil_dan">" dan "</string>
+    <string name="hasil_dari">Daripada %1$s hidangan terjual</string>
+    <string name="hasil_dari_perkiraan">Daripada %1$s hidangan terjual. Sukatannya masih anggaran.</string>
+    <plurals name="hasil_tercatat">
+        <item quantity="other">%1$s hidangan daripada %2$d menu sudah dicatat.</item>
+    </plurals>
+    <string name="hasil_isi_resep">Isi sukatan satu menu supaya Kloply boleh mengira bahan yang sepatutnya digunakan.</string>
+    <string name="hasil_tanpa_jual">Kiraan pertama anda menjadi stok awal.</string>
+
+    <!-- Memasukkan jualan daripada fail POS, gambar atau catatan -->
+    <string name="impor_dari_file">Daripada fail POS</string>
+    <string name="impor_dari_foto">Daripada gambar</string>
+    <string name="impor_dari_catatan">Tampal catatan WhatsApp</string>
+    <string name="impor_membaca">Membaca fail POS anda</string>
+    <string name="impor_membaca_catatan">Membaca catatan anda</string>
+    <string name="impor_membaca_foto">Membaca gambar anda</string>
+    <string name="impor_membaca_foto_ket">Dibaca pada telefon ini. Gambarnya tidak dihantar ke mana-mana.</string>
+    <string name="impor_foto_judul">Baca daripada gambar</string>
+    <string name="impor_foto_ket">Gambar laporan yang ada nama menu dan jumlah terjualnya.</string>
+    <string name="impor_foto_saran">Tangkapan skrin daripada aplikasi POS paling mudah dibaca. Kalau mengambil gambar skrin atau resit, ambil dari dekat, lurus dan terang.</string>
+    <string name="impor_foto_lain">Guna gambar lain</string>
+    <string name="impor_foto_banding">Bandingkan dulu dengan gambarnya. Angka dalam gambar mungkin tersalah baca.</string>
+    <string name="impor_foto_lihat">Lihat gambar</string>
+    <string name="impor_foto_laporan">Gambar laporan anda</string>
+    <string name="impor_foto_potongan">Bahagian gambar %1$s</string>
+    <string name="impor_samar">Semak angkanya</string>
+    <string name="impor_samar_ket">Angkanya kurang jelas dalam gambar. Bandingkan dengan bahagian gambar yang ditunjukkan.</string>
+    <string name="impor_samar_beres">Semua angka sudah disemak.</string>
+    <string name="impor_isi_angka">Isi angkanya</string>
+    <string name="impor_sudah_benar">Sudah betul</string>
+    <string name="impor_file_lain">Pilih fail lain</string>
+    <string name="impor_ketik">Taip jumlah setiap menu</string>
+    <string name="impor_betulkan">Betulkan</string>
+    <string name="impor_tempel_judul">Tampal catatan anda</string>
+    <string name="impor_tempel_ket">Salin mesej ringkasan jualan daripada WhatsApp, kemudian tampal di sini. Kloply mencari nama menu dan jumlahnya.</string>
+    <string name="impor_tempel_label">Catatan jualan</string>
+    <string name="impor_tempel_contoh">Contoh:\nkopi gula melaka 41\nlatte 18, americano 12</string>
+    <string name="impor_tempel_baca">Tampal dan baca</string>
+    <string name="impor_baca">Baca catatan</string>
+    <string name="impor_papan_kosong">Belum ada teks yang disalin</string>
+    <string name="impor_kolom_judul">Yang mana jumlah terjual?</string>
+    <string name="impor_kolom_ket">Laporan anda ada beberapa lajur angka. Pilih sekali sahaja, laporan seterusnya akan ikut.</string>
+    <string name="impor_kolom_ke">Lajur %1$d</string>
+    <string name="impor_ganti_kolom">Tukar lajur jumlah</string>
+    <string name="impor_cek_judul">Sudah betul?</string>
+    <plurals name="impor_terbaca">
+        <item quantity="other">%1$d nama menu dibaca. Ketik barisnya untuk membetulkan.</item>
+    </plurals>
+    <plurals name="impor_terbaca_tanggal">
+        <item quantity="other">%1$d nama menu dibaca untuk %2$s. Ketik barisnya untuk membetulkan.</item>
+    </plurals>
+    <string name="impor_beda_total">Jumlah dalam laporan %1$s hidangan, yang dibaca %2$s hidangan. Semak semula barisnya, ya.</string>
+    <string name="impor_kembali">%1$s hidangan dibatalkan atau wangnya dipulangkan. Sudah sempat dibuat?</string>
+    <string name="impor_belum_dibuat">Belum dibuat</string>
+    <string name="impor_sudah_dibuat">Sudah dibuat</string>
+    <string name="impor_belum_dibuat_ket">Bahannya tidak digunakan, jadi hidangannya ditolak daripada jumlah.</string>
+    <string name="impor_sudah_dibuat_ket">Bahannya sudah digunakan, jadi hidangannya tetap dikira.</string>
+    <string name="impor_perlu">Perlu dipadankan</string>
+    <plurals name="impor_perlu_ket">
+        <item quantity="other">%1$d nama belum ada dalam senarai menu anda. Yang belum dijawab tetap disimpan, tetapi belum dikira.</item>
+    </plurals>
+    <string name="impor_perlu_beres">Semua nama sudah dijawab.</string>
+    <plurals name="impor_semua_baru">
+        <item quantity="other">Jadikan %1$d nama ini menu baharu</item>
+    </plurals>
+    <string name="impor_cocok">Sudah padan</string>
+    <string name="impor_sisa">Tidak dikira</string>
+    <plurals name="impor_sisa_lagi">
+        <item quantity="other">dan %1$d baris lagi</item>
+    </plurals>
+    <string name="impor_ringkas">%1$s hidangan dikira</string>
+    <string name="impor_ringkas_tahan">%1$s hidangan dikira, %2$s menunggu dipadankan</string>
+    <string name="impor_ringkas_kosong">%1$s hidangan dikira, %2$d menu belum ada angka</string>
+    <string name="impor_kurang_isi">Belum ada hidangan yang boleh disimpan</string>
+    <string name="impor_kurang_tanggal">Pilih tarikh jualannya dulu</string>
+    <string name="impor_kurang_menu">Pilih salah satu dulu</string>
+    <string name="impor_tanggal">Jualan tarikh berapa?</string>
+    <string name="impor_tanggal_sisa">Sebahagian baris tiada tarikh. Untuk tarikh berapa?</string>
+    <string name="impor_tanggal_ket">Ketik satu tarikh. Untuk ringkasan beberapa hari, ketik juga tarikh akhirnya.</string>
+    <string name="impor_tanggal_satu">Ketik satu tarikh.</string>
+    <string name="impor_tanggal_akhir">Ketik tarikh akhir kalau ringkasannya beberapa hari</string>
+    <string name="impor_pakai_tanggal">Guna tarikh ini</string>
+    <string name="impor_masuk">Masuk ke %1$s</string>
+    <string name="impor_jadi_baru">Jadi menu baharu</string>
+    <string name="impor_diabaikan">Bukan menu, tidak dikira</string>
+    <string name="impor_mungkin">Mungkin %1$s?</string>
+    <string name="impor_asing">Belum ada dalam senarai menu</string>
+    <string name="impor_kurung">Ada catatan: %1$s</string>
+    <string name="impor_pilih_menu">Pilih menu</string>
+    <string name="impor_pilih_lain">Pilih yang lain</string>
+    <string name="impor_ya_cocok">Ya, padan</string>
+    <string name="impor_menu_baru">Menu baharu</string>
+    <string name="impor_menu_baru_ket">Namanya ditambah ke senarai menu</string>
+    <string name="impor_bukan_menu">Bukan menu</string>
+    <string name="impor_bukan_menu_ket">Tidak dikira dan tidak ditanya lagi</string>
+    <string name="impor_atau_menu">Atau masukkan ke menu sedia ada</string>
+    <string name="impor_jumlah">Jumlah terjual</string>
+    <string name="impor_di_laporan">%1$s hidangan dalam laporan</string>
+    <string name="impor_ragu_rupiah">%1$s dianggap nilai wang, bukan bilangan</string>
+    <string name="impor_ragu_besar">Angkanya besar. Ini hidangan atau nilai wang?</string>
+    <string name="impor_ragu_dua">Ada dua angka pada baris ini. Yang digunakan %1$s.</string>
+    <string name="impor_ragu_bulat">Tertulis %1$s, dibundarkan jadi %2$s</string>
+    <string name="impor_ragu_jumlah">Tertulis lebih daripada sekali, dijumlahkan jadi %1$s</string>
+    <string name="impor_ragu_samar">Angkanya kurang jelas</string>
+    <string name="impor_ragu_kosong">Angkanya tidak dapat dibaca</string>
+    <string name="impor_bentrok_ket">Catatan yang diganti akan dipadam supaya tarikh yang sama tidak dikira dua kali.</string>
+    <string name="impor_lewati">Langkau tarikh itu</string>
+    <string name="impor_tersimpan">Jualan %1$s disimpan, %2$s hidangan</string>
+    <string name="impor_tersimpan_tahan">Jualan %1$s disimpan. %2$s hidangan menunggu dipadankan.</string>
+    <string name="impor_belum_disimpan">Hasil bacaannya belum disimpan</string>
+    <string name="impor_tertinggal">Padankan nama menu</string>
+    <plurals name="impor_tertinggal_baris">
+        <item quantity="other">%1$d nama, %2$s hidangan belum dikira</item>
+    </plurals>
+    <string name="impor_tertinggal_ket">Jualannya sudah disimpan. Selepas dipadankan, dikira serta-merta.</string>
+    <plurals name="impor_nama_beres">
+        <item quantity="other">%1$d nama sudah dipadankan</item>
+    </plurals>
+    <plurals name="impor_banyak_hari">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <string name="impor_lihat_hari">Ketik satu tarikh untuk melihat atau mengubahnya.</string>
+
+    <!-- Baca melalui internet -->
+    <string name="bantu_baca">Baca melalui internet</string>
+    <string name="bantu_judul">Baca laporan melalui internet?</string>
+    <string name="bantu_ket">Laporan yang bentuknya belum dikenali telefon ini dihantar kepada AI daripada OpenAI untuk dibaca. Anda tetap menyemak hasilnya sebelum disimpan.</string>
+    <string name="bantu_isi_file">Daripada fail dan catatan, nombor telefon, e-mel dan lajur nama orang dibuang dulu.</string>
+    <string name="bantu_isi_foto">Gambar dihantar sepenuhnya, termasuk nama orang yang kelihatan di dalamnya.</string>
+    <string name="bantu_isi_simpan">OpenAI boleh menyimpannya paling lama 30 hari untuk mencegah penyalahgunaan, dan tidak menggunakannya untuk melatih AI. Server Kloply tidak menyimpan isinya.</string>
+    <string name="bantu_isi_berikutnya">Selepas anda setuju, laporan lain yang sukar dibaca juga dihantar secara automatik. Boleh dimatikan di tab Lagi.</string>
+    <string name="bantu_contoh">Yang dihantar, misalnya:</string>
+    <string name="bantu_setuju_baca">Setuju dan baca</string>
+    <string name="bantu_setuju">Setuju</string>
+    <string name="bantu_masuk">Log masuk dulu. Laporan anda tetap terbuka.</string>
+    <string name="bantu_membaca">Membaca laporan anda melalui internet</string>
+    <string name="bantu_membaca_ket">Selepas ini, anda semak hasilnya dulu.</string>
+    <string name="bantu_lambat">Masih dibaca. Laporan yang panjang perlukan lebih masa.</string>
+    <string name="bantu_foto_dulu">Dibaca pada telefon ini dulu.</string>
+    <string name="bantu_banding">Dibaca melalui internet. Bandingkan dulu dengan laporan anda.</string>
+    <string name="bantu_beda">Angka ini tiada dalam laporan anda</string>
+    <string name="bantu_beda_ket">Angkanya tidak sama dengan yang tertulis. Bandingkan dulu.</string>
+    <string name="bantu_tertulis">Tertulis: %1$s</string>
+    <string name="bantu_gagal_sambungan">Laporannya belum sempat dibaca</string>
+    <string name="bantu_gagal_sambungan_ket">Sambungan internet terputus. Cuba lagi, atau taip jumlah setiap menu.</string>
+    <string name="bantu_gagal_jatah">Had bacaan hari ini sudah habis</string>
+    <string name="bantu_gagal_jatah_ket">Baca melalui internet boleh digunakan 10 kali sehari. Cuba lagi esok, atau taip jumlah setiap menu.</string>
+    <string name="bantu_gagal_tutup">Baca melalui internet tidak dapat digunakan sekarang</string>
+    <string name="bantu_gagal_tutup_ket">Cuba sebentar lagi, atau taip jumlah setiap menu.</string>
+    <string name="impor_pdf_banding">Bandingkan dulu dengan laporannya. Angka dalam PDF mungkin tersalah baca.</string>
+    <string name="impor_pdf_lihat">Lihat laporan</string>
+    <string name="impor_pdf_laporan">Laporan anda</string>
+    <string name="impor_samar_ket_pdf">Angkanya kurang jelas. Bandingkan dengan bahagian laporan yang ditunjukkan.</string>
+    <string name="lain_baca">Baca laporan melalui internet</string>
+    <string name="lain_baca_aktif">laporan yang sukar dibaca dihantar kepada OpenAI</string>
+    <string name="lain_baca_mati">semua laporan dibaca pada telefon ini sahaja</string>
+
+    <string name="impor_gagal_foto">Gambarnya kurang jelas untuk dibaca</string>
+    <string name="impor_gagal_foto_ket">Ambil semula dari dekat, lurus dan terang. Tangkapan skrin daripada aplikasi POS paling mudah dibaca.</string>
+    <string name="impor_gagal_foto_buka">Gambar ini tidak boleh dibuka</string>
+    <string name="impor_gagal_foto_buka_ket">Cuba gambar lain. Kalau masih sama, kosongkan sedikit ruang pada telefon anda.</string>
+    <string name="impor_gagal_besar">Fail ini terlalu besar</string>
+    <string name="impor_gagal_besar_ket">Muat turun laporan untuk tempoh yang lebih pendek, misalnya seminggu.</string>
+    <string name="impor_gagal_jenis">Jenis fail ini belum boleh dibaca</string>
+    <string name="impor_gagal_jenis_ket">Pilih laporan Excel, CSV, PDF atau Word daripada aplikasi POS anda.</string>
+    <string name="impor_gagal_rusak">Fail ini tidak lengkap</string>
+    <string name="impor_gagal_rusak_ket">Mungkin muat turunnya terputus. Cuba muat turun laporan itu sekali lagi.</string>
+    <string name="impor_gagal_kunci">Fail ini dikunci dengan kata laluan</string>
+    <string name="impor_gagal_kunci_ket">Muat turun laporan tanpa kata laluan, kemudian pilih semula.</string>
+    <string name="impor_gagal_kosong">Tiada jualan dalam laporan ini</string>
+    <string name="impor_gagal_kosong_ket">Cuba pilih tarikh yang ada jualan, kemudian muat turun semula.</string>
+    <string name="impor_gagal_menu">Nama menu dan jumlahnya tidak dijumpai</string>
+    <string name="impor_gagal_menu_ket">Guna laporan yang menulis jumlah terjual bagi setiap menu, bukan jumlah wang sahaja.</string>
+    <string name="impor_gagal_buka">Fail ini tidak boleh dibuka</string>
+    <string name="impor_gagal_buka_ket">Kalau failnya masih di internet, muat turun dulu ke telefon, kemudian pilih semula.</string>
+    <string name="lapor_belum_cocok">Belum dikira kerana namanya belum dipadankan: %1$s</string>
+    <string name="hasil_tanpa_jual_ket">Bezanya boleh dikira selepas jumlah yang terjual turut dicatat.</string>
+    <string name="hasil_modal">Kos sehidangan</string>
+    <string name="hasil_dari_harga">%1$s daripada harga jualan</string>
+    <plurals name="hasil_harga_kurang">
+        <item quantity="other">%1$d harga belum diisi</item>
+    </plurals>
+    <string name="hasil_belum_resep">Belum ada resipi</string>
+    <string name="hasil_berikutnya">Kiraan pertama anda</string>
+    <plurals name="hasil_ajakan">
+        <item quantity="other">%1$s, kira %2$d bahan, sekitar %3$d minit. Catat yang terjual hingga %4$s, kemudian kira lagi. Selepas itu, beza pertama anda muncul.</item>
+    </plurals>
+    <string name="hasil_tanpa_bahan">Tulis bahan yang paling mahal dalam resipi satu menu, kemudian kira stoknya. Seminggu kemudian kira lagi, dan beza pertama anda muncul.</string>
+    <string name="hasil_kapan_saja">Bila-bila masa</string>
+    <string name="hasil_beranda">Ke Utama</string>
+    <string name="kapan_hari_ini">Hari ini pukul %1$s</string>
+    <string name="kapan_besok">Esok pukul %1$s</string>
+
+    <string name="baru_lanjutkan">Sambung persediaan</string>
+    <string name="baru_lanjutkan_ket">Yang anda isi sudah disimpan. Boleh juga terus kira stok, selebihnya kemudian.</string>
+    <string name="baru_lanjutkan_tombol">Sambung</string>
+    <string name="baru_terputus">Kiraan anda belum selesai</string>
+    <string name="baru_hitung">Kira stok kali pertama</string>
+    <string name="baru_kapan">Beza pertama muncul selepas dua kali kira. Grafnya menyusul selepas tiga laporan.</string>
+    <string name="baru_contoh">Lihat contoh laporan</string>
+    <string name="baru_tutup_contoh">Tutup contoh</string>
+
+    <!-- Lagi: bisnes, peringatan, had -->
+    <string name="lain_ket">Bisnes, paparan dan data</string>
+    <string name="lain_belum">Belum diisi</string>
+    <string name="lengkapi_judul">Lengkapkan maklumat bisnes</string>
+    <string name="lengkapi_ket">Namanya dipaparkan pada kad laporan. Masanya digunakan untuk jadual kiraan seterusnya.</string>
+    <string name="lengkapi_ket_nama">Namanya dipaparkan di tab Utama dan pada kad laporan.</string>
+    <string name="lengkapi_ket_jam">Digunakan untuk jadual kiraan seterusnya.</string>
+    <string name="ajak_judul">Sandarkan rekod anda</string>
+    <string name="ajak_isi">Sekarang rekod anda hanya ada pada telefon ini. Dengan akaun, semuanya kembali kalau telefon hilang atau ditukar. Cukup dengan e-mel.</string>
+    <string name="ajak_masuk">Log masuk dengan e-mel</string>
+    <string name="lengkapi_nanti">Tidak perlu</string>
+    <string name="lain_jam">Masa kira stok</string>
+    <string name="lain_jam_hari">Setiap %1$s, %2$s</string>
+    <string name="lain_jam_belum">Belum dipilih</string>
+    <string name="lain_ingat">Peringatan kira stok</string>
+    <string name="lain_ingat_aktif">sekali pada masanya, sekali lagi esoknya kalau belum dikira</string>
+    <string name="lain_ingat_mati">tiada pemberitahuan</string>
+    <string name="lain_ingat_tertahan">pemberitahuan Kloply dimatikan pada telefon ini. Ketik untuk membuka tetapannya.</string>
+    <string name="lain_kabari">Maklumkan kiraan pekerja</string>
+    <string name="lain_kabari_aktif">pemberitahuan apabila kiraannya masuk, mungkin lewat 15 minit atau lebih</string>
+    <string name="kabar_judul">Kiraan pekerja sudah masuk</string>
+    <string name="kabar_isi">Buka untuk menyemak dan meluluskannya.</string>
+    <string name="ingat_judul">Sudah masa kira stok</string>
+    <plurals name="ingat_isi">
+        <item quantity="other">Ada %1$d bahan yang perlu dikira.</item>
+    </plurals>
+    <string name="lain_nama_ket">Dipaparkan di tab Utama dan pada nama fail eksport.</string>
+    <string name="lain_nama_jadi">Nama bisnes kini %1$s</string>
+    <string name="lain_jenis">Jenis bisnes</string>
+    <string name="lain_jenis_ket">Menu dan resipi yang sudah anda isi tidak berubah.</string>
+    <string name="lain_jenis_contoh">Menu contoh yang belum anda ubah turut diganti.</string>
+    <string name="lain_jenis_hapus">Menu contoh yang belum anda ubah turut dipadam.</string>
+    <string name="lain_jenis_jadi">Jenis bisnes ditukar: %1$s</string>
+    <string name="lain_jam_jadi">Masa kira stok kini %1$s</string>
+    <string name="lain_batas">Had beza besar</string>
+    <string name="lain_batas_isi">%1$s setiap laporan</string>
+    <string name="lain_batas_awal">%1$s, angka permulaan daripada Kloply</string>
+    <string name="lain_batas_ket">Bahan ditanda Beza besar kalau bezanya jauh melebihi biasa dan nilainya sekurang-kurangnya sebanyak ini. Digunakan selepas empat laporan pertama.</string>
+    <string name="lain_batas_label">Had setiap laporan</string>
+    <string name="lain_batas_contoh">Contoh: %1$s</string>
+    <string name="lain_batas_kurang">Isi hadnya dulu</string>
+    <string name="lain_batas_angka">Hadnya tidak boleh 0</string>
+    <string name="lain_batas_besar">Had ini tinggi sangat, jadi hampir tiada bahan yang akan ditanda.</string>
+    <string name="lain_batas_kembali">Guna angka permulaan, %1$s</string>
+    <string name="lain_batas_jadi">Had beza besar kini %1$s</string>
+
+    <!-- Paparan dan bunyi -->
+    <string name="lain_tampilan">Paparan dan bunyi</string>
+    <string name="lain_mode">Mod gelap</string>
+    <string name="lain_mode_terang">paparan cerah</string>
+    <string name="lain_mode_gelap">paparan gelap</string>
+    <string name="lain_suara">Bunyi</string>
+    <string name="lain_suara_aktif">ikut kelantangan media, senyap apabila telefon disenyapkan</string>
+    <string name="lain_suara_getar_saja">belum kedengaran, telefon anda dalam mod getar</string>
+    <string name="lain_suara_senyap">belum kedengaran, telefon anda dalam mod senyap</string>
+    <string name="lain_suara_nol">belum kedengaran, kelantangan media telefon anda sifar</string>
+    <string name="lain_suara_musik">senyap semasa telefon anda memainkan muzik</string>
+    <string name="lain_suara_mati">aplikasi tanpa bunyi</string>
+    <string name="lain_gerak">Kurangkan animasi</string>
+    <string name="lain_gerak_aktif">skrin bertukar tanpa gerakan</string>
+    <string name="lain_gerak_mati">gerakan seperti biasa</string>
+    <string name="lain_gerak_hp">mengikut tetapan telefon</string>
+    <string name="lain_getar">Getaran</string>
+    <string name="lain_getar_aktif">getaran lembut pada setiap tindakan</string>
+    <string name="lain_getar_hp">mengikut tetapan telefon</string>
+    <string name="lain_getar_hemat">belum terasa, telefon anda sedang jimat bateri</string>
+    <string name="lain_getar_mati">aplikasi tanpa getaran</string>
+    <string name="lain_kaca">Kesan kaca</string>
+    <string name="lain_kaca_aktif">kad lut sinar</string>
+    <string name="lain_kaca_mati">kad satu warna</string>
+    <string name="lain_bahasa">Bahasa</string>
+    <string name="lain_bahasa_ket">Catatan dan nama yang anda tulis sendiri tidak diterjemahkan.</string>
+
+    <!-- Data, eksport dan kad WhatsApp -->
+    <string name="lain_data">Data</string>
+    <string name="lain_data_ket">Semua rekod anda hanya ada pada telefon ini. Simpan salinannya sekali-sekala, takut-takut telefon hilang atau rosak.</string>
+    <string name="lain_ekspor">Eksport data</string>
+    <string name="lain_ekspor_isi">Simpan rekod ke fail Excel</string>
+    <string name="impor_kloply">Ini fail eksport Kloply</string>
+    <string name="impor_kloply_ket">Isinya rekod daripada Kloply, bukan laporan jualan. Kalau ini telefon baharu anda, masukkan isinya supaya rekod anda kembali.</string>
+    <string name="impor_kloply_lihat">Lihat isinya</string>
+    <string name="lain_masukkan">Masukkan fail eksport</string>
+    <string name="lain_masukkan_isi">Kembalikan rekod daripada fail Excel Kloply</string>
+    <string name="masukkan_membaca">Membaca fail…</string>
+    <string name="masukkan_dibuat">dibuat pada %1$s</string>
+    <string name="masukkan_banding">%1$s dalam fail, %2$s pada telefon</string>
+    <string name="masukkan_bahan">Bahan</string>
+    <string name="masukkan_ganti">Gantikan isi telefon ini</string>
+    <string name="masukkan_pakai">Masukkan</string>
+    <string name="masukkan_akibat">Semua rekod pada telefon ini diganti dengan isi fail, termasuk kiraan yang belum selesai. Fail ini tiada gambar.</string>
+    <string name="masukkan_foto">Fail ini tiada gambar, jadi gambar tidak akan kembali.</string>
+    <string name="masukkan_jadi">Isi fail sudah dimasukkan</string>
+    <string name="masukkan_bukan">Isi fail ini tidak dikenali. Pilih fail Excel yang dibuat dengan Eksport data di Kloply.</string>
+    <string name="masukkan_lebih_baru">Fail ini dibuat oleh Kloply yang lebih baharu. Kemas kini Kloply pada telefon ini melalui Play Store dulu.</string>
+    <string name="masukkan_gagal">Fail tidak boleh dibuka. Simpan failnya pada telefon ini dulu, kemudian pilih semula.</string>
+    <string name="masukkan_penuh">Isi fail belum dimasukkan. Rekod pada telefon ini tidak berubah. Kosongkan sedikit ruang, kemudian cuba lagi.</string>
+    <string name="ekspor_salinan">Salinan Kloply</string>
+    <string name="ekspor_salinan_ket">Salinan lengkap rekod anda untuk dimasukkan semula ke Kloply. Jangan ubah. Padam helaian ini kalau failnya untuk orang lain.</string>
+    <string name="kartu_judul">Kad WhatsApp</string>
+    <string name="kartu_ket">Laporan %1$s. Anda pilih penerimanya selepas ini.</string>
+    <string name="kartu_kirim">Hantar ke WhatsApp</string>
+    <string name="kartu_proses">Membuat kad…</string>
+    <string name="kartu_gagal">Kadnya belum dapat dibuat. Kosongkan sedikit ruang pada telefon, kemudian cuba lagi.</string>
+    <string name="kartu_pemilik">Versi Pemilik</string>
+    <string name="kartu_pemilik_ket">Ada nilai wangnya. Untuk anda atau rakan kongsi anda.</string>
+    <string name="kartu_tim">Versi Pasukan</string>
+    <string name="kartu_tim_ket">Tanpa nilai wang. Untuk group pekerja.</string>
+    <string name="kartu_isi">Isi kad: %1$s</string>
+    <string name="kartu_waktu">%1$s\u00A0%2$s</string>
+    <string name="kartu_nomor">%1$d.</string>
+    <string name="kartu_hilang">Bahan hilang</string>
+    <string name="kartu_cek_bareng">Yang perlu kita semak bersama</string>
+    <string name="kartu_pas">Semua bahan tepat</string>
+    <string name="kartu_tidak_lebih">Tiada bahan yang melebihi resipi</string>
+    <string name="kartu_terima_kasih">Terima kasih kerana teliti menyukat.</string>
+    <string name="kartu_sementara">Angka sementara: catatan jualan atau resipinya belum lengkap.</string>
+    <string name="kartu_merek">Disemak dengan Kloply</string>
+
+    <string name="ekspor_ket">Satu fail Excel berisi rekod anda, boleh dibuka pada telefon atau laptop.</string>
+    <string name="ekspor_catatan_file">Failnya boleh dimasukkan semula ke Kloply, misalnya pada telefon baharu. Yang anda ubah dalam Excel tidak akan masuk.</string>
+    <string name="ekspor_bagikan">Kongsi fail</string>
+    <string name="ekspor_simpan">Simpan pada telefon ini</string>
+    <string name="ekspor_proses">Membuat fail…</string>
+    <string name="ekspor_judul">Kongsi rekod bisnes</string>
+    <string name="ekspor_tersimpan">Fail disimpan</string>
+    <string name="ekspor_gagal">Fail belum dapat dibuat. Kosongkan sedikit ruang pada telefon, kemudian cuba lagi.</string>
+    <string name="ekspor_tanpa_aplikasi">Telefon ini tiada aplikasi untuk itu. Cuba cara yang satu lagi.</string>
+    <string name="ekspor_hitungan">Kiraan stok</string>
+    <string name="ekspor_catatan">Belian dan bahan terbuang</string>
+    <string name="ekspor_penjualan">Jualan</string>
+    <string name="ekspor_menu">Menu dan resipi</string>
+    <string name="ekspor_harga">Harga bahan</string>
+    <string name="ekspor_contoh">Contoh daripada Kloply</string>
+    <string name="ekspor_buatan">Buatan sendiri</string>
+    <string-array name="ekspor_kolom_hitungan">
+        <item>Masa kira</item>
+        <item>Jualan hingga</item>
+        <item>Bahan</item>
+        <item>Kuantiti</item>
+        <item>Pek</item>
+        <item>Isi setiap pek</item>
+        <item>Unit</item>
+        <item>Harga setiap pek (%1$s)</item>
+    </string-array>
+    <string-array name="ekspor_kolom_catatan">
+        <item>Masa</item>
+        <item>Jenis</item>
+        <item>Nama</item>
+        <item>Kuantiti</item>
+        <item>Unit</item>
+        <item>Nilai (%1$s)</item>
+    </string-array>
+    <string name="ekspor_belum_cocok">Belum dipadankan dengan menu</string>
+    <string-array name="ekspor_kolom_penjualan">
+        <item>Dari tarikh</item>
+        <item>Hingga tarikh</item>
+        <item>Menu</item>
+        <item>Terjual (hidangan)</item>
+        <item>Harga jualan (%1$s)</item>
+        <item>Keterangan</item>
+    </string-array>
+    <string-array name="ekspor_kolom_menu">
+        <item>Menu</item>
+        <item>Kategori</item>
+        <item>Harga jualan (%1$s)</item>
+        <item>Bahan</item>
+        <item>Sukatan</item>
+        <item>Unit</item>
+        <item>Untuk berapa hidangan</item>
+        <item>Keterangan</item>
+    </string-array>
+    <string-array name="ekspor_kolom_harga">
+        <item>Bahan</item>
+        <item>Pek</item>
+        <item>Isi setiap pek</item>
+        <item>Unit</item>
+        <item>Harga setiap pek (%1$s)</item>
+        <item>Boleh digunakan (%)</item>
+        <item>Keterangan</item>
+    </string-array>
+
+    <!-- Akaun dan sandaran -->
+    <string name="akun_judul">Akaun</string>
+    <string name="akun_belum">Belum log masuk, rekod hanya pada telefon ini</string>
+    <string name="masuk_judul">Log masuk ke Kloply</string>
+    <string name="masuk_isi">Rekod anda ada sandaran dan kembali apabila anda tukar telefon. Tanpa akaun pun, Kloply tetap boleh digunakan.</string>
+    <string name="masuk_email">E-mel</string>
+    <string name="masuk_email_contoh">Contoh: nama@gmail.com</string>
+    <string name="masuk_daftar">Belum ada akaun? Caranya sama. Akaun dibuat apabila kod anda sepadan.</string>
+    <string name="masuk_data">Yang dihantar ke server Kloply: e-mel, nama bisnes, menu, resipi, harga, jualan, belian, bahan terbuang, kiraan stok, nota pasukan, sejarah perubahan dan tetapan bisnes anda. Pengguna lain tidak boleh melihatnya, kecuali pengurus cawangan yang anda jemput.</string>
+    <string name="masuk_kurang_email">Isi e-mel anda dulu</string>
+    <string name="masuk_kurang_lengkap">E-melnya belum lengkap</string>
+    <string name="masuk_kirim">Hantar kod log masuk</string>
+    <string name="masuk_mengirim">Menghantar kod…</string>
+    <string name="masuk_memeriksa">Menyemak kod…</string>
+    <string name="masuk_mengirim_ulang">Menghantar semula…</string>
+    <string name="masuk_menyambung">Menyediakan sandaran…</string>
+    <string name="masuk_lambat">Talian perlahan. Tunggu sebentar, tidak perlu tekan lagi.</string>
+    <string name="masuk_tombol">Log masuk</string>
+    <string name="masuk_tertunda">Anda sudah log masuk, tetapi sandaran anda belum dapat dibaca. Semak internet anda, kemudian cuba lagi.</string>
+    <string name="masuk_beres">Anda sudah log masuk. Rekod pada telefon ini turut disandarkan.</string>
+    <string name="masuk_memilih">Anda sudah log masuk. Sandarannya menunggu pilihan anda di tab Lagi.</string>
+    <string name="masuk_menyusul">Anda sudah log masuk. Sandarannya menyusul apabila ada internet.</string>
+    <string name="masuk_kembali">Rekod %1$s sudah kembali</string>
+    <string name="ganti_email_judul">Tukar e-mel</string>
+    <string name="ganti_email_kini">Sekarang %1$s</string>
+    <string name="ganti_email_baru">E-mel baharu</string>
+    <string name="ganti_email_ket">Kod dihantar ke e-mel baharu dan e-mel lama, jadi anda perlu boleh membuka kedua-duanya.</string>
+    <string name="ganti_email_kurang">Isi e-mel baharu anda dulu</string>
+    <string name="ganti_email_sama">Itu e-mel anda yang sekarang</string>
+    <string name="ganti_email_kirim">Hantar kod</string>
+    <string name="ganti_email_kode_baru">Kod daripada e-mel baharu</string>
+    <string name="ganti_email_kode_lama">Kod daripada e-mel lama</string>
+    <string name="ganti_email_lanjut">Teruskan</string>
+    <string name="ganti_email_belum">E-mel belum ditukar</string>
+    <string name="ganti_email_jadi">E-mel akaun anda kini %1$s</string>
+    <string name="kode_judul">Masukkan kod</string>
+    <string name="kode_ket">6 angka yang dihantar ke\n%1$s</string>
+    <string name="kode_nama">Kod log masuk</string>
+    <string name="kode_baca">Kod log masuk, 6 angka</string>
+    <string name="kode_kurang">Isi 6 angka daripada e-mel anda</string>
+    <string name="kode_tempel">Tampal kod</string>
+    <string name="kode_tidak_ada">Belum ada kod yang disalin. Salin dulu daripada e-mel anda.</string>
+    <string name="kode_ulang">Hantar semula</string>
+    <plurals name="kode_tunggu">
+        <item quantity="other">Hantar semula dalam %1$d saat</item>
+    </plurals>
+    <string name="ganggu_sambungan">Tidak bersambung. Semak internet anda, kemudian cuba lagi.</string>
+    <string name="ganggu_sering">Terlalu kerap dicuba. Tunggu beberapa minit, kemudian cuba lagi.</string>
+    <string name="ganggu_kode">Kodnya salah atau sudah lebih 10 minit. Semak semula, atau hantar semula.</string>
+    <string name="ganggu_email">E-mel ini tidak boleh digunakan. Semak semula ejaannya.</string>
+    <string name="ganggu_email_dipakai">E-mel ini sudah digunakan oleh akaun Kloply lain.</string>
+    <string name="ganggu_sesi">Anda perlu log masuk semula dulu.</string>
+    <string name="ganggu_server">Server sedang bermasalah. Cuba sebentar lagi.</string>
+    <string name="cadang_judul">Sandaran automatik</string>
+    <string name="cadang_belum">Belum aktif</string>
+    <string name="cadang_terputus">Terhenti. Log masuk semula untuk menyambung.</string>
+    <string name="cadang_memilih">Pilih dulu rekod yang hendak digunakan</string>
+    <string name="cadang_mengirim">Menghantar rekod…</string>
+    <string name="cadang_masalah">Belum dihantar. Server sedang bermasalah.</string>
+    <string name="cadang_menunggu">Menunggu internet</string>
+    <plurals name="cadang_menunggu_isi">
+        <item quantity="other">%1$d perubahan menunggu internet</item>
+    </plurals>
+    <string name="cadang_beres">Semua sudah dihantar. Terakhir %1$s</string>
+    <string name="cadang_kosong">Belum ada yang disandarkan</string>
+    <string name="cadang_ket">Setiap perubahan dihantar apabila ada internet. Kalau tukar telefon, log masuk dengan akaun yang sama dan rekod anda kembali.</string>
+    <string name="cadang_ket_belum">Rekod anda sekarang hanya ada pada telefon ini. Log masuk supaya turut disimpan dalam akaun anda.</string>
+    <string name="cadang_ket_terputus">Akaun anda telah dilog keluar pada telefon ini. Rekod anda pada telefon tetap selamat.</string>
+    <string name="cadang_ket_gagal">Rekod anda selamat pada telefon ini. Kloply terus mencuba selagi aplikasi terbuka.</string>
+    <string name="pilih_judul">Pilih rekod yang hendak digunakan</string>
+    <string name="pilih_ket">Akaun anda sudah ada sandaran.</string>
+    <string name="pilih_kurang">Pilih salah satu dulu</string>
+    <string name="pilih_tombol">Guna ini</string>
+    <string name="pilih_mengambil">Mengambil rekod…</string>
+    <string name="pilih_terakhir">Sandaran terakhir %1$s</string>
+    <string name="pilih_cadangan">Sandaran dalam akaun anda</string>
+    <string name="pilih_hp">Rekod pada telefon ini</string>
+    <string name="pilih_awal">Mula semula</string>
+    <string name="pilih_hp_ket">Sandaran lama tetap disimpan dalam akaun anda.</string>
+    <string name="pilih_akibat">Rekod yang ada pada telefon ini sekarang diganti dan tidak boleh dikembalikan.</string>
+    <string name="keluar_judul">Log keluar daripada akaun?</string>
+    <string name="keluar_isi">Rekod pada telefon ini tetap ada. Sandaran terhenti sehingga anda log masuk semula.</string>
+    <plurals name="keluar_tertunda">
+        <item quantity="other">%1$d perubahan belum dihantar. Hantar dulu kalau anda tidak akan menggunakan telefon ini lagi.</item>
+    </plurals>
+    <string name="keluar_tombol">Log keluar</string>
+    <string name="keluar_jadi">Anda sudah log keluar. Rekod pada telefon ini tetap ada.</string>
+    <string name="hapus_akun">Padam akaun</string>
+    <string name="hapus_akun_judul">Padam akaun?</string>
+    <string name="hapus_akun_isi">E-mel dan semua rekod anda di server dipadam dan tidak boleh dikembalikan. Rekod pada telefon ini tetap ada.</string>
+    <string name="hapus_akun_proses">Memadam akaun…</string>
+    <string name="hapus_akun_jadi">Akaun dipadam. Rekod pada telefon ini tetap ada.</string>
+
+    <!-- Perihal -->
+    <string name="lain_tentang">Perihal</string>
+    <string name="lain_masalah">Laporkan masalah</string>
+    <string name="lain_masalah_isi">Melalui WhatsApp. Rekod bisnes anda tidak dihantar.</string>
+    <string name="masalah_teks">Hai Kloply, saya mahu melaporkan masalah:\n\n\n\nKloply %1$s, telefon %2$s, Android %3$s</string>
+    <string name="masalah_gagal">WhatsApp tidak dapat dibuka pada telefon ini</string>
+    <string name="privasi_judul">Dasar privasi</string>
+    <string name="privasi_isi">Data yang disimpan dan cara memadamnya</string>
+    <string name="syarat_judul">Terma penggunaan</string>
+    <string name="syarat_isi">Yang perlu diketahui sebelum menggunakan Kloply</string>
+    <string name="alamat_gagal">Tiada pelayar web pada telefon ini.</string>
+    <string name="tentang_judul">Perihal Kloply</string>
+    <string name="tentang_versi">Versi %1$s</string>
+    <string name="tentang_isi">Kloply membandingkan bahan yang sepatutnya digunakan dengan yang sebenarnya digunakan, kemudian menunjukkan bezanya dalam nilai wang.</string>
+    <string name="tentang_lisensi">Dibuat dengan bantuan</string>
+    <string name="tentang_buka">Buka teks lesennya</string>
+
+    <!-- Cawangan -->
+    <string name="cadang_batas_cabang">Cawangan baharu belum disandarkan kerana bilangan cawangan anda melebihi had pelan.</string>
+    <string name="cadang_cabang_dikunci">Ada rekod yang belum dihantar kerana cawangannya melebihi had pelan.</string>
+
+    <string name="cabang_judul">Cawangan</string>
+    <string name="cabang_banyak">%1$d cawangan</string>
+    <string name="cabang_banyak_tutup">%1$d cawangan, %2$d ditutup</string>
+    <string name="cabang_kosong">Ada lebih daripada satu tempat?</string>
+    <string name="cabang_kosong_ket">Setiap cawangan ada stok, belian dan laporan sendiri. Menu dan resipinya dikongsi.</string>
+    <string name="cabang_tambah">Tambah cawangan</string>
+    <string name="cabang_batas_paket">Pelan anda untuk 1 cawangan. Untuk menambah cawangan, guna pelan Bisnes.</string>
+    <string name="cabang_pakai_judul">Tukar ke %1$s?</string>
+    <string name="cabang_pakai_ket">Pelan anda untuk 1 cawangan. Selepas bertukar, %1$s tidak dicatat buat sementara.</string>
+    <string name="cabang_pakai_isi">Semua catatan dan laporannya tetap ada di Semua cawangan. Anda boleh kembali bila-bila masa, atau guna pelan Bisnes untuk mencatat semuanya.</string>
+    <string name="cabang_pakai">Guna %1$s</string>
+    <string name="cabang_lihat_paket">Lihat pelan</string>
+    <string name="cabang_penuh">Paling banyak %1$d cawangan yang dibuka. Tutup satu dulu untuk menambah.</string>
+    <string name="cabang_nama_kini">Nama cawangan sekarang</string>
+    <string name="cabang_nama_kini_contoh">Contoh: Bangsar</string>
+    <string name="cabang_nama_baru">Nama cawangan baharu</string>
+    <string name="cabang_nama_baru_contoh">Contoh: Shah Alam</string>
+    <string name="cabang_nama">Nama cawangan</string>
+    <string name="cabang_nama_ket">Catatan yang sudah ada menjadi milik cawangan sekarang.</string>
+    <string name="cabang_kurang_kini">Isi nama cawangan sekarang</string>
+    <string name="cabang_kurang_baru">Isi nama cawangan baharu</string>
+    <string name="cabang_kurang_nama">Isi nama cawangan</string>
+    <string name="cabang_sama">Nama itu sudah digunakan</string>
+    <string name="cabang_ditambah">%1$s ditambah. Mulakan dengan mengira stok awalnya.</string>
+    <string name="cabang_buka">Buka</string>
+    <string name="cabang_ganti_nama">Tukar nama cawangan</string>
+    <string name="cabang_nama_jadi">Nama cawangan kini %1$s</string>
+    <string name="cabang_dibuka">Sedang dibuka</string>
+    <string name="cabang_ketuk">Urus cawangan ini</string>
+    <string name="cabang_bagian_tutup">Ditutup</string>
+    <string name="cabang_tutup">Tutup cawangan ini</string>
+    <string name="cabang_tutup_judul">Tutup %1$s?</string>
+    <string name="cabang_tutup_ket">Cawangan ini tidak boleh dibuka semula dan tidak boleh dicatat lagi. Laporannya tetap ada.</string>
+    <string name="cabang_tutup_jalan">Masih ada %1$d penghantaran bahan yang belum ditanda sampai. Tanda dulu, kerana selepas ditutup tidak boleh diubah lagi.</string>
+    <string name="cabang_tutup_tombol">Tutup cawangan</string>
+    <string name="cabang_ditutup">%1$s ditutup. Laporannya tetap ada.</string>
+    <string name="cabang_ditutup_sejak">Ditutup %1$s</string>
+    <string name="cabang_di">Cawangan %1$s</string>
+    <string name="cabang_ganti">Tukar cawangan, sekarang %1$s</string>
+    <string name="cabang_pilih">Pilih cawangan</string>
+    <string name="cabang_sekarang">Sekarang di cawangan %1$s</string>
+    <string name="cabang_belum">Belum dikira</string>
+    <string name="cabang_sekali">Baru sekali dikira</string>
+    <string name="cabang_lama">Laporan terakhir %1$s</string>
+    <string name="cabang_hilang">Hilang %1$s\u00A0· %2$s</string>
+    <string name="cabang_hilang_rp">Hilang %1$s</string>
+    <string name="cabang_kiriman">Kiraan pekerja sudah masuk</string>
+    <string name="cabang_lihat_semua">Lihat semua cawangan</string>
+    <string name="cabang_semua">Semua cawangan</string>
+    <string name="cabang_semua_sebagian">Baru %1$d daripada %2$d cawangan yang dikira</string>
+    <string name="cabang_semua_lengkap">Semua cawangan sudah dikira</string>
+    <string name="cabang_semua_belum">Belum ada laporan</string>
+    <string name="cabang_semua_belum_ket">Laporan sesebuah cawangan siap selepas stoknya dikira dua kali.</string>
+    <string name="cabang_termasuk_tutup">Termasuk %1$d cawangan yang sudah ditutup.</string>
+    <string name="cabang_per">Ikut cawangan</string>
+    <string name="cabang_persen">%1$s daripada bahan yang digunakan</string>
+    <string name="cabang_persen_ket">Peratus dikira daripada kos bahan yang sepatutnya digunakan di cawangan itu, jadi cawangan besar dan kecil boleh dibandingkan.</string>
+    <string name="cabang_laporan">Laporan terakhir</string>
+    <string name="cabang_laporan_ket">%1$s, sudah ditutup</string>
+    <string name="cabang_laporan_pas">Tiada bahan yang hilang</string>
+
+    <!-- Pindah bahan -->
+    <string name="pindah_judul">Pindah bahan</string>
+    <string name="pindah_baris">Antara cawangan, supaya stok kedua-duanya sepadan</string>
+    <string name="pindah_baris_menunggu">%1$d penghantaran menunggu ditanda sampai</string>
+    <string name="pindah_catat">Catat pindah bahan</string>
+    <string name="pindah_kosong">Belum ada bahan yang dipindahkan</string>
+    <string name="pindah_kosong_ket">Pinjam susu daripada cawangan lain? Catat di sini supaya stok kedua-duanya sepadan.</string>
+    <string name="pindah_satu_cabang">Bahan boleh dipindahkan kalau ada dua cawangan yang dibuka.</string>
+    <string name="pindah_ket">Stok cawangan asal berkurang serta-merta. Stok cawangan yang menerima bertambah selepas bahannya sampai.</string>
+    <string name="pindah_ket_kepala">Stok cawangan anda berkurang serta-merta. Cawangan yang menerima akan menandakan apabila bahannya sampai.</string>
+    <string name="pindah_kosong_ket_kepala">Hantar bahan ke cawangan lain? Catat di sini. Penghantaran ke cawangan anda juga muncul di sini.</string>
+    <string name="pindah_menuju">Menuju ke cawangan anda</string>
+    <string name="pindah_lainnya">Catatan lain</string>
+    <string name="pindah_tersimpan_kepala">Disimpan. %1$s akan menandakan apabila bahannya sampai.</string>
+    <string name="pindah_sudah_diterima">%1$s sudah menandakannya sampai, jadi catatan ini tidak boleh dipadam. Kuantiti dan tarikhnya masih boleh dibetulkan.</string>
+    <string name="pindah_dari_tujuan">Catatan ini ditulis di %1$s, jadi hanya boleh diubah dari sana.</string>
+    <string name="pindah_asal">Dari cawangan</string>
+    <string name="pindah_tujuan">Ke cawangan</string>
+    <string name="pindah_bahan">Bahan</string>
+    <string name="pindah_kurang_tujuan">Pilih cawangan yang menerima</string>
+    <string name="pindah_nilai">Nilainya %1$s, mengikut harga di %2$s.</string>
+    <string name="pindah_tanpa_harga">Harganya di %1$s belum diketahui, jadi hanya kuantitinya dicatat.</string>
+    <string name="pindah_stok">Dalam kiraan terakhir, baki di %1$s hanya %2$s.</string>
+    <string name="pindah_sampai">Sudah sampai</string>
+    <string name="pindah_sampai_ya">Stok kedua-dua cawangan berubah serta-merta</string>
+    <string name="pindah_sampai_belum">Tandakan selepas bahannya sampai</string>
+    <string name="pindah_antara">%1$s ke %2$s</string>
+    <string name="pindah_dari">Dipindahkan dari %1$s</string>
+    <string name="pindah_ke">Dipindahkan ke %1$s</string>
+    <string name="pindah_di_jalan">Dalam perjalanan</string>
+    <string name="pindah_tiba">Sudah sampai</string>
+    <string name="pindah_sebagian">Sampai %1$s daripada %2$s</string>
+    <string name="pindah_tidak_sampai">Tidak sampai</string>
+    <string name="pindah_tersimpan">Pindah %1$s disimpan</string>
+    <string name="pindah_tersimpan_jalan">Disimpan. Tandakan apabila sudah sampai di %1$s.</string>
+    <string name="pindah_diperbarui">Catatan pindah dikemas kini</string>
+    <string name="pindah_dihapus">Catatan pindah %1$s dipadam</string>
+    <string name="pindah_hapus">Padam catatan pindah ini</string>
+    <string name="pindah_tutup">%1$s sudah ditutup, jadi catatan pindah ini tidak boleh diubah lagi.</string>
+    <string name="pindah_lihat">Buka catatan pindah</string>
+    <string name="pindah_terima_judul">Sudah sampai di %1$s?</string>
+    <string name="pindah_terima_ket">%1$s dari %2$s, dihantar %3$s</string>
+    <string name="pindah_terima_jumlah">Kuantiti yang diterima</string>
+    <string name="pindah_terima_simpan">Tanda sudah sampai</string>
+    <string name="pindah_kurang_jalan">Kurang %1$s dalam perjalanan. Ditulis berasingan, tidak masuk dalam beza mana-mana cawangan.</string>
+    <string name="pindah_lebih_jalan">Lebih banyak daripada yang dihantar. Semak semula kuantitinya.</string>
+    <string name="pindah_nihil">Langsung tidak sampai</string>
+    <string name="pindah_belum">Rupanya belum sampai</string>
+    <string name="pindah_ubah_kirim">Ubah catatan penghantaran</string>
+    <string name="pindah_diterima">Diterima</string>
+    <string name="pindah_diterima_jadi">Penerimaan %1$s disimpan</string>
+    <string name="pindah_kembali_jalan">%1$s ditanda masih dalam perjalanan</string>
+    <string name="duga_judul">Mungkin ada bahan yang dipindahkan</string>
+    <string name="duga_isi">%1$s digunakan lebih %2$s di %3$s, tetapi kurang %4$s di %5$s. Kalau memang dipindahkan, catat supaya laporan kedua-duanya sepadan.</string>
+    <string name="duga_bukan">Bukan pindah bahan</string>
+    <string name="duga_beres">OK, laporannya tidak diubah</string>
+    <string name="cara_pindah_masuk">Dari cawangan lain</string>
+    <string name="cara_pindah_keluar">Ke cawangan lain</string>
+    <string name="ingat_isi_cabang">Di %1$s, ada %2$d bahan yang perlu dikira.</string>
+    <string name="kabar_isi_cabang">Daripada cawangan %1$s. Buka untuk menyemak dan meluluskannya.</string>
+    <string name="ekspor_cabang">Cawangan</string>
+    <string name="ekspor_pindah">Pindah bahan</string>
+    <string-array name="ekspor_kolom_pindah">
+        <item>Masa</item>
+        <item>Dari cawangan</item>
+        <item>Ke cawangan</item>
+        <item>Bahan</item>
+        <item>Kuantiti dihantar</item>
+        <item>Unit</item>
+        <item>Nilai (%1$s)</item>
+        <item>Masa sampai</item>
+        <item>Kuantiti diterima</item>
+    </string-array>
+
+    <!-- Jemputan dan pengurus cawangan -->
+    <string name="kenal_undangan">Ada jemputan cawangan?</string>
+    <string name="undang_buka_isi">Untuk pengurus cawangan yang dijemput pemilik</string>
+    <string name="undang_masuk_judul">Log masuk untuk membuka jemputan</string>
+    <string name="undang_masuk_isi">Catatan anda di cawangan nanti disimpan atas nama anda. Selepas log masuk, anda boleh lihat siapa yang menjemput sebelum menerimanya.</string>
+    <string name="undang_masuk_data">Yang dihantar ke server Kloply: e-mel anda, rekod yang sudah ada pada telefon ini, dan yang anda catat di cawangan nanti. Catatan cawangan boleh dilihat oleh pemilik.</string>
+    <string name="undang_sebut_cabang">%1$s, cawangan %2$s</string>
+    <string name="undang_sebut_kepala">%1$s, sebagai pengurus cawangan</string>
+    <string name="undang_tempel_judul">Buka jemputan cawangan</string>
+    <string name="undang_tempel_isi">Tampal mesej jemputan daripada pemilik. Boleh seluruh mesejnya.</string>
+    <string name="undang_tempel">Tampal</string>
+    <string name="undang_tempel_label">Mesej atau kod jemputan</string>
+    <string name="undang_tempel_contoh">Contoh: go.kloply.cloud/join#…</string>
+    <string name="undang_tempel_kurang">Tampal mesej jemputannya dulu</string>
+    <string name="undang_tempel_salah">Kod jemputannya tiada atau terpotong. Salin semula seluruh mesejnya.</string>
+    <string name="undang_tempel_lain">Guna jemputan lain</string>
+    <string name="undang_judul">Jemputan cawangan</string>
+    <string name="undang_membuka">Membuka jemputan…</string>
+    <string name="undang_lewat">Jemputan ini tidak sah. Mungkin sudah lebih 3 hari, sudah digunakan, atau diganti dengan yang baharu. Minta jemputan baharu daripada pemilik.</string>
+    <string name="undang_sendiri">Ini jemputan daripada bisnes anda sendiri. Hantar kepada orang yang akan menguruskan cawangannya.</string>
+    <string name="undang_belum_siap">Cawangan ini belum sampai ke server. Tunggu sandaran anda selesai dihantar, kemudian cuba lagi.</string>
+    <string name="undang_dari">%1$s menjemput anda</string>
+    <string name="undang_jadi">Jadi pengurus cawangan %1$s</string>
+    <string name="undang_panggilan">Pemilik memanggil anda %1$s</string>
+    <string name="undang_kerja">Yang anda buat</string>
+    <string name="undang_kerja_isi">Kira stok, belian, bahan terbuang dan jualan cawangan ini.</string>
+    <string name="undang_lihat">Yang anda lihat</string>
+    <string name="undang_lihat_isi">Laporan bahan cawangan ini.</string>
+    <string name="undang_pemilik">Yang hanya dilihat pemilik</string>
+    <string name="undang_pemilik_isi">Cawangan lain, harga jualan, Laporan Menu dan langganan.</string>
+    <string name="undang_terlihat">Pemilik boleh melihat semua catatan yang anda buat di cawangan ini.</string>
+    <string name="undang_terima">Terima jemputan</string>
+    <string name="undang_menerima">Menerima jemputan…</string>
+    <string name="undang_nanti">Bukan sekarang</string>
+    <string name="undang_sudah">Anda sudah jadi pengurus cawangan</string>
+    <string name="undang_sudah_isi">Jemputan ini tidak sah lagi. Akaun anda kini menguruskan cawangan %1$s di %2$s.</string>
+    <string name="undang_sudah_buka">Buka cawangan %1$s</string>
+    <string name="undang_ambil_gagal">Jemputannya sudah diterima, tetapi catatan cawangannya belum dapat diambil. Semak internet anda, kemudian cuba lagi.</string>
+    <string name="undang_ada_catatan">Telefon ini sudah ada rekod lain. Kalau jemputan diterima, rekod itu diganti dengan catatan cawangan %1$s.</string>
+    <string name="undang_ganti_judul">Gantikan rekod pada telefon ini?</string>
+    <string name="undang_ganti_isi">Rekod yang ada pada telefon ini sekarang dipadam, kemudian diisi dengan catatan cawangan %1$s.</string>
+    <string name="undang_ganti_aman">Sandaran rekod anda tetap ada dalam akaun anda.</string>
+    <string name="undang_ganti_belum">Rekod ini belum ada sandaran. Simpan ke fail dulu kalau anda masih memerlukannya.</string>
+    <string name="undang_ganti_simpan">Simpan ke fail dulu</string>
+    <string name="undang_ganti_tombol">Terima dan gantikan</string>
+    <string name="undang_diterima">Anda kini menguruskan cawangan %1$s</string>
+    <string name="undang_dilepas_judul">Cawangan anda tidak lagi disambungkan</string>
+    <string name="undang_dilepas_isi">Akaun pada telefon ini tidak lagi menguruskan cawangan di %1$s, jadi salinan catatannya dipadam daripada telefon ini. Catatan yang sudah dihantar tetap ada pada pemilik. Yang belum sempat dihantar turut dipadam.</string>
+    <string name="undang_dilepas_salah">Kalau ini tersilap, minta jemputan baharu daripada pemilik.</string>
+
+    <string name="kepala_judul">Pengurus cawangan</string>
+    <string name="kepala_kosong">Belum ada. Anda uruskan cawangan ini sendiri.</string>
+    <string name="kepala_belum_masuk">Log masuk ke akaun anda dulu. Pengurus cawangan mencatat dari telefonnya sendiri, dan catatannya sampai kepada anda melalui akaun.</string>
+    <string name="kepala_memuat">Memuatkan pengurus cawangan…</string>
+    <string name="kepala_sejak">Menyertai %1$s</string>
+    <string name="kepala_menunggu">Jemputan belum diterima. Sah hingga %1$s</string>
+    <string name="kepala_kirim_lagi">Hantar lagi</string>
+    <string name="kepala_batal">Batalkan jemputan</string>
+    <string name="kepala_membatalkan">Membatalkan…</string>
+    <string name="kepala_dibatalkan">Jemputan untuk %1$s dibatalkan</string>
+    <string name="kepala_undang">Jemput pengurus cawangan</string>
+    <string name="kepala_undang_isi">Orang ini menggunakan telefon dan akaunnya sendiri, dan hanya melihat cawangan %1$s.</string>
+    <string name="kepala_nama">Nama panggilan</string>
+    <string name="kepala_nama_contoh">Contoh: Aina</string>
+    <string name="kepala_nama_kurang">Isi nama panggilannya dulu</string>
+    <string name="kepala_sekali">Jemputan sah selama 3 hari dan hanya untuk seorang. Harga jualan, Laporan Menu dan laporan cawangan lain tidak kelihatan.</string>
+    <string name="kepala_masih">Ini jemputan yang sama untuk %1$s, sah hingga %2$s.</string>
+    <string name="kepala_membuat">Membuat jemputan…</string>
+    <string name="kepala_pesan">Hai %1$s, anda dijemput menguruskan cawangan %2$s%3$s di Kloply. Buka jemputan ini dari telefon Android anda:\n%4$s\n\nSah hingga %5$s, hanya untuk anda.</string>
+    <string name="kepala_pesan_usaha">" (%1$s)"</string>
+    <string name="kepala_link">Jemputan cawangan</string>
+    <string name="kepala_keluarkan">Keluarkan</string>
+    <string name="kepala_keluarkan_nama">Keluarkan %1$s</string>
+    <string name="kepala_keluarkan_judul">Keluarkan %1$s daripada cawangan %2$s?</string>
+    <string name="kepala_keluarkan_isi">%1$s tidak boleh membuka cawangan ini lagi. Salinan catatan pada telefonnya dipadam apabila telefon itu ada internet. Catatan yang sudah dihantar tetap ada.</string>
+    <string name="kepala_mengeluarkan">Mengeluarkan…</string>
+    <string name="kepala_dikeluarkan">%1$s sudah dikeluarkan daripada cawangan %2$s</string>
+    <string name="kepala_cabangmu">Cawangan yang anda uruskan</string>
+    <string name="kepala_tanpa_bahan">Senarai bahan diisi oleh pemilik, dan muncul di sini apabila sudah sedia.</string>
+    <string name="kepala_pilih_menu">Masukkan ke menu sedia ada</string>
+    <string name="kepala_keluar_isi">Salinan catatan cawangan pada telefon ini dipadam. Yang sudah dihantar tetap ada, dan kembali apabila anda log masuk semula.</string>
+    <string name="kepala_keluar_tertunda">%1$d catatan belum dihantar dan akan turut dipadam. Sambungkan internet dulu supaya dihantar.</string>
+    <string name="kepala_hapus_akun_isi">Akaun anda dipadam dan tidak boleh dikembalikan. Anda tidak lagi menguruskan cawangan ini, dan salinan catatannya pada telefon ini dipadam. Catatan yang sudah dihantar tetap ada pada pemilik.</string>
+
+    <!-- Langganan -->
+    <string name="paket_langganan">Langganan</string>
+    <string name="paket_gratis">Percuma</string>
+    <string name="paket_pro">Pro</string>
+    <string name="paket_usaha">Bisnes</string>
+    <string name="paket_baris_gratis">Percuma · %1$d bahan dipantau</string>
+    <string name="paket_baris_selesai">Percuma · percubaan Pro tamat</string>
+    <string name="paket_baris_coba">Percubaan Pro · tamat %1$s</string>
+    <string name="paket_baris_lanjut">%1$s · diperbaharui %2$s</string>
+    <string name="paket_baris_sampai">%1$s · hingga %2$s</string>
+    <string name="paket_baris_bayar">%1$s · bayaran belum berjaya</string>
+    <string name="paket_baris_jeda">%1$s · dijeda</string>
+    <string name="paket_baris_tunggu">%1$s · menunggu bayaran</string>
+
+    <string name="paywall_link">Kongsi kiraan dengan pekerja</string>
+    <string name="paywall_link_ket">Link kiraan ada dalam Pro.</string>
+    <string name="paywall_link_isi">Pekerja kira dari telefon sendiri</string>
+    <string name="paywall_rapor">Lihat menu yang paling untung</string>
+    <string name="paywall_rapor_ket">Laporan Menu ada dalam Pro.</string>
+    <string name="paywall_rapor_isi">Laporan Menu: yang laris dan yang untung</string>
+    <string name="paywall_bahan">Pantau lebih daripada %1$d bahan</string>
+    <string name="paywall_bahan_ket">Pelan Percuma memantau %1$d bahan.</string>
+    <string name="paywall_bahan_isi">Semua bahan, bukan %1$d sahaja</string>
+    <string name="paywall_foto">Baca gambar ringkasan POS</string>
+    <string name="paywall_foto_ket">Baca gambar ada dalam Pro. Fail eksport dan taip sendiri tetap percuma.</string>
+    <string name="paywall_foto_isi">Gambar ringkasan POS dibaca untuk anda</string>
+    <string name="paywall_umum">Buka semua isi Pro</string>
+    <string name="paywall_umum_ket">Semuanya dibuka serta-merta.</string>
+    <string name="paywall_selesai">Percubaan anda sudah tamat, data anda tetap ada.</string>
+    <string name="paywall_laporan_isi">Laporan Menu dan amaran harga</string>
+    <string name="paywall_harga_isi">Amaran apabila harga bahan naik</string>
+    <string name="paywall_banding">Bandingkan Percuma dan Pro</string>
+    <string name="paywall_ringkas">Lihat ringkasannya</string>
+    <string name="paywall_semua">Ada beberapa cawangan? Lihat semua pelan</string>
+    <string name="paywall_semua_paket">Lihat semua pelan</string>
+
+    <string name="harga_bulanan">Bulanan</string>
+    <string name="harga_tahunan">Tahunan</string>
+    <string name="harga_mau_bulanan">Kalau mahu teruskan, bulanan</string>
+    <string name="harga_mau_tahunan">Atau tahunan</string>
+    <string name="harga_hemat">Jimat %1$d%% berbanding bulanan</string>
+    <string name="harga_tiap_bulan">setiap bulan</string>
+    <string name="harga_setahun">setahun</string>
+    <string name="harga_setahun_hemat">setahun, jimat %1$d%%</string>
+    <string name="harga_memuat">Mengambil harga daripada Google Play…</string>
+    <string name="harga_gagal">Harga belum dapat diambil daripada Google Play. Semak internet anda, kemudian cuba lagi.</string>
+    <string name="harga_belum">Langganan belum tersedia di Google Play pada telefon ini.</string>
+    <string name="harga_pilihan">Pilihan langganan</string>
+
+    <string name="coba_tombol">Cuba Pro percuma %1$d hari</string>
+    <string name="coba_syarat">Tanpa kad. Pada %1$s kembali ke Percuma, tiada caj.</string>
+    <string name="coba_mulai">Pro dibuka hingga %1$s</string>
+    <string name="beli_bulan">Langgan %1$s/bulan</string>
+    <string name="beli_tahun">Langgan %1$s/tahun</string>
+    <string name="beli_belum">Langgan</string>
+    <string name="beli_syarat_bulan">Diperbaharui secara automatik setiap bulan. Batalkan bila-bila masa di Google Play, menu Langganan.</string>
+    <string name="beli_syarat_tahun">Diperbaharui secara automatik setiap tahun. Batalkan bila-bila masa di Google Play, menu Langganan.</string>
+    <string name="beli_saat_coba">Percubaan anda masih ada hingga %1$s. Kalau melanggan sekarang, caj bermula hari ini.</string>
+    <string name="beli_cara">Bayar melalui Google Play: kad, e-wallet, bil telco tertentu atau baki Google Play.</string>
+    <string name="beli_tetap">Kekal dengan Percuma</string>
+    <string name="beli_pulihkan">Pulihkan pembelian</string>
+    <string name="beli_membuka">Membuka Google Play…</string>
+    <string name="beli_memeriksa">Menyemak Google Play…</string>
+    <string name="beli_jadi">Langganan %1$s aktif</string>
+    <string name="beli_menunggu">Bayaran belum masuk. %1$s dibuka selepas bayaran anda diterima Google Play.</string>
+    <string name="beli_punya">Akaun Google Play ini sudah melanggan. Tekan Pulihkan pembelian.</string>
+    <string name="beli_sambungan">Google Play belum bersambung. Semak internet anda, kemudian cuba lagi. Belum ada caj.</string>
+    <string name="beli_tidak_ada">Google Play pada telefon ini belum boleh digunakan untuk membayar. Buka aplikasi Google Play dan pastikan anda sudah log masuk.</string>
+    <string name="beli_gagal">Bayaran belum berjaya. Cuba lagi, atau tukar cara bayaran di Google Play.</string>
+    <string name="pulih_jadi">Langganan %1$s dipulihkan</string>
+    <string name="pulih_kosong">Tiada langganan aktif pada akaun Google Play ini. Kalau anda melanggan dengan akaun Google lain, tukar akaunnya dalam aplikasi Google Play.</string>
+
+    <string name="banding_selisih">Semak beza stok</string>
+    <string name="banding_bahan">Bahan dipantau</string>
+    <string name="banding_riwayat">Sejarah</string>
+    <string name="banding_link">Link kiraan pekerja</string>
+    <string name="banding_rapor">Laporan Menu</string>
+    <string name="banding_harga">Amaran harga</string>
+    <string name="banding_foto">Baca gambar ringkasan POS</string>
+    <string name="banding_jual">Masukkan jualan dan resipi</string>
+    <string name="banding_sebab">Kemungkinan sebab</string>
+    <string name="banding_kartu">Kad ringkasan untuk WhatsApp</string>
+    <string name="banding_cabang">Cawangan</string>
+    <string name="banding_pindah">Pindah bahan antara cawangan</string>
+    <string name="banding_antar">Bandingkan antara cawangan</string>
+    <string name="banding_semua_pro">Semua isi Pro</string>
+    <string name="banding_ya">Ya</string>
+    <string name="banding_tidak">Tiada</string>
+    <string name="banding_semua">Semua</string>
+    <string name="banding_bulan">%1$d bulan</string>
+    <string name="banding_penuh">Penuh</string>
+    <string name="banding_sampai">Hingga %1$d</string>
+    <string name="banding_dua">%1$s: %2$s</string>
+
+    <string name="pilih_paket">Pilih pelan</string>
+    <string name="pilih_paket_ket">Semak beza stok tetap percuma selamanya.</string>
+    <string name="pilih_paket_nol">Percuma selamanya</string>
+    <string name="pilih_paket_satu">Untuk 1 cawangan</string>
+    <string name="pilih_paket_banyak">Untuk hingga %1$d cawangan</string>
+    <string name="pilih_paket_kini">Ini pelan anda sekarang.</string>
+
+    <string name="langganan_gratis">Semak beza stok tetap percuma selamanya: %1$d bahan dipantau, sejarah %2$d bulan.</string>
+    <string name="langganan_coba">Tamat %1$s. Selepas itu kembali ke Percuma, tiada caj. Data anda tetap ada.</string>
+    <string name="langganan_lanjut">Diperbaharui secara automatik pada %1$s. Batalkan bila-bila masa di Google Play, menu Langganan.</string>
+    <string name="langganan_lanjut_play">Diperbaharui secara automatik. Tarikh caj seterusnya ada di Google Play. Batalkan bila-bila masa di sana, menu Langganan.</string>
+    <string name="langganan_sampai">Sah hingga %1$s dan tidak diperbaharui lagi. Selepas itu kembali ke Percuma.</string>
+    <string name="langganan_sampai_play">Tidak diperbaharui lagi. Tarikh tamatnya ada di Google Play. Selepas itu kembali ke Percuma.</string>
+    <string name="langganan_tenggang">Bayaran pembaharuan belum berjaya. Isinya masih dibuka. Semak cara bayaran anda di Google Play supaya tidak terhenti.</string>
+    <string name="langganan_ditahan">Bayaran pembaharuan belum berjaya, jadi buat sementara anda menggunakan Percuma. Semak cara bayaran anda di Google Play untuk membukanya semula.</string>
+    <string name="langganan_jeda">Langganan anda sedang dijeda, jadi buat sementara anda menggunakan Percuma. Sambung semula di Google Play.</string>
+    <string name="langganan_tertunda">Bayaran anda belum masuk. Pelannya dibuka selepas Google Play menerimanya.</string>
+    <string name="langganan_atur">Urus langganan di Google Play</string>
+    <string name="langganan_atur_gagal">Google Play belum dapat dibuka pada telefon ini</string>
+    <string name="langganan_uji">Percubaan Pro</string>
+
+    <string name="kabar_akan">Percubaan Pro tamat %1$s</string>
+    <string name="kabar_akan_isi">Selepas itu Kloply kembali ke Percuma, tiada caj. Data tidak hilang.</string>
+    <string name="kabar_akan_bahan">Selepas itu Kloply kembali ke Percuma, tiada caj. Data tidak hilang, dan %1$d bahan tetap dipantau.</string>
+    <string name="kabar_habis">Percubaan Pro sudah tamat</string>
+    <string name="kabar_habis_isi">Anda kembali menggunakan Percuma. Semua rekod anda tetap ada.</string>
+    <string name="kabar_habis_bahan">Anda kembali menggunakan Percuma. Kloply memantau %1$d bahan dengan belian terbesar, dan anda boleh menukarnya. Semua rekod anda tetap ada.</string>
+    <string name="kabar_bayar">Bayaran langganan belum berjaya</string>
+    <string name="kabar_tutup">OK</string>
+
+    <string name="pantau_judul">Pilih %1$d bahan</string>
+    <string name="pantau_ket">Pelan Percuma memantau %1$d bahan. Yang lain berhenti dikira, tetapi catatannya tetap ada.</string>
+    <string name="pantau_jumlah">%1$d daripada %2$d dipilih</string>
+    <string name="pantau_penuh">Sudah %1$d bahan. Buang satu tanda dulu.</string>
+    <string name="pantau_kosong">Pilih sekurang-kurangnya satu bahan.</string>
+    <string name="pantau_belanja">Belian %1$d bulan terakhir %2$s</string>
+    <string name="pantau_tanpa">Belum ada belian dicatat</string>
+    <string name="pantau_simpan">Simpan pilihan</string>
+    <string name="pantau_jadi">%1$d bahan dipantau</string>
+    <string name="pantau_catatan">%1$d bahan lain tidak dipantau dalam pelan Percuma. Catatannya tetap ada.</string>
+    <string name="pantau_ganti">Tukar bahan yang dipantau</string>
+    <string name="riwayat_catatan">Pelan Percuma memaparkan sejarah %1$d bulan terakhir. Yang lebih lama tetap disimpan.</string>
+</resources>

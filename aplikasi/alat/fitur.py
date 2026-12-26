@@ -633,8 +633,11 @@ def contohLaporan():
             break
     potret("contoh_laporan")
     periksa("laporan contoh terbuka", cari("Data contoh") is not None)
-    for i in range(5):
+    # Di emulator yang lambat, satu dua usapan bisa hilang. Yang diuji: bagian bawahnya bisa dicapai.
+    for i in range(12):
         geser(1700, 700); time.sleep(1.2)
+        if cari("Selisih adalah petunjuk"):
+            break
     potret("contoh_laporan_bawah")
     periksa("laporan contoh bisa digulir sampai bawah", cari("Selisih adalah petunjuk") is not None)
 

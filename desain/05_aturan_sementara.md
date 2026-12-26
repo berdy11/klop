@@ -15,6 +15,14 @@ Baca laporan lewat internet (AI dari OpenAI). Yang sudah diputuskan pemilik, 26 
 | P35 | Letak kolom yang sudah disimpan diingat di HP, jadi laporan berikutnya dengan judul kolom yang sama tidak dikirim lagi |
 | P36 | Bacaan yang gagal ikut mengurangi jatah 10 kali sehari. PDF dibaca sampai 5 halaman pertama. Isi yang tidak beraturan dibaca sampai 160 baris file atau 400 baris catatan; tabel biasa tidak dibatasi |
 
+Sembilan bahasa. Yang sudah diputuskan pemilik, 26 Des 2026: Inggris menjadi bahasa bawaan.
+
+| No | Aturan |
+|---|---|
+| P37 | HP berbahasa Jawa, Sunda, atau bahasa daerah lain di Indonesia memakai Indonesia. Bahasa yang belum ada memakai kerabatnya menurut CLDR (misalnya Katalan ke Spanyol), selain itu Inggris |
+| P38 | Nama bahasa yang sedang dipakai selalu tampil di pojok atas layar perkenalan dan bisa diketuk |
+| P39 | Kartu link di WhatsApp untuk tujuh bahasa baru memakai tulisan Inggris; halamannya sendiri memakai bahasa aplikasinya |
+
 ## Sudah disetujui
 
 Seluruh butir di bawah disetujui pemilik, 25 Des 2026, kecuali P1–P32 yang disetujui 26 Des 2026.

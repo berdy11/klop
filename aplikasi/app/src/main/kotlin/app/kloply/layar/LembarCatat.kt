@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.kloply.PilihanCepat
 import app.kloply.R
 import app.kloply.mesin.NilaiHarga
+import app.kloply.mesin.hurufKecil
 import app.kloply.mesin.nilaiHarga
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.satuanTampil
@@ -78,12 +79,12 @@ fun LembarCatat(
         when {
             b.ubahId != null || untuk != null -> b.namaAkhir
             b.belanja -> stringResource(R.string.belanja_judul)
-            b.jenis.terbuang -> stringResource(R.string.terbuang_judul, jenis.lowercase())
-            else -> stringResource(R.string.dipakai_judul, jenis.lowercase())
+            b.jenis.terbuang -> stringResource(R.string.terbuang_judul, jenis.hurufKecil())
+            else -> stringResource(R.string.dipakai_judul, jenis.hurufKecil())
         },
         when {
             untuk != null -> "$jenis. $untuk"
-            b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.lowercase()) else jenis
+            b.ubahId != null -> if (b.jenis.terbuang) stringResource(R.string.catat_terbuang_jenis, jenis.hurufKecil()) else jenis
             b.belanja -> null
             b.jenis.terbuang -> stringResource(R.string.catat_terbuang_ket)
             else -> stringResource(R.string.catat_dipakai_ket)

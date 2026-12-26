@@ -124,7 +124,8 @@ object HurufKloply {
         fontFeatureSettings = "tnum",
         lineBreak = LineBreak.Paragraph,
         // Tinggi baris utuh seperti di prototipe. Bawaannya memotong sisi atas dan bawah, sehingga semua jarak 3 dp lebih rapat.
-        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+        // Boleh lebih tinggi untuk huruf Thai, Arab, dan Vietnam dari HP: tanda di atas dan bawahnya tidak terpotong.
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None, LineHeightStyle.Mode.Minimum),
     )
 
     val pembuka = gaya(24, 32, FontWeight.Medium)

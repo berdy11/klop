@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.kloply.Bahan
 import app.kloply.R
+import app.kloply.mesin.awalBesar
 import app.kloply.tema.HurufKloply
 import app.kloply.tema.Kloply
 import app.kloply.tema.Lembar
@@ -57,7 +58,7 @@ class IsianTempat(awal: Map<String, String>, tempat: String? = null) {
         }
     }
 
-    private fun rapi(t: String?) = t?.trim()?.replace(Regex("\\s+"), " ")?.takeIf { it.isNotEmpty() }?.replaceFirstChar { it.uppercase() }
+    private fun rapi(t: String?) = t?.trim()?.replace(Regex("\\s+"), " ")?.takeIf { it.isNotEmpty() }?.awalBesar()
 
     companion object {
         fun dari(bahan: List<Bahan>) = IsianTempat(bahan.mapNotNull { b -> b.tempat?.let { b.id to it } }.toMap())

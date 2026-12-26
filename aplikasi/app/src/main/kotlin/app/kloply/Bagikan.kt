@@ -32,6 +32,9 @@ fun salinRahasia(konteks: Context, nama: String, teks: String) {
     konteks.getSystemService(ClipboardManager::class.java).setPrimaryClip(isi)
 }
 
+fun salin(konteks: Context, nama: String, teks: String) =
+    konteks.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(nama, teks))
+
 /** Membuka pilihan berbagi milik Android. Hanya aplikasi yang dipilih pengguna yang bisa membaca filenya. */
 fun bagikan(konteks: Context, berkas: File, jenis: String, judul: String) {
     val alamat = FileProvider.getUriForFile(konteks, "${konteks.packageName}.berkas", berkas)

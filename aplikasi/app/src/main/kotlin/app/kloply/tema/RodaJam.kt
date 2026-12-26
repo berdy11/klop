@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,10 +46,10 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.kloply.R
-import app.kloply.mesin.Bahasa
-import app.kloply.mesin.bahasa
+import app.kloply.mesin.pemisahJam
 import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -63,12 +65,15 @@ fun RodaJam(jam: LocalTime, onUbah: (LocalTime) -> Unit, modifier: Modifier = Mo
     val baris = 48.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
     Box(modifier.fillMaxWidth().height(baris * 5), contentAlignment = Alignment.Center) {
         Box(Modifier.width(208.dp).height(baris).background(w.aksenPucat, SudutPilihan))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Roda(jam.hour, 24, stringResource(R.string.roda_jam), baris) { onUbah(jam.withHour(it)) }
-            // Rodanya tetap 24 jam di semua bahasa [D] (perlu disetujui pemilik).
-            Text(if (bahasa == Bahasa.EN) ":" else ".", Modifier.clearAndSetSemantics {}, style = HurufKloply.angkaBesar, color = w.teks)
-            Roda((jam.minute / LANGKAH_MENIT), 60 / LANGKAH_MENIT, stringResource(R.string.roda_menit), baris, LANGKAH_MENIT) {
-                onUbah(jam.withMinute(it * LANGKAH_MENIT))
+        // Jam selalu dibaca dari kiri, juga di bahasa Arab.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Roda(jam.hour, 24, stringResource(R.string.roda_jam), baris) { onUbah(jam.withHour(it)) }
+                // Rodanya tetap 24 jam di semua bahasa [D] (perlu disetujui pemilik).
+                Text(pemisahJam, Modifier.clearAndSetSemantics {}, style = HurufKloply.angkaBesar, color = w.teks)
+                Roda((jam.minute / LANGKAH_MENIT), 60 / LANGKAH_MENIT, stringResource(R.string.roda_menit), baris, LANGKAH_MENIT) {
+                    onUbah(jam.withMinute(it * LANGKAH_MENIT))
+                }
             }
         }
     }

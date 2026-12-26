@@ -28,6 +28,7 @@ Tugas agen yang pernah dijalankan, dirapikan menjadi skill. Isinya umum, tanpa d
 | `analisa-performa-apps` | Membaca data corong yang ditempel, lalu menentukan perbaikan |
 | `templat-email` | Email otomatis yang seragam, terbaca di semua aplikasi email, dan tidak masuk spam |
 | `audit-bagaimana-jika` | Menyimulasikan semua kondisi pengguna, data, dan isian, lalu mencatat layar yang rusak atau buntu |
+| `uji-tanpa-bergantung-emulator` | Bukti selain emulator yang wajib ada untuk tiap jenis masalah, dan cara menulis "teruji di mana" |
 | `riset-gerak-dan-suara` | Gerak, bunyi, dan getar untuk aksi seperti hapus, tambah, dan simpan |
 | `riset-aset-visual` | Audit gambar, arah gaya, inventaris aset |
 | `prompt-gambar-aset` | Prompt gambar transparan untuk semua aset |

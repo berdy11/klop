@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { chromium, webkit } from 'playwright-core';
 import { acak, bukaRapat, kunciRapat } from '../hitung/relay.js';
 import { angka, bacaAngka, jam, pecahan, waktu } from '../hitung/angka.js';
-import { pakaiBahasa, satuan } from '../hitung/bahasa-hitung.js';
+import { LAIN, bahasaDari, pakaiBahasa, satuan } from '../hitung/bahasa-hitung.js';
 import { sajikan } from './sajian.mjs';
 
 const server = { alamat: process.env.KLOPLY_UJI_SERVER, jalur: '/rpc/', kunci: 'uji' };
@@ -632,6 +632,65 @@ test('undangan cabang: rapi di 320 dan 800 piksel, juga dengan huruf 200%', asyn
     assert.ok(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `meluber di ${nama}`);
     await h.screenshot({ path: `potret/undangan-${nama}.png`, fullPage: true });
     assert.deepEqual(h.galat, []);
+    await h.context().close();
+  }
+});
+
+const KATA_LAIN = { es: ['Vamos a contar 3 insumos', 'Empezar a contar'], ar: ['لنجرد', 'ابدأ الجرد'] };
+test('tujuh bahasa lain: isinya lengkap, dan tidak ada kunci yang tertinggal', async () => {
+  const halaman = await readFile(new URL('../hitung/hitung.js', import.meta.url), 'utf8');
+  const kunci = new Set([...halaman.matchAll(/kata\((?:`(?:\$\{[^}]*\}|[^`])*`|'[^']*'),\s*('[^']*'|"[^"]*")/g)].map(m => m[1].slice(1, -1)));
+  assert.ok(kunci.size > 70, String(kunci.size));
+  const isian = s => (s.match(/\{\w+\}/g) ?? []).sort().join();
+  const satuanId = Object.keys((await import('../hitung/teks-es.js')).default.satuan).sort();
+  const t = new Date(2026, 11, 18, 21, 5).getTime();
+  try {
+    for (const b of LAIN) {
+      const { teks, satuan: daftar, hari, bulan } = (await import(`../hitung/teks-${b}.js`)).default;
+      assert.deepEqual(Object.keys(teks).sort(), [...kunci].sort(), b);
+      for (const [k, v] of Object.entries(teks)) assert.equal(isian(v), isian(k), `${b}: ${k}`);
+      assert.deepEqual([Object.keys(daftar).sort(), hari.length, bulan.length], [satuanId, 7, 12], b);
+      await pakaiBahasa(b);
+      assert.doesNotMatch(waktu(t), /[{}]|undefined/, b);
+      for (const x of [0, .5, 1, 2, 5, 11, 1234.5]) assert.equal(bacaAngka(angka(x)), x, `${b} ${x}`);
+      assert.equal(bacaAngka('١٢'), 12);
+    }
+    await pakaiBahasa('tr');
+    assert.match(waktu(t), /^18\u00A0Ara Cum 21:05\u00A0/);
+    await pakaiBahasa('es', ',');
+    assert.equal(angka(1500.5), '1.500,5');
+  } finally {
+    await pakaiBahasa('id');
+  }
+  assert.deepEqual([['in-ID'], ['jv-ID', 'en-US'], ['pt-PT'], ['zh-CN', 'vi-VN'], ['ja-JP'], [], ['ban-ID']].map(bahasaDari), ['id', 'id', 'pt', 'vi', 'en', 'en', 'id']);
+});
+
+test('tujuh bahasa lain di layar 320: tidak ada yang keluar layar, dan Arab dari kanan', async () => {
+  for (const b of LAIN) {
+    const h = await buka((await buatLink({ bahasa: b, usaha: 'Shade Coffee' })).alamat, await hp('ja-JP', 320));
+    const cek = async layar => {
+      await h.screenshot({ path: `potret/${b}-${layar}-320.png` });
+      const lebar = await h.evaluate(() => [...document.querySelectorAll('body, main *:not(input):not(.tampil):not(.tampil *)')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.className || e.tagName));
+      assert.deepEqual(lebar, [], `${layar} ${b}`);
+    };
+    await h.locator(`html[lang=${b}] .kaki button`).waitFor();
+    assert.equal(await h.evaluate(() => document.documentElement.dir), b === 'ar' ? 'rtl' : 'ltr');
+    for (const x of KATA_LAIN[b] ?? []) await h.getByText(x).first().waitFor();
+    await cek('mulai');
+    await h.locator('.kaki button').click();
+    await h.locator('.jumlah input').fill('2');
+    await cek('isi');
+    assert.deepEqual(h.galat, [], b);
+    await h.context().close();
+  }
+});
+
+test('undangan cabang dalam tujuh bahasa lain', async () => {
+  for (const [locale, b] of [['es-MX', 'es'], ['pt-PT', 'pt'], ['ms-MY', 'ms'], ['vi-VN', 'vi'], ['th-TH', 'th'], ['tr-TR', 'tr'], ['ar-SA', 'ar'], ['ja-JP', 'en']]) {
+    const { h } = await halamanUndangan({ locale, viewport: { width: 320, height: 568 } });
+    await h.locator(`html[lang=${b}] h1`).waitFor();
+    assert.equal(await h.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, b);
+    await h.screenshot({ path: `potret/undangan-${b}-320.png` });
     await h.context().close();
   }
 });

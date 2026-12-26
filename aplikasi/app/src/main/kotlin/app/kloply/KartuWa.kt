@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import app.kloply.mesin.bahasa
 import app.kloply.mesin.jumlah
 import app.kloply.mesin.rupiah
 import app.kloply.mesin.tanggalRentang
@@ -126,7 +127,8 @@ private fun px(dp: Int) = dp * SKALA
  */
 fun gambarKartu(isi: IsiKartu, huruf: FontFamily.Resolver): ImageBitmap {
     val skala = Density(SKALA, 1f)
-    val pengukur = TextMeasurer(huruf, skala, LayoutDirection.Ltr, cacheSize = 0)
+    val arah = if (bahasa.kananKeKiri) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val pengukur = TextMeasurer(huruf, skala, arah, cacheSize = 0)
     val w = Terang
     val tepi = px(24)
     val lebar = px(LEBAR)
@@ -178,12 +180,13 @@ fun gambarKartu(isi: IsiKartu, huruf: FontFamily.Resolver): ImageBitmap {
     }
 
     val gambar = ImageBitmap(lebar.toInt(), tinggi.toInt())
-    CanvasDrawScope().draw(skala, LayoutDirection.Ltr, Canvas(gambar), Size(lebar, tinggi)) {
+    CanvasDrawScope().draw(skala, arah, Canvas(gambar), Size(lebar, tinggi)) {
         val sudut = px(24)
         gambarMaduTerang(Size(lebar, kepala + sudut))
         // Isinya naik menutup gradasi; sudutnya digambar, bukan dipotong, supaya tepinya halus.
         drawRoundRect(w.latar, Offset(0f, kepala), Size(lebar, tinggi - kepala + sudut), CornerRadius(sudut))
-        tulisan.forEach { (t, letak) -> drawText(t, topLeft = letak) }
+        // Letaknya dihitung dari tepi awal baris: kiri, atau kanan di bahasa Arab.
+        tulisan.forEach { (t, letak) -> drawText(t, topLeft = if (arah == LayoutDirection.Rtl) letak.copy(x = lebar - letak.x - t.size.width) else letak) }
     }
     return gambar
 }

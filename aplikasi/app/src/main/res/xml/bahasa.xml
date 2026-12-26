@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bahasa yang bisa dipilih di pengaturan HP sejak Android 13. Isi bahasa Indonesia ada di values/, tanpa penanda bahasa. -->
+<!--
+  Bahasa yang bisa dipilih di pengaturan HP sejak Android 13. Isinya sama dengan enum Bahasa di modul mesin (dijaga BahasaAplikasiTest).
+  Isi bahasa Indonesia ada di values/, tanpa penanda bahasa; bawaannya tetap Inggris, karena bahasanya selalu dipasang sendiri (BahasaHp.kt).
+-->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="id" />
     <locale android:name="en" />
+    <locale android:name="es" />
+    <locale android:name="pt-BR" />
+    <locale android:name="ms" />
+    <locale android:name="vi" />
+    <locale android:name="th" />
+    <locale android:name="tr" />
+    <locale android:name="ar" />
 </locale-config>

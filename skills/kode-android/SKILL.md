@@ -18,12 +18,13 @@ description: Cara merakit, menguji, dan mengubah aplikasi Android Kloply (Kotlin
 | Alur | Isinya |
 |---|---|
 | `aplikasi.yml` | Tes mesin hitung, tes dan potret layar, lint, APK. Nomor versi = nomor rakitan |
-| `fitur.yml` | Tujuh emulator (Android 9, 13, 16, dan rakitan rilis): fitur inti dan semua isian. Sekitar 45 menit. Bisa disaring: `gh workflow run fitur.yml --ref <cabang> -f hanya="promo\|rutin"` |
+| `fitur.yml` | Delapan emulator (Android 8, 9, 13, 16, dan rakitan rilis): fitur inti dan semua isian. Sekitar 45 menit. Bisa disaring: `gh workflow run fitur.yml --ref <cabang> -f hanya="promo\|rutin"` |
 | `perangkat.yml` | Kelancaran gerak |
 | `relay.yml`, `usaha.yml` | Server link hitung; akun dan cadangan |
 | `ponsel.yml`, `iphone.yml` | Halaman karyawan di Chrome Android dan di simulator iPhone |
 
 - **Uji yang disaring tidak menggantikan uji lengkap.** Di putaran lengkap datanya sudah lain, misalnya kartu "Penjualan" di Beranda hilang setelah laporan pertama ada. Untuk meniru keadaan itu, sertakan "catatan tim" di saringannya.
+- **Emulator bukan satu-satunya bukti** (perintah pemilik, 26 Des 2026). Baca `skills/agen/uji-tanpa-bergantung-emulator/SKILL.md` sebelum menulis "selesai".
 - **Emulator kadang mati sendiri** (`bad color buffer handle`). Bila catatannya menulis "emulator mati", ulangi. Bila "emulator masih hidup", periksa gambar `gagal_*` di hasilnya.
 - Uji isian memakai layar 720 × 1280 dan penggambar `swangle_indirect`; penggambar biasa mati di layar sekecil itu.
 - Alur iPhone yang berstatus "cancelled" berarti tidak kebagian mesin; ulangi.

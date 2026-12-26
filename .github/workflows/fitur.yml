@@ -73,6 +73,7 @@ jobs:
         # "isian" menyentuh setiap isian satu per satu, sekitar 45 menit, jadi dijalankan terpisah. Android 9 tidak bisa: isi
         # layarnya tidak terbaca selama kursornya berkedip.
         include:
+          - { api: 26, rakitan: uji, bagian: inti }
           - { api: 28, rakitan: uji, bagian: inti }
           - { api: 33, rakitan: uji, bagian: inti }
           - { api: 36, rakitan: uji, bagian: inti }

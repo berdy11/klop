@@ -73,6 +73,7 @@ import app.kloply.Laporan
 import app.kloply.LaporanSendiri
 import app.kloply.WaktuLaporan
 import app.kloply.R
+import app.kloply.tema.searahBaca
 import app.kloply.tema.tekan
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import app.kloply.SetupAwal
@@ -437,20 +438,22 @@ private fun Tren(l: Laporan, modifier: Modifier) {
                 val bayangan = Brush.verticalGradient(listOf(w.aksen.copy(alpha = 0.2f), w.aksen.copy(alpha = 0f)))
                 val tebal = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round)
                 onDrawBehind {
-                    val k = terbuka.value
-                    if (pita != null) {
-                        val kiri = (titik[pita.first].x - separuh).coerceAtLeast(0f)
-                        val kanan = (titik[pita.last].x + separuh).coerceAtMost(size.width)
-                        drawRoundRect(w.aksenPucat, Offset(kiri, 0f), Size(kanan - kiri, size.height), CornerRadius(10.dp.toPx()), alpha = 0.5f * k)
+                    searahBaca {
+                        val k = terbuka.value
+                        if (pita != null) {
+                            val kiri = (titik[pita.first].x - separuh).coerceAtLeast(0f)
+                            val kanan = (titik[pita.last].x + separuh).coerceAtMost(size.width)
+                            drawRoundRect(w.aksenPucat, Offset(kiri, 0f), Size(kanan - kiri, size.height), CornerRadius(10.dp.toPx()), alpha = 0.5f * k)
+                        }
+                        clipRect(-tebal.width, -tebal.width, (size.width + 2 * tebal.width) * k, size.height + tebal.width) {
+                            drawPath(bidang, bayangan)
+                            drawPath(garis, w.aksen, style = tebal)
+                        }
+                        // Titik minggu ini muncul setelah garisnya sampai.
+                        val muncul = ((k - 0.8f) / 0.2f).coerceIn(0f, 1f)
+                        drawCircle(w.latar, 6.5.dp.toPx() * muncul, tuju)
+                        drawCircle(w.aksen, 4.dp.toPx() * muncul, tuju)
                     }
-                    clipRect(-tebal.width, -tebal.width, (size.width + 2 * tebal.width) * k, size.height + tebal.width) {
-                        drawPath(bidang, bayangan)
-                        drawPath(garis, w.aksen, style = tebal)
-                    }
-                    // Titik minggu ini muncul setelah garisnya sampai.
-                    val muncul = ((k - 0.8f) / 0.2f).coerceIn(0f, 1f)
-                    drawCircle(w.latar, 6.5.dp.toPx() * muncul, tuju)
-                    drawCircle(w.aksen, 4.dp.toPx() * muncul, tuju)
                 }
             },
         )

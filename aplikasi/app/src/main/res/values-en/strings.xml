@@ -1232,6 +1232,9 @@
     <string name="lain_kaca_mati">solid cards</string>
     <string name="lain_bahasa">Language</string>
     <string name="lain_bahasa_ket">Your notes and the names you wrote stay as they are.</string>
+    <string name="bahasa_ikut">Follow phone language</string>
+    <string name="bahasa_hp">This phone uses %1$s. Location and VPN don\'t change the language.</string>
+    <string name="bahasa_ganti">Change language, now %1$s</string>
 
     <string name="lain_data">Data</string>
     <string name="lain_data_ket">All your records are only on this phone. Save a copy now and then, in case the phone gets lost or breaks.</string>
@@ -1437,6 +1440,10 @@
     <string name="tentang_isi">Kloply compares the ingredients that should have been used with what was actually used, then shows the gap in rupiah.</string>
     <string name="tentang_lisensi">Made with the help of</string>
     <string name="tentang_buka">Open the license text</string>
+    <string name="info_hp">About this phone</string>
+    <string name="info_hp_ket">This stays on your phone. Copy it if support asks for it.</string>
+    <string name="info_hp_salin">Copy</string>
+    <string name="info_hp_disalin">Copied</string>
 
     <string name="setuju_beda_ket">If each person counted a part, choose Added up.</string>
     <string name="setuju_dijumlah">Added up: %1$s</string>

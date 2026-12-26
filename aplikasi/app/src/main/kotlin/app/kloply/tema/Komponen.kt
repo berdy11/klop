@@ -86,6 +86,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -332,8 +333,11 @@ fun TombolIkon(
 }
 
 @Composable
-fun Panah(modifier: Modifier = Modifier, putar: Float = 0f, warna: Color = Kloply.warna.teks3) =
-    Icon(painterResource(R.drawable.ic_panah), null, modifier.size(16.dp).graphicsLayer { rotationZ = putar }, tint = warna)
+fun Panah(modifier: Modifier = Modifier, putar: Float = 0f, warna: Color = Kloply.warna.teks3) {
+    // Di bahasa Arab gambarnya sudah dicerminkan, jadi putarannya berlawanan supaya tetap menunjuk ke bawah.
+    val arah = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -putar else putar
+    Icon(painterResource(R.drawable.ic_panah), null, modifier.size(16.dp).graphicsLayer { rotationZ = arah }, tint = warna)
+}
 
 @Composable
 fun JudulBagian(teks: String, modifier: Modifier = Modifier) {
@@ -467,7 +471,7 @@ fun Modifier.pudarBawah(): Modifier = drawWithCache {
     }
 }
 
-/** Saringan sebaris yang bisa digeser. Tepi kanannya memudar selama masih ada pilihan di luar layar. */
+/** Saringan sebaris yang bisa digeser. Tepi akhirnya memudar selama masih ada pilihan di luar layar. */
 @Composable
 fun BarisSaring(modifier: Modifier = Modifier, isi: @Composable RowScope.() -> Unit) {
     val gulir = rememberScrollState()
@@ -475,11 +479,13 @@ fun BarisSaring(modifier: Modifier = Modifier, isi: @Composable RowScope.() -> U
         modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
             if (gulir.canScrollForward) {
-                val lebar = 40.dp.toPx()
-                drawRect(
-                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), size.width - lebar, size.width),
-                    Offset(size.width - lebar, 0f), Size(lebar, size.height), blendMode = BlendMode.DstIn,
-                )
+                searahBaca {
+                    val lebar = 40.dp.toPx()
+                    drawRect(
+                        Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), size.width - lebar, size.width),
+                        Offset(size.width - lebar, 0f), Size(lebar, size.height), blendMode = BlendMode.DstIn,
+                    )
+                }
             }
         }.horizontalScroll(gulir).padding(horizontal = sisi()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp), content = isi,
@@ -692,12 +698,14 @@ fun BilahSub(@DrawableRes ikon: Int, namaTombol: String, onTombol: () -> Unit, i
 fun Modifier.garisWaktu(pertama: Boolean, terakhir: Boolean): Modifier {
     val w = Kloply.warna
     return drawBehind {
-        val x = 28.dp.toPx()
-        val y = 22.dp.toPx()
-        if (!(pertama && terakhir)) {
-            drawLine(w.garisTombol, Offset(x, if (pertama) y else 0f), Offset(x, if (terakhir) y else size.height), 1.dp.toPx())
+        searahBaca {
+            val x = 28.dp.toPx()
+            val y = 22.dp.toPx()
+            if (!(pertama && terakhir)) {
+                drawLine(w.garisTombol, Offset(x, if (pertama) y else 0f), Offset(x, if (terakhir) y else size.height), 1.dp.toPx())
+            }
+            if (pertama) drawCircle(w.aksenPucat, 9.dp.toPx(), Offset(x, y))
+            drawCircle(if (pertama) w.aksen else w.teks3, 5.dp.toPx(), Offset(x, y))
         }
-        if (pertama) drawCircle(w.aksenPucat, 9.dp.toPx(), Offset(x, y))
-        drawCircle(if (pertama) w.aksen else w.teks3, 5.dp.toPx(), Offset(x, y))
     }
 }

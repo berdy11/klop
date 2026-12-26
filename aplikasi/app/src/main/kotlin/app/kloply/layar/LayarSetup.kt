@@ -36,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -60,6 +59,7 @@ import app.kloply.tema.TombolIkon
 import app.kloply.tema.TombolKedua
 import app.kloply.tema.TombolTeks
 import app.kloply.tema.TombolUtama
+import app.kloply.tema.geserMaju
 import app.kloply.tema.hurufBesar
 import app.kloply.tema.pudarBawah
 import app.kloply.tema.sisi
@@ -192,7 +192,7 @@ fun LayarSetup(
     BackHandler(onBack = ::kembali)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         BilahSetup(langkah, ::kembali, if (setup.berjalan && langkah != LangkahSetup.HASIL) ::nanti else null)
-        val geser = with(LocalDensity.current) { 16.dp.roundToPx() }
+        val geser = geserMaju(16.dp)
         transisi.AnimatedContent(
             Modifier.weight(1f).fillMaxWidth(),
             transitionSpec = {

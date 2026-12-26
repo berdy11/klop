@@ -21,6 +21,7 @@ import app.kloply.Menu
 import app.kloply.R
 import app.kloply.Usaha
 import app.kloply.mesin.Modal
+import app.kloply.mesin.awalKecil
 import app.kloply.mesin.hariTanggal
 import app.kloply.mesin.jadwalBerikut
 import app.kloply.mesin.jam
@@ -97,7 +98,7 @@ internal fun LangkahHasil(usaha: Usaha, onResep: () -> Unit, onSelesai: () -> Un
 private fun seharusnya(daftar: DaftarMenu, m: Menu, porsi: Long): List<String> =
     daftar.takaran(m).mapNotNull { (id, n) -> daftar.bahan(id)?.let { it to n * porsi } }
         .let { semua -> semua.filter { it.first.takar != "set" }.ifEmpty { semua } }.take(2)
-        .map { (b, n) -> "${jumlahBaca(n, b.takar)} ${b.nama.replaceFirstChar { it.lowercase() }}" }
+        .map { (b, n) -> "${jumlahBaca(n, b.takar)} ${b.nama.awalKecil()}" }
 
 @Composable
 private fun BarisHasil(m: Menu, modal: Modal) {

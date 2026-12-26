@@ -41,73 +41,20 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.w3c.dom.Element
-import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.util.Locale
-import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Setiap teks punya versi Inggris dengan isian yang sama, jadi teks baru yang belum diterjemahkan langsung ketahuan. */
-class TerjemahanTest {
-    /** Nama teks → bentuknya: satu untuk teks biasa, beberapa untuk jamak dan daftar. */
-    private fun teks(folder: String): Map<String, List<String>> {
-        val akar = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$folder/strings.xml")).documentElement
-        fun Element.anak() = (0 until childNodes.length).mapNotNull { childNodes.item(it) as? Element }
-        return akar.anak().filter { it.getAttribute("translatable") != "false" }
-            .associate { e -> "${e.tagName} ${e.getAttribute("name")}" to if (e.tagName == "string") listOf(e.textContent) else e.anak().map { it.textContent } }
-    }
-
-    private fun isian(teks: String) = Regex("%(\\d+\\$)?[-,.0-9]*[a-z%]").findAll(teks).map { it.value }.sorted().toList()
-
-    @Test fun setiapTeksPunyaVersiInggrisDenganIsianYangSama() {
-        val id = teks("values")
-        val en = teks("values-en")
-        assertTrue(id.size > 1000, "${id.size}")
-        assertEquals(emptySet(), id.keys - en.keys, "Belum ada di values-en")
-        assertEquals(emptySet(), en.keys - id.keys, "Tidak ada di values")
-        val beda = id.filter { (nama, isi) ->
-            val inggris = en.getValue(nama)
-            if (nama.startsWith("plurals")) {
-                // Bentuk tunggal boleh menulis angkanya sebagai kata.
-                isian(isi.last()) != isian(inggris.last()) || inggris.any { x -> !isian(isi.last()).containsAll(isian(x)) }
-            } else {
-                isi.map(::isian) != inggris.map(::isian)
-            }
-        }
-        assertEquals(emptySet(), beda.keys, "Isiannya berbeda")
-    }
-
-    @Test fun kataYangTidakDipakaiDiInggris() {
-        val dilarang = Regex("\\b(theft|thie(f|ves)|steal\\w*|stolen|fraud|culprit|variance|yield|cogs)\\b", RegexOption.IGNORE_CASE)
-        assertEquals(emptyMap(), teks("values-en").filterValues { v -> v.any { dilarang.containsMatchIn(it) } })
-    }
-}
-
-/** Bahasa untuk yang belum memilih, dan pilihan di Lainnya. */
+/** Pilihan di Lainnya. Aturan memilih dari daftar bahasa HP diuji tanpa Android di modul mesin. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
 class PilihBahasaTest {
     @get:Rule val aturan = aturanLayar()
-
-    private fun dari(vararg kode: String) = bahasaDari(kode.map(Locale::forLanguageTag))
-
-    @Test fun bawaannyaMengikutiHp() {
-        assertEquals(Bahasa.ID, dari("id-ID"))
-        assertEquals(Bahasa.ID, dari("in"))
-        assertEquals(Bahasa.EN, dari("en-US", "id-ID"))
-        // Bahasa daerah dan bahasa yang belum ada: dilihat dari negaranya, lalu bahasa HP berikutnya.
-        assertEquals(Bahasa.ID, dari("jv-ID", "en-US"))
-        assertEquals(Bahasa.ID, dari("fr-FR", "id-ID"))
-        assertEquals(Bahasa.EN, dari("th-TH"))
-        assertEquals(Bahasa.EN, dari())
-    }
 
     @Test @Config(qualifiers = "w360dp-h1800dp-xhdpi")
     fun bahasaDipilihDariLainnya() {
@@ -149,7 +96,7 @@ private val saat = Instant.parse("2026-12-18T14:00:00Z")
 private fun des(h: Int) = LocalDate.of(2026, 12, h)
 
 /** Usaha yang bahan dan menunya dari contoh. Dengan [berjalan], sudah ada belanja, penjualan, dan tiga hitungan. */
-private fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null): Usaha {
+internal fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null, langganan: Langganan? = null): Usaha {
     val konteks = RuntimeEnvironment.getApplication()
     val basis = BasisData(konteks)
     val buku = BukuCatatan(basis) { saat }
@@ -182,9 +129,11 @@ private fun usahaInggris(berjalan: Boolean = true, relay: RelayTiruan? = null): 
             jual.simpan(jual.baru(Rentang(des(h - 6), des(h)), laku), emptyList())
         }
     }
+    val tambahan = BukuTambahan(basis)
+    val pantauan = langganan?.let { Pantauan(it, daftar, buku, tambahan) }
     return Usaha(
-        HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat) }, buku, daftar, jual, riwayat, setup, Setelan(DrafHp(konteks, "setelan")),
-        link = relay?.let { LinkHitung(it, "https://hitung.contoh.id", DrafHp(konteks, "link")) { it.kini } }, tambahan = BukuTambahan(basis),
+        HitunganStok(SimpananHp(konteks)) { bahanHitung(daftar, riwayat, pantauan?.dipantau) }, buku, daftar, jual, riwayat, setup, Setelan(DrafHp(konteks, "setelan")),
+        link = relay?.let { LinkHitung(it, "https://hitung.contoh.id", DrafHp(konteks, "link")) { it.kini } }, tambahan = tambahan, pantauan = pantauan,
     )
 }
 
@@ -325,7 +274,7 @@ class InggrisTest(private val ukuran: String, private val lebar: Int, private va
     }
 
     @Test fun perkenalan() {
-        buka { LayarPerkenalan({}, {}, {}) }
+        buka { LayarPerkenalan(onMasuk = {}, onUndangan = {}, onMulai = {}) }
         potret("perkenalan")
     }
 

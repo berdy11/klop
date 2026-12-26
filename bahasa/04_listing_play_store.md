@@ -2,7 +2,7 @@
 
 Status: **v0.3, 26 Des 2026** (deskripsi singkat dan tiga istilah pencarian diubah menurut riset §8; "Masuk dengan Google" dihapus karena tombolnya belum ada). Setiap kalimat dan gambar dicocokkan dengan aplikasi yang dirakit (TOK-2 di `kebijakan/google_play.md`). Jumlah karakter dihitung dengan skrip (spasi dan tanda baca ikut dihitung).
 
-**Yang dipakai saat rilis pertama hanya versi Indonesia.** Aplikasinya sudah berbahasa Inggris, tetapi pasar pertamanya Indonesia, jadi naskah EN di §4 disimpan dulu. Cocokkan lagi dengan aplikasinya sebelum dipasang. [D] (perlu disetujui pemilik)
+**Rilis pertama memakai versi Inggris dan Indonesia.** Bahasa bawaan listing adalah Inggris, dan negara pertamanya Indonesia dan Amerika Serikat (keputusan pemilik, 26 Des 2026). Naskah EN di §4 harus dicocokkan lagi dengan aplikasinya sebelum dipasang.
 
 ## 0. Aturan yang berlaku
 
@@ -94,7 +94,7 @@ Catatan:
 - "WhatsApp" ditulis penuh di listing (nama produk pihak ketiga yang menyebut fungsi berbagi, bukan perbandingan). Logo WhatsApp tidak dipakai. [K]
 - Kata kunci yang terselip secara alami: *selisih stok, stok bahan, hitung stok, stok opname, resep, modal per porsi, HPP, food cost, bahan terbuang, laporan kasir, kafe, coffee shop, kedai kopi, resto*.
 
-## 4. Deskripsi panjang (EN, disimpan sampai aplikasinya berbahasa Inggris)
+## 4. Deskripsi panjang (EN, bahasa bawaan listing)
 
 ```
 Busy every day, but where did the money go?
